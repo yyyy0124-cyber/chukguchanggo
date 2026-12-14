@@ -2197,12 +2197,12 @@ function trOneByOne(part,done){
 }
 function setLang(l){
   LANG=l;
-  try{localStorage.setItem("lang",l);}catch(e){}
+  try{localStorage.setItem("cc-ui-language",l);}catch(e){}
   document.documentElement.lang=(l==="en"?"en":"ko");
   var btn=document.getElementById("lang-btn");
-  if(btn) btn.textContent=(l==="en")?"🌐 한국어":"🌐 EN";
+  if(btn) btn.textContent=(l==="en")?"한국어":"English · 자동 번역";
   var gs=document.getElementById("gsearch");
-  if(gs) gs.placeholder=(l==="en")?"🔎 Search tools & articles":"🔎 도구·글 검색";
+  if(gs) gs.placeholder=(l==="en")?"🔎 Search tools & articles":"선수·경기 해설·도구 검색";
   try{renderFixtures();}catch(e){} // 경기 위젯: 팀명 언어 즉시 전환
   if(l==="en"){
     translateView(lastListView||"home");
@@ -2223,13 +2223,12 @@ navTo=function(v){
   return r;
 };
 (function(){
-  var s=null; try{s=localStorage.getItem("lang");}catch(e){}
-  if(s==="en"){ setTimeout(function(){setLang("en");},200); return; }
-  if(s===null){
-    // 첫 방문: 브라우저 언어가 한국어가 아니면 영어를 기본으로
-    var nav=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();
-    if(nav&&nav.indexOf("ko")!==0) setTimeout(function(){setLang("en");},200);
-  }
+  // The previous "lang" flag was also set by browser auto-detection.
+  // Only an explicit choice in the settings menu opts into translation.
+  var btn=document.getElementById("lang-btn");
+  if(!btn)return;
+  btn.onclick=function(){setLang(LANG==="en"?"ko":"en");toggleCfg()};
+  try{if(localStorage.getItem("cc-ui-language")==="en")setTimeout(function(){setLang("en");},200)}catch(e){}
 })();
 
 // ⑧-3 🧰 홈 도구 스포트라이트 + 바로가기 카드 (매일 자동 교체)

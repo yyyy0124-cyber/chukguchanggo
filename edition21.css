@@ -149,3 +149,8 @@ html body:has(#sg-home:not([hidden])) #main-navigation [data-nav=home]:not(.on):
   html body #sg-home{grid-template-columns:minmax(0,1fr)!important}
   html body #sg-home .press{grid-template-columns:minmax(0,1fr)}
 }
+html body #sg-home .press a.feature strong{color:#fff!important;text-shadow:0 2px 9px #052b22}
+html body #sg-home .press a.feature:before{background:linear-gradient(90deg,#062922b3 0%,#06342ab3 47%,transparent 79%),repeating-linear-gradient(130deg,#8ad58e0a 0 28px,transparent 28px 66px);z-index:-1}
+html body #sg-home .press a.feature:after{z-index:-2}
+html body #sg-home .press a.feature .sub21{color:#f0fff7}
+@media(max-width:520px){html body #sg-home .press a.feature:before{background:linear-gradient(90deg,#062922b3 0%,#06342ab3 53%,transparent 89%)}}
