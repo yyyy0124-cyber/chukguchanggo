@@ -69,3 +69,20 @@ section.fx #fixture-catalogue a:focus-visible,.fx :focus-visible{outline:3px sol
 #sg-home .media-heading #fx-home .fx-tv a{font-size:13px;text-decoration:underline!important}
 #sg-home .media-heading #fx-home .fx-main .fx-player small a{font-size:13px}
 @media(max-width:440px){#sg-home .media-heading #fx-home .fx-head a{font-size:13px}#sg-home .media-heading #fx-home .fx-after a{font-size:14px}}
+
+#sg-home .media-heading #fx-home .fx-ranks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:6px 14px;border:1px solid var(--line,#dbe5df);background:var(--card,#fff);border-radius:13px;color:var(--ink,#133029)}
+#sg-home .media-heading #fx-home .fx-ranks a{color:inherit;font-size:14px;line-height:1.45;display:flex;align-items:center;gap:6px;min-height:40px;text-align:left;padding:2px;font-weight:650}
+#sg-home .media-heading #fx-home .fx-rank-title{font-weight:780;gap:14px;justify-content:space-between}
+#sg-home .media-heading #fx-home .fx-ranks span{font-size:12px;color:var(--sub,#516a5e);font-weight:580}
+#sg-home .media-heading #fx-home .fx-ranks b{color:#006340;font-size:15px}
+html[data-theme=dark] #sg-home .media-heading #fx-home .fx-ranks b{color:#c2e998}
+#sg-home .media-heading #fx-home .fx-ranks>div{display:flex;align-items:center;gap:4px 17px;flex-wrap:wrap}
+.fx-game .fx-player+.fx-player{margin-top:4px}.fx-main .fx-player+.fx-player{margin-top:6px}
+@media(max-width:860px){
+ #sg-home .media-heading #fx-home .fx-ranks{display:block;padding:4px 12px 6px}
+ #sg-home .media-heading #fx-home .fx-ranks>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 5px;border-top:1px solid var(--line,#dbe5df);padding-top:4px}
+ #sg-home .media-heading #fx-home .fx-ranks>div a{font-size:13px;gap:4px;min-height:34px;padding:0}
+ #sg-home .media-heading #fx-home .fx-ranks b{font-size:13px}
+ #sg-home .media-heading #fx-home .fx-ranks>div span{font-size:11px}
+}
+@media(max-width:370px){#sg-home .media-heading #fx-home .fx-ranks>div{grid-template-columns:repeat(2,minmax(0,1fr))}}

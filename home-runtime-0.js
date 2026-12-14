@@ -2508,6 +2508,76 @@ var SG_PLAYERS_DB = [
     "position": "FW",
     "relatedVideoIds": [],
     "relatedArticleIds": []
+  },
+  {
+    "id": "paik-seung-ho",
+    "slug": "paik-seung-ho",
+    "nameKo": "백승호",
+    "nameEn": "Paik Seung-Ho",
+    "team": "버밍엄 시티",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "cho-gue-sung",
+    "slug": "cho-gue-sung",
+    "nameKo": "조규성",
+    "nameEn": "Cho Gue-Sung",
+    "team": "미트윌란",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "hong-hyun-seok",
+    "slug": "hong-hyun-seok",
+    "nameKo": "홍현석",
+    "nameEn": "Hong Hyun-Seok",
+    "team": "미트윌란",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "jens-castrop",
+    "slug": "jens-castrop",
+    "nameKo": "옌스 카스트로프",
+    "nameEn": "Jens Castrop",
+    "team": "묀헨글라트바흐",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "lee-young-jun",
+    "slug": "lee-young-jun",
+    "nameKo": "이영준",
+    "nameEn": "Lee Young-Jun",
+    "team": "그라스호퍼",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "kim-ye-geon",
+    "slug": "kim-ye-geon",
+    "nameKo": "김예건",
+    "nameEn": "Kim Ye-Geon",
+    "team": "츠르베나 즈베즈다",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "seol-young-woo",
+    "slug": "seol-young-woo",
+    "nameKo": "설영우",
+    "nameEn": "Seol Young-Woo",
+    "team": "아우크스부르크",
+    "position": "DF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
   }
 ];
 /*END_SG_PLAYERS_DB_JSON*/

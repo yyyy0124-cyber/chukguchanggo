@@ -787,6 +787,402 @@
           }
         }
       ]
+    },
+    {
+      "id": "paik-seung-ho",
+      "name": "백승호",
+      "club": "버밍엄 시티",
+      "league": "EFL 챔피언십",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 5,
+      "subs": 7,
+      "goals": 1,
+      "assists": 0,
+      "minutes": 499,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/paik-seung-ho"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "포츠머스",
+        "score": "1–0",
+        "status": "86분 교체 출전",
+        "source": "https://koreanleaguer.com/news/paik-seung-ho-1563328",
+        "competition": "EFL 챔피언십"
+      },
+      "news": [
+        {
+          "date": "2026-12-13",
+          "title": "백승호, 세 경기 만에 포츠머스전 후반 교체로 복귀",
+          "source": "코리안리거",
+          "url": "https://koreanleaguer.com/news/paik-seung-ho-1563328"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-19T21:30:00+09:00",
+          "opponent": "웨스트햄 유나이티드",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.efl.com/embeds/fixtures/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cho-gue-sung",
+      "name": "조규성",
+      "club": "미트윌란",
+      "league": "덴마크 수페르리가",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 9,
+      "subs": 6,
+      "goals": 3,
+      "assists": 2,
+      "minutes": 816,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/cho-gue-sung"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "코펜하겐",
+        "score": "3–0",
+        "status": "선발 · 결승골",
+        "source": "https://www.yna.co.kr/view/AKR20261214032100007",
+        "competition": "덴마크컵 8강 2차전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "조규성의 결승골로 코펜하겐 꺾은 미트윌란, 덴마크컵 준결승 진출",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214032100007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-18T05:00:00+09:00",
+          "opponent": "하이두크 스플리트",
+          "venue": "홈",
+          "competition": "UEFA 콘퍼런스리그",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        }
+      ]
+    },
+    {
+      "id": "hong-hyun-seok",
+      "name": "홍현석",
+      "club": "미트윌란",
+      "league": "덴마크 수페르리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 0,
+      "subs": 3,
+      "goals": 0,
+      "assists": 0,
+      "minutes": 79,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/hong-hyun-seok"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "코펜하겐",
+        "score": "3–0",
+        "status": "명단 제외",
+        "source": "https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/",
+        "competition": "덴마크컵 8강 2차전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "홍현석, 코펜하겐과의 덴마크컵 8강 2차전 최종 출전 명단에서 제외",
+          "source": "미트윌란",
+          "url": "https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/"
+        },
+        {
+          "date": "2026-12-11",
+          "title": "홍현석, 콘퍼런스리그 링컨 레드 임프스전 후반에 투입",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261211014451007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-18T05:00:00+09:00",
+          "opponent": "하이두크 스플리트",
+          "venue": "홈",
+          "competition": "UEFA 콘퍼런스리그",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        }
+      ]
+    },
+    {
+      "id": "jens-castrop",
+      "name": "옌스 카스트로프",
+      "club": "묀헨글라트바흐",
+      "league": "분데스리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 4,
+      "subs": 2,
+      "goals": 0,
+      "assists": 0,
+      "minutes": 351,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "FotMob",
+          "https://www.fotmob.com/players/1185902/jens-castrop"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "프랑크푸르트",
+        "score": "2–2",
+        "status": "선발 90분",
+        "source": "https://koreanleaguer.com/news/j-castrop-1575249",
+        "competition": "분데스리가"
+      },
+      "news": [
+        {
+          "date": "2026-12-13",
+          "title": "옌스 카스트로프, 프랑크푸르트와 비긴 홈경기에서 풀타임",
+          "source": "코리안리거",
+          "url": "https://koreanleaguer.com/news/j-castrop-1575249"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-21T03:30:00+09:00",
+          "opponent": "샬케 04",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "source": "https://schalke04.de/aktuelles/trainingszeiten/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lee-young-jun",
+      "name": "이영준",
+      "club": "그라스호퍼",
+      "league": "스위스 슈퍼리그",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 8,
+      "subs": 6,
+      "goals": 3,
+      "assists": 1,
+      "minutes": 684,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/lee-young-jun"
+        ],
+        [
+          "경기별 출전",
+          "https://www.fotmob.com/players/1238478/young-jun-lee"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "FC 취리히",
+        "score": "2–2",
+        "status": "교체 출전 · 17분",
+        "source": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/",
+        "competition": "스위스 슈퍼리그"
+      },
+      "news": [
+        {
+          "date": "2026-12-13",
+          "title": "취리히 더비에 교체로 나선 이영준, 후반 추가시간 슈팅이 골키퍼 발에 막혀",
+          "source": "그라스호퍼",
+          "url": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/"
+        },
+        {
+          "date": "2026-12-07",
+          "title": "이영준, 장크트갈렌 원정에서 후반 35분 교체 출전",
+          "source": "코리안리거",
+          "url": "https://koreanleaguer.com/news/lee-young-jun-1555439"
+        },
+        {
+          "date": "2026-12-02",
+          "title": "이영준이 도움을 올린 그라스호퍼, 스위스컵 16강에서 탈락",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261202022500007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-20T02:00:00+09:00",
+          "opponent": "루체른",
+          "venue": "홈",
+          "competition": "스위스 슈퍼리그",
+          "source": "https://tickets.gcz.ch/selection/event/date?productId=10229290376143",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        }
+      ]
+    },
+    {
+      "id": "kim-ye-geon",
+      "name": "김예건",
+      "club": "츠르베나 즈베즈다",
+      "league": "세르비아 수페르리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 0,
+      "subs": 8,
+      "goals": 0,
+      "assists": 1,
+      "minutes": 129,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "FotMob",
+          "https://www.fotmob.com/players/1988738/kim-ye-geon"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-11",
+        "opponent": "이베리아 1999",
+        "score": "1–0",
+        "status": "벤치 · 미출전",
+        "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
+        "competition": "UEFA 콘퍼런스리그"
+      },
+      "news": [
+        {
+          "date": "2026-12-11",
+          "title": "김예건, 이베리아 원정 교체 명단에 들었지만 출전 기회는 없어",
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/players/1988738/kim-ye-geon"
+        },
+        {
+          "date": "2026-12-03",
+          "title": "김예건, 세르비아컵 16강에서 즈베즈다 입단 후 첫 골",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261203105700007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-18T05:00:00+09:00",
+          "opponent": "트라브존스포르",
+          "venue": "홈",
+          "competition": "UEFA 콘퍼런스리그",
+          "source": "https://www.crvenazvezdafk.com/en/utakmice/crvena-zvezda---trabzonspor",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        }
+      ]
+    },
+    {
+      "id": "seol-young-woo",
+      "name": "설영우",
+      "club": "아우크스부르크",
+      "league": "분데스리가",
+      "season": "2026/27",
+      "pos": "DF",
+      "starts": 1,
+      "subs": 9,
+      "goals": 0,
+      "assists": 1,
+      "minutes": 213,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/seol-young-woo"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-12",
+        "opponent": "도르트문트",
+        "score": "2–4",
+        "status": "후반 교체 출전",
+        "source": "https://koreanleaguer.com/news/seol-young-woo-1575250",
+        "competition": "분데스리가"
+      },
+      "news": [
+        {
+          "date": "2026-12-12",
+          "title": "설영우, 도르트문트 원정에서 후반 시작과 함께 투입",
+          "source": "코리안리거",
+          "url": "https://koreanleaguer.com/news/seol-young-woo-1575250"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-19T23:30:00+09:00",
+          "opponent": "파더보른",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "source": "https://tickets.fcaugsburg.de/fcaugsburg/venue/Veranstaltungen/8511956f-9369-4dcf-a527-d1d5349cdbf8",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          }
+        }
+      ]
     }
   ]
 }

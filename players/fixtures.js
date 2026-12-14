@@ -12,6 +12,31 @@ function fixtureTools(){
  return (d?d+'일 ':'')+(hr?hr+'시간 ':'')+(!d&&m?m+'분 ':'')+'후'
  }
  const games=ps=>ps.flatMap(p=>(p.fixtures||[]).filter(g=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+09:00$/.test(g.kickoff)&&Number.isFinite(Date.parse(g.kickoff))&&g.opponent&&g.source&&!(p.latest?.date===g.kickoff.slice(0,10)&&p.latest?.opponent===g.opponent)).map(g=>({...g,p,t:Date.parse(g.kickoff),date:g.kickoff.slice(0,10),time:g.kickoff.slice(11,16)}))).sort((a,b)=>a.t-b.t)
+function combine(matches){
+ const grouped=new Map()
+ for(const match of matches){
+ const key=[match.t,match.competition,...[match.p.club,match.opponent].sort()].join('|')
+ const current=grouped.get(key)
+ if(current){current.members.push(match);if(!current.broadcast&&match.broadcast)current.broadcast=match.broadcast}
+ else grouped.set(key,{...match,members:[match]})
+ }
+ return Array.from(grouped.values())
+}
+function leaders(ps){
+ const points=p=>p.goals+p.assists
+ const first=ps.slice().sort((a,b)=>points(b)-points(a)||a.name.localeCompare(b.name,'ko'))
+ let score=-1,rank=0
+ const lines=first.map((p,i)=>{
+ if(points(p)!==score){rank=i+1;score=points(p)}
+ if(rank>3||score===0)return ''
+ return `<a href="${path(p.id)}"><span>${rank}위</span> ${h(p.name)} <b>${score}</b></a>`
+ }).join('')
+ return `<div class="fx-ranks"><a class="fx-rank-title" href="/players/korean/">해외파 공격포인트 순위 <span>전체 보기 →</span></a><div>${lines}</div></div>`
+}
+function participants(g,personal=false){
+ return (g.members||[g]).map(x=>`<div class="fx-player">${personal?h(x.p.name):`<a href="${path(x.p.id)}">${h(x.p.name)} →</a>`}<small>${g.members?.length>1?h(x.p.club)+' · ':''}${lineup(x)}</small></div>`).join('')
+}
+ const namesOf=g=>(g.members||[g]).map(x=>x.p.name).join(' · ')
  function broadcast(b){
  if(!b||!b.url||!b.name)return '국내 중계 미확인'
  const labels={official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}
@@ -23,11 +48,11 @@ function fixtureTools(){
  function card(g,now,personal=false){
  const future=g.t>now
  return `<article class="fx-game"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
- <div class="fx-player">${personal?h(g.p.name):`<a href="${path(g.p.id)}">${h(g.p.name)} →</a>`}<small>${lineup(g)}</small></div>
+ ${participants(g,personal)}
  <div class="fx-match">${versus(g)}</div>
  <div class="fx-muted">${h(g.competition)} · ${h(g.venue)}</div>
  <div class="fx-tv">${broadcast(g.broadcast)}</div>
- <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(g.p.name)} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
+ <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(namesOf(g))} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
  }
  function individual(p,now){
  let a=games([p]),up=a.find(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>=now-24*3600000).pop()
@@ -35,15 +60,15 @@ function fixtureTools(){
  return `<section class="fx fx-person"><div class="fx-head"><h2>다음 경기 <small>한국시간</small></h2><a href="${schedule}?player=${p.id}">전체 일정 →</a></div>${body}${up?card(up,now,true):'<p class="fx-note">다음 경기 일정이 확인되면 이곳에 표시합니다.</p>'}</section>`
  }
  function home(ps,now){
- const a=games(ps),next=a.filter(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>now-4*3600000),g=pending[0]||next[0]
+ const a=combine(games(ps)),next=a.filter(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>now-4*3600000),g=pending[0]||next[0]
  const header=`<div class="fx-head"><h2>오늘의 코리안리거 <small>한국시간</small></h2><a href="${schedule}">일정·결과 →</a></div>`
- if(!g)return header+`<a class="fx-note" href="${schedule}?view=results">다음 일정 확인 중 · 최근 경기 결과 보기 →</a>`
+ if(!g)return header+`<a class="fx-note" href="${schedule}?view=results">다음 일정 확인 중 · 최근 경기 결과 보기 →</a>${leaders(ps)}`
  let more=pending.concat(next).filter(x=>x!==g).slice(0,2)
  return header+`<div class="fx-board"><div class="fx-main"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
- <div class="fx-player"><a href="${path(g.p.id)}">${h(g.p.name)} →</a><small>${lineup(g)}</small></div>
+ ${participants(g)}
  <div class="fx-match">${versus(g)}</div>
  <div class="fx-tv">${h(g.competition)} · ${h(g.venue)}　${broadcast(g.broadcast)}</div></div>
- <div class="fx-after">${more.map(x=>`<a href="${schedule}?player=${x.p.id}"><strong>${h(x.p.name)}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${schedule}?view=results">최근 출전·경기 결과 <span>→</span></a></div></div>`
+ <div class="fx-after">${more.map(x=>`<a href="${schedule}${x.members.length>1?'':'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${schedule}?view=results">최근 출전·경기 결과 <span>→</span></a></div></div>${leaders(ps)}`
  }
  function catalogue(ps,now,player,mode){
  const list=ps.filter(p=>!player||p.id===player)
@@ -51,7 +76,7 @@ function fixtureTools(){
  const items=list.filter(p=>p.latest).sort((a,b)=>b.latest.date.localeCompare(a.latest.date))
  return `<p class="fx-hint">선수별 최근 한 경기 · 소속팀 점수가 먼저 나와요.</p>`+items.map(p=>{const l=p.latest;return `<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div><div class="fx-line fx-foot">${h(l.status)} ${link(l.source||p.news?.[0]?.url,'경기 소식')}</div></article>`}).join('')||'<p>등록된 경기 결과가 없습니다.</p>'
  }
- const all=games(list),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000)
+ const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000)
  let result='',date=''
  for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=card(g,now)}
  if(!result){
@@ -64,9 +89,9 @@ function fixtureTools(){
  const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')
  const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&')
  const fold=s=>{let out='',bytes=0;for(const c of s){const n=c.codePointAt(0),length=n<128?1:n<2048?2:n<65536?3:4;if(bytes+length>74){out+='\r\n ';bytes=1}bytes+=length;out+=c}return out}
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${g.p.id}-${g.t}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${g.p.name} · ${g.p.club} vs ${g.opponent}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${g.p.id}-${g.t}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${namesOf(g)} · ${g.p.club} vs ${g.opponent}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
  }
- return {home,individual,catalogue,games,calendar}
+ return {home,individual,catalogue,games,combine,calendar}
 }
 (function initFixtures(){
  const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
@@ -106,10 +131,10 @@ function fixtureTools(){
  }
  document.addEventListener('click',e=>{
  let a=e.target.closest('.fx a, a[href^="/players/schedule/"]')
- if(a)track('schedule_link',{link_url:a.pathname,placement:home?'home':board?'schedule':'player'})
+ if(a)track(a.closest('.fx-ranks')?'home_rank_click':'schedule_link',{link_url:a.pathname,placement:home?'home':board?'schedule':'player'})
  const btn=e.target.closest('[data-ics]')
  if(!btn)return
- const g=tools.games(ps).find(g=>g.p.id+'-'+g.t===btn.dataset.ics)
+ const g=tools.combine(tools.games(ps)).find(g=>g.members.some(x=>x.p.id+'-'+x.t===btn.dataset.ics))
  const now=Date.now()
  if(!g||g.t<=now){paint();return}
  const url=URL.createObjectURL(new Blob([tools.calendar(g,now)],{type:'text/calendar;charset=utf-8'}))
@@ -129,7 +154,12 @@ function fixtureTools(){
  const raw=await res.text()
  if(raw!==last){
  const items=JSON.parse(raw).players
- if(!Array.isArray(items)||items.length!==13||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)))throw Error()
+ if(!Array.isArray(items)||!items.length||new Set(items.map(p=>p.id)).size!==items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)&&[p.goals,p.assists].every(n=>Number.isInteger(n)&&n>=0)))throw Error()
+ if(picker){
+ const target=player||new URLSearchParams(location.search).get('player')
+ picker.replaceChildren(new Option('모든 선수',''),...items.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>new Option(p.name,p.id)))
+ picker.value=player=items.some(p=>p.id===target)?target:''
+ }
  ps=items;paint();last=raw
  }
  if(notice)notice.hidden=true
