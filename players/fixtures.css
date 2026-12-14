@@ -45,8 +45,8 @@
 .fx .fx-hint,.fx-help{font-size:13px;color:#50685e;margin:10px 0;line-height:1.75}
 .fx-help{margin-top:22px;padding:16px 0;border-top:1px solid #d5e2da}
 .fx-help summary{text-align:left;font-weight:760}.fx-help p{margin-top:8px}
-#fx-list h2{font-size:17px;margin:23px 0 7px}
-#fx-list a:focus-visible,.fx :focus-visible{outline:3px solid #d39414;outline-offset:2px}
+section.fx #fx-list h2{font-size:17px;margin:23px 0 7px}
+section.fx #fx-list a:focus-visible,.fx :focus-visible{outline:3px solid #d39414;outline-offset:2px}
 .fx-entry{display:flex;gap:5px;justify-content:space-between;align-items:center;padding:13px 15px;margin:12px 0;background:#e0efdf;color:#0c4a37;border-radius:12px;font-weight:750;font-size:15px}
 .fx-entry span{font-weight:550;font-size:13px}
 @media(max-width:740px){
@@ -56,3 +56,5 @@
 .fx-game{padding:15px}.fx-controls{gap:8px}.fx-controls button{font-size:13px;padding:10px 11px}.fx-controls select{font-size:13px;max-width:100%}.fx-entry{font-size:14px}.fx-entry span{font-size:12px}.fx-foot button{font-size:13px;padding:9px 10px}
 }
 @media(max-width:390px){.fx-after small{display:none}.fx .fx-head small{display:none}.fx .fx-head h2:after{content:" · KST";font-size:11px;letter-spacing:0;font-weight:600}.fx-main{padding:15px}.fx-game{padding:13px}.fx-game .fx-foot{font-size:12px}.fx-controls button{font-size:12px;padding:10px 9px}.fx-controls select{font-size:12px}.fx-entry span{display:none}}
+
+#sg-home .fx a.fx-note{background:var(--card);color:var(--ink);border-color:var(--line)}

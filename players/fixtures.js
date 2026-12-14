@@ -69,7 +69,7 @@ function fixtureTools(){
  return {home,individual,catalogue,games,calendar}
 }
 (function initFixtures(){
- const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=document.querySelector('#fx-list'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
+ const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fx-list'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
  let ps=[],loaded=0,last='',sig='',view='all',player=''
  const track=(name,params)=>{if(typeof window.gtag==='function')window.gtag('event',name,params)}
@@ -96,7 +96,7 @@ function fixtureTools(){
  }else slot.replaceChildren(tmp.content)
  sig=html
  }
- if(board){
+ if(board&&picker){
  read()
  const change=()=>{const q=new URLSearchParams();if(player)q.set('player',player);if(view!=='all')q.set('view',view)
  history.pushState(null,'',location.pathname+(q.size?'?'+q:''));read();paint();track('schedule_filter',{player_id:player||'all',schedule_view:view})}
@@ -129,7 +129,7 @@ function fixtureTools(){
  const raw=await res.text()
  if(raw!==last){
  const items=JSON.parse(raw).players
- if(!Array.isArray(items)||items.length!==10||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)))throw Error()
+ if(!Array.isArray(items)||!items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)))throw Error()
  ps=items;paint();last=raw
  }
  if(notice)notice.hidden=true
