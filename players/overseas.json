@@ -11,20 +11,16 @@
       "subs": 2,
       "goals": 7,
       "assists": 15,
-      "minutes": null,
+      "minutes": 2552,
       "checked": "2026-12-14",
       "sources": [
-        [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
-        ],
         [
           "MLS 골·도움",
           "https://fantasy.mlssoccer.com/playoffs/2026/news/cavan-to-son-10-players-who-will-decide-the-audi-2026-mls-cup-playoffs"
         ],
         [
-          "정규리그 출전",
-          "https://nwww.newsis.com/view/NISX20261124_0003880343"
+          "MLS 정규리그 선발·출전 시간",
+          "https://manualoz.com/ko/k-weekly-2026-11-09-ko/"
         ]
       ],
       "latest": {
@@ -44,6 +40,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-13",
+          "title": "손흥민, 토트넘과 LAFC에서 함께한 요리스의 은퇴에 작별 인사",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261213013200007?section=sports%2Ffootball"
+        },
         {
           "date": "2026-12-03",
           "title": "손흥민의 시즌 종료, LAFC는 1라운드 3차전에서 탈락",
@@ -121,20 +123,24 @@
       "league": "라리가",
       "season": "2026/27",
       "pos": "MF",
-      "starts": 13,
+      "starts": 14,
       "subs": 3,
       "goals": 3,
       "assists": 2,
-      "minutes": 982,
+      "minutes": 1072,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "라리가 공식 기록",
+          "https://www.laliga.com/jugador/kang-in"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/lee-kang-in"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/ko/players/940976/lee-kang"
+        ],
+        [
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -162,6 +168,12 @@
         },
         {
           "date": "2026-12-14",
+          "title": "이강인이 돌아본 아틀레티코 첫 시즌, 리그 17경기 모두 출전",
+          "source": "포포투",
+          "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102264"
+        },
+        {
+          "date": "2026-12-14",
           "title": "발렌시아전 선발 이강인, 슈팅은 골대에 맞고 팀은 무승부",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261214000200007"
@@ -186,7 +198,11 @@
           "source": "https://www.atleticodemadrid.com/clasificacion-completo-primer-equipo/preview",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://news.coupang.com/archives/66784/"
+          }
         }
       ],
       "form": {
@@ -316,6 +332,12 @@
       "news": [
         {
           "date": "2026-12-12",
+          "title": "샬케 첫 골을 기록한 황희찬, 고젠스와 함께 전한 함부르크전 소감",
+          "source": "샬케 04 TV",
+          "url": "https://tv.schalke04.de/videos/01M996YQK9NA3DTZN7QBBAQMCM"
+        },
+        {
+          "date": "2026-12-12",
           "title": "황희찬, 예전에 뛰었던 함부르크를 상대로 샬케 첫 골",
           "source": "뉴시스",
           "url": "https://files.newsis.com/view/NISX20261212_0003906250"
@@ -439,16 +461,16 @@
       "subs": 6,
       "goals": 1,
       "assists": 0,
-      "minutes": 124,
+      "minutes": 97,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/1609329/yang-min-hyeok"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/yang-min-hyeok"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -456,7 +478,7 @@
         "opponent": "클럽 브뤼헤",
         "score": "1–2",
         "status": "명단 제외",
-        "source": "https://koreanleaguer.com/players/yang-min-hyeok",
+        "source": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si",
         "competition": "벨기에 프로리그",
         "review": {
           "date": "2026-12-14",
@@ -471,8 +493,8 @@
         {
           "date": "2026-12-14",
           "title": "양민혁, 클럽 브뤼헤전 출전 명단에서 제외",
-          "source": "코리안리거",
-          "url": "https://koreanleaguer.com/players/yang-min-hyeok"
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si"
         },
         {
           "date": "2026-10-12",
@@ -487,7 +509,7 @@
           "opponent": "헨트",
           "venue": "홈",
           "competition": "벨기에 프로리그",
-          "source": "https://www.proleague.be/teams/kvc-westerlo-15/fixtures-results",
+          "source": "https://www.kaagent.be/nl/team/first-team/kalender/kaa-gent/2026/2027",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": null
@@ -515,16 +537,16 @@
       "subs": 9,
       "goals": 3,
       "assists": 2,
-      "minutes": 327,
+      "minutes": 320,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/oh-hyeon-gyu"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -544,6 +566,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-13",
+          "title": "오현규, 베식타시의 가지안테프 원정 소집 명단에 포함",
+          "source": "베식타시",
+          "url": "https://www.bjk.com.tr/tr/haber/95875/futbol-a-takimimiz-gaziantepe-gitti.html"
+        },
         {
           "date": "2026-12-11",
           "title": "오현규가 최전방에서 90분을 뛴 베식타시, 레버쿠젠 원정에서 무득점",
@@ -598,19 +626,23 @@
       "season": "2026/27",
       "pos": "MF",
       "starts": 7,
-      "subs": 3,
+      "subs": 4,
       "goals": 2,
       "assists": 1,
-      "minutes": 523,
+      "minutes": 532,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "분데스리가 공식 기록",
+          "https://www.bundesliga.com/de/spieler/jae-sung-lee/profile"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/lee-jae-sung"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/523749/lee-jae-sung"
+        ],
+        [
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -643,7 +675,7 @@
           "opponent": "쾰른",
           "venue": "홈",
           "competition": "분데스리가",
-          "source": "https://servicecenter.mainz05.de/de/support/solutions/articles/204000047945-wann-startet-der-vorverkauf-der-heimspiele-",
+          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": {
@@ -675,12 +707,16 @@
       "subs": 4,
       "goals": 0,
       "assists": 0,
-      "minutes": null,
+      "minutes": 698,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho"
+        ],
+        [
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -713,7 +749,7 @@
           "opponent": "번리",
           "venue": "원정",
           "competition": "EFL 챔피언십",
-          "source": "https://www.stokecityfc.com/matches",
+          "source": "https://www.stokecityfc.com/news/2026/november/17/ticket-information-burnley",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": {
@@ -745,16 +781,16 @@
       "subs": 1,
       "goals": 1,
       "assists": 0,
-      "minutes": null,
+      "minutes": 637,
       "checked": "2026-12-14",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/1232253/lee-han-beom"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/lee-han-beom"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -762,7 +798,7 @@
         "opponent": "베스테를로",
         "score": "2–1",
         "status": "벤치 · 미출전",
-        "source": "https://zynktv.com/players",
+        "source": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si",
         "competition": "벨기에 프로리그",
         "review": {
           "date": "2026-12-14",
@@ -777,8 +813,8 @@
         {
           "date": "2026-12-14",
           "title": "이한범, 베스테를로전 교체 명단에 들었지만 출전 기회는 없어",
-          "source": "시즌 기록",
-          "url": "https://zynktv.com/players"
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si"
         },
         {
           "date": "2026-12-09",
@@ -821,16 +857,16 @@
       "subs": 7,
       "goals": 5,
       "assists": 4,
-      "minutes": 970,
+      "minutes": 963,
       "checked": "2026-12-14",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/eom-ji-sung"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/ko/players/1107283/eom-ji-sung"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -850,6 +886,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-14",
+          "title": "엄지성, 스완지 감독 교체 뒤 리그 세 경기에서 세 골",
+          "source": "인터풋볼",
+          "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=700604"
+        },
         {
           "date": "2026-12-13",
           "title": "엄지성, 찰턴전 후반 23분 동점골로 리그 5호 골 기록",
@@ -895,16 +937,16 @@
       "subs": 2,
       "goals": 1,
       "assists": 1,
-      "minutes": 1082,
+      "minutes": 1083,
       "checked": "2026-12-14",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/minsu-kim"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/1684578/min-su-kim"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -943,7 +985,7 @@
           "opponent": "하츠",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/?page_id=7",
+          "source": "https://spfl.co.uk/clubs/rangers/fixtures",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": {
@@ -1017,7 +1059,7 @@
           "opponent": "애버딘",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/?page_id=7",
+          "source": "https://spfl.co.uk/clubs/aberdeen/fixtures",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": {
@@ -1049,16 +1091,16 @@
       "subs": 7,
       "goals": 1,
       "assists": 0,
-      "minutes": 499,
+      "minutes": 494,
       "checked": "2026-12-14",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/paik-seung-ho"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/848102/paik-seung-ho"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
@@ -1091,7 +1133,7 @@
           "opponent": "웨스트햄 유나이티드",
           "venue": "홈",
           "competition": "EFL 챔피언십",
-          "source": "https://www.efl.com/embeds/fixtures/",
+          "source": "https://www.whufc.com/en/matches/mens-team/fixtures/english-football-league-championship",
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": {
@@ -1168,7 +1210,11 @@
           "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": {
+            "name": "SPOTV",
+            "type": "league",
+            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+          }
         }
       ],
       "form": {
@@ -1244,7 +1290,11 @@
           "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": {
+            "name": "SPOTV",
+            "type": "league",
+            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+          }
         }
       ],
       "form": {
@@ -1298,6 +1348,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-13",
+          "title": "카스트로프가 직접 돌아본 프랑크푸르트전 무승부",
+          "source": "보루시아 묀헨글라트바흐 TV",
+          "url": "https://tv.borussia.de/app.php/detail/list/63?videoId=30532"
+        },
         {
           "date": "2026-12-13",
           "title": "옌스 카스트로프, 프랑크푸르트와 비긴 홈경기에서 풀타임",
@@ -1472,7 +1528,11 @@
           "source": "https://www.crvenazvezdafk.com/en/utakmice/crvena-zvezda---trabzonspor",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": {
+            "name": "SPOTV",
+            "type": "league",
+            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+          }
         }
       ],
       "form": {
@@ -1480,9 +1540,9 @@
         "games": [
           {"date":"2026-12-11","opponent":"이베리아 1999","competition":"UEFA 콘퍼런스리그","score":"1–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"젤레즈니차르 판체보","competition":"세르비아 수페르리가","score":"3–0","status":"교체","minutes":7,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-02","opponent":"슬로벤 루마","competition":"세르비아컵 16강","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":null,"source":"https://www.crvenazvezdafk.com/sr-latn/vesti/sloven---crvena-zvezda-2-3-0-2"},
           {"date":"2026-11-29","opponent":"노비 파자르","competition":"세르비아 수페르리가","score":"3–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-27","opponent":"헨트","competition":"UEFA 콘퍼런스리그","score":"1–1","status":"교체","minutes":2,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-21","opponent":"라드니크 수르둘리차","competition":"세르비아 수페르리가","score":"2–0","status":"교체","minutes":19,"goals":0,"assists":0,"rating":6.2}
+          {"date":"2026-11-27","opponent":"헨트","competition":"UEFA 콘퍼런스리그","score":"1–1","status":"교체","minutes":2,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
@@ -1567,20 +1627,24 @@
       "league": "프리메이라리가",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 7,
+      "starts": 8,
       "subs": 1,
       "goals": 1,
       "assists": 1,
-      "minutes": 535,
+      "minutes": 605,
       "checked": "2026-12-14",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/song-min-kyu"
+          "리가 포르투갈 공식 기록",
+          "https://www.ligaportugal.pt/jogador/86288/minkyu-song/20262027/88"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/927102/min-kyu-song"
+        ],
+        [
+          "Scorebase 리그 기록",
+          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
