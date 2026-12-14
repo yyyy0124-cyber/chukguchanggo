@@ -8,7 +8,7 @@
  const oldNav=window.navTo;window.navTo=function(view){if(view==='part')view='home';if(view==='mag'){location.href='/mag/';return false;}return oldNav(view);};
  const oldArticle=window.openArticle;window.openArticle=function(id){if(articles.includes(id)){location.href='/mag/'+id+'/';return false;}return oldArticle(id);};
  window.navToolA=function(id){window.navTool(id);return false;};
- document.querySelectorAll('a[data-nav=part],a[href="/players/korean/"]').forEach(a=>a.closest('li')?a.closest('li').remove():a.remove());
+ document.querySelectorAll('a[data-nav=part]').forEach(a=>a.closest('li')?a.closest('li').remove():a.remove());
  document.querySelectorAll('[data-view=transfer] .note').forEach(n=>{if(n.querySelector('a[onclick*="part"]'))n.remove();});
  document.querySelector('#sg-community-sec')?.remove();
  document.querySelectorAll('[data-view=part],#sg-sheet,#sg-sheet-backdrop').forEach(el=>el.hidden=true);
