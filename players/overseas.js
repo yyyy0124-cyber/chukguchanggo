@@ -84,7 +84,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#last-game">직전 경기</a><a href="#form">최근 5경기</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 →</a></nav>
  <div id="fx-slot"></div>
  ${g?`<h2 id="last-game">최근 경기 활약과 평점</h2><div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)} · 소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div>
- <a class="mr-more" href="/players/schedule/?view=results">해외파 전체 경기 요약·평점 →</a>`:''}
+ <a class="mr-more" href="/players/reviews/?player=${h(p.id)}">최근 5경기 활약 분석 →</a> <a class="mr-more" href="/players/schedule/?view=results">전체 결과·평점 →</a>`:''}
  ${formView(p,h)}
  <h2 id="news">${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
 }

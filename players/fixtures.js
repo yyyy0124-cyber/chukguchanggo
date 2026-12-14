@@ -93,7 +93,7 @@ function participants(g,personal=false){
  ${participants(g)}
  <div class="fx-match">${versus(g)}</div>
  <div class="fx-tv">${h(g.competition)} · ${h(g.venue)}　${broadcast(g.broadcast)}</div></div>
- <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${results}">최근 활약·평점 <span>→</span></a></div></div>${story}${leaders(ps)}`
+ <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="/players/reviews/${personal?'?filter=saved':''}">경기 리뷰·분석 <span>→</span></a></div></div>${story}${leaders(ps)}`
  }
  function catalogue(ps,now,player,mode,saved=[],order="recent"){
  const list=player==='saved'?saved:ps.filter(p=>!player||p.id===player)
