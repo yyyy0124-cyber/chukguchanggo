@@ -62,9 +62,10 @@ ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
 <header class="hd"><a href="/" style="display:flex;align-items:center;gap:10px">
 <img src="../brand-logo.png" alt="축구창고 로고" width="42" height="42" style="border-radius:50%">
 <span>축구<b>창고</b></span></a>
-<div class="sub">축구 팬을 위한 무료 축구 도구 · 축구 뉴스 · 이적 소식</div></header>
+<div class="sub">경기 해설 · 선수 기록 분석 · 언론사 소식</div></header>
 <main class="wrap">
 <h1>축구창고 경기 해설</h1>
+<p class="lead">스코어만으로 알기 어려운 한 장면을 골라 경기 기록과 대조합니다. 글마다 원자료와 계산 근거를 남깁니다. <a href="/about.html#editing">편집 기준 보기</a></p>
 <ul id="briefs"><!-- brief-list -->
 <li><a href="/news/2026-12-14/"><time>2026-12-14</time> 이강인 발렌시아전, 선제골을 만든 크로스가 왜 도움은 아닐까?</a></li>
 </ul>
@@ -76,15 +77,17 @@ button.onclick=()=>{const expanded=list.classList.toggle('all');button.setAttrib
 </script>
 <a href="/news/feed.xml">경기 해설 RSS 구독 ↗</a>
 <section class="card" style="margin:20px 0"><h2 style="margin-top:0">축구창고가 기록을 읽는 법</h2>
+<p><a href="/players/minutes/"><strong>이강인과 이영준 모두 5경기 출전, 129분 차이가 난 이유 →</strong></a></p>
+<p>최근 다섯 경기의 출전 시간을 선발과 교체로 나눠 살펴봅니다. 선수 이름을 누르면 어떤 경기에서 차이가 났는지 확인할 수 있습니다.</p>
 <p><a href="/mag/wchistory/"><strong>역대 월드컵 결승 22경기, 몇 번이나 연장까지 갔을까? →</strong></a></p>
 <p>한 경기에서 생긴 질문을 골라 장면을 직접 세어 보세요.</p>
 <p><a href="/players/schedule/">경기 일정·중계 ↗</a>　<a href="/players/korean/">해외파 소식·기록 ↗</a>　<a href="/teams/">팀별 관전 노트 ↗</a></p></section>
-<h2>최근 축구 뉴스</h2>
+<h2>언론사 최신 기사</h2>
 <p class="lead" id="recent-state" role="status">최근 72시간 기사 · 한국시간 기준</p>
 <div class="card"><ul id="recent-items"><li><a href="/#sg-newslinks-sec">홈에서 축구 소식 확인하기 →</a></li></ul></div>
 <p style="margin:18px 0"><a href="/mag/gwangju-seoul-e-2026/">광주–서울 이랜드 승강전 해설 →</a></p><p style="margin:18px 0"><a href="/mag/ucl/">챔스 진출 방식 알아보기</a> · <a href="/tools/aggregate/">챔스 합산 점수 계산기 →</a></p>
-<h2>날짜별 축구 뉴스 보관함</h2>
-<p class="lead">월을 펼치면 당시 모은 외부 기사와 영상 링크가 나옵니다. 직접 작성한 경기 해설은 이 페이지 상단에서 볼 수 있습니다.</p>
+<h2>이전 기사 찾기</h2>
+<p class="lead">지난 기사와 영상 링크는 수집일 기준으로 정리했습니다.</p>
 <script>
 (async()=>{
  const list=document.getElementById('recent-items'),status=document.getElementById('recent-state');
@@ -116,119 +119,7 @@ button.onclick=()=>{const expanded=list.classList.toggle('all');button.setAttrib
  finally{clearTimeout(timer)}
 })();
 </script>
-<details class="card"><summary style="font-weight:bold;cursor:pointer;padding:7px">2026년 11월 외부 기사 모음 · 9일</summary><ul>
-<li><a href="/news/2026-11-12/">2026-11-12 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-10/">2026-11-10 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-07/">2026-11-07 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-06/">2026-11-06 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-05/">2026-11-05 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-04/">2026-11-04 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-03/">2026-11-03 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-02/">2026-11-02 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-11-01/">2026-11-01 축구 뉴스 정리</a></li>
-</ul></details>
-<details class="card"><summary style="font-weight:bold;cursor:pointer;padding:7px">2026년 10월 외부 기사 모음 · 28일</summary><ul>
-<li><a href="/news/2026-10-31/">2026-10-31 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-30/">2026-10-30 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-29/">2026-10-29 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-28/">2026-10-28 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-27/">2026-10-27 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-26/">2026-10-26 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-25/">2026-10-25 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-24/">2026-10-24 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-23/">2026-10-23 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-22/">2026-10-22 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-21/">2026-10-21 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-20/">2026-10-20 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-19/">2026-10-19 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-17/">2026-10-17 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-16/">2026-10-16 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-15/">2026-10-15 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-14/">2026-10-14 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-13/">2026-10-13 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-12/">2026-10-12 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-10/">2026-10-10 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-09/">2026-10-09 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-08/">2026-10-08 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-07/">2026-10-07 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-06/">2026-10-06 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-05/">2026-10-05 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-03/">2026-10-03 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-02/">2026-10-02 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-10-01/">2026-10-01 축구 뉴스 정리</a></li>
-</ul></details>
-<details class="card"><summary style="font-weight:bold;cursor:pointer;padding:7px">2026년 9월 외부 기사 모음 · 29일</summary><ul>
-<li><a href="/news/2026-09-30/">2026-09-30 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-29/">2026-09-29 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-28/">2026-09-28 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-27/">2026-09-27 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-26/">2026-09-26 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-24/">2026-09-24 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-23/">2026-09-23 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-22/">2026-09-22 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-21/">2026-09-21 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-20/">2026-09-20 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-19/">2026-09-19 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-18/">2026-09-18 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-17/">2026-09-17 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-16/">2026-09-16 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-15/">2026-09-15 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-14/">2026-09-14 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-13/">2026-09-13 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-12/">2026-09-12 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-11/">2026-09-11 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-10/">2026-09-10 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-09/">2026-09-09 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-08/">2026-09-08 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-07/">2026-09-07 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-06/">2026-09-06 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-05/">2026-09-05 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-04/">2026-09-04 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-03/">2026-09-03 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-02/">2026-09-02 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-09-01/">2026-09-01 축구 뉴스 정리</a></li>
-</ul></details>
-<details class="card"><summary style="font-weight:bold;cursor:pointer;padding:7px">2026년 8월 외부 기사 모음 · 31일</summary><ul>
-<li><a href="/news/2026-08-31/">2026-08-31 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-30/">2026-08-30 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-29/">2026-08-29 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-28/">2026-08-28 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-27/">2026-08-27 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-26/">2026-08-26 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-25/">2026-08-25 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-24/">2026-08-24 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-23/">2026-08-23 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-22/">2026-08-22 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-21/">2026-08-21 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-20/">2026-08-20 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-19/">2026-08-19 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-18/">2026-08-18 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-17/">2026-08-17 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-16/">2026-08-16 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-15/">2026-08-15 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-14/">2026-08-14 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-13/">2026-08-13 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-12/">2026-08-12 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-11/">2026-08-11 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-10/">2026-08-10 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-09/">2026-08-09 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-08/">2026-08-08 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-07/">2026-08-07 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-06/">2026-08-06 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-05/">2026-08-05 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-04/">2026-08-04 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-03/">2026-08-03 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-02/">2026-08-02 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-08-01/">2026-08-01 축구 뉴스 정리</a></li>
-</ul></details>
-<details class="card"><summary style="font-weight:bold;cursor:pointer;padding:7px">2026년 7월 외부 기사 모음 · 6일</summary><ul>
-<li><a href="/news/2026-07-31/">2026-07-31 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-07-30/">2026-07-30 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-07-29/">2026-07-29 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-07-28/">2026-07-28 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-07-27/">2026-07-27 축구 뉴스 정리</a></li>
-<li><a href="/news/2026-07-26/">2026-07-26 축구 뉴스 정리</a></li>
-</ul></details>
+<a class="cta" href="/news/archive/">지난 외부 기사·영상 보관함 →</a>
 <a class="cta" href="/#intl">홈에서 최근 기사 확인하기 →</a>
 </main>
 <footer class="ft">

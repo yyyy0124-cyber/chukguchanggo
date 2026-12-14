@@ -74,10 +74,6 @@
   html[data-font="batang"]{--font:'Gowun Batang','Batang',serif}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1140px;margin:0 auto;padding:0 16px}
-  .ad-slot{display:none} /* 애드센스 승인 후: 이 줄을 지우고 각 슬롯에 광고 코드를 넣으세요 */
-  .ad-slot-design{background:repeating-linear-gradient(45deg,var(--ad1),var(--ad1) 12px,var(--ad2) 12px,var(--ad2) 24px);
-    border:2px dashed var(--ad-border);border-radius:8px;display:flex;align-items:center;justify-content:center;
-    color:var(--ad-text);font-size:13px;font-weight:bold;text-align:center}
   header{background:linear-gradient(135deg,var(--hd1) 0%,var(--hd2) 100%);color:#fff}
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px}
   .logo{font-size:24px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center}
@@ -233,7 +229,6 @@
   .pno2{font-weight:800;color:var(--sub);width:24px;text-align:center;flex-shrink:0;font-style:italic}
   .rk-top .pno2{color:var(--pitch);font-size:17px}
   .ricon{flex-shrink:0}
-  .ad-top{height:90px;max-width:728px;margin:20px auto}
   h1.page{font-size:26px;margin:8px 0 4px;letter-spacing:-.5px}
   p.lead{color:var(--sub);font-size:15px;margin-bottom:24px}
 
@@ -376,8 +371,6 @@
 
   aside .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
   aside h3{font-size:15px;margin-bottom:10px;color:var(--brand)}
-  .ad-side{height:250px;max-width:300px;margin:0 auto}
-  .ad-side2{height:600px;max-width:300px;margin:0 auto}
   .cta{background:linear-gradient(120deg,var(--green),var(--pitch));color:#fff;border-radius:10px;padding:18px;font-size:14px}
   .cta b{display:block;margin-bottom:6px}
   .cta a{display:inline-block;margin-top:10px;background:#fff;color:var(--green);font-weight:700;
@@ -620,7 +613,16 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=home2"></script><link rel="stylesheet" href="/my-home.css?v=1"><script defer src="/recent.js?v=profile1"></script><script defer src="/my-home.js?v=1"></script><script defer src="/players/fixtures.js?v=front2"></script><link rel="stylesheet" href="/matchday-front.css?v=2"></head>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=home2"></script><link rel="stylesheet" href="/my-home.css?v=1"><script defer src="/recent.js?v=profile1"></script><script defer src="/my-home.js?v=1"></script><script defer src="/players/fixtures.js?v=front2"></script><link rel="stylesheet" href="/matchday-front.css?v=2"><style>
+html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;padding:18px 22px;border-radius:17px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);text-decoration:none;line-height:1.5;min-width:0;word-break:keep-all}
+#sg-home .cc-minute-lead small,#sg-home .cc-minute-lead div:first-child span{font-size:13px;font-weight:700;color:var(--cc-key)}
+#sg-home .cc-minute-lead strong{display:block;font-size:clamp(17px,2vw,21px);margin:4px 0 6px;letter-spacing:-.05em}
+#sg-home .cc-minute-lead:hover strong{text-decoration:underline}
+#sg-home .cc-bars span{display:grid;grid-template-columns:auto 1fr 47px;align-items:center;gap:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#sg-home .cc-bars span+span{margin-top:12px}
+#sg-home .cc-bars i{height:10px;border-radius:8px;background:linear-gradient(to right,var(--cc-key) var(--w),var(--cc-line) var(--w))}
+@media(max-width:670px){html body #sg-home .cc-minute-lead{grid-template-columns:1fr;padding:16px;gap:12px}}
+</style></head>
 <body>
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -683,8 +685,7 @@ if(GA_ID){
 
 
 <div class="wrap">
-  <!-- 광고 슬롯 ① 리더보드 -->
-  <div class="ad-slot ad-top">광고 슬롯 ① 리더보드 728×90 — 애드센스 코드 삽입 위치</div>
+
 
 
 
@@ -703,9 +704,18 @@ if(GA_ID){
           </a>
           
         </div>
+        <a class="cc-minute-lead" href="/players/minutes/">
+  <div><small>축구창고 기록 분석　 /　12.14</small>
+    <strong>둘 다 5경기 출전, 왜 129분 차이 났을까?</strong>
+    <span>해외파 선수별 출전 시간 비교하기 →</span></div>
+  <div class="cc-bars" aria-label="12월 14일 기준 최근 5경기 출전 시간">
+    <span>이강인 <i style="--w:72.667%"></i> 327분</span>
+    <span>이영준 <i style="--w:44%"></i> 198분</span>
+  </div>
+</a>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec">
-          <div class="sg-sechead"><div><h2 class="sec" style="margin:0">최신 뉴스</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">경기 해설 →</a></div>
+          <div class="sg-sechead"><div><h2 class="sec" style="margin:0">언론사 최신 뉴스</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">경기 해설 →</a></div>
           <div class="hr-filters" role="group" aria-label="뉴스 분야 선택">
             <button type="button" data-news-filter="all" aria-pressed="true">전체</button>
             <button type="button" data-news-filter="intl" aria-pressed="false">해외축구</button>
@@ -1032,16 +1042,13 @@ if(GA_ID){
     </main>
 
     <aside>
-      <!-- 광고 슬롯 ③ -->
-      <div class="box" style="padding:8px">
-        <div class="ad-slot ad-side">광고 슬롯 ③<br>사각형 300×250</div>
-      </div>
+
 
       <div class="box hr-side-tools">
         <h3>🧰 오늘의 도구</h3>
         <div id="tool-spot"></div>
         <div class="tqgrid" id="tool-quick"></div>
-        <div style="text-align:right;margin-top:8px"><a href="/tools/" onclick="return navTo('tools')" style="font-size:12px;font-weight:700;color:var(--pitch)">61종 전체 보기 →</a></div>
+        <div style="text-align:right;margin-top:8px"><a href="/tools/" onclick="return navTo('tools')" style="font-size:12px;font-weight:700;color:var(--pitch)">도구 전체 보기 →</a></div>
       </div>
 
       <div class="box hr-side-dday">
@@ -1066,10 +1073,7 @@ if(GA_ID){
         </div>
       </div>
 
-      <!-- 광고 슬롯 ④ -->
-      <div class="box" style="padding:8px">
-        <div class="ad-slot ad-side2">광고 슬롯 ④<br>하프페이지 300×600</div>
-      </div>
+
     </aside>
   </div>
 </div>

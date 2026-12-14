@@ -18,8 +18,25 @@ case 'dues-calc':{let income=v.fee*v.n,balance=v.carry+income-v.spent;return `�
 case 'tourney-draw':return bracket(names(v.names),rng).map((r,i)=>`${i+1}번 대진: ${r[0]}${r[1]?' vs '+r[1]:' · 부전승'}`).join('\n');
 case 'equal-time':need(v.n>=v.court,'전체 인원이 동시 출전 인원보다 적습니다.');return `1인 평균 출전 ${duration(v.t*60*v.court/v.n)}\n휴식 ${duration(v.t*60*(1-v.court/v.n))}\n총 배분할 시간 ${fmt(v.t*v.court)}인·분. 초 단위 반올림으로 합계에 차이가 생길 수 있습니다.`;
 case 'mvp-count':{let tally=new Map();for(let l of v.raw.trim().split('\n')){let m=l.trim().match(/^(.+?)\s+(\d+)$/);need(m,'각 줄을 “이름 표수” 형태로 입력하세요.');let n=+m[2];need(Number.isSafeInteger(n)&&n<=1000000,'표수가 너무 큽니다.');tally.set(m[1],(tally.get(m[1])||0)+n);}let rows=[...tally].sort((a,b)=>b[1]-a[1]),total=rows.reduce((s,x)=>s+x[1],0),rank=0;return rows.map((x,i)=>{if(!i||x[1]!==rows[i-1][1])rank=i+1;return `${rank}위 ${x[0]} · ${x[1]}표 (${total?fmt(x[1]/total*100):0}%)`;}).join('\n')+`\n총 ${total}표`;}
-case 'ga-point':return `공격포인트 ${v.g+v.a}개 · 경기당 ${fmt((v.g+v.a)/v.m)}개`;
-case 'goal-pace':need(v.total>=v.m,'전체 경기는 치른 경기 이상이어야 합니다.');return `시즌 환산 ${fmt(v.g/v.m*v.total)}골 · 실제 예상 기록이 아닌 단순 환산`;
+case 'ga-point':{
+ const count=v.g+v.a;
+ let result='공격포인트 '+count+'개 · 경기당 '+fmt(count/v.m)+'개';
+ if(v.mins!=null){
+   need(Number.isInteger(v.mins)&&v.mins>0,'출전 시간을 분 단위로 확인하세요.');
+   result+='\n90분당 '+fmt(90*count/v.mins)+'개 · 경기당 평균 '+fmt(v.mins/v.m)+'분 출전';
+ }
+ return result;
+}
+case 'goal-pace':{
+ need(v.total>=v.m,'전체 경기는 치른 경기 이상이어야 합니다.');
+ let result='시즌 환산 '+fmt(v.g/v.m*v.total)+'골 · 현재 페이스 기준';
+ if(v.target!=null){
+   need(Number.isInteger(v.target)&&v.target>0,'목표 골을 양의 정수로 입력하세요.');
+   const left=v.total-v.m, gap=v.target-v.g;
+   result+='\n'+(gap<=0?'목표 '+v.target+'골을 달성했어요.':left===0?'남은 경기가 없습니다. 목표까지 '+gap+'골이 부족해요.':'남은 '+left+'경기에서 '+gap+'골 필요 · 경기당 약 '+fmt(gap/left)+'골');
+ }
+ return result;
+}
 case 'card-pace':return `경기당 ${fmt(v.y/v.m)}장\n목표까지 ${Math.max(0,v.target-v.y)}장 · ${v.y>=v.target?'목표 장수 도달':v.y===0?'현재 0장이므로 도달 경기 수를 계산할 수 없습니다.':'같은 비율 가정 시 약 '+fmt((v.target-v.y)/(v.y/v.m))+'경기'}`;
 case 'sprint-speed':return `구간 평균 ${fmt(v.d/v.t)}m/s · ${fmt(v.d/v.t*3.6)}km/h`;
 case 'field-area':return `축구장 약 ${fmt(v.a/7140)}개 · 비교 크기 105×68m`;
@@ -46,7 +63,11 @@ const api={calculate,bracket,pkState,stamp,shuffle};if(typeof module!=='undefine
 if(typeof document==='undefined')return;
 let timer=null,history=[],quizIndex=0,quizScore=0,answered=false;
 const stop=()=>{clearInterval(timer);timer=null;};window.addEventListener('pagehide',stop);
-const search=document.getElementById('lookup');if(search){const rows=[...document.querySelectorAll('tbody tr')],status=document.getElementById('search-status');search.addEventListener('input',()=>{let n=0;for(const row of rows){row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());if(!row.hidden)n++;}status.textContent=n?`${n}개 항목`:'검색 결과가 없습니다.';});return;}
+const search=document.getElementById('lookup');if(search){const rows=[...document.querySelectorAll('tbody tr')],status=document.getElementById('search-status');search.addEventListener('input',()=>{let n=0;for(const row of rows){const clean=s=>s.toLowerCase().replace(/\s/g,'');
+ const aliases={'맨유':'맨체스터유나이티드','맨시티':'맨체스터시티','인테르':'인터밀란','뮌헨':'바이에른뮌헨','아스날':'아스널','바르샤':'바르셀로나'};
+ const term=clean(search.value);
+ const match=location.pathname.includes('/number-mean/') && /^\d+번?$/.test(term);
+ row.hidden=match?!row.cells[0].textContent.split('·').some(x=>parseInt(x,10)===parseInt(term,10)):!clean(row.textContent).includes(Object.hasOwn(aliases,term)?aliases[term]:term);if(!row.hidden)n++;}status.textContent=n?`${n}개 항목`:'검색 결과가 없습니다.';});return;}
 const form=document.getElementById('tool-form');if(!form)return;
 const id=location.pathname.split('/')[2],result=document.getElementById('tool-result'),actions=document.getElementById('tool-actions'),copy=document.getElementById('copy-result');
 let catalog;
@@ -58,6 +79,11 @@ const questions=[['4-3-3에서 골키퍼를 제외한 선수 수는?', ['10명',
 function renderQuiz(){actions.replaceChildren();if(quizIndex===questions.length){show(`5문제 중 ${quizScore}개 정답. 아래 초기화로 다시 풀 수 있습니다.`);return;}answered=false;let q=questions[quizIndex];show(`${quizIndex+1}/5 · ${q[0]}`);q[1].forEach((answer,i)=>button(answer,()=>{if(answered)return;answered=true;if(i===q[2])quizScore++;show((i===q[2]?'정답입니다. ':'다시 확인해 보세요. ')+q[3]);[...actions.children].forEach(b=>b.disabled=true);button('다음 문제',()=>{quizIndex++;renderQuiz();});}));}
 async function run(e){e?.preventDefault();await ready;if(!catalog)return;if(!form.reportValidity())return;stop();actions.replaceChildren();try{
  let v={};for(let f of catalog.fields){let raw=form.elements.namedItem(f.k).value;need(raw.trim()!=='','입력값을 채워 주세요.');if(f.type==='number'){v[f.k]=Number(raw);need(Number.isFinite(v[f.k])&&v[f.k]>=f.min&&v[f.k]<=f.max,'입력 범위를 확인하세요.');if(f.step===1)need(Number.isInteger(v[f.k]),'인원·횟수·원 금액은 정수로 입력하세요.');}else if(f.type==='select'&&f.opts.every(x=>typeof x[0]==='number'))v[f.k]=Number(raw);else v[f.k]=raw;}
+ const extra=id==='ga-point'?'mins':id==='goal-pace'?'target':null;
+ if(extra){
+   const input=form.elements.namedItem(extra);
+   if(input?.value)v[extra]=input.valueAsNumber;
+ }
  result.dataset.export='ok';if(id==='pk-helper'){renderPK();return;}
  if(id==='fanquiz'){renderQuiz();return;}
  if(id==='formation'){result.hidden=false;copy.hidden=true;result.innerHTML='<p>↑ 공격 방향</p><div class="pitch">'+v.shape.split('-').reverse().concat(['1']).map((n,i)=>'<div class="pitch-row">'+Array.from({length:+n},(_,j)=>'<span>'+(i===v.shape.split('-').length?'GK':'●')+'</span>').join('')+'</div>').join('')+'</div>';return;}
