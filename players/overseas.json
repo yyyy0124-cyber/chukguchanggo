@@ -429,6 +429,16 @@
           "broadcast": null
         },
         {
+          "kickoff": "2026-12-22T05:45:00+09:00",
+          "opponent": "파말리캉",
+          "venue": "원정",
+          "competition": "프리메이라리가",
+          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=1",
+          "checked": "2026-12-15",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
           "kickoff": "2026-12-29T05:45:00+09:00",
           "opponent": "CD 나시오날",
           "venue": "홈",
@@ -534,38 +544,44 @@
       "season": "2026/27",
       "pos": "FW",
       "starts": 2,
-      "subs": 9,
-      "goals": 3,
+      "subs": 10,
+      "goals": 5,
       "assists": 2,
-      "minutes": 320,
-      "checked": "2026-12-14",
+      "minutes": 341,
+      "checked": "2026-12-15",
       "sources": [
         [
-          "FotMob 리그 기록",
+          "FotMob 쉬페르리그 기록",
           "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "베식타시 가지안테프전 공식 기록",
+          "https://www.bjk.com.tr/en/mac_merkezi/canli/25536"
         ]
       ],
       "latest": {
-        "date": "2026-12-11",
-        "opponent": "바이어 레버쿠젠",
-        "score": "0–4",
-        "status": "선발 90분",
-        "source": "https://sports.khan.co.kr/article/202612110841003/amp",
-        "competition": "UEFA 유로파리그",
+        "date": "2026-12-15",
+        "opponent": "가지안테프",
+        "score": "3–1",
+        "status": "교체 21분 · 2골",
+        "source": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536",
+        "competition": "튀르키예 쉬페르리그",
         "review": {
-          "date": "2026-12-11",
-          "opponent": "바이어 레버쿠젠",
-          "summary": "직전 리그 경기에서 교체로 나와 두 골을 넣은 오현규가 이번엔 최전방을 맡았다. 레버쿠젠 원정에서는 득점 없이 경기를 마쳤다.",
-          "source": "https://sports.khan.co.kr/article/202612110841003/amp",
-          "rating": 6,
+          "date": "2026-12-15",
+          "opponent": "가지안테프",
+          "summary": "0–0이던 후반 24분 교체로 들어간 오현규는 5분 뒤 흘러나온 공을 골문 오른쪽 위로 차 넣었다. 4분 뒤에는 골문 앞에서 한 골을 더 넣어 2–0으로 앞서게 했다.",
+          "source": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536",
+          "rating": 8.5,
           "fotmob": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
         }
       },
       "news": [
+        {
+          "date": "2026-12-15",
+          "title": "오현규, 교체 투입 뒤 4분 간격으로 두 골…베식타시 3–1 승리",
+          "source": "베식타시",
+          "url": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536"
+        },
         {
           "date": "2026-12-13",
           "title": "오현규, 베식타시의 가지안테프 원정 소집 명단에 포함",
@@ -587,16 +603,6 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-15T02:00:00+09:00",
-          "opponent": "가지안테프",
-          "venue": "원정",
-          "competition": "튀르키예 쉬페르리그",
-          "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25536",
-          "checked": "2026-12-14",
-          "lineup": null,
-          "broadcast": null
-        },
-        {
           "kickoff": "2026-12-21T01:00:00+09:00",
           "opponent": "리제스포르",
           "venue": "홈",
@@ -605,16 +611,26 @@
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-25T02:30:00+09:00",
+          "opponent": "에스키셰히르스포르",
+          "venue": "홈",
+          "competition": "튀르키예컵 5라운드",
+          "source": "https://www.tff.org/Default.aspx?macId=376890&pageId=29",
+          "checked": "2026-12-15",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
         "source": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu",
         "games": [
+          {"date":"2026-12-15","opponent":"가지안테프","competition":"튀르키예 쉬페르리그","score":"3–1","status":"교체","minutes":21,"goals":2,"assists":0,"rating":8.5,"source":"https://www.bjk.com.tr/en/mac_merkezi/canli/25536"},
           {"date":"2026-12-11","opponent":"바이어 레버쿠젠","competition":"UEFA 유로파리그","score":"0–4","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6},
           {"date":"2026-12-06","opponent":"삼순스포르","competition":"튀르키예 쉬페르리그","score":"6–2","status":"교체","minutes":45,"goals":2,"assists":1,"rating":9.2},
           {"date":"2026-12-01","opponent":"갈라타사라이","competition":"튀르키예 쉬페르리그","score":"1–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-27","opponent":"하포엘 베르셰바","competition":"UEFA 유로파리그","score":"2–1","status":"선발","minutes":59,"goals":0,"assists":0,"rating":6.2},
-          {"date":"2026-11-22","opponent":"코니아스포르","competition":"튀르키예 쉬페르리그","score":"4–2","status":"교체","minutes":1,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-11-27","opponent":"하포엘 베르셰바","competition":"UEFA 유로파리그","score":"2–1","status":"선발","minutes":59,"goals":0,"assists":0,"rating":6.2}
         ]
       }
     },
@@ -968,9 +984,9 @@
       "news": [
         {
           "date": "2026-12-14",
-          "title": "김민수, 선제골 돕고 결승골까지 넣으며 레인저스에서 첫 우승",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261214023400007"
+          "title": "김민수, 레인저스 리그컵 우승 이끌고 결승전 최우수선수 선정",
+          "source": "SPFL",
+          "url": "https://spfl.co.uk/news/rangers-win-premier-sports-cup"
         },
         {
           "date": "2026-12-03",
@@ -986,12 +1002,12 @@
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/rangers/fixtures",
-          "checked": "2026-12-14",
+          "checked": "2026-12-15",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV · SPOTV NOW",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
+            "name": "SPOTV NOW · SPOTV Prime",
+            "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
       ],
@@ -1060,12 +1076,12 @@
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/aberdeen/fixtures",
-          "checked": "2026-12-14",
+          "checked": "2026-12-15",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV · SPOTV NOW",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
+            "name": "SPOTV NOW · SPOTV Prime",
+            "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
       ],
@@ -1189,7 +1205,7 @@
           "opponent": "코펜하겐",
           "summary": "전반 21분 프리킥 이후 흐른 공을 조규성이 왼발로 밀어 넣었다. 이 골이 결승골이 되면서 미트윌란이 덴마크컵 4강에 올랐다.",
           "source": "https://imnews.imbc.com/news/2026/sports/article/10000315_36947.html",
-          "rating": 8,
+          "rating": 8.1,
           "fotmob": "https://www.fotmob.com/players/1026781/gue-sung-cho"
         }
       },
@@ -1208,19 +1224,19 @@
           "venue": "홈",
           "competition": "UEFA 콘퍼런스리그",
           "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
-          "checked": "2026-12-14",
+          "checked": "2026-12-15",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV",
-            "type": "league",
-            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+            "name": "SPOTV NOW · SPOTV Prime",
+            "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
       ],
       "form": {
         "source": "https://www.fotmob.com/players/1026781/gue-sung-cho",
         "games": [
-          {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"선발","minutes":61,"goals":1,"assists":0,"rating":8},
+          {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"선발","minutes":61,"goals":1,"assists":0,"rating":8.1},
           {"date":"2026-12-11","opponent":"링컨 레드 임프스","competition":"UEFA 콘퍼런스리그","score":"4–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/matches/fc-midtjylland-vs-lincoln-red-imps-fc/1y9wpy5s"},
           {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"선발","minutes":65,"goals":0,"assists":1,"rating":7.6},
           {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"교체","minutes":32,"goals":0,"assists":0,"rating":6.2},
@@ -1288,12 +1304,12 @@
           "venue": "홈",
           "competition": "UEFA 콘퍼런스리그",
           "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
-          "checked": "2026-12-14",
+          "checked": "2026-12-15",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV",
-            "type": "league",
-            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+            "name": "SPOTV NOW · SPOTV Prime",
+            "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
       ],
@@ -1526,12 +1542,12 @@
           "venue": "홈",
           "competition": "UEFA 콘퍼런스리그",
           "source": "https://www.crvenazvezdafk.com/en/utakmice/crvena-zvezda---trabzonspor",
-          "checked": "2026-12-14",
+          "checked": "2026-12-15",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV",
-            "type": "league",
-            "url": "https://www.uefa.com/uefaconferenceleague/news/0285-18f79eae3aac-5c7eb199a66d-1000--where-to-watch-the-conference-league-tv-broadcast-partne/"
+            "name": "SPOTV NOW · SPOTV Prime",
+            "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
       ],
