@@ -1069,4 +1069,33 @@ if(GA_ID){
 <script src="/transfer-news.js?v=0914-release1"></script>
 <script src="/quality-preview.js?v=1214b"></script><script src="/content-navigation.js?v=0915-content2"></script><script src="/home-proposal.js?v=brief1"></script>
 
-<script src="/magazine-rotation-data.js?v=0915-images5"></script><script src="/home-imagery.js?v=0915-images5"></script><script src="/magazine-rotation.js?v=0915-images5"></script></body></html>
+<script src="/magazine-rotation-data.js?v=0915-images5"></script><script src="/home-imagery.js?v=0915-images5"></script><script src="/magazine-rotation.js?v=0915-images5"></script>
+<script>
+// Each view keeps its title, but only the active view owns the page heading.
+(() => {
+  const views = document.querySelectorAll('main [data-view]');
+  function syncHeading(view) {
+    const tag = view.hidden ? 'H2' : 'H1';
+    for (const old of view.querySelectorAll('h1, h2[data-view-title], h2.view-title')) {
+      if (old.tagName === tag || old.closest('[data-view]') !== view) continue;
+      const title = document.createElement(tag);
+      for (const attr of old.attributes) title.setAttribute(attr.name, attr.value);
+      title.setAttribute('data-view-title', '');
+      while (old.firstChild) title.appendChild(old.firstChild);
+      old.replaceWith(title);
+    }
+  }
+  const changes = new MutationObserver(records => {
+    const dirty = new Set(records.map(r => r.target.closest('[data-view]')));
+    for (const view of dirty) if (view) syncHeading(view);
+  });
+  for (const view of views) {
+    syncHeading(view);
+    changes.observe(view, {attributes:true, attributeFilter:['hidden']});
+  }
+  for (const detail of document.querySelectorAll('#article-body, #sg-news-detail, #sg-player-detail')) {
+    changes.observe(detail, {childList:true});
+  }
+})();
+</script>
+</body></html>
