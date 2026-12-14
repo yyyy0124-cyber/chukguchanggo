@@ -235,8 +235,8 @@ GA_SNIPPET = ('<script async src="https://www.googletagmanager.com/gtag/js?id=%s
               '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
               "gtag('js',new Date());gtag('config','%s');</script>") % (GA_ID, GA_ID)
 
-# Google AdSense — 사이트 소유 확인·광고 게재용 (전 정적 페이지 공통)
-GA_SNIPPET += ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
+# 외부 기사 목록에는 방문 통계만 적용합니다.
+AD_SNIPPET = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
                '?client=ca-pub-2139001800218485" crossorigin="anonymous"></script>')
 
 
@@ -245,7 +245,9 @@ def page(title, desc, canonical, body, jsonld=None, depth=1, noindex=False):
     desc = html.escape(desc[:155])
     ld = ('<script type="application/ld+json">%s</script>'
           % json.dumps(jsonld, ensure_ascii=False)) if jsonld else ""
-    robots = "noindex,follow" if noindex else "index,follow"
+    archive = canonical.startswith(SITE + "/news/") or canonical == SITE + "/transfer/"
+    tags = GA_SNIPPET if archive else GA_SNIPPET + AD_SNIPPET
+    robots = "noindex,follow" if noindex or canonical == SITE + "/transfer/" else "index,follow"
     return """<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -283,12 +285,22 @@ def page(title, desc, canonical, body, jsonld=None, depth=1, noindex=False):
 <script src="/internal.js?v=0908-review1"></script>
 </body>
 </html>""" % (html.escape(title), desc, robots, canonical, rel, html.escape(title), desc,
-              canonical, SITE, html.escape(title), desc, GA_SNIPPET, ld, CSS, rel, body)
+              canonical, SITE, html.escape(title), desc, tags, ld, CSS, rel, body)
 
 
 def write(path, content):
     # A separate editor publishes news/ pages and the feed as a single revision.
     rel = os.path.relpath(path, BASE).replace(os.sep, "/")
+    # 수작업으로 편집한 관전 노트와 도구는 이전 템플릿으로 덮어쓰지 않습니다.
+    if os.path.isfile(path) and rel.startswith(("teams/", "players/", "tools/", "mag/")):
+        with open(path, encoding="utf-8") as previous:
+            old_html = previous.read()
+            if any(marker in old_html for marker in (
+                '<!-- editorial-page -->', '/field-notes.css', '/tools/matchday.css',
+                '/tools/replay.css', '/tools/cup-history.css'
+            )):
+                log("[editorial] preserving " + rel)
+                return
     if os.path.isfile(os.path.join(BASE, "news", "feed.xml")):
         if rel == "news/index.html" or rel == "sitemap.xml":
             log("[editorial] preserving " + rel)
@@ -1006,7 +1018,7 @@ def build_mag(articles, tools):
 
 def build_sitemap(tools, dates, player_slugs=None, mag_keys=None):
     urls = [("/", TODAY), ("/links", TODAY), ("/tools/", TODAY),
-            ("/news/", TODAY), ("/transfer/", TODAY),
+            ("/news/", TODAY),
             ("/about.html", TODAY), ("/contact.html", TODAY), ("/terms.html", TODAY)]
     urls += [("/tools/%s/" % t["id"], TODAY) for t in tools]
     if not any(path == "/tools/aggregate/" for path, _ in urls):
