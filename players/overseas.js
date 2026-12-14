@@ -155,6 +155,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
  })
  window.addEventListener('popstate',()=>{read();paint()})
  }
+ // The dynamically rendered fixture panel changes the offset of lower sections.
+ let alignHash=!sort&&['#form','#last-game','#news'].includes(location.hash)&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'
+ if(alignHash){
+   const cancel=()=>{alignHash=false}
+   for(const type of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(type,cancel,{once:true,passive:true})
+ }
  async function refresh(){
  if(Date.now()-at<900000||(data&&document.hidden))return
  at=Date.now()
@@ -171,6 +177,13 @@ function render(players,id,sort='ga',pos='all',season='all'){
  controls.forEach(el=>el.disabled=false)
  }
  data=json;paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:ps}))
+ if(alignHash){
+   const target=document.getElementById(location.hash.slice(1))
+   requestAnimationFrame(()=>{
+     if(alignHash&&target&&location.hash==='#'+target.id)target.scrollIntoView({block:'start'})
+     alignHash=false
+   })
+ }
  }
  document.getElementById('notice').hidden=true
  }catch(e){at=0;document.getElementById('notice').hidden=false}
