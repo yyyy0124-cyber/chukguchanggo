@@ -1,5 +1,5 @@
 /* Shared frame. Keep the page width, navigation and typography stable across routes. */
-html:root{--cc-bg:#f3f6f5;--cc-fg:#112422;--cc-card:#fff;--cc-line:#dce5e2;--cc-sub:#576c68;--cc-key:#007351;--cc-soft:#e3f6ec;--cc-lime:#ccff54;--cc-width:1140px;--cc-pad:16px;--cc-font:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+html:root{scrollbar-gutter:stable;--cc-bg:#f3f6f5;--cc-fg:#112422;--cc-card:#fff;--cc-line:#dce5e2;--cc-sub:#576c68;--cc-key:#007351;--cc-soft:#e3f6ec;--cc-lime:#ccff54;--cc-width:1140px;--cc-pad:16px;--cc-font:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 html:root[data-theme=dark]{color-scheme:dark;--cc-bg:#091211;--cc-fg:#f2f7f5;--cc-sub:#a2b8b1;--cc-card:#111f1e;--cc-line:#263735;--cc-key:#c2fc61;--cc-soft:#20372b}
 html:root body.cc-site{margin:0;background:var(--cc-bg)!important;color:var(--cc-fg);font-family:var(--cc-font)!important;letter-spacing:-.03em;--bg:var(--cc-bg);--bg2:var(--cc-soft);--ink:var(--cc-fg);--card:var(--cc-card);--line:var(--cc-line);--brand:var(--cc-key);--pitch:var(--cc-key);--sub:var(--cc-sub);--accent:var(--cc-key);--edition-accent:var(--cc-key);--th-bg:var(--cc-soft);--paper:var(--cc-card);--edge:var(--cc-line);--muted:var(--cc-sub);--leaf:var(--cc-key)}
 .cc-site [hidden]{display:none!important}
