@@ -1,4 +1,13 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축구 기초 퀴즈 | 축구창고</title><meta name="description" content="고정된 기초 문제를 풀고 설명을 확인합니다."><link rel="canonical" href="https://chukguchanggo.com/tools/fanquiz/"><link rel="stylesheet" href="/reader.css?v=0915-content2"><link rel="stylesheet" href="/content-review.css?v=0915-content2"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/result-share.css?v=0915-structure4">
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 축구 퀴즈 | 매일 5문제와 정답 해설 · 축구창고</title>
+<meta name="description" content="월드컵·유로·아시안컵 기록과 경기 규칙, 승점 계산까지 매일 5문제를 풀고 해설과 연속 참여 기록을 확인하세요.">
+<link rel="canonical" href="https://chukguchanggo.com/tools/fanquiz/">
+<meta property="og:title" content="오늘의 축구 퀴즈 | 축구창고"><meta property="og:description" content="월드컵·유로·아시안컵 기록과 경기 규칙, 승점 계산까지 매일 5문제를 풀고 해설과 연속 참여 기록을 확인하세요.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://chukguchanggo.com/tools/fanquiz/"><meta property="og:image" content="https://chukguchanggo.com/og-image-v2.png">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/result-share.css?v=0915-structure4">
+<link rel="stylesheet" href="/tools/matchday.css?v=1214q">
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>
 window.dataLayer=window.dataLayer||[];
@@ -6,4 +15,43 @@ function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());
 gtag('config','G-TKC505GRGB');
 </script>
-</head><body><header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">도구</a><a href="/mag/">매거진</a><a href="/#intl">뉴스</a></nav><main><p class="meta">축구창고 편집 · 2026.09.15 정리</p><h1>축구 기초 퀴즈</h1><p class="lead">고정된 기초 문제를 풀고 설명을 확인합니다.</p><section class="panel"><h2>직접 사용하기</h2><form id="tool-form"><div class="fields"></div><button type="submit">결과 확인</button><button type="button" id="reset-tool" class="secondary">초기화</button></form><div id="tool-result" class="result" role="status" hidden></div><div id="tool-actions"></div><button type="button" id="copy-result" hidden>결과 복사</button><noscript><p>기능을 사용하려면 자바스크립트를 켜세요. 아래 계산 기준은 그대로 읽을 수 있습니다.</p></noscript></section><h2>계산·동작 기준</h2><p>한 문제에 한 답을 선택합니다. 총 5문제입니다.</p><h2>사용 예시</h2><p>정답 수는 이번 문제의 결과일 뿐 축구팬의 등급이 아닙니다.</p><h2>결과를 읽을 때</h2><p>한 번 답한 문제는 다시 점수에 더하지 않습니다. 처음부터 다시 풀 수 있습니다.</p><section class="related-next"><h2>이어서 사용할 도구와 읽을거리</h2><a href="/tools/best11/">나만의 베스트11 메이커 →</a><a href="/tools/pos-test/">선호하는 플레이 찾기 →</a></section></main><footer><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></footer><script src="/all-tools.js?v=0915-structure4" defer></script><script src="/result-share.js?v=0915-structure4" defer></script></body></html>
+
+</head><body><header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a><a href="/#intl">뉴스</a></nav>
+<main>
+<div class="intro"><span>DAILY FIVE　 /　 매일 0시 갱신</span><h1>오늘의 축구 퀴즈</h1>
+<p>축구 기록부터 경기 규칙까지, 하루 다섯 문제에 도전하세요.</p></div>
+<section class="box" id="card" aria-label="축구 퀴즈">
+<div class="top"><span id="date"></span><b id="chain"></b></div>
+<div id="steps" aria-hidden="true"></div>
+<div id="round">
+<b id="meta"></b><h2 tabindex="-1" id="question">오늘의 문제를 준비하고 있어요.</h2>
+<div id="options"></div>
+<div id="explain" aria-live="polite" hidden><strong id="verdict"></strong><p id="why"></p><button id="next">다음 문제 →</button></div>
+</div>
+<div id="result" role="status" tabindex="-1" hidden></div>
+<p class="fine" id="saved"></p>
+<div class="row"><button id="switch" class="soft">연습 5문제 풀기</button><button id="again" hidden>다른 문제 풀기</button></div>
+<noscript>퀴즈를 풀려면 자바스크립트를 켜 주세요. 아래에서 규칙과 기록을 읽을 수 있습니다.</noscript>
+</section>
+<section id="review" hidden><h2>다섯 장면 다시 보기</h2><ol id="review-list"></ol></section>
+<div class="links"><a href="/tools/balance-game/">오늘의 밸런스 게임 ↗</a><a href="/tools/best11/">나만의 베스트11 ↗</a></div>
+<article>
+<h2>경기 장면으로 익히는 축구 규칙</h2>
+<h3>수비수 뒤에서 스로인을 받았는데 왜 깃발이 올라가지 않을까?</h3>
+<p>공격수가 수비 라인 너머에 있어도 동료가 던진 스로인을 직접 받으면 오프사이드 반칙이 성립하지 않습니다. 골킥과 코너킥도 마찬가지입니다. 중간에 동료가 머리로 공을 넘겨줬다면 그 헤더 순간에 다시 위치를 판단합니다.</p>
+<h3>골문에 바로 들어간 공이 언제 득점이 될까?</h3>
+<p>상대 골문으로 직접 들어간 코너킥과 골킥은 득점으로 인정합니다. 반면 스로인이 아무에게도 닿지 않고 상대 골문에 들어가면 골킥입니다. 리플레이에서는 먼저 공을 손으로 던졌는지, 발로 찼는지 살펴보세요.</p>
+<p class="refs">국제축구평의회 경기 규칙　<a href="https://www.theifab.com/laws/latest/offside/">11조 오프사이드</a> · <a href="https://www.theifab.com/laws/latest/the-throw-in/">15조 스로인</a> · <a href="https://www.theifab.com/laws/latest/the-goal-kick/">16조 골킥</a> · <a href="https://www.theifab.com/laws/latest/the-corner-kick/">17조 코너킥</a></p>
+<h2>대회 기록에서 헷갈리는 두 가지</h2>
+<p>2022 월드컵 결승에서 아르헨티나와 프랑스가 기록한 3–3은 연장까지의 점수입니다. 4–2는 우승국을 정한 승부차기 결과입니다. 두 숫자를 더해서 경기 점수로 쓰지 않습니다.</p>
+<p>대회 이름에 붙은 연도와 실제 경기 날짜도 다를 수 있습니다. 유로 2020 결승은 2021년, 2023 아시안컵 결승은 2024년에 열렸습니다. 대회 기록은 공식 대회명에 맞췄습니다.</p>
+<div class="links"><a href="/tools/wc-winner/">월드컵 기록</a><a href="/tools/asian-winner/">아시안컵 기록</a><a href="/tools/euro-winner/">유로 기록</a><a href="/tools/winrate/">승률 계산기</a></div>
+<h2>연속 기록은 어떻게 쌓이나요?</h2>
+<p>다섯 분야의 50문제 중 매일 분야별로 하나씩 나옵니다. 한국시간으로 같은 날에는 모두 같은 문제를 풀며 이전 문제가 다시 나올 수 있습니다. 마지막 답을 고르면 정답 수와 관계없이 하루가 기록됩니다. 하루를 건너뛰면 다음 완료일부터 다시 시작합니다.</p>
+<p>오늘의 선택과 연속 기록은 이 브라우저에만 저장됩니다. 연습 문제는 기록에 영향을 주지 않습니다. 결과 복사와 이미지 만들기는 정답을 공개하지 않고 점수만 공유할 때 쓸 수 있습니다.</p>
+<button class="soft" id="clear">이 브라우저의 퀴즈 기록 지우기</button>
+<p class="fine">축구창고 편집 · 2026년 12월 14일 확인 · <a href="/contact.html">오류 제보</a></p>
+</article></main><footer><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></footer>
+<script defer src="/tools/fanquiz/daily.js?v=1214q"></script>
+<script defer src="/result-share.js?v=0915-structure4"></script>
+</body></html>

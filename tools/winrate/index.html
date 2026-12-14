@@ -1,4 +1,25 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>승률과 경기당 승점 | 축구창고</title><meta name="description" content="승·무·패 기록을 입력해 승률과 승점, 경기당 승점을 함께 비교합니다."><link rel="canonical" href="https://chukguchanggo.com/tools/winrate/"><link rel="stylesheet" href="/reader.css?v=0915-content2"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/content-review.css?v=0915-content2"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/result-share.css?v=0915-structure4">
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>축구 승률 계산기 | 무승부 포함 승률·승점 계산법 · 축구창고</title>
+<meta name="description" content="승·무·패를 입력하면 승률과 승점, 경기당 승점을 계산합니다. 무승부를 포함한 승률과 다음 경기 결과에 따른 변화도 비교하세요.">
+<link rel="canonical" href="https://chukguchanggo.com/tools/winrate/">
+<meta property="og:title" content="축구 승률 계산기 · 다음 경기 승무패 비교"><meta property="og:description" content="승·무·패를 입력하면 승률과 승점, 경기당 승점을 계산합니다. 무승부를 포함한 승률과 다음 경기 결과에 따른 변화도 비교하세요.">
+<meta property="og:url" content="https://chukguchanggo.com/tools/winrate/"><meta property="og:type" content="website">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/result-share.css?v=0915-structure4">
+<link rel="stylesheet" href="/tools/matchday.css?v=1214q">
+<style>
+.fields,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{font-size:15px;font-weight:700}input{width:100%;padding:9px 8px;border:1px solid #a2b4ab;border-radius:10px;font-size:18px;margin-top:5px}
+.buttons{gap:8px;margin-top:14px}.buttons button{flex:auto;padding:10px 8px}
+#result{background:none;color:inherit;white-space:normal;padding:0;margin-top:20px;text-align:left}
+#record{margin-bottom:10px;font-size:15px}.stats{background:#0d4b39;color:#e5f1eb;text-align:center;border-radius:12px;padding:16px 2px;gap:0;font-size:14px}
+.stats b{display:block;color:#ffde78;font-size:clamp(17px,4.8vw,28px);font-variant-numeric:tabular-nums}
+#result .fine{font-weight:500}#result h2{font-size:18px;margin-top:16px}table{width:100%;font-size:15px;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 2px;border-bottom:1px solid var(--line)}td{font-weight:550}thead{font-size:14px;color:#4f695d}
+#error:not(:empty){color:#993a13;margin-top:14px}
+@media(max-width:440px){.stats,thead{font-size:12px}td,th{font-size:13px}.buttons button{font-size:14px}}
+</style>
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>
 window.dataLayer=window.dataLayer||[];
@@ -6,4 +27,65 @@ function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());
 gtag('config','G-TKC505GRGB');
 </script>
-</head><body data-tool="winrate"><header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a><a href="/#intl">뉴스</a></nav><main><p class="meta">축구창고 편집 · 안내 작성 2026.09.15</p><h1>승률과 경기당 승점</h1><p class="lead">승·무·패 기록을 입력해 승률과 승점, 경기당 승점을 함께 비교합니다.</p><section class="panel"><h2 style="margin-top:0">직접 계산하기</h2><form id="calculator" data-sample="{&quot;w&quot;: 6, &quot;d&quot;: 3, &quot;l&quot;: 1}"><div class="fields"><label>승리<input name="w" type="number" value="6" min="0" max="10000" step="1" required></label><label>무승부<input name="d" type="number" value="3" min="0" max="10000" step="1" required></label><label>패배<input name="l" type="number" value="1" min="0" max="10000" step="1" required></label></div><button type="submit">결과 확인</button><button id="sample" class="secondary" type="button">예시 넣기</button></form><div id="result" class="result" role="status" hidden></div><noscript><p>계산 기능은 자바스크립트를 켜야 사용할 수 있습니다. 아래 기준과 예시는 그대로 읽을 수 있습니다.</p></noscript><p class="hint">이 계산기의 입력값은 별도로 저장하거나 서버로 보내지 않습니다.</p></section><h2>승률이 같아도 시즌 성적은 다릅니다</h2><p>가상의 A팀은 10경기 6승 3무 1패, B팀은 10경기 6승 0무 4패입니다. 두 팀 모두 승률은 60%지만 승점은 A팀 21점, B팀 18점입니다. 경기당 승점은 각각 2.10과 1.80입니다.</p><p>승률만 보면 무승부와 패배의 차이가 사라집니다. 리그 기록을 비교할 때 경기 수와 경기당 승점을 함께 확인하세요.</p><h2>계산 기준</h2><p>승률 = 승리 ÷ 전체 경기 × 100. 전체 경기는 승리 + 무승부 + 패배입니다. 승점은 승리 × 3 + 무승부이며 경기당 승점은 승점을 전체 경기로 나눈 값입니다.</p><p>승률은 소수 첫째 자리, 경기당 승점은 소수 둘째 자리까지 표시합니다. 내부 계산은 반올림 전 값을 사용합니다. 경기 수가 0이면 비율을 계산하지 않습니다.</p><h2>기록을 섞지 마세요</h2><p>리그와 컵대회, 성인팀과 유소년팀 기록을 한데 합치면 비교 목적이 흐려집니다. 동일한 대회와 기간으로 모은 값을 사용하는 편이 좋습니다.</p><p>승부차기 승리를 승리로 넣을지는 기록 제공자의 기준에 맞춰 통일하세요. 이 도구가 공식 기록 분류를 대신 결정하지 않습니다.</p><p><a href="/mag/stats/">축구 기록을 비교하기 전에 확인할 네 가지</a></p><p class="hint">내용이나 계산에 오류가 있다면 <a href="mailto:chukguchanggo@gmail.com">축구창고에 알려주세요</a>.</p><section class="related-next"><h2>이어서 사용할 도구와 읽을거리</h2><a href="/tools/fpl-budget/">FPL 예산 메모 →</a><a href="/tools/card-pace/">경고 기록과 목표 장수 →</a><a href="/mag/kangin/">이강인 등 선수 소식, 기록과 보도를 대조하는 법 →</a></section></main><footer><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></footer><script src="/reader-tools.js?v=0915-structure4"></script><script src="/result-share.js?v=0915-structure4" defer></script></body></html>
+</head><body data-tool="winrate">
+<header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a><a href="/#intl">뉴스</a></nav>
+<main><div class="intro"><span>TEAM STATS　 /　 승·무·패</span><h1>축구 승률 계산기</h1>
+<p>승률 = 승리 수 ÷ 전체 경기 수 × 100</p><p>무승부도 전체 경기 수에 포함합니다.</p></div>
+<section class="box" aria-label="승률과 승점 계산">
+<form id="calculator" novalidate>
+<div class="fields"><label>승리<input name="w" type="number" inputmode="numeric" min="0" max="10000" step="1" value="6" required></label><label>무승부<input name="d" type="number" inputmode="numeric" min="0" max="10000" step="1" value="3" required></label><label>패배<input name="l" type="number" inputmode="numeric" min="0" max="10000" step="1" value="1" required></label></div>
+<div class="buttons"><button type="submit">결과 확인</button><button id="sample" class="soft" type="button">예시 넣기</button><button id="zero" class="soft" type="button">초기화</button></div>
+</form>
+<p id="error" role="alert"></p>
+<div id="result" hidden><div aria-live="polite"><p id="record"></p><div class="stats"><div>승률 <b id="rate"></b></div><div>승점 <b id="points"></b></div><div>경기당 승점 <b id="ppg"></b></div></div>
+<p class="fine" id="equation"></p></div>
+<h2>다음 한 경기 후에는?</h2>
+<table aria-label="다음 경기 결과에 따른 기록 변화"><thead><tr><th>다음 경기</th><th>승률</th><th>승점</th><th>경기당 승점</th></tr></thead><tbody id="forecast"></tbody></table>
+</div>
+<p class="fine">처음 보이는 6승 3무 1패는 예시입니다. 입력하면 바로 계산하며 기록을 서버로 보내지 않습니다.</p>
+<noscript>계산하려면 자바스크립트를 켜 주세요.</noscript></section>
+<div class="links"><a href="/tools/points-sim/">목표 승점 계산 ↗</a><a href="/tools/fanquiz/">오늘의 축구 퀴즈 ↗</a></div>
+<article><h2>무승부가 많을 때 승률은 어떻게 계산할까?</h2>
+<p>6승 3무 1패라면 10경기 중 6승이므로 승률은 60%입니다. 3무까지 포함해 패하지 않은 경기는 9경기로 무패율은 90%입니다. 무승부를 빼고 승패가 난 경기만 따지면 6÷7로 약 85.7%가 되므로 비교할 때 분모를 확인하세요.</p>
+<h3>다음 경기를 비겼는데 왜 승률이 떨어질까?</h3>
+<p>6승 3무 1패에서 한 번 더 비기면 승리 수는 그대로이고 전체 경기 수만 11로 늘어납니다. 승률은 54.5%로 내려가고, 승점은 21점에서 22점으로 오릅니다.</p>
+<h2>승률이 같아도 시즌 성적은 다릅니다</h2><p>가상의 A팀은 10경기 6승 3무 1패, B팀은 10경기 6승 0무 4패입니다. 두 팀 모두 승률은 60%지만 승점은 A팀 21점, B팀 18점입니다. 경기당 승점은 각각 2.10과 1.80입니다.</p><p>승률만 보면 무승부와 패배의 차이가 사라집니다. 리그 기록을 비교할 때 경기 수와 경기당 승점을 함께 확인하세요.</p><h2>계산 기준</h2><p>승률 = 승리 ÷ 전체 경기 × 100. 전체 경기는 승리 + 무승부 + 패배입니다. 승점은 승리 × 3 + 무승부이며 경기당 승점은 승점을 전체 경기로 나눈 값입니다.</p><p>승률은 소수 첫째 자리, 경기당 승점은 소수 둘째 자리까지 표시합니다. 내부 계산은 반올림 전 값을 사용합니다. 경기 수가 0이면 비율을 계산하지 않습니다.</p><h2>기록을 섞지 마세요</h2><p>리그와 컵대회, 성인팀과 유소년팀 기록을 한데 합치면 비교 목적이 흐려집니다. 동일한 대회와 기간으로 모은 값을 사용하는 편이 좋습니다.</p><p>승부차기 승리를 승리로 넣을지는 기록 제공자의 기준에 맞춰 통일하세요. 이 도구가 공식 기록 분류를 대신 결정하지 않습니다.</p><p><a href="/mag/stats/">축구 기록을 비교하기 전에 확인할 네 가지</a></p><p class="hint">내용이나 계산에 오류가 있다면 <a href="mailto:chukguchanggo@gmail.com">축구창고에 알려주세요</a>.</p>
+<p class="fine">축구창고 편집 · 2026년 12월 14일 업데이트</p>
+</article></main><footer><a href="/about.html">소개</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></footer>
+<script>(()=>{
+const $=id=>document.getElementById(id),form=$('calculator'),result=$('result');
+const fields=['w','d','l'].map(k=>form.elements.namedItem(k));
+const track=action=>{if(typeof window.gtag==='function')window.gtag('event',action,{tool_id:'winrate'})};
+const pct=(a,b)=>(100*a/b).toFixed(1)+'%';
+function metrics(w,d,l){
+ const games=w+d+l,pts=3*w+d;
+ return {games,pts,rate:pct(w,games),ppg:(pts/games).toFixed(2),unbeaten:pct(w+d,games)};
+}
+function calc(){
+ const a=fields.map(el=>el.valueAsNumber);
+ const error=a.some(n=>!Number.isInteger(n)||n<0||n>10000)?'승·무·패에 각각 0부터 10,000까지 정수를 입력하세요.':!a.some(Boolean)?'아직 경기가 없어 승률을 계산할 수 없어요. 한 경기 이상 입력하세요.':'';
+ $('error').textContent=error;
+ result.hidden=!!error;
+ if(error)return false;
+ const [w,d,l]=a,m=metrics(...a);
+ $('record').textContent=m.games+'경기 · '+w+'승 '+d+'무 '+l+'패';
+ $('rate').textContent=m.rate;
+ $('points').textContent=m.pts+'점';
+ $('ppg').textContent=m.ppg;
+ $('equation').textContent='승률 '+w+' ÷ '+m.games+' × 100 = '+m.rate+'　·　무패율 '+m.unbeaten;
+ $('forecast').replaceChildren();
+ ['승리','무승부','패배'].forEach((label,i)=>{
+   const n=metrics(...a.map((x,j)=>x+Number(i===j)));
+   const tr=document.createElement('tr');
+   [label,n.rate,n.pts+'점',n.ppg].forEach((t,j)=>{const td=document.createElement(j?'td':'th');td.textContent=t;tr.append(td)});
+   $('forecast').append(tr);
+ });
+ return true;
+}
+form.addEventListener('input',calc);
+form.onsubmit=e=>{e.preventDefault();if(calc()){track('tool_complete');result.scrollIntoView({block:'nearest'})}};
+function set(values){fields.forEach((el,i)=>el.value=values[i]);form.dispatchEvent(new Event('input',{bubbles:true}));}
+$('sample').onclick=()=>set([6,3,1]);
+$('zero').onclick=()=>{set([0,0,0]);fields[0].focus();fields[0].select()};
+calc();
+})();</script><script defer src="/result-share.js?v=0915-structure4"></script></body></html>
