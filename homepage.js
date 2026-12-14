@@ -8,21 +8,13 @@
   const dateText = value => new Date(value).toLocaleString('ko-KR', {timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   const DAY = 86400000;
   const filters = window.SGNewsFilters;
-  let live = [], archive = [], archiveDate = '', selected = 'all', settled = false;
+  let live = [], archive = [], selected = 'all', settled = false;
   const listBox = document.getElementById('hr-news-list');
   const status = document.getElementById('hr-news-status');
 
-  // Match the DOM reading order to the visual order, including keyboard navigation.
-  home.insertBefore(document.getElementById('sg-tools-sec'), document.getElementById('sg-videos-sec'));
-  home.insertBefore(document.getElementById('sg-mag-sec'), document.getElementById('sg-transfer-sec'));
   document.getElementById('sg-tools-grid').innerHTML = SG_POPULAR_TOOLS.slice(0,4).map(SGToolCard).join('');
   document.querySelector('#sg-mag-sec .sg-more').setAttribute('href','/mag/');
   document.querySelectorAll('#sg-mag-grid > a').forEach((a,i) => { const slug=['watch','boots','xg'][i]; if(slug) a.setAttribute('href','/mag/'+slug+'/'); });
-  const fixtures = document.createElement('div');
-  fixtures.id = 'hr-fixtures';
-  fixtures.innerHTML = '<h2 class="sec">경기 일정 · 결과</h2><div class="sg-secdesc">한국시간 · TheSportsDB</div><div id="hr-fixture-list"><p class="hr-empty">가까운 경기 일정을 확인하고 있습니다.</p></div>';
-  home.insertBefore(fixtures, document.getElementById('sg-tools-sec'));
-
   const input = document.getElementById('gsearch');
   input.placeholder = '선수·도구·글 검색';
   input.setAttribute('aria-label', '선수, 도구, 글, 영상 검색');
@@ -41,11 +33,11 @@
 
   function normalise(n) {
     const title = String(n.t || n.title || '').trim();
-    const href = safeURL(n.l || n.link || '');
+    const href = (n.l || n.link) && safeURL(n.l || n.link);
     const d = Number(n.d) || Date.parse(n.date || '');
     let source = n.src || n.source || n.tag || '';
     if (!source && href) source = new URL(href).hostname.replace(/^www\./,'');
-    return {title,href,d,source,category:n.category,tag:n.tag,summary:n.summary,archive:!!n.archive};
+    return {title,href,d,source,category:n.category,tag:n.tag||n.cat,summary:n.summary,archive:!!n.archive,dayOnly:n.dayOnly};
   }
   function currentNews() {
     const seen = new Set();
@@ -58,12 +50,29 @@
   }
   function renderNews() {
     const all = currentNews();
-    const rows = selected === 'all' ? all.slice().sort((a,b)=>b.d-a.d).slice(0,4) : filters.select(all, selected);
+    const sorted = all.slice().sort((a,b)=>b.d-a.d);
+    const choose = items => selected==='all' ? items.slice(0,4) : filters.select(items,selected);
+    let rows = choose(sorted.filter(n=>!n.archive));
+    if (!rows.length) rows=choose(sorted.filter(n=>n.archive));
+    const newsDate = n => n.dayOnly || dateText(n.d);
     listBox.setAttribute('aria-busy', String(!settled && !all.length));
-    const anyLive = all.some(n => !n.archive);
-    const label = {all:'최신순',korean:'한국 선수 소식 · 최신순',intl:'해외 리그·국제축구 · 최신순',domestic:'K리그·한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
-    status.textContent = all.length ? (anyLive ? '최근 3일 소식' : archiveDate+' 수집본')+' · '+label+' · 한국시간' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
-    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(dateText(n.d))+(n.archive?' 수집':'')+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">날짜별 뉴스 보기 →</a></div>';
+    const teamFeed = document.getElementById('nt-feed')
+    const teamNews = filters.select(all,'national',6)
+    if(teamNews.length){
+      teamFeed.replaceChildren(...teamNews.map(n=>{
+        const a=document.createElement('a')
+        a.href=n.href; a.target='_blank'; a.rel='noopener noreferrer'
+        a.textContent=n.title
+        const byline=document.createElement('small')
+        byline.textContent=n.source+' · '+newsDate(n)
+        a.append(byline)
+        return a
+      }))
+    } else teamFeed.textContent=settled?'최근 3일 내 확인된 대표팀 기사가 없습니다.':'대표팀 소식을 확인하고 있어요.'
+    const anyLive = rows.some(n => !n.archive);
+    const label = {all:'최신순',korean:'한국 선수 소식 · 최신순',intl:'해외 리그·국제축구 · 최신순',domestic:'국내축구 · 최신순',national:'한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
+    status.textContent = rows.length ? (anyLive ? '최근 3일 소식 · '+label+' · 한국시간' : '해외파 선수 페이지에서 모은 소식 · 최근 3일') : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
+    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
   }
   home.querySelectorAll('[data-news-filter]').forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.newsFilter;
@@ -86,29 +95,17 @@
     try { const response = await fetch(path, {signal:controller.signal}); if (!response.ok) throw new Error('Unavailable'); return await response.text(); }
     finally { clearTimeout(timeout); }
   }
-  // The daily archive is same-origin and stays available when third-party RSS is slow.
-  async function loadArchive() {
-    try {
-      const parse = text => new DOMParser().parseFromString(text,'text/html');
-      const index = parse(await getText('/news/'));
-      const paths = Array.from(index.querySelectorAll('.card a[href]')).map(a=>a.getAttribute('href')).filter(h=>/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(h)).sort().reverse();
-      if (!paths.length || Date.now()-Date.parse(paths[0].split('/')[2]+'T00:00:00+09:00')>4*DAY) return;
-      archiveDate = paths[0].split('/')[2];
-      const page = parse(await getText(paths[0]));
-      archive = Array.from(page.querySelectorAll('.art')).map(row => {
-        const title = row.querySelector('h3'); const meta = row.querySelector('.meta'); const link = row.querySelector('.meta a[href]');
-        const text = meta ? meta.textContent : '';
-        const stamp = text.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
-        const heading = row.parentElement.previousElementSibling;
-        const summary = Array.from(row.querySelectorAll('p:not(.meta)')).map(p=>p.textContent).join(' ');
-        const category = heading && /국내|K리그/.test(heading.textContent) ? 'domestic' : heading && /해외/.test(heading.textContent) ? 'intl' : '';
-        return {t:title ? title.textContent : '',l:link ? link.getAttribute('href') : '',d:stamp ? Date.parse(stamp[0].replace(' ','T')+':00+09:00') : 0,src:text.split('·')[0].trim(),category,summary,archive:true};
-      });
-    } catch (_) { /* The existing collectors can still supply the live list. */ }
-    finally { settled=true; renderNews(); document.dispatchEvent(new CustomEvent('sg-news-archive',{detail:archive})); }
-  }
-  renderNews(); loadArchive();
-  scheduleHourly(loadArchive,5);
+  // The player feed has publication dates only. Never display an invented kickoff or news time.
+  document.addEventListener('cc-home-players', ({detail})=>{
+    if (!Array.isArray(detail)) return;
+    archive=detail.flatMap(p=>Array.isArray(p.news)?p.news:[])
+      .filter(n=>n?.source && n.source!=='축구창고' && /^https:\/\//i.test(n.url) && /^\d{4}-\d{2}-\d{2}$/.test(n.date))
+      .map(n=>({t:n.title,l:n.url,d:Date.parse(n.date+'T00:00:00+09:00'),dayOnly:n.date,src:n.source,category:'intl',archive:true}));
+    renderNews();
+  });
+  renderNews();
+  setTimeout(()=>{settled=true;renderNews();},12000);
+  scheduleHourly(renderNews,5);
 
   // Extend the existing tool/article search without changing its navigation behavior.
   const previousSearch = window.gSearch;
@@ -122,15 +119,6 @@
     if (videos.length) extra += '<div class="gcat">축구창고 영상 · YouTube</div>'+videos.map(v=>'<a href="'+esc(safeURL(v.href))+'" target="_blank" rel="noopener noreferrer">'+esc(v.title)+' ↗</a>').join('');
     if (extra) { if (!out.querySelector('a')) out.innerHTML=''; out.insertAdjacentHTML('afterbegin',extra); }
   };
-
-  function renderHomeFixtures() {
-    const toTime = ts => ts ? Date.parse(/[zZ]$|[+-]\d\d:\d\d$/.test(ts) ? ts : ts.replace(' ','T')+'Z') : NaN;
-    const rows = (window.FX_LAST || []).map(r=>({...r, time:toTime(r.ts)})).filter(r=>Number.isFinite(r.time) && (r.done ? r.time>=Date.now()-2*DAY && r.time<=Date.now() : r.time>=Date.now() && r.time<=Date.now()+7*DAY)).sort((a,b)=>Number(a.done)-Number(b.done) || (a.done ? b.time-a.time : a.time-b.time)).slice(0,4);
-    document.getElementById('hr-fixture-list').innerHTML = rows.length ? rows.map(r=>'<div class="hr-game"><small>'+esc(r.tag)+' · '+esc(dateText(r.time))+'</small><b>'+esc(fxName(r.h))+' '+(r.done ? esc(r.hs)+' : '+esc(r.as) : 'vs')+' '+esc(fxName(r.a))+'</b><em>'+(r.done?'경기 종료':'경기 예정')+'</em></div>').join('') : '<p class="hr-empty">현재 확인된 가까운 경기가 없습니다.</p>';
-  }
-  const previousFixtures = window.renderFixtures;
-  window.renderFixtures = function() { previousFixtures(); renderHomeFixtures(); };
-  setTimeout(renderHomeFixtures, 15000);
 
   // Use the existing daily transfer dataset; do not label collection time as transfer date.
   const major = /토트넘|맨체스터|맨유|아스널|리버풀|첼시|레알|바르셀로나|뮌헨|파리|리옹|아틀레티코|유벤투스|밀란|tottenham|arsenal|chelsea|liverpool|manchester|madrid|barcelona|bayern|paris|lyon/i;

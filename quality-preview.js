@@ -18,12 +18,12 @@
  const original=window.renderIntlLive;let hasLive=false;
  function emptyNews(){document.querySelector('#news-live').innerHTML='<li>최근 해외축구 소식을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</li>';}
  window.renderIntlLive=function(items){const now=Date.now(),fresh=(items||[]).filter(n=>Number(n.d)>=now-3*86400000&&Number(n.d)<=now+300000);hasLive=fresh.length>0;original(fresh);if(!hasLive)emptyNews();};emptyNews(); document.addEventListener('sg-news-archive',e=>{if(hasLive)return;const rows=(e.detail||[]).filter(n=>window.SGNewsFilters.classify(n).intl);window.renderIntlLive(rows);});
- const home=document.querySelector('#sg-home');const tools=document.querySelector('#sg-tools-sec');home.insertBefore(tools,document.querySelector('#sg-newslinks-sec'));home.insertBefore(document.querySelector('#sg-mag-sec'),document.querySelector('#sg-newslinks-sec'));
+ const home=document.querySelector('#sg-home');const tools=document.querySelector('#sg-tools-sec');
  document.querySelector('#sg-transfer-sec').hidden=true;
  const dateLabel=document.querySelector('#hr-transfer-status');if(dateLabel)dateLabel.textContent='';
  const allTools=document.querySelector('#sg-tools-sec .sg-more');allTools.textContent='도구 선택하기 →';allTools.href='/tools/';
  document.querySelector('#sg-mag-sec .sg-more').href='/mag/';
- document.querySelector('#sg-home .media-heading h1').textContent='축구창고';
+ 
 
  const rate=document.querySelector('.edition-tool[href="/tools/winrate/"] .edition-diagram');if(rate)rate.innerHTML='<svg viewBox="0 0 280 132" aria-hidden="true"><text x="24" y="31" class="diagram-label">가상 기록 · 6승 3무 1패</text><text x="24" y="81" class="diagram-number">60%</text><text x="163" y="81" class="diagram-number">2.10</text><text x="24" y="113" class="diagram-label">승률</text><text x="163" y="113" class="diagram-label">경기당 승점</text></svg>';
  document.querySelector('#sg-tools-sec .sg-secdesc').textContent='직접 계산하고, 기준과 예시까지 확인하세요';

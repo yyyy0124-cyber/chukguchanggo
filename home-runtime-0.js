@@ -13,7 +13,7 @@ document.addEventListener("click",function(e){
 });
 
 // ── 🔎 상단바 통합 검색 (도구 + 글 + 게시판) ─────────────
-var GS_VIEWS=[["해외축구","intl"],["국내축구","domestic"],["이적시장","transfer"],["커뮤니티","part"],["게시판","part"],
+var GS_VIEWS=[["국가대표","national"],["경기 일정·순위","matches"],["해외축구","intl"],["국내축구","domestic"],["이적시장","transfer"],["커뮤니티","part"],["게시판","part"],
   ["킥오프 매거진","mag"],["추천 도구","hot"],["도구함","tools"],["소개","about"],["문의하기","contact"]];
 function gSearch(){
   var inp=document.getElementById("gsearch"),out=document.getElementById("gs-out");
@@ -124,6 +124,12 @@ function setHash(h){
   catch(e){NAV_SILENT=true;location.hash=h;setTimeout(function(){NAV_SILENT=false;},0);}
 }
 function navTo(v){
+  if(v==="matches" || v==="sg-newslinks-sec"){
+    const target=document.getElementById(v==="matches"?"match-centre":v);
+    const silent=NAV_SILENT; NAV_SILENT=true; navTo("home"); NAV_SILENT=silent; setHash(v);
+    document.querySelectorAll("nav a[data-nav]").forEach(a=>{const on=a.dataset.nav===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+    requestAnimationFrame(()=>{target.scrollIntoView({behavior:"instant",block:"start"});target.focus({preventScroll:true})}); return false;
+  }
   curView=v;
   if(v!=="article") setHash(v);
   if(v!=="article") lastListView=v;
@@ -1523,7 +1529,7 @@ function fmtD(d){return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate();}
 function renderTransferWindow(){var box=document.getElementById('tw-box');if(box)box.style.display='none';}
 
 // ── 🔀 해시 라우팅(뒤로가기 지원) ──────────────────────
-var VIEW_NAMES=["home","tools","hot","mag","intl","domestic","transfer","part","about","privacy","contact"];
+var VIEW_NAMES=["home","national","matches","sg-newslinks-sec","tools","hot","mag","intl","domestic","transfer","part","about","privacy","contact"];
 function routeTo(h){
   if(h.indexOf("board-")===0){navTo("part");boardJoin(SGBoards.find(h.slice(6))?h.slice(6):"all",true);return;}
   if(h.indexOf("article-")===0) return openArticle(h.slice(8));
@@ -1954,7 +1960,7 @@ function loadNews(){
 
 // ⑥ 국내축구: 구글뉴스 한국어 피드 (K리그·국가대표·여자축구) + 4초 회전
 // K리그 기사는 위의 K LEAGUE 보드가 전담 → 여기는 국가대표·여자축구 (중복 방지: KL_USED 제외)
-var KFEEDS=[{cat:"국가대표",q:"축구 국가대표팀"},{cat:"여자축구",q:"여자축구"}];
+var KFEEDS=[{cat:"국가대표",q:"대한민국 축구 대표팀 OR 한국 축구 국가대표"},{cat:"여자축구",q:"여자축구"}];
 var knPool=[],knIdx=0,knTimer=null;
 function knRow(n){
   return '<li><span class="pill">'+escHtml(n.cat)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(n.t)+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
@@ -2371,10 +2377,30 @@ if (location.search.indexOf("sgtest=1") > -1) {
 // 최신 축구창고 영상 — 관리: 아래 배열에 항목 추가/삭제 (href 없는 항목은 렌더되지 않음)
 // 전 항목 실제 채널 영상 (2026-07-28 채널에서 수집)
 var SG_VIDEOS = [
-  {title:'김민수의 첫 올드펌',platform:'youtube',href:'https://www.youtube.com/shorts/jy5EXBXUJCc',thumb:'https://i.ytimg.com/vi/jy5EXBXUJCc/oar2.jpg'},
-  {title:'백승호, 시즌 첫 골',platform:'youtube',href:'https://www.youtube.com/shorts/tlDXI_fqSJA',thumb:'https://i.ytimg.com/vi/tlDXI_fqSJA/oar2.jpg'},
-  {title:'오현규의 첫 도움',platform:'youtube',href:'https://www.youtube.com/shorts/RKkslgXe2WI',thumb:'https://i.ytimg.com/vi/RKkslgXe2WI/oar2.jpg'},
-  {title:'황희찬, 샬케 데뷔전 도움',platform:'youtube',href:'https://www.youtube.com/shorts/QmuCOMqRBEQ',thumb:'https://i.ytimg.com/vi/QmuCOMqRBEQ/oar2.jpg'}
+  {
+    "title": "서울이 우승한 해, 수원삼성도 돌아왔다｜2026 K리그 총결산",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=amxpTRqbWHc",
+    "thumb": "https://i.ytimg.com/vi/amxpTRqbWHc/mqdefault.jpg"
+  },
+  {
+    "title": "둘 다 계약이 끝났는데, 왜 음바페만 떠날 수 있었을까?",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=oi0tmt2Ibw4",
+    "thumb": "https://i.ytimg.com/vi/oi0tmt2Ibw4/mqdefault.jpg"
+  },
+  {
+    "title": "두 번 파산한 코모가 챔스에서 맨유를 꺾기까지",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=hfJuZPAKids",
+    "thumb": "https://i.ytimg.com/vi/hfJuZPAKids/mqdefault.jpg"
+  },
+  {
+    "title": "모레노 6경기 총평｜3승 1무 2패, 정식 감독 맡겨도 될까?",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=A6dL4qyLDN0",
+    "thumb": "https://i.ytimg.com/vi/A6dL4qyLDN0/mqdefault.jpg"
+  }
 ];
 // 한국 선수 — 소속팀은 프로젝트 데이터로 검증된 선수만 표기(미확인 정보 미표시 원칙). 상세 페이지 미구현 → 링크 없음
 /*SG_PLAYERS_DB_JSON*/
@@ -3369,7 +3395,7 @@ function boardCmt(id){
 scheduleHourly(loadNews,5);
 scheduleHourly(loadKNews,5);
 scheduleHourly(loadKLeague,5);
-scheduleHourly(loadFixtures);
+// The match centre refreshes the selected competition.
 scheduleHourly(loadHighlights);
 
 // ── 초기화 ─────────────────────────────────────────────
@@ -3384,7 +3410,7 @@ scheduleHourly(loadHighlights);
   try{loadNews();}catch(e){}
   try{loadKLeague();}catch(e){}
   try{loadKNews();}catch(e){}
-  try{loadFixtures();}catch(e){}
+  
   try{loadHighlights();}catch(e){}
   // renderRank 는 상단의 setTimeout(renderRank,0) 로 호출됩니다.
   var h=(location.hash||"").replace(/^#/,"");

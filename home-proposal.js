@@ -1,27 +1,22 @@
 (()=>{'use strict';const home=document.getElementById('sg-home'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!home)return;
 const tools=document.getElementById('sg-tools-sec');const purpose=document.createElement('section');purpose.id='purpose-start';purpose.innerHTML='<h2>어떤 축구를 즐기러 오셨나요?</h2><div class="purpose-tabs" role="group" aria-label="이용 목적"><button data-purpose="watch" aria-pressed="true">경기 보기</button><button data-purpose="play" aria-pressed="false">함께 뛰기</button><button data-purpose="learn" aria-pressed="false">기록·전술 읽기</button></div><div id="purpose-links"></div>';home.insertBefore(purpose,tools);
-const latest=home.querySelector('#sg-newslinks-sec'),videos=home.querySelector('#sg-videos-sec');
-home.insertBefore(latest,purpose);home.insertBefore(videos,purpose);if(home.querySelector(".cc-games"))home.insertBefore(home.querySelector(".cc-games"),purpose);
-const lead=home.querySelector('.sg-lead');
-if(lead&&Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){
- lead.href='/tools/aggregate/';
- lead.querySelector('.sg-story').innerHTML='<span>UEFA 챔피언스리그</span><strong>우리 팀, 몇 골 더 넣어야 <br>올라갈 수 있을까?</strong><p>두 경기 점수로 확인하는 역전과 연장 조건</p><b>점수 입력하기　→</b>';
- const result=lead.querySelector('.sg-result');result.setAttribute('aria-label','합산 점수 예시 1 대 2');
- result.innerHTML='<small>합산 점수 예시</small><div><span>우리 팀</span><strong>1 <i>–</i> 2</strong><span>상대 팀</span></div><small>동점까지 한 골</small>';
- const first=home.querySelector('.sg-shortcuts a[href="/tools/aggregate/"]');first.href='/mag/ucl/';first.textContent='챔스 진출 방식';
-}
 function showBrief(item){
- if(!lead||!item||!/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(item.url))return;
- const age=Date.now()-Date.parse(item.date+'T00:00:00+09:00');
- if(!Number.isFinite(age)||age<0||age>=7*86400000)return;
- lead.href=item.url;
- const story=lead.querySelector('.sg-story'),result=lead.querySelector('.sg-result');
- story.querySelector('span').textContent=item.category+'　/　'+item.date.replaceAll('-','.');
- story.querySelector('strong').textContent=item.short;
- story.querySelector('p').textContent=item.deck;
- story.querySelector('b').textContent='경기 해설 읽기　→';
- result.setAttribute('aria-label',item.home+' '+item.score+' '+item.away);
- result.innerHTML='<small>'+esc(item.match)+'</small><div><span>'+esc(item.home)+'</span><strong>'+esc(item.score)+'</strong><span>'+esc(item.away)+'</span></div><small>최종 스코어</small>';
+ const lead=home.querySelector('.feature'),daily=document.getElementById('press-daily')
+ const time=Date.now()
+ if(item&&/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(item.url)&&item.short&&item.date&&Date.parse(item.date+'T00:00:00+09:00')<=time){
+   daily.href=item.url
+   daily.querySelector('small').textContent=item.category||'경기 해설'
+   daily.querySelector('b').textContent=item.short
+   if(item.date>'2026-12-14'&&time-Date.parse(item.date+'T00:00:00+09:00')<7*86400000){
+     lead.href=item.url
+     lead.querySelector('.label21').textContent=(item.category||'축구창고')+'　/　'+item.date.replaceAll('-','.')
+     lead.querySelector('strong').textContent=item.short
+     lead.querySelector('.sub21').textContent=item.deck||''
+     daily.href='/mag/palace-united-2026/'
+     daily.querySelector('small').textContent='EPL · 12.14'
+     daily.querySelector('b').textContent='맨유와 팰리스, 승점 차가 사라진 90분'
+   }
+ }
 }
 const choices={watch:[['/tools/kickoff/','한국시간 확인','현지 날짜와 시각 변환'],['/mag/ucl/','챔스 진출 규칙','순위별 다음 상대 확인'],['/mag/kleague/','직관 준비','예매부터 입장·귀가까지']],play:[['/tools/futsal-split/','팀 나누기','명단 배정과 대관비 정산'],['/tools/boot-size/','축구화 사이즈','실측과 US·UK·EU 표 비교'],['/tools/dues-calc/','회비 정산','이번 달 수입과 지출 계산']],learn:[['/mag/xg/','xG 읽기','기회의 질과 결과 구분'],['/tools/formation/','포메이션 보기','선수의 기본 배치 확인'],['/mag/glossary/','축구 용어','장면으로 이해하는 전술 표현']]};
 function purposeRender(key){document.getElementById('purpose-links').innerHTML=choices[key].map(([u,t,d])=>'<a href="'+u+'"><strong>'+t+' <span aria-hidden="true">↗</span></strong><small>'+d+'</small></a>').join('');purpose.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.purpose===key)));}purpose.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>purposeRender(b.dataset.purpose)));purposeRender('watch');
@@ -34,7 +29,7 @@ document.getElementById('clear-saved').addEventListener('click',()=>{chosen=[];p
 document.querySelectorAll('#sg-tools-grid>.edition-tool').forEach(a=>{let id=a.getAttribute('href').replace(/^#|^\/tools\//g,'').replace(/\/$/,'');let wrap=document.createElement('div');wrap.className='saved-tool-card';a.before(wrap);wrap.append(a);let button=document.createElement('button');button.type='button';button.className='save-tool';button.dataset.save=id;button.setAttribute('aria-label',a.querySelector('strong').textContent+' 저장');button.setAttribute('aria-pressed','false');button.textContent='저장';button.addEventListener('click',()=>toggle(id));wrap.append(button);});
 const input=document.getElementById('gsearch'),box=document.getElementById('gs-out');input.placeholder='선수·경기·도구 검색';input.setAttribute('aria-label','선수, 경기 해설, 도구와 매거진 검색');input.setAttribute('aria-controls','gs-out');input.setAttribute('aria-expanded','false');let ready=false;
 function close(){box.hidden=true;input.setAttribute('aria-expanded','false');}window.gSearch=function(){const q=input.value.trim().toLocaleLowerCase();if(!q){close();return;}const compact=s=>s.toLocaleLowerCase().replace(/\s+/g,'');const priority=x=>Number((x.kind==="player"||x.kind==="club")&&x.id!=="player-korean"&&(compact(x.title).startsWith(compact(q))||compact(x.alias||"").startsWith(compact(q))));const found=data.filter(x=>compact(x.title+' '+x.desc+' '+x.category+' '+(x.alias||'')).includes(compact(q))).sort((a,b)=>priority(b)-priority(a)).slice(0,8);box.innerHTML=found.map(x=>'<div class="discovery-result"><a href="'+x.url+'"><small>'+(x.kind==='tools'?'도구':x.kind==='brief'?'해설':x.kind==='player'?'선수':x.kind==='club'?'구단':'매거진')+' · '+esc(x.category)+'</small><strong>'+esc(x.title)+'</strong></a>'+(x.kind==='tools'?'<button data-search-save="'+x.id+'" aria-label="'+esc(x.title)+' 저장">'+(chosen.includes(x.id)?'저장됨':'저장')+'</button>':'')+'</div>').join('')||'<p>'+(ready?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오고 있습니다.')+'</p>';box.querySelectorAll('[data-search-save]').forEach(b=>b.addEventListener('click',()=>{toggle(b.dataset.searchSave);window.gSearch();}));box.hidden=false;input.setAttribute('aria-expanded','true');};window.gsKey=e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'&&!box.hidden){e.preventDefault();box.querySelector('a')?.focus();}if(e.key==='Enter'&&!box.hidden){e.preventDefault();box.querySelector('a')?.click();}};box.addEventListener('keydown',e=>{const links=[...box.querySelectorAll('a,button')],i=links.indexOf(document.activeElement);if(e.key==='Escape'){close();input.focus();}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links[(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length]?.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('#gs-wrap'))close();});
-fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(items=>{data=items;ready=true;showBrief(items.find(x=>x.kind==='brief'));saveList();if(input.value)window.gSearch();}).catch(()=>{ready=true;saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
+fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(items=>{data=items;ready=true;showBrief(items.filter(x=>x.kind==='brief'&&x.date&&Date.parse(x.date+'T00:00:00+09:00')<=Date.now()).sort((a,b)=>b.date.localeCompare(a.date))[0]);saveList();if(input.value)window.gSearch();}).catch(()=>{ready=true;saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
 document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
   const channel=e.target.closest('a[data-channel]')?.dataset.channel
   if(channel && typeof window.gtag==='function')window.gtag('event','channel_click',{profile_channel:channel,placement:'home'})
