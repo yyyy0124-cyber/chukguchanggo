@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>채널 디자인 | 축구창고</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1918;color:#f3faf6;margin:0 auto;padding:24px 16px 60px;max-width:998px;font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.035em}
+header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:20px}a{color:#ccff54;text-decoration:none;overflow-wrap:anywhere}p,summary{color:#bfd2cb}
+section{border-top:1px solid #2e4542;padding-top:20px;margin-top:26px}
+canvas{display:block;width:100%;height:auto;border:1px solid #365651;border-radius:14px;margin:16px 0}#avatar{border-radius:50%;width:122px}
+button{background:#ccff54;color:#0b1918;border:0;border-radius:10px;cursor:pointer;padding:10px 16px;font:inherit;font-weight:bold;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}summary{cursor:pointer;margin-bottom:10px}
+small{color:#aad0c1;font-weight:400;font-size:13px}
+.bio{white-space:pre-line;margin:14px 0 6px}
+#state{font-size:14px;color:#ccff54}
+</style>
+<header><h1>축구창고 채널 디자인</h1><a href="/">홈페이지 ↗</a></header>
+<p id="state" role="status">홈페이지 로고와 그래픽을 불러오고 있어요.</p>
+<section>
+<div class="row"><h2>유튜브 배너 <small>2560 × 1440</small></h2><button disabled data-for="youtube">유튜브 PNG 저장</button></div>
+<canvas id="safe" width="1544" height="422" aria-label="휴대폰에서 보이는 배너 중앙 영역"></canvas>
+<details><summary>TV용 전체 배너 보기</summary><canvas id="youtube" width="2560" height="1440"></canvas></details>
+<p class="bio">해외파 한국 선수들의 활약과 경기의 흐름을 바꾼 장면을 짚어봅니다.
+영상에서 만난 선수의 출전 기록, 골과 도움, 다음 경기 시간은 아래 축구창고 링크에서 확인하세요.</p>
+<a href="/links?utm_source=youtube&amp;utm_medium=social&amp;utm_content=channel_profile">선수 기록과 다음 경기 ↗</a>
+</section>
+<section>
+<div class="row"><h2>네이버 블로그 타이틀 <small>966 × 280</small></h2><button disabled data-for="naver-blog">블로그 PNG 저장</button></div>
+<canvas width="966" height="280" id="naver-blog"></canvas>
+<p class="bio">해외에서 뛰는 한국 선수들의 경기 일정과 중계 정보, 경기 후 놓치기 쉬운 기록을 정리합니다.
+선수별 출전 기록과 다음 경기는 축구창고에서 확인하세요.</p>
+<a href="/links?utm_source=naver_blog&amp;utm_medium=social&amp;utm_campaign=profile">해외파 일정과 경기 리뷰 ↗</a>
+</section>
+<section class="row"><canvas width="800" height="800" id="avatar"></canvas><h2>공통 프로필 <small>800 × 800</small></h2><button disabled data-for="avatar">프로필 PNG 저장</button></section>
+<script src="channels.js"></script>
+</html>

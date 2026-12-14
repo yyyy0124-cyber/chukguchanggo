@@ -20,8 +20,26 @@
     return b
   }
   const q = new URLSearchParams(location.search)
-  const platforms = new Map([['youtube','YouTube · 쇼츠'],['instagram','Instagram · 릴스'],['naver_clip','네이버 클립'],['naver_blog','네이버 블로그']])
-  if (platforms.has(q.get('utm_source'))) $('origin').textContent = platforms.get(q.get('utm_source'))+'에서 이어보기'
+  const platforms = new Map([['youtube','유튜브'],['instagram','Instagram · 릴스'],['naver_clip','네이버 클립'],['naver_blog','네이버 블로그']])
+  let origin = q.get('utm_source')
+  if (!q.has('utm_source') && document.referrer) {
+    const host = new URL(document.referrer).hostname
+    if (['blog.naver.com','m.blog.naver.com'].includes(host)) origin = 'naver_blog'
+    if (['www.youtube.com','m.youtube.com','youtube.com'].includes(host)) origin = 'youtube'
+  }
+  if (platforms.has(origin)) {
+    const blog = origin === 'naver_blog'
+    $('origin').textContent = platforms.get(origin)+' · 축구창고'
+    $('intro-title').textContent = blog ? '글에서 본 선수 찾기' : '영상 속 선수 찾기'
+    document.title = $('intro-title').textContent+' | 축구창고'
+    const actions = el('nav',null,'channel-actions')
+    actions.setAttribute('aria-label','축구창고 바로가기')
+    actions.append(link('/players/schedule/','일정·중계','channel_schedule'),
+      blog ? link('/players/reviews/','경기 리뷰','channel_reviews') : link('#clips','영상 목록','channel_clips'),
+      link('/players/korean/','선수 순위','channel_rank'))
+    if (!blog) actions.children[1].hidden = true
+    $('intro-title').after(actions)
+  }
   const archive = [{"title":"김민수의 첫 올드펌","id":"jy5EXBXUJCc"},{"title":"백승호, 시즌 첫 골","id":"tlDXI_fqSJA"},{"title":"오현규의 첫 도움","id":"RKkslgXe2WI"},{"title":"황희찬, 샬케 데뷔전 도움","id":"QmuCOMqRBEQ"}]
   let players = [], briefs = [], videos = archive, current
   const validPlayer = p => p && /^[a-z-]+$/.test(p.id) && typeof p.name==='string' && p.name &&
@@ -142,6 +160,8 @@
       if(seen.size===4)break
     }
     $('clips').hidden=!seen.size
+    const shortcut = document.querySelector('.channel-actions a[href="#clips"]')
+    if (shortcut) shortcut.hidden = !seen.size
   }
   async function json(path) {
     const r = await fetch(path,{cache:'no-cache',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})

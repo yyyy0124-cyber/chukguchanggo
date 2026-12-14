@@ -22,7 +22,6 @@
   fixtures.id = 'hr-fixtures';
   fixtures.innerHTML = '<h2 class="sec">경기 일정 · 결과</h2><div class="sg-secdesc">한국시간 · TheSportsDB</div><div id="hr-fixture-list"><p class="hr-empty">가까운 경기 일정을 확인하고 있습니다.</p></div>';
   home.insertBefore(fixtures, document.getElementById('sg-tools-sec'));
-  document.getElementById('sg-sns-links').innerHTML = '<a href="https://www.youtube.com/@%EC%B6%95%EA%B5%AC%EC%B0%BD%EA%B3%A0" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://www.instagram.com/chukguchanggo/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>';
 
   const input = document.getElementById('gsearch');
   input.placeholder = '선수·도구·글 검색';

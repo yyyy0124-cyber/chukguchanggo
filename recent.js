@@ -118,7 +118,10 @@
   const channels = ['youtube','instagram','naver_clip','naver_blog']
   const q = new URLSearchParams(location.search)
   const landing = /^\/links(?:\.html)?\/?$/.test(location.pathname)
-  const channel = landing && q.get('utm_medium')==='social' && q.get('utm_campaign')==='profile' &&
+  // YouTube's published channel link uses utm_content without utm_campaign.
+  const tagged = q.get('utm_campaign')==='profile' ||
+    (!q.has('utm_campaign') && q.get('utm_content')==='channel_profile')
+  const channel = landing && q.get('utm_medium')==='social' && tagged &&
     channels.includes(q.get('utm_source')) ? q.get('utm_source') : ''
   const event = (name,source) => {
     if(typeof window.gtag==='function') window.gtag('event',name+'_'+source,{profile_channel:source})

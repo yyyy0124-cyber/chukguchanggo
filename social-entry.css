@@ -60,3 +60,9 @@ dl>div:last-child dd{color:var(--key)}
 .sns{margin-bottom:10px}
 .foot{text-align:center;margin:26px 0 8px;font-size:12px;color:var(--sub)}
 @media(max-width:400px){body{padding:12px 12px 32px}header{margin-bottom:12px}header img{width:118px}#player-box{padding:15px}#quick button,dt,.cc-playlinks a{font-size:12px}dd{font-size:23px}.sns a{font-size:13px;gap:6px}.profile-actions a{font-size:13px}.clip{padding:10px 12px}}
+
+#player-box:after{background:url(/matchday-ball.svg) center/contain no-repeat;transform:none;top:-10px;right:-12px;width:124px;height:98px;border:0;border-radius:0;opacity:.85;mask-image:linear-gradient(#000 62%,transparent)}
+.channel-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+.channel-actions a{display:grid;place-items:center;flex:1;min-height:42px;background:#0b211ede;color:#ceff66;font-size:14px;font-weight:720;border:1px solid #527766;border-radius:10px}
+#clips{scroll-margin:12px}
+@media(max-width:400px){#player-box:after{width:96px;height:76px}.channel-actions a{font-size:13px}}
