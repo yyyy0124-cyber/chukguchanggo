@@ -1,0 +1,52 @@
+body{background:#f2f6f4}
+header a:before{background:#087258;box-shadow:7px 0 #95cc46}
+.intro{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#092820,#095345);padding-block:28px}
+.intro:after{content:"";position:absolute;z-index:-1;right:-56px;bottom:-99px;width:242px;height:242px;border-radius:100%;border:2px solid #ffffff1a;box-shadow:0 0 0 31px #c0ff5514,0 0 0 67px #a7ff400a}
+.intro span,.intro a{color:#d1ff71}
+.intro h1{margin:8px 0;color:white}
+.intro p{font-size:15px}
+main .links{gap:8px;margin:15px 0 8px}
+main .links a{font-size:14px;line-height:1.4;padding:12px;background:#e6f3ec;color:#0a5843;border-radius:10px}
+main .links a:first-child{background:#0b5844;color:white}
+main .box:first-of-type{margin-top:0}
+.board{font-variant-numeric:tabular-nums}
+.board small,.directory small,.fine{font-size:13px;color:#4f6a61;line-height:1.6;display:block}
+.board h2:not(:first-child){margin-top:22px}
+.board .fine{margin:9px 0 0}
+.headrow,.record,.member{display:flex;justify-content:space-between;gap:5px 12px;align-items:center;flex-wrap:wrap}
+.headrow{margin-bottom:10px}
+.fixture,.score{display:grid;align-items:center;gap:12px;padding:14px 0;line-height:1.5}
+.fixture{grid-template-columns:minmax(118px,25%) 1fr;border-top:1px solid #dde8e2}
+.fixture time{font-size:13px;padding-right:7px;border-right:1px solid var(--line);color:#48665c}
+.fixture b{display:block;color:#0a4536;font-size:26px;letter-spacing:-1px}
+.fixture strong{font-size:18px}
+.fixture i{font:italic 700 14px system-ui;color:#0c7754}
+.fixture a,.brief a{color:#075945;text-underline-offset:3px}
+.record{font-size:20px;letter-spacing:-.05em;font-weight:800;margin:12px 0 8px;background:#0b392e;border-radius:12px;padding:14px 17px;color:#ccff65}
+.record span{color:white;font-size:15px;letter-spacing:-.025em}
+.brief{background:#eff6f0;padding:15px;border-radius:12px;font-size:14px}
+.brief b{display:block;color:#096249}.brief a{white-space:nowrap}
+.game{border-bottom:1px solid #e0e6e3;padding:4px 0 10px}
+.score{grid-template-columns:48px 1fr auto 28px;font-weight:720;padding:9px 0 4px}
+.score time{font-size:14px;color:#53645e;font-weight:550}
+.score small{font-weight:450}.score b{font-size:20px;white-space:nowrap}
+.score em{font:700 13px/28px system-ui;text-align:center;border-radius:8px}
+.win{background:#cef2dc;color:#0c5b34}.loss{background:#ffe7df;color:#86371d}.draw{background:#edf1f1;color:#43554f}
+.member{justify-content:flex-start;font-size:14px;padding:7px 0 5px;color:#255748;text-decoration:none}
+.member small{margin-left:auto;color:#125943;font-weight:750}
+.directory input,.convert input{display:block;border:1px solid #bfcec7;border-radius:10px;padding:12px;font-size:16px;background:white;color:#12352b;width:100%;min-width:0}
+#matches{color:#1a6a54;font-size:14px;margin:8px 0}
+.directory h2{margin:22px 0 8px;font-size:20px}
+.directory .cards{margin:0}
+.directory .cards a{display:flex;flex-direction:column;justify-content:space-between;border:1px solid #d9e6de;background:#f7faf7}
+.directory .cards b{font-size:17px;letter-spacing:-.035em}
+.directory .cards a[hidden],.directory section[hidden]{display:none}
+.directory .cards a:hover{border-color:#097955}
+.convert{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;background:#f1f6f3;padding:15px;border-radius:15px}
+.convert label{font-weight:650;font-size:14px;min-width:0}
+.convert input{height:44px;margin-top:5px;padding:6px}
+.convert button{min-height:44px;font-size:14px;padding:8px 14px}
+.convert output{grid-column:1/-1;white-space:pre-line;color:#0b5440;font-weight:720}
+#refresh-error{background:#fff3dc;padding:12px;font-size:14px;color:#744619}
+@media(max-width:540px){.intro{padding:20px 16px}.intro h1{font-size:27px}.headrow{display:block}.fixture{grid-template-columns:105px 1fr;gap:10px}.fixture time{font-size:12px}.fixture b{font-size:22px}.fixture strong{font-size:16px}.board small{font-size:12px}.score{gap:8px;grid-template-columns:41px 1fr auto 28px}.convert{grid-template-columns:1.25fr 1fr;padding:10px}.convert button{grid-column:1/-1}.record{font-size:18px}.record span{font-size:14px}.directory .cards{grid-template-columns:1fr 1fr;gap:7px}.directory .cards a{padding:12px}.directory .cards b{font-size:16px}.directory .cards small{font-size:12px}}
+@media(max-width:375px){.convert{grid-template-columns:1fr}.directory .cards{grid-template-columns:1fr}}
