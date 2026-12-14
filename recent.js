@@ -38,6 +38,9 @@
         else if (action === 'remove') state.items = state.items.filter(x => x.path !== path)
         else return false
         if (!save(state)) return false
+        if (action === 'clear' || !state.enabled) {
+          try { localStorage.removeItem('cc.social.v1') } catch {}
+        }
         refresh()
         return true
       }
@@ -105,4 +108,62 @@
   })
   window.addEventListener('pageshow',e => { if (e.persisted) recorded = false; visit() })
   if (!document.prerendering) visit()
+})()
+
+// The first tagged profile arrival opens a 30-day window on this browser.
+// Count only the first later KST day. A pageview on launch day is not a return.
+;(() => {
+  'use strict'
+  const key = 'cc.social.v1'
+  const channels = ['youtube','instagram','naver_clip','naver_blog']
+  const q = new URLSearchParams(location.search)
+  const landing = /^\/links(?:\.html)?\/?$/.test(location.pathname)
+  const channel = landing && q.get('utm_medium')==='social' && q.get('utm_campaign')==='profile' &&
+    channels.includes(q.get('utm_source')) ? q.get('utm_source') : ''
+  const event = (name,source) => {
+    if(typeof window.gtag==='function') window.gtag('event',name+'_'+source,{profile_channel:source})
+  }
+  function measure() {
+    if (document.prerendering || document.hidden) return
+    document.removeEventListener('visibilitychange',measure)
+    document.removeEventListener('prerenderingchange',measure)
+    if (channel) event('profile_entry',channel)
+    try {
+      if (JSON.parse(localStorage.getItem('cc.recent.v1'))?.enabled === false) {
+        localStorage.removeItem(key)
+        return
+      }
+      const today = Math.floor((Date.now()+32400000)/86400000)
+      let first
+      try { first = JSON.parse(localStorage.getItem(key)) } catch {}
+      if (!channels.includes(first?.source) || !Number.isInteger(first.day) ||
+          first.day > today || today - first.day > 30) {
+        if (first) localStorage.removeItem(key)
+        if (!channel) return
+        localStorage.setItem(key,JSON.stringify({source:channel,day:today,returned:false}))
+        event('profile_first',channel)
+      } else if (first.day < today && !first.returned) {
+        localStorage.setItem(key,JSON.stringify({source:first.source,day:first.day,returned:true}))
+        event('profile_return',first.source)
+      }
+    } catch {}
+  }
+  document.addEventListener('visibilitychange',measure)
+  document.addEventListener('prerenderingchange',measure)
+  measure()
+  if (landing && channel) {
+    let counted = false
+    document.addEventListener('click',e => {
+      const a = e.target.closest('a[href]')
+      if (counted || !a || a.origin!==location.origin || a.pathname===location.pathname) return
+      counted = true
+      event('profile_next',channel)
+    },true)
+  }
+  if (/^\/(?:players|mag|news)\/[a-z0-9-]+\/(?:index\.html)?$/.test(location.pathname) &&
+      !/^\/players\/(?:schedule|reviews|compare|korean)\//.test(location.pathname)) {
+    const script = document.createElement('script')
+    script.src = '/social-share.js?v=1'
+    document.head.append(script)
+  }
 })()

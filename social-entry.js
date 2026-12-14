@@ -1,0 +1,174 @@
+(() => {
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const el = (tag,text,cls) => {
+    const node = document.createElement(tag)
+    if (text != null) node.textContent = text
+    if (cls) node.className = cls
+    return node
+  }
+  const link = (url,label,action) => {
+    const a = el('a',label)
+    a.href = url
+    a.onclick = () => track(action)
+    return a
+  }
+  const button = (label,fn) => {
+    const b = el('button',label)
+    b.type = 'button'
+    b.onclick = fn
+    return b
+  }
+  const q = new URLSearchParams(location.search)
+  const platforms = new Map([['youtube','YouTube · 쇼츠'],['instagram','Instagram · 릴스'],['naver_clip','네이버 클립'],['naver_blog','네이버 블로그']])
+  if (platforms.has(q.get('utm_source'))) $('origin').textContent = platforms.get(q.get('utm_source'))+'에서 이어보기'
+  const archive = [{"title":"김민수의 첫 올드펌","id":"jy5EXBXUJCc"},{"title":"백승호, 시즌 첫 골","id":"tlDXI_fqSJA"},{"title":"오현규의 첫 도움","id":"RKkslgXe2WI"},{"title":"황희찬, 샬케 데뷔전 도움","id":"QmuCOMqRBEQ"}]
+  let players = [], briefs = [], videos = archive, current
+  const validPlayer = p => p && /^[a-z-]+$/.test(p.id) && typeof p.name==='string' && p.name &&
+    [p.starts,p.subs,p.goals,p.assists].every(x=>Number.isInteger(x)&&x>=0)
+  const relevant = (p,b) => [b.title,b.short,b.desc,b.deck].some(t=>typeof t==='string' && t.includes(p.name))
+  function renderBrief() {
+    const related = current && briefs.find(b=>relevant(current,b))
+    const item = related || briefs[0]
+    if (!item) return
+    $('reading').querySelector('h2').textContent = related ? current.name+' 경기 해설' : '축구창고 경기 해설'
+    const a = $('latest-brief')
+    a.href = item.url
+    const text = el('span',item.short || item.title)
+    text.append(el('small',[item.date,[item.home,item.score,item.away].filter(Boolean).join(' ')].filter(Boolean).join(' · ')))
+    a.replaceChildren(text,el('b','→'))
+  }
+  function renderFav() {
+    const b = $('follow')
+    if(!b || !current) return
+    const on = !!window.ccFavorites?.chosen([current]).length
+    b.setAttribute('aria-pressed',String(on))
+    b.textContent = on?'★ 관심 선수':'☆ 관심 추가'
+    b.setAttribute('aria-label',current.name+' 관심 선수')
+  }
+  function render() {
+    const p = current
+    if(!p)return
+    $('choose').value = p.id
+    for (const b of $('quick').children) b.setAttribute('aria-pressed',String(b.dataset.id===p.id))
+    const heading = el('div',null,'profile-head')
+    const identity = el('div')
+    identity.append(el('h2',p.name),el('p',p.club))
+    heading.append(identity)
+    if (window.ccFavorites?.toggle) {
+      const follow = button('',()=>{
+        const removed = window.ccFavorites.toggle(p.id,'links')
+        const status = $('saved')
+        status.textContent = removed===null?'저장하지 못했어요. 브라우저 설정을 확인하세요.':removed?'관심 선수에서 해제했어요.':'이 브라우저에 저장했어요. '
+        if (removed===false) status.append(link('/','홈에서 일정과 소식 보기 →','saved_home'))
+      })
+      follow.id = 'follow'
+      heading.append(follow)
+    }
+    const stats = el('dl')
+    for (const [label,n] of [['출전',p.starts+p.subs],['득점',p.goals],['도움',p.assists],['공격포인트',p.goals+p.assists]]) {
+      const cell = el('div')
+      cell.append(el('dt',label),el('dd',String(n)))
+      stats.append(cell)
+    }
+    const meta = el('small',[p.season,p.league,'정규리그',p.checked && p.checked.replaceAll('-','.')+' 기준'].filter(Boolean).join(' · '))
+    const upcoming = (Array.isArray(p.fixtures)?p.fixtures:[]).filter(g=>
+      g?.opponent && g.source && /^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+09:00$/.test(g.kickoff) &&
+      Date.parse(g.kickoff)>Date.now() && !(p.latest?.date===g.kickoff.slice(0,10) && p.latest?.opponent===g.opponent)
+    ).sort((a,b)=>a.kickoff.localeCompare(b.kickoff))[0]
+    const next = link('/players/schedule/?player='+p.id,null,'player_schedule')
+    next.className = 'upcoming'
+    next.append(el('small','소속팀 다음 경기 · 한국시간'),el('strong',upcoming?upcoming.kickoff.slice(5,16).replace('-','.').replace('T',' ')+'　'+upcoming.opponent+'전':'일정 확인 중 · 경기 결과 보기'),el('b','›'))
+    const cta = el('div',null,'profile-actions')
+    cta.append(link('/players/'+p.id+'/',p.name+' 기록·소식 →','player_record'),link('/players/reviews/?player='+p.id,'경기 리뷰','player_review'))
+    $('player').replaceChildren(heading,stats,meta,next,cta)
+    renderFav()
+    renderBrief()
+  }
+  function select(p,source) {
+    current = p
+    const url = new URL(location.href)
+    url.searchParams.set('player',p.id)
+    history.replaceState(null,'',url)
+    $('saved').textContent = ''
+    $('profile-share').replaceChildren()
+    share()
+    render()
+    if (typeof window.gtag==='function') window.gtag('event','profile_player',{player_id:p.id,placement:source})
+    if (source==='video') {
+      $('choose').focus({preventScroll:true})
+      $('player-box').scrollIntoView({block:'start'})
+    }
+  }
+  function share() {
+    window.ccSetupShare?.($('profile-share'),()=>({
+      url:'/links'+(current?'?player='+current.id:''),
+      title:current?current.name+' 기록과 다음 경기 | 축구창고':document.title,
+      type:'profile'
+    }))
+  }
+  function renderClips() {
+    const list = $('clip-list')
+    list.replaceChildren()
+    const seen = new Set()
+    for (const v of videos.concat(archive)) {
+      const found = players.filter(p=>v.title.includes(p.name))
+      if (!found.length || seen.has(v.id)) continue
+      seen.add(v.id)
+      const row = el('div',null,'clip')
+      const watch = link('https://www.youtube.com/watch?v='+v.id,v.title,'video_watch')
+      watch.target='_blank'
+      watch.rel='noopener noreferrer'
+      const links = el('div')
+      for (const p of found) links.append(button(p.name+' 기록 ↑',()=>select(p,'video')))
+      row.append(watch,links)
+      list.append(row)
+      if(seen.size===4)break
+    }
+    $('clips').hidden=!seen.size
+  }
+  async function json(path) {
+    const r = await fetch(path,{cache:'no-cache',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
+    if(!r.ok) throw Error()
+    return r.json()
+  }
+  function init(items) {
+    players = items.filter(validPlayer)
+    if(!players.length)return
+    current = players.find(p=>p.id===q.get('player')) || players.find(p=>p.id==='lee-kang-in') || players[0]
+    for(const p of players.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'))) $('choose').add(new Option(p.name+' · '+p.club,p.id))
+    $('choose').onchange = () => select(players.find(p=>p.id===$('choose').value),'list')
+    for (const p of players.slice(0,4)) {
+      const b = button(p.name,()=>select(p,'shortcut'))
+      b.dataset.id = p.id
+      $('quick').append(b)
+    }
+    document.querySelector('.controls').hidden = false
+    render()
+    renderClips()
+    document.addEventListener('cc-favorites',renderFav)
+    window.addEventListener('pageshow',renderFav)
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
+    setInterval(()=>{if(!document.hidden) {
+      const soon = current.fixtures?.some(g=>Date.parse(g.kickoff)<=Date.now()&&Date.parse(g.kickoff)>Date.now()-65000)
+      if(soon)render()
+    }},60000)
+  }
+  share()
+  json('/players/overseas.json').then(data=>init(data.players)).catch(()=>{})
+  json('/discovery-index.json').then(data=>{
+    briefs = data.filter(b=>b?.kind==='brief' && /^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(b.url) &&
+      b.title && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Date.parse(b.date+'T00:00:00+09:00')<=Date.now()
+    ).sort((a,b)=>b.date.localeCompare(a.date))
+    renderBrief()
+  }).catch(()=>{})
+  const feed='https://www.youtube.com/feeds/videos.xml?channel_id=UCrnWcWwlBUSvYra46zPqK_w'
+  json('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed)).then(data=>{
+    videos = []
+    for(const item of data.items || []) {
+      const id = /^https:\/\/(?:www\.)?youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})(?:[?&#]|$)/.exec(item?.link)?.[1]
+      if(id && typeof item.title==='string')videos.push({title:item.title,id})
+    }
+    if(players.length)renderClips()
+  }).catch(()=>{})
+})()
