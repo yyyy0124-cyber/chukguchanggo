@@ -31,7 +31,9 @@
         "date": "2026-12-03",
         "opponent": "세인트루이스 시티",
         "score": "0–1",
-        "status": "출전 · MLS컵 플레이오프"
+        "status": "출전 · MLS컵 플레이오프",
+        "source": "https://www.yna.co.kr/view/AKR20261203103000007",
+        "competition": "MLS컵 플레이오프"
       },
       "news": [
         {
@@ -45,6 +47,52 @@
           "title": "손흥민, 정규리그 15도움에도 MLS 베스트 11 선정 불발",
           "source": "뉴시스",
           "url": "https://mobile.newsis.com/view_amp.html?ar_id=NISX20261202_0003892396"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2027-02-07T08:00:00+09:00",
+          "opponent": "샬럿 FC",
+          "venue": "중립",
+          "competition": "프리시즌",
+          "source": "https://www.lafc.com/news/coachella-valley-invitational-announces-2027-match-schedule-lafc-faces-three-mls-opponents",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-11T05:30:00+09:00",
+          "opponent": "뉴욕 시티 FC",
+          "venue": "중립",
+          "competition": "프리시즌",
+          "source": "https://www.lafc.com/news/coachella-valley-invitational-announces-2027-match-schedule-lafc-faces-three-mls-opponents",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-14T05:30:00+09:00",
+          "opponent": "시카고 파이어",
+          "venue": "중립",
+          "competition": "프리시즌",
+          "source": "https://www.lafc.com/news/coachella-valley-invitational-announces-2027-match-schedule-lafc-faces-three-mls-opponents",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-22T09:00:00+09:00",
+          "opponent": "샌디에이고 FC",
+          "venue": "홈",
+          "competition": "MLS",
+          "source": "https://www.lafc.com/news/lafc-announces-2027-mls-sprint-season-schedule",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "Apple TV",
+            "type": "official",
+            "url": "https://www.lafc.com/news/lafc-announces-2027-mls-sprint-season-schedule"
+          }
         }
       ]
     },
@@ -75,7 +123,9 @@
         "date": "2026-12-13",
         "opponent": "발렌시아",
         "score": "2–2",
-        "status": "선발"
+        "status": "선발",
+        "source": "https://www.yna.co.kr/view/AKR20261214000200007",
+        "competition": "라리가"
       },
       "news": [
         {
@@ -89,6 +139,28 @@
           "title": "발렌시아전 선발 이강인, 슈팅은 골대에 맞고 팀은 무승부",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261214000200007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-17T05:00:00+09:00",
+          "opponent": "아로사 SC",
+          "venue": "원정",
+          "competition": "코파 델 레이",
+          "source": "https://www.atleticodemadrid.com/noticias/nos-mediremos-al-rival-en-dieciseisavos-de-final-de-la-copa-del-rey",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-21T00:15:00+09:00",
+          "opponent": "셀타 비고",
+          "venue": "원정",
+          "competition": "라리가",
+          "source": "https://www.atleticodemadrid.com/clasificacion-completo-primer-equipo/preview",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     },
@@ -119,7 +191,9 @@
         "date": "2026-12-14",
         "opponent": "호펜하임",
         "score": "1–3",
-        "status": "벤치 · 미출전"
+        "status": "벤치 · 미출전",
+        "source": "https://www.yna.co.kr/view/AKR20261214016800007",
+        "competition": "분데스리가"
       },
       "news": [
         {
@@ -127,6 +201,22 @@
           "title": "김민재는 벤치에서 대기, 뮌헨은 호펜하임전에서 리그 첫 패배",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261214016800007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-19T04:30:00+09:00",
+          "opponent": "베르더 브레멘",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "source": "https://fcbayern.com/de/tickets/status-ticketing",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          }
         }
       ]
     },
@@ -157,7 +247,9 @@
         "date": "2026-12-12",
         "opponent": "함부르크",
         "score": "3–1",
-        "status": "선발 65분 · 1골"
+        "status": "선발 65분 · 1골",
+        "source": "https://files.newsis.com/view/NISX20261212_0003906250",
+        "competition": "분데스리가"
       },
       "news": [
         {
@@ -165,6 +257,22 @@
           "title": "황희찬, 예전에 뛰었던 함부르크를 상대로 샬케 첫 골",
           "source": "뉴시스",
           "url": "https://files.newsis.com/view/NISX20261212_0003906250"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-21T03:30:00+09:00",
+          "opponent": "묀헨글라트바흐",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "source": "https://schalke04.de/aktuelles/trainingszeiten/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          }
         }
       ]
     },
@@ -195,7 +303,9 @@
         "date": "2026-12-14",
         "opponent": "이스트렐라 아마도라",
         "score": "3–2",
-        "status": "벤치 · 미출전"
+        "status": "벤치 · 미출전",
+        "source": "https://www.yna.co.kr/view/AKR20261214041000007",
+        "competition": "프리메이라리가"
       },
       "news": [
         {
@@ -203,6 +313,18 @@
           "title": "황인범은 아마도라전 결장, 포르투는 리그 14경기 무패",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261214041000007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-18T04:00:00+09:00",
+          "opponent": "우니앙 레이리아",
+          "venue": "원정",
+          "competition": "포르투갈컵",
+          "source": "https://www.uniaodeleiria.pt/informacao-bilhetica-uniao-de-leiria-vs-fc-porto/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     },
@@ -233,7 +355,9 @@
         "date": "2026-12-14",
         "opponent": "클럽 브뤼헤",
         "score": "1–2",
-        "status": "명단 제외"
+        "status": "명단 제외",
+        "source": "https://koreanleaguer.com/players/yang-min-hyeok",
+        "competition": "벨기에 프로리그"
       },
       "news": [
         {
@@ -247,6 +371,18 @@
           "title": "아시안게임을 마치고 돌아온 양민혁, 벨기에 리그 첫 득점",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261012006700007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-21T03:15:00+09:00",
+          "opponent": "헨트",
+          "venue": "홈",
+          "competition": "벨기에 프로리그",
+          "source": "https://www.proleague.be/teams/kvc-westerlo-15/fixtures-results",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     },
@@ -277,7 +413,9 @@
         "date": "2026-12-06",
         "opponent": "삼순스포르",
         "score": "6–2",
-        "status": "교체 출전 · 2골 1도움"
+        "status": "교체 출전 · 2골 1도움",
+        "source": "https://www.yna.co.kr/view/AKR20261207000400007",
+        "competition": "튀르키예 쉬페르리그"
       },
       "news": [
         {
@@ -285,6 +423,28 @@
           "title": "오현규, 삼순스포르전 후반에 들어와 세 골에 직접 관여",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261207000400007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-15T02:00:00+09:00",
+          "opponent": "가지안테프",
+          "venue": "원정",
+          "competition": "튀르키예 쉬페르리그",
+          "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25536",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-21T01:00:00+09:00",
+          "opponent": "리제스포르",
+          "venue": "홈",
+          "competition": "튀르키예 쉬페르리그",
+          "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     },
@@ -315,7 +475,9 @@
         "date": "2026-12-13",
         "opponent": "프라이부르크",
         "score": "1–4",
-        "status": "교체 출전"
+        "status": "교체 출전",
+        "source": "https://sports.khan.co.kr/article/202612140903003",
+        "competition": "분데스리가"
       },
       "news": [
         {
@@ -323,6 +485,22 @@
           "title": "이재성, 프라이부르크전 후반 막판 교체로 그라운드에",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612140903003"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-19T23:30:00+09:00",
+          "opponent": "쾰른",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "source": "https://servicecenter.mainz05.de/de/support/solutions/articles/204000047945-wann-startet-der-vorverkauf-der-heimspiele-",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          }
         }
       ]
     },
@@ -349,7 +527,9 @@
         "date": "2026-12-12",
         "opponent": "웨스트 브로미치",
         "score": "1–0",
-        "status": "선발 83분"
+        "status": "선발 83분",
+        "source": "https://www.footballist.co.kr/news/articleView.html?idxno=217925",
+        "competition": "EFL 챔피언십"
       },
       "news": [
         {
@@ -357,6 +537,22 @@
           "title": "배준호가 시작한 공격이 결승골로, 스토크는 한 골 차 승리",
           "source": "풋볼리스트",
           "url": "https://www.footballist.co.kr/news/articleView.html?idxno=217925"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-20T00:00:00+09:00",
+          "opponent": "번리",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.stokecityfc.com/matches",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
+          }
         }
       ]
     },
@@ -387,7 +583,9 @@
         "date": "2026-12-14",
         "opponent": "베스테를로",
         "score": "2–1",
-        "status": "벤치 · 미출전"
+        "status": "벤치 · 미출전",
+        "source": "https://zynktv.com/players",
+        "competition": "벨기에 프로리그"
       },
       "news": [
         {
@@ -401,6 +599,18 @@
           "title": "이한범, 챔피언스리그 나폴리전 선발 출전 중 핸드볼로 페널티킥 허용",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612090844003"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-21T02:30:00+09:00",
+          "opponent": "위니옹 생질루아즈",
+          "venue": "원정",
+          "competition": "벨기에 프로리그",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     }

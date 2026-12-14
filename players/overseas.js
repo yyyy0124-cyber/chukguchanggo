@@ -18,6 +18,7 @@ function render(players,id,sort='default',pos='all'){
  const g=p.latest
  return `<section class="hero"><small>${h(p.league)}　/　${h(p.season)} 정규리그</small><h1>${h(p.name)} <em>${names[p.pos]}</em></h1><p>${h(p.club)}</p><div class="metrics">${[['출전',apps(p)],['골',p.goals],['도움',p.assists],['공격포인트',points(p)]].map(([label,value])=>`<div>${label}<strong>${value}</strong></div>`).join('')}</div><div class="split">선발 ${p.starts}경기　·　교체 출전 ${p.subs}경기${p.minutes==null?'':'　·　'+p.minutes.toLocaleString('ko-KR')+'분'}</div></section>
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
+ <div id="fx-slot"></div>
  ${g?`<h2>최근 소속팀 경기</h2><div class="box game"><small>${fmt(g.date)}　·　소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div><span>${h(p.name)}　${h(g.status)}</span></div>`:''}
  <h2>${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
 }
@@ -34,7 +35,7 @@ function render(players,id,sort='default',pos='all'){
  if(!r.ok)throw Error()
  const value=await r.text(),json=JSON.parse(value),ps=json.players
  if(!Array.isArray(ps)||ps.length!==10||new Set(ps.map(p=>p.id)).size!==ps.length||!ps.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.news)&&p.news.length&&[p.starts,p.subs,p.goals,p.assists,p.minutes??0].every(n=>Number.isInteger(n)&&n>=0))||(id!=='korean'&&!ps.some(p=>p.id===id)))throw Error()
- if(value!==previous){const next=render(ps,id,sort?.value,filter?.value);root.innerHTML=next;data=json;previous=value}
+ if(value!==previous){const next=render(ps,id,sort?.value,filter?.value);root.innerHTML=next;data=json;previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:ps}))}
  document.getElementById('notice').hidden=true
  if(sort){sort.disabled=filter.disabled=false;document.getElementById('date').textContent=ps.map(x=>x.checked).sort().pop().replace(/-/g,'.')}
  }catch(e){at=0;document.getElementById('notice').hidden=false}

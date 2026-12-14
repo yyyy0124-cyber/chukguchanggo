@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="feLjuKQQJOCpCvXlPBK7891yTFu2rOTfjFFYyX1U7dE">
 <meta name="naver-site-verification" content="7a0f7a95f99b8bd3ea3a6a9239b0877285508d8f">
-<title>축구창고 | 축구 뉴스·밸런스 게임·퀴즈·계산기</title>
-<meta name="description" content="K리그와 해외축구 뉴스, 축구창고 경기 해설과 영상, 매일 바뀌는 축구 밸런스 게임과 퀴즈, 챔스 합산 계산기까지 한곳에서 확인하세요.">
-<meta property="og:title" content="축구창고 | 한국 선수·해외축구 뉴스와 무료 축구 도구">
+<title>축구창고 | 해외파 경기 일정·중계, 축구 뉴스와 퀴즈</title>
+<meta name="description" content="해외파 경기 일정과 국내 중계, 한국 선수 출전 기록, K리그와 해외축구 뉴스, 매일 바뀌는 축구 밸런스 게임과 퀴즈, 챔스 합산 계산기까지 한곳에서 확인하세요.">
+<meta property="og:title" content="축구창고 | 해외파 경기 일정·중계, 축구 뉴스와 퀴즈">
 <meta property="og:description" content="손흥민, 이강인, 김민재와 대한민국 축구대표팀 소식부터 해외축구, 이적시장, 무료 축구 도구까지 제공하는 축구 미디어 플랫폼">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://chukguchanggo.com/og-image-v2.png">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="ko_KR">
 <link rel="canonical" href="https://chukguchanggo.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="축구창고 | 한국 선수·해외축구 뉴스와 무료 축구 도구">
+<meta name="twitter:title" content="축구창고 | 해외파 경기 일정·중계, 축구 뉴스와 퀴즈">
 <meta name="twitter:description" content="손흥민, 이강인, 김민재와 대한민국 축구대표팀 소식부터 해외축구, 이적시장, 무료 축구 도구까지 제공하는 축구 미디어 플랫폼">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"축구창고","alternateName":"chukguchanggo","url":"https://chukguchanggo.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"축구창고","url":"https://chukguchanggo.com/","logo":"https://chukguchanggo.com/brand-logo.png","sameAs":["https://www.youtube.com/@축구창고","https://www.instagram.com/chukguchanggo/","https://clip.naver.com/@chukguchanggo","https://blog.naver.com/48975_"]}</script>
@@ -620,7 +620,7 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style></head>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214a"><script defer src="/players/fixtures.js?v=1214a"></script></head>
 <body>
 
 <header>
@@ -648,7 +648,7 @@ if(GA_ID){
         <li><a href="#home" data-nav="home" onclick="return navTo('home')">홈</a></li>
         <li><a href="#intl" data-nav="intl" onclick="return navTo('intl')">해외축구</a></li>
         <li><a href="#domestic" data-nav="domestic" onclick="return navTo('domestic')">국내축구</a></li>
-        <li><a href="/players/korean/">해외파</a></li>
+        <li><a href="/players/schedule/">경기 일정</a></li><li><a href="/players/korean/">해외파</a></li>
         <li><a href="#transfer" data-nav="transfer" onclick="return navTo('transfer')">이적시장</a></li>
         <li><a href="/tools/" data-nav="tools" onclick="return navTo('tools')">축구 도구</a></li>
         <li><a href="/mag/" data-nav="mag" onclick="return navTo('mag')">축구 매거진</a></li>
@@ -680,6 +680,7 @@ if(GA_ID){
       <!-- ════════════ [뷰: 홈] 히어로 + 도구 바로가기 ════════════ -->
       <div data-view="home" id="sg-home">
         <div class="media-heading"><h1>축구창고</h1>
+          <section class="fx" id="fx-home" aria-label="오늘의 코리안리거"><a class="fx-note" href="/players/schedule/">해외파 경기 일정과 중계 정보 →</a></section>
           <a class="sg-lead" href="/mag/gwangju-seoul-e-2026/">
             <div class="sg-story"><span>K리그 승강 PO　/　2026.12.12</span><strong>서울 이랜드의 첫 승격을 <br>막은 두 골</strong><p>후반 47분 동점골부터 연장전 결승골까지</p><b>합산 점수로 다시 보기　→</b></div>
             <div class="sg-result" aria-label="광주 3 대 2 서울 이랜드"><small>1·2차전 합산</small><div><span>광주</span><strong>3 <i>–</i> 2</strong><span>서울 이랜드</span></div><small>2차전 연장 종료</small></div>
