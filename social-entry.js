@@ -24,30 +24,31 @@
   let origin = q.get('utm_source')
   if (!q.has('utm_source') && document.referrer) {
     const host = new URL(document.referrer).hostname
+    if (['instagram.com','www.instagram.com','l.instagram.com','lm.instagram.com'].includes(host)) origin = 'instagram'
     if (['blog.naver.com','m.blog.naver.com'].includes(host)) origin = 'naver_blog'
     if (['www.youtube.com','m.youtube.com','youtube.com'].includes(host)) origin = 'youtube'
   }
   if (platforms.has(origin)) {
     const blog = origin === 'naver_blog'
     $('origin').textContent = platforms.get(origin)+' · 축구창고'
-    $('intro-title').textContent = blog ? '글에서 본 선수 찾기' : '영상 속 선수 찾기'
-    document.title = $('intro-title').textContent+' | 축구창고'
+    $('desk-title').textContent = blog ? '글에서 본 경기 찾기' : origin === 'instagram' ? '인스타에서 본 경기 찾기' : '영상에서 본 경기 찾기'
     const actions = el('nav',null,'channel-actions')
     actions.setAttribute('aria-label','축구창고 바로가기')
-    actions.append(link('/players/schedule/','일정·중계','channel_schedule'),
+    actions.append(link('/players/compare/','선수 비교','channel_compare'),
       blog ? link('/players/reviews/','경기 리뷰','channel_reviews') : link('#clips','영상 목록','channel_clips'),
       link('/players/korean/','선수 순위','channel_rank'))
     if (!blog) actions.children[1].hidden = true
     $('intro-title').after(actions)
   }
   const archive = [{"title":"김민수의 첫 올드펌","id":"jy5EXBXUJCc"},{"title":"백승호, 시즌 첫 골","id":"tlDXI_fqSJA"},{"title":"오현규의 첫 도움","id":"RKkslgXe2WI"},{"title":"황희찬, 샬케 데뷔전 도움","id":"QmuCOMqRBEQ"}]
-  let players = [], briefs = [], videos = archive, current
+  let players = [], briefs = [], videos = archive, current, selected=false
   const validPlayer = p => p && /^[a-z-]+$/.test(p.id) && typeof p.name==='string' && p.name &&
     [p.starts,p.subs,p.goals,p.assists].every(x=>Number.isInteger(x)&&x>=0)
   const relevant = (p,b) => [b.title,b.short,b.desc,b.deck].some(t=>typeof t==='string' && t.includes(p.name))
   function renderBrief() {
     const related = current && briefs.find(b=>relevant(current,b))
     const game = current?.latest
+    $('reading').hidden=false
     if (current && !related) {
       const a = $('latest-brief')
       const review = game?.review
@@ -63,6 +64,7 @@
     }
     const item = related || briefs[0]
     if (!item) return
+    $('reading').hidden = [...$('story-desk').querySelectorAll('a')].some(a=>a.getAttribute('href')===item.url)
     $('reading').querySelector('h2').textContent = related ? current.name+' 경기 해설' : '축구창고 경기 해설'
     const a = $('latest-brief')
     a.onclick = () => track('latest_brief')
@@ -119,10 +121,12 @@
     renderBrief()
   }
   function select(p,source) {
+    selected=true
     current = p
     const url = new URL(location.href)
     url.searchParams.set('player',p.id)
     history.replaceState(null,'',url)
+    document.title=p.name+' 기록과 다음 경기 | 축구창고'
     $('saved').textContent = ''
     $('profile-share').replaceChildren()
     share()
@@ -136,8 +140,8 @@
   function share() {
     $('share-tip').hidden = !window.ccSetupShare || typeof navigator.share !== 'function'
     window.ccSetupShare?.($('profile-share'),()=>({
-      url:'/links'+(current?'?player='+current.id:''),
-      title:current?current.name+' 기록과 다음 경기 | 축구창고':document.title,
+      url:'/links'+(selected && current?'?player='+current.id:''),
+      title:selected && current?current.name+' 기록과 다음 경기 | 축구창고':document.title,
       type:'profile'
     }))
   }
@@ -171,7 +175,14 @@
   function init(items) {
     players = items.filter(validPlayer)
     if(!players.length)return
-    current = players.find(p=>p.id===q.get('player')) || players.find(p=>p.id==='lee-kang-in') || players[0]
+    const direct=players.find(p=>p.id===q.get('player'))
+    if (direct) {
+      selected=true
+      $('reading').after($('story-desk'))
+      document.title=direct.name+' 기록과 다음 경기 | 축구창고'
+      $('story-desk').querySelector('a[href="#player-box"]').textContent='선수 찾기 ↑'
+    }
+    current = direct || players.find(p=>p.id==='lee-kang-in') || players[0]
     for(const p of players.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'))) $('choose').add(new Option(p.name+' · '+p.club,p.id))
     $('choose').onchange = () => select(players.find(p=>p.id===$('choose').value),'list')
     for (const p of players.slice(0,4)) {
@@ -193,9 +204,12 @@
   share()
   json('/players/overseas.json').then(data=>init(data.players)).catch(()=>{})
   json('/discovery-index.json').then(data=>{
-    briefs = data.filter(b=>b?.kind==='brief' && /^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(b.url) &&
-      b.title && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Date.parse(b.date+'T00:00:00+09:00')<=Date.now()
-    ).sort((a,b)=>b.date.localeCompare(a.date))
+    const feed=window.ccStories.select(data)
+    briefs=feed.briefs
+    if(feed.stories.length===3 && feed.stories[0].kind==='brief'){
+      const slots=$('story-desk').querySelectorAll('.desk-lead,.desk-list a')
+      feed.stories.forEach((item,i)=>window.ccStories.paint(slots[i],item))
+    }
     renderBrief()
   }).catch(()=>{})
   const feed='https://www.youtube.com/feeds/videos.xml?channel_id=UCrnWcWwlBUSvYra46zPqK_w'

@@ -16,7 +16,7 @@ header a{display:flex;align-items:center;min-height:42px}
 #player-box:before{width:185px;height:180px;right:-92px;top:-105px;box-shadow:0 0 0 32px #0f382a,0 0 0 34px #dfffdf19}
 #player-box:after{width:60px;height:60px;right:42px;top:-3px;border-radius:50%}
 #origin{font-size:12px;font-weight:750;color:var(--key);letter-spacing:.005em}
-h1{font-size:clamp(24px,6vw,30px);font-weight:820;letter-spacing:-.055em;margin:2px 0 15px}
+#intro-title{font-size:clamp(24px,6vw,30px);font-weight:820;letter-spacing:-.055em;margin:2px 0 15px}
 #quick,.profile-actions,.sns,.picks,.cc-playlinks{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #quick button,select,#follow,.profile-actions a{border-radius:11px;min-height:43px;text-align:center;font-size:14px}
@@ -66,3 +66,27 @@ dl>div:last-child dd{color:var(--key)}
 .channel-actions a{display:grid;place-items:center;flex:1;min-height:42px;background:#0b211ede;color:#ceff66;font-size:14px;font-weight:720;border:1px solid #527766;border-radius:10px}
 #clips{scroll-margin:12px}
 @media(max-width:400px){#player-box:after{width:96px;height:76px}.channel-actions a{font-size:13px}}
+
+/* A short path from a clip to its match story, even when scripts are unavailable. */
+#story-desk{margin:0 0 24px}
+#reading+#story-desk{margin-top:26px}
+#desk-title{font-size:clamp(21px,5.5vw,26px);letter-spacing:-.055em;margin-bottom:13px}
+.desk-lead{display:grid;gap:10px;position:relative;isolation:isolate;overflow:hidden;padding:23px;border-radius:20px;background:linear-gradient(115deg,#08352e,#076047);border:1px solid #2c6553}
+.desk-lead:after{content:"";position:absolute;inset:0;z-index:-1;background:url('/matchday-ball.svg') right -52px center / auto 98% no-repeat;mask-image:linear-gradient(90deg,transparent 45%,#000 89%);opacity:.8}
+.desk-lead div{display:flex;gap:13px;align-items:center;color:#dceae3;font-size:13px}
+.desk-lead small,.desk-list small{color:var(--key);font-size:13px;font-weight:750}
+.desk-lead b{font-weight:850;font-size:clamp(23px,5.9vw,31px);line-height:1.26;letter-spacing:-.06em;text-wrap:balance;max-width:75%;text-shadow:0 1px 8px #05241a}
+.desk-lead span{max-width:72%;font-size:14px;color:#e7f6ee;text-shadow:0 1px 6px #04231e}
+.desk-lead strong{justify-self:start;background:var(--key);color:#0a241b;font-size:14px;border-radius:28px;padding:11px 17px;margin-top:4px}
+.desk-list a{display:grid;grid-template-columns:68px 1fr auto;gap:8px;padding:14px 3px;align-items:baseline;border-bottom:1px solid var(--line);line-height:1.5}
+.desk-list a:after{content:'→';color:var(--sub)}
+.desk-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:15px 0 0}
+.desk-nav a{display:grid;place-items:center;text-align:center;padding:6px 2px;min-height:46px;border-radius:11px;font-weight:700;font-size:14px;color:#e8f9f1;background:#142a25;border:1px solid #33534a}
+#player-box{scroll-margin-top:12px}
+@media(max-width:400px){
+  .desk-lead{padding:17px}
+  .desk-lead:after{background-size:68% auto;background-position:right -42px center}
+  .desk-nav a{font-size:12px}
+  .desk-list a{grid-template-columns:56px 1fr auto;font-size:14px}
+  .desk-list small{font-size:12px}
+}

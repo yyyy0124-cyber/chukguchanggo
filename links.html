@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="canonical" href="https://chukguchanggo.com/links">
-<title>해외파 선수 기록과 경기 해설 | 축구창고</title>
-<meta name="description" content="축구창고 영상과 블로그에서 만난 한국 선수의 출전 기록, 득점과 도움, 다음 경기 일정과 해설을 확인하세요.">
-<meta property="og:title" content="해외파 선수 기록과 경기 해설 | 축구창고">
-<meta property="og:description" content="축구창고 영상과 블로그에서 만난 한국 선수의 출전 기록, 득점과 도움, 다음 경기 일정과 해설을 확인하세요.">
+<title>국내외 축구 해설과 경기 일정, 선수 기록 | 축구창고</title>
+<meta name="description" content="영상에서 본 K리그와 해외축구 경기 해설을 읽고, 국가대표 소식과 해외파 선수의 출전 기록·경기 일정·중계를 확인하세요.">
+<meta property="og:title" content="국내외 축구 해설과 경기 일정, 선수 기록 | 축구창고">
+<meta property="og:description" content="영상에서 본 K리그와 해외축구 경기 해설을 읽고, 국가대표 소식과 해외파 선수의 출전 기록·경기 일정·중계를 확인하세요.">
 <meta property="og:image" content="https://chukguchanggo.com/og-image-v2.png">
 <meta property="og:url" content="https://chukguchanggo.com/links">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -18,32 +18,41 @@ gtag('js',new Date());gtag('config','G-TKC505GRGB');
 function track(name){try{gtag('event','links_click',{link_name:name});}catch(e){}}
 </script>
 <link rel="stylesheet" href="/daily-entry.css?v=1">
-<link rel="stylesheet" href="/social-entry.css?v=channels2">
+<link rel="stylesheet" href="/social-entry.css?v=desk22">
 <script defer src="/daily-entry.js?v=1"></script>
 <script defer src="/players/favorites.js?v=home2"></script>
 <script defer src="/recent.js?v=channels2"></script>
 <script defer src="/social-share.js?v=1"></script>
-<script defer src="/social-entry.js?v=channels2"></script>
+<script defer src="/front-stories.js?v=1"></script>
+<script defer src="/social-entry.js?v=desk22"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="cc-clear-warehouse" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-      <feColorMatrix in="SourceGraphic" x="0" y="0" width="0.30" height="1" type="matrix" result="purple" values="
-        0 0 0 0 0
-        0 0 0 0 0
-        0 0 0 0 0
-        -1.3 0 0 0 1.24"/>
-      <feComposite in="SourceGraphic" in2="purple" operator="out" x="0" y="0" width="1" height="1"/>
-    </filter>
-  </defs>
-</svg>
 <main class="wrap">
-  <header><a href="/" onclick="track('home_logo')"><img src="/logo_header.png" width="221" height="88" style="filter:url(#cc-clear-warehouse)" alt="축구창고"></a>
-    <a href="/players/korean/" onclick="track('all_players')">해외파 순위 ↗</a></header>
+  <header><a href="/" onclick="track('home_logo')"><img src="/logo_header.png" width="624" height="168" alt="축구창고"></a>
+    <a href="/" onclick="track('home_top')">홈 전체 보기 →</a></header>
+  <section id="story-desk" aria-labelledby="desk-title">
+    <h1 id="desk-title">영상에서 본 경기 찾기</h1>
+    <a class="desk-lead" href="/news/2026-12-14/" onclick="track('desk_lead')">
+      <div><small>라리가</small><time datetime="2026-12-14">2026.12.14</time></div>
+      <b>이강인의 크로스, 왜 도움은 아닐까?</b>
+      <span data-deck>전반 18분, 크로스와 자책골 사이에 있었던 슈팅</span>
+      <strong>경기 해설 읽기　→</strong>
+    </a>
+    <div class="desk-list">
+      <a href="/mag/gwangju-seoul-e-2026/" onclick="track('desk_second')"><small>국내축구</small><b>광주 2–1 서울 이랜드, 승격과 잔류를 가른 두 골</b></a>
+      <a href="/mag/palace-united-2026/" onclick="track('desk_third')"><small>해외축구</small><b>맨유와 팰리스, 승점 차가 사라진 90분</b></a>
+      <a href="/#national" onclick="track('desk_national')"><small>국가대표</small><b>남녀 대표팀 경기 결과와 소식</b></a>
+    </div>
+    <nav class="desk-nav" aria-label="바로가기">
+      <a href="/news/" onclick="track('desk_news')">해설 전체</a>
+      <a href="/players/schedule/" onclick="track('channel_schedule')">일정·중계</a>
+      <a href="/players/minutes/" onclick="track('desk_minutes')">출전 시간</a>
+      <a href="#player-box" onclick="track('desk_players')">선수 찾기 ↓</a>
+    </nav>
+  </section>
   <section id="player-box" aria-labelledby="intro-title">
     <p id="origin">축구창고 · 해외파</p>
-    <h1 id="intro-title">해외파 선수 찾기</h1>
+    <h2 id="intro-title">해외파 선수 찾기</h2>
     <div class="controls" hidden>
       <div id="quick" role="group" aria-label="선수 바로 선택"></div>
       <select id="choose" aria-label="해외파 선수 전체에서 선택"></select>
@@ -69,15 +78,13 @@ function track(name){try{gtag('event','links_click',{link_name:name});}catch(e){
    <a class="btn" href="/mag/kleague/" onclick="track('kleague')"><span>K리그 직관 준비<small>예매부터 귀가까지</small></span></a>
    <a class="btn" href="/tools/best11/" onclick="track('best11')"><span>나의 베스트11<small>라인업 이미지 만들기</small></span></a>
   </div><h2 class="section-title">경기와 기록 더 보기</h2>
-  <a class="btn" id="featured-story" href="/mag/gwangju-seoul-e-2026/" onclick="track('gwangju_seoul_e')"><span>광주 vs 서울 이랜드, 승강전 다시 보기<small>추가시간부터 연장까지 합산 점수로 보는 두 골</small></span></a>
   <a class="btn" id="featured-tool" href="/tools/aggregate/" onclick="track('aggregate')"><span>챔스 2차전, 몇 골 더 넣어야 할까?<small>두 경기 점수를 입력하고 진출 조건 확인하기</small></span></a>
-  <script>if(Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){document.getElementById('featured-story').remove();document.getElementById('featured-tool').classList.add('main')}</script>
   <a class="btn" href="/mag/wchistory/" onclick="track('wc_finals')"><span>월드컵 결승 22경기 분석<small>최근 6번 중 5번은 연장까지 갔어요</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/players/schedule/" onclick="track('korean_schedule')"><span class="ic" aria-hidden="true">📅</span><span>해외파 경기 일정·중계<small>한국시간 킥오프와 최근 출전 결과</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/players/korean/" onclick="track('korean_players')">
     <span class="ic" aria-hidden="true">🇰🇷</span><span>해외파 순위·소식<small>한국 선수 21명의 출전·득점·도움 순위와 소식</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/news/" onclick="track('news')">
-    <span class="ic" aria-hidden="true">📰</span><span>축구 뉴스 이어보기<small>최근 72시간 기사와 날짜별 기록</small></span></a>
+    <span class="ic" aria-hidden="true">📰</span><span>축구 뉴스 이어보기<small>날짜별 경기 해설과 주요 소식</small></span></a>
   <h2 class="section-title">축구를 더 즐기는 방법</h2>
   <a class="btn" href="https://chukguchanggo.com/tools/" onclick="track('tools')">
     <span class="ic" aria-hidden="true">🧰</span><span>무료 축구 도구 사용하기<small>한국시간 변환 · 팀 나누기 · 경기 수 계산</small></span></a>

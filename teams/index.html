@@ -21,8 +21,21 @@ gtag('config','G-TKC505GRGB');
 </script>
 
 
-<link rel="stylesheet" href="/teams/club.css?v=1"><script defer src="/teams/club.js?v=1"></script></head><body><header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a><a href="/players/schedule/">해외파 일정</a></nav>
-<main data-team="directory"><div class="intro"><span>CLUB GUIDE</span><h1>구단별 경기 일정</h1><p>구단과 선수를 찾아 다음 경기와 최근 활약을 확인하세요.</p></div>
+<link rel="stylesheet" href="/teams/club.css?v=1"><script defer src="/teams/club.js?v=1"></script><link rel="stylesheet" href="/site-frame.css?v=22a">
+<script src="/site-frame.js?v=22a"></script>
+<script defer src="/front-stories.js?v=1"></script>
+</head><body class="cc-site cc-sub cc-teams">
+<header id="cc-head"><div class="topbar">
+  <a href="/" class="logo" aria-label="축구창고 홈"><img src="/logo_header.png" width="624" height="168" alt="축구창고"></a>
+  <div class="cc-actions">
+    <div id="gs-wrap"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="gsearch" autocomplete="off" aria-label="선수·경기·도구 검색" placeholder="선수·경기·도구 검색" aria-controls="gs-out" aria-expanded="false"><div id="gs-out" hidden></div></div>
+    <div class="settings"><button type="button" id="settings-toggle" aria-label="화면 설정" aria-controls="settings-panel" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <div id="settings-panel" hidden><button type="button" data-theme-choice="light">화이트 모드</button><button type="button" data-theme-choice="dark">블랙 모드</button></div></div>
+  </div>
+</div></header>
+<nav aria-label="주요 메뉴" id="main-navigation"><div class="cc-scroll"><ul><li><a href="/" data-nav="home">홈</a></li><li><a href="/#intl" data-nav="intl">해외축구</a></li><li><a href="/#domestic" data-nav="domestic">국내축구</a></li><li><a href="/#national" data-nav="national">국가대표</a></li><li><a href="/#transfer" data-nav="transfer">이적시장</a></li><li><a href="/#matches" data-nav="matches">일정·순위</a></li><li><a href="/players/korean/" data-nav="players">해외파</a></li><li><a href="/news/" data-nav="news">분석·칼럼</a></li><li><a href="/tools/" data-nav="tools">게임·도구</a></li><li><a href="/teams/" data-nav="teams" class="on" aria-current="page">구단 찾기</a></li></ul></div></nav>
+<nav aria-label="모바일 메뉴" id="sg-bottomnav"><a href="/" data-nav="home"><span>홈</span></a><a href="/#matches" data-nav="matches"><span>일정·순위</span></a><a href="/players/korean/" data-nav="players"><span>해외파</span></a><a href="/news/" data-nav="news"><span>뉴스</span></a><a href="/tools/" data-nav="tools"><span>게임·도구</span></a></nav>
+<main data-team="directory"><div class="intro"><h1>구단 찾기</h1><p>구단과 선수를 찾아 다음 경기와 최근 활약을 확인하세요.</p></div>
 <section class="box directory"><label for="club-search"><strong>구단 · 선수 · 리그 검색</strong></label><input type="search" id="club-search" placeholder="레알 마드리드, 이강인, 프리미어리그" autocomplete="off"><div role="status" id="matches">28개 구단</div>
 <section data-group><h2>해외파 소속팀</h2><p class="fine">한국시간 경기 일정과 최근 5경기 기록</p><div class="cards"><a data-terms="lafc LAFC 손흥민 MLS LA FC 로스앤젤레스 LA에프씨" href="/teams/lafc/"><b>LAFC ↗</b><span>손흥민</span><small>MLS</small></a>
 <a data-terms="atletico 아틀레티코 마드리드 이강인 라리가 AT마드리드 아틀레티코 경기 보는법 아틀레티코마드리드" href="/teams/atletico/"><b>아틀레티코 마드리드 ↗</b><span>이강인</span><small>라리가</small></a>

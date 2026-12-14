@@ -29,12 +29,53 @@
     if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     return a
   }
+  // Compare the same number of appearances in five completed club matches.
+  function updateMinutes(ps) {
+    const lead=home.querySelector('.cc-minute-lead')
+    if(!lead)return
+    const bars=lead.querySelector('.cc-bars')
+    const heading=lead.querySelector('strong')
+    bars.hidden=true
+    bars.replaceChildren()
+    heading.textContent='같은 출전 횟수, 실제로 뛴 시간은?'
+    lead.querySelector('small').textContent='축구창고 기록 분석'
+    const sample=[]
+    for(const p of ps) {
+      const games=p.form?.games
+      if(!Array.isArray(games)||games.length!==5||!/^\d{4}-\d\d-\d\d$/.test(p.checked)||p.checked>now())continue
+      if(!games.every((g,i)=>g && /^\d{4}-\d\d-\d\d$/.test(g.date) && g.date<=p.checked &&
+        (!i || games[i-1].date>g.date) && ['선발','교체','출전'].includes(g.status) &&
+        Number.isInteger(g.minutes) && g.minutes>=0))continue
+      sample.push({name:p.name,checked:p.checked,mins:games.reduce((sum,g)=>sum+g.minutes,0)})
+    }
+    const checked=sample.map(v=>v.checked).sort().at(-1)
+    const fresh=sample.filter(x=>x.checked===checked)
+    const first=fresh.find(x=>x.name==='이강인') || fresh[0]
+    const second=fresh.find(x=>x.name==='이영준' && x!==first) || fresh.find(x=>x!==first)
+    if(!first||!second)return
+    const pair=[first,second].sort((a,b)=>b.mins-a.mins)
+    const gap=pair[0].mins-pair[1].mins
+    const max=Math.max(450,pair[0].mins)
+    for(const row of pair){
+      const bar=el('i')
+      bar.style.setProperty('--w',(100*row.mins/max).toFixed(3)+'%')
+      const line=el('span',row.name)
+      line.append(bar,row.mins+'분')
+      bars.append(line)
+    }
+    const date=first.checked.replaceAll('-','.')
+    lead.querySelector('small').textContent='최근 공식전 5경기　/　'+date+' 기준'
+    heading.textContent=gap?'둘 다 5경기 출전, 왜 '+gap+'분 차이 났을까?':'두 선수의 최근 5경기 출전 시간은?'
+    bars.setAttribute('aria-label',date+' 기준 소속팀 최근 5경기 출전 시간')
+    bars.hidden=false
+  }
   // Reuse the fixture loader so this list, the schedule and favorites share one roster.
   const roster=byId('roster21')
   document.addEventListener('cc-home-players',({detail})=>{
     if(!roster||!Array.isArray(detail))return
     const ps=detail.filter(p=>p?.name&&/^[a-z0-9-]+$/.test(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
     if(!ps.length)return
+    updateMinutes(ps)
     const table=roster.querySelector('tbody')
     const count=n=>Number.isInteger(n)&&n>=0
     const cell=n=>count(n)?n:'–'

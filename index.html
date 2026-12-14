@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="축구창고">
-<meta name="theme-color" content="#1e1b4b">
+<meta name="theme-color" content="#0b1918">
 <!-- 뉴스 로드 가속: 자주 쓰는 서버와 미리 연결(DNS·TLS 워밍업, 요청당 100~500ms 절약) -->
 <style>
   :root{
@@ -618,14 +618,17 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 #sg-home .cc-minute-lead small,#sg-home .cc-minute-lead div:first-child span{font-size:13px;font-weight:700;color:var(--cc-key)}
 #sg-home .cc-minute-lead strong{display:block;font-size:clamp(17px,2vw,21px);margin:4px 0 6px;letter-spacing:-.05em}
 #sg-home .cc-minute-lead:hover strong{text-decoration:underline}
+#sg-home .cc-minute-lead>div:first-child:has(+[hidden]){grid-column:1/-1}
 #sg-home .cc-bars span{display:grid;grid-template-columns:auto 1fr 47px;align-items:center;gap:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #sg-home .cc-bars span+span{margin-top:12px}
 #sg-home .cc-bars i{height:10px;border-radius:8px;background:linear-gradient(to right,var(--cc-key) var(--w),var(--cc-line) var(--w))}
 @media(max-width:670px){html body #sg-home .cc-minute-lead{grid-template-columns:1fr;padding:16px;gap:12px}}
 </style><link rel="stylesheet" href="/edition21.css?v=2">
 <script defer src="/league-data.js?v=1"></script>
+<link rel="stylesheet" href="/site-frame.css?v=22a">
+<script defer src="/site-frame.js?v=22a"></script>
 </head>
-<body>
+<body class="cc-site cc-home">
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -640,13 +643,13 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
   </defs>
 </svg>
 
-<header>
+<header id="cc-head">
   <div class="wrap topbar">
-    <div class="logo" role="link" tabindex="0" onkeydown="if(event.key==='Enter')navTo('home')" onclick="navTo('home')" style="cursor:pointer" title="홈으로"><img alt="축구창고" style="height:52px;width:auto;display:block;filter:url(#cc-clear-warehouse)" src="logo_header.png" width="221" height="88" fetchpriority="high"></div>
+    <div class="logo" role="link" tabindex="0" onkeydown="if(event.key==='Enter')navTo('home')" onclick="navTo('home')" style="cursor:pointer" title="홈으로"><img alt="축구창고" src="/logo_header.png" width="624" height="168" fetchpriority="high"></div>
     <div class="tagline">축구팬을 위한 모든 것을 한곳에</div>
     <div style="display:flex;gap:8px;align-items:center">
     <div style="position:relative" id="gs-wrap">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="gsearch" type="text" placeholder="🔎 경기·도구 검색" oninput="gSearch()" onkeydown="gsKey(event)" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="gsearch" type="text" placeholder="선수·경기·도구 검색" aria-label="선수·경기·도구 검색" oninput="gSearch()" onkeydown="gsKey(event)" autocomplete="off">
       <div id="gs-out" class="gsout" hidden=""></div>
     </div>
     <div style="position:relative">
@@ -660,30 +663,8 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
     </div>
   </div>
 </header>
-  <nav aria-label="주요 메뉴" id="main-navigation">
-    <div class="wrap">
-      <ul>
-        <li><a href="#home" data-nav="home" onclick="return navTo('home')">홈</a></li>
-        <li><a href="#intl" data-nav="intl" onclick="return navTo('intl')">해외축구</a></li>
-        <li><a href="#domestic" data-nav="domestic" onclick="return navTo('domestic')">국내축구</a></li>
-        <li><a href="#national" data-nav="national" onclick="return navTo('national')">국가대표</a></li>
-        <li><a href="#transfer" data-nav="transfer" onclick="return navTo('transfer')">이적시장</a></li>
-        <li><a href="#matches" data-nav="matches" onclick="return navTo('matches')">일정·순위</a></li>
-        <li><a href="/players/korean/">해외파</a></li>
-        <li><a href="/news/">분석·칼럼</a></li>
-        <li><a href="/tools/">게임·도구</a></li>
-        <li><a href="/teams/">구단 찾기</a></li>
-      </ul>
-    </div>
-  </nav>
-  <!-- SG: 모바일 하단 내비게이션 -->
-  <nav id="sg-bottomnav" aria-label="모바일 메뉴">
-    <a href="#home" data-nav="home" onclick="return navTo('home')"><span>홈</span></a>
-    <a href="#matches" data-nav="matches" onclick="return navTo('matches')"><span>일정·순위</span></a>
-    <a href="/players/korean/"><span>해외파</span></a>
-    <a href="/news/"><span>뉴스</span></a>
-    <a href="/tools/"><span>게임·도구</span></a>
-  </nav>
+<nav aria-label="주요 메뉴" id="main-navigation"><div class="wrap cc-scroll"><ul><li><a href="#home" data-nav="home" onclick="return navTo('home')">홈</a></li><li><a href="#intl" data-nav="intl" onclick="return navTo('intl')">해외축구</a></li><li><a href="#domestic" data-nav="domestic" onclick="return navTo('domestic')">국내축구</a></li><li><a href="#national" data-nav="national" onclick="return navTo('national')">국가대표</a></li><li><a href="#transfer" data-nav="transfer" onclick="return navTo('transfer')">이적시장</a></li><li><a href="#matches" data-nav="matches" onclick="return navTo('matches')">일정·순위</a></li><li><a href="/players/korean/" data-nav="players">해외파</a></li><li><a href="/news/" data-nav="news">분석·칼럼</a></li><li><a href="/tools/" data-nav="tools">게임·도구</a></li><li><a href="/teams/" data-nav="teams">구단 찾기</a></li></ul></div></nav>
+<nav aria-label="모바일 메뉴" id="sg-bottomnav"><a href="#home" data-nav="home" onclick="return navTo('home')"><span>홈</span></a><a href="#matches" data-nav="matches" onclick="return navTo('matches')"><span>일정·순위</span></a><a href="/players/korean/" data-nav="players"><span>해외파</span></a><a href="/news/" data-nav="news"><span>뉴스</span></a><a href="/tools/" data-nav="tools"><span>게임·도구</span></a></nav>
 
 
 
@@ -699,14 +680,14 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
       <div data-view="home" id="sg-home">
         <section class="press" aria-label="오늘의 축구">
           <h1 class="edition-name">축구창고 · 국내외 축구 뉴스와 경기 해설</h1>
-          <a class="feature" href="/mag/palace-united-2026/">
-            <span class="label21">프리미어리그　 /　 2026.12.14</span>
-            <strong>맨유와 팰리스,<br>승점 차가 사라진 90분</strong>
-            <span class="sub21">마테타의 두 골과 끝까지 지켜낸 한 골 차</span>
+          <a class="feature" href="/news/2026-12-14/">
+            <span class="label21">라리가　/　2026.12.14</span>
+            <strong>이강인의 크로스, 왜 도움은 아닐까?</strong>
+            <span class="sub21">전반 18분, 크로스와 자책골 사이에 있었던 슈팅</span>
             <span class="go21">해설 읽기　→</span>
           </a>
-          <div class="press-list"><div class="press-top"><h2>오늘의 축구</h2><time id="press-date"></time></div>
-            <a id="press-daily" href="/news/2026-12-14/"><small>라리가</small><b>이강인의 크로스, 왜 도움은 아닐까?</b></a>
+          <div class="press-list"><div class="press-top"><h2>경기 이야기</h2><time id="press-date"></time></div>
+            <a id="press-daily" href="/mag/palace-united-2026/"><small>해외축구</small><b>맨유와 팰리스, 승점 차가 사라진 90분</b></a>
             <a id="press-kl" href="/mag/gwangju-seoul-e-2026/"><small>K리그</small><b>서울 이랜드의 첫 승격을 막은 두 골</b></a>
             <a href="#national" onclick="return navTo('national')"><small>국가대표</small><b>남녀 대표팀 경기 결과와 소식</b></a>
           </div>
@@ -732,8 +713,8 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
         <section id="analysis21" aria-label="축구창고 오리지널">
           <div class="head21"><h2>축구창고 오리지널</h2><a href="/news/">해설 더 보기 →</a></div>
           <div class="read21">
-            <a href="/mag/palace-united-2026/"><small>해외축구</small><b>맨유와 팰리스, 승점 차가 사라진 90분</b></a>
-            <a href="/mag/gwangju-seoul-e-2026/"><small>국내축구</small><b>광주와 서울 이랜드, 합산 점수를 뒤집은 두 골</b></a>
+            <a href="/mag/ucl/"><small>해외축구</small><b>챔피언스리그, 몇 위까지 16강에 직행할까?</b></a>
+            <a href="/mag/kleague/"><small>국내축구</small><b>K리그 첫 직관, 예매부터 입장까지</b></a>
             <a href="/mag/wchistory/"><small>국가대표</small><b>월드컵 결승은 왜 연장까지 갈까?</b></a>
             <a href="/mag/xg/"><small>기록·전술</small><b>기대 득점이 높은 팀이 졌다면?</b></a>
           </div>
@@ -752,20 +733,17 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
           </details>
         <section class="cc-front" id="fx-home" aria-label="해외파 일정과 선수 기록"><a class="fx-note" href="/players/schedule/">해외파 경기 일정과 중계 정보 →</a> <a href="/players/reviews/">경기 리뷰</a> · <a href="/players/korean/">선수 순위</a> · <a href="/players/compare/">선수 비교</a></section>
         <a class="cc-minute-lead" href="/players/minutes/">
-  <div><small>축구창고 기록 분석　 /　12.14</small>
-    <strong>둘 다 5경기 출전, 왜 129분 차이 났을까?</strong>
-    <span>해외파 선수별 출전 시간 비교하기 →</span></div>
-  <div class="cc-bars" aria-label="12월 14일 기준 최근 5경기 출전 시간">
-    <span>이강인 <i style="--w:72.667%"></i> 327분</span>
-    <span>이영준 <i style="--w:44%"></i> 198분</span>
-  </div>
-</a>
+          <div><small>축구창고 기록 분석</small>
+            <strong>같은 출전 횟수, 실제로 뛴 시간은?</strong>
+            <span>해외파 선수별 출전 시간 비교하기 →</span></div>
+          <div class="cc-bars" hidden></div>
+        </a>
         </section>
         <!-- SG: 최신 축구창고 영상 -->
         <div id="sg-videos-sec">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구창고 영상</h2><div class="sg-secdesc">해외 리그와 K리그, 국가대표 이야기를 영상으로 만나보세요.</div></div><a class="sg-more" href="https://www.youtube.com/@%EC%B6%95%EA%B5%AC%EC%B0%BD%EA%B3%A0" target="_blank" rel="noopener noreferrer">채널 전체 보기 →</a></div>
           <div class="sg-vgrid" id="sg-videos-grid"></div>
-          <a href="/links" style="display:block;padding:13px 16px;margin:12px 0 0;border-radius:12px;background:var(--cc-soft);color:var(--cc-key);font-size:15px;font-weight:750;text-align:center">영상 속 선수 기록과 경기 해설 보기 →</a>
+          <a href="/links" style="display:block;padding:13px 16px;margin:12px 0 0;border-radius:12px;background:var(--cc-soft);color:var(--cc-key);font-size:15px;font-weight:750;text-align:center">영상에서 본 경기 해설과 선수 기록 찾기 →</a>
         </div>
         <!-- SG: 인기 축구 도구 -->
         <div class="cc-games media-heading" aria-label="축구 게임과 도구"><h2 class="play-title">축구 놀이터</h2><div class="cc-daily">
@@ -889,9 +867,8 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
       <!-- ════════════ [뷰: 국내축구] ════════════ -->
       <div data-view="national" hidden>
+        <div class="edition-heading"><h2 class="view-title">국가대표</h2><p>대한민국 남녀 대표팀 경기 결과와 소식 · 한국시간</p></div>
         <section class="nt21">
-          <h2 class="view-title">대한민국 축구 국가대표팀</h2>
-          <p>남녀 대표팀 친선경기 · 한국시간</p>
           <div class="nt-results">
             <a href="https://kfa.or.kr/national/?act=nt_woman"><small>2026.12.02　여자 대표팀</small><b>대한민국　1 – 3　벨기에</b><span>여자 대표팀 기록 ↗</span></a>
             <a href="https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&amp;div_code=news&amp;idx=28452"><small>2026.11.17　남자 대표팀</small><b>대한민국　1 – 0　카타르</b><span>KFA 경기 기사 ↗</span></a>
@@ -1153,7 +1130,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
 <script defer src="/transfer-news.js?v=0914-release1"></script>
-<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/home-proposal.js?v=edition21"></script>
+<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=1"></script><script defer src="/home-proposal.js?v=edition22"></script>
 
 <script defer src="/magazine-rotation-data.js?v=1214-fast7"></script><script defer src="/home-imagery.js?v=1214-fast7"></script><script defer src="/magazine-rotation.js?v=1214-fast7"></script>
 <script>
@@ -1184,6 +1161,6 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
   }
 })();
 </script>
-<script defer src="/edition21.js?v=1"></script>
+<script defer src="/edition21.js?v=2"></script>
 <script defer src="/players/fixtures.js?v=front2"></script>
 </body></html>
