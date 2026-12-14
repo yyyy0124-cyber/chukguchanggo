@@ -199,6 +199,7 @@ function participants(g,personal=false){
  picker.value=player=target==='saved'||items.some(p=>p.id===target)?target:''
  }
  ps=items;paint();last=raw
+ if(home)document.dispatchEvent(new CustomEvent('cc-home-players',{detail:items}))
  }
  if(notice)notice.hidden=true
  }catch{

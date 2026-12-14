@@ -20,7 +20,23 @@
   window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
   window.addEventListener('pageshow', sync)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() })
-  window.ccFavorites = {chosen}
+  function toggle(id,placement) {
+    if (!/^[a-z-]+$/.test(id)) return null
+    const next = read()
+    const remove = next.has(id)
+    if (remove) next.delete(id)
+    else next.add(id)
+    try {
+      localStorage.setItem(key, JSON.stringify([...next]))
+    } catch {
+      return null
+    }
+    ids = next
+    notify()
+    if (typeof window.gtag === 'function') window.gtag('event','favorite_player_change',{action:remove?'remove':'add',placement})
+    return remove
+  }
+  window.ccFavorites = {chosen,toggle}
 
   const root = document.querySelector('#results[data-id]')
   if (!root) return
@@ -86,21 +102,13 @@
     if (!b) return
     const p = players.find(x => x.id === b.dataset.savePlayer)
     if (!p) return
-    const next = read()
-    const remove = next.has(p.id)
-    if (remove) next.delete(p.id)
-    else next.add(p.id)
-    try {
-      localStorage.setItem(key, JSON.stringify([...next]))
-    } catch {
+    const remove = toggle(p.id,hub?'rank':'profile')
+    if (remove === null) {
       status.textContent = '저장하지 못했어요. 브라우저의 사이트 데이터 설정을 확인해 주세요.'
       return
     }
-    ids = next
     const message = p.name + (remove ? ' 선수를 해제했어요.' : ' 선수를 이 브라우저에 저장했어요.')
-    notify()
     status.textContent = message
-    if (typeof window.gtag === 'function') window.gtag('event','favorite_player_change',{action:remove?'remove':'add',placement:hub?'rank':'profile'})
   })
   document.addEventListener('cc-players', e => build(e.detail))
   document.addEventListener('cc-favorites', () => {status.textContent = ''; update()})
