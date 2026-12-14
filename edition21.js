@@ -175,7 +175,7 @@
     more.setAttribute('aria-expanded',String(expanded))
     const old=Date.now()-Date.parse(data.checked+'T00:00:00+09:00')>7*day
     const archived=old?'보관 기록 · ':''
-    const dayLabel=fromFeed?stamp(m.gameAt).slice(0,16).replace('T',' '):archived+data.checked
+    const dayLabel=fromFeed?stamp(m.gameAt).slice(0,16).replace('T',' '):archived+(future?data.checked:l.resultsChecked||data.checked)
     const source=fromFeed?'ESPN':k?'K리그':'가디언'
     const gameURL=fromFeed?'https://www.espn.com/soccer/schedule/_/league/'+l.id:k?'https://portal.kleague.com/main/schedule/calendar.do':src+(future?'fixtures':'results')
     ft.replaceChildren(el('span',(future||fromFeed?'한국시간':'현지 날짜')+' · '+dayLabel+' 확인'),link(gameURL,source+' '+(future?'일정':'결과')+' ↗'))

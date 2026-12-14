@@ -623,8 +623,8 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 #sg-home .cc-bars span+span{margin-top:12px}
 #sg-home .cc-bars i{height:10px;border-radius:8px;background:linear-gradient(to right,var(--cc-key) var(--w),var(--cc-line) var(--w))}
 @media(max-width:670px){html body #sg-home .cc-minute-lead{grid-template-columns:1fr;padding:16px;gap:12px}}
-</style><link rel="stylesheet" href="/edition21.css?v=2">
-<script defer src="/league-data.js?v=1"></script>
+</style><link rel="stylesheet" href="/edition21.css?v=1215-news">
+<script defer src="/league-data.js?v=1215-news"></script>
 <link rel="stylesheet" href="/site-frame.css?v=23a">
 <script defer src="/site-frame.js?v=23a"></script>
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
@@ -702,9 +702,10 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
         </section>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec" tabindex="-1">
-          <div class="sg-sechead"><div><h2 class="sec" style="margin:0">언론사 최신 뉴스</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">경기 해설 →</a></div>
+          <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구 소식</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">경기 해설 →</a></div>
           <div class="hr-filters" role="group" aria-label="뉴스 분야 선택">
             <button type="button" data-news-filter="all" aria-pressed="true">전체</button>
+            <button type="button" data-news-filter="korean" aria-pressed="false">해외파</button>
             <button type="button" data-news-filter="intl" aria-pressed="false">해외축구</button>
             <button type="button" data-news-filter="domestic" aria-pressed="false">국내축구</button>
             <button type="button" data-news-filter="national" aria-pressed="false">국가대표</button>
@@ -813,6 +814,31 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
           <img src="https://images.unsplash.com/photo-1766756467595-fd3f1f62d562?q=80&amp;w=1600&amp;auto=format&amp;fit=crop" alt="관중으로 가득 찬 축구 경기장" loading="lazy">
           <div class="cap">해외축구<small>월드컵·유럽 리그 헤드라인 큐레이션</small></div>
         </div>
+        <section id="world-roundup" aria-labelledby="world-head" data-date="2026-12-15" hidden>
+          <h2 id="world-head">유럽 리그 주요 결과 <time datetime="2026-12-15">12월 15일 · 한국시간</time></h2>
+          <div class="world-grid">
+            <a href="https://www.theguardian.com/football/live/2026/dec/14/hull-city-v-tottenham-premier-league-live-score-updates" data-source="가디언" target="_blank" rel="noopener noreferrer">
+              <small>프리미어리그 · 가디언 ↗</small>
+              <b>토트넘, 자책골에 페널티킥까지 내주며 헐 시티에 0–2 패배</b>
+              <span>전반 10분 킨스키의 자책골로 앞선 헐 시티가 11분 뒤 맥버니의 페널티킥으로 승부를 갈랐다.</span>
+            </a>
+            <a href="https://as.com/futbol/primera/puado-pesadilla-antes-de-navidad-f202612-n/" data-source="AS" target="_blank" rel="noopener noreferrer">
+              <small>라리가 · AS ↗</small>
+              <b>셀타 비고, 모리바의 중거리 동점골로 에스파뇰과 1–1</b>
+              <span>모리바가 후반 38분 균형을 맞췄다. 에스파뇰은 추가시간 다시 찬 페널티킥마저 놓쳤다.</span>
+            </a>
+            <a href="https://www.sportmediaset.mediaset.it/calcio/juventus/serie-a-juventus-monza-1-2-l-autogol-di-gatti-condanna-spalletti_120149911-202602k.shtml" data-source="스포르트 메디아세트" target="_blank" rel="noopener noreferrer">
+              <small>세리에 A · 스포르트 메디아세트 ↗</small>
+              <b>유벤투스, 후반 42분 가티 자책골로 몬차에 1–2 역전패</b>
+              <span>선제골을 내준 몬차가 투레의 동점골로 따라붙었다. 종료 직전 쿠트로네의 크로스가 가티를 맞고 골문으로 들어갔다.</span>
+            </a>
+            <a href="https://sport.sky.it/calcio/serie-a/partite/2026/giornata-15/atalanta-genoa/video-highlights" data-source="스카이 스포츠 이탈리아" target="_blank" rel="noopener noreferrer">
+              <small>세리에 A · 스카이 스포츠 이탈리아 ↗</small>
+              <b>아탈란타, 세 골 차로 제노아 꺾고 리그 8경기 무패</b>
+              <span>전반 28분 엘마스가 선제골을 넣었다. 후반에는 크르스토비치와 스카마카가 한 골씩 보태 3–0 승리를 완성했다.</span>
+            </a>
+          </div>
+        </section>
         <div id="intl-hero" class="tabhero" style="display:none"></div>
 
         <!-- 🏆 월드컵 전용 보드 -->
@@ -827,16 +853,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
         <div class="klhead" style="background:#1e1b4b;border-bottom-color:var(--accent)">
           <span class="klmark" style="background:var(--accent);color:#3b2b00">ETC</span> 기타 리그 · 종합
         </div>
-        <ul class="plist" id="news-live">
-          <li><span class="pill">ESPN</span><a href="https://www.espn.com/soccer/story/_/id/49272367/france-kylian-mbappe-paraguay-tactics-get-our-hands-dirty" target="_blank" rel="noopener"><b>음바페 "파라과이 전술은 추했다" — 프랑스, 월드컵 8강 진출</b></a><span class="pmeta2">월드컵 R16</span></li>
-          <li><span class="pill">ESPN</span><a href="https://www.espn.com/soccer/story/_/id/49270266/morocco-defeat-co-hosts-canada-first-team-world-cup-quarterfinals-azzedine-ounahi-soufiane-rahimi" target="_blank" rel="noopener"><b>모로코, 개최국 캐나다 꺾고 가장 먼저 8강 합류</b></a><span class="pmeta2">월드컵 R16</span></li>
-          <li><span class="pill">ESPN</span><a href="https://www.espn.com/soccer/story/_/id/49271499/brazil-dont-anti-erling-haaland-plan-world-cup-carlo-ancelotti" target="_blank" rel="noopener"><b>안첼로티 "홀란 전담 마크 플랜 없다" — 브라질 vs 노르웨이 관전포인트</b></a><span class="pmeta2">월드컵</span></li>
-          <li><span class="pill">ESPN</span><a href="https://www.espn.com/soccer/story/_/id/49256530/how-usmnt-cope-red-card-striker-folarin-balogun-world-cup-round-16-belgium" target="_blank" rel="noopener"><b>미국 vs 벨기에 16강 — 발로군 징계 결장이 최대 변수</b></a><span class="pmeta2">월드컵</span></li>
-          <li><span class="pill">Sky</span><a href="https://www.skysports.com/football/news/11095/13558090/elliot-anderson-to-man-city-midfielder-completes-record-breaking-lb116m-transfer-from-nottingham-forest" target="_blank" rel="noopener"><b>[오피셜] 앤더슨, 영국 역대 최고 이적료 £1억1,600만에 맨시티행</b></a><span class="pmeta2">이적시장</span></li>
-          <li><span class="pill">Sky</span><a href="https://www.skysports.com/football/news/11095/13559531/tottenham-transfer-spending-not-over-with-mateus-fernandes-and-sandro-tonali-signings-as-roberto-de-zerbi-influence-takes-hold" target="_blank" rel="noopener"><b>토트넘의 기록적 영입 행진은 끝나지 않았다 — 어떻게 가능한가</b></a><span class="pmeta2">이적시장</span></li>
-          <li><span class="pill">Sky</span><a href="https://www.skysports.com/football/news/11095/13559590/oliver-glasner-nottingham-forest-in-talks-to-replace-vitor-pereira-as-head-coach-with-ex-crystal-palace-boss" target="_blank" rel="noopener"><b>노팅엄, 페레이라와 결별 — 글라스너 선임 임박</b></a><span class="pmeta2">감독 인사</span></li>
-          <li><span class="pill">Sky</span><a href="https://www.skysports.com/football/news/11095/13559666/mexico-vs-england-thomas-tuchels-side-face-a-huge-altitude-problem-by-playing-world-cup-round-of-16-at-7-000-feet" target="_blank" rel="noopener"><b>잉글랜드의 난제: 해발 2,200m 아스테카에서 열리는 멕시코전</b></a><span class="pmeta2">월드컵</span></li>
-        </ul>
+        <ul class="plist" id="news-live"></ul>
         <div class="note" style="margin-bottom:22px">※ ESPN·스카이스포츠 공식 소식을 전해드립니다. 영어 제목은 한국어로 표시되며, 제목에 마우스를 올리면 영어 원문, 클릭하면 기사로 이동합니다. 영어 기사는 브라우저 번역 기능(크롬: 우클릭 → '한국어(으)로 번역')으로 편하게 읽을 수 있습니다. 출처는 항상 함께 표기됩니다.</div>
 
         <h2 class="sec">해외축구 미디어 링크</h2>
@@ -1128,7 +1145,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 <script defer src="/home-runtime-1.js?v=0915-structure4"></script>
 <script defer src="/home-runtime-2.js?v=0915-structure4"></script>
 <script defer src="/news-filters.js?v=edition21"></script>
-<script defer src="/homepage.js?v=edition21"></script>
+<script defer src="/homepage.js?v=1215-news"></script>
 <script defer src="/internal.js?v=0915-content2"></script>
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
@@ -1164,6 +1181,6 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
   }
 })();
 </script>
-<script defer src="/edition21.js?v=2"></script>
+<script defer src="/edition21.js?v=1215-news"></script>
 <script defer src="/players/fixtures.js?v=front2"></script>
 </body></html>

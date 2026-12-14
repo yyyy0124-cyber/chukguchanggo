@@ -31,17 +31,22 @@
     }
   });
 
+  const roundup = document.getElementById('world-roundup');
+  const stories = roundup ? [...roundup.querySelectorAll('a[data-source]')].map(a => ({
+    t:a.querySelector('b').textContent, l:a.href, src:a.dataset.source, category:'intl', world:true,
+    d:Date.parse(roundup.dataset.date+'T00:00:00+09:00'), dayOnly:roundup.dataset.date
+  })) : [];
   function normalise(n) {
     const title = String(n.t || n.title || '').trim();
     const href = (n.l || n.link) && safeURL(n.l || n.link);
     const d = Number(n.d) || Date.parse(n.date || '');
     let source = n.src || n.source || n.tag || '';
     if (!source && href) source = new URL(href).hostname.replace(/^www\./,'');
-    return {title,href,d,source,category:n.category,tag:n.tag||n.cat,summary:n.summary,archive:!!n.archive,dayOnly:n.dayOnly};
+    return {title,href,d,source,category:n.category,tag:n.tag||n.cat,summary:n.summary,archive:!!n.archive,world:!!n.world,dayOnly:n.dayOnly};
   }
   function currentNews() {
     const seen = new Set();
-    return live.concat(archive).map(normalise).filter(n => {
+    return stories.concat(archive,live).map(normalise).filter(n => {
       if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
       const key = n.title.toLowerCase().replace(/[\s\p{P}]/gu,'');
       if (seen.has(n.href) || seen.has(key)) return false;
@@ -50,10 +55,28 @@
   }
   function renderNews() {
     const all = currentNews();
-    const sorted = all.slice().sort((a,b)=>b.d-a.d);
-    const choose = items => selected==='all' ? items.slice(0,4) : filters.select(items,selected);
-    let rows = choose(sorted.filter(n=>!n.archive));
-    if (!rows.length) rows=choose(sorted.filter(n=>n.archive));
+    const sorted = all.map(n=>({...n,topics:filters.classify(n)})).sort((a,b)=>b.d-a.d);
+    if (roundup) roundup.hidden = !all.some(n=>n.world);
+    const isPlayer = n => n.archive || (!n.world && n.topics.korean && n.topics.intl);
+    const players = sorted.filter(isPlayer);
+    const world = sorted.filter(n=>n.world || (!n.archive && !isPlayer(n) && n.topics.intl));
+    // Keep both desks visible alongside the live feed. Dated stories carry no publication time.
+    const focus = (items, test) => {
+      const first = items.find(test);
+      return first && items[0].d-first.d<DAY ? first : items[0];
+    };
+    const playerLead = focus(players,n=>n.archive);
+    const worldLead = focus(world,n=>n.world);
+    let rows;
+    if (selected==='all') {
+      const latest = sorted.filter(n=>!n.archive && !n.world);
+      rows = [...new Set([playerLead,worldLead,...latest,players[1],world[1],...sorted].filter(Boolean))].slice(0,4);
+    } else if (selected==='korean' || selected==='intl') {
+      const [lead,items] = selected==='korean' ? [playerLead,players] : [worldLead,world];
+      rows = [...new Set([lead,...items].filter(Boolean))].slice(0,6);
+    } else {
+      rows = filters.select(sorted,selected);
+    }
     const newsDate = n => n.dayOnly || dateText(n.d);
     listBox.setAttribute('aria-busy', String(!settled && !all.length));
     const teamFeed = document.getElementById('nt-feed')
@@ -69,9 +92,8 @@
         return a
       }))
     } else teamFeed.textContent=settled?'최근 3일 내 확인된 대표팀 기사가 없습니다.':'대표팀 소식을 확인하고 있어요.'
-    const anyLive = rows.some(n => !n.archive);
-    const label = {all:'최신순',korean:'한국 선수 소식 · 최신순',intl:'해외 리그·국제축구 · 최신순',domestic:'국내축구 · 최신순',national:'한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
-    status.textContent = rows.length ? (anyLive ? '최근 3일 소식 · '+label+' · 한국시간' : '해외파 선수 페이지에서 모은 소식 · 최근 3일') : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
+    const label = {all:'주요 소식',korean:'해외파 소식',intl:'해외축구 소식',domestic:'국내축구 · 최신순',national:'한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
+    status.textContent = rows.length ? '최근 3일 · '+label+' · 한국시간' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
     listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
   }
   home.querySelectorAll('[data-news-filter]').forEach(button => button.addEventListener('click', () => {
@@ -99,7 +121,7 @@
   document.addEventListener('cc-home-players', ({detail})=>{
     if (!Array.isArray(detail)) return;
     archive=detail.flatMap(p=>Array.isArray(p.news)?p.news:[])
-      .filter(n=>n?.source && n.source!=='축구창고' && /^https:\/\//i.test(n.url) && /^\d{4}-\d{2}-\d{2}$/.test(n.date))
+      .filter(n=>n?.source && /^https:\/\//i.test(n.url) && /^\d{4}-\d{2}-\d{2}$/.test(n.date))
       .map(n=>({t:n.title,l:n.url,d:Date.parse(n.date+'T00:00:00+09:00'),dayOnly:n.date,src:n.source,category:'intl',archive:true}));
     renderNews();
   });
