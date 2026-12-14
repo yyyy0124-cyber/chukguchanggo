@@ -1,0 +1,108 @@
+(() => {
+  'use strict'
+  const key = 'cc.favoritePlayers.v1'
+  function read() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key))
+      if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string' && /^[a-z-]+$/.test(id)))
+    } catch {}
+    return new Set()
+  }
+  let ids = read()
+  const chosen = players => players.filter(p => ids.has(p.id))
+  const notify = () => document.dispatchEvent(new Event('cc-favorites'))
+  function sync() {
+    const next = read()
+    if (ids.size === next.size && [...next].every(id => ids.has(id))) return
+    ids = next
+    notify()
+  }
+  window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
+  window.addEventListener('pageshow', sync)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() })
+  window.ccFavorites = {chosen}
+
+  const root = document.querySelector('#results[data-id]')
+  if (!root) return
+  const hub = root.dataset.id === 'korean'
+  const bar = document.createElement('section')
+  bar.className = 'cc-fav'
+  bar.setAttribute('aria-label', '관심 선수')
+  let players = [], buttons = []
+  const status = document.createElement('div')
+  status.className = 'cc-fav-status'
+  status.setAttribute('role', 'status')
+
+  function update() {
+    if (!buttons.length) return
+    const count = chosen(players).length
+    for (const b of buttons) {
+      const active = ids.has(b.dataset.savePlayer)
+      b.setAttribute('aria-pressed', String(active))
+      b.querySelector('i').textContent = active ? '★' : '☆'
+      if (!hub) b.querySelector('span').textContent = active ? '관심 선수 해제' : '관심 선수 추가'
+    }
+    const label = bar.querySelector('summary')
+    if (label) label.textContent = count ? '관심 선수 편집 · '+count+'명' : '☆ 관심 선수 선택'
+    const toSaved = bar.querySelector('[data-saved-link]')
+    toSaved.hidden = !count
+    const only = bar.querySelector('[data-saved-only]')
+    if (only) {
+      only.hidden = !count
+      only.setAttribute('aria-pressed', String(count > 0 && new URLSearchParams(location.search).get('saved') === '1'))
+    }
+  }
+  function build(ps) {
+    players = ps
+    const list = hub ? ps.slice().sort((a,b) => a.name.localeCompare(b.name, 'ko')) : ps.filter(p => p.id === root.dataset.id)
+    if (!list.length) return
+    const open = bar.querySelector('details')?.open
+    bar.innerHTML = hub ?
+      '<div class="cc-fav-actions"><button type="button" data-saved-only>관심 선수만 보기</button><a data-saved-link href="/players/schedule/?player=saved">관심 경기 일정 →</a></div><details><summary></summary><p>이 브라우저에 자동 저장돼요. 홈에서 선택한 선수의 일정과 소식을 먼저 볼 수 있어요.</p><div class="cc-fav-grid"></div></details>' :
+      '<div class="cc-fav-actions"><a data-saved-link href="/players/korean/?saved=1">관심 선수 모아보기 →</a></div>'
+    const group = bar.querySelector(hub ? '.cc-fav-grid' : '.cc-fav-actions')
+    buttons = list.map(p => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.dataset.savePlayer = p.id
+      b.innerHTML = '<i aria-hidden="true"></i><span></span>'
+      b.querySelector('span').textContent = p.name
+      if (hub) group.append(b)
+      else { b.setAttribute('aria-label', p.name+' 관심 선수'); group.prepend(b) }
+      return b
+    })
+    if (hub) {
+      const panel = bar.querySelector('details')
+      panel.open = !!open || new URLSearchParams(location.search).get('edit') === '1'
+      bar.prepend(panel)
+      document.querySelector('.rank-tools').before(bar)
+    } else root.querySelector('.hero').after(bar)
+    status.textContent = ''
+    bar.append(status)
+    update()
+  }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-save-player]')
+    if (!b) return
+    const p = players.find(x => x.id === b.dataset.savePlayer)
+    if (!p) return
+    const next = read()
+    const remove = next.has(p.id)
+    if (remove) next.delete(p.id)
+    else next.add(p.id)
+    try {
+      localStorage.setItem(key, JSON.stringify([...next]))
+    } catch {
+      status.textContent = '저장하지 못했어요. 브라우저의 사이트 데이터 설정을 확인해 주세요.'
+      return
+    }
+    ids = next
+    const message = p.name + (remove ? ' 선수를 해제했어요.' : ' 선수를 이 브라우저에 저장했어요.')
+    notify()
+    status.textContent = message
+    if (typeof window.gtag === 'function') window.gtag('event','favorite_player_change',{action:remove?'remove':'add',placement:hub?'rank':'profile'})
+  })
+  document.addEventListener('cc-players', e => build(e.detail))
+  document.addEventListener('cc-favorites', () => {status.textContent = ''; update()})
+  document.addEventListener('cc-scope', update)
+})()

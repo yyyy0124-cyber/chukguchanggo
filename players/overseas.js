@@ -36,14 +36,32 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <a class="player-rank" href="/players/korean/?order=ga">공격포인트 ${points(p)}개 · 해외파 ${players.filter(x=>points(x)===points(p)).length>1?'공동 ':''}${1+players.filter(x=>points(x)>points(p)).length}위 <span>순위 보기 →</span></a>
  <div id="fx-slot"></div>
  ${g?`<h2>최근 소속팀 경기</h2><div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)} · 소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div><span>${h(p.name)}　${h(g.status)}</span></div>`:''}
- <h2>${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
+ <h2 id="news">${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
 }
 
 (function start10(){
  const root=document.getElementById('results'),id=root.dataset.id,sort=document.getElementById('order'),filter=document.getElementById('position'),season=document.getElementById('season')
  let data,at=0,previous=''
  const controls=[sort,filter,season]
- const paint=()=>{if(data)root.innerHTML=render(data.players,id,sort?.value,filter?.value,season?.value)}
+ const chosen=()=>window.ccFavorites?.chosen(data.players)||[]
+ function paint(){
+   if(!data)return
+   const q=new URLSearchParams(location.search)
+   const saved=sort&&q.get('saved')==='1'
+   const favorites=saved?chosen():[]
+   if(saved&&!favorites.length){
+     q.delete('saved')
+     history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)
+   }
+   root.innerHTML=render(favorites.length?favorites:data.players,id,sort?.value,filter?.value,season?.value)
+   if(favorites.length){
+     const count=root.querySelector('.rank-count')
+     if(count)count.prepend('관심 선수 · ')
+     const heading=root.querySelector('h2')
+     if(heading)heading.textContent='관심 선수 소식'
+   }
+   if(sort)document.dispatchEvent(new Event('cc-scope'))
+ }
  function read(){
  const q=new URLSearchParams(location.search)
  for(const el of controls)el.value=Array.from(el.options).some(o=>o.value===q.get(el.id))?q.get(el.id):el.options[0].value
@@ -56,9 +74,21 @@ function render(players,id,sort='ga',pos='all',season='all'){
  if(typeof window.gtag==='function')window.gtag('event','player_rank_filter',{metric:sort.value,position:filter.value,season:season.value})
  }
  if(sort){
+ document.addEventListener('cc-favorites',paint)
+ document.addEventListener('click',e=>{
+   if(!e.target.closest('[data-saved-only]')||!data)return
+   const q=new URLSearchParams(location.search)
+   if(q.get('saved')==='1')q.delete('saved')
+   else q.set('saved','1')
+   q.delete('edit')
+   history.replaceState(null,'',location.pathname+(q.size?'?'+q:''))
+   const panel=document.querySelector('.cc-fav details')
+   if(panel)panel.open=false
+   paint()
+ })
  controls.forEach(el=>el.addEventListener('change',change))
  root.addEventListener('click',e=>{
- if(e.target.closest('[data-clear-rank]')){controls.forEach(el=>el.selectedIndex=0);change();sort.focus()}
+ if(e.target.closest('[data-clear-rank]')){history.replaceState(null,'',location.pathname);controls.forEach(el=>el.selectedIndex=0);change();sort.focus()}
  const a=e.target.closest('a.rank-row')
  if(a&&typeof window.gtag==='function')window.gtag('event','player_rank_click',{metric:sort.value,player_id:a.pathname.split('/')[2]})
  })

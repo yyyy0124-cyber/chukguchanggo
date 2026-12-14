@@ -59,22 +59,31 @@ function participants(g,personal=false){
  let body=pending?`<div class="fx-note">${clock(pending,now)} · ${h(pending.opponent)}전 ${link(pending.source,'결과 확인 중')}</div>`:''
  return `<section class="fx fx-person"><div class="fx-head"><h2>다음 경기 <small>한국시간</small></h2><a href="${schedule}?player=${p.id}">전체 일정 →</a></div>${body}${up?card(up,now,true):'<p class="fx-note">다음 경기 일정이 확인되면 이곳에 표시합니다.</p>'}</section>`
  }
- function home(ps,now){
- const a=combine(games(ps)),next=a.filter(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>now-4*3600000),g=pending[0]||next[0]
- const header=`<div class="fx-head"><h2>오늘의 코리안리거 <small>한국시간</small></h2><a href="${schedule}">일정·결과 →</a></div>`
- if(!g)return header+`<a class="fx-note" href="${schedule}?view=results">다음 일정 확인 중 · 최근 경기 결과 보기 →</a>${leaders(ps)}`
+ function home(ps,now,saved=[]){
+ const personal=saved.length>0
+ const target=schedule+(personal?'?player=saved':'')
+ const results=target+(personal?'&amp;':'?')+'view=results'
+ const selection=personal?saved:ps
+ const latest=personal?saved.flatMap(p=>(p.news||[]).map(n=>({...n,p}))).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]:null
+ const story=latest?`<a class="cc-fav-story" href="${path(latest.p.id)}#news"><b>${h(latest.p.name)} · ${h(latest.date.slice(5).replace('-','.'))}</b><span>${h(latest.title)}</span><i>→</i></a>`:''
+ const a=combine(games(selection)),next=a.filter(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>now-4*3600000),g=pending[0]||next[0]
+ const header=`<div class="fx-head"><h2>${personal?'관심 선수 경기':'오늘의 코리안리거'} <small>한국시간</small></h2><a href="${target}">일정·결과 →</a></div>
+ <div class="cc-fav-home"><a href="/players/korean/?edit=1">${personal?'★ 관심 선수 편집 · '+saved.length+'명':'☆ 관심 선수 선택'}</a>${personal?'<a href="/players/korean/?saved=1">기록·소식 모아보기 →</a>':'<span>내 선수의 일정과 소식을 홈에서</span>'}</div>`
+ if(!g)return header+`<a class="fx-note" href="${results}">다음 일정 확인 중 · 최근 경기 결과 보기 →</a>${story}${leaders(ps)}`
  let more=pending.concat(next).filter(x=>x!==g).slice(0,2)
  return header+`<div class="fx-board"><div class="fx-main"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
  ${participants(g)}
  <div class="fx-match">${versus(g)}</div>
  <div class="fx-tv">${h(g.competition)} · ${h(g.venue)}　${broadcast(g.broadcast)}</div></div>
- <div class="fx-after">${more.map(x=>`<a href="${schedule}${x.members.length>1?'':'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${schedule}?view=results">최근 출전·경기 결과 <span>→</span></a></div></div>${leaders(ps)}`
+ <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${results}">최근 출전·경기 결과 <span>→</span></a></div></div>${story}${leaders(ps)}`
  }
- function catalogue(ps,now,player,mode){
- const list=ps.filter(p=>!player||p.id===player)
+ function catalogue(ps,now,player,mode,saved=[]){
+ const list=player==='saved'?saved:ps.filter(p=>!player||p.id===player)
+ if(player==='saved'&&!list.length)return '<a class="fx-note" href="/players/korean/?edit=1">관심 선수를 선택하면 이곳에서 일정과 결과를 모아 볼 수 있어요. 선수 선택 →</a>'
  if(mode==='results'){
  const items=list.filter(p=>p.latest).sort((a,b)=>b.latest.date.localeCompare(a.latest.date))
- return `<p class="fx-hint">선수별 최근 한 경기 · 소속팀 점수가 먼저 나와요.</p>`+items.map(p=>{const l=p.latest;return `<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div><div class="fx-line fx-foot">${h(l.status)} ${link(l.source||p.news?.[0]?.url,'경기 소식')}</div></article>`}).join('')||'<p>등록된 경기 결과가 없습니다.</p>'
+ if(!items.length)return '<p class="fx-note">등록된 경기 결과가 없습니다.</p>'
+ return `<p class="fx-hint">선수별 최근 한 경기 · 소속팀 점수가 먼저 나와요.</p>`+items.map(p=>{const l=p.latest;return `<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div><div class="fx-line fx-foot">${h(l.status)} ${link(l.source||p.news?.[0]?.url,'경기 소식')}</div></article>`}).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000)
  let result='',date=''
@@ -111,7 +120,8 @@ function participants(g,personal=false){
  if(!slot)return
  const id=root?.dataset.id,p=ps.find(x=>x.id===id)
  if(!board&&!home&&!p)return
- const html=home?tools.home(ps,now):board?tools.catalogue(ps,now,player,view):tools.individual(p,now)
+ const saved=window.ccFavorites?.chosen(ps)||[]
+ const html=home?tools.home(ps,now,saved):board?tools.catalogue(ps,now,player,view,saved):tools.individual(p,now)
  if(html===sig&&slot.childElementCount)return
  const tmp=document.createElement('template');tmp.innerHTML=html
  const labels=Array.from(tmp.content.querySelectorAll('.fx-left'))
@@ -121,6 +131,7 @@ function participants(g,personal=false){
  }else slot.replaceChildren(tmp.content)
  sig=html
  }
+ if(home||board)document.addEventListener('cc-favorites',paint)
  if(board&&picker){
  read()
  const change=()=>{const q=new URLSearchParams();if(player)q.set('player',player);if(view!=='all')q.set('view',view)
@@ -157,8 +168,8 @@ function participants(g,personal=false){
  if(!Array.isArray(items)||!items.length||new Set(items.map(p=>p.id)).size!==items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)&&[p.goals,p.assists].every(n=>Number.isInteger(n)&&n>=0)))throw Error()
  if(picker){
  const target=player||new URLSearchParams(location.search).get('player')
- picker.replaceChildren(new Option('모든 선수',''),...items.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>new Option(p.name,p.id)))
- picker.value=player=items.some(p=>p.id===target)?target:''
+ picker.replaceChildren(new Option('모든 선수',''),new Option('★ 관심 선수','saved'),...items.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>new Option(p.name,p.id)))
+ picker.value=player=target==='saved'||items.some(p=>p.id===target)?target:''
  }
  ps=items;paint();last=raw
  }
