@@ -35,7 +35,8 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
  <a class="player-rank" href="/players/korean/?order=ga">공격포인트 ${points(p)}개 · 해외파 ${players.filter(x=>points(x)===points(p)).length>1?'공동 ':''}${1+players.filter(x=>points(x)>points(p)).length}위 <span>순위 보기 →</span></a>
  <div id="fx-slot"></div>
- ${g?`<h2>최근 소속팀 경기</h2><div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)} · 소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div><span>${h(p.name)}　${h(g.status)}</span></div>`:''}
+ ${g?`<h2 id="last-game">최근 경기 활약과 평점</h2><div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)} · 소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div>
+ <a class="mr-more" href="/players/schedule/?view=results">해외파 전체 경기 요약·평점 →</a>`:''}
  <h2 id="news">${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
 }
 

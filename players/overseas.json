@@ -31,9 +31,17 @@
         "date": "2026-12-03",
         "opponent": "세인트루이스 시티",
         "score": "0–1",
-        "status": "출전 · MLS컵 플레이오프",
+        "status": "선발 90분",
         "source": "https://www.yna.co.kr/view/AKR20261203103000007",
-        "competition": "MLS컵 플레이오프"
+        "competition": "MLS컵 플레이오프",
+        "review": {
+          "date": "2026-12-03",
+          "opponent": "세인트루이스 시티",
+          "summary": "손흥민은 슈팅 한 개에 그쳤다. LAFC는 1라운드 3차전에서 한 골 차로 패하며 이번 시즌을 마쳤다.",
+          "source": "https://www.sidae.com/article/2026120313143026764",
+          "rating": 6.6,
+          "fotmob": "https://www.fotmob.com/players/212867/heung-min-son"
+        }
       },
       "news": [
         {
@@ -123,9 +131,17 @@
         "date": "2026-12-13",
         "opponent": "발렌시아",
         "score": "2–2",
-        "status": "선발",
+        "status": "선발 90분",
         "source": "https://www.yna.co.kr/view/AKR20261214000200007",
-        "competition": "라리가"
+        "competition": "라리가",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "발렌시아",
+          "summary": "이강인의 중거리 슛은 골대를 맞았고, 크로스는 상대 자책골로 이어졌다. 선제골을 만들었지만 공식 도움은 기록되지 않았다.",
+          "source": "https://www.kukinews.com/article/view/kuk202612140017",
+          "rating": 7.6,
+          "fotmob": "https://www.fotmob.com/ko/players/940976/lee-kang"
+        }
       },
       "news": [
         {
@@ -193,7 +209,15 @@
         "score": "1–3",
         "status": "벤치 · 미출전",
         "source": "https://www.yna.co.kr/view/AKR20261214016800007",
-        "competition": "분데스리가"
+        "competition": "분데스리가",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "호펜하임",
+          "summary": "슬라비아 프라하전에서 풀타임을 뛴 김민재는 이번엔 벤치에서 경기를 마쳤다. 뮌헨은 올 시즌 리그 첫 패배를 당했다.",
+          "source": "https://www.yna.co.kr/view/AKR20261214016800007",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -249,7 +273,15 @@
         "score": "3–1",
         "status": "선발 65분 · 1골",
         "source": "https://files.newsis.com/view/NISX20261212_0003906250",
-        "competition": "분데스리가"
+        "competition": "분데스리가",
+        "review": {
+          "date": "2026-12-12",
+          "opponent": "함부르크",
+          "summary": "두 골 앞선 전반 추가시간, 황희찬이 친정팀 함부르크를 상대로 샬케 이적 후 첫 골을 넣었다.",
+          "source": "https://www.dailysportshankook.co.kr/news/articleView.html?idxno=436613",
+          "rating": 8.3,
+          "fotmob": "https://www.fotmob.com/en-GB/players/620026/hwang-hee-chan"
+        }
       },
       "news": [
         {
@@ -305,7 +337,15 @@
         "score": "3–2",
         "status": "벤치 · 미출전",
         "source": "https://www.yna.co.kr/view/AKR20261214041000007",
-        "competition": "프리메이라리가"
+        "competition": "프리메이라리가",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "이스트렐라 아마도라",
+          "summary": "황인범은 교체 명단에 들었지만 출전하지 않았다. 포르투는 후반 40분 결승골로 리그 개막 14경기 무패를 이어갔다.",
+          "source": "https://m.newspim.com/news/view/20261214000659",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -367,7 +407,15 @@
         "score": "1–2",
         "status": "명단 제외",
         "source": "https://koreanleaguer.com/players/yang-min-hyeok",
-        "competition": "벨기에 프로리그"
+        "competition": "벨기에 프로리그",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "클럽 브뤼헤",
+          "summary": "양민혁은 원정 명단에 들지 못했다. 베스테를로는 전반에 두 골을 내주고 후반 10분 한 골을 만회했다.",
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -420,14 +468,28 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-06",
-        "opponent": "삼순스포르",
-        "score": "6–2",
-        "status": "교체 출전 · 2골 1도움",
-        "source": "https://www.yna.co.kr/view/AKR20261207000400007",
-        "competition": "튀르키예 쉬페르리그"
+        "date": "2026-12-11",
+        "opponent": "바이어 레버쿠젠",
+        "score": "0–4",
+        "status": "선발 90분",
+        "source": "https://sports.khan.co.kr/article/202612110841003/amp",
+        "competition": "UEFA 유로파리그",
+        "review": {
+          "date": "2026-12-11",
+          "opponent": "바이어 레버쿠젠",
+          "summary": "직전 리그 경기에서 교체로 나와 두 골을 넣은 오현규가 이번엔 최전방을 맡았다. 레버쿠젠 원정에서는 득점 없이 경기를 마쳤다.",
+          "source": "https://sports.khan.co.kr/article/202612110841003/amp",
+          "rating": 6,
+          "fotmob": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
+        }
       },
       "news": [
+        {
+          "date": "2026-12-11",
+          "title": "오현규가 최전방에서 90분을 뛴 베식타시, 레버쿠젠 원정에서 무득점",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612110841003/amp"
+        },
         {
           "date": "2026-12-07",
           "title": "오현규, 삼순스포르전 후반에 들어와 세 골에 직접 관여",
@@ -485,9 +547,17 @@
         "date": "2026-12-13",
         "opponent": "프라이부르크",
         "score": "1–4",
-        "status": "교체 출전",
+        "status": "교체 9분",
         "source": "https://sports.khan.co.kr/article/202612140903003",
-        "competition": "분데스리가"
+        "competition": "분데스리가",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "프라이부르크",
+          "summary": "마인츠가 1–3으로 뒤진 후반 36분, 이재성이 사노 가이슈 대신 들어갔다. 마인츠는 이후 한 골을 더 내줬다.",
+          "source": "https://www.fotmob.com/en-GB/matches/freiburg-vs-mainz-05/2rau5h",
+          "rating": null,
+          "fotmob": "https://www.fotmob.com/players/523749/lee-jae-sung"
+        }
       },
       "news": [
         {
@@ -539,7 +609,15 @@
         "score": "1–0",
         "status": "선발 83분",
         "source": "https://www.footballist.co.kr/news/articleView.html?idxno=217925",
-        "competition": "EFL 챔피언십"
+        "competition": "EFL 챔피언십",
+        "review": {
+          "date": "2026-12-12",
+          "opponent": "웨스트 브로미치",
+          "summary": "전반 15분 배준호가 봄비노에게 연결한 패스가 결승골의 출발점이었다. 봄비노의 낮은 크로스를 갤브레이스가 마무리했다.",
+          "source": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102223",
+          "rating": 7.6,
+          "fotmob": "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho"
+        }
       },
       "news": [
         {
@@ -595,7 +673,15 @@
         "score": "2–1",
         "status": "벤치 · 미출전",
         "source": "https://zynktv.com/players",
-        "competition": "벨기에 프로리그"
+        "competition": "벨기에 프로리그",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "베스테를로",
+          "summary": "이한범은 벤치에서 경기를 마쳤다. 브뤼헤는 전반에 터진 두 골로 승리했고, 양민혁과의 맞대결은 성사되지 않았다.",
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -651,9 +737,17 @@
         "date": "2026-12-13",
         "opponent": "찰턴 애슬레틱",
         "score": "1–1",
-        "status": "선발 풀타임 · 1골",
+        "status": "선발 90분 · 1골",
         "source": "https://www.yna.co.kr/view/AKR20261213006600007",
-        "competition": "EFL 챔피언십"
+        "competition": "EFL 챔피언십",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "찰턴 애슬레틱",
+          "summary": "엄지성이 후반 23분 오른발로 감아 차 동점을 만들었다. 리그 5호 골로 스완지에 승점 1점을 안겼다.",
+          "source": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01282486645678192",
+          "rating": 8.8,
+          "fotmob": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung"
+        }
       },
       "news": [
         {
@@ -707,9 +801,17 @@
         "date": "2026-12-14",
         "opponent": "하이버니언",
         "score": "3–1",
-        "status": "선발 · 1골 1도움",
+        "status": "선발 90분 · 1골 1도움",
         "source": "https://www.yna.co.kr/view/AKR20261214023400007",
-        "competition": "스코틀랜드 리그컵 결승"
+        "competition": "스코틀랜드 리그컵 결승",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "하이버니언",
+          "summary": "김민수는 전반 9분 가사마의 선제골을 도왔다. 1–1로 맞선 후반 27분에는 직접 결승골을 넣어 리그컵 우승을 이끌었다.",
+          "source": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008890964",
+          "rating": null,
+          "fotmob": "https://www.fotmob.com/players/1684578/min-su-kim"
+        }
       },
       "news": [
         {
@@ -771,7 +873,15 @@
         "score": "3–2",
         "status": "선발 90분 · 1골",
         "source": "https://www.yna.co.kr/view/AKR20261211014451007",
-        "competition": "UEFA 유로파리그"
+        "competition": "UEFA 유로파리그",
+        "review": {
+          "date": "2026-12-11",
+          "opponent": "오모니아 니코시아",
+          "summary": "후반 3분 양현준의 헤더로 셀틱이 2–2를 만들었다. 역전 결승골이 된 페널티킥도 양현준이 얻어냈다.",
+          "source": "https://www.yna.co.kr/view/AKR20261211014451007",
+          "rating": 8.8,
+          "fotmob": "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang"
+        }
       },
       "news": [
         {
@@ -825,9 +935,17 @@
         "date": "2026-12-13",
         "opponent": "포츠머스",
         "score": "1–0",
-        "status": "86분 교체 출전",
+        "status": "교체 4분",
         "source": "https://koreanleaguer.com/news/paik-seung-ho-1563328",
-        "competition": "EFL 챔피언십"
+        "competition": "EFL 챔피언십",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "포츠머스",
+          "summary": "세 경기 만에 복귀한 백승호가 후반 41분 투입됐다. 버밍엄은 포츠머스 원정에서 한 골 차 승리를 거뒀다.",
+          "source": "https://koreanleaguer.com/news/paik-seung-ho-1563328",
+          "rating": null,
+          "fotmob": "https://www.fotmob.com/players/848102/paik-seung-ho"
+        }
       },
       "news": [
         {
@@ -881,9 +999,17 @@
         "date": "2026-12-14",
         "opponent": "코펜하겐",
         "score": "3–0",
-        "status": "선발 · 결승골",
+        "status": "선발 61분 · 1골",
         "source": "https://www.yna.co.kr/view/AKR20261214032100007",
-        "competition": "덴마크컵 8강 2차전"
+        "competition": "덴마크컵 8강 2차전",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "코펜하겐",
+          "summary": "전반 21분 프리킥 이후 흐른 공을 조규성이 왼발로 밀어 넣었다. 이 골이 결승골이 되면서 미트윌란이 덴마크컵 4강에 올랐다.",
+          "source": "https://imnews.imbc.com/news/2026/sports/article/10000315_36947.html",
+          "rating": 8,
+          "fotmob": "https://www.fotmob.com/players/1026781/gue-sung-cho"
+        }
       },
       "news": [
         {
@@ -935,7 +1061,15 @@
         "score": "3–0",
         "status": "명단 제외",
         "source": "https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/",
-        "competition": "덴마크컵 8강 2차전"
+        "competition": "덴마크컵 8강 2차전",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "코펜하겐",
+          "summary": "홍현석은 코펜하겐전 최종 선발과 교체 명단에서 빠졌다. 미트윌란은 조규성의 선제골을 시작으로 세 골을 넣어 준결승에 진출했다.",
+          "source": "https://imnews.imbc.com/news/2026/sports/article/10000315_36947.html",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -993,7 +1127,15 @@
         "score": "2–2",
         "status": "선발 90분",
         "source": "https://koreanleaguer.com/news/j-castrop-1575249",
-        "competition": "분데스리가"
+        "competition": "분데스리가",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "프랑크푸르트",
+          "summary": "카스트로프가 왼쪽 윙백으로 풀타임을 소화했다. 묀헨글라트바흐는 두 차례 앞섰지만 리드를 지키지 못했다.",
+          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-eintracht-frankfurt/36cirf",
+          "rating": 6.8,
+          "fotmob": "https://www.fotmob.com/players/1185902/jens-castrop"
+        }
       },
       "news": [
         {
@@ -1047,9 +1189,17 @@
         "date": "2026-12-13",
         "opponent": "FC 취리히",
         "score": "2–2",
-        "status": "교체 출전 · 17분",
+        "status": "교체 17분",
         "source": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/",
-        "competition": "스위스 슈퍼리그"
+        "competition": "스위스 슈퍼리그",
+        "review": {
+          "date": "2026-12-13",
+          "opponent": "FC 취리히",
+          "summary": "이영준에게 후반 추가시간 2분 결승골 기회가 왔다. 페널티 지역 안에서 시도한 슈팅을 상대 골키퍼가 발로 막았다.",
+          "source": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/",
+          "rating": 6.4,
+          "fotmob": "https://www.fotmob.com/players/1238478/young-jun-lee"
+        }
       },
       "news": [
         {
@@ -1109,7 +1259,15 @@
         "score": "1–0",
         "status": "벤치 · 미출전",
         "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
-        "competition": "UEFA 콘퍼런스리그"
+        "competition": "UEFA 콘퍼런스리그",
+        "review": {
+          "date": "2026-12-11",
+          "opponent": "이베리아 1999",
+          "summary": "김예건은 벤치에서 경기를 마쳤다. 즈베즈다는 교체로 들어온 아부 파니가 후반 15분 유일한 골을 넣어 원정에서 승리했다.",
+          "source": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-iberia-1999/1ix4zau2",
+          "rating": null,
+          "fotmob": null
+        }
       },
       "news": [
         {
@@ -1165,9 +1323,17 @@
         "date": "2026-12-12",
         "opponent": "도르트문트",
         "score": "2–4",
-        "status": "후반 교체 출전",
+        "status": "교체 45분",
         "source": "https://koreanleaguer.com/news/seol-young-woo-1575250",
-        "competition": "분데스리가"
+        "competition": "분데스리가",
+        "review": {
+          "date": "2026-12-12",
+          "opponent": "도르트문트",
+          "summary": "설영우는 팀이 0–4로 뒤진 후반 시작과 함께 투입됐다. 아우크스부르크는 후반에 두 골을 만회했다.",
+          "source": "https://www.fotmob.com/matches/augsburg-vs-borussia-dortmund/2qk9kr",
+          "rating": 6.3,
+          "fotmob": "https://www.fotmob.com/en-GB/players/1132818/seol-young-woo"
+        }
       },
       "news": [
         {
@@ -1223,7 +1389,15 @@
         "score": "1–0",
         "status": "선발 70분",
         "source": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102256",
-        "competition": "프리메이라리가"
+        "competition": "프리메이라리가",
+        "review": {
+          "date": "2026-12-14",
+          "opponent": "카사 피아",
+          "summary": "왼쪽 측면에서 출발한 송민규는 후반 25분까지 뛰었다. 직전 벤피카전에서 네 골을 내준 나시오날은 무실점 승리로 반등했다.",
+          "source": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102256",
+          "rating": 7.2,
+          "fotmob": "https://www.fotmob.com/players/927102/min-kyu-song"
+        }
       },
       "news": [
         {

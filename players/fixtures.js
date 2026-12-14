@@ -1,4 +1,22 @@
 (()=>{'use strict';
+function matchReview(game) {
+ const r=game.review
+ const report=r&&r.date===game.date&&r.opponent===game.opponent?r:null
+ const played=!/미출전|결장|명단 제외|미출장|출전 안/.test(game.status)&&/선발|교체 출전|교체 \d|풀타임|^출전|교체 투입/.test(game.status)
+ const validUrl=url=>typeof url==='string'&&/^https:\/\/[a-z0-9.-]+\//i.test(url)
+ const profile=played&&/^https:\/\/(?:www\.)?fotmob\.com\/(?:[a-z-]+\/)?(?:players|matches)\//i.test(report?.fotmob)?report.fotmob:null
+ const rating=profile&&Number.isFinite(report.rating)&&report.rating>0&&report.rating<=10?report.rating:null
+ const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+ const link=(url,text)=>validUrl(url)?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`:''
+ const summary=report&&validUrl(report.source)&&typeof report.summary==='string'?report.summary:''
+ const mark=rating!=null?`<strong class="mr-rating">풋몹 평점 <b>${rating.toFixed(1)}</b> / 10</strong>`:
+   `<small>${!played?'평점 대상 외':profile&&report.rating===null?'풋몹 평점 없음':'평점 미확인'}</small>`
+ const html=`<section class="mr" aria-label="경기 요약과 평점"><div class="mr-info"><strong>${h(game.status)}</strong>${mark}</div>
+ ${summary?'<p>'+h(summary)+'</p>':''}
+ <div class="mr-links">${link(game.source,'경기 기록')}${summary&&report.source!==game.source&&report.source!==profile?link(report.source,'요약 출처'):''}${link(profile,'풋몹 기록')}</div></section>`
+ return {played,rating,html}
+}
+window.ccMatchReview=matchReview
 function fixtureTools(){
  const h=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const link=(url,txt)=>/^https:\/\/[a-z0-9.-]+\//i.test(url)?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(txt)} ↗</a>`:h(txt)
@@ -75,15 +93,18 @@ function participants(g,personal=false){
  ${participants(g)}
  <div class="fx-match">${versus(g)}</div>
  <div class="fx-tv">${h(g.competition)} · ${h(g.venue)}　${broadcast(g.broadcast)}</div></div>
- <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${results}">최근 출전·경기 결과 <span>→</span></a></div></div>${story}${leaders(ps)}`
+ <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="${results}">최근 활약·평점 <span>→</span></a></div></div>${story}${leaders(ps)}`
  }
- function catalogue(ps,now,player,mode,saved=[]){
+ function catalogue(ps,now,player,mode,saved=[],order="recent"){
  const list=player==='saved'?saved:ps.filter(p=>!player||p.id===player)
  if(player==='saved'&&!list.length)return '<a class="fx-note" href="/players/korean/?edit=1">관심 선수를 선택하면 이곳에서 일정과 결과를 모아 볼 수 있어요. 선수 선택 →</a>'
  if(mode==='results'){
- const items=list.filter(p=>p.latest).sort((a,b)=>b.latest.date.localeCompare(a.latest.date))
- if(!items.length)return '<p class="fx-note">등록된 경기 결과가 없습니다.</p>'
- return `<p class="fx-hint">선수별 최근 한 경기 · 소속팀 점수가 먼저 나와요.</p>`+items.map(p=>{const l=p.latest;return `<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div><div class="fx-line fx-foot">${h(l.status)} ${link(l.source||p.news?.[0]?.url,'경기 소식')}</div></article>`}).join('')
+ const items=list.filter(p=>p.latest).map(p=>({p,l:p.latest,review:matchReview(p.latest)}))
+ const shown=items.filter(x=>order==='played'?x.review.played:order==='rating'?x.review.rating!=null:true)
+ shown.sort((a,b)=>(order==='rating'?b.review.rating-a.review.rating:0)||b.l.date.localeCompare(a.l.date)||a.p.name.localeCompare(b.p.name,'ko'))
+ const hint=`<p class="fx-hint" role="status">선수별 최근 한 경기 · ${shown.length}명 · 소속팀 점수 먼저</p>`
+ if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
+ return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${review.html}</article>`).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000)
  let result='',date=''
@@ -105,13 +126,19 @@ function participants(g,personal=false){
 (function initFixtures(){
  const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
- let ps=[],loaded=0,last='',sig='',view='all',player=''
+ let ps=[],loaded=0,last='',sig='',view='all',player='',order='recent'
+ const resultOrder=document.getElementById('result-order')
  const track=(name,params)=>{if(typeof window.gtag==='function')window.gtag('event',name,params)}
  function read(){
  const q=new URLSearchParams(location.search)
  view=['today','results'].includes(q.get('view'))?q.get('view'):'all'
  player=Array.from(picker.options).some(o=>o.value===q.get('player'))?q.get('player'):''
  picker.value=player
+ if(resultOrder){
+   order=['rating','played'].includes(q.get('sort'))?q.get('sort'):'recent'
+   resultOrder.value=order
+   resultOrder.parentElement.hidden=view!=='results'
+ }
  for(let tab of tabs)tab.setAttribute('aria-pressed',tab.dataset.fxView===view?'true':'false')
  }
  function paint(){
@@ -121,7 +148,7 @@ function participants(g,personal=false){
  const id=root?.dataset.id,p=ps.find(x=>x.id===id)
  if(!board&&!home&&!p)return
  const saved=window.ccFavorites?.chosen(ps)||[]
- const html=home?tools.home(ps,now,saved):board?tools.catalogue(ps,now,player,view,saved):tools.individual(p,now)
+ const html=home?tools.home(ps,now,saved):board?tools.catalogue(ps,now,player,view,saved,order):tools.individual(p,now)
  if(html===sig&&slot.childElementCount)return
  const tmp=document.createElement('template');tmp.innerHTML=html
  const labels=Array.from(tmp.content.querySelectorAll('.fx-left'))
@@ -134,8 +161,9 @@ function participants(g,personal=false){
  if(home||board)document.addEventListener('cc-favorites',paint)
  if(board&&picker){
  read()
- const change=()=>{const q=new URLSearchParams();if(player)q.set('player',player);if(view!=='all')q.set('view',view)
- history.pushState(null,'',location.pathname+(q.size?'?'+q:''));read();paint();track('schedule_filter',{player_id:player||'all',schedule_view:view})}
+ const change=()=>{const q=new URLSearchParams();if(player)q.set('player',player);if(view!=='all')q.set('view',view);if(view==='results'&&order!=='recent')q.set('sort',order)
+ history.pushState(null,'',location.pathname+(q.size?'?'+q:''));read();paint();track('schedule_filter',{player_id:player||'all',schedule_view:view,result_order:order})}
+ if(resultOrder)resultOrder.onchange=()=>{order=resultOrder.value;change()}
  picker.onchange=()=>{player=picker.value;change()}
  for(const el of tabs)el.onclick=()=>{if(view!==el.dataset.fxView){view=el.dataset.fxView;change()}}
  window.addEventListener('popstate',()=>{read();paint()})

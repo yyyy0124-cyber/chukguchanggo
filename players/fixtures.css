@@ -120,3 +120,25 @@ html[data-theme=dark] #sg-home .media-heading #fx-home .fx-ranks b{color:#c2e998
  .cc-fav button{font-size:13px;padding:7px}
 }
 @media(max-width:360px){#sg-home .cc-fav-home>span{display:none}.cc-fav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Latest club match */
+#last-game{scroll-margin-top:16px}
+.mr{text-align:left;border-top:1px solid #dfe8e1;margin-top:14px;padding-top:11px;color:#1b3c31;font-size:14px;line-height:1.65}
+.mr .mr-info,.mr .mr-links{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0}
+.mr .mr-info>strong:first-child{font-size:14px;font-weight:730}
+.mr .mr-info small{font-weight:550;color:#53695f;font-size:12px}
+.mr .mr-rating{border-radius:9px;color:#10583d;background:#e4f4df;padding:4px 10px;display:inline-flex;align-items:center;gap:5px;font-weight:650;font-size:12px;line-height:1.4;white-space:nowrap}
+.mr .mr-rating b{font-size:19px;letter-spacing:-.02em;color:#064d33;font-weight:850}
+.mr p{font-size:14px;margin:10px 0 4px;color:#28443a;line-height:1.72}
+.mr .mr-links{justify-content:flex-start;gap:0 16px;margin:3px 0 -6px}
+.mr .mr-links a{padding:9px 0;color:#29644e;font-size:12px;font-weight:650;text-underline-offset:3px;text-decoration:underline}
+.mr-bar{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;padding:10px 13px;background:#e5eee3;border-radius:13px;margin:12px 0}
+.mr-bar[hidden]{display:none}
+.mr-bar label,.mr-hub a{font-size:14px;color:#104932;font-weight:750}
+.mr-bar select{font:inherit;font-size:14px;height:42px;margin:0;max-width:100%}
+.mr-bar small{flex-basis:100%;color:#405f50;font-size:12px}
+.mr-hub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;background:#e0efdf;padding:4px 14px;margin:12px 0;border-radius:12px}
+.mr-hub a{padding:10px 0;display:inline-block}
+.mr-hub a:hover{text-decoration:underline}
+.mr-more{display:inline-block;padding:10px 3px;color:#16573d;font-size:14px;font-weight:700}
+@media(max-width:460px){.mr-hub a,.mr-bar label,.mr-bar select,.mr .mr-info>strong:first-child{font-size:13px}.mr-hub{padding-inline:11px}.mr .mr-rating{padding:4px 8px}.mr .mr-rating b{font-size:17px}.mr .mr-links{gap:0 12px}.mr-bar{padding:10px}.mr-bar select{max-width:100%}}
