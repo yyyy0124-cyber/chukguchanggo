@@ -1,14 +1,21 @@
 (()=>{
 const $=s=>document.querySelector(s), input=$('#lookup'), body=$('tbody'), rows=[...body.rows], sort=$('#order'), rank=[...document.querySelectorAll('[data-wins]')];
 let wins='', oldFirst=false;
-const normalize=t=>t.toLowerCase().replace(/fifa|afc|world cup|월드컵|아시안컵|개최국|우승국|우승팀|결승전|결승|년|[()]/g,' ').trim();
+const normalize=t=>t.toLowerCase()
+  .replace(/대한민국|한국대표팀|남한|korea/g,'한국')
+  .replace(/아랍에미리트/g,'uae').replace(/오스트레일리아/g,'호주')
+  .replace(/사우디아라비아/g,'사우디').replace(/남아프리카공화국/g,'남아공')
+  .replace(/fifa|afc|world cup|월드컵|아시안컵|개최국|결승전|결승|년|[()]/g,' ').trim();
+const matches=(team,q)=>normalize(team+' '+(team==='서독'?'독일':'')).includes(q);
 const track=action=>{if(typeof window.gtag==='function')window.gtag('event','cup_history',{interaction:action,cup:document.body.dataset.cup})};
 function render(){
-  const terms=normalize(input.value).split(/\s+/);
+  const query=normalize(input.value);
+  const place=query.includes('준우승')?3:query.includes('우승')?1:0;
+  const terms=query.replace(/(?:준)?우승(?:국|팀|횟수)?/g,' ').trim().split(/\s+/);
   let n=0;
   for(const r of rows){
-    const haystack=([...r.cells].map(c=>c.textContent).join(' ')+' '+r.dataset.extra).toLowerCase();
-    r.hidden=wins?r.dataset.champ!==wins:!terms.every(q=>haystack.includes(q));
+    const haystack=normalize([...r.cells].map(c=>c.textContent).join(' ')+' '+r.dataset.extra);
+    r.hidden=wins?r.dataset.champ!==wins:!terms.every(q=>place&&!/^\d+$/.test(q)?matches(r.cells[place].textContent,q):haystack.includes(q));
     if(!r.hidden)n++;
   }
   rank.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wins===wins)));
