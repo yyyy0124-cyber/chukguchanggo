@@ -60,6 +60,12 @@ h1{font-size:23px}.section-title{color:#c1dace;margin:20px 0 10px}
 .btn small,.btn.main small{color:#555e68}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .picks .btn{font-size:14px;padding:13px;margin:0}
+</style><style>
+#sg-home .media-heading .cc-playlinks,.wrap .cc-playlinks{display:grid;grid-template-columns:1fr 1fr .85fr;gap:6px;margin-top:9px}
+#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{display:flex;align-items:center;justify-content:center;justify-self:stretch;min-height:44px;padding:6px 2px;font-size:14px;line-height:1.45;font-weight:750;color:inherit;border-radius:10px;border:1px solid #879f9699;text-decoration:none;letter-spacing:-.04em;text-align:center;word-break:keep-all}
+#sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
+@media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
 </style></head>
 <body>
 <main class="wrap">
@@ -79,7 +85,7 @@ h1{font-size:23px}.section-title{color:#c1dace;margin:20px 0 10px}
 <a href="/tools/balance-game/" data-round="balance" onclick="track('balance_game')"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-5c0-6-7-5-7-11m-3 3 3-4 4 3m3 9c0-6 7-5 7-11m-4 2 4-3 3 4"/></svg></span><span>밸런스 게임<small>오늘의 3문제</small></span></a>
 <a href="/tools/fanquiz/" data-round="quiz" onclick="track('fanquiz')"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.5v.1"/></svg></span><span>축구 퀴즈<small>오늘의 5문제</small></span></a>
 </div>
-  <div class="picks">
+  <div class="cc-playlinks"><a href="/tools/player-cup/" onclick="track('player-cup')" aria-label="축구선수 이상형 월드컵">선수 월드컵</a><a href="/tools/fan-type/" onclick="track('fan-type')" aria-label="축구 팬 성향 테스트">팬 성향 테스트</a><a href="/tools/club-match/" onclick="track('club-match')" aria-label="나와 어울리는 해외축구 구단 찾기">구단 찾기</a></div><div class="picks">
    <a class="btn" href="/tools/boot-size/" onclick="track('boot_size')"><span>축구화 사이즈<small>발 길이로 표 찾기</small></span></a>
    <a class="btn" href="/mag/ucl/" onclick="track('ucl')"><span>챔스 진출 조건<small>순위별 상대 확인</small></span></a>
    <a class="btn" href="/mag/kleague/" onclick="track('kleague')"><span>K리그 직관 준비<small>예매부터 귀가까지</small></span></a>

@@ -631,7 +631,13 @@ if(GA_ID){
 #sg-home .media-heading .cc-daily a[data-round="quiz"]{color:#533606}
 #sg-home .media-heading .cc-daily a span,#sg-home .media-heading .cc-daily a small{color:inherit}
 @media(max-width:540px){#sg-home .media-heading .cc-daily a[data-round]{font-size:15px}}
-</style><script defer src="/daily-entry.js?v=1"></script></head>
+</style><script defer src="/daily-entry.js?v=1"></script><style>
+#sg-home .media-heading .cc-playlinks,.wrap .cc-playlinks{display:grid;grid-template-columns:1fr 1fr .85fr;gap:6px;margin-top:9px}
+#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{display:flex;align-items:center;justify-content:center;justify-self:stretch;min-height:44px;padding:6px 2px;font-size:14px;line-height:1.45;font-weight:750;color:inherit;border-radius:10px;border:1px solid #879f9699;text-decoration:none;letter-spacing:-.04em;text-align:center;word-break:keep-all}
+#sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
+@media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
+</style></head>
 <body>
 
 <header>
@@ -696,7 +702,7 @@ if(GA_ID){
           <div class="cc-daily">
 <a href="/tools/balance-game/" data-round="balance"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-5c0-6-7-5-7-11m-3 3 3-4 4 3m3 9c0-6 7-5 7-11m-4 2 4-3 3 4"/></svg></span><span>밸런스 게임<small>오늘의 3문제</small></span></a>
 <a href="/tools/fanquiz/" data-round="quiz"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.5v.1"/></svg></span><span>축구 퀴즈<small>오늘의 5문제</small></span></a>
-</div><div class="sg-quick sg-shortcuts"><a href="/tools/aggregate/">챔스 합산 계산기</a><a href="/tools/kickoff/">킥오프 한국시간</a><a href="/tools/boot-size/">축구화 사이즈</a></div>
+</div><div class="cc-playlinks"><a href="/tools/player-cup/" aria-label="축구선수 이상형 월드컵">선수 월드컵</a><a href="/tools/fan-type/" aria-label="축구 팬 성향 테스트">팬 성향 테스트</a><a href="/tools/club-match/" aria-label="나와 어울리는 해외축구 구단 찾기">구단 찾기</a></div><div class="sg-quick sg-shortcuts"><a href="/tools/aggregate/">챔스 합산 계산기</a><a href="/tools/kickoff/">킥오프 한국시간</a><a href="/tools/boot-size/">축구화 사이즈</a></div>
         </div>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec">
