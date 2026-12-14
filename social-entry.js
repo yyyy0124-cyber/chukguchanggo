@@ -29,10 +29,25 @@
   const relevant = (p,b) => [b.title,b.short,b.desc,b.deck].some(t=>typeof t==='string' && t.includes(p.name))
   function renderBrief() {
     const related = current && briefs.find(b=>relevant(current,b))
+    const game = current?.latest
+    if (current && !related) {
+      const a = $('latest-brief')
+      const review = game?.review
+      const verified = review && game.date===review.date && game.opponent===review.opponent &&
+        /^https:\/\//.test(review.source) && typeof review.summary==='string' && review.summary.trim()
+      $('reading').querySelector('h2').textContent = current.name+' 최근 경기'
+      const text = el('span',game ? game.opponent+'전 · '+game.status : current.name+' 경기 기록')
+      text.append(el('small',game ? [game.date,game.competition,verified || '경기별 출전 기록과 평점 보기'].filter(Boolean).join(' · ') : '최근 경기와 선수 소식을 확인하세요.'))
+      a.href = game ? '/players/reviews/?player='+current.id : '/players/'+current.id+'/'
+      a.onclick = () => track('selected_review')
+      a.replaceChildren(text,el('b','→'))
+      return
+    }
     const item = related || briefs[0]
     if (!item) return
     $('reading').querySelector('h2').textContent = related ? current.name+' 경기 해설' : '축구창고 경기 해설'
     const a = $('latest-brief')
+    a.onclick = () => track('latest_brief')
     a.href = item.url
     const text = el('span',item.short || item.title)
     text.append(el('small',[item.date,[item.home,item.score,item.away].filter(Boolean).join(' ')].filter(Boolean).join(' · ')))
@@ -101,6 +116,7 @@
     }
   }
   function share() {
+    $('share-tip').hidden = !window.ccSetupShare || typeof navigator.share !== 'function'
     window.ccSetupShare?.($('profile-share'),()=>({
       url:'/links'+(current?'?player='+current.id:''),
       title:current?current.name+' 기록과 다음 경기 | 축구창고':document.title,

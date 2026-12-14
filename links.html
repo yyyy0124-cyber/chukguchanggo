@@ -23,7 +23,7 @@ function track(name){try{gtag('event','links_click',{link_name:name});}catch(e){
 <script defer src="/players/favorites.js?v=home2"></script>
 <script defer src="/recent.js?v=profile1"></script>
 <script defer src="/social-share.js?v=1"></script>
-<script defer src="/social-entry.js?v=1"></script>
+<script defer src="/social-entry.js?v=2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -52,6 +52,7 @@ function track(name){try{gtag('event','links_click',{link_name:name});}catch(e){
     <p id="saved" role="status"></p>
   </section>
   <div id="profile-share"></div>
+  <p id="share-tip" hidden style="font-size:12px;color:var(--sub);text-align:center">카카오톡은 휴대폰 공유 메뉴에 표시될 때 선택할 수 있어요.</p>
   <section id="reading">
     <h2 class="section-title">경기 해설</h2>
     <a class="btn" href="/news/" id="latest-brief" onclick="track('latest_brief')"><span>축구창고 경기 해설<small>득점 순서와 기록으로 다시 보는 경기</small></span></a>
