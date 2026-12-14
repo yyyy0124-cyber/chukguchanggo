@@ -14,11 +14,20 @@
 <script defer src="/recent.js?v=1"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TKC505GRGB');</script>
-</head><body><main>
-<nav><a href="/">축구창고</a><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a></nav>
-<small>UEFA CHAMPIONS LEAGUE</small>
+<link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
+<meta name="theme-color" content="#0b1918">
+<link rel="stylesheet" href="/site-frame.css?v=23a">
+<link rel="stylesheet" href="/detail-frame.css?v=23a">
+<link rel="preload" href="/site-frame.js?v=23a" as="script">
+<script defer src="/front-stories.js?v=1"></script>
+</head><body class="cc-site cc-sub cc-detail cc-tools-view">
+<nav id="cc-fallback" aria-label="바로가기" data-section="tools"><a href="/">축구창고 홈</a> <a href="/tools/">게임·도구</a></nav>
+<script src="/site-frame.js?v=23a"></script>
+<main>
+<div class="cc-title"><small>UEFA CHAMPIONS LEAGUE</small>
 <h1>챔스 합산 점수 계산기</h1>
-<p>홈과 원정이 바뀌어도 응원하는 팀의 득점은 두 경기 모두 ‘우리 팀’에 입력하세요. 2차전은 정규시간 기준입니다.</p>
+<p>홈과 원정이 바뀌어도 응원하는 팀의 득점은 두 경기 모두 ‘우리 팀’에 입력하세요. 2차전은 정규시간 기준입니다.</p></div>
 <section aria-label="두 경기 점수 입력">
 <div class="board"><span>득점</span><b>우리 팀</b><b>상대 팀</b>
 <span>1차전</span><input aria-label="1차전 우리 팀" type="number" min="0" max="99" step="1" inputmode="numeric" value="0"><input aria-label="1차전 상대 팀" type="number" min="0" max="99" step="1" inputmode="numeric" value="2">
@@ -39,7 +48,7 @@
 <a class="next" href="/tools/pk-helper/">승부차기 순서대로 기록하기 →</a>
 <footer><a href="/about.html">소개</a><a href="/privacy.html">개인정보처리방침</a><a href="/contact.html">문의</a></footer>
 </main><script>
-const inputs=Array.from(document.querySelectorAll('input'));
+const inputs=Array.from(document.querySelectorAll('main .board input'));
 const el=id=>document.getElementById(id);
 const preset=new URLSearchParams(location.search).get('s');
 if(/^\d{1,2}(-\d{1,2}){3}$/.test(preset)) preset.split('-').forEach((v,i)=>inputs[i].value=Number(v));

@@ -1,0 +1,89 @@
+/* Shared detail pages. Retain the native score grids and game controls. */
+html:root{scroll-padding-top:58px}
+html:root[data-theme=light]{color-scheme:light}
+html body.cc-detail{padding:0;display:block;text-align:left;--txt:var(--cc-fg);--green:var(--cc-key);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+#cc-fallback{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;margin:auto;background:#0b1918;color:#fff;padding:20px}
+#cc-fallback a{color:inherit}
+html body.cc-detail>main,html body.cc-detail>footer{width:100%;max-width:var(--cc-width);margin-inline:auto;padding-inline:var(--cc-pad);box-sizing:border-box}
+html body.cc-detail>main{margin-block:0;padding-block:20px 44px;border:0;background:none;box-shadow:none;color:var(--cc-fg)}
+.cc-detail main *{box-sizing:border-box}
+.cc-detail main :is(h1,h2,h3){text-wrap:pretty;letter-spacing:-.045em}
+.cc-detail main :is(h1,h2,h3,p,li){overflow-wrap:anywhere}
+.cc-detail main :is(.panel,.tool-panel,.example,.box,#review,.guide-box,.related-next,.card,.lesson,#game){background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:16px;box-shadow:none}
+.cc-detail main .cc-title :is(.meta,small,span,.meta a){color:var(--cc-lime)!important;font-size:13px;font-weight:720;letter-spacing:.01em}
+.cc-detail main .cc-title .intro{max-width:none;background:none}
+.cc-detail main :is(.cc-title,.hero) h1{border:0}
+.cc-detail :is(main>.cc-title,main>#results>.hero) a{color:inherit}
+.cc-detail main :is(.intro.cc-title,.cc-title) + .box{border-radius:16px}
+.cc-detail :is(.panel,.tool-panel,.example,.box)>h2:first-child{margin-top:0}
+.cc-detail main a:focus-visible,.cc-detail main button:focus-visible{outline:3px solid var(--cc-key);outline-offset:3px}
+.cc-detail main :is(button,input,select,textarea){font-family:var(--cc-font);max-width:100%}
+.cc-detail main :is(input,select,textarea):not([type=radio],[type=checkbox],[type=color],[type=range]){border-radius:10px;color:var(--cc-fg);border-color:var(--cc-line);background:var(--cc-card)}
+.cc-detail main :is(#calculator,#tool-form,.convert) button:not(.secondary),
+.cc-detail main :is(#share,.hbtn){background:#09523d;color:#fff;border:0;min-height:44px;border-radius:10px}
+.cc-detail main button.secondary{border:1px solid var(--cc-line);border-radius:10px;color:var(--cc-fg);background:var(--cc-card)}
+.cc-detail main .result{background:var(--cc-soft);border:1px solid var(--cc-line);border-left:4px solid var(--cc-key);border-radius:12px;color:var(--cc-fg)}
+.cc-detail main :is(.lead,.hint,.meta,.date){color:var(--cc-sub)}
+.cc-detail main :is(.hero,.cc-title,.top,.score) .meta{color:inherit}
+.cc-detail .cc-title :is(.meta,.lead){width:100%}
+.cc-detail.cc-tools-view main .hero:has(.pair){color:#fff;background:radial-gradient(ellipse at 90% 20%,#12745a,transparent 55%),linear-gradient(112deg,#071f1f,#074c3a);border-radius:19px}
+.cc-detail.cc-game main #tabs{overflow-x:auto;white-space:nowrap;gap:8px;margin-bottom:16px}
+.cc-detail.cc-game main #tabs a{flex:none;background:var(--cc-card);color:var(--cc-fg);border-color:var(--cc-line);border-radius:12px}
+.cc-detail.cc-game main #tabs a[aria-current]{background:#0a4938;color:#e2ffac}
+.cc-detail.cc-players #results>.hero{background:radial-gradient(ellipse at 90% 20%,#12745a,transparent 55%),linear-gradient(112deg,#071f1f,#074c3a);border-radius:19px}
+.cc-detail.cc-players #results>.hero>small{color:var(--cc-lime)}
+.cc-detail.cc-players .pick a{background:var(--cc-card);border-color:var(--cc-line)}
+.cc-detail.cc-players .pick a:is([aria-current],:hover){color:#fff;background:#09523d}
+.cc-detail.cc-players main :is(.line,.note,.sort,.mr-info){color:var(--cc-sub)}
+.cc-detail.cc-players main :is(.player-rank,.game span){background:var(--cc-soft);color:var(--cc-key)}
+.cc-detail.cc-players main .fm-jumps,.cc-detail.cc-players main .pick{max-width:100%}
+.cc-detail.cc-teams-view main .fixture b,.cc-detail.cc-teams-view main .member small,.cc-detail.cc-teams-view main .score b{color:var(--cc-key)}
+.cc-detail.cc-teams-view main :is(.board small,.fine,.fixture time,.brief small){color:var(--cc-sub)}
+.cc-detail.cc-teams-view main .links a{color:var(--cc-key);background:var(--cc-soft)}
+.cc-detail.cc-teams-view main .links a:first-child{background:#09523d;color:#fff}
+.cc-detail.cc-teams-view main :is(.convert,.member){background:var(--cc-bg);color:var(--cc-fg)}
+.cc-detail.cc-teams-view main :is(.fixture a,.brief a,.convert output,.fixture i){color:var(--cc-key)}
+/* Keep long passages readable inside the common grid. */
+html body.cc-detail:is(.cc-reader,.cc-archive,.cc-home-view) main:not(:has(>.cc-title,>.intro)) {max-width:850px}
+html body.cc-detail.cc-reader main>article:not(.lesson),
+html body.cc-detail:is(.cc-home-view,.cc-archive) main.wrap{background:var(--cc-card);border:1px solid var(--cc-line);padding:clamp(20px,4vw,46px);border-radius:19px;color:var(--cc-fg)}
+html body.cc-detail:is(.cc-home-view,.cc-archive) main.wrap{margin-block:20px 40px;width:calc(100% - 2 * var(--cc-pad))}
+.cc-reader main>article>header{margin:0;padding:0;color:inherit;background:none}
+.cc-reader main>article h1,.cc-detail.cc-home-view main h1,.cc-detail.cc-archive main h1{color:var(--cc-fg);font-size:clamp(24px,3.3vw,35px);line-height:1.35;border:0;padding:0;margin:8px 0 20px;letter-spacing:-.05em}
+.cc-reader main>article :is(p,li),.cc-detail.cc-home-view main p{line-height:1.85}
+.cc-detail.cc-reader main:has(>.cc-title)>:not(.cc-title,.lesson){max-width:750px;margin-inline:auto}
+.cc-detail.cc-reader main :is(h2,h3),.cc-detail.cc-archive main :is(h2,h3){color:var(--cc-fg)}
+.cc-detail.cc-reader main :is(article,aside,footer) a,.cc-detail.cc-archive main :is(a,summary),.cc-detail.cc-home-view main a:not(.home){color:var(--cc-key)}
+.cc-detail.cc-reader main>article :is(header small,.kicker,aside),.cc-detail.cc-reader main>article>small{color:var(--cc-sub)}
+.cc-detail.cc-reader main>article>p,.cc-detail.cc-reader main>article>header p{color:var(--cc-fg)}
+.cc-detail.cc-reader main>footer{border-color:var(--cc-line);color:var(--cc-sub)}
+.cc-detail.cc-home-view main .home{background:#09523d;color:white;border-radius:10px}
+html body.cc-detail.cc-desk main.wrap{max-width:800px}
+html[data-theme=dark] .cc-detail main :is(.related-next,.review-note,.guide-box,.panel,.example,.card,.box,.lesson,.next,.tool-panel) :is(p,small,li,label,h2,h3,td){color:var(--cc-fg)}
+html[data-theme=dark] .cc-detail main :is(.example,.panel,.box,.related-next,.guide-box,.card) a{color:var(--cc-key)}
+html[data-theme=dark] .cc-detail main :is(.alternative,.hint,.meta,.lead,.note,.stamp,.byline,.sub,.fine){color:var(--cc-sub)}
+html[data-theme=dark] .cc-detail main :is(.table-wrap,th,thead,.result,.example,.guide-box,.tip,.result-share,.share-box,.review-note,.callout,.summary,.links a,.related-next a,.notice,.tag,.note){background:var(--cc-soft);color:var(--cc-fg);border-color:var(--cc-line)}
+html[data-theme=dark] .cc-detail main :is(.panel,table,td,th,.score,.fixture,.row,.story,.member,.line,.result){border-color:var(--cc-line)}
+html[data-theme=dark] .cc-detail.cc-players main :is(.row.top,.row:hover,.story:hover,.fm-jumps a,.mr,.fm-selection,.mr-links a,.fm-chart,.fm-current){background:var(--cc-soft);color:var(--cc-fg)}
+html[data-theme=dark] .cc-detail.cc-players main :is(.row b,.line a,.mr-more,.fm-head b,.mr-rating){color:var(--cc-key)}
+html[data-theme=dark] .cc-detail.cc-players main :is(.row small,.row em,.row.top span,.fm-sub,.fm-foot,.fm-current small,.mr-info){color:var(--cc-sub)}
+html[data-theme=dark] .cc-detail.cc-game main :is(#game,article,#play,#finish){background:var(--cc-card);color:var(--cc-fg);border-color:var(--cc-line)}
+html[data-theme=dark] .cc-detail.cc-game main :is(#play,#finish,.next) button:not([aria-pressed=true]),html[data-theme=dark] .cc-game main .next a{background:var(--cc-soft);color:var(--cc-fg);border-color:var(--cc-line)}
+html[data-theme=dark] .cc-detail.cc-game main :is(.badge,.note,.hint,.actions button){color:var(--cc-key)}
+@media(max-width:760px){
+ html body.cc-detail>main{padding-top:14px}
+ html body.cc-detail:is(.cc-home-view,.cc-archive) main.wrap{margin-top:14px;padding:18px 15px}
+ html body.cc-detail.cc-reader main>article:not(.lesson){padding:18px 15px}
+ .cc-detail main :is(.panel,.example,.tool-panel){padding:16px}
+ .cc-detail.cc-game main #tabs a{font-size:13px;padding:10px}
+}
+.cc-detail.cc-desk main :is(.desk-lead,#player-box){--ink:#eff7f4;--sub:#b6c9c3;--line:#2a403d;color:var(--ink)}
+.cc-desk main :is(.desk-list small,.cc-playlinks a,.clip a:before){color:var(--cc-key)}
+.cc-desk main :is(.desk-nav a,.btn,.clip,.cc-playlinks a){background:var(--cc-card);color:var(--cc-fg);border-color:var(--cc-line)}
+.cc-desk main .btn small{color:var(--cc-sub)}
+.cc-desk main .clip button{color:var(--cc-lime)}
+.cc-detail main section:has(>.board input){background:linear-gradient(120deg,#082820,#094d3b);color:white}
+.cc-detail main #clear{border-radius:10px;background:#1c6856;color:white;border:1px solid #86bda9}
+.cc-detail main section:has(>.board input) #share{background:var(--cc-lime);color:#10241b}
+.cc-detail.cc-tools-view main .cc-title + section:has(>.board input) input{min-height:44px}
+html[data-theme=dark] .cc-detail.cc-tools-view main :is(.cc-title + section:has(>.board input)~p,.cc-title + section:has(>.board input)~p a){color:var(--cc-fg)}
