@@ -16,13 +16,26 @@
   }
   try {
     const [logo,ball]=await Promise.all([image('/logo_header.png'),image('/matchday-ball.svg'),document.fonts.ready])
-    // Same mask as the home header. Keep the wordmark and original transparency.
-    const mark=canvas(logo.naturalWidth,logo.naturalHeight)
+    // Remove the old purple matte from the whole lockup, including the counter of 창.
+    const mark=$('wordmark')
+    mark.width=logo.naturalWidth
+    mark.height=logo.naturalHeight
     const g=mark.getContext('2d')
     g.drawImage(logo,0,0)
-    const left=g.getImageData(0,0,Math.round(mark.width*.30),mark.height)
-    for(let i=0;i<left.data.length;i+=4)left.data[i+3]*=Math.min(1,Math.max(0,1.3*left.data[i]/255-.24))
-    g.putImageData(left,0,0)
+    const lockup=g.getImageData(0,0,mark.width,mark.height)
+    const px=lockup.data
+    for(let i=0;i<px.length;i+=4){
+      const red=px[i],green=px[i+1],blue=px[i+2]
+      if(red>=236 && green>=148 && blue<80)continue
+      const a=Math.max(0,Math.min(1,1.3*red/255-.24))
+      px[i+3]*=a
+      // Decontaminate the antialiased edge along the gold and white strokes.
+      if(a>0 && a<1 && blue>green){
+        const matte=[35,10,84]
+        for(let n=0;n<3;n++)px[i+n]=(px[i+n]-(1-a)*matte[n])/a
+      }
+    }
+    g.putImageData(lockup,0,0)
     const lime='#ccff54'
     function paint(id) {
       const node=$(id),c=node.getContext('2d'),w=node.width,h=node.height
