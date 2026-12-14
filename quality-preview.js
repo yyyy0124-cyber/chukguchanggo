@@ -24,7 +24,7 @@
  const allTools=document.querySelector('#sg-tools-sec .sg-more');allTools.textContent='도구 선택하기 →';allTools.href='/tools/';
  document.querySelector('#sg-mag-sec .sg-more').href='/mag/';
  document.querySelector('#sg-home .media-heading h1').textContent='축구를 즐기는 창고';
- document.querySelector('#sg-home .media-heading p').textContent='직접 쓰는 도구, 읽을거리, 그리고 새로운 소식';
+
  const rate=document.querySelector('.edition-tool[href="/tools/winrate/"] .edition-diagram');if(rate)rate.innerHTML='<svg viewBox="0 0 280 132" aria-hidden="true"><text x="24" y="31" class="diagram-label">가상 기록 · 6승 3무 1패</text><text x="24" y="81" class="diagram-number">60%</text><text x="163" y="81" class="diagram-number">2.10</text><text x="24" y="113" class="diagram-label">승률</text><text x="163" y="113" class="diagram-label">경기당 승점</text></svg>';
  document.querySelector('#sg-tools-sec .sg-secdesc').textContent='직접 계산하고, 기준과 예시까지 확인하세요';
  document.querySelector('#sg-mag-sec .sg-secdesc').textContent='축구창고가 만든 예시와 확인 자료로 읽는 가이드';
