@@ -1,7 +1,7 @@
 (()=>{'use strict';const home=document.getElementById('sg-home'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!home)return;
 const tools=document.getElementById('sg-tools-sec');const purpose=document.createElement('section');purpose.id='purpose-start';purpose.innerHTML='<h2>어떤 축구를 즐기러 오셨나요?</h2><div class="purpose-tabs" role="group" aria-label="이용 목적"><button data-purpose="watch" aria-pressed="true">경기 보기</button><button data-purpose="play" aria-pressed="false">함께 뛰기</button><button data-purpose="learn" aria-pressed="false">기록·전술 읽기</button></div><div id="purpose-links"></div>';home.insertBefore(purpose,tools);
 const latest=home.querySelector('#sg-newslinks-sec'),videos=home.querySelector('#sg-videos-sec');
-home.insertBefore(latest,purpose);home.insertBefore(videos,purpose);
+home.insertBefore(latest,purpose);home.insertBefore(videos,purpose);if(home.querySelector(".cc-games"))home.insertBefore(home.querySelector(".cc-games"),purpose);
 const lead=home.querySelector('.sg-lead');
 if(lead&&Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){
  lead.href='/tools/aggregate/';

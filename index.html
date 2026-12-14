@@ -620,20 +620,20 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=1214fav1"></script><script defer src="/players/fixtures.js?v=1214rv"></script></head>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=1214fav1"></script><script defer src="/players/fixtures.js?v=front1"></script><link rel="stylesheet" href="/matchday-front.css?v=1"></head>
 <body>
 
 <header>
   <div class="wrap topbar">
-    <div class="logo" role="link" tabindex="0" onkeydown="if(event.key==='Enter')navTo('home')" onclick="navTo('home')" style="cursor:pointer" title="홈으로"><img alt="축구창고" style="height:52px;width:auto;display:block" src="logo_header.png" width="221" height="88" fetchpriority="high"></div>
+    <div class="logo" role="link" tabindex="0" onkeydown="if(event.key==='Enter')navTo('home')" onclick="navTo('home')" style="cursor:pointer" title="홈으로"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21V8L12 2l10 6v13h-5v-3h2v-8l-7-4-7 4v8h2v3Z" fill="#ccff54" stroke="none"/><circle cx="12" cy="16" r="5" stroke-width="1.5"/><path d="m12 13 2.9 2.1-1.1 3.3h-3.6l-1.1-3.3Z" fill="white" stroke="none"/></svg>축구창고</div>
     <div class="tagline">축구팬을 위한 모든 것을 한곳에</div>
     <div style="display:flex;gap:8px;align-items:center">
     <div style="position:relative" id="gs-wrap">
-      <input id="gsearch" type="text" placeholder="🔎 경기·도구 검색" oninput="gSearch()" onkeydown="gsKey(event)" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="gsearch" type="text" placeholder="🔎 경기·도구 검색" oninput="gSearch()" onkeydown="gsKey(event)" autocomplete="off">
       <div id="gs-out" class="gsout" hidden=""></div>
     </div>
     <div style="position:relative">
-      <button class="theme-btn" id="cfg-btn" aria-controls="cfg-panel" aria-expanded="false" onclick="return toggleCfg()" title="설정">⚙️ 설정</button>
+      <button class="theme-btn" id="cfg-btn" aria-controls="cfg-panel" aria-expanded="false" onclick="return toggleCfg()" aria-label="화면 설정" title="화면 설정"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
       <div id="cfg-panel" class="cfgp" hidden="">
       <button class="theme-btn" id="mode-light" type="button" aria-pressed="false" onclick="chooseTheme('light')">화이트 모드</button>
       <button class="theme-btn" id="mode-dark" type="button" aria-pressed="false" onclick="chooseTheme('dark')">블랙 모드</button>
@@ -646,9 +646,10 @@ if(GA_ID){
     <div class="wrap">
       <ul>
         <li><a href="#home" data-nav="home" onclick="return navTo('home')">홈</a></li>
+        <li><a href="/players/schedule/">경기 일정</a></li><li><a href="/players/korean/">해외파</a></li><li><a href="/players/reviews/">경기 리뷰</a></li><li><a href="/players/compare/">선수 비교</a></li>
         <li><a href="#intl" data-nav="intl" onclick="return navTo('intl')">해외축구</a></li>
         <li><a href="#domestic" data-nav="domestic" onclick="return navTo('domestic')">국내축구</a></li>
-        <li><a href="/players/schedule/">경기 일정</a></li><li><a href="/players/korean/">해외파</a></li>
+
         <li><a href="#transfer" data-nav="transfer" onclick="return navTo('transfer')">이적시장</a></li>
         <li><a href="/tools/" data-nav="tools" onclick="return navTo('tools')">축구 도구</a></li>
         <li><a href="/mag/" data-nav="mag" onclick="return navTo('mag')">축구 매거진</a></li>
@@ -679,16 +680,14 @@ if(GA_ID){
 
       <!-- ════════════ [뷰: 홈] 히어로 + 도구 바로가기 ════════════ -->
       <div data-view="home" id="sg-home">
+        <section class="cc-front" id="fx-home" aria-label="해외파 일정과 선수 기록"><a class="fx-note" href="/players/schedule/">해외파 경기 일정과 중계 정보 →</a> <a href="/players/reviews/">경기 리뷰</a> · <a href="/players/korean/">선수 순위</a> · <a href="/players/compare/">선수 비교</a></section>
         <div class="media-heading"><h1>축구창고</h1>
-          <section class="fx" id="fx-home" aria-label="오늘의 코리안리거"><a class="fx-note" href="/players/schedule/">해외파 경기 일정과 중계 정보 →</a></section>
+          
           <a class="sg-lead" href="/mag/gwangju-seoul-e-2026/">
             <div class="sg-story"><span>K리그 승강 PO　/　2026.12.12</span><strong>서울 이랜드의 첫 승격을 <br>막은 두 골</strong><p>후반 47분 동점골부터 연장전 결승골까지</p><b>합산 점수로 다시 보기　→</b></div>
             <div class="sg-result" aria-label="광주 3 대 2 서울 이랜드"><small>1·2차전 합산</small><div><span>광주</span><strong>3 <i>–</i> 2</strong><span>서울 이랜드</span></div><small>2차전 연장 종료</small></div>
           </a>
-          <div class="cc-daily">
-<a href="/tools/balance-game/" data-round="balance"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-5c0-6-7-5-7-11m-3 3 3-4 4 3m3 9c0-6 7-5 7-11m-4 2 4-3 3 4"/></svg></span><span>밸런스 게임<small>오늘의 3문제</small></span></a>
-<a href="/tools/fanquiz/" data-round="quiz"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.5v.1"/></svg></span><span>축구 퀴즈<small>오늘의 5문제</small></span></a>
-</div><div class="cc-playlinks"><a href="/tools/player-cup/" aria-label="축구선수 이상형 월드컵">선수 월드컵</a><a href="/tools/fan-type/" aria-label="축구 팬 성향 테스트">팬 성향 테스트</a><a href="/tools/club-match/" aria-label="나와 어울리는 해외축구 구단 찾기">구단 찾기</a></div><div class="sg-quick sg-shortcuts"><a href="/tools/aggregate/">챔스 합산 계산기</a><a href="/tools/kickoff/">킥오프 한국시간</a><a href="/tools/boot-size/">축구화 사이즈</a></div>
+          
         </div>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec">
@@ -708,6 +707,10 @@ if(GA_ID){
           <div class="sg-vgrid" id="sg-videos-grid"></div>
         </div>
         <!-- SG: 인기 축구 도구 -->
+        <div class="cc-games media-heading" aria-label="축구 게임과 도구"><div class="cc-daily">
+<a href="/tools/balance-game/" data-round="balance"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-5c0-6-7-5-7-11m-3 3 3-4 4 3m3 9c0-6 7-5 7-11m-4 2 4-3 3 4"/></svg></span><span>밸런스 게임<small>오늘의 3문제</small></span></a>
+<a href="/tools/fanquiz/" data-round="quiz"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.5v.1"/></svg></span><span>축구 퀴즈<small>오늘의 5문제</small></span></a>
+</div><div class="cc-playlinks"><a href="/tools/player-cup/" aria-label="축구선수 이상형 월드컵">선수 월드컵</a><a href="/tools/fan-type/" aria-label="축구 팬 성향 테스트">팬 성향 테스트</a><a href="/tools/club-match/" aria-label="나와 어울리는 해외축구 구단 찾기">구단 찾기</a></div><div class="sg-quick sg-shortcuts"><a href="/tools/aggregate/">챔스 합산 계산기</a><a href="/tools/kickoff/">킥오프 한국시간</a><a href="/tools/boot-size/">축구화 사이즈</a></div></div>
         <div id="sg-tools-sec">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구 도구</h2><div class="sg-secdesc">무료 · 가입 없이 바로 사용</div></div><a class="sg-more" href="/tools/" onclick="return navTo('tools')">도구 선택하기 →</a></div>
           <div class="sg-tgrid" id="sg-tools-grid"><a href="/tools/kickoff/"><strong>킥오프 한국시간 변환</strong><p>현지 날짜와 시간을 한국의 날짜·요일·시간으로 바꿉니다. 경기 개최지가 아니라 일정에 사용된 시간대를 선택하세요.</p></a><a href="/tools/boot-size/"><strong>아디다스 축구화 사이즈표와 발 길이 계산기</strong><p>양쪽 발 길이로 EU·UK·미국 남녀 신발 사이즈를 비교하세요. 실측 221~318mm를 지원하며 표 사이의 길이는 두 행을 함께 보여줍니다.</p></a><a href="/tools/winrate/"><strong>축구 승률 계산기</strong><p>승·무·패 기록을 입력해 승률과 승점, 경기당 승점을 함께 비교합니다.</p></a><a href="/tools/points-sim/"><strong>목표 승점 조합 계산기</strong><p>남은 경기에서 목표 승점 이상을 만들 수 있는 승·무·패 조합을 확인합니다. 순위나 잔류 확률을 예측하지 않습니다.</p></a></div>
@@ -1072,7 +1075,7 @@ if(GA_ID){
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
 <script defer src="/transfer-news.js?v=0914-release1"></script>
-<script defer src="/quality-preview.js?v=1214-players8"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/home-proposal.js?v=1214-players8"></script>
+<script defer src="/quality-preview.js?v=1214-players8"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/home-proposal.js?v=front1"></script>
 
 <script defer src="/magazine-rotation-data.js?v=1214-fast7"></script><script defer src="/home-imagery.js?v=1214-fast7"></script><script defer src="/magazine-rotation.js?v=1214-fast7"></script>
 <script>

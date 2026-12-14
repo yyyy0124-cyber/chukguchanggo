@@ -40,17 +40,6 @@ function combine(matches){
  }
  return Array.from(grouped.values())
 }
-function leaders(ps){
- const points=p=>p.goals+p.assists
- const first=ps.slice().sort((a,b)=>points(b)-points(a)||a.name.localeCompare(b.name,'ko'))
- let score=-1,rank=0
- const lines=first.map((p,i)=>{
- if(points(p)!==score){rank=i+1;score=points(p)}
- if(rank>3||score===0)return ''
- return `<a href="${path(p.id)}"><span>${rank}위</span> ${h(p.name)} <b>${score}</b></a>`
- }).join('')
- return `<div class="fx-ranks"><section class="fx-rank-nav" aria-label="해외파 선수 기록"><a class="fx-rank-title" href="/players/korean/">해외파 공격포인트 순위 →</a><a href="/players/compare/">선수 비교 →</a></section><div>${lines}</div></div>`
-}
 function participants(g,personal=false){
  return (g.members||[g]).map(x=>`<div class="fx-player">${personal?h(x.p.name):`<a href="${path(x.p.id)}">${h(x.p.name)} →</a>`}<small>${g.members?.length>1?h(x.p.club)+' · ':''}${lineup(x)}</small></div>`).join('')
 }
@@ -78,23 +67,33 @@ function participants(g,personal=false){
  return `<section class="fx fx-person"><div class="fx-head"><h2>다음 경기 <small>한국시간</small></h2><a href="${schedule}?player=${p.id}">전체 일정 →</a></div>${body}${up?card(up,now,true):'<p class="fx-note">다음 경기 일정이 확인되면 이곳에 표시합니다.</p>'}</section>`
  }
  function home(ps,now,saved=[]){
- const personal=saved.length>0
- const target=schedule+(personal?'?player=saved':'')
- const results=target+(personal?'&amp;':'?')+'view=results'
- const selection=personal?saved:ps
- const latest=personal?saved.flatMap(p=>(p.news||[]).map(n=>({...n,p}))).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]:null
- const story=latest?`<a class="cc-fav-story" href="${path(latest.p.id)}#news"><b>${h(latest.p.name)} · ${h(latest.date.slice(5).replace('-','.'))}</b><span>${h(latest.title)}</span><i>→</i></a>`:''
- const a=combine(games(selection)),next=a.filter(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>now-4*3600000),g=pending[0]||next[0]
- const header=`<div class="fx-head"><h2>${personal?'관심 선수 경기':'오늘의 코리안리거'} <small>한국시간</small></h2><a href="${target}">일정·결과 →</a></div>
- <div class="cc-fav-home"><a href="/players/korean/?edit=1">${personal?'★ 관심 선수 편집 · '+saved.length+'명':'☆ 관심 선수 선택'}</a>${personal?'<a href="/players/korean/?saved=1">기록·소식 모아보기 →</a>':'<span>내 선수의 일정과 소식을 홈에서</span>'}</div>`
- if(!g)return header+`<a class="fx-note" href="${results}">다음 일정 확인 중 · 최근 경기 결과 보기 →</a>${story}${leaders(ps)}`
- let more=pending.concat(next).filter(x=>x!==g).slice(0,2)
- return header+`<div class="fx-board"><div class="fx-main"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
- ${participants(g)}
- <div class="fx-match">${versus(g)}</div>
- <div class="fx-tv">${h(g.competition)} · ${h(g.venue)}　${broadcast(g.broadcast)}</div></div>
- <div class="fx-after">${more.map(x=>`<a href="${x.members.length>1?target:schedule+'?player='+x.p.id}"><strong>${h(namesOf(x))}</strong>${clock(x,now)}<small>${h(x.opponent)}전 · ${h(x.venue)}</small></a>`).join('')}<a class="fx-recent" href="/players/reviews/${personal?'?filter=saved':''}">경기 리뷰·분석 <span>→</span></a></div></div>${story}${leaders(ps)}`
- }
+ const fav=!!saved.length,group=fav?saved:ps,target=schedule+(fav?'?player=saved':'')
+ const matches=combine(games(group)).filter(x=>x.t>now-4*3600000)
+ const g=matches[0],short=x=>x.date.slice(5).replace('-','.'),detail=x=>x.members.length===1?schedule+'?player='+x.p.id:target
+ const caption=(s,href,cta='전체 보기')=>`<div class="cc-cap"><h2>${s}</h2><a href="${href}">${cta} ↗</a></div>`
+ const hero=g?`<div class="cc-poster"><div class="cc-eyebrow">${g.t>now?'NEXT MATCH':'MATCH DAY'} <b class="fx-left">${left(g.t-now)}</b></div>
+ <div class="cc-name">${g.members.map(m=>`<a href="${path(m.p.id)}">${h(m.p.name)}</a>`).join(' · ')}</div>
+ <div class="cc-versus">${versus(g)}</div>
+ <div class="cc-time">${clock(g,now)} · 한국시간</div>
+ <div class="cc-meta">${h(g.competition)} · ${h(g.venue)}<br>${broadcast(g.broadcast)} · ${g.members.map(m=>(g.members.length>1?h(m.p.name)+' ':'')+lineup(m)).join(' / ')}</div>
+ <a class="cc-cta" href="${detail(g)}">경기 정보 보기 <span>↗</span></a></div>`:`<div class="cc-poster"><div class="cc-eyebrow">MATCH DAY</div><div class="cc-name">해외파 경기</div><div class="cc-versus">다음 일정 확인 중</div><a class="cc-cta" href="/players/reviews/${fav?'?filter=saved':''}">최근 경기 리뷰 ↗</a></div>`
+ const next=matches.slice(1,4).map(x=>`<a class="cc-event" href="${detail(x)}"><time datetime="${h(x.kickoff)}">${short(x)}<b>${x.time}</b></time><span><strong>${h(namesOf(x))}</strong><small>${h(x.opponent)}전 · ${h(x.venue)}</small></span><i>›</i></a>`).join('')
+ const ga=p=>p.goals+p.assists
+ const ranking=ps.slice().sort((a,b)=>ga(b)-ga(a)||a.name.localeCompare(b.name,'ko'))
+ const rank=ranking.slice(0,5).map(p=>`<a class="cc-row" href="${path(p.id)}"><em>${ranking.findIndex(x=>ga(x)===ga(p))+1}</em><strong>${h(p.name)}</strong><small>${h(p.club)}</small><span>${p.goals}골 ${p.assists}도움</span><b>${ga(p)}</b></a>`).join('')
+ const points=p=>{const m=p.form?.games?.[0];return m&&m.date===p.latest.date&&m.opponent===p.latest.opponent?(m.goals||0)+(m.assists||0):0}
+ const recent=group.filter(p=>p.latest?.date).sort((a,b)=>b.latest.date.localeCompare(a.latest.date)||points(b)-points(a)||Number(/선발|교체 \d/.test(b.latest.status))-Number(/선발|교체 \d/.test(a.latest.status))).slice(0,3)
+ const reviews=recent.map(p=>{
+  const l=p.latest,r=l.review,verified=r&&r.date===l.date&&r.opponent===l.opponent&&/^https:\/\//.test(r.source)
+  return `<a class="cc-review" href="/players/reviews/?player=${p.id}"><div><strong>${h(p.name)}</strong><span>${h(l.status)}</span><small>${h(short(l))}</small></div><div class="cc-result">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${verified&&r.summary?`<div class="cc-blurb">${h(r.summary)}</div>`:''}</a>`
+ }).join('')
+ return `<div class="cc-grid"><div>${hero}</div><div class="cc-pane cc-queue">
+ ${caption(fav?'관심 선수 일정':'해외파 일정',target)}
+ ${next||'<div class="cc-empty">추가 일정을 확인하고 있어요.</div>'}
+ <div class="cc-save"><a href="/players/korean/?edit=1">${fav?'★ 관심 선수 편집 · '+saved.length+'명':'☆ 관심 선수 선택'}</a><a href="${fav?'/players/korean/?saved=1':'/players/schedule/?view=results'}">${fav?'기록·소식':'결과·평점'} →</a></div></div></div>
+ <div class="cc-grid cc-data"><div class="cc-pane">${caption(fav?'관심 선수 활약':'최근 경기 활약','/players/reviews/'+(fav?'?filter=saved':''),'경기 리뷰')}${reviews||'<div class="cc-empty">결과 확인 중</div>'}</div>
+ <div class="cc-pane">${caption('공격포인트 순위','/players/korean/')}<div class="cc-legend">소속팀 정규리그 · MLS와 유럽은 시즌 기간이 다릅니다</div>${rank}<a class="cc-compare" href="/players/compare/">선수 기록 비교 <span>↗</span></a></div></div>`
+}
  function catalogue(ps,now,player,mode,saved=[],order="recent"){
  const list=player==='saved'?saved:ps.filter(p=>!player||p.id===player)
  if(player==='saved'&&!list.length)return '<a class="fx-note" href="/players/korean/?edit=1">관심 선수를 선택하면 이곳에서 일정과 결과를 모아 볼 수 있어요. 선수 선택 →</a>'
@@ -169,8 +168,8 @@ function participants(g,personal=false){
  window.addEventListener('popstate',()=>{read();paint()})
  }
  document.addEventListener('click',e=>{
- let a=e.target.closest('.fx a, a[href^="/players/schedule/"]')
- if(a)track(a.closest('.fx-ranks')?'home_rank_click':'schedule_link',{link_url:a.pathname,placement:home?'home':board?'schedule':'player'})
+ let a=e.target.closest('#fx-home a, .fx a, a[href^="/players/schedule/"]')
+ if(a)track(a.closest('.cc-row')?'home_rank_click':a.closest('.cc-review')?'home_review_click':a.closest('.cc-compare')?'home_compare_click':'schedule_link',{link_url:a.pathname,placement:home?'home':board?'schedule':'player'})
  const btn=e.target.closest('[data-ics]')
  if(!btn)return
  const g=tools.combine(tools.games(ps)).find(g=>g.members.some(x=>x.p.id+'-'+x.t===btn.dataset.ics))
@@ -206,7 +205,7 @@ function participants(g,personal=false){
  loaded=0
  if(notice)notice.hidden=false
  if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
- if(home&&!ps.length)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
+ if(home&&!ps.length&&!home.childElementCount)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
  }
  }
  document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);setInterval(tick,30000);tick()
