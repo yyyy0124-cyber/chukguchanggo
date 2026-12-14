@@ -613,6 +613,180 @@
           "broadcast": null
         }
       ]
+    },
+    {
+      "id": "eom-ji-sung",
+      "name": "엄지성",
+      "club": "스완지 시티",
+      "league": "EFL 챔피언십",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 10,
+      "subs": 7,
+      "goals": 5,
+      "assists": 4,
+      "minutes": 970,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/eom-ji-sung"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "찰턴 애슬레틱",
+        "score": "1–1",
+        "status": "선발 풀타임 · 1골",
+        "source": "https://www.yna.co.kr/view/AKR20261213006600007",
+        "competition": "EFL 챔피언십"
+      },
+      "news": [
+        {
+          "date": "2026-12-13",
+          "title": "엄지성, 찰턴전 후반 23분 동점골로 리그 5호 골 기록",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261213006600007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-19T21:30:00+09:00",
+          "opponent": "프레스턴 노스 엔드",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.efl.com/embeds/fixtures/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kim-min-su",
+      "name": "김민수",
+      "club": "레인저스",
+      "league": "스코틀랜드 프리미어십",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 13,
+      "subs": 2,
+      "goals": 1,
+      "assists": 1,
+      "minutes": 1082,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/minsu-kim"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "하이버니언",
+        "score": "3–1",
+        "status": "선발 · 1골 1도움",
+        "source": "https://www.yna.co.kr/view/AKR20261214023400007",
+        "competition": "스코틀랜드 리그컵 결승"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "김민수, 선제골 돕고 결승골까지 넣으며 레인저스에서 첫 우승",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214023400007"
+        },
+        {
+          "date": "2026-12-03",
+          "title": "김민수, 던디 유나이티드전에서 레인저스 첫 골",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/amp/view/AKR20261203042200007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-20T23:30:00+09:00",
+          "opponent": "하츠",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/?page_id=7",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV · SPOTV NOW",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yang-hyun-jun",
+      "name": "양현준",
+      "club": "셀틱",
+      "league": "스코틀랜드 프리미어십",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 9,
+      "subs": 1,
+      "goals": 2,
+      "assists": 1,
+      "minutes": 727,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/yang-hyun-jun"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-11",
+        "opponent": "오모니아 니코시아",
+        "score": "3–2",
+        "status": "선발 90분 · 1골",
+        "source": "https://www.yna.co.kr/view/AKR20261211014451007",
+        "competition": "UEFA 유로파리그"
+      },
+      "news": [
+        {
+          "date": "2026-12-11",
+          "title": "양현준, 오모니아전 득점에 이어 결승 페널티킥 유도",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261211014451007"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-20T21:00:00+09:00",
+          "opponent": "애버딘",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/?page_id=7",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV · SPOTV NOW",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
+          }
+        }
+      ]
     }
   ]
 }

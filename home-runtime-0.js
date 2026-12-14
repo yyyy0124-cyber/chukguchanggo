@@ -2478,6 +2478,36 @@ var SG_PLAYERS_DB = [
     "position": "DF",
     "relatedVideoIds": [],
     "relatedArticleIds": []
+  },
+  {
+    "id": "eom-ji-sung",
+    "slug": "eom-ji-sung",
+    "nameKo": "엄지성",
+    "nameEn": "Eom Ji-Sung",
+    "team": "스완지 시티",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "kim-min-su",
+    "slug": "kim-min-su",
+    "nameKo": "김민수",
+    "nameEn": "Kim Min-Su",
+    "team": "레인저스",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "yang-hyun-jun",
+    "slug": "yang-hyun-jun",
+    "nameKo": "양현준",
+    "nameEn": "Yang Hyun-Jun",
+    "team": "셀틱",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
   }
 ];
 /*END_SG_PLAYERS_DB_JSON*/

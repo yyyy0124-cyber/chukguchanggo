@@ -69,7 +69,7 @@ function fixtureTools(){
  return {home,individual,catalogue,games,calendar}
 }
 (function initFixtures(){
- const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fx-list'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
+ const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
  let ps=[],loaded=0,last='',sig='',view='all',player=''
  const track=(name,params)=>{if(typeof window.gtag==='function')window.gtag('event',name,params)}
@@ -119,7 +119,7 @@ function fixtureTools(){
  })
  if(root){document.addEventListener('cc-players',e=>{ps=e.detail;paint()})}
  async function tick(){
- if(document.hidden)return
+ if(document.hidden&&ps.length)return
  paint()
  if(root||Date.now()-loaded<900000)return
  loaded=Date.now()
@@ -129,13 +129,14 @@ function fixtureTools(){
  const raw=await res.text()
  if(raw!==last){
  const items=JSON.parse(raw).players
- if(!Array.isArray(items)||!items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)))throw Error()
+ if(!Array.isArray(items)||items.length!==13||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)))throw Error()
  ps=items;paint();last=raw
  }
  if(notice)notice.hidden=true
  }catch{
  loaded=0
  if(notice)notice.hidden=false
+ if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
  if(home&&!ps.length)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
  }
  }
