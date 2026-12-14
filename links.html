@@ -52,19 +52,22 @@ a:focus-visible{outline:3px solid #facc15;outline-offset:4px}
 <main class="wrap">
   <img class="logo" src="icon-512.png" alt="축구창고 로고">
   <h1>축구<span>창고</span></h1>
-  <p class="bio">한국 선수의 경기 이야기, 그다음이 궁금하다면.<br>선수 소식부터 직접 쓰는 축구 도구까지.</p>
+  <p class="bio">영상에서 못다 한 경기 이야기와<br>직접 써보는 축구 도구를 모았어요.</p>
   <h2 class="section-title">영상 보고 오셨나요?</h2>
-  <a class="btn main" href="https://chukguchanggo.com/players/korean/" onclick="track('korean_players')">
+  <a class="btn main" id="featured-story" href="/mag/gwangju-seoul-e-2026/" onclick="track('gwangju_seoul_e')"><span>광주 vs 서울 이랜드, 승강전 다시 보기<small>추가시간부터 연장까지 합산 점수로 보는 두 골</small></span></a>
+  <a class="btn" id="featured-tool" href="/tools/aggregate/" onclick="track('aggregate')"><span>챔스 2차전, 몇 골 더 넣어야 할까?<small>두 경기 점수를 입력하고 진출 조건 확인하기</small></span></a>
+  <script>if(Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){document.getElementById('featured-story').remove();document.getElementById('featured-tool').classList.add('main')}</script>
+  <a class="btn" href="https://chukguchanggo.com/players/korean/" onclick="track('korean_players')">
     <span class="ic" aria-hidden="true">🇰🇷</span><span>한국 선수 소식 모아보기<small>선수별 소식과 공식 정보 확인하기</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/news/" onclick="track('news')">
-    <span class="ic" aria-hidden="true">📰</span><span>축구 뉴스 이어보기<small>날짜별 소식과 기사 원문 찾아보기</small></span></a>
+    <span class="ic" aria-hidden="true">📰</span><span>축구 뉴스 이어보기<small>최근 72시간 기사와 날짜별 기록</small></span></a>
   <h2 class="section-title">축구를 더 즐기는 방법</h2>
   <a class="btn" href="https://chukguchanggo.com/tools/" onclick="track('tools')">
     <span class="ic" aria-hidden="true">🧰</span><span>무료 축구 도구 사용하기<small>한국시간 변환 · 팀 나누기 · 경기 수 계산</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/mag/" onclick="track('magazine')">
     <span class="ic" aria-hidden="true">📖</span><span>축구 매거진 읽기<small>첫 직관 준비부터 축구 용어와 경기 해설까지</small></span></a>
-  <a class="btn" href="https://chukguchanggo.com/transfer/" onclick="track('transfer')">
-    <span class="ic" aria-hidden="true">🔁</span><span>이적 소식 확인하기<small>선수의 이적 정보를 출처와 함께 확인</small></span></a>
+  <a class="btn" href="/#transfer" onclick="track('transfer')">
+    <span class="ic" aria-hidden="true">🔁</span><span>이적 소식 확인하기<small>최근 7일 이적·임대·재계약 보도</small></span></a>
   <h2 class="section-title">편한 채널에서 만나요</h2>
   <div class="sns">
     <a class="btn" href="https://www.instagram.com/chukguchanggo/" onclick="track('instagram')">
@@ -77,6 +80,7 @@ a:focus-visible{outline:3px solid #facc15;outline-offset:4px}
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#03C75A" xmlns="http://www.w3.org/2000/svg"><path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z"/></svg></span><span>네이버 블로그</span></a>
   </div>
 
+  <a class="btn" href="/" onclick="track('home')"><span>축구창고 홈으로 →<small>최신 영상과 경기 소식 한눈에 보기</small></span></a>
   <a class="btn" href="mailto:chukguchanggo@gmail.com" onclick="track('contact')">
     <span class="ic">📮</span><span>문의 · 제휴<small>chukguchanggo@gmail.com</small></span></a>
 
