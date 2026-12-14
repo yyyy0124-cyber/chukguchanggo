@@ -49,7 +49,7 @@ function leaders(ps){
  if(rank>3||score===0)return ''
  return `<a href="${path(p.id)}"><span>${rank}위</span> ${h(p.name)} <b>${score}</b></a>`
  }).join('')
- return `<div class="fx-ranks"><a class="fx-rank-title" href="/players/korean/">해외파 공격포인트 순위 <span>전체 보기 →</span></a><div>${lines}</div></div>`
+ return `<div class="fx-ranks"><section class="fx-rank-nav" aria-label="해외파 선수 기록"><a class="fx-rank-title" href="/players/korean/">해외파 공격포인트 순위 →</a><a href="/players/compare/">선수 비교 →</a></section><div>${lines}</div></div>`
 }
 function participants(g,personal=false){
  return (g.members||[g]).map(x=>`<div class="fx-player">${personal?h(x.p.name):`<a href="${path(x.p.id)}">${h(x.p.name)} →</a>`}<small>${g.members?.length>1?h(x.p.club)+' · ':''}${lineup(x)}</small></div>`).join('')

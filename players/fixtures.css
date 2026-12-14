@@ -197,3 +197,8 @@ html[data-theme=dark] #sg-home .media-heading #fx-home .fx-ranks b{color:#c2e998
  .fm-jumps,.fm-selection,.fm-foot,.fm-sub{font-size:12px}.fm-selection{padding-inline:7px}
  .fm .fm-gap{padding-inline:3px}
 }
+
+#sg-home .media-heading #fx-home .fx-rank-nav{display:flex;align-items:center;gap:8px 18px;justify-content:space-between;flex-wrap:wrap;background:transparent;position:static;padding:0;margin:0;border:none;box-shadow:none}
+#sg-home .media-heading #fx-home .fx-rank-nav a:last-child{font-size:13px;color:#0b6446;font-weight:740}
+html[data-theme=dark] #sg-home .media-heading #fx-home .fx-rank-nav a:last-child{color:#caf0ac}
+@media(max-width:380px){#sg-home .media-heading #fx-home .fx-rank-nav{gap:5px}#sg-home .media-heading #fx-home .fx-rank-nav a{font-size:12px}}
