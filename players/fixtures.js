@@ -104,7 +104,7 @@ function participants(g,personal=false){
  shown.sort((a,b)=>(order==='rating'?b.review.rating-a.review.rating:0)||b.l.date.localeCompare(a.l.date)||a.p.name.localeCompare(b.p.name,'ko'))
  const hint=`<p class="fx-hint" role="status">선수별 최근 한 경기 · ${shown.length}명 · 소속팀 점수 먼저</p>`
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
- return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${review.html}</article>`).join('')
+ return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div><div class="fx-match">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000)
  let result='',date=''

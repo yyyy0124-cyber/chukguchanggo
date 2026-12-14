@@ -142,3 +142,58 @@ html[data-theme=dark] #sg-home .media-heading #fx-home .fx-ranks b{color:#c2e998
 .mr-hub a:hover{text-decoration:underline}
 .mr-more{display:inline-block;padding:10px 3px;color:#16573d;font-size:14px;font-weight:700}
 @media(max-width:460px){.mr-hub a,.mr-bar label,.mr-bar select,.mr .mr-info>strong:first-child{font-size:13px}.mr-hub{padding-inline:11px}.mr .mr-rating{padding:4px 8px}.mr .mr-rating b{font-size:17px}.mr .mr-links{gap:0 12px}.mr-bar{padding:10px}.mr-bar select{max-width:100%}}
+
+/* Recent club matches */
+.fm{scroll-margin-top:14px;--deep:#104c3a;--muted:#4f695f}
+.fm h2{margin-bottom:3px}
+.fm-sub,.fm-foot{font-size:13px;color:var(--muted)}
+.fm-sub{margin-bottom:11px}
+.fm-box{padding:18px}
+.fm dl,.fm dd{margin:0}
+.fm dl{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:14px 0;background:#edf5ea;border-radius:12px}
+.fm dl div+div{border-left:1px solid #cedecd}
+.fm dt,.fm small{font-size:12px;color:var(--muted);font-weight:500}
+.fm dd{font-size:19px;font-weight:820;color:var(--deep)}
+.fm-head,.fm-jumps{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.fm-head{margin:20px 2px 0;font-size:15px}
+.fm-head span{font-size:13px;color:var(--muted)}
+.fm-head b{font-size:19px;color:#066541;margin-inline:3px}
+.fm-chart{position:relative;display:flex;height:116px;margin:37px 0 43px 21px;isolation:isolate}
+.fm-chart i{position:absolute;left:0;right:0;border-top:1px dashed #d9e4dc;pointer-events:none}
+.fm-chart i span{position:absolute;right:calc(100% + 6px);transform:translateY(-53%);font-size:11px;color:#62786f}
+.fm-chart svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;overflow:visible;stroke:#14865d;stroke-width:2.5}
+.fm-chart button{flex:1;min-width:0;position:relative;background:none;border:none;padding:0;color:var(--deep);cursor:pointer;font:inherit;letter-spacing:-.02em}
+.fm-chart button:before{content:"";position:absolute;inset:-22px 2px -32px;border-radius:11px;z-index:-1}
+.fm-chart button[aria-pressed=true]:before{background:#eaf5e6}
+.fm-chart button:focus-visible{outline:2px solid #d68d12;outline-offset:0}
+.fm-chart button:hover:before{box-shadow:inset 0 0 0 1px #9acbb7}
+.fm-chart time,.fm-dot,.fm-dot b,.fm-gap{position:absolute;left:50%;white-space:nowrap}
+.fm-chart time,.fm-dot b{transform:translateX(-50%)}
+.fm-chart time{top:calc(100% + 9px);font-size:12px;color:#52685f}
+.fm-chart [aria-pressed=true] time{color:#0b543a;font-weight:800}
+.fm-dot,.fm-gap{transform:translate(-50%,-50%)}
+.fm-dot{width:12px;height:12px;border:2px solid white;box-shadow:0 0 0 1px #137f56;border-radius:50%;background:#147750}
+.fm-dot b{font-size:14px;bottom:9px;line-height:1.2;text-shadow:0 0 3px white}
+.fm-gap{font-size:11px;color:#53675e;padding:3px 5px;border-radius:7px;background:#f0f3f1}
+.fm-selection{background:#104735;color:#fff;border-radius:9px;padding:10px;text-align:center;font-size:13px;font-weight:650;min-height:41px}
+.fm table{width:100%;border-collapse:collapse;margin:15px 0 8px;font-size:14px;table-layout:fixed;text-align:center}
+.fm th,.fm td{padding:10px 3px;border-bottom:1px solid #e6ede6}
+.fm thead{font-size:12px;color:var(--muted)}
+.fm th:first-child{text-align:left;width:40%;padding-left:9px}
+.fm th:nth-child(2){width:16%}.fm th:nth-child(3){width:29%}
+.fm td:last-child{font-weight:800;color:#0c5b3e}
+.fm .fm-current{background:#eef7ea}
+.fm a,.fm-jumps a,.fx .fm-link{color:#145e45;font-weight:700}
+.fm a{text-decoration:underline;text-underline-offset:3px}
+.fm-foot{padding:6px 2px 0}.fm-foot a{white-space:nowrap;display:inline-block}
+.fm-jumps{margin:0 2px;font-size:14px}.fm-jumps a,.fx a.fm-link{padding:10px 2px;display:inline-block}
+.fx .fx-line .fm-link{margin-left:auto;font-size:13px}
+.fx .fx-game .fm-go{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:-5px}
+.fx .fm-go .fm-link{font-size:13px}
+@media(max-width:510px){
+ .fm-box{padding:12px}.fm dd{font-size:17px}.fm dl{padding:12px 0}.fm-chart{height:106px;margin-left:17px}
+ .fm td,.fm th{font-size:12px;padding-inline:1px}.fm th:first-child{padding-left:5px}
+ .fm thead th,.fm small,.fm-chart time{font-size:11px}.fm small{line-height:1.45;margin:2px 0}
+ .fm-jumps,.fm-selection,.fm-foot,.fm-sub{font-size:12px}.fm-selection{padding-inline:7px}
+ .fm .fm-gap{padding-inline:3px}
+}

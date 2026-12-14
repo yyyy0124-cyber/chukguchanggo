@@ -102,7 +102,17 @@
             "url": "https://www.lafc.com/news/lafc-announces-2027-mls-sprint-season-schedule"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/212867/heung-min-son",
+        "games": [
+          {"date":"2026-12-03","opponent":"세인트루이스 시티","competition":"MLS컵 플레이오프","score":"0–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.6},
+          {"date":"2026-11-29","opponent":"세인트루이스 시티","competition":"MLS컵 플레이오프","score":"4–1","status":"선발","minutes":69,"goals":2,"assists":0,"rating":8.9},
+          {"date":"2026-11-24","opponent":"세인트루이스 시티","competition":"MLS컵 플레이오프","score":"2–3","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.1},
+          {"date":"2026-11-08","opponent":"시애틀 사운더스","competition":"MLS","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.8},
+          {"date":"2026-11-02","opponent":"미네소타 유나이티드","competition":"MLS","score":"1–3","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.4}
+        ]
+      }
     },
     {
       "id": "lee-kang-in",
@@ -178,7 +188,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/ko/players/940976/lee-kang",
+        "games": [
+          {"date":"2026-12-13","opponent":"발렌시아","competition":"라리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6},
+          {"date":"2026-12-10","opponent":"PSV 에인트호번","competition":"UEFA 챔피언스리그","score":"1–1","status":"교체","minutes":58,"goals":0,"assists":0,"rating":6.8},
+          {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3},
+          {"date":"2026-12-03","opponent":"바르셀로나","competition":"라리가","score":"1–2","status":"선발","minutes":53,"goals":0,"assists":0,"rating":6.3},
+          {"date":"2026-11-29","opponent":"엘체","competition":"라리가","score":"3–2","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.6}
+        ]
+      }
     },
     {
       "id": "kim-min-jae",
@@ -242,7 +262,17 @@
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/828159/kim-min-jae",
+        "games": [
+          {"date":"2026-12-14","opponent":"호펜하임","competition":"분데스리가","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-09","opponent":"슬라비아 프라하","competition":"UEFA 챔피언스리그","score":"3–5","status":"선발","minutes":90,"goals":0,"assists":0,"rating":4.7},
+          {"date":"2026-12-05","opponent":"파더보른","competition":"분데스리가","score":"1–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7},
+          {"date":"2026-12-02","opponent":"헤르타 베를린","competition":"DFB 포칼","score":"6–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-28","opponent":"함부르크","competition":"분데스리가","score":"0–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.8}
+        ]
+      }
     },
     {
       "id": "hwang-hee-chan",
@@ -306,7 +336,17 @@
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/en-GB/players/620026/hwang-hee-chan",
+        "games": [
+          {"date":"2026-12-12","opponent":"함부르크","competition":"분데스리가","score":"3–1","status":"선발","minutes":65,"goals":1,"assists":0,"rating":8.3},
+          {"date":"2026-12-06","opponent":"도르트문트","competition":"분데스리가","score":"0–1","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.8},
+          {"date":"2026-11-28","opponent":"파더보른","competition":"분데스리가","score":"1–8","status":"교체","minutes":21,"goals":0,"assists":0,"rating":5.9},
+          {"date":"2026-11-22","opponent":"슈투트가르트","competition":"분데스리가","score":"0–0","status":"선발","minutes":66,"goals":0,"assists":0,"rating":7},
+          {"date":"2026-11-09","opponent":"호펜하임","competition":"분데스리가","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.7}
+        ]
+      }
     },
     {
       "id": "hwang-in-beom",
@@ -376,7 +416,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/623698/beom-hwang",
+        "games": [
+          {"date":"2026-12-14","opponent":"이스트렐라 아마도라","competition":"프리메이라리가","score":"3–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5},
+          {"date":"2026-11-30","opponent":"스포르팅 CP","competition":"프리메이라리가","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-25","opponent":"페예노르트","competition":"UEFA 챔피언스리그","score":"1–0","status":"교체","minutes":30,"goals":0,"assists":0,"rating":6.4}
+        ]
+      }
     },
     {
       "id": "yang-min-hyeok",
@@ -442,7 +492,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1609329/yang-min-hyeok",
+        "games": [
+          {"date":"2026-12-14","opponent":"클럽 브뤼헤","competition":"벨기에 프로리그","score":"1–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si"},
+          {"date":"2026-12-05","opponent":"위니옹 생질루아즈","competition":"벨기에컵","score":"2–3","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/en-GB/matches/union-stgilloise-vs-westerlo/2o8hlg"},
+          {"date":"2026-11-29","opponent":"라 루비에르","competition":"벨기에 프로리그","score":"0–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/yang-min-hyeok"},
+          {"date":"2026-11-21","opponent":"세르클 브뤼헤","competition":"벨기에 프로리그","score":"0–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-08","opponent":"샤를루아","competition":"벨기에 프로리그","score":"1–5","status":"교체","minutes":17,"goals":0,"assists":0,"rating":6.2}
+        ]
+      }
     },
     {
       "id": "oh-hyeon-gyu",
@@ -518,7 +578,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu",
+        "games": [
+          {"date":"2026-12-11","opponent":"바이어 레버쿠젠","competition":"UEFA 유로파리그","score":"0–4","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6},
+          {"date":"2026-12-06","opponent":"삼순스포르","competition":"튀르키예 쉬페르리그","score":"6–2","status":"교체","minutes":45,"goals":2,"assists":1,"rating":9.2},
+          {"date":"2026-12-01","opponent":"갈라타사라이","competition":"튀르키예 쉬페르리그","score":"1–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-27","opponent":"하포엘 베르셰바","competition":"UEFA 유로파리그","score":"2–1","status":"선발","minutes":59,"goals":0,"assists":0,"rating":6.2},
+          {"date":"2026-11-22","opponent":"코니아스포르","competition":"튀르키예 쉬페르리그","score":"4–2","status":"교체","minutes":1,"goals":0,"assists":0,"rating":null}
+        ]
+      }
     },
     {
       "id": "lee-jae-sung",
@@ -582,7 +652,17 @@
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/523749/lee-jae-sung",
+        "games": [
+          {"date":"2026-12-13","opponent":"프라이부르크","competition":"분데스리가","score":"1–4","status":"교체","minutes":9,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-05","opponent":"RB 라이프치히","competition":"분데스리가","score":"3–1","status":"교체","minutes":11,"goals":1,"assists":0,"rating":7.6},
+          {"date":"2026-11-28","opponent":"우니온 베를린","competition":"분데스리가","score":"2–1","status":"교체","minutes":12,"goals":0,"assists":0,"rating":6},
+          {"date":"2026-11-22","opponent":"아우크스부르크","competition":"분데스리가","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-07","opponent":"바이에른 뮌헨","competition":"분데스리가","score":"1–2","status":"선발","minutes":63,"goals":0,"assists":0,"rating":5.7}
+        ]
+      }
     },
     {
       "id": "bae-jun-ho",
@@ -642,7 +722,17 @@
             "url": "https://www.chukppa.com/game/"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho",
+        "games": [
+          {"date":"2026-12-12","opponent":"웨스트 브로미치","competition":"EFL 챔피언십","score":"1–0","status":"선발","minutes":83,"goals":0,"assists":0,"rating":7.6},
+          {"date":"2026-12-10","opponent":"링컨 시티","competition":"EFL 챔피언십","score":"0–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-06","opponent":"퀸스 파크 레인저스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":20,"goals":0,"assists":0,"rating":6.3},
+          {"date":"2026-11-29","opponent":"웨스트햄","competition":"EFL 챔피언십","score":"0–1","status":"선발","minutes":76,"goals":0,"assists":0,"rating":6.4},
+          {"date":"2026-11-26","opponent":"밀월","competition":"EFL 챔피언십","score":"2–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":6.9}
+        ]
+      }
     },
     {
       "id": "lee-han-beom",
@@ -708,7 +798,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1232253/lee-han-beom",
+        "games": [
+          {"date":"2026-12-14","opponent":"베스테를로","competition":"벨기에 프로리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-09","opponent":"나폴리","competition":"UEFA 챔피언스리그","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.1},
+          {"date":"2026-12-05","opponent":"베베런","competition":"벨기에컵","score":"1–2","status":"선발","minutes":64,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-30","opponent":"스탕다르 리에주","competition":"벨기에 프로리그","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-26","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"0–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+        ]
+      }
     },
     {
       "id": "eom-ji-sung",
@@ -772,7 +872,17 @@
             "url": "https://www.chukppa.com/game/"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung",
+        "games": [
+          {"date":"2026-12-13","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
+          {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3},
+          {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2},
+          {"date":"2026-11-29","opponent":"카디프 시티","competition":"EFL 챔피언십","score":"3–0","status":"교체","minutes":76,"goals":0,"assists":0,"rating":7.6},
+          {"date":"2026-11-25","opponent":"미들즈브러","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.7}
+        ]
+      }
     },
     {
       "id": "kim-min-su",
@@ -842,7 +952,17 @@
             "url": "https://www.chukppa.com/game/"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1684578/min-su-kim",
+        "games": [
+          {"date":"2026-12-14","opponent":"하이버니언","competition":"스코틀랜드 리그컵 결승","score":"3–1","status":"선발","minutes":90,"goals":1,"assists":1,"rating":null},
+          {"date":"2026-12-08","opponent":"하이버니언","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":79,"goals":0,"assists":0,"rating":7.4},
+          {"date":"2026-12-03","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":83,"goals":1,"assists":0,"rating":8.5},
+          {"date":"2026-11-29","opponent":"폴커크","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":73,"goals":0,"assists":0,"rating":7.6},
+          {"date":"2026-11-25","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–2","status":"교체","minutes":45,"goals":0,"assists":0,"rating":7.2}
+        ]
+      }
     },
     {
       "id": "yang-hyun-jun",
@@ -906,7 +1026,17 @@
             "url": "https://www.chukppa.com/game/"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang",
+        "games": [
+          {"date":"2026-12-11","opponent":"오모니아 니코시아","competition":"UEFA 유로파리그","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
+          {"date":"2026-12-06","opponent":"세인트 존스톤","competition":"스코틀랜드 프리미어십","score":"5–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7.1},
+          {"date":"2026-12-03","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7},
+          {"date":"2026-11-30","opponent":"하츠","competition":"스코틀랜드 프리미어십","score":"1–3","status":"선발","minutes":71,"goals":0,"assists":1,"rating":6.9},
+          {"date":"2026-11-27","opponent":"토렌스","competition":"UEFA 유로파리그","score":"2–1","status":"선발","minutes":82,"goals":0,"assists":0,"rating":7.7}
+        ]
+      }
     },
     {
       "id": "paik-seung-ho",
@@ -970,7 +1100,17 @@
             "url": "https://www.chukppa.com/game/"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/848102/paik-seung-ho",
+        "games": [
+          {"date":"2026-12-13","opponent":"포츠머스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":4,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-09","opponent":"왓퍼드","competition":"EFL 챔피언십","score":"3–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-06","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-29","opponent":"볼턴","competition":"EFL 챔피언십","score":"2–4","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-26","opponent":"번리","competition":"EFL 챔피언십","score":"2–0","status":"교체","minutes":15,"goals":0,"assists":0,"rating":6.5}
+        ]
+      }
     },
     {
       "id": "cho-gue-sung",
@@ -1030,7 +1170,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1026781/gue-sung-cho",
+        "games": [
+          {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"선발","minutes":61,"goals":1,"assists":0,"rating":8},
+          {"date":"2026-12-11","opponent":"링컨 레드 임프스","competition":"UEFA 콘퍼런스리그","score":"4–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/matches/fc-midtjylland-vs-lincoln-red-imps-fc/1y9wpy5s"},
+          {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"선발","minutes":65,"goals":0,"assists":1,"rating":7.6},
+          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"교체","minutes":32,"goals":0,"assists":0,"rating":6.2},
+          {"date":"2026-11-30","opponent":"코펜하겐","competition":"덴마크 수페르리가","score":"0–0","status":"선발","minutes":45,"goals":0,"assists":0,"rating":5.9}
+        ]
+      }
     },
     {
       "id": "hong-hyun-seok",
@@ -1096,7 +1246,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/925345/hyun-seok-hong",
+        "games": [
+          {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/"},
+          {"date":"2026-12-11","opponent":"링컨 레드 임프스","competition":"UEFA 콘퍼런스리그","score":"4–0","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.9},
+          {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/hong-hyun-seok"},
+          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-30","opponent":"코펜하겐","competition":"덴마크 수페르리가","score":"0–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+        ]
+      }
     },
     {
       "id": "jens-castrop",
@@ -1160,7 +1320,17 @@
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1185902/jens-castrop",
+        "games": [
+          {"date":"2026-12-13","opponent":"프랑크푸르트","competition":"분데스리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.8},
+          {"date":"2026-12-05","opponent":"바이어 레버쿠젠","competition":"분데스리가","score":"1–3","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7},
+          {"date":"2026-12-02","opponent":"다름슈타트","competition":"DFB 포칼","score":"1–2","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.5},
+          {"date":"2026-11-28","opponent":"베르더 브레멘","competition":"분데스리가","score":"3–3","status":"선발","minutes":75,"goals":0,"assists":0,"rating":7.2},
+          {"date":"2026-11-21","opponent":"도르트문트","competition":"분데스리가","score":"0–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7}
+        ]
+      }
     },
     {
       "id": "lee-young-jun",
@@ -1232,7 +1402,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1238478/young-jun-lee",
+        "games": [
+          {"date":"2026-12-13","opponent":"FC 취리히","competition":"스위스 슈퍼리그","score":"2–2","status":"교체","minutes":17,"goals":0,"assists":0,"rating":6.4},
+          {"date":"2026-12-07","opponent":"장크트갈렌","competition":"스위스 슈퍼리그","score":"1–3","status":"교체","minutes":10,"goals":0,"assists":0,"rating":6.4},
+          {"date":"2026-12-02","opponent":"로잔","competition":"스위스컵","score":"1–5","status":"교체","minutes":28,"goals":0,"assists":1,"rating":null},
+          {"date":"2026-11-29","opponent":"바젤","competition":"스위스 슈퍼리그","score":"2–1","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.9},
+          {"date":"2026-11-22","opponent":"루가노","competition":"스위스 슈퍼리그","score":"1–2","status":"선발","minutes":82,"goals":0,"assists":0,"rating":6.7}
+        ]
+      }
     },
     {
       "id": "kim-ye-geon",
@@ -1294,7 +1474,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
+        "games": [
+          {"date":"2026-12-11","opponent":"이베리아 1999","competition":"UEFA 콘퍼런스리그","score":"1–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-12-06","opponent":"젤레즈니차르 판체보","competition":"세르비아 수페르리가","score":"3–0","status":"교체","minutes":7,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-29","opponent":"노비 파자르","competition":"세르비아 수페르리가","score":"3–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-27","opponent":"헨트","competition":"UEFA 콘퍼런스리그","score":"1–1","status":"교체","minutes":2,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-21","opponent":"라드니크 수르둘리차","competition":"세르비아 수페르리가","score":"2–0","status":"교체","minutes":19,"goals":0,"assists":0,"rating":6.2}
+        ]
+      }
     },
     {
       "id": "seol-young-woo",
@@ -1358,7 +1548,17 @@
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/en-GB/players/1132818/seol-young-woo",
+        "games": [
+          {"date":"2026-12-12","opponent":"도르트문트","competition":"분데스리가","score":"2–4","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.3},
+          {"date":"2026-12-05","opponent":"쾰른","competition":"분데스리가","score":"2–0","status":"교체","minutes":19,"goals":0,"assists":0,"rating":6.5},
+          {"date":"2026-12-03","opponent":"보훔","competition":"DFB 포칼","score":"2–1","status":"선발","minutes":89,"goals":0,"assists":0,"rating":7.3},
+          {"date":"2026-11-30","opponent":"호펜하임","competition":"분데스리가","score":"4–0","status":"교체","minutes":6,"goals":0,"assists":0,"rating":null},
+          {"date":"2026-11-22","opponent":"마인츠 05","competition":"분데스리가","score":"3–1","status":"교체","minutes":17,"goals":0,"assists":0,"rating":6.1}
+        ]
+      }
     },
     {
       "id": "song-min-kyu",
@@ -1428,7 +1628,17 @@
           "lineup": null,
           "broadcast": null
         }
-      ]
+      ],
+      "form": {
+        "source": "https://www.fotmob.com/players/927102/min-kyu-song",
+        "games": [
+          {"date":"2026-12-14","opponent":"카사 피아","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":70,"goals":0,"assists":0,"rating":7.2},
+          {"date":"2026-12-06","opponent":"벤피카","competition":"프리메이라리가","score":"0–4","status":"선발","minutes":67,"goals":0,"assists":0,"rating":6.2},
+          {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8},
+          {"date":"2026-11-09","opponent":"아카데미쿠 비제우","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":78,"goals":0,"assists":0,"rating":7.6},
+          {"date":"2026-11-02","opponent":"아로카","competition":"프리메이라리가","score":"0–1","status":"선발","minutes":81,"goals":0,"assists":0,"rating":6.1}
+        ]
+      }
     }
   ]
 }
