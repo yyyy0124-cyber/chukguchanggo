@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="canonical" href="https://chukguchanggo.com/links">
-<title>축구창고 — 링크 모음</title>
+<title>축구창고 | 최신 경기 해설과 오늘의 축구 게임</title>
 <meta name="description" content="한국 선수 소식부터 무료 축구 도구와 직관 가이드까지, 축구창고에서 이어보세요.">
-<meta property="og:title" content="축구창고 — 링크 모음">
-<meta property="og:description" content="한국 선수 소식 · 무료 축구 도구 · 매거진">
+<meta property="og:title" content="축구창고 | 최신 경기 해설과 오늘의 축구 게임">
+<meta property="og:description" content="영상 속 경기 해설, 축구 밸런스 게임과 퀴즈, 축구화 사이즈표를 한곳에서 만나세요.">
 <meta property="og:image" content="https://chukguchanggo.com/og-image-v2.png">
 <meta property="og:url" content="https://chukguchanggo.com/links">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -48,13 +48,23 @@ a:focus-visible{outline:3px solid #facc15;outline-offset:4px}
 .foot{margin-top:26px;font-size:12px;color:rgba(255,255,255,.5)}
 .foot a{color:rgba(255,255,255,.7)}
 </style>
-</head>
+<link rel="stylesheet" href="/daily-entry.css?v=1"><script defer src="/daily-entry.js?v=1"></script><style>
+body{background:linear-gradient(155deg,#112a24,#10211f 65%);padding-top:22px}
+.wrap{max-width:500px}.logo{width:42px;height:42px;border-radius:10px;margin:0;box-shadow:none}
+.identity{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px}
+h1{font-size:23px}.section-title{color:#c1dace;margin:20px 0 10px}
+.btn{background:#fff;word-break:keep-all;line-height:1.45;margin-bottom:10px}
+#latest-brief{background:#ffda65;color:#272107;font-size:18px;padding:18px}
+#latest-brief small{color:#51410b;font-size:13px;margin-top:6px}
+.btn.main:not(#latest-brief){background:white;color:#1f2937}
+.btn small,.btn.main small{color:#555e68}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.picks .btn{font-size:14px;padding:13px;margin:0}
+</style></head>
 <body>
 <main class="wrap">
-  <img class="logo" src="icon-512.png" alt="축구창고 로고">
-  <h1>축구<span>창고</span></h1>
-  <p class="bio">영상에서 못다 한 경기 이야기와<br>직접 써보는 축구 도구를 모았어요.</p>
-  <h2 class="section-title">영상 보고 오셨나요?</h2>
+  <div class="identity"><img class="logo" src="icon-512.png" alt="축구창고 로고">
+  <h1>축구<span>창고</span></h1></div>
   <a class="btn" href="/news/" id="latest-brief" onclick="track('latest_brief')"><span>축구창고 경기 해설<small>득점 순서와 기록으로 다시 보는 경기</small></span></a>
   <script>
   fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
@@ -65,11 +75,20 @@ a:focus-visible{outline:3px solid #facc15;outline-offset:4px}
     document.querySelectorAll('.btn.main').forEach(n=>n.classList.remove('main'));a.classList.add('main');
   }).catch(()=>{});
   </script>
+<div class="cc-daily">
+<a href="/tools/balance-game/" data-round="balance" onclick="track('balance_game')"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-5c0-6-7-5-7-11m-3 3 3-4 4 3m3 9c0-6 7-5 7-11m-4 2 4-3 3 4"/></svg></span><span>밸런스 게임<small>오늘의 3문제</small></span></a>
+<a href="/tools/fanquiz/" data-round="quiz" onclick="track('fanquiz')"><span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.5v.1"/></svg></span><span>축구 퀴즈<small>오늘의 5문제</small></span></a>
+</div>
+  <div class="picks">
+   <a class="btn" href="/tools/boot-size/" onclick="track('boot_size')"><span>축구화 사이즈<small>발 길이로 표 찾기</small></span></a>
+   <a class="btn" href="/mag/ucl/" onclick="track('ucl')"><span>챔스 진출 조건<small>순위별 상대 확인</small></span></a>
+   <a class="btn" href="/mag/kleague/" onclick="track('kleague')"><span>K리그 직관 준비<small>예매부터 귀가까지</small></span></a>
+   <a class="btn" href="/tools/best11/" onclick="track('best11')"><span>나의 베스트11<small>라인업 이미지 만들기</small></span></a>
+  </div><h2 class="section-title">경기 해설과 기록</h2>
   <a class="btn main" id="featured-story" href="/mag/gwangju-seoul-e-2026/" onclick="track('gwangju_seoul_e')"><span>광주 vs 서울 이랜드, 승강전 다시 보기<small>추가시간부터 연장까지 합산 점수로 보는 두 골</small></span></a>
   <a class="btn" id="featured-tool" href="/tools/aggregate/" onclick="track('aggregate')"><span>챔스 2차전, 몇 골 더 넣어야 할까?<small>두 경기 점수를 입력하고 진출 조건 확인하기</small></span></a>
   <script>if(Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){document.getElementById('featured-story').remove();document.getElementById('featured-tool').classList.add('main')}</script>
   <a class="btn" href="/mag/wchistory/" onclick="track('wc_finals')"><span>월드컵 결승 22경기 분석<small>최근 6번 중 5번은 연장까지 갔어요</small></span></a>
-  <a class="btn" href="/tools/fanquiz/" onclick="track('fanquiz')"><span>오늘의 축구 퀴즈<small>5문제 풀고 정답 해설 보기</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/players/korean/" onclick="track('korean_players')">
     <span class="ic" aria-hidden="true">🇰🇷</span><span>한국 선수 관전 노트<small>선수별 움직임을 보고 직접 기록하기</small></span></a>
   <a class="btn" href="https://chukguchanggo.com/news/" onclick="track('news')">
