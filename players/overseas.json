@@ -325,6 +325,16 @@
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-29T05:45:00+09:00",
+          "opponent": "CD 나시오날",
+          "venue": "홈",
+          "competition": "프리메이라리가",
+          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     },
@@ -1181,6 +1191,68 @@
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
+        }
+      ]
+    },
+    {
+      "id": "song-min-kyu",
+      "name": "송민규",
+      "club": "CD 나시오날",
+      "league": "프리메이라리가",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 7,
+      "subs": 1,
+      "goals": 1,
+      "assists": 1,
+      "minutes": 535,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/song-min-kyu"
+        ],
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "카사 피아",
+        "score": "1–0",
+        "status": "선발 70분",
+        "source": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102256",
+        "competition": "프리메이라리가"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "송민규, 카사 피아 원정에서 70분 소화하며 나시오날의 한 골 차 승리에 기여",
+          "source": "포포투",
+          "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102256"
+        }
+      ],
+      "fixtures": [
+        {
+          "kickoff": "2026-12-21T00:30:00+09:00",
+          "opponent": "모레이렌스",
+          "venue": "홈",
+          "competition": "프리메이라리가",
+          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-29T05:45:00+09:00",
+          "opponent": "FC 포르투",
+          "venue": "원정",
+          "competition": "프리메이라리가",
+          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
+          "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
         }
       ]
     }

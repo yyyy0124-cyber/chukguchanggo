@@ -2578,6 +2578,16 @@ var SG_PLAYERS_DB = [
     "position": "DF",
     "relatedVideoIds": [],
     "relatedArticleIds": []
+  },
+  {
+    "id": "song-min-kyu",
+    "slug": "song-min-kyu",
+    "nameKo": "송민규",
+    "nameEn": "Song Min-Kyu",
+    "team": "CD 나시오날",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
   }
 ];
 /*END_SG_PLAYERS_DB_JSON*/
