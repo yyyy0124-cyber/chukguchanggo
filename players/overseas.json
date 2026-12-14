@@ -1,0 +1,408 @@
+{
+  "players": [
+    {
+      "id": "son-heung-min",
+      "name": "손흥민",
+      "club": "LAFC",
+      "league": "MLS",
+      "season": "2026",
+      "pos": "FW",
+      "starts": 29,
+      "subs": 2,
+      "goals": 7,
+      "assists": 15,
+      "minutes": null,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "MLS 골·도움",
+          "https://fantasy.mlssoccer.com/playoffs/2026/news/cavan-to-son-10-players-who-will-decide-the-audi-2026-mls-cup-playoffs"
+        ],
+        [
+          "정규리그 출전",
+          "https://nwww.newsis.com/view/NISX20261124_0003880343"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-03",
+        "opponent": "세인트루이스 시티",
+        "score": "0–1",
+        "status": "출전 · MLS컵 플레이오프"
+      },
+      "news": [
+        {
+          "date": "2026-12-03",
+          "title": "손흥민의 시즌 종료, LAFC는 1라운드 3차전에서 탈락",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261203103000007"
+        },
+        {
+          "date": "2026-12-02",
+          "title": "손흥민, 정규리그 15도움에도 MLS 베스트 11 선정 불발",
+          "source": "뉴시스",
+          "url": "https://mobile.newsis.com/view_amp.html?ar_id=NISX20261202_0003892396"
+        }
+      ]
+    },
+    {
+      "id": "lee-kang-in",
+      "name": "이강인",
+      "club": "아틀레티코 마드리드",
+      "league": "라리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 13,
+      "subs": 3,
+      "goals": 3,
+      "assists": 2,
+      "minutes": 982,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/lee-kang-in"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "발렌시아",
+        "score": "2–2",
+        "status": "선발"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "이강인의 크로스가 선제골로 이어졌는데 왜 도움은 없을까?",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-14/"
+        },
+        {
+          "date": "2026-12-14",
+          "title": "발렌시아전 선발 이강인, 슈팅은 골대에 맞고 팀은 무승부",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214000200007"
+        }
+      ]
+    },
+    {
+      "id": "kim-min-jae",
+      "name": "김민재",
+      "club": "바이에른 뮌헨",
+      "league": "분데스리가",
+      "season": "2026/27",
+      "pos": "DF",
+      "starts": 6,
+      "subs": 2,
+      "goals": 0,
+      "assists": 0,
+      "minutes": 586,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/kim-min-jae"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "호펜하임",
+        "score": "1–3",
+        "status": "벤치 · 미출전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "김민재는 벤치에서 대기, 뮌헨은 호펜하임전에서 리그 첫 패배",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214016800007"
+        }
+      ]
+    },
+    {
+      "id": "hwang-hee-chan",
+      "name": "황희찬",
+      "club": "샬케 04",
+      "league": "분데스리가",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 5,
+      "subs": 6,
+      "goals": 1,
+      "assists": 1,
+      "minutes": 531,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/hwang-hee-chan"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-12",
+        "opponent": "함부르크",
+        "score": "3–1",
+        "status": "선발 65분 · 1골"
+      },
+      "news": [
+        {
+          "date": "2026-12-12",
+          "title": "황희찬, 예전에 뛰었던 함부르크를 상대로 샬케 첫 골",
+          "source": "뉴시스",
+          "url": "https://files.newsis.com/view/NISX20261212_0003906250"
+        }
+      ]
+    },
+    {
+      "id": "hwang-in-beom",
+      "name": "황인범",
+      "club": "FC 포르투",
+      "league": "프리메이라리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 2,
+      "subs": 8,
+      "goals": 1,
+      "assists": 1,
+      "minutes": 368,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/hwang-in-beom"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "이스트렐라 아마도라",
+        "score": "3–2",
+        "status": "벤치 · 미출전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "황인범은 아마도라전 결장, 포르투는 리그 14경기 무패",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214041000007"
+        }
+      ]
+    },
+    {
+      "id": "yang-min-hyeok",
+      "name": "양민혁",
+      "club": "베스테를로",
+      "league": "벨기에 프로리그",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 0,
+      "subs": 6,
+      "goals": 1,
+      "assists": 0,
+      "minutes": 124,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/yang-min-hyeok"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "클럽 브뤼헤",
+        "score": "1–2",
+        "status": "명단 제외"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "양민혁, 클럽 브뤼헤전 출전 명단에서 제외",
+          "source": "코리안리거",
+          "url": "https://koreanleaguer.com/players/yang-min-hyeok"
+        },
+        {
+          "date": "2026-10-12",
+          "title": "아시안게임을 마치고 돌아온 양민혁, 벨기에 리그 첫 득점",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261012006700007"
+        }
+      ]
+    },
+    {
+      "id": "oh-hyeon-gyu",
+      "name": "오현규",
+      "club": "베식타시",
+      "league": "튀르키예 쉬페르리그",
+      "season": "2026/27",
+      "pos": "FW",
+      "starts": 2,
+      "subs": 9,
+      "goals": 3,
+      "assists": 2,
+      "minutes": 327,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/oh-hyeon-gyu"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-06",
+        "opponent": "삼순스포르",
+        "score": "6–2",
+        "status": "교체 출전 · 2골 1도움"
+      },
+      "news": [
+        {
+          "date": "2026-12-07",
+          "title": "오현규, 삼순스포르전 후반에 들어와 세 골에 직접 관여",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261207000400007"
+        }
+      ]
+    },
+    {
+      "id": "lee-jae-sung",
+      "name": "이재성",
+      "club": "마인츠 05",
+      "league": "분데스리가",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 7,
+      "subs": 3,
+      "goals": 2,
+      "assists": 1,
+      "minutes": 523,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/lee-jae-sung"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-13",
+        "opponent": "프라이부르크",
+        "score": "1–4",
+        "status": "교체 출전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "이재성, 프라이부르크전 후반 막판 교체로 그라운드에",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612140903003"
+        }
+      ]
+    },
+    {
+      "id": "bae-jun-ho",
+      "name": "배준호",
+      "club": "스토크 시티",
+      "league": "EFL 챔피언십",
+      "season": "2026/27",
+      "pos": "MF",
+      "starts": 8,
+      "subs": 4,
+      "goals": 0,
+      "assists": 0,
+      "minutes": null,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-12",
+        "opponent": "웨스트 브로미치",
+        "score": "1–0",
+        "status": "선발 83분"
+      },
+      "news": [
+        {
+          "date": "2026-12-13",
+          "title": "배준호가 시작한 공격이 결승골로, 스토크는 한 골 차 승리",
+          "source": "풋볼리스트",
+          "url": "https://www.footballist.co.kr/news/articleView.html?idxno=217925"
+        }
+      ]
+    },
+    {
+      "id": "lee-han-beom",
+      "name": "이한범",
+      "club": "클럽 브뤼헤",
+      "league": "벨기에 프로리그",
+      "season": "2026/27",
+      "pos": "DF",
+      "starts": 7,
+      "subs": 1,
+      "goals": 1,
+      "assists": 0,
+      "minutes": null,
+      "checked": "2026-12-14",
+      "sources": [
+        [
+          "선발·교체 기록",
+          "https://zynktv.com/players"
+        ],
+        [
+          "코리안리거",
+          "https://koreanleaguer.com/players/lee-han-beom"
+        ]
+      ],
+      "latest": {
+        "date": "2026-12-14",
+        "opponent": "베스테를로",
+        "score": "2–1",
+        "status": "벤치 · 미출전"
+      },
+      "news": [
+        {
+          "date": "2026-12-14",
+          "title": "이한범, 베스테를로전 교체 명단에 들었지만 출전 기회는 없어",
+          "source": "시즌 기록",
+          "url": "https://zynktv.com/players"
+        },
+        {
+          "date": "2026-12-09",
+          "title": "이한범, 챔피언스리그 나폴리전 선발 출전 중 핸드볼로 페널티킥 허용",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612090844003"
+        }
+      ]
+    }
+  ]
+}

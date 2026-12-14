@@ -724,9 +724,9 @@ const MINI_ALL=[
 {id:"card-guide",cat:"⚖️ 규칙 도우미",icon:"🟥",name:"카드 기준 가이드",desc:"이 반칙이면 무슨 카드? 통상 기준을 안내합니다.",kind:"select",label:"반칙 유형",opts:[["전술적 파울 (역습 끊기)","<b>옐로카드</b> — 명백한 득점 기회 저지(DOGSO)면 레드까지 가능"],["명백한 득점 기회를 파울로 저지 (DOGSO)","<b>레드카드</b> — 단, 박스 안에서 볼을 향한 시도였다면 PK+옐로로 경감"],["과도한 힘의 태클 (발바닥·높은 발)","<b>레드카드</b> — 상대 안전을 위협하는 태클은 즉시 퇴장"],["유니폼 잡기 (기회 저지 아님)","<b>옐로카드</b> 또는 파울만"],["시뮬레이션 (다이빙)","<b>옐로카드</b>"],["침 뱉기·폭력 행위","<b>레드카드</b> — 예외 없음"],["세리머니로 상의 탈의","<b>옐로카드</b> — 규정상 자동 경고입니다"]]},
 {id:"var-check",cat:"⚖️ 규칙 도우미",icon:"📺",name:"VAR 개입 대상 확인",desc:"2026/27 IFAB 기준입니다. 대회별 적용 여부를 확인하세요.",kind:"select",label:"확인할 내용",opts:[["득점·페널티킥·퇴장·선수 오인","명백한 오류나 중대한 누락이 있으면 검토 대상이 될 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["두 번째 경고로 인한 퇴장","2026/27 개정 규칙에서는 명백히 잘못된 두 번째 경고로 인한 퇴장도 검토할 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["잘못 주어진 코너킥","대회가 선택적으로 도입할 수 있습니다. 즉시 수정 가능하고 경기 재개를 지연하지 않는 경우에 한합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["일반적인 경고·스로인 방향","모든 판정이 독립적인 VAR 검토 대상은 아닙니다. 득점 과정 등 다른 검토 상황과 연결되는지 구분해야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
 {id:"sub-rule",cat:"⚖️ 규칙 도우미",icon:"🔄",name:"교체 규정 확인",desc:"교체 인원과 기회는 대회별 규정을 먼저 확인하세요.",kind:"select",label:"확인할 내용",opts:[["공식 대회의 교체","교체 인원·명단·기회는 대회 규정에 명시됩니다. 모든 경기에서 동일하게 5명을 교체하는 것은 아닙니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["교체 기회와 하프타임","5명·3회 기회를 적용하는 대회에서 하프타임 교체는 교체 기회로 세지 않습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["재투입·연장·뇌진탕","재투입이 허용되는 경기나 추가 교체를 적용하는 대회가 있습니다. 주최 측 규정을 확인하세요. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"pso-rule",cat:"⚖️ 규칙 도우미",icon:"🥅",name:"승부차기 규정 안내",desc:"승부차기 참가 자격과 순서는 경기 규칙에 따릅니다.",kind:"select",label:"확인할 내용",opts:[["동률이면","양 팀이 기본 5회씩 실시하되 역전이 불가능해지면 일찍 끝납니다. 동률이면 같은 수의 킥을 찬 뒤 한 팀이 앞설 때까지 계속합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["참가 자격·골키퍼 교체","경기 종료 시 참가 자격을 가진 선수와 골키퍼 교체 예외를 규칙에서 확인하세요. 단순히 교체 횟수가 남았다고 자유롭게 바꿀 수는 없습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["모두 한 번씩 찼다면","참가 자격이 있는 선수가 모두 한 번씩 찬 후 다시 찰 수 있습니다. 다음 순환의 순서는 바꿀 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
+{id:"pso-rule",cat:"⚖️ 규칙 도우미",icon:"🥅",name:"승부차기 규칙과 순서, 5번씩 차고 비기면?",desc:"두 팀이 번갈아 5번씩 찹니다. 남은 킥을 모두 넣어도 따라잡을 수 없으면 바로 끝납니다. 5번씩 차고 동점이면 한 번씩 더 차서 승부를 가립니다.",kind:"select",label:"확인할 내용",opts:[["동률이면","양 팀이 기본 5회씩 실시하되 역전이 불가능해지면 일찍 끝납니다. 동률이면 같은 수의 킥을 찬 뒤 한 팀이 앞설 때까지 계속합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["참가 자격·골키퍼 교체","경기 종료 시 참가 자격을 가진 선수와 골키퍼 교체 예외를 규칙에서 확인하세요. 단순히 교체 횟수가 남았다고 자유롭게 바꿀 수는 없습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["모두 한 번씩 찼다면","참가 자격이 있는 선수가 모두 한 번씩 찬 후 다시 찰 수 있습니다. 다음 순환의 순서는 바꿀 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
 {id:"addtime-est",cat:"⚖️ 규칙 도우미",icon:"⏰",name:"추가시간 추정기",desc:"이벤트 수로 예상 추가시간을 계산해 봅니다. (재미용 추정)",kind:"calc",fields:[{k:"sub",label:"교체 횟수",ph:"5"},{k:"goal",label:"골 수",ph:"3"},{k:"varc",label:"VAR 판독",ph:"1"},{k:"inj",label:"부상 치료",ph:"1"}],fn:function(v){const t=Math.round(((v.sub||0)*0.5+(v.goal||0)*1+(v.varc||0)*2+(v.inj||0)*1.5)*10)/10;return "예상 추가시간 <b>약 "+t+"분</b><div class='small'>교체 30초·골 1분·VAR 2분·부상 1.5분 기준의 추정치입니다. 최근에는 세리머니 시간까지 엄격히 반영해 더 길어지는 추세입니다.</div>";}},
-{id:"goal-line",cat:"⚖️ 규칙 도우미",icon:"📏",name:"골 인정 기준 확인",desc:"골라인 통과와 반칙 여부를 함께 확인합니다.",kind:"select",label:"확인할 내용",opts:[["공 일부만 라인을 넘음","공 전체가 골라인을 통과하지 않았다면 득점이 아닙니다."],["공 전체가 라인을 넘음","골포스트 사이·크로스바 아래로 공 전체가 넘어가고 득점 팀의 반칙이 없어야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["골라인 판독 기술","GLT를 설치해 사용하는 경기에서만 기술의 도움을 받을 수 있습니다. 모든 구장에 있는 장비는 아닙니다."]]},
+{id:"goal-line",cat:"⚖️ 규칙 도우미",icon:"📏",name:"골라인 판정 기준, 공이 얼마나 넘어야 골일까?",desc:"공 전체가 두 골포스트 사이, 크로스바 아래로 골라인을 완전히 넘어야 합니다. 득점한 팀의 반칙도 없어야 합니다.",kind:"select",label:"확인할 내용",opts:[["공 일부만 라인을 넘음","공 전체가 골라인을 통과하지 않았다면 득점이 아닙니다."],["공 전체가 라인을 넘음","골포스트 사이·크로스바 아래로 공 전체가 넘어가고 득점 팀의 반칙이 없어야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["골라인 판독 기술","GLT를 설치해 사용하는 경기에서만 기술의 도움을 받을 수 있습니다. 모든 구장에 있는 장비는 아닙니다."]]},
 // ── 🤝 동호회 운영 (10) ──
 {id:"roundrobin",cat:"🤝 동호회 운영",icon:"🔁",name:"풀리그 경기 수 계산기",desc:"n팀이 풀리그를 돌면 총 몇 경기인지 계산합니다.",kind:"calc",fields:[{k:"n",label:"팀 수",ph:"6"},{k:"ha",label:"홈&어웨이? (1=예, 0=아니오)",ph:"0",val:"0"}],fn:function(v){if(!v.n||v.n<2)return"";const single=v.n*(v.n-1)/2;const total=v.ha?single*2:single;return "총 <b>"+total+"경기</b> · 팀당 "+(v.ha?(v.n-1)*2:v.n-1)+"경기<div class='small'>"+(v.n%2?"홀수 팀이라 매 라운드 1팀은 휴식(부전)입니다.":"라운드 수: "+(v.ha?(v.n-1)*2:v.n-1)+"라운드")+"</div>";}},
 {id:"tourney-draw",cat:"🤝 동호회 운영",icon:"🏆",name:"토너먼트 대진 추첨기",desc:"팀 명단을 넣으면 1회전 대진표를 랜덤으로 만듭니다.",kind:"random",label:"팀 명단 (쉼표/줄바꿈)",ph:"A팀, B팀, C팀, D팀 ...",btn:"대진 추첨",fn:function(names){if(names.length<2)return"";const s=qShuffle(names.slice());let html="";let r=1;while(s.length>=2){html+="<b>경기 "+r+++"</b>: "+s.shift()+" vs "+s.shift()+"<br>";}if(s.length)html+="<b>부전승</b>: "+s[0];return html+"<div class='small'>다시 누르면 새로 추첨됩니다.</div>";}},
@@ -1051,44 +1051,101 @@ function gradeQuiz(){
 
 // ── 글 읽기(아티클 리더) ───────────────────────────────
 const ARTICLES={
-kangin:{t:"이강인 소식 확인하기 — 공식 프로필과 경기 기록",cat:"해외축구",body:
-"<p>선수의 이적 여부는 구단 발표와 공식 선수 명단을 확인해야 합니다. 협상 중이라는 보도만으로 이적이 끝났다고 볼 수는 없습니다.</p><h3>프로필과 최근 소식</h3><p><a href='https://www.psg.fr/joueurs/lee-kang-in'>PSG의 이강인 공식 프로필</a>에서 선수 정보를 확인할 수 있습니다. 경기 출전 여부와 기록은 해당 경기의 공식 명단·결과를 함께 확인하세요.</p><h3>기사를 읽을 때</h3><ul><li>기사 발행일과 실제 경기일을 구분합니다.</li><li>선발·교체 출전과 벤치 대기는 서로 다른 기록입니다.</li><li>이적료나 계약 기간은 발표에 공개된 범위만 확인합니다.</li></ul><p><a href='/players/lee-kang-in/'>이강인 관련 소식 보기</a></p>"},
-wchistory:{t:"월드컵 우승 기록 읽기 — 1930~2022년 기준",cat:"축구 역사",body:
-"<p>이 글은 2022년 대회까지의 남자 월드컵 우승 기록을 다룹니다. 이후 대회 결과와 최신 누적 기록은 FIFA에서 확인하세요.</p><h3>2022년까지 우승한 8개국</h3><ul><li>브라질 5회</li><li>독일 4회(서독 기록 포함), 이탈리아 4회</li><li>아르헨티나 3회</li><li>프랑스 2회, 우루과이 2회</li><li>잉글랜드 1회, 스페인 1회</li></ul><h3>기록을 비교할 때</h3><p>우승 횟수와 결승 진출 횟수는 다릅니다. 집계가 어느 대회까지인지 먼저 확인하고, 여자 월드컵이나 연령별 대회 기록과 구분하세요.</p><p><a href='/#wc-winner'>수록된 연도의 우승국 찾아보기</a></p><p class='editorial-source'>참고: <a href='https://www.fifa.com/tournaments/mens/worldcup'>FIFA 월드컵</a> · 내용 정리 2026.09.08</p>"},
-stats:{t:"점유율 70%인데 왜 졌을까 — 중계 그래픽 숫자 제대로 읽는 법",cat:"데이터",body:
-"<p>점유율 70%를 기록하고도 지는 경기는 드물지 않습니다. 중계 화면에 뜨는 숫자들은 경기를 요약해 주는 것 같지만, 그대로 믿으면 오히려 경기를 잘못 읽게 됩니다. 이 글은 점유율·슈팅 수·패스 성공률이라는 대표적인 세 숫자의 함정과, 대신 봐야 할 지표를 정리합니다.</p><h3>1. 점유율 — 지배가 아니라 스타일이다</h3><p>점유율은 누가 잘했는지가 아니라 누가 공을 오래 가졌는지만 말해 줍니다. 일부러 공을 내주고 역습을 노리는 팀에게 낮은 점유율은 전술이지 열세가 아닙니다. 점유율이 의미를 가지려면 어디서 공을 소유했는지(상대 진영인지 자기 진영인지)를 함께 봐야 합니다.</p><h3>2. 슈팅 수 — 개수보다 질</h3><p>슈팅 15개 중 13개가 박스 바깥 중거리라면, 박스 안 결정적 기회 3개를 만든 팀보다 낫다고 단정할 수 없습니다. 그래서 현대 축구 데이터는 슈팅의 개수 대신 슈팅 하나하나의 득점 확률을 더한 기대득점(xG)을 씁니다. xG 개념은 <a href='#' onclick=\"return openArticle('xg')\">xG 읽는 법 — 축구 데이터 입문</a>에서 자세히 다룹니다.</p><h3>3. 패스 성공률의 착시</h3><p>패스 성공률 90%는 대단해 보이지만, 뒤로 돌리는 안전한 패스만 반복해도 나오는 숫자입니다. 반대로 성공률이 낮아도 수비 라인을 부수는 전진 패스를 시도한 선수가 경기에 더 크게 기여했을 수 있습니다. 성공률은 시도의 난이도와 함께 읽어야 합니다.</p><h3>4. 그럼 무엇을 봐야 하나</h3><ul><li><b>xG(기대득점)</b> — 만든 기회의 질을 요약하는 가장 널리 쓰이는 지표</li><li><b>박스 안 슈팅 비중</b> — 공격이 실제 위험 지역까지 도달했는지</li><li><b>결정적 기회(빅 찬스) 수</b> — 골키퍼와 1대1 같은 장면이 몇 번 나왔는지</li><li><b>전진 패스·최종 3분의 1 진입</b> — 점유가 전진으로 이어졌는지</li></ul><p>이 네 가지만 함께 봐도 경기 내용을 더 다양한 관점에서 볼 수 있습니다.</p><h3>5. 직접 계산해 보기</h3><p>우리 팀 성적을 숫자로 보려면 <a href='#' onclick=\"return navToolA('winrate')\">승률 계산기</a>로 경기당 평균 승점을, 공격수 생산성은 <a href='#' onclick=\"return navToolA('ga-point')\">공격포인트 계산기</a>와 <a href='#' onclick=\"return navToolA('goal-pace')\">득점 페이스 계산기</a>로 확인할 수 있습니다. 낯선 용어는 <a href='#' onclick=\"return openArticle('glossary')\">축구 용어 사전</a>에서 찾아보세요.</p><p style='color:#888;font-size:13px'>기준: 축구 데이터 분석에서 일반적으로 통용되는 개념(xG·빅 찬스·필드 틸트 등)을 축구창고가 입문자 눈높이로 재구성한 글입니다.</p>"},
-rules:{t:"축구 규칙 입문 — 판정을 이해하는 기본 기준",cat:"생활축구",body:
-"<p>이 글은 규칙을 읽는 출발점입니다. 실제 판정은 장면의 세부 상황과 해당 대회에 적용되는 규정에 따라 달라집니다.</p><h3>오프사이드</h3><p>동료가 공을 플레이한 순간의 위치와 이후 플레이 관여를 함께 봅니다. 오프사이드 위치에 서 있는 것만으로 반칙은 아닙니다.</p><h3>핸드볼</h3><p>공이 손·팔에 닿았다는 사실만으로 반칙이 되는 것은 아닙니다. 의도적인 동작, 몸을 부자연스럽게 크게 만든 팔의 위치, 득점 상황 등을 확인합니다.</p><h3>교체와 VAR</h3><p>교체 인원과 기회, VAR 운영 범위는 적용 시즌과 대회 규정을 확인해야 합니다. 과거 중계에서 들은 설명이 지금도 그대로 적용된다고 단정하지 마세요.</p><p><p class='editorial-source'>참고: <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 공식 경기 규칙</a> · 내용 정리 2026.09.08</p></p>"},
-coachvoid:{t:"대표팀 소식 확인하기 — 소집 명단부터 경기 일정까지",cat:"국내축구",body:
-"<p>대표팀 감독, 소집 명단, 경기 일정은 대한축구협회의 공식 발표를 기준으로 확인하세요. 과거 기사나 예상 명단을 현재 상황으로 오해하지 않는 것이 중요합니다.</p><h3>확인 순서</h3><ol><li><a href='https://www.kfa.or.kr/'>대한축구협회 공식 홈페이지</a>에서 공지 날짜를 확인합니다.</li><li>남자 A대표팀·여자대표팀·연령별 대표팀 중 어느 팀의 소식인지 살펴봅니다.</li><li>경기 날짜, 킥오프 시간, 장소와 예매 공지를 함께 확인합니다.</li></ol><h3>명단은 바뀔 수 있습니다</h3><p>최초 소집 이후에도 부상이나 일정에 따라 명단이 변경될 수 있습니다. 경기 직전에는 추가 공지와 최종 출전 명단을 확인하세요.</p><p><a href='/teams/korea/'>대한민국 대표팀 페이지</a> · <a href='/news/'>수집한 축구 뉴스</a></p>"},
-watch:{t:"해외축구 시청 가이드 — 결제 전 확인할 것",cat:"해외축구",body:
-"<p>중계 서비스는 국가·시즌·대회에 따라 달라집니다. 구독 전에 보고 싶은 경기의 실제 편성표를 확인하세요.</p><h3>경기부터 찾으세요</h3><ol><li>리그나 구단의 공식 일정에서 대회명과 경기일을 확인합니다.</li><li>국내 중계 서비스의 편성표에서 같은 경기를 찾습니다.</li><li>해당 경기가 포함된 이용권과 추가 요금을 확인합니다.</li></ol><h3>이용권 비교 기준</h3><ul><li>지원 기기와 최대 화질</li><li>동시 재생 수와 계정 이용 조건</li><li>다시보기·하이라이트 제공 여부와 공개 시간</li><li>자동 결제, 해지 시점, 환불 조건</li></ul><p>장기 이용권을 고를 때는 남은 시즌과 총 결제액을 비교하세요. 무료 체험이나 할인은 제공되는 경우에만 적용됩니다.</p><p><a href='/#kickoff'>한국시간으로 킥오프 확인하기</a></p>"},
-london:{t:"런던 축구 직관 준비 — 티켓과 이동 일정",cat:"해외축구",body:
-"<p>항공·숙박을 예약하기 전에 경기 날짜와 공식 티켓 판매 조건을 확인하세요. 대회 일정과 중계 편성에 따라 경기일이 바뀔 수 있습니다.</p><h3>공식 예매 경로</h3><p>구단 공식 홈페이지에서 판매 일정, 멤버십 조건, 추첨 여부와 공식 재판매 제도를 확인하세요. 멤버십 가입이 티켓 구매를 보장하는 것은 아닙니다.</p><h3>총비용 계산</h3><p>티켓, 항공, 숙박, 현지 교통, 식비를 나눠 계산하세요. 변경 가능한 예약인지, 취소 시 얼마를 돌려받는지도 살펴보세요.</p><h3>경기 당일</h3><p>구단이 안내한 도착 시간과 가방 반입 규정을 따르세요. 출입구·좌석 구역과 경기 후 교통편을 미리 확인하면 이동에 도움이 됩니다.</p><p><a href='/#trip-cost'>직관 경비 계산기</a></p>"},
-calendar:{t:"킥오프 시간 읽는 법 — 날짜와 시간대 확인하기",cat:"해외축구",body:
-"<p>일정표의 시간이 현지시간인지, 한국시간인지 먼저 확인하세요. 사이트가 기기 설정에 맞춰 시간을 자동으로 바꾸기도 합니다.</p><h3>날짜까지 함께 확인</h3><p>시차를 더하면 날짜가 다음 날로 넘어갈 수 있습니다. 예를 들어 영국 표준시 15시는 한국시간 다음 날 0시이고, 영국 여름시간 15시는 같은 날 23시입니다.</p><h3>서머타임 전환일</h3><p>서머타임 적용 여부는 도시와 날짜에 따라 달라집니다. 대회 이름만 보고 시차를 정하지 말고, 일정표에 표시된 시간대와 경기 날짜를 사용하세요.</p><h3>확인 후 알람 설정</h3><p>경기 일정은 변경될 수 있으므로 당일 공식 일정도 다시 확인하세요. 변환기에 이미 한국시간인 값을 현지시간으로 입력하면 시차가 중복 적용됩니다.</p><p><a href='/#kickoff'>킥오프 한국시간 변환기</a></p>"},
-xg:{t:"xG 읽는 법 — 기회의 질을 보는 참고 지표",cat:"데이터",body:
-"<p>xG(기대득점)는 슈팅 상황의 득점 가능성을 모델로 추정한 값입니다. 위치·각도 등 사용하는 정보와 계산 방식에 따라 제공사별 수치가 달라질 수 있습니다.</p><h3>확률과 결과는 다릅니다</h3><p>설명용 예로 xG 0.2는 모델이 해당 슈팅의 득점 가능성을 20%로 추정했다는 뜻입니다. 실제 슈팅의 결과는 골 또는 실패로 나타납니다.</p><h3>합계를 읽는 방법</h3><p>한 경기 슈팅의 xG를 더하면 만든 기회를 비교하는 데 도움이 됩니다. 다만 높은 xG가 경기 지배나 승리의 당위성을 증명하지는 않습니다.</p><h3>비교할 때 확인할 것</h3><ul><li>같은 제공사의 지표인지</li><li>페널티킥을 포함한 값인지</li><li>한 경기인지 여러 경기의 누적인지</li><li>스코어 변화·퇴장 등 경기 상황이 어땠는지</li></ul><p>실제 득점과 xG의 차이만으로 다음 경기의 반등이나 부진을 확정할 수는 없습니다.</p>"},
-ucl:{t:"챔피언스리그 새 포맷 완벽 정리 — 36팀 리그 페이즈의 모든 것",cat:"해외축구",body:
-"<p>2024-25시즌부터 챔피언스리그는 조별리그가 사라지고 36팀이 하나의 순위표에서 경쟁하는 '리그 페이즈' 체제로 바뀌었습니다. 처음 보면 헷갈리지만, 원리만 알면 오히려 단순합니다.</p><h3>기본 구조 — 조 편성이 없다</h3><p>참가팀은 32팀에서 36팀으로 늘었고, 4팀씩 8개 조로 나누던 방식이 폐지됐습니다. 대신 모든 팀이 하나의 통합 순위표에 들어가고, 각 팀은 서로 다른 상대 8팀과 8경기(홈 4·원정 4)를 치릅니다. 상대는 시드 포트에서 추첨으로 정해지며, 추첨의 세부 조건은 해당 시즌 UEFA 규정에서 확인하세요.</p><h3>토너먼트 진출 방식</h3><ul><li><b>1~8위</b>: 16강 직행. 상위 시드로 대진에서도 유리합니다.</li><li><b>9~24위</b>: 플레이오프(홈&어웨이)를 거쳐 16강에 도전합니다. 9~16위는 플레이오프에서 시드를 받습니다.</li><li><b>25~36위</b>: 탈락. 예전과 달리 유로파리그로 내려가는 구제도 없습니다.</li></ul><h3>보는 사람 입장에서 달라지는 점</h3><ul><li>순위표 하나만 보면 됩니다. 다만 팀마다 상대 난이도가 달라서, 승점이 같아도 체감 성적이 다를 수 있습니다.</li><li>마지막 8라운드는 전 경기 동시 킥오프 — 순위가 실시간으로 요동치는 '단두대 매치데이'가 연출됩니다.</li><li>16강 직행(8위 이내)과 플레이오프행의 가치 차이가 커서, 리그 페이즈 막판까지 순위 싸움이 치열합니다.</li></ul><div class='abox'>🕐 챔스는 한국시간 새벽 4~5시 킥오프가 많습니다. <a href='#' onclick=\"return navToolA('kickoff')\">킥오프 한국시간 변환기</a>로 정확한 시간을 확인하세요.</div><p class='editorial-source'>참고: <a href='https://www.uefa.com/uefachampionsleague/news/0268-12157d69ce2d-9f011c70f6fa-1000--new-format-for-c/'>UEFA 대회 방식 안내</a> · 내용 정리 2026.09.08</p>"},
-kleague:{t:"K리그 직관 준비 — 예매부터 입장까지",cat:"국내축구",body:
-"<p>응원할 팀과 경기일을 정한 뒤 구단 공식 홈페이지에서 예매 공지를 확인하세요.</p><h3>예매할 때</h3><p>판매 일정, 가격, 할인 증빙, 홈·원정 구역을 확인하세요. 현장 판매 여부는 경기마다 다르며 매진될 수 있습니다.</p><h3>좌석과 이동</h3><p>응원 분위기, 시야, 동행인의 이동 편의를 고려해 좌석을 고르세요. 응원석 운영 방식과 착용 가능한 유니폼 등은 해당 경기 안내를 따릅니다.</p><h3>출발 전</h3><ul><li>전자 티켓이나 수령에 필요한 준비물</li><li>출입구와 대중교통·주차 안내</li><li>날씨와 경기 취소·변경 공지</li><li>음식·가방·우산 등 반입 규정</li></ul><p><a href='https://www.kleague.com/'>K리그 공식 홈페이지</a> · <a href='/#depart-time'>출발 시각 계산기</a></p>"},
-seats:{t:"경기장 좌석 고르는 법 — 예매 도면부터 확인하기",cat:"국내축구",body:
-"<p>서울월드컵경기장을 포함해 좌석 이름과 판매 구역은 주최 경기마다 다를 수 있습니다. 예매 페이지의 실제 좌석 도면을 기준으로 고르세요.</p><h3>보고 싶은 장면에 맞춰 고르기</h3><ul><li>중앙에 가까운 좌석: 양쪽 진영의 움직임을 비교하기 좋습니다.</li><li>그라운드에 가까운 좌석: 현장감을 느끼기 좋지만 반대편 플레이가 가려질 수 있습니다.</li><li>높은 좌석: 전체 배치를 보기 좋지만 선수와의 거리가 멉니다.</li></ul><h3>결제 전 확인</h3><p>홈·원정 응원 구역, 시야 제한석, 지붕 범위, 접근 가능한 좌석, 출입구 위치를 확인하세요. 공연 좌석 도면을 축구 경기 도면으로 사용하지 않도록 주의하세요.</p><p>좌석의 가격·층수·응원석 위치는 이 글에서 고정해서 안내하지 않습니다. 판매 중인 경기의 공지가 기준입니다.</p><p><a href='/#depart-time'>직관 출발 시각 계산하기</a></p>"},
-futsal:{t:"축구화 밑창 표기 읽는 법 — 구장과 제품 설명 확인",cat:"생활축구",body:
-"<p>구장 이름에 풋살장·축구장이라고 적혀 있어도 바닥 재질은 다를 수 있습니다. 시설 안내와 제조사의 제품별 사용 조건을 함께 확인하세요.</p><h3>자주 보이는 표기</h3><ul><li>TF: 터프용 제품에 사용되는 표기</li><li>AG: 인조잔디용 제품에 사용되는 표기</li><li>FG: 단단한 천연잔디용 제품에 사용되는 표기</li><li>SG: 부드러운 천연잔디용 제품에 사용되는 표기</li><li>IC·IN: 실내 코트용 제품에 사용되는 표기</li></ul><h3>표기만으로 대체 사용을 결정하지 마세요</h3><p>제조사가 안내한 표면에서 사용하고, 시설의 스터드·논마킹 밑창 제한도 확인하세요. 닳은 축구화를 다른 바닥용으로 사용하는 것을 권하지 않습니다.</p><p><a href='/mag/boots/'>사이즈와 착화감 확인하기</a></p>"},
-fpl:{t:"FPL 입문 — 스쿼드와 마감 시간 확인하기",cat:"FM·FPL",body:
-"<p>판타지 프리미어리그는 실제 선수의 경기 기록을 바탕으로 점수를 얻는 게임입니다. 세부 배점과 칩, 이적 규칙은 시즌마다 바뀔 수 있습니다.</p><h3>시작할 때</h3><ol><li><a href='https://fantasy.premierleague.com/help/rules'>FPL 공식 규칙</a>에서 현재 시즌의 예산·인원·구단별 제한을 확인합니다.</li><li>선수 가격과 부상·출전 관련 공지를 확인합니다.</li><li>게임위크 마감 전에 선발, 벤치 순서, 주장과 부주장을 점검합니다.</li></ol><h3>이적과 칩</h3><p>확정 버튼을 누르기 전에 차감 점수와 적용 기간을 확인하세요. 특정 선수를 고르거나 칩을 사용하는 방법이 점수를 보장하지는 않습니다.</p><p><a href='/#fpl-budget'>FPL 예산 트래커</a>는 입력한 가격을 합산하는 보조 도구입니다. 실제 게임 가격을 자동으로 가져오지는 않습니다.</p>"},
-boots:{t:"축구화 고르는 법 — 사이즈·밑창·착화감",cat:"장비",body:
-"<p>축구화는 사용할 구장의 바닥과 발에 맞는지부터 확인하세요. 포지션이나 가격만으로 알맞은 제품을 고르기는 어렵습니다.</p><h3>사이즈 확인</h3><p>브랜드와 모델마다 길이·발볼·핏이 다릅니다. 평소 운동화보다 무조건 작게 사거나 일괄적으로 한 치수 크게 사는 방법은 피하세요. 제조사 사이즈표와 교환 조건을 확인하고, 가능하면 경기용 양말을 신고 착용해 보세요.</p><h3>밑창 확인</h3><p>제품 설명에 적힌 사용 구장과 실제 구장의 이용 수칙이 맞는지 확인하세요. 같은 FG·AG 표시여도 제품별 사용 조건이 다를 수 있습니다.</p><h3>예산 안에서 비교</h3><p>발가락 압박, 뒤꿈치 들뜸, 발볼의 불편함을 살펴보세요. 소재와 등급은 제품별로 비교하고, 가격이 높으면 누구에게나 더 잘 맞는다고 생각하지 마세요.</p><p><a href='/#boot-size'>사이즈 참고표</a> · <a href='/mag/futsal/'>밑창 표기 읽는 법</a></p>"},
-jersey:{t:"유니폼 구매 가이드 — 정품·핏·교환 조건",cat:"장비",body:
-"<p>공식 팬용 레플리카는 가품을 뜻하지 않습니다. 어센틱과 팬용 제품은 제조사에 따라 소재·핏·마감이 다릅니다.</p><h3>사이즈는 실측표로</h3><p>같은 사이즈 표기라도 모델별 핏이 다릅니다. 가슴둘레와 총장을 가지고 있는 옷과 비교하세요. 한 치수 크게 사는 방법이 항상 맞지는 않습니다.</p><h3>정품 확인</h3><p>구단·브랜드 공식 판매처와 구매 증빙을 확인하세요. 가격, 제품 코드, 자수 상태 하나만으로 정품 여부를 확정할 수 없습니다.</p><h3>마킹과 해외 주문</h3><p>이름·번호 마킹 후에는 교환이나 환불이 제한될 수 있으니 주문 전 조건을 확인하세요. 해외 주문은 배송비·환전 비용·세금과 반품 비용까지 비교하세요. 세금 적용 여부는 관세청 안내를 확인하세요.</p><p><a href='/#uniform'>유니폼 사이즈 참고표</a> · <a href='/#marking'>마킹 미리보기</a></p>"},
-glossary:{t:"축구 용어 사전 — 하프스페이스부터 로우블록까지",cat:"데이터",body:
-"<p>해설이 갑자기 외국어처럼 들리기 시작했다면, 이 글 하나면 됩니다. 중계에서 실제로 쓰이는 맥락과 함께 정리했습니다.</p><h3>공간 용어</h3><ul><li><b>하프스페이스</b>: 피치를 세로 5등분했을 때 중앙과 측면 사이의 두 줄. 여기서 공을 잡으면 패스 각이 가장 많이 열려서 현대 축구의 노른자 공간으로 불립니다.</li><li><b>채널</b>: 상대 센터백과 풀백 사이 틈. \"채널로 침투\"는 이 사이 공간으로 달린다는 뜻입니다.</li><li><b>포켓</b>: 상대 미드필더와 수비 라인 사이 주머니 같은 공간. 여기서 턴하는 선수가 경기를 바꿉니다.</li></ul><h3>수비 용어</h3><ul><li><b>로우블록 / 미드블록 / 하이블록</b>: 수비 진영을 어디에 세우느냐. 로우블록은 자기 박스 앞 밀집수비, 하이블록은 상대 진영부터 압박입니다.</li><li><b>게겐프레싱</b>: 공을 잃은 직후 몇 초 안에 즉시 재압박해 되찾는 전술. '공 뺏긴 곳이 가장 좋은 찬스 지점'이라는 발상입니다.</li><li><b>커버 섀도</b>: 압박하면서 자기 등 뒤 패스 길목을 그림자처럼 차단하는 것. 한 명이 두 명을 지우는 기술입니다.</li><li><b>수적 우위/열세</b>: 특정 구역에서 우리가 몇 명 더 많은가 — 전술 해설의 절반은 이 얘기입니다.</li></ul><h3>공격·빌드업 용어</h3><ul><li><b>오버로드</b>: 한쪽에 선수를 몰아 수적 우위를 만든 뒤, 반대편 빈 곳으로 전환(스위치)하는 패턴.</li><li><b>오버랩 / 언더랩</b>: 풀백이 윙어의 바깥으로 도는 게 오버랩, 안쪽으로 파고드는 게 언더랩.</li><li><b>컷백</b>: 엔드라인 근처에서 골대 반대 방향으로 낮게 꺾어주는 패스 — 골문 쪽으로 달려오는 동료를 겨냥할 때 사용합니다.</li><li><b>라볼피아나</b>: 빌드업 때 수비형 미드필더가 센터백 사이로 내려와 3백처럼 만드는 변형.</li><li><b>인버티드 풀백/윙어</b>: 측면 선수가 안쪽으로 좁혀 들어와 중앙 미드필더처럼 움직이는 역할.</li></ul><h3>데이터 용어</h3><ul><li><b>xG·xA</b>: 기대득점·기대도움 — 자세한 읽는 법은 <a href='#' onclick=\"return openArticle('xg')\">xG 입문 글</a>에서.</li><li><b>프로그레시브 패스/캐리</b>: 상대 골문 쪽으로 의미 있게 전진시킨 패스/드리블. '전진 기여도'의 지표입니다.</li><li><b>PPDA</b>: 상대 패스 몇 개당 수비 액션 1회를 했나 — 낮은 값은 적극적인 수비 개입을 시사하지만 집계 범위와 경기 상황도 확인해야 합니다.</li></ul><div class='abox'>🔎 궁금한 용어가 더 있다면 <a href='#' onclick=\"return navToolA('term-search')\">축구 용어 검색</a>에 입력하는 즉시 뜻이 나옵니다.</div>"},
-fm:{t:"FM 전술 아카이브 — 전술의 세 기둥으로 배우는 실제 축구",cat:"FM·FPL",body:
-"<p>풋볼매니저(FM)의 전술 화면은 사실 실제 축구 전술의 훌륭한 교과서입니다. 어떤 전술이든 결국 세 가지 질문으로 정리됩니다 — 공이 있을 때, 없을 때, 그리고 뺏기거나 뺏은 직후.</p><h3>기둥 ① 형태 — 공이 있을 때 (빌드업 구조)</h3><p>포메이션 숫자보다 중요한 건 '폭과 깊이'입니다. 측면을 넓게 쓰는 팀은 상대 수비 간격을 벌려 중앙에 틈을 만들고, 좁게 서는 팀은 짧은 패스 연결과 즉각적인 재압박을 노립니다. FM에서 풀백을 오버랩시키고 윙어를 안으로 좁히는 조합(인버티드 윙어+공격 풀백)이 강력한 이유가 이것입니다. 실제 축구에서도 가장 흔한 측면 공략 구조죠.</p><h3>기둥 ② 압박 — 공이 없을 때 (수비 기준선)</h3><p>하이 프레스냐 로우 블록이냐는 '어디서부터 싸울 것인가'의 선택입니다. 핵심 개념은 압박 트리거 — 상대의 백패스, 나쁜 퍼스트터치, 측면으로 몰린 순간처럼 '지금 달려들면 뺏을 확률이 높은 신호'를 정해두고 팀 전체가 동시에 움직이는 것입니다. FM에서 압박 강도만 높이고 수비 라인을 안 올리면 간격이 벌어져 역효과가 나는데, 실제 팀들이 겪는 문제와 비슷하게 나타날 수 있습니다.</p><h3>기둥 ③ 전환 — 뺏긴 직후 5초, 뺏은 직후 5초</h3><p>현대 축구의 승부처입니다. 뺏긴 직후 즉시 되찾으러 가는 게 게겐프레싱, 뺏은 직후 상대 진형이 무너진 틈에 빠르게 찌르는 게 역습입니다. FM에서 '카운터' 지시와 '재압박' 지시가 따로 있는 이유죠. 자기 팀 선수 구성이 빠른 공격수 중심이면 전환에, 기술형 미드필더 중심이면 점유에 무게를 두는 게 정석입니다.</p><h3>FM에서 자주 하는 실수 3가지</h3><ul><li>역할을 화려한 것으로만 채우기 — 공을 잃었을 때 균형을 잡는 역할(수비형 미드필더, 스토퍼형 풀백)이 없으면 수비 균형이 무너질 수 있습니다.</li><li>모든 지시를 극단값으로 — 압박 최강+라인 최상단+템포 최고는 체력과 간격이 감당을 못 합니다.</li><li>선수 특성 무시 — 발 느린 수비수에게 하이 라인을 시키는 건 실제 축구에서도 FM에서도 뒷공간 대응에 어려움이 생길 수 있습니다.</li></ul><div class='abox'>🧩 포메이션이 머리에 안 그려질 땐 <a href='#' onclick=\"return navToolA('formation')\">포메이션 뷰어</a>, 전술 용어는 <a href='#' onclick=\"return openArticle('glossary')\">축구 용어 사전</a>에서 확인하세요.</div>"},
-dawn:{t:"새벽 축구 시청 준비 — 일정과 다시보기 활용",cat:"생활축구",body:
-"<p>라이브로 보고 싶은 경기와 다음 날 일정을 함께 살펴보세요. 일정이 빠듯한 날은 공식 다시보기나 하이라이트를 이용하는 것도 방법입니다.</p><h3>시청 전 준비</h3><ul><li>한국시간으로 경기 날짜와 킥오프 확인</li><li>중계 서비스 로그인과 재생 확인</li><li>이어폰 음량과 화면 밝기 조절</li><li>다시보기 제공 여부 확인</li></ul><h3>종료 시간은 예상입니다</h3><p>추가시간·연장전·승부차기·경기 지연으로 끝나는 시간이 달라집니다. 종료 시각 계산기는 대략적인 계획에 활용하세요.</p><p><a href='/#endtime'>예상 종료 시각 계산하기</a></p>"},
+ "kangin": {
+  "t": "이강인 등 선수 소식, 기록과 보도를 대조하는 법",
+  "cat": "기록·전술",
+  "summary": "소속·출전·이적 이야기를 확인하는 순서를 정리했습니다."
+ },
+ "wchistory": {
+  "t": "월드컵 결승, 90분 안에 끝난 경기는 몇 번일까?",
+  "cat": "기록·전술",
+  "summary": "2006~2026년 결승 6경기 중 5경기가 연장으로 갔습니다. 역대 결승 22경기를 정규시간·연장·승부차기로 나눠 비교합니다."
+ },
+ "stats": {
+  "t": "승률 60%인 두 팀의 승점은 왜 다를까",
+  "cat": "기록·전술",
+  "summary": "승률·경기당 승점·순위를 한 가지 숫자로 혼동하지 않도록 가상 기록을 비교합니다."
+ },
+ "rules": {
+  "t": "축구 판정, 위치·행동·재개를 나누어 보기",
+  "cat": "기록·전술",
+  "summary": "장면 한 컷만으로 결론을 내리기 전에 확인할 기준입니다."
+ },
+ "coachvoid": {
+  "t": "대표팀 소집 소식, 발표와 출전을 구분하기",
+  "cat": "기록·전술",
+  "summary": "명단 발표부터 경기 기록까지 어떤 자료를 확인해야 할까요?"
+ },
+ "watch": {
+  "t": "해외축구 시청, 결제 전에 확인할 순서",
+  "cat": "관람·구매",
+  "summary": "서비스 이름부터 고르기보다 보고 싶은 경기와 이용 조건을 기준으로 비교하세요."
+ },
+ "london": {
+  "t": "런던 축구 여행, 경기 하나를 중심으로 계획하기",
+  "cat": "관람·구매",
+  "summary": "티켓·숙소·이동을 따로 확정하지 않도록 순서를 정리했습니다."
+ },
+ "calendar": {
+  "t": "새벽 축구 일정, 날짜를 틀리지 않고 읽는 법",
+  "cat": "관람·구매",
+  "summary": "시간 숫자만 옮기지 말고 원본 시간대·한국 날짜·예상 종료 시점을 나누어 확인하세요."
+ },
+ "xg": {
+  "t": "xG가 높은 팀이 졌다: 숫자를 해석하는 순서",
+  "cat": "기록·전술",
+  "summary": "득점 기회의 질과 실제 결과를 나누어 보면 경기 기록을 더 차분하게 읽을 수 있습니다."
+ },
+ "ucl": {
+  "t": "챔스 리그 페이즈 순위별 16강 진출 조건과 대진",
+  "cat": "기록·전술",
+  "summary": "2026/27 챔피언스리그 1~8위는 16강 직행, 9~24위는 플레이오프에 진출합니다. 최종 순위를 입력해 상대 후보와 동률 기준을 확인하세요."
+ },
+ "kleague": {
+  "t": "K리그 첫 직관 준비물과 예매 체크리스트",
+  "cat": "관람·구매",
+  "summary": "홈석과 원정석 선택부터 모바일 티켓, 경기장 반입 규정, 막차까지 확인하고 출발 시간을 계산해 보세요."
+ },
+ "seats": {
+  "t": "축구장 좌석, 높이와 위치를 나눠 고르기",
+  "cat": "관람·구매",
+  "summary": "가까운 좌석과 경기 흐름이 잘 보이는 좌석은 다른 선택일 수 있습니다."
+ },
+ "futsal": {
+  "t": "구장 예약 후 축구화 밑창 확인하기",
+  "cat": "관람·구매",
+  "summary": "발 사이즈와 구장에 맞는 밑창 선택을 서로 다른 단계로 나눕니다."
+ },
+ "fpl": {
+  "t": "FPL 첫 스쿼드, 예산과 출전 구성을 함께 보기",
+  "cat": "기록·전술",
+  "summary": "비싼 선수 이름을 채우기 전에 필요한 자리와 마감 시간을 확인합니다."
+ },
+ "boots": {
+  "t": "축구화 선택: 발 길이보다 먼저 확인할 것",
+  "cat": "관람·구매",
+  "summary": "사이즈 하나만으로 축구화를 결정하지 않도록 측정·제품 안내·구장 조건을 차례대로 확인합니다."
+ },
+ "jersey": {
+  "t": "유니폼 구매, 실측표부터 비교하기",
+  "cat": "관람·구매",
+  "summary": "같은 M 사이즈여도 다른 옷입니다. 주문 전 비교할 기준을 정리했습니다."
+ },
+ "glossary": {
+  "t": "축구 전술 용어, 장면으로 이해하기",
+  "cat": "기록·전술",
+  "summary": "용어를 외우기보다 어디에서 누가 무엇을 하는지 살펴봅니다."
+ },
+ "fm": {
+  "t": "FM 전술을 경기 장면과 연결해 읽기",
+  "cat": "기록·전술",
+  "summary": "특정 버전의 필승 전술 대신 배치·역할·전환을 나누어 봅니다."
+ },
+ "dawn": {
+  "t": "새벽 경기 시청, 알람과 다시보기 계획하기",
+  "cat": "관람·구매",
+  "summary": "시간 변환은 일정 가이드에 맡기고 실제 시청 준비에 집중합니다."
+ }
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1106,18 +1163,9 @@ function stamp(id,txt){var e=document.getElementById(id);if(e)e.textContent=txt;
 
 // ── 아티클 리더 ────────────────────────────────────────
 function openArticle(id){
-  var a=ARTICLES[id];
-  var box=document.getElementById("article-body");
-  if(box){
-    if(a){
-      box.innerHTML='<h1>'+a.t+'</h1><div class="ameta">킥오프 매거진 · '+escHtml(a.cat)+'</div>'+a.body;
-    }else{
-      box.innerHTML='<h1>글을 찾을 수 없습니다</h1><div class="ameta">킥오프 매거진</div><p>주소를 확인하거나 매거진 목록에서 다른 글을 선택하세요.</p>';
-    }
-  }
-  navTo("article");
-  setHash("article-"+id);
-  document.title=(a?a.t:"글을 찾을 수 없습니다")+" | 축구창고";
+  const path = Object.prototype.hasOwnProperty.call(ARTICLES,id) ? "/mag/"+id+"/" : "/mag/";
+  if(location.hash==="#article-"+id)location.replace(path);
+  else location.assign(path);
   return false;
 }
 // ── 매거진 전체 목록 ───────────────────────────────────
@@ -1217,34 +1265,6 @@ function submitIdea(){
 
 // ── 🌐 언어 전환(EN) — 기본 KO, EN은 best-effort 자동 번역 ──
 var LANG="ko";
-function setLang(l){
-  LANG=l;
-  var btn=document.getElementById("lang-btn");
-  if(btn) btn.textContent = (l==="en") ? "🌐 KO" : "🌐 EN";
-  if(l==="en"){ translateView(lastListView||"home"); }
-  else { location.reload(); } // 원문(한국어) 복원
-}
-function translateView(v){
-  if(LANG!=="en") return;
-  var root=document.querySelector('[data-view~="'+v+'"]')||document.body;
-  var nodes=[];
-  (function walk(n){
-    for(var c=n.firstChild;c;c=c.nextSibling){
-      if(c.nodeType===3){ if((c.nodeValue||"").trim().length>1) nodes.push(c); }
-      else if(c.nodeType===1 && c.tagName!=="SCRIPT" && c.tagName!=="STYLE" && !c.hasAttribute("data-notranslate")) walk(c);
-    }
-  })(root);
-  nodes.slice(0,60).forEach(function(node){
-    var txt=(node.nodeValue||"").trim();
-    if(!/[가-힣]/.test(txt)) return;
-    try{
-      fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t&q="+encodeURIComponent(txt))
-        .then(function(r){return r.json();})
-        .then(function(d){try{var en=d[0].map(function(s){return s[0];}).join("");if(en)node.nodeValue=node.nodeValue.replace(txt,en);}catch(e){}})
-        .catch(function(){});
-    }catch(e){}
-  });
-}
 
 // ── 📰 뉴스 로더 (정적 큐레이션 미러 + 자동 분류) ───────
 // 라이브 RSS는 프록시·CORS 환경에 따라 막힐 수 있어, 항상 큐레이션 헤드라인을
@@ -1287,12 +1307,6 @@ function lgTab(c){
     li.style.display=(c==="all"||li.textContent.indexOf(c)>-1)?"":"none";
   });
 }
-function loadNews(){
-  buildHomeNews(domItems(document.getElementById("news-live")));
-  seedWC(); seedTransfer();
-  stamp("hn-stamp","큐레이션 수집본 · "+nowT());
-  stamp("news-stamp","큐레이션 수집본 표시 중 · "+nowT());
-}
 
 // ── K리그 공식/언론 보드 ───────────────────────────────
 function klTab(c){
@@ -1301,17 +1315,6 @@ function klTab(c){
     var cat=((li.querySelector(".klcat")||{}).textContent||"");
     li.style.display=(c==="all"||cat.indexOf(c)>-1)?"":"none";
   });
-}
-function loadKLeague(){ klTab("all"); stamp("kl-stamp","공식 발표 발췌 · "+nowT()+" 기준"); }
-var KNEWS=[
-  {t:"국가대표·해외파 최신 소식 — 다음 스포츠에서 보기",m:"국가대표",u:"https://sports.daum.net/soccer/"},
-  {t:"K리그 경기 결과·순위 — MSN 스포츠",m:"K리그",u:"https://www.msn.com/ko-kr/sports/soccer"},
-  {t:"여자축구·WK리그 소식 — 다음 스포츠",m:"여자축구",u:"https://sports.daum.net/soccer/"}
-];
-function loadKNews(){
-  var ul=document.getElementById("knews-live"); if(!ul) return;
-  ul.innerHTML=KNEWS.map(function(n){return '<li><span class="pill">'+escHtml(n.m)+'</span><a href="'+n.u+'" target="_blank" rel="noopener"><b>'+escHtml(n.t)+'</b></a><span class="pmeta2">포털 바로가기</span></li>';}).join("");
-  stamp("k-stamp",nowT()+" 갱신");
 }
 
 // ── 📅 경기 일정·결과 위젯 (TheSportsDB, best-effort) ──
@@ -1534,7 +1537,6 @@ window.addEventListener("popstate",function(){
 });
 
 // ═══════════ 📡 LIVE 뉴스 파이프라인 (RSS 자동 수집·번역·회전·매시 갱신) ═══════════
-// 아래 loadNews/loadKNews/loadKLeague 는 위의 정적 큐레이션 버전을 대체(재선언)합니다.
 // 수집 실패 시 HTML에 들어있는 큐레이션 헤드라인이 그대로 유지되어 빈 화면이 나오지 않습니다.
 
 // ① 프록시 레이스 수집기 (4곳 동시 요청, 먼저 "내용 있는" 응답을 사용, 9초 타임아웃)
@@ -2377,12 +2379,106 @@ var SG_VIDEOS = [
 // 한국 선수 — 소속팀은 프로젝트 데이터로 검증된 선수만 표기(미확인 정보 미표시 원칙). 상세 페이지 미구현 → 링크 없음
 /*SG_PLAYERS_DB_JSON*/
 var SG_PLAYERS_DB = [
-  { "id": "son-heung-min", "slug": "son-heung-min", "nameKo": "손흥민", "nameEn": "Son Heung-min", "team": "LAFC", "position": "FW", "relatedVideoIds": [], "relatedArticleIds": [] },
-  { "id": "lee-kang-in", "slug": "lee-kang-in", "nameKo": "이강인", "nameEn": "Lee Kang-in", "position": "MF", "relatedVideoIds": [], "relatedArticleIds": [] },
-  { "id": "kim-min-jae", "slug": "kim-min-jae", "nameKo": "김민재", "nameEn": "Kim Min-jae", "position": "DF", "relatedVideoIds": [], "relatedArticleIds": [] },
-  { "id": "hwang-hee-chan", "slug": "hwang-hee-chan", "nameKo": "황희찬", "nameEn": "Hwang Hee-chan", "position": "FW", "relatedVideoIds": [], "relatedArticleIds": [] },
-  { "id": "hwang-in-beom", "slug": "hwang-in-beom", "nameKo": "황인범", "nameEn": "Hwang In-beom", "position": "MF", "relatedVideoIds": [], "relatedArticleIds": [] },
-  { "id": "yang-min-hyeok", "slug": "yang-min-hyeok", "nameKo": "양민혁", "nameEn": "Yang Min-hyeok", "position": "FW", "relatedVideoIds": [], "relatedArticleIds": [] }
+  {
+    "id": "son-heung-min",
+    "slug": "son-heung-min",
+    "nameKo": "손흥민",
+    "nameEn": "Son Heung-Min",
+    "team": "LAFC",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "lee-kang-in",
+    "slug": "lee-kang-in",
+    "nameKo": "이강인",
+    "nameEn": "Lee Kang-In",
+    "team": "아틀레티코 마드리드",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "kim-min-jae",
+    "slug": "kim-min-jae",
+    "nameKo": "김민재",
+    "nameEn": "Kim Min-Jae",
+    "team": "바이에른 뮌헨",
+    "position": "DF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "hwang-hee-chan",
+    "slug": "hwang-hee-chan",
+    "nameKo": "황희찬",
+    "nameEn": "Hwang Hee-Chan",
+    "team": "샬케 04",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "hwang-in-beom",
+    "slug": "hwang-in-beom",
+    "nameKo": "황인범",
+    "nameEn": "Hwang In-Beom",
+    "team": "FC 포르투",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "yang-min-hyeok",
+    "slug": "yang-min-hyeok",
+    "nameKo": "양민혁",
+    "nameEn": "Yang Min-Hyeok",
+    "team": "베스테를로",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "oh-hyeon-gyu",
+    "slug": "oh-hyeon-gyu",
+    "nameKo": "오현규",
+    "nameEn": "Oh Hyeon-Gyu",
+    "team": "베식타시",
+    "position": "FW",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "lee-jae-sung",
+    "slug": "lee-jae-sung",
+    "nameKo": "이재성",
+    "nameEn": "Lee Jae-Sung",
+    "team": "마인츠 05",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "bae-jun-ho",
+    "slug": "bae-jun-ho",
+    "nameKo": "배준호",
+    "nameEn": "Bae Jun-Ho",
+    "team": "스토크 시티",
+    "position": "MF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  },
+  {
+    "id": "lee-han-beom",
+    "slug": "lee-han-beom",
+    "nameKo": "이한범",
+    "nameEn": "Lee Han-Beom",
+    "team": "클럽 브뤼헤",
+    "position": "DF",
+    "relatedVideoIds": [],
+    "relatedArticleIds": []
+  }
 ];
 /*END_SG_PLAYERS_DB_JSON*/
 var SG_PLAYERS = SG_PLAYERS_DB.map(function(p){ return { name: p.nameKo, nameEn: p.nameEn, team: p.team, position: p.position }; });
@@ -2402,23 +2498,6 @@ function sgRenderVideos(){
     return;
   }
   grid.innerHTML = list.map(SGVideoCard).join("");
-}
-function sgRenderPlayers(){
-  var row = document.getElementById("sg-players-row");
-  if (!row) return;
-  if (!SG_PLAYERS.length) { row.innerHTML = SGEmptyState({ message: "선수 정보가 아직 없습니다." }); return; }
-  row.innerHTML = SG_PLAYERS.map(SGPlayerCard).join("");
-}
-function sgRenderIssues(items){
-  var sec = document.getElementById("sg-issues-grid");
-  if (!sec) return;
-  if (!items || !items.length) {
-    sec.innerHTML = SGEmptyState({ message: "뉴스를 불러오는 중이거나 아직 소식이 없습니다." });
-    return;
-  }
-  sec.innerHTML = items.slice(0, 3).map(function(n){
-    return SGContentCard({ category: n.tag || "뉴스", title: n.t, thumb: n.img || null, href: n.l, external: true });
-  }).join("");
 }
 // 기존 함수 무수정 확장: 뉴스 렌더 시 핵심 이슈도 함께 갱신
 if (typeof renderHomeNewsLive === "function") {
@@ -2472,20 +2551,6 @@ function sgRenderTransfers(){
   box.innerHTML = rows.join("");
 }
 // 매거진 — 기존 ARTICLES 데이터 재사용 (t=제목, cat=카테고리, body=본문). 발행일·읽기시간 데이터 없음 → 미표시
-function sgRenderMag(){
-  var g = document.getElementById("sg-mag-grid");
-  if (!g || typeof ARTICLES === "undefined") return;
-  var keys = ["watch", "boots", "xg"].filter(function(k){ return ARTICLES[k]; });
-  if (!keys.length) { g.innerHTML = SGEmptyState({ message: "매거진 글이 아직 없습니다." }); return; }
-  g.innerHTML = keys.map(function(k){
-    var a = ARTICLES[k];
-    var tmp = document.createElement("div");
-    tmp.innerHTML = a.body || "";
-    var summ = (tmp.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    return '<a href="#" style="display:block" onclick="return openArticle(&quot;' + k + '&quot;)">'
-      + SGContentCard({ category: a.cat || "매거진", title: a.t || k, summary: summ ? summ + "…" : null }) + "</a>";
-  }).join("");
-}
 // 커뮤니티 — 게시물 데이터는 토론방 진입 시 로드되는 구조(기능 재구현 금지 원칙) → 홈에서는 안내+이동 버튼
 function sgRenderComm(){
   var box = document.getElementById("sg-comm-list");
@@ -2501,7 +2566,7 @@ function sgRenderSNS(){
 try { sgRenderTools(); sgRenderTransfers(); sgRenderMag(); sgRenderComm(); sgRenderSNS(); } catch (e) {}
 
 // ═══════ SG 5단계: 헤더·내비게이션 (v0728-E) ═══════
-function sgNavPlayers(){ navTo("home"); setTimeout(function(){ try{ sgScrollTo("sg-players-sec"); }catch(e){} }, 80); return false; }
+function sgNavPlayers(){ location.assign("/players/korean/");return false; }
 (function sgMoreMenu(){
   var btn = document.getElementById("sg-more-btn"), menu = document.getElementById("sg-more-menu");
   if (!btn || !menu) return;
@@ -2582,7 +2647,7 @@ function sgRenderPlayers(){
   var g = document.getElementById("sg-players-row");
   if (!g) return;
   g.innerHTML = SG_PLAYERS_DB.map(function(p){
-    return '<a href="#player-' + p.slug + '" class="sg-pc-link" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
+    return '<a href="/players/' + p.slug + '/" class="sg-pc-link" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
       + SGPlayerCard({ name: p.nameKo, nameEn: p.nameEn, team: p.team, position: p.position }) + "</a>";
   }).join("");
 }
@@ -2593,74 +2658,25 @@ function sgRenderPlayersHub(){
     var meta = [p.team, p.position].filter(Boolean).join(" · ");
     var vd = sgLatestVideoFor(p);
     return '<div class="sg-phub-card">'
-      + '<a href="#player-' + p.slug + '" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" class="sg-phub-top" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
+      + '<a href="/players/' + p.slug + '/" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" class="sg-phub-top" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
       + '<div class="sg-pc-img sg-ph" role="img" aria-label="' + escHtml(p.nameKo) + ' (' + escHtml(p.nameEn) + ') 프로필 이미지 준비 중">⚽</div>'
       + "<b>" + escHtml(p.nameKo) + '</b><small class="sg-pc-en">' + escHtml(p.nameEn) + "</small>"
       + (meta ? '<div class="sg-pd-meta">' + escHtml(meta) + "</div>" : "")
       + "</a>"
       + (vd ? '<a class="sg-phub-latest" href="' + escHtml(vd.href) + '" target="_blank" rel="noopener noreferrer">▶ ' + escHtml(vd.title) + "</a>" : "")
-      + '<a class="sg-more" href="#player-' + p.slug + '" onclick="return openPlayer(&quot;' + p.slug + '&quot;)">상세 보기 →</a>'
+      + '<a class="sg-more" href="/players/' + p.slug + '/" onclick="return openPlayer(&quot;' + p.slug + '&quot;)">상세 보기 →</a>'
       + "</div>";
   }).join("");
 }
 function openPlayer(slug){
-  var p = sgPlayerBySlug(slug);
-  if (!p) return navTo("home");
-  var box = document.getElementById("sg-player-detail");
-  if (!box) return false;
-  var meta = [p.team, p.position].filter(Boolean).join(" · ");
-  var html = '<div class="wrap sg-pd">';
-  html += '<nav class="sg-crumb" aria-label="현재 위치"><a href="#" onclick="return navTo(&quot;home&quot;)">홈</a> › <a href="#players" onclick="return navTo(&quot;players&quot;)">한국 선수</a> › <span aria-current="page">' + escHtml(p.nameKo) + "</span></nav>";
-  html += '<div class="sg-pd-head"><div class="sg-pc-img sg-ph sg-pd-img" role="img" aria-label="' + escHtml(p.nameKo) + ' (' + escHtml(p.nameEn) + ') 프로필 이미지 준비 중">⚽</div>'
-    + '<div><h2 style="margin:0">' + escHtml(p.nameKo) + '</h2><div class="sg-pc-en">' + escHtml(p.nameEn) + "</div>"
-    + (meta ? '<div class="sg-pd-meta">' + escHtml(meta) + "</div>" : "") + "</div></div>";
-  var vids = (p.relatedVideoIds || []).map(sgVideoById).filter(Boolean);
-  html += '<h3 class="sec">📺 최신 축구창고 영상</h3>';
-  if (vids.length) html += '<div class="sg-vgrid">' + vids.map(SGVideoCard).join("") + "</div>";
-  else html += SGEmptyState({ message: "아직 " + p.nameKo + " 관련 축구창고 영상이 없습니다. 새 영상이 올라오면 이곳에 연결됩니다." });
-  html += '<h3 class="sec">📰 최신 관련 뉴스</h3><div id="sg-pd-news"></div>';
-  var arts = (p.relatedArticleIds || []).filter(function(k){ return typeof ARTICLES !== "undefined" && ARTICLES[k]; });
-  if (arts.length) {
-    html += '<h3 class="sec">📖 관련 매거진</h3><div class="sg-mgrid">' + arts.map(function(k){
-      var a = ARTICLES[k];
-      return '<a href="#" style="display:block" onclick="return openArticle(&quot;' + k + '&quot;)">' + SGContentCard({ category: a.cat || "매거진", title: a.t || k }) + "</a>";
-    }).join("") + "</div>";
-  }
-  var others = SG_PLAYERS_DB.filter(function(o){ return o.slug !== p.slug; });
-  html += '<h3 class="sec">👥 다른 한국 선수</h3><div class="sg-hscroll">' + others.map(function(o){
-    return '<a href="#player-' + o.slug + '" class="sg-pc-link" onclick="return openPlayer(&quot;' + o.slug + '&quot;)" aria-label="' + escHtml(o.nameKo) + ' 선수 상세 페이지">'
-      + SGPlayerCard({ name: o.nameKo, nameEn: o.nameEn, team: o.team, position: o.position }) + "</a>";
-  }).join("") + "</div>";
-  html += '<h3 class="sec">📣 축구창고에서 ' + escHtml(p.nameKo) + ' 소식 받기</h3>' + SGSocialLinks();
-  html += "</div>";
-  box.innerHTML = html;
-  navTo("player");
-  try { history.replaceState(null, "", "#player-" + p.slug); } catch(e){}
-  document.title = p.nameKo + " 최신 소식·영상 | 축구창고";
-  sgSetMetaDesc(p.nameKo + "(" + p.nameEn + ") 최신 소식·영상·뉴스 모음 | 축구창고");
-  sgFillPlayerNews(p);
-  window.scrollTo({ top: 0 });
+  const p=sgPlayerBySlug(slug);
+  if(!p)return navTo("home");
+  const path="/players/"+p.slug+"/";
+  if(location.hash==="#player-"+slug)location.replace(path);
+  else location.assign(path);
   return false;
 }
-function sgFillPlayerNews(p){
-  var box = document.getElementById("sg-pd-news"); if (!box) return;
-  var items = window.SG_NEWS_CACHE || [];
-  var hits = items.filter(function(it){
-    var t = String(it.title || it.t || "");
-    return t.indexOf(p.nameKo) > -1 || (p.nameEn && t.toLowerCase().indexOf(p.nameEn.toLowerCase()) > -1);
-  }).slice(0, 5);
-  if (!hits.length) {
-    box.innerHTML = SGEmptyState({ message: "지금 수집된 뉴스 중 " + p.nameKo + " 관련 기사가 없습니다." })
-      + '<div style="text-align:center;margin-top:10px"><a class="hbtn" href="#" onclick="return navTo(&quot;domestic&quot;)">축구 뉴스 전체 보기</a></div>';
-    return;
-  }
-  box.innerHTML = '<div class="sg-trlist">' + hits.map(function(it){
-    var u = it.link || it.l || it.u || it.url || "", src = it.source || it.src || it.tag || it.m || "";
-    if (!u) return "";
-    return '<div class="sg-tr"><a href="' + escHtml(u) + '" target="_blank" rel="noopener noreferrer"><b>' + escHtml(String(it.title || it.t || "")) + "</b></a>"
-      + (src ? '<small class="sg-date">출처: ' + escHtml(String(src)) + " · 원문 보기</small>" : "") + "</div>";
-  }).join("") + "</div>";
-}
+
 if (typeof renderHomeNewsLive === "function") {
   var _sgPrevRHNL6 = renderHomeNewsLive;
   renderHomeNewsLive = function(items){ try { if (items && items.length) window.SG_NEWS_CACHE = items; } catch(e){} return _sgPrevRHNL6(items); };
@@ -2686,7 +2702,7 @@ try { sgRenderPlayers(); sgRenderPlayersHub(); } catch(e){}
 try {
   var _h0 = (location.hash || "").replace("#", "");
   if (_h0.indexOf("player-") === 0 && sgPlayerBySlug(_h0.slice(7))) openPlayer(_h0.slice(7));
-  else if (_h0 === "players") navTo("players");
+  else if (_h0 === "players") location.replace("/players/korean/");
 } catch(e){}
 
 // ═══════ SG 7단계: 뉴스 내부 요약(브리지) 페이지 (v0728-I) ═══════
@@ -2740,7 +2756,7 @@ function openNewsView(item){
   var players = sgNewsMatchPlayers(item.t);
   if (players.length) {
     html += '<h3 class="sec">👤 관련 선수</h3><div class="sg-hscroll">' + players.map(function(p){
-      return '<a href="#player-' + p.slug + '" class="sg-pc-link" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
+      return '<a href="/players/' + p.slug + '/" class="sg-pc-link" onclick="return openPlayer(&quot;' + p.slug + '&quot;)" aria-label="' + escHtml(p.nameKo) + ' 선수 상세 페이지">'
         + SGPlayerCard({ name: p.nameKo, nameEn: p.nameEn, team: p.team, position: p.position }) + "</a>";
     }).join("") + "</div>";
     var vids = [];
@@ -2840,11 +2856,9 @@ function sgRenderMag(){
   if (!keys.length) { g.innerHTML = SGEmptyState({ message: "매거진 글이 아직 없습니다." }); return; }
   g.innerHTML = keys.map(function(k){
     var a = ARTICLES[k];
-    var tmp = document.createElement("div");
-    tmp.innerHTML = a.body || "";
-    var summ = (tmp.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    var summ = a.summary || "";
     return '<a href="#" style="display:block" onclick="return openArticle(&quot;' + k + '&quot;)">'
-      + SGContentCard({ category: a.cat || "매거진", title: a.t || k, summary: summ ? summ + "…" : null, thumb: sgFbImg((a.t || "") + k) }) + "</a>";
+      + SGContentCard({ category: a.cat || "매거진", title: a.t || k, summary: summ || null, thumb: sgFbImg((a.t || "") + k) }) + "</a>";
   }).join("");
   sgImgGuard(g);
 }
