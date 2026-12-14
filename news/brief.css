@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;color:#162d29;background:#f9faf6;font:16px/1.75 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:730px;padding:0 20px 48px;margin:auto}
+nav,footer{display:flex;align-items:center;gap:18px;border-bottom:2px solid #173b31;padding:17px 0;font-size:14px;flex-wrap:wrap}
+nav a:first-child{font-size:21px;letter-spacing:-.06em;font-weight:950;margin-right:auto}
+a{color:inherit;text-underline-offset:4px}
+nav a,footer a,.next{text-decoration:none;font-weight:650}
+a:hover{text-decoration:underline}
+header{margin-top:34px}
+small{font-size:13px;font-weight:700;color:#376759}
+h1,h2{line-height:1.38;letter-spacing:-.045em;text-wrap:balance}
+h1{margin:9px 0 17px;font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(20px,4vw,25px);margin:34px 0 12px}
+p{margin:0 0 16px;line-height:1.9;color:#32443e}
+header p{font-size:17px}
+section{background:linear-gradient(120deg,#112c25,#195441);color:white;border-radius:16px;padding:20px 26px;margin:25px 0;text-align:center;font-variant-numeric:tabular-nums}
+section small{color:#c9eddd}
+.final,.goal{display:grid;align-items:center;gap:12px}
+.final{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:12px 0 21px;font-size:clamp(15px,3vw,20px)}
+.final strong{font:900 clamp(30px,7vw,50px)/1.2 Arial,sans-serif;color:#ffdd74;white-space:nowrap}
+.goal{grid-template-columns:54px 1fr auto;border-top:1px solid #ffffff36;padding:9px 2px;text-align:left;font-size:15px}
+.goal span:first-child{color:#b9dfd1}
+.goal b{color:#ffebaa}
+aside{border-top:1px solid #c6d4cb;margin-top:28px;padding:16px 0;font-size:14px;color:#435751}
+aside a{display:inline-block;padding:5px 0}
+button{background:#143e31;color:#fff;border:0;border-radius:8px;cursor:pointer;font:inherit;padding:10px 17px}
+#status{margin-left:10px;font-size:14px}
+.next{display:block;border-top:1px solid #cedbd3;padding:14px 0}
+footer{border-bottom:0;border-top:2px solid;margin-top:16px}
+@media(max-width:480px){section{padding:15px 13px}nav,footer{gap:12px}header{margin-top:22px}.final{gap:6px}main{padding-inline:16px}}
+@media(prefers-color-scheme:dark){body{background:#141c19;color:#f3f6f2}p,aside,small{color:#cedad2}nav,footer,.next{border-color:#3d5549}}

@@ -54,6 +54,16 @@ a:focus-visible{outline:3px solid #facc15;outline-offset:4px}
   <h1>축구<span>창고</span></h1>
   <p class="bio">영상에서 못다 한 경기 이야기와<br>직접 써보는 축구 도구를 모았어요.</p>
   <h2 class="section-title">영상 보고 오셨나요?</h2>
+  <a class="btn" href="/news/" id="latest-brief" onclick="track('latest_brief')"><span>축구창고 경기 해설<small>득점 순서와 기록으로 다시 보는 경기</small></span></a>
+  <script>
+  fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
+    const item=rows.find(x=>x.kind==='brief'),a=document.getElementById('latest-brief');
+    if(!item||!/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(item.url)||Date.now()-Date.parse(item.date+'T00:00:00+09:00')>=604800000)return;
+    a.href=item.url;a.querySelector('span').firstChild.textContent=item.short;
+    a.querySelector('small').textContent=item.date+' · '+item.home+' '+item.score+' '+item.away;
+    document.querySelectorAll('.btn.main').forEach(n=>n.classList.remove('main'));a.classList.add('main');
+  }).catch(()=>{});
+  </script>
   <a class="btn main" id="featured-story" href="/mag/gwangju-seoul-e-2026/" onclick="track('gwangju_seoul_e')"><span>광주 vs 서울 이랜드, 승강전 다시 보기<small>추가시간부터 연장까지 합산 점수로 보는 두 골</small></span></a>
   <a class="btn" id="featured-tool" href="/tools/aggregate/" onclick="track('aggregate')"><span>챔스 2차전, 몇 골 더 넣어야 할까?<small>두 경기 점수를 입력하고 진출 조건 확인하기</small></span></a>
   <script>if(Date.now()>=Date.parse('2026-12-29T00:00:00+09:00')){document.getElementById('featured-story').remove();document.getElementById('featured-tool').classList.add('main')}</script>

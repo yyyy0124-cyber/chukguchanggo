@@ -92,8 +92,8 @@
     try {
       const parse = text => new DOMParser().parseFromString(text,'text/html');
       const index = parse(await getText('/news/'));
-      const paths = Array.from(index.querySelectorAll('a[href]')).map(a=>a.getAttribute('href')).filter(h=>/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(h)).sort().reverse();
-      if (!paths.length) return;
+      const paths = Array.from(index.querySelectorAll('.card a[href]')).map(a=>a.getAttribute('href')).filter(h=>/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(h)).sort().reverse();
+      if (!paths.length || Date.now()-Date.parse(paths[0].split('/')[2]+'T00:00:00+09:00')>4*DAY) return;
       archiveDate = paths[0].split('/')[2];
       const page = parse(await getText(paths[0]));
       archive = Array.from(page.querySelectorAll('.art')).map(row => {

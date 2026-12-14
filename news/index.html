@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>날짜별 축구 뉴스 아카이브 | 축구창고</title>
-<meta name="description" content="해외축구·이적시장·K리그 소식을 날짜별로 정리한 축구창고 뉴스 아카이브.">
+<title>축구 경기 해설과 최신 뉴스 | 축구창고</title>
+<meta name="description" content="축구창고가 직접 정리한 경기별 득점 흐름과 기록 해설, 최근 72시간 축구 소식과 지난 기사 모음.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://chukguchanggo.com/news/">
 <link rel="icon" type="image/png" href="../brand-logo.png">
-<meta property="og:title" content="날짜별 축구 뉴스 아카이브 | 축구창고">
-<meta property="og:description" content="해외축구·이적시장·K리그 소식을 날짜별로 정리한 축구창고 뉴스 아카이브.">
+<meta property="og:title" content="축구 경기 해설과 최신 뉴스 | 축구창고">
+<meta property="og:description" content="축구창고가 직접 정리한 경기별 득점 흐름과 기록 해설, 최근 72시간 축구 소식과 지난 기사 모음.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chukguchanggo.com/news/">
 <meta property="og:image" content="https://chukguchanggo.com/og-image-v2.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="날짜별 축구 뉴스 아카이브 | 축구창고">
-<meta name="twitter:description" content="해외축구·이적시장·K리그 소식을 날짜별로 정리한 축구창고 뉴스 아카이브.">
+<meta name="twitter:title" content="축구 경기 해설과 최신 뉴스 | 축구창고">
+<meta name="twitter:description" content="축구창고가 직접 정리한 경기별 득점 흐름과 기록 해설, 최근 72시간 축구 소식과 지난 기사 모음.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-TKC505GRGB');</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script>
 <style>*{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f6f5fb;color:#1c1830;line-height:1.75}
@@ -46,14 +46,36 @@ ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
 .ft a{margin:0 8px}
 @media(min-width:700px){h1{font-size:29px}}</style>
 <link rel="stylesheet" href="/internal.css?v=0908-review1">
-</head>
+<link rel="alternate" type="application/rss+xml" title="축구창고 경기 해설" href="/news/feed.xml">
+<style>
+#briefs{list-style:none;padding:0;margin:12px 0 18px}
+#briefs li{margin:0;border-bottom:1px solid #d9dedb}
+#briefs a{display:block;padding:14px 4px;font-weight:700;line-height:1.5;word-break:keep-all}
+#briefs time{display:block;font-size:12px;font-weight:500;color:#52665d;margin-bottom:4px}
+#briefs li:first-child a{padding:20px;background:#123b30;color:white;border-radius:12px;font-size:20px}
+#briefs li:first-child time{color:#ffdf79}
+#briefs li:nth-child(n+5){display:none}
+#briefs.all li{display:list-item}
+#more{padding:11px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;cursor:pointer}
+</style></head>
 <body class="sg-static">
 <header class="hd"><a href="/" style="display:flex;align-items:center;gap:10px">
 <img src="../brand-logo.png" alt="축구창고 로고" width="42" height="42" style="border-radius:50%">
 <span>축구<b>창고</b></span></a>
 <div class="sub">축구 팬을 위한 무료 축구 도구 · 축구 뉴스 · 이적 소식</div></header>
 <main class="wrap">
-<h1>최근 축구 뉴스</h1>
+<h1>축구창고 경기 해설</h1>
+<ul id="briefs"><!-- brief-list -->
+<li><a href="/news/2026-12-14/"><time>2026-12-14</time> 이강인 발렌시아전, 선제골을 만든 크로스가 왜 도움은 아닐까?</a></li>
+</ul>
+<button hidden type="button" id="more" aria-controls="briefs" aria-expanded="false">지난 해설 더 보기</button>
+<script>
+{const button=document.getElementById('more'),list=document.getElementById('briefs');
+if(list.children.length>4)button.hidden=false;
+button.onclick=()=>{const expanded=list.classList.toggle('all');button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'접기':'지난 해설 더 보기'};}
+</script>
+<a href="/news/feed.xml">경기 해설 RSS 구독 ↗</a>
+<h2>최근 축구 뉴스</h2>
 <p class="lead" id="recent-state" role="status">최근 72시간 기사 · 한국시간 기준</p>
 <div class="card"><ul id="recent-items"><li><a href="/#sg-newslinks-sec">홈에서 축구 소식 확인하기 →</a></li></ul></div>
 <p style="margin:18px 0"><a href="/mag/gwangju-seoul-e-2026/">광주–서울 이랜드 승강전 해설 →</a></p><p style="margin:18px 0"><a href="/mag/ucl/">챔스 진출 방식 알아보기</a> · <a href="/tools/aggregate/">챔스 합산 점수 계산기 →</a></p>

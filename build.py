@@ -287,6 +287,17 @@ def page(title, desc, canonical, body, jsonld=None, depth=1, noindex=False):
 
 
 def write(path, content):
+    # A separate editor publishes news/ pages and the feed as a single revision.
+    rel = os.path.relpath(path, BASE).replace(os.sep, "/")
+    if os.path.isfile(os.path.join(BASE, "news", "feed.xml")):
+        if rel == "news/index.html" or rel == "sitemap.xml":
+            log("[editorial] preserving " + rel)
+            return
+        if rel.startswith("news/") and os.path.isfile(path):
+            with open(path, encoding="utf-8") as old:
+                if "/news/brief.css" in old.read():
+                    log("[editorial] preserving " + rel)
+                    return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
