@@ -1,0 +1,391 @@
+{
+  "son-heung-min": {
+    "name": "손흥민",
+    "photo": {
+      "file": "son-heung-min.webp",
+      "small": "son-heung-min-sm.webp",
+      "year": "2026",
+      "credit": "Bryan Berlin",
+      "source": "https://commons.wikimedia.org/wiki/File:Son_Heung-min_NYCFC_v_LAFC_17_October_2026-057.jpg",
+      "title": "Son Heung-min NYCFC v LAFC 17 October 2026-057",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        49,
+        28,
+        56
+      ],
+      "originalSha1": "698282fcb949b013e2b5ef7759d036f511067fd7"
+    }
+  },
+  "lee-kang-in": {
+    "name": "이강인",
+    "photo": {
+      "file": "lee-kang-in.webp",
+      "small": "lee-kang-in-sm.webp",
+      "year": "2024",
+      "credit": "Werner100359",
+      "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Paris_Saint-Germain_UEFA_Champions_League_78.jpg",
+      "title": "FC Salzburg gegen Paris Saint-Germain UEFA Champions League 78",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        61,
+        16,
+        32
+      ],
+      "originalSha1": "e509f3085d695cee2e2bf9bf101d80f3c6b81b10"
+    }
+  },
+  "kim-min-jae": {
+    "name": "김민재",
+    "photo": {
+      "file": "kim-min-jae.webp",
+      "small": "kim-min-jae-sm.webp",
+      "year": "2025",
+      "credit": "Werner100359",
+      "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_Bayern_M%C3%BCnchen_(2025-01-06_Testspiel)_26.jpg",
+      "title": "FC Red Bull Salzburg gegen Bayern München (2025-01-06 Testspiel) 26",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        50,
+        25,
+        49
+      ],
+      "originalSha1": "2b59b1c20d2d18575c850d68069ccc3ea9615cde"
+    }
+  },
+  "hwang-hee-chan": {
+    "name": "황희찬",
+    "photo": {
+      "file": "hwang-hee-chan.webp",
+      "small": "hwang-hee-chan-sm.webp",
+      "year": "2024",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:240622_%ED%99%A9%ED%9D%AC%EC%B0%AC_%ED%92%8B%EB%B3%BC_%ED%8E%98%EC%8A%A4%ED%8B%B0%EB%B2%8C.jpg",
+      "title": "240622 황희찬 풋볼 페스티벌",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        52,
+        25,
+        51
+      ],
+      "originalSha1": "a8f38a668e0bf2455bcd8c99bac26f41f546d47c"
+    }
+  },
+  "hwang-in-beom": {
+    "name": "황인범",
+    "photo": {
+      "file": "hwang-in-beom.webp",
+      "small": "hwang-in-beom-sm.webp",
+      "year": "2024",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:240611_%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_vs_%EC%A4%91%EA%B5%AD_(%ED%99%A9%EC%9D%B8%EB%B2%94).jpg",
+      "title": "240611 대한민국 vs 중국 (황인범)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        52,
+        15,
+        30
+      ],
+      "originalSha1": "b79f4587bafd1d5b0d22b56e6a7711a0277e54a0"
+    }
+  },
+  "yang-min-hyeok": {
+    "name": "양민혁",
+    "photo": {
+      "file": "yang-min-hyeok.webp",
+      "small": "yang-min-hyeok-sm.webp",
+      "year": "2025",
+      "credit": "Timmy96",
+      "source": "https://commons.wikimedia.org/wiki/File:Yang_Min-hyuk_15032025_(8).jpg",
+      "title": "Yang Min-hyuk 15032025 (8)",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "medium": "사진",
+      "focus": [
+        52,
+        34,
+        50
+      ],
+      "originalSha1": "7dc18a59d6015a93349e4f1b4fa8f5d2145652b2"
+    }
+  },
+  "oh-hyeon-gyu": {
+    "name": "오현규",
+    "photo": {
+      "file": "oh-hyeon-gyu.webp",
+      "small": "oh-hyeon-gyu.webp",
+      "year": "2022",
+      "credit": "OSEN SPORTS",
+      "source": "https://commons.wikimedia.org/wiki/File:%EC%98%A4%ED%98%84%EA%B7%9C_2022%EB%85%84_%EC%B9%B4%ED%83%80%EB%A5%B4_%EC%9B%94%EB%93%9C%EC%BB%B5.jpg",
+      "title": "오현규 2022년 카타르 월드컵",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "medium": "영상 캡처",
+      "focus": [
+        51,
+        38,
+        74
+      ],
+      "originalSha1": "c4b61f566b531649a6e8eca4934afcb508868cec"
+    }
+  },
+  "lee-jae-sung": {
+    "name": "이재성",
+    "photo": {
+      "file": "lee-jae-sung.webp",
+      "small": "lee-jae-sung-sm.webp",
+      "year": "2024",
+      "credit": "M.Sadegh Nikgostar · Fars Media Corporation",
+      "source": "https://commons.wikimedia.org/wiki/File:Asian_Nations_Cup_-_Jordan_and_South_Korea_(74)_(cropped)_2.jpg",
+      "title": "Asian Nations Cup - Jordan and South Korea (74) (cropped) 2",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0",
+      "medium": "사진",
+      "focus": [
+        42,
+        19,
+        27
+      ],
+      "originalSha1": "fc7f70f60f0b30761aa8a88a6d414bb19df85ce5"
+    }
+  },
+  "bae-jun-ho": {
+    "name": "배준호",
+    "photo": {
+      "file": "bae-jun-ho.webp",
+      "small": "bae-jun-ho-sm.webp",
+      "year": "2025",
+      "credit": "Timmy96",
+      "source": "https://commons.wikimedia.org/wiki/File:Bae_Jun-ho_20092025_(2).jpg",
+      "title": "Bae Jun-ho 20092025 (2)",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "medium": "사진",
+      "focus": [
+        65,
+        44,
+        46
+      ],
+      "originalSha1": "6271d104abdcc64afc424e0e0c76439d4e0374c2"
+    }
+  },
+  "lee-han-beom": {
+    "name": "이한범",
+    "photo": {
+      "file": "lee-han-beom.webp",
+      "small": "lee-han-beom-sm.webp",
+      "year": "2023",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:230422_FC_%EC%84%9C%EC%9A%B8_vs_%EC%88%98%EC%9B%90_%EC%82%BC%EC%84%B1_%EB%B8%94%EB%A3%A8%EC%9C%99%EC%A6%88_(%EC%9D%B4%ED%95%9C%EB%B2%94).jpg",
+      "title": "230422 FC 서울 vs 수원 삼성 블루윙즈 (이한범)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        56,
+        27,
+        52
+      ],
+      "originalSha1": "5b00d3047dd38e451357d6bf2fc830e835f46d51"
+    }
+  },
+  "eom-ji-sung": {
+    "name": "엄지성",
+    "photo": {
+      "file": "eom-ji-sung.webp",
+      "small": "eom-ji-sung-sm.webp",
+      "year": "2023",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:230917_FC_%EC%84%9C%EC%9A%B8_vs_%EA%B4%91%EC%A3%BC_FC_(%EC%97%84%EC%A7%80%EC%84%B1).jpg",
+      "title": "230917 FC 서울 vs 광주 FC (엄지성)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        51,
+        15,
+        30
+      ],
+      "originalSha1": "3e79a9bc485ee3d62db166fd798bb8a50d243d23"
+    }
+  },
+  "kim-min-su": {
+    "name": "김민수",
+    "photo": {
+      "file": "kim-min-su.webp",
+      "small": "kim-min-su-sm.webp",
+      "year": "2024",
+      "credit": "Niki.L",
+      "source": "https://commons.wikimedia.org/wiki/File:Sturm_U19_-_Girona_U19_2024-11-27_-_Minsu.jpg",
+      "title": "Sturm U19 - Girona U19 2024-11-27 - Minsu",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        54,
+        45,
+        70
+      ],
+      "originalSha1": "36526f76b53c96872849a8b9d1c5374246353703"
+    }
+  },
+  "yang-hyun-jun": {
+    "name": "양현준",
+    "photo": {
+      "file": "yang-hyun-jun.webp",
+      "small": "yang-hyun-jun-sm.webp",
+      "year": "2024",
+      "credit": "Hameltion",
+      "source": "https://commons.wikimedia.org/wiki/File:Celtic-20240722-062_(cropped).jpg",
+      "title": "Celtic-20240722-062 (cropped)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        53,
+        28,
+        56
+      ],
+      "originalSha1": "2ce4485b7df94fff60edd18fe91e5e4c3c49b2ce"
+    }
+  },
+  "paik-seung-ho": {
+    "name": "백승호",
+    "photo": {
+      "file": "paik-seung-ho.webp",
+      "small": "paik-seung-ho-sm.webp",
+      "year": "2026",
+      "credit": "Timmy96",
+      "source": "https://commons.wikimedia.org/wiki/File:Paik_Seung-ho_05122026_(1).jpg",
+      "title": "Paik Seung-ho 05122026 (1)",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "medium": "사진",
+      "focus": [
+        40,
+        17,
+        34
+      ],
+      "originalSha1": "41ce73258cfb68be733bd21268f67181bf419991"
+    }
+  },
+  "cho-gue-sung": {
+    "name": "조규성",
+    "photo": {
+      "file": "cho-gue-sung.webp",
+      "small": "cho-gue-sung-sm.webp",
+      "year": "2019",
+      "credit": "Nori Picture",
+      "source": "https://commons.wikimedia.org/wiki/File:191130_%EB%B6%80%EC%82%B0%EC%95%84%EC%9D%B4%ED%8C%8C%ED%81%AC_VS_FC%EC%95%88%EC%96%91_%ED%94%8C%EB%A0%88%EC%9D%B4%EC%98%A4%ED%94%84,_%EC%A1%B0%EA%B7%9C%EC%84%B1_2.jpg",
+      "title": "191130 부산아이파크 VS FC안양 플레이오프, 조규성 2",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0",
+      "medium": "사진",
+      "focus": [
+        55,
+        30,
+        50
+      ],
+      "originalSha1": "10c8bf245858bb0faab807a7562bcb545ca2a856"
+    }
+  },
+  "hong-hyun-seok": {
+    "name": "홍현석",
+    "photo": {
+      "file": "hong-hyun-seok.webp",
+      "small": "hong-hyun-seok-sm.webp",
+      "year": "2022",
+      "credit": "OSEN SPORTS",
+      "source": "https://commons.wikimedia.org/wiki/File:%ED%99%8D%ED%98%84%EC%84%9D_%EC%9D%B8%ED%84%B0%EB%B7%B0.jpg",
+      "title": "홍현석 인터뷰",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "medium": "영상 캡처",
+      "focus": [
+        52,
+        45,
+        90
+      ],
+      "originalSha1": "cbe5e8f5c99e96c3ce6f03cbf3f804116d675aa9"
+    }
+  },
+  "jens-castrop": {
+    "name": "옌스 카스트로프",
+    "photo": null
+  },
+  "lee-young-jun": {
+    "name": "이영준",
+    "photo": {
+      "file": "lee-young-jun.webp",
+      "small": "lee-young-jun-sm.webp",
+      "year": "2023",
+      "credit": "OSEN SPORTS",
+      "source": "https://commons.wikimedia.org/wiki/File:%EC%9D%B4%EC%98%81%EC%A4%80_2023.jpg",
+      "title": "이영준 2023",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "medium": "영상 캡처",
+      "focus": [
+        51,
+        45,
+        62
+      ],
+      "originalSha1": "b36bd065ca7c44d747f62863d775364f81f60972"
+    }
+  },
+  "kim-ye-geon": {
+    "name": "김예건",
+    "photo": null
+  },
+  "seol-young-woo": {
+    "name": "설영우",
+    "photo": {
+      "file": "seol-young-woo.webp",
+      "small": "seol-young-woo-sm.webp",
+      "year": "2024",
+      "credit": "M.Sadegh Nikgostar · Fars Media Corporation",
+      "source": "https://commons.wikimedia.org/wiki/File:Asian_Nations_Cup_-_Jordan_and_South_Korea_(19).jpg",
+      "title": "Asian Nations Cup - Jordan and South Korea (19)",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0",
+      "medium": "사진",
+      "focus": [
+        61,
+        11,
+        22
+      ],
+      "originalSha1": "0adb0468556b3a52c77f6e7b6a2f86984ac11c5e",
+      "identification": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Downloads/Post_Match/Knockout_stage/M49-JOR-V-KOR.pdf#page=3"
+    }
+  },
+  "song-min-kyu": {
+    "name": "송민규",
+    "photo": {
+      "file": "song-min-kyu.webp",
+      "small": "song-min-kyu-sm.webp",
+      "year": "2026",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:260502_FC_%EC%84%9C%EC%9A%B8_vs_%EA%B9%80%EC%B2%9C_(%EC%86%A1%EB%AF%BC%EA%B7%9C)_2.jpg",
+      "title": "260502 FC 서울 vs 김천 (송민규) 2",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        48,
+        24,
+        48
+      ],
+      "originalSha1": "40bbcfb1af09ad03a4a4eedbcb8f13089bd77f7c"
+    }
+  }
+}
