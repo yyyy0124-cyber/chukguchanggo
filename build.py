@@ -1000,6 +1000,7 @@ def build_sitemap(tools, dates, player_slugs=None, mag_keys=None):
     urls += [("/tools/%s/" % t["id"], TODAY) for t in tools]
     if not any(path == "/tools/aggregate/" for path, _ in urls):
         urls.append(("/tools/aggregate/", TODAY))
+    urls.append(("/mag/gwangju-seoul-e-2026/", "2026-12-14"))
     urls += [("/news/%s/" % d, d) for d in dates if news_indexable(d)]
     if player_slugs:
         urls += [("/players/korean/", TODAY)]

@@ -1582,7 +1582,7 @@ function rss2json(u){
       if(!j||j.status!=="ok"||!j.items||!j.items.length) throw new Error("rss2json fail");
       return j.items.map(function(it){
         var dimg=((it.description||"").match(/<img[^>]*src="([^"]+)"/i)||[])[1]||"";
-        return {t:it.title||"",l:it.link||"",d:new Date(it.pubDate||Date.now()).getTime(),
+        return {t:it.title||"",l:it.link||"",d:Date.parse(String(it.pubDate||"").replace(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)$/,"$1T$2Z")),
           img:(it.thumbnail||(it.enclosure&&it.enclosure.link)||dimg||""),tag:""};
       }).filter(function(n){return n.t&&n.l&&notWomen(n);});
     });

@@ -615,7 +615,8 @@ if(GA_ID){
 <script src="/board-categories.js?v=0914-release1"></script>
 <link rel="stylesheet" href="/media-home.css?v=0914-release1">
 <link rel="stylesheet" href="/media-edition.css?v=0914-release1">
-<link rel="stylesheet" href="/quality-preview.css?v=0915-content2"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/home-proposal.css?v=0915-home3"><link rel="stylesheet" href="/magazine-rotation.css?v=0915-images5"><link rel="stylesheet" href="/home-imagery.css?v=0915-images5"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script></head>
+<link rel="stylesheet" href="/quality-preview.css?v=0915-content2"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/home-proposal.css?v=0915-home3"><link rel="stylesheet" href="/magazine-rotation.css?v=0915-images5"><link rel="stylesheet" href="/home-imagery.css?v=0915-images5"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script><link rel="stylesheet" href="/matchday.css?v=1214b">
+</head>
 <body>
 
 <header>
@@ -640,23 +641,23 @@ if(GA_ID){
   <nav aria-label="주요 메뉴" id="main-navigation">
     <div class="wrap">
       <ul>
-        <li><a href="#home" data-nav="home" onclick="return navTo('home')">오늘의 축구</a></li>
+        <li><a href="#home" data-nav="home" onclick="return navTo('home')">홈</a></li>
         <li><a href="#intl" data-nav="intl" onclick="return navTo('intl')">해외축구</a></li>
         <li><a href="#domestic" data-nav="domestic" onclick="return navTo('domestic')">국내축구</a></li>
         <li><a href="#transfer" data-nav="transfer" onclick="return navTo('transfer')">이적시장</a></li>
         <li><a href="/tools/" data-nav="tools" onclick="return navTo('tools')">축구 도구</a></li>
         <li><a href="/mag/" data-nav="mag" onclick="return navTo('mag')">축구 매거진</a></li>
 
-        <li><a href="#hot" data-nav="hot" onclick="return navTo('hot')">추천 도구</a></li>
+
       </ul>
     </div>
   </nav>
   <!-- SG: 모바일 하단 내비게이션 -->
   <nav id="sg-bottomnav" aria-label="모바일 메뉴">
-    <a href="#home" data-nav="home" onclick="return navTo('home')"><span class="ic" aria-hidden="true">🏠</span><span>홈</span></a>
-    <a href="#intl" data-nav="intl" onclick="return navTo('intl')"><span class="ic" aria-hidden="true">📰</span><span>뉴스</span></a>
-    <a href="/tools/" data-nav="tools" onclick="return navTo('tools')"><span class="ic" aria-hidden="true">🧰</span><span>도구</span></a>
-    <a href="/mag/" data-nav="mag" onclick="return navTo('mag')"><span class="ic" aria-hidden="true">▤</span><span>매거진</span></a>
+    <a href="#home" data-nav="home" onclick="return navTo('home')"><span>홈</span></a>
+    <a href="/news/"><span>뉴스</span></a>
+    <a href="/tools/" data-nav="tools" onclick="return navTo('tools')"><span>도구</span></a>
+    <a href="/mag/" data-nav="mag" onclick="return navTo('mag')"><span>매거진</span></a>
   </nav>
 
 
@@ -672,7 +673,13 @@ if(GA_ID){
 
       <!-- ════════════ [뷰: 홈] 히어로 + 도구 바로가기 ════════════ -->
       <div data-view="home" id="sg-home">
-        <div class="media-heading"><h1>축구 소식</h1><p>우리 팀, 몇 골 더 넣어야 올라갈까? <a href="/tools/aggregate/">챔스 합산 점수 계산기 →</a></p><a href="https://blog.naver.com/48975_" target="_blank" rel="noopener">축구창고 블로그 ↗</a></div>
+        <div class="media-heading"><h1>축구창고</h1>
+          <a class="sg-lead" href="/mag/gwangju-seoul-e-2026/">
+            <div class="sg-story"><span>K리그 승강 PO　/　2026.12.12</span><strong>서울 이랜드의 첫 승격을 <br>뒤집은 두 골</strong><p>후반 47분 동점골부터 연장전 결승골까지</p><b>합산 점수로 다시 보기　→</b></div>
+            <div class="sg-result" aria-label="광주 3 대 2 서울 이랜드"><small>1·2차전 합산</small><div><span>광주</span><strong>3 <i>–</i> 2</strong><span>서울 이랜드</span></div><small>2차전 연장 종료</small></div>
+          </a>
+          <div class="sg-quick"><a href="/tools/aggregate/">챔스 합산 계산기</a><a href="/tools/kickoff/">킥오프 한국시간</a><a href="/tools/futsal-split/">풋살 팀 나누기</a></div>
+        </div>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">최신 뉴스</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">뉴스·기록 →</a></div>
@@ -1043,7 +1050,7 @@ if(GA_ID){
   </div>
 </footer>
 
-<script src="/home-runtime-0.js?v=0915-structure4"></script>
+<script src="/home-runtime-0.js?v=1214b"></script>
 <script src="/home-runtime-1.js?v=0915-structure4"></script>
 <script src="/home-runtime-2.js?v=0915-structure4"></script>
 <script src="/news-filters.js?v=0908-filter1"></script>
@@ -1052,6 +1059,6 @@ if(GA_ID){
 
 <script src="/media-edition.js?v=0915-structure4"></script>
 <script src="/transfer-news.js?v=0914-release1"></script>
-<script src="/quality-preview.js?v=1214"></script><script src="/content-navigation.js?v=0915-content2"></script><script src="/home-proposal.js?v=1214"></script>
+<script src="/quality-preview.js?v=1214b"></script><script src="/content-navigation.js?v=0915-content2"></script><script src="/home-proposal.js?v=1214b"></script>
 
 <script src="/magazine-rotation-data.js?v=0915-images5"></script><script src="/home-imagery.js?v=0915-images5"></script><script src="/magazine-rotation.js?v=0915-images5"></script></body></html>
