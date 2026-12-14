@@ -51,10 +51,45 @@ ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
 <header class="hd"><a href="/" style="display:flex;align-items:center;gap:10px">
 <img src="../brand-logo.png" alt="축구창고 로고" width="42" height="42" style="border-radius:50%">
 <span>축구<b>창고</b></span></a>
-<div class="sub">축구 팬을 위한 무료 축구 도구 · 매일 축구 뉴스 · 이적 소식</div></header>
+<div class="sub">축구 팬을 위한 무료 축구 도구 · 축구 뉴스 · 이적 소식</div></header>
 <main class="wrap">
-<h1>📰 날짜별 축구 뉴스</h1>
-<p class="lead">매일 수집·정리되는 축구 소식 아카이브입니다.</p>
+<h1>최근 축구 뉴스</h1>
+<p class="lead" id="recent-state" role="status">최근 72시간 기사 · 한국시간 기준</p>
+<div class="card"><ul id="recent-items"><li><a href="/#sg-newslinks-sec">홈에서 축구 소식 확인하기 →</a></li></ul></div>
+<p style="margin:18px 0"><a href="/mag/ucl/">챔스 진출 방식 알아보기</a> · <a href="/tools/aggregate/">챔스 합산 점수 계산기 →</a></p>
+<h2>날짜별 축구 뉴스 보관함</h2>
+<p class="lead">아래 날짜를 선택하면 당시 수집한 기사를 볼 수 있습니다.</p>
+<script>
+(async()=>{
+ const list=document.getElementById('recent-items'),status=document.getElementById('recent-state');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7500);
+ try{
+  const groups=await Promise.allSettled(['해외축구','K리그'].map(async q=>{
+    const feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=ko&gl=KR&ceid=KR:ko';
+    const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),{signal:controller.signal});
+    if(!r.ok)throw Error();
+    return (await r.json()).items||[];
+  }));
+  const now=Date.now(),seen=new Set(),frag=document.createDocumentFragment();
+  const rows=groups.flatMap(g=>g.status==='fulfilled'?g.value:[]).map(item=>{
+   let stamp=String(item.pubDate||'').replace(' ','T');
+   if(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(stamp))stamp+='Z';
+   return {...item,time:Date.parse(stamp)};
+  }).filter(i=>i.time>=now-72*3600000&&i.time<=now+300000).sort((a,b)=>b.time-a.time);
+  for(const i of rows){
+    if(!i.title||seen.has(i.title)||!/^https:\/\/news\.google\.com\//.test(i.link))continue;
+    seen.add(i.title);
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href=i.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=i.title+' ↗';
+    li.append(a,document.createElement('br'),new Date(i.time).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}));
+    frag.append(li);if(seen.size===8)break;
+  }
+  if(!seen.size)throw Error();
+  list.replaceChildren(frag);
+ }catch{status.textContent='최근 72시간 기사를 확인하지 못했습니다. 아래에서 지난 기사와 가이드를 볼 수 있습니다.'}
+ finally{clearTimeout(timer)}
+})();
+</script>
 <div class="card"><ul>
 <li><a href="/news/2026-11-12/">2026-11-12 축구 뉴스 정리</a></li>
 <li><a href="/news/2026-11-10/">2026-11-10 축구 뉴스 정리</a></li>

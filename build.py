@@ -998,6 +998,8 @@ def build_sitemap(tools, dates, player_slugs=None, mag_keys=None):
             ("/news/", TODAY), ("/transfer/", TODAY),
             ("/about.html", TODAY), ("/contact.html", TODAY), ("/terms.html", TODAY)]
     urls += [("/tools/%s/" % t["id"], TODAY) for t in tools]
+    if not any(path == "/tools/aggregate/" for path, _ in urls):
+        urls.append(("/tools/aggregate/", TODAY))
     urls += [("/news/%s/" % d, d) for d in dates if news_indexable(d)]
     if player_slugs:
         urls += [("/players/korean/", TODAY)]

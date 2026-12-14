@@ -51,7 +51,7 @@
   function currentNews() {
     const seen = new Set();
     return live.concat(archive).map(normalise).filter(n => {
-      if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+DAY) return false;
+      if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
       const key = n.title.toLowerCase().replace(/[\s\p{P}]/gu,'');
       if (seen.has(n.href) || seen.has(key)) return false;
       seen.add(n.href); seen.add(key); return true;
@@ -63,14 +63,19 @@
     listBox.setAttribute('aria-busy', String(!settled && !all.length));
     const anyLive = all.some(n => !n.archive);
     const label = {all:'최신순',korean:'한국 선수 소식 · 최신순',intl:'해외 리그·국제축구 · 최신순',domestic:'K리그·한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
-    status.textContent = all.length ? (anyLive ? '최근 3일 소식' : archiveDate+' 수집본')+' · '+label+' · 한국시간' : settled ? '새 소식을 불러오지 못했습니다.' : '최신 소식을 확인하고 있습니다.';
-    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(dateText(n.d))+(n.archive?' 수집':'')+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '잠시 후 다시 방문하거나 날짜별 뉴스를 확인해 주세요.' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">날짜별 뉴스 보기 →</a></div>';
+    status.textContent = all.length ? (anyLive ? '최근 3일 소식' : archiveDate+' 수집본')+' · '+label+' · 한국시간' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
+    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(dateText(n.d))+(n.archive?' 수집':'')+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">날짜별 뉴스 보기 →</a></div>';
   }
   home.querySelectorAll('[data-news-filter]').forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.newsFilter;
     home.querySelectorAll('[data-news-filter]').forEach(b => b.setAttribute('aria-pressed', String(b===button)));
     renderNews();
   }));
+  home.addEventListener('click',event=>{
+    const a=event.target.closest('a[href]');
+    if(a && typeof window.gtag==='function' && a.origin===location.origin)
+      window.gtag('event','home_content_click',{link_url:a.pathname});
+  });
   const previousNewsRender = window.renderHomeNewsLive;
   window.renderHomeNewsLive = function(items) {
     try { previousNewsRender(items); } finally { live = items || []; settled = true; renderNews(); }
