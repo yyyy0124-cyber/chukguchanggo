@@ -1581,7 +1581,8 @@ function rss2json(u){
     .then(function(j){
       if(!j||j.status!=="ok"||!j.items||!j.items.length) throw new Error("rss2json fail");
       return j.items.map(function(it){
-        var dimg=((it.description||"").match(/<img[^>]*src="([^"]+)"/i)||[])[1]||"";
+        var imgMatch=/<img[^>]*src="([^"]+)"/i.exec(it.description||"");
+        var dimg=imgMatch ? imgMatch[1] : "";
         return {t:it.title||"",l:it.link||"",d:Date.parse(String(it.pubDate||"").replace(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)$/,"$1T$2Z")),
           img:(it.thumbnail||(it.enclosure&&it.enclosure.link)||dimg||""),tag:""};
       }).filter(function(n){return n.t&&n.l&&notWomen(n);});
@@ -1730,9 +1731,9 @@ function lgDetect(t){
 // 썸네일 고화질 업그레이드 (CDN별 고해상 URL 패턴 — BBC 976px 실측 확인)
 function hiImg(u){
   if(!u) return "";
-  if(u.indexOf("ichef.bbci.co.uk")>-1) return u.replace(/\/standard\/(240|480|624)\//,"/standard/976/");
+  if(u.indexOf("ichef.bbci.co.uk")>-1) return u.replace(/(\/standard\/)(?:240|480|624)(?=\/)/,function(_,prefix){return prefix+"976";});
   var m=u.match(/365dm\.com\/.*?\/(\d{3,4})x\d{3,4}\//);
-  if(m&&parseInt(m[1],10)<1000) return u.replace(/\/\d{3,4}x\d{3,4}\//,"/1600x900/");
+  if(m&&parseInt(m[1],10)<1000) return u.replace(/(\/)\d{3,4}x\d{3,4}(?=\/)/,function(_,prefix){return prefix+"1600x900";});
   if(u.indexOf("espncdn.com/combiner")>-1) return u.replace(/([?&])w=\d+/,"$1w=1600");
   if(u.indexOf("images.unsplash.com")>-1) return u.replace(/([?&])q=\d+/,"$1q=80").replace(/([?&])w=\d+/,"$1w=1600");
   return u;
