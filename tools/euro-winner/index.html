@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>유로 역대 우승국 | 2020 이탈리아·2024 스페인 등 결승 결과 | 축구창고</title>
-<meta name="description" content="유로 2020 우승국은 이탈리아, 유로 2024 우승국은 스페인입니다. 1960년부터 17개 대회의 준우승국, 결승 점수와 승부차기 결과, 국가별 우승 횟수를 확인하세요.">
+<title>유로 2020 우승국 이탈리아 · 2024 스페인 | 역대 결승 결과 | 축구창고</title>
+<meta name="description" content="유로 2020 결승에서 이탈리아는 잉글랜드와 1–1로 비긴 뒤 승부차기에서 3–2로 이겼습니다. 유로 2024 우승국은 스페인입니다. 1960~2024년 결승 점수와 국가별 우승 횟수를 확인하세요.">
 <link rel="canonical" href="https://chukguchanggo.com/tools/euro-winner/">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="유로 역대 우승국과 결승 결과 · 1960~2024 | 축구창고">
-<meta property="og:description" content="유로 2020 우승국은 이탈리아, 유로 2024 우승국은 스페인입니다. 1960년부터 17개 대회의 준우승국, 결승 점수와 승부차기 결과, 국가별 우승 횟수를 확인하세요.">
+<meta property="og:title" content="유로 2020 우승국 이탈리아 · 2024 스페인 | 역대 결승 결과 | 축구창고">
+<meta property="og:description" content="유로 2020 결승에서 이탈리아는 잉글랜드와 1–1로 비긴 뒤 승부차기에서 3–2로 이겼습니다. 유로 2024 우승국은 스페인입니다. 1960~2024년 결승 점수와 국가별 우승 횟수를 확인하세요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://chukguchanggo.com/tools/euro-winner/">
@@ -58,6 +58,9 @@ footer{margin:26px auto 0;padding:22px 0 36px;border-top:1px solid var(--line);g
 @media(max-width:900px){.layout{grid-template-columns:100%}.hero{padding:24px}.match{padding:16px}.pair{gap:12px}.panel{padding:20px}}
 @media(max-width:690px){.pair,.more{grid-template-columns:100%}.hero{padding:20px 14px;border-radius:18px}.match{padding:13px 14px}.match h2,.match p{font-size:14px}.score{margin:6px 0;font-size:clamp(17px,5.2vw,23px)}h1{margin-bottom:16px}.actions{gap:8px 16px;font-size:13px;margin-top:14px}.layout{margin:14px 0}.panel{padding:18px 14px}.bar h2,h2{font-size:20px}nav{gap:12px}header{gap:8px}.find{margin-top:12px}.find button,button{padding:9px 10px}.find input{padding:10px}table,thead{font-size:clamp(12px,3.55vw,15px)}small{font-size:12px}td strong{min-width:43px;font-size:15px}th,td{padding:11px 1px;line-height:1.55}th:nth-child(3){width:27%}td small{font-size:11px}.sources{padding:0 4px}footer{font-size:13px;gap:10px}.record{padding-inline:10px}.record .bar,.record .find,.record #search-status{margin-inline:4px}}
 @media(max-width:365px){.score b:before{display:none}.actions{gap:10px}.match{padding:12px 10px}.find input{font-size:16px}.find input::placeholder{font-size:14px}}
+.shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.shortcuts button{padding:7px 13px;min-height:40px;border:1px solid #cbddd5;border-radius:24px;background:#f5faf7;color:#144939;font-size:14px}
+.shortcuts button[aria-pressed=true]{background:var(--green);color:white}
 </style>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
@@ -74,7 +77,7 @@ gtag('config','G-TKC505GRGB');
 <main>
 <section class="hero">
 <p class="kicker">UEFA EURO &nbsp; / &nbsp; 1960 – 2024</p>
-<h1>유로 역대 우승국</h1>
+<h1>유로 역대 우승국과 결승 결과</h1>
 <div class="pair">
 <section class="match">
 <h2>유로 2020 우승국 · 이탈리아</h2>
@@ -95,7 +98,13 @@ gtag('config','G-TKC505GRGB');
 <section class="panel record" id="results" tabindex="-1">
 <span class="tag">FINALS &nbsp; / &nbsp; 17 EDITIONS</span>
 <div class="bar"><h2>연도별 결승 기록</h2><button type="button" id="order">과거순으로 ↑</button></div>
-<div class="find"><input id="lookup" type="search" autocomplete="off" aria-label="연도, 국가, 결승 도시 검색" placeholder="연도, 국가, 결승 도시 검색" aria-controls="finals"><button type="button" id="reset">전체 보기</button></div>
+<div class="find"><input id="lookup" type="search" autocomplete="off" aria-label="연도, 국가, 결승 도시 검색" placeholder="예) 2020, 잉글랜드 준우승" aria-controls="finals"><button type="button" id="reset">전체 보기</button></div>
+<div class="shortcuts" role="group" aria-label="자주 찾는 결승" hidden>
+<button type="button" data-query="2020">2020</button>
+<button type="button" data-query="2024">2024</button>
+<button type="button" data-query="2016">2016</button>
+<button type="button" data-query="승부차기">승부차기</button>
+</div>
 <p id="search-status" role="status">17개 대회 / 전체 17개</p>
 <p id="none" hidden>일치하는 기록이 없어요. ‘2020’ 또는 ‘이탈리아’로 검색해 보세요.</p>
 <table id="finals" aria-label="유로 결승 결과와 개최 도시">
@@ -168,19 +177,31 @@ gtag('config','G-TKC505GRGB');
 (()=>{
 const $=s=>document.querySelector(s), input=$('#lookup'), body=$('tbody'), rows=[...body.rows], sort=$('#order'), rank=[...document.querySelectorAll('[data-wins]')];
 let wins='', oldFirst=false;
-const normalize=t=>t.toLowerCase().replace(/uefa|euro|유로|우승국|우승팀|결승전|결승|년|[()]/g,' ').trim();
+const picks=[...document.querySelectorAll('[data-query]')];
+$('.shortcuts').hidden=false;
+for(const b of picks)b.onclick=()=>{
+  input.value=input.value===b.dataset.query?'':b.dataset.query;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  track('quick_filter');
+};
+const normalize=t=>t.toLowerCase().replace(/uefa|euro|유로|준?우승(?:국|팀)?|결승전|결승|결과|년|[()]/g,' ').trim();
 const track=action=>{if(typeof window.gtag==='function')window.gtag('event','euro_history',{interaction:action})};
 function render(){
-  const terms=normalize(input.value).split(/\s+/);
+  const terms=normalize(input.value).split(/\s+/).filter(Boolean);
+  const side=/준우승/.test(input.value)?3:/우승/.test(input.value)?1:0;
+  picks.forEach(b=>b.setAttribute('aria-pressed',String(input.value===b.dataset.query)));
   let n=0;
   for(const r of rows){
     const haystack=[...r.cells].map(c=>c.textContent).join(' ')+' '+r.dataset.extra;
-    r.hidden=wins?r.dataset.champ!==wins:!terms.every(q=>haystack.includes(q));
+    const team=side?r.cells[side].textContent.replace('서독','서독 독일'):'';
+    const opponent=side?r.cells[4-side].textContent.replace('서독','서독 독일'):'';
+    r.hidden=wins?r.dataset.champ!==wins:!terms.every(q=>haystack.includes(q)&&(!side||!opponent.includes(q)||team.includes(q)));
     if(!r.hidden)n++;
   }
   rank.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wins===wins)));
   $('#search-status').textContent=(wins?wins+' 우승 · ':'')+n+'개 대회 / 전체 '+rows.length+'개';
   $('#none').hidden=n!==0;
+  if(!n)$('#none').textContent=/2026|2028/.test(input.value)?'2024년 다음 대회는 유로 2028입니다. 아래에서 다음 대회 일정을 확인하세요.':'일치하는 기록이 없어요. ‘2020’ 또는 ‘이탈리아’로 검색해 보세요.';
   $('#finals').hidden=!n;
   const pictures=$('.share-images');
   if(pictures){pictures.replaceChildren();$('.share-status').textContent='';}

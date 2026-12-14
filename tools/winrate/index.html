@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>축구 승률 계산기 | 무승부 포함 승률·승점 계산법 · 축구창고</title>
-<meta name="description" content="승·무·패를 입력하면 승률과 승점, 경기당 승점을 계산합니다. 무승부를 포함한 승률과 다음 경기 결과에 따른 변화도 비교하세요.">
+<title>승률 계산기 | 축구 무승부 포함 계산법과 목표 승률 | 축구창고</title>
+<meta name="description" content="6승 3무 1패라면 무승부를 포함한 10경기 중 6승으로 승률은 60%, 승점은 21점입니다. 승·무·패를 입력해 경기당 승점과 목표 승률까지 필요한 연승 수를 계산하세요.">
 <link rel="canonical" href="https://chukguchanggo.com/tools/winrate/">
-<meta property="og:title" content="축구 승률 계산기 · 다음 경기 승무패 비교"><meta property="og:description" content="승·무·패를 입력하면 승률과 승점, 경기당 승점을 계산합니다. 무승부를 포함한 승률과 다음 경기 결과에 따른 변화도 비교하세요.">
+<meta property="og:title" content="승률 계산기 | 축구 무승부 포함 계산법과 목표 승률 | 축구창고"><meta property="og:description" content="6승 3무 1패라면 무승부를 포함한 10경기 중 6승으로 승률은 60%, 승점은 21점입니다. 승·무·패를 입력해 경기당 승점과 목표 승률까지 필요한 연승 수를 계산하세요.">
 <meta property="og:url" content="https://chukguchanggo.com/tools/winrate/"><meta property="og:type" content="website">
 <link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/result-share.css?v=0915-structure4">
 <link rel="stylesheet" href="/tools/matchday.css?v=1214q">
@@ -18,6 +18,9 @@ label{font-size:15px;font-weight:700}input{width:100%;padding:9px 8px;border:1px
 td,th{padding:8px 2px;border-bottom:1px solid var(--line)}td{font-weight:550}thead{font-size:14px;color:#4f695d}
 #error:not(:empty){color:#993a13;margin-top:14px}
 @media(max-width:440px){.stats,thead{font-size:12px}td,th{font-size:13px}.buttons button{font-size:14px}}
+.target-line{display:flex;align-items:center;gap:12px;margin-top:14px}
+.target-line select{font:inherit;background:white;border:1px solid #a2b4ab;border-radius:10px;padding:8px 12px;color:#104638}
+#target-answer{background:#e8f5ed;color:#104638;line-height:1.6;font-weight:700;padding:12px 14px;border-radius:10px;margin:12px 0}
 </style>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
@@ -30,15 +33,16 @@ gtag('config','G-TKC505GRGB');
 </head><body data-tool="winrate">
 <header><a href="/">축구창고</a></header><nav aria-label="주요 메뉴"><a href="/tools/">축구 도구</a><a href="/mag/">매거진</a><a href="/#intl">뉴스</a></nav>
 <main><div class="intro"><span>TEAM STATS　 /　 승·무·패</span><h1>축구 승률 계산기</h1>
-<p>승률 = 승리 수 ÷ 전체 경기 수 × 100</p><p>무승부도 전체 경기 수에 포함합니다.</p></div>
+<p>승률 = 승리 수 ÷ 전체 경기 수 × 100</p><p>6승 3무 1패라면 무승부까지 10경기입니다. 6승을 10으로 나누면 승률은 <strong>60%</strong>입니다.</p></div>
 <section class="box" aria-label="승률과 승점 계산">
 <form id="calculator" novalidate>
 <div class="fields"><label>승리<input name="w" type="number" inputmode="numeric" min="0" max="10000" step="1" value="6" required></label><label>무승부<input name="d" type="number" inputmode="numeric" min="0" max="10000" step="1" value="3" required></label><label>패배<input name="l" type="number" inputmode="numeric" min="0" max="10000" step="1" value="1" required></label></div>
+<label class="target-line">목표 승률<select id="goal" name="goal"><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90%</option></select></label>
 <div class="buttons"><button type="submit">결과 확인</button><button id="sample" class="soft" type="button">예시 넣기</button><button id="zero" class="soft" type="button">초기화</button></div>
 </form>
 <p id="error" role="alert"></p>
 <div id="result" hidden><div aria-live="polite"><p id="record"></p><div class="stats"><div>승률 <b id="rate"></b></div><div>승점 <b id="points"></b></div><div>경기당 승점 <b id="ppg"></b></div></div>
-<p class="fine" id="equation"></p></div>
+<p class="fine" id="equation"></p><p id="target-answer"></p></div>
 <h2>다음 한 경기 후에는?</h2>
 <table aria-label="다음 경기 결과에 따른 기록 변화"><thead><tr><th>다음 경기</th><th>승률</th><th>승점</th><th>경기당 승점</th></tr></thead><tbody id="forecast"></tbody></table>
 </div>
@@ -61,6 +65,10 @@ function metrics(w,d,l){
  const games=w+d+l,pts=3*w+d;
  return {games,pts,rate:pct(w,games),ppg:(pts/games).toFixed(2),unbeaten:pct(w+d,games)};
 }
+function needed(w,games,goal){
+ // (w + n) / (games + n) >= goal / 100
+ return Math.max(0,Math.ceil((goal*games-100*w)/(100-goal)));
+}
 function calc(){
  const a=fields.map(el=>el.valueAsNumber);
  const error=a.some(n=>!Number.isInteger(n)||n<0||n>10000)?'승·무·패에 각각 0부터 10,000까지 정수를 입력하세요.':!a.some(Boolean)?'아직 경기가 없어 승률을 계산할 수 없어요. 한 경기 이상 입력하세요.':'';
@@ -73,6 +81,8 @@ function calc(){
  $('points').textContent=m.pts+'점';
  $('ppg').textContent=m.ppg;
  $('equation').textContent='승률 '+w+' ÷ '+m.games+' × 100 = '+m.rate+'　·　무패율 '+m.unbeaten;
+ const goal=Number($('goal').value), n=needed(w,m.games,goal);
+ $('target-answer').textContent=n===0?'목표 승률 '+goal+'%를 이미 달성했어요.':'목표 '+goal+'%까지 '+(n===1?'다음 경기에서 1승':n+'연승')+'이 필요해요. ('+(m.games+n)+'경기 중 '+(w+n)+'승 · '+pct(w+n,m.games+n)+')';
  $('forecast').replaceChildren();
  ['승리','무승부','패배'].forEach((label,i)=>{
    const n=metrics(...a.map((x,j)=>x+Number(i===j)));
@@ -84,7 +94,8 @@ function calc(){
 }
 form.addEventListener('input',calc);
 form.onsubmit=e=>{e.preventDefault();if(calc()){track('tool_complete');result.scrollIntoView({block:'nearest'})}};
-function set(values){fields.forEach((el,i)=>el.value=values[i]);form.dispatchEvent(new Event('input',{bubbles:true}));}
+$('goal').onchange=()=>track('winrate_goal_change');
+function set(values){$('goal').value='70';fields.forEach((el,i)=>el.value=values[i]);form.dispatchEvent(new Event('input',{bubbles:true}));}
 $('sample').onclick=()=>set([6,3,1]);
 $('zero').onclick=()=>{set([0,0,0]);fields[0].focus();fields[0].select()};
 calc();
