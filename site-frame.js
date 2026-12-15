@@ -434,3 +434,50 @@ window.ccExtraPlayers40=async(raw=false)=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init)
  else init()
 })()
+
+;(()=>{
+ async function show(){
+  const host=document.querySelector('#results[data-id],#atlas34[data-player] #career36')
+  if(!host||document.getElementById('career47'))return
+  const key=host.dataset.id||host.parentElement.dataset.player
+  if(!key)return
+  const res=await fetch('/teams/data41/season47/careers.json',{cache:'no-cache',signal:AbortSignal.timeout(7500)})
+  if(!res.ok)return
+  const data=(await res.json())[key]
+  if(!data?.rows?.length||!/^\d+$/.test(data.id)||document.getElementById('career47'))return
+  const mk=(tag,t)=>{const e=document.createElement(tag);e.textContent=t??'–';return e}
+  const block=mk('details','');block.id='career47'
+  block.append(mk('summary','시즌별 기록 · 이적 이력'))
+  const {form,rows,moves}=data
+  if(form?.length){
+   const sum=i=>form.reduce((total,row)=>total+row[i],0)
+   block.append(mk('h3','소속팀 최근 '+form.length+'경기 출전'),mk('p',sum(0)+'분 · '+sum(1)+'골 · '+sum(2)+'도움'))
+  }
+  const local=name=>({'Beşiktaş':'베식타시','Genk':'헹크','Celtic':'셀틱','Tottenham':'토트넘','LAFC':'LAFC','Los Angeles FC':'LAFC','Atlético Madrid':'아틀레티코 마드리드','Mallorca':'마요르카','Valencia':'발렌시아','Paris Saint-Germain':'PSG','Bayern München':'바이에른 뮌헨','Napoli':'나폴리','Fenerbahçe':'페네르바체','FC Porto':'포르투','Feyenoord':'페예노르트','Wolverhampton Wanderers':'울버햄프턴','Schalke 04':'샬케 04','Darmstadt':'다름슈타트','Mainz 05':'마인츠','Stoke City':'스토크 시티','Birmingham City':'버밍엄 시티'}[name]||ccKo44(name))
+  block.append(mk('h3','시즌별 성인팀 기록'),mk('small','유럽·북미 구단별 대회 합산 · 미제공 항목은 – 표시'))
+  const table=mk('table','')
+  table.setAttribute('aria-label','시즌별 출전과 공격포인트')
+  for(const [i,values] of [['시즌','출전','골','도움'],...rows].entries()){
+   const tr=table.insertRow()
+   if(!i){for(const label of values)tr.append(mk('th',label));continue}
+   const [season,club,...stats]=values,cell=mk('td',season)
+   cell.append(mk('small',local(club)));tr.append(cell)
+   for(const value of stats)tr.append(mk('td',value))
+  }
+  block.append(table)
+  if(moves.length){
+   block.append(mk('h3','최근 이적 이력'))
+   for(const [date,from,to,loan] of moves){
+    const line=mk('div','')
+    line.append(mk('small',date.replaceAll('-','.')+(loan?' · 임대':'')),mk('b',local(from)+' → '+local(to)))
+    block.append(line)
+   }
+  }
+  const link=mk('a',data.day+' 기준 · 풋몹 원문 ↗')
+  link.href='https://www.fotmob.com/players/'+data.id;link.target='_blank';link.rel='noopener noreferrer'
+  block.append(link);host.after(block)
+ }
+ const init=()=>show().catch(()=>{})
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
+ else init()
+})()

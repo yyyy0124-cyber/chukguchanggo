@@ -45,3 +45,22 @@ test('refreshing the data preserves the requested filter rather than reverting t
   assert.equal(refreshed.length,1);
   assert.equal(refreshed[0].title,'K리그1 이번 주 일정');
 });
+
+test('exclude other sports before assigning a section, even in the all tab',()=>{
+  const {football}=require('../news-filters.js');
+  for (const title of ['프로배구 국가대표팀 영입','V‐리그 챔피언스리그','김민재, 대한항공 블로킹 5개','흥국생명 3-0 승리','V 리그 새 스타','손흥민 닮은 야구 선수','KOVO 이적 소식']) {
+    const row={title,category:'intl'};
+    assert.equal(football(row),false);
+    for(const key of ['all','intl','korean','transfer','national'])assert.deepEqual(select([row],key),[]);
+  }
+  assert.equal(football({title:'김민재 10득점'}),false);
+  assert.equal(football({title:'김민재, 분데스리가 선발'}),true);
+  assert.equal(football({title:'축구 대표팀',summary:'V-리그 배구'}),false);
+});
+
+test('the archived overseas headlines contain no volleyball or sports promotion',()=>{
+  const file=require('node:path').join(__dirname,'../news/2026-10-09/index.html');
+  const html=require('node:fs').readFileSync(file,'utf8');
+  assert.doesNotMatch(html,/김연경|토토티비/);
+  assert.match(html,/Haaland/);
+});

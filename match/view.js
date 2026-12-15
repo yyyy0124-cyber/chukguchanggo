@@ -117,6 +117,10 @@
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
   content+='<p class="note33">'+date(window.ccPulse?.games[key]?ccPulse.days[c]:'2026-12-15')+' 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
   main.insertAdjacentHTML('beforeend',content+links)
+  if(done&&detail.goals){
+   const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccKo44?.(name)||name,kind]),detail.s?.['슈팅'])
+   if(note){note.id='recap47';main.querySelector('.hero33').after(note)}
+  }
   window.ccReport36?.(detail,home.name,away.name)
   window.ccLive?.watch(key,games[key])
   window.ccGameExtras?.(key,games[key],detail,games,records)

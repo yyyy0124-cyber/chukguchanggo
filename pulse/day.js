@@ -189,6 +189,29 @@
   d.append(node('p','muted38','경기 당시 제공된 정보로, 복귀 시점은 달라질 수 있습니다.'))
   root.append(d)
  }
+ // Find the last goal that broke a tie, or the final equaliser.
+ function review(names,score,goals,shots){
+  if(score.length!==2||!score.every(n=>Number.isInteger(n)&&n>=0))return
+  const counts=[0,0],tie=score[0]===score[1]
+  let decisive,behind=false
+  const winner=Number(score[1]>score[0])
+  for(const [minute,side,who,kind] of goals){
+   if(![0,1].includes(side))return
+   if(counts[0]===counts[1]||tie)decisive=[minute,side,who,kind]
+   counts[side]++
+   if(counts[winner]<counts[1-winner])behind=true
+  }
+  if(counts.join()!==score.join())return
+  const p=node('p','auto47')
+  p.append(node('b','','자동 리뷰 · '+(tie?score[0]?'무승부':'무득점 무승부':names[winner]+(behind?' 역전승':' 승리'))))
+  if(decisive){
+   const [at,side,who,kind]=decisive
+   const play=kind==='자책골'?'상대 자책골':(who||names[side])+(kind==='PK 득점'?' 페널티킥':'')
+   p.append(node('span','',at+' '+play+' · '+(tie?'동점골':'결승골')))
+  }
+  if(shots?.length===2&&shots.every(n=>Number.isInteger(n)&&n>=0))p.append(node('small','','슈팅  '+names[0]+' '+shots[0]+' – '+shots[1]+' '+names[1]))
+  return p
+ }
  function summary(r,root){
   const labels=r.kr.map(p=>{
    const stat=r.stats.find(v=>v[1]===p[1])
@@ -200,9 +223,15 @@
   const top=node('div','recap38')
   const head=node('div','head38')
   head.append(node('b',live(r)?'live38':'',r.state==='post'?'경기 요약':status(r)),node('small','', 'FotMob · '+date(r.checked)+' 확인'))
-  top.append(head,...labels)
+  top.append(head)
+  if(r.state==='post'&&r.complete){
+   const shots=r.shots?.length?[0,1].map(i=>r.shots.filter(s=>s[0]===i).length):null
+   const note=review(r.names,r.score,r.events.filter(goal).map(e=>[minute(e),e[2],e[4],e[3]]),shots)
+   if(note)top.append(note)
+  }
+  top.append(...labels)
   if(r.state!=='pre'){
-   if(!r.score.some(Boolean))top.append(node('p','muted38',r.state==='post'?'양 팀 모두 득점 없이 경기를 마쳤습니다.':'아직 득점이 없습니다.'))
+   if(!r.score.some(Boolean)){if(r.state!=='post')top.append(node('p','muted38','아직 득점이 없습니다.'))}
    else if(r.complete){
     const tally=[0,0]
     for(const e of r.events.filter(goal)){
@@ -431,7 +460,7 @@
   }
  }
  function render(){detail();lists()}
- window.ccDay={favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ window.ccDay={review,favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
  document.addEventListener('cc-day',render)
  for(const event of ['cc-favorites','cc-clubs'])document.addEventListener(event,lists)
  document.addEventListener('cc-live-tick',render)

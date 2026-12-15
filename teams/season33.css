@@ -51,3 +51,8 @@ body.cc-site #league33{width:100%;margin:9px 0;padding:11px;border-radius:10px;b
 .club41 .pitch43 em{color:#ffe0a9}
 .club41 .form43{display:grid;align-items:center;grid-template-columns:42px 1fr auto 18px;gap:8px;font-size:14px;text-decoration:none;color:var(--cc-fg);border-bottom:1px solid var(--cc-line);min-height:40px}
 .club41 .form43 strong{color:var(--cc-key)}
+
+.club41 .record47{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;justify-content:space-between;margin:14px 0;font-size:14px}
+.club41 .record47 span{color:var(--cc-sub)}
+.club41 .roles47{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.club41 .roles47 button{font-size:12px;padding:5px 1px;min-height:40px;white-space:nowrap;min-width:0}

@@ -109,3 +109,53 @@ html body #sg-home #match-centre[data-mode]>.head21{margin:0 0 14px!important}
 html body #sg-home #match-centre[data-mode] #score-content{margin-top:12px!important}
 html body #sg-home #match-centre #board38{margin-bottom:8px}
 html body #sg-home #lead42 .press a:focus-visible{outline:3px solid #c5fd60;outline-offset:-4px}
+
+html body #sg-home #match-centre:is([data-mode=leaders],[data-mode=calendar]) :is(#board38,#now34,#score-content,#league-choices),#hub47[hidden]{display:none!important}
+html body #sg-home #games42 button{min-width:0;min-height:40px;padding:7px clamp(3px,1vw,12px);font-size:clamp(12px,3.45vw,14px);letter-spacing:-.035em}
+#hub47{padding:12px;border:1px solid var(--cc-line);border-radius:16px;background:var(--cc-card);color:var(--cc-fg);font:600 14px/1.45 var(--cc-font);font-variant-numeric:tabular-nums}
+#hub47 :is(input,button,select){color:inherit;min-width:0;border:1px solid var(--cc-line);padding:7px;border-radius:10px;background:var(--cc-card);cursor:pointer;min-height:42px;font:inherit}
+#hub47>select{width:100%}
+#hub47 .picker47{display:grid;grid-template-columns:44px 1fr 44px;gap:6px}
+#hub47 .picker47 button{font-size:22px;padding:0}
+#hub47 input{width:100%;text-align:center;font-size:16px}
+#hub47 .bar47{display:flex;gap:4px;margin:10px 0}
+#hub47 .bar47 button{flex:1 auto;white-space:nowrap}
+#hub47 .bar47 select{flex:2 1 36%;width:36%}
+#hub47 [aria-pressed=true],#hub47 .hot47,#hub47 li b{background:var(--cc-soft);color:var(--cc-key)}
+#hub47 small{display:block;font-size:12px;color:var(--cc-sub);font-weight:500}
+#hub47 h3{margin:15px 0 5px;padding:8px 10px;background:var(--cc-soft);border-radius:8px;color:var(--cc-fg);font-size:14px}
+#hub47 a{color:inherit;text-decoration:none;display:grid;align-items:center;min-height:54px;padding:9px 0;gap:7px;overflow-wrap:anywhere}
+#hub47 a:hover{background:var(--cc-soft)}
+#hub47 .match47{grid-template-columns:51px 1fr 44px 1fr}
+#hub47 .match47>span{display:flex;align-items:center;gap:6px;word-break:keep-all;min-width:0}
+#hub47 .match47>span:first-of-type{text-align:right;justify-content:flex-end}
+#hub47 .match47 b{text-align:center}
+#hub47 .mark47{display:inline-flex;flex:0 0 22px;align-items:center;justify-content:center}
+#hub47 .mark47>*{width:22px!important;height:22px!important;margin:0!important}
+#hub47 ol{margin:8px 0 0;padding:0;list-style:none}
+#hub47 li{list-style:none}
+#hub47 li a{grid-template-columns:24px 26px minmax(0,1fr) auto}
+#hub47 li b{border-radius:8px;padding:5px 8px}
+#hub47 :is(a+a,li+li){border-top:1px solid var(--cc-line)}
+@media(max-width:480px){
+ #hub47{padding:10px;font-size:13px}
+ #hub47 .match47{grid-template-columns:1fr 48px 1fr;gap:4px}
+ #hub47 .match47 small{grid-area:1/2;text-align:center;align-self:start;font-size:11px}
+ #hub47 .match47 b{grid-area:1/2;align-self:end;padding-top:16px}
+ #hub47 .match47>span{gap:4px}
+ #hub47 .match47>span:last-child{grid-column:3}
+ #hub47 .bar47:has(select){display:grid;grid-template-columns:repeat(3,1fr) 2.3fr}
+ #hub47 .bar47 select{width:100%}
+}
+
+@media(hover:none){
+ html body.cc-site nav#main-navigation:has(a[aria-current=page]) ul li a[data-nav]:not(.on):not([aria-current]){box-shadow:none!important;color:#c4d5ce!important}
+}
+#hub47 .mark47>.fixture-mark31{--slot:22px!important}
+html body #sg-home #hub47 h3{font-size:14px!important;min-height:0!important;line-height:1.4!important;padding:8px 10px!important}
+#hub47 li> a{min-height:56px}
+#games42,#hub47{scroll-margin-top:75px}
+@media(max-width:360px){
+ html body #sg-home #games42 button{padding-inline:1px;min-height:42px}
+ #hub47 .bar47 select{font-size:12px}
+}

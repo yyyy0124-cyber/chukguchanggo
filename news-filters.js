@@ -13,7 +13,19 @@
   const activeDeal = /영입\s?(?:확정|완료|발표)|이적\s?(?:확정|합의|임박|협상)|완전\s?이적|임대\s?이적|재계약\s?(?:체결|합의|발표)|계약\s?연장|이적설|영입설/i;
   const commercial = /스폰서|스폰서십|후원\s?계약|중계권|파트너십|공식\s?파트너|광고\s?계약|용품\s?계약|유니폼\s?계약/i;
   const staff = /감독|코치|사령탑|선임|경질/i;
+  function blocked(article) {
+    const text = [article.title||article.t,article.category,article.tag,article.summary]
+      .join(' ').normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff·‐‑–—-]/g,'');
+    return /토토티비|배구|브이리그|V리그|KOVO|FIVB|volleyball|VNL대회|세트스코어|세트포인트|서브에이스|블로킹|아웃사이드히터|아포짓|미들블로커|풀세트|김연경|허수봉|모마바소코|빅스톰|우리카드우리WON|도로공사하이패스|스파이크서브|세터진|서브득점|흥국생명|현대캐피탈|페퍼저축은행|OK저축은행|OK금융그룹|KB손해보험|대한항공점보스|한국전력빅스톰|정관장레드스파크스|GS칼텍스|IBK기업은행|현대건설힐스테이트|핑크스파이더스|야구|농구|골프|프로농구|KBO리그|WKBL|프로테니스/i.test(text)
+      || /\/(?:volley(?:ball)?|baseball|basketball|kovo|v-league)(?:[/?#.]|$)/i.test(article.url||article.l||article.href||article.link||'');
+  }
+  function football(article) {
+    if (blocked(article)) return false;
+    const title = String(article.title||article.t||'').normalize('NFKC').replace(/ - [^-]+$/,'');
+    return foreignTopic.test(title.replace(/월드컵|world cup|메시지|허리케인/gi,"")) || /축구|K\s?리그|J\s?리그|프리메라리가|챔스|유로파리그|FC서울|울산HD|득점왕.*골|골키퍼|멀티골|해트트릭|프리킥|페널티킥|결승골|동점골|선제골|이적료.*유로|손흥민|이강인|오현규|황희찬|음바페|홀란드|비니시우스|벨링엄|살라흐|해리\s?케인|아스널|맨체스터|리버풀|바이에른|도르트문트|인터밀란|유벤투스|AC밀란|나폴리|아틀레티코|브라이턴|뉴캐슬|프리미어리그|soccer|football|premier league|bundesliga|laliga/i.test(title);
+  }
   function classify(article) {
+    if (blocked(article)) return {korean:false, domestic:false, intl:false, transfer:false, national:false};
     const title = String(article.title || article.t || '').normalize('NFKC');
     const summary = String(article.summary || '').normalize('NFKC');
     // A player's friend/replacement is not necessarily a Korean player.
@@ -34,10 +46,10 @@
     return {korean, domestic, intl:intl&&!national, transfer, national};
   }
   function select(articles, filter, limit = 4) {
-    const rows = articles.map(article => ({...article, topics:classify(article)}));
+    const rows = articles.filter(n=>!blocked(n)).map(article => ({...article, topics:classify(article)}));
     return rows.filter(n => filter === 'all' || (n.topics[filter] === true && !(filter === 'domestic' && n.topics.national))).sort((a,b) =>
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || a.title.localeCompare(b.title,'ko')
     ).slice(0,limit);
   }
-  return {classify,select};
+  return {classify,select,blocked,football};
 });

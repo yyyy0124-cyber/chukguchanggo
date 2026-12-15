@@ -27,7 +27,9 @@ window.renderTransfers33=(root,portrait)=>{
  for(const s of [...new Set([...items,...reports].flatMap(x=>[x.src,x.to]))].sort((a,b)=>a.localeCompare(b,'ko')))team.add(new Option(s,s))
  team.insertBefore(new Option('전체 구단','',true,true),team.firstChild)
  const mode=new URLSearchParams(location.search).get('club')
- if([...team.options].some(o=>o.value===mode))team.value=mode
+ const target=mode||window.ccClubs30?.[params.get('squad')]?.name
+ const chooseTeam=name=>[...team.options].find(o=>name&&clean(o.value)===clean(name))?.value||''
+ team.value=chooseTeam(target)
  for(const k of ['전체 유형','영입','방출','완전 이적','임대','한국 선수','금액 확인'])type.add(new Option(k,k))
  const link=(href,text)=>{const a=el('a',text);a.href=href;return a}
  const badge=(name,id)=>id?link('/teams/'+id+'/',name):el('span',name)
@@ -46,7 +48,7 @@ window.renderTransfers33=(root,portrait)=>{
   d.append(el('small',(official?'공식 출처':'연결된 보도 1건')+' · '+domain))
   return d
  }
- const byTeam=x=>!team.value||[x.src,x.to].includes(team.value)
+ const byTeam=x=>!team.value||[x.src,x.to].some(n=>clean(n)===clean(team.value))
  const openReports=reports.filter(x=>!items.some(v=>v.name===x.name&&v.to===x.to))
  const trust=(x,official)=>{
   const info=el('div',null,'trust43')
@@ -87,7 +89,7 @@ window.renderTransfers33=(root,portrait)=>{
    return
   }
   const club=team.value,what=type.value
-  const filtered=items.filter(x=>hit(x)&&(!club||[x.src,x.to].includes(club)))
+  const filtered=items.filter(x=>hit(x)&&byTeam(x))
   const incoming=filtered.filter(x=>x.to===club).length
   const list=filtered.filter(x=>what==='전체 유형'||x.type===what||what==='한국 선수'&&x.player||what==='금액 확인'&&x.fee!=='금액 미확인'||what==='영입'&&(!club||x.to===club)||what==='방출'&&(!club||x.src===club))
   status.textContent=(club?club+' · 영입 '+incoming+'건 · 방출 '+(filtered.length-incoming)+'건':'2026년 주요 이적')+'　'+list.length+'건 표시'
@@ -112,7 +114,13 @@ window.renderTransfers33=(root,portrait)=>{
  if([...type.options].some(o=>o.value===params.get('type')))type.value=params.get('type')
  reset.onclick=()=>{search.value='';team.value='';type.selectedIndex=0;active=modes[0];draw();search.focus()}
  search.oninput=draw
- team.onchange=type.onchange=draw
+ function preferAvailable(){
+  const available=m=> (m===modes[0]?items:openReports.filter(r=>r.stage===m)).some(x=>byTeam(x)&&hit(x))
+  if(team.value&&!available(active))active=modes.find(available)||modes[0]
+ }
+ if(!params.has('stage'))preferAvailable()
+ team.onchange=()=>{type.selectedIndex=0;preferAvailable();draw()}
+ type.onchange=draw
  menu.append(team,type)
  const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'),link('/teams/','구단 찾기 →'))
  root.append(title,actions,stage,menu,status,help,grid)
@@ -168,8 +176,17 @@ window.renderTransfers33=(root,portrait)=>{
   }
   choose.onchange=()=>{
    const url=new URL(location.href);url.searchParams.set('squad',choose.value);history.replaceState(null,'',url.href)
+   const value=chooseTeam(directory[choose.value]?.name)
+   if(value){team.value=value;type.selectedIndex=0;preferAvailable();draw()}
    filter=0;loadMoves()
   }
+  team.addEventListener('change',()=>{
+   const matched=options.find(([,c])=>clean(c.name)===clean(team.value))
+   if(!matched){details.open=false;return}
+   choose.value=matched[0];filter=0
+   if(details.open)loadMoves()
+  })
+  reset.addEventListener('click',()=>{details.open=false;choose.value='arsenal'})
   details.append(summary,choose,bar,result);title.after(details)
   details.ontoggle=()=>{if(details.open)loadMoves()}
   if(chosen&&choose.value===chosen)details.open=true

@@ -175,6 +175,12 @@
   body.replaceChildren()
   if(!i){
    const stats=mk('div','','stats41')
+   const r=window.ccSeason34?.[file]?.table?.[slug]
+   if(r?.length>=10&&r[1]===r[5]+r[6]+r[7]){
+    const record=mk('div','','record47')
+    record.append(mk('b',r[1]+'경기 · '+r[5]+'승 '+r[6]+'무 '+r[7]+'패'),mk('span',r[8]+'득점 '+r[9]+'실점'))
+    body.append(record)
+   }
    d.stats.forEach((v,j)=>{
     if(!Number.isFinite(v))return
     const e=mk('div')
@@ -184,12 +190,28 @@
    body.append(stats, mk('small','소속 리그 기준 · 기대득점과 기대실점은 누적 수치'))
   }else if(i===1){
    const input=mk('input');input.type='search';input.placeholder='이름 또는 등번호';input.setAttribute('aria-label','선수단 검색')
-   body.append(input)
+   const filter=mk('div','','tabs41 roles47')
+   filter.setAttribute('role','group');filter.setAttribute('aria-label','포지션 필터')
+   let selected=''
+   for(const [key,label] of Object.entries({'':'전체',keepers:'GK',defenders:'DF',midfielders:'MF',attackers:'FW'})){
+    const count=key?members.filter(p=>p[0]===key).length:members.length
+    const b=mk('button',label+(key?' '+count:''));b.type='button'
+    b.setAttribute('aria-label',(groups[key]||'전체')+' '+count+'명')
+    b.setAttribute('aria-pressed',String(!key))
+    b.onclick=()=>{
+     selected=key
+     for(const item of filter.children)item.setAttribute('aria-pressed',String(item===b))
+     input.oninput()
+    }
+    filter.append(b)
+   }
+   body.append(input,filter)
    const results=mk('div');body.append(results)
    input.oninput=()=>{
     const term=input.value.toLowerCase().trim()
     results.replaceChildren()
     for(const [group,title] of Object.entries(groups)){
+     if(selected&&group!==selected)continue
      const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||window.ccKo44?.(name)?.includes(term)||String(no??'')===term))
      if(!squad.length)continue
      results.append(mk('h3',title+' · '+squad.length))

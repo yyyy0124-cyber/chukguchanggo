@@ -54,4 +54,10 @@ def run():
             if jobs and old:path.write_text(compact(old)+'\n')
             print(key,len(old),'squads;',sum(len(v['roster']) for v in old.values()),'people;',sum(bool(v['moves']) for v in old.values()),'transfers;',sum(any(v['stats']) for v in old.values()),'team stats')
     if len(failed)>20:raise ValueError('Club data provider unavailable')
-if __name__=='__main__':run()
+if __name__=='__main__':
+    run()
+    try:
+        import season47
+        season47.run()
+    except Exception as exc:
+        print('::warning::Season snapshots retained',str(exc)[:100])

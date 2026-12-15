@@ -89,12 +89,13 @@
  function sections(){
    const centre=find('#match-centre'),league=find('#league-choices')
    if(centre&&league){
-     const tabs=choices('games42','경기 보기',[['day','주요 경기'],['fixtures','리그 일정'],['table','순위표']],key=>{centre.dataset.mode=key})
+     const tabs=choices('games42','경기 보기',[['day','주요 경기'],['fixtures','리그 일정'],['table','순위표'],['calendar','달력'],['leaders','개인 순위']],key=>{centre.dataset.mode=key;window.ccSeason47?.(key)})
      centre.querySelector('.head21').after(tabs)
      const showFixtures=()=>{if(centre.dataset.mode==='day')tabs.children[1].click()}
      for(const a of document.querySelectorAll('a[data-nav=matches],#quick42 a[href="#matches"]'))a.addEventListener('click',showFixtures)
      window.addEventListener('hashchange',()=>{if(location.hash==='#matches')showFixtures()})
-     tabs.children[location.hash==='#matches'?1:0].click()
+     const view=new URLSearchParams(location.search).get('view')
+     tabs.children[view==='calendar'?3:view==='leaders'?4:location.hash==='#matches'?1:0].click()
    }
    const players=find('.expats21')
    if(players){

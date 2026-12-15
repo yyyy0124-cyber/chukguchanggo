@@ -6,6 +6,7 @@
  let tab='all',count=6,busy=false
  const node=(s,t)=>{const el=document.createElement(s);el.textContent=t;return el}
  function add(type,date,title,url,from){
+  if(!window.SGNewsFilters||SGNewsFilters.blocked({title,url}))return
   const ms=Date.parse(date.length===10?date+'T00:00:00+09:00':date)
   if(!title||!Number.isFinite(ms)||ms>Date.now()+300000||!/^https:\/\/[a-z0-9.-]+\/|^\/(news|mag)\//i.test(url))return
   const key=title.normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]/g,'')
@@ -43,11 +44,11 @@
  async function update(){
   if(busy||document.hidden)return
   busy=true;render()
-  const queries={intl:'해외축구',domestic:'K리그',korean:'유럽파 축구 손흥민 OR 이강인 OR 김민재',transfer:'축구 이적 영입',national:'한국 축구 국가대표팀'}
+  const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:'한국 축구 국가대표팀'}
   await Promise.allSettled([
    load('/news/feed34.json').then(rows=>rows.forEach(row=>add(...row))),
    load('/players/overseas.json').then(d=>{for(const p of d.players)for(const x of p.news||[])add('korean',x.date,x.title,x.url,x.source)}),
-   ...Object.entries(queries).map(async([id,q])=>{
+   ...([...Object.entries(queries),['intl','축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'],['intl','축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)']]).map(async([id,q])=>{
     const feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=ko&gl=KR&ceid=KR:ko'
     const data=await load('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed))
     for(const x of data.items||[]){
@@ -56,7 +57,8 @@
      if(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(t))t+='Z'
      if(Date.parse(t)<Date.now()-72*3600000)continue
      const parts=x.title.split(' - '),from=parts.length>1?parts.pop():'Google 뉴스'
-     add(id,t,parts.join(' - '),x.link,from)
+     const title=parts.join(' - '),summary=String(x.description||'').replace(/<[^>]*>/g,' ').slice(0,400)
+     if(window.SGNewsFilters?.football({title,summary,url:x.link}))add(id,t,title,x.link,from)
     }
    })
   ])
