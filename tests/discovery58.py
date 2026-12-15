@@ -28,7 +28,8 @@ class Head(HTMLParser):
         self.close()
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
-        if tag=='head':self.head=True
+        if tag in ('head','html'):self.head=True
+        if tag=='body':self.head=False
         if tag=='h1':self.h1+=1
         if tag=='title' and self.head:self.in_title=True
         if tag=='link' and 'canonical' in a.get('rel','').split() and self.head:self.canon.append(a.get('href',''))
@@ -70,7 +71,8 @@ def audit():
     ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
     urls=[x.findtext(ns+'loc','') for x in listing.findall(ns+'url')]
     check(urls and len(set(urls))==len(urls),'sitemap count','sitemap.xml')
-    check(BASE+'/' in urls,'homepage omitted','sitemap.xml')
+    for p in ('/','/privacy.html','/contact.html','/player-photos/'):
+        check(BASE+p in urls,'missing public page',p)
     for x in listing.findall(ns+'url'):
         if x.find(ns+'lastmod') is None:continue
         try:day=datetime.fromisoformat(x.findtext(ns+'lastmod')).date()
@@ -78,6 +80,9 @@ def audit():
         check(day and day<=datetime.now(KST).date(),'lastmod',x.findtext(ns+'loc'))
     robots=(ROOT/'robots.txt').read_text()
     check('Sitemap: '+BASE+'/sitemap.xml' in robots,'sitemap declaration','robots.txt')
+    check(not re.search(r'(?im)^\s*Disallow:\s*/\s*(?:#.*)?$',robots),'site-wide exclusion','robots.txt')
+    slot=re.search(r'''^\s*const slot=['"]([^'"]*)['"]''',(ROOT/'news/match28.js').read_text(),re.M)
+    check(slot and re.fullmatch(r'(?:\d{10})?',slot[1]),'invalid manual slot','news/match28.js')
     ids=[re.sub(r'\s','',s.split('#')[0]).lower() for s in (ROOT/'ads.txt').read_text().splitlines()]
     check(ids.count('google.com,'+PUB+',direct,f08c47fec0942fa0')==1,'seller','ads.txt')
     feed=ET.parse(ROOT/'news/feed.xml').findall('channel/item')
@@ -115,8 +120,7 @@ def audit():
         if h.h1!=1:review['h1='+str(h.h1)].append(path)
         check(all(isinstance(d,dict) for d in h.structured),'invalid structured data',path)
         docs=[d for d in h.structured if isinstance(d,dict)]
-        if not docs:review['no schema'].append(path)
-        if docs and not any(url in [d.get('url'),d.get('mainEntityOfPage'),d.get('@id')] for d in docs):review['schema url'].append(path)
+        check(any(url in [d.get('url'),d.get('mainEntityOfPage'),d.get('@id')] for d in docs),'schema url',path)
         if path=='/':
             for k in ['google-site-verification','naver-site-verification']:check(h.tag(k),k,path)
             check(any(d.get('@type')=='WebSite' and d.get('name')=='축구창고' and d.get('url')==url for d in docs),'site name',path)
@@ -127,10 +131,10 @@ def audit():
             ads.append(path)
             check(len(h.ads)==1 and all(head and 'async' in a and a.get('src')==SCRIPT and a.get('crossorigin')=='anonymous' for head,a in h.ads),'publisher tag',path)
             for key in ('/privacy.html','/contact.html'):
-                if key not in html:review['missing '+key].append(path)
+                check(key in html,'missing '+key,path)
         if h.slots:review['inline ad'].append(path)
-        if path=='/' or url in links:check(h.ads,'publisher missing',path)
-        if path.startswith(('/live/','/players/compare/','/players/today/','/my/','/tools/my-records/')):check(not h.ads and not h.slots,'ad in utility page',path)
+        if path in ('/','/mag/gwangju-seoul-e-2026/','/mag/palace-united-2026/') or url in links:check(h.ads,'publisher missing',path)
+        if path.startswith(('/privacy.html','/contact.html','/player-photos/','/live/','/players/compare/','/players/today/','/my/','/tools/my-records/')):check(not h.ads and not h.slots,'ad in utility page',path)
     count=0
     for f in ROOT.rglob('*.html'):
         if f in pages or any(s.startswith(('_','.')) or s=='node_modules' for s in f.relative_to(ROOT).parts):continue
@@ -138,7 +142,7 @@ def audit():
         path=f.relative_to(ROOT).as_posix()
         if h.blocked():
             count+=1
-            if h.ads or h.slots:review['ad code on noindex'].append(path)
+            if h.ads or h.slots:bad['ad code on noindex'].append(path)
         elif h.canon and local(h.canon[0])==f:review['indexable outside sitemap'].append(path)
         else:review['other unpublished path'].append(path)
     for group,what in [(titles,'duplicate title'),(desc,'duplicate description')]:

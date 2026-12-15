@@ -87,3 +87,13 @@ html[data-theme=light] :is(.bar57,.legend57) .brief{background:#b25012}
 .legend57 i{display:inline-block;width:9px;height:9px;border-radius:50%}
 #state57 small{display:block;margin-top:2px}
 #behavior57 .row57 .cell57:nth-last-child(2) b{white-space:normal}
+
+#publishing58{scroll-margin-top:18px}
+#publishing58 section{min-width:0}
+#publishing58 [aria-live]{margin-bottom:12px}
+.row58{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.row58 span{color:inherit}
+.row58 strong{font-size:12px;white-space:nowrap}
+.row58 a{grid-column:1/-1;font-size:12px;text-decoration:underline}
+.links58{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px}
+.links58 a{padding:4px 0;text-decoration:underline;text-underline-offset:4px}
