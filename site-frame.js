@@ -452,6 +452,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   rank:'M3 11h5v10H3ZM10 4h5v17h-5ZM17 14h4v7h-4Z',
   ball:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM12 7l5 4-2 5H9l-2-5ZM12 2v5m5 4 4-2m-6 7 3 4m-9-4-3 4m1-9-4-2',
   intl:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM2 12h20M12 2q-10 10 0 20 10-10 0-20',
+  up63:'M5 4h14M12 20V8m-6 6 6-6 6 6',
   domestic:'M3 20V8l4-4h10l4 4v12H3ZM3 9h18M8 20v-6h8v6',
   national:'M5 21V4q3-3 7 0t8 0v10q-4 3-8 0t-7 0'
  }
@@ -464,11 +465,62 @@ window.ccExtraPlayers40=async(raw=false)=>{
   return box
  }
  window.ccIcon42=icon
+ // Re-tapping the current mobile destination returns to the top without a reload.
+ // Subpages retain the route to the parent listing, even when it is highlighted.
+ function mobileReturn(bar){
+  if(!bar)return
+  const mobile=matchMedia('(max-width:760px)')
+  let active=null,queued=false
+  function update(){
+   queued=false
+   let next=null
+   if(mobile.matches&&scrollY>=innerHeight){
+    const a=bar.querySelector('a[aria-current="page"]')
+    if(a&&a.pathname===location.pathname&&(!a.hash||a.hash==='#home'))next=a
+   }
+   if(next===active)return
+   if(active){
+    active.removeAttribute('data-return63')
+    active.removeAttribute('aria-label')
+   }
+   active=next
+   if(!active)return
+   if(!active.querySelector('.return63')){
+    const arrow=icon('up63',21)
+    arrow.classList.add('return63')
+    active.prepend(arrow)
+   }
+   active.dataset.return63=''
+   active.setAttribute('aria-label',active.textContent.trim()+' 맨 위로')
+  }
+  const schedule=()=>{
+   if(!queued){queued=true;requestAnimationFrame(update)}
+  }
+  bar.addEventListener('click',e=>{
+   const a=e.target.closest('a[data-return63]')
+   if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   window.scrollTo({top:0,behavior:'instant'})
+   if(e.detail===0)document.querySelector('#cc-head .logo')?.focus({preventScroll:true})
+   update()
+  })
+  const watch=()=>{
+   if(mobile.matches)addEventListener('scroll',schedule,{passive:true})
+   else removeEventListener('scroll',schedule)
+   schedule()
+  }
+  new MutationObserver(schedule).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']})
+  mobile.addEventListener('change',watch)
+  addEventListener('resize',schedule)
+  addEventListener('pageshow',schedule)
+  watch()
+ }
  function init(){
   const menu=document.getElementById('main-navigation'),head=document.querySelector('#cc-head .topbar')
   if(!menu||!head)return
   const make=(tag,label,cls)=>{const n=document.createElement(tag);n.className=cls||'';if(label)n.textContent=label;return n}
   for(const a of document.querySelectorAll('#sg-bottomnav a[data-nav]'))a.prepend(icon(a.dataset.nav,21))
+  mobileReturn(document.getElementById('sg-bottomnav'))
   const star=make('a','관심 목록','saved42')
   star.href='/?favorites=1';star.prepend(icon('star',17))
   document.getElementById('gs-wrap')?.before(star)
@@ -496,7 +548,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
     if(a.getAttribute('aria-current')==='page')links.children[i].setAttribute('aria-current','page')
     else links.children[i].removeAttribute('aria-current')
    }
-   box.showModal();close.focus()
+   box.showModal();box.scrollTop=0;close.focus({preventScroll:true})
   }
   close.onclick=()=>box.close()
   box.onclick=e=>{if(e.target===box)box.close()}

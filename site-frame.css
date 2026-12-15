@@ -339,3 +339,39 @@ html body.cc-site #cc-head #gs-out :is(button,a):focus-visible{outline:2px solid
  html body.cc-site #cc-head #gs-out .wide62{display:grid;grid-template-columns:repeat(3,1fr)}
 }
 html body.cc-site #cc-head #gs-out .retry62{white-space:normal;overflow-wrap:anywhere}
+
+/* Phones: leave the sticky navigation clear and keep full controls tappable. */
+@media(max-width:760px){
+ html:has(body.cc-site){scroll-padding-top:54px}
+ html body.cc-site #sg-home :is(#match-centre,#sg-newslinks-sec),html body.cc-site #content55{scroll-margin-top:4px}
+ html body.cc-site #cc-head .topbar{flex-wrap:nowrap}
+ html body.cc-site #cc-head .settings{flex:none}
+ html body.cc-site #cc-head :is(#settings-toggle,#cfg-btn),html body.cc-site .menu42 button{min-width:44px;min-height:44px}
+ html body.cc-site #cc-head :is(#settings-panel,#cfg-panel) button{min-height:44px}
+ html body.cc-site .menu42{scroll-padding-top:66px}
+ html body.cc-site .menu42>div:first-child{z-index:1}
+ html body.cc-site #sg-home :is(#slide42,.dots38) button{width:44px!important;height:44px!important}
+ html body.cc-site #sg-home #top38 .dots38:has(button:nth-child(2)){margin-bottom:-4px}
+ html body.cc-site #sg-home :is(.switch42,.bar52,.my-bar,.scope46,.choice41,.prefs48) :is(button,select,a),
+ html body.cc-site :is(.day38 .bar38 button,.day38 .more38,#feed34 .action34,#topics50 button,#my-home .my-row button),
+ html body.cc-site main :is(.fx-controls,.fx-foot,.toggle40,.trendHead43,.rank-tools,.cc-fav-grid,.picker,.hero39,.switch39,.tools39) :is(button,select),
+ html body.cc-site main :is(#club-search,#league33,#copy,.nav39 a,.cc-related a,summary){
+   box-sizing:border-box;min-height:44px!important;min-width:44px
+ }
+ html body.cc-site #sg-home #games42 button{min-width:44px}
+ html body.cc-site #sg-home #my-home .my-bar .my-schedule{align-items:center}
+ html body.cc-site main :is(.nav39 a,.fx-help summary,.info39 summary,.help52 summary){align-content:center}
+ html body.cc-site main :is(#club-search,#league33){padding:9px 10px;font-size:16px;max-width:100%}
+ html body.cc-site #sg-bottomnav a .return63{display:none}
+ html body.cc-site #sg-bottomnav a[data-return63] .return63{display:block}
+ html body.cc-site #sg-bottomnav a[data-return63] .glyph42:not(.return63){display:none}
+}
+@media(max-width:600px){
+ html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))){
+   box-sizing:border-box;display:flex;flex-wrap:wrap;gap:2px;padding:4px;scroll-snap-type:none
+ }
+ html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))) a{
+   flex:1 1 22%;justify-content:center;white-space:nowrap;font-size:13px;letter-spacing:-.04em
+ }
+ html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))) a:nth-child(-n+3){flex-basis:30%}
+}

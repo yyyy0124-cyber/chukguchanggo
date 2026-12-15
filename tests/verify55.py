@@ -66,3 +66,4 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','tests/recovery60.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/personal61.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/search62.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/touch63.py'],cwd=root,check=True)
