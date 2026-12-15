@@ -54,7 +54,7 @@ if __name__=='__main__':
     check_data()
     errors=check_links()
     if errors:sys.exit('Missing links: '+str(errors))
-    for file in 'data55 quality-preview home-runtime-0 home-proposal homepage insights/desk news/feed34 players/fixtures players/overseas pulse/health56 pulse/lineups status/check55 site-frame my-home recent ops/board sw'.split():
+    for file in 'home59 edition26 player-photos/desk data55 quality-preview home-runtime-0 home-proposal homepage insights/desk news/feed34 players/fixtures players/overseas pulse/health56 pulse/lineups status/check55 site-frame my-home recent ops/board sw'.split():
         subprocess.run(['node','--check',file+'.js'],cwd=root,check=True)
     subprocess.run(['node','--test',*sorted(root.glob('tests/*.test.cjs'))],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','_editorial/matchday_test.py'],cwd=root,check=True)
@@ -63,3 +63,4 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','tests/usage57.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/publishing58.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/speed59.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/recovery60.py'],cwd=root,check=True)

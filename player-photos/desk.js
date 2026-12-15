@@ -40,12 +40,28 @@
     if(tile || a.closest('#intl25') || !a.classList.contains('feature')){img.loading='lazy';img.fetchPriority='low'}
     else if(a.classList.contains('feature'))img.fetchPriority='high'
     if(a.closest('.press-list'))img.loading='lazy'
-    img.onerror=()=>{frame.hidden=true}
+    const badge=el('span','art-label',tile?'AI':'AI 생성 이미지')
+    img.onload=()=>{frame.hidden=false;frame.append(badge)}
+    img.onerror=()=>{
+      badge.remove()
+      frame.dataset.failed='true'
+      img.style.visibility='hidden'
+      if(!a.closest('.press'))frame.hidden=true
+    }
+    frame.append(img)
     img.src=src
-    frame.append(img,el('span','art-label',tile?'AI':'AI 생성 이미지'))
     a.prepend(frame)
     return true
   }
+  window.addEventListener('online',()=>{
+    for(const frame of document.querySelectorAll('.match24-art[data-failed]')){
+      const img=frame.querySelector('img')
+      delete frame.dataset.failed
+      frame.hidden=false
+      img.style.visibility=''
+      img.src=frame.dataset.src
+    }
+  })
   // Discover the current article while parsing. Use the same mapping after daily updates.
   const early=document.currentScript?.hasAttribute('data-home59')
   if(early){

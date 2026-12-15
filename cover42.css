@@ -186,3 +186,13 @@ html body.cc-site #sg-home>.nav52.home52{margin-top:51px}
  #sg-home #match-centre:not([data-mode])>.head21{margin-bottom:78px!important}
  #sg-home #match-centre:not([data-mode]),#sg-home #match-centre[data-mode=day]:not(:has(#board38)){min-height:426px}
 }
+
+/* Preserve the lead story's geometry and contrast when its artwork is unavailable. */
+html body #sg-home #lead42 .press a .match24-art[data-failed]{
+ background:radial-gradient(circle at 77% 31%,transparent 0 68px,#ffffff20 69px 71px,transparent 72px),
+ linear-gradient(90deg,transparent calc(77% - 1px),#ffffff20 77%,transparent calc(77% + 2px)),
+ linear-gradient(135deg,#0a332d,#147757)!important
+}
+main .load60{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;grid-column:1/-1;margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--cc-soft,#eaf5ee);color:var(--cc-fg,#12362b);font-size:14px;line-height:1.5;word-break:keep-all}
+main .load60 .retry60{border:0;border-radius:9px;background:#086044;color:white;min-height:44px;padding:0 15px;font:inherit;font-weight:700;cursor:pointer}
+main .load60 .retry60:focus-visible{outline:3px solid currentColor;outline-offset:-5px}

@@ -193,8 +193,11 @@
     const image=el('img')
     image.alt='광주 선수들 · AI 생성 이미지'
     image.loading='lazy'
+    const badge=el('small','','AI 생성 이미지')
+    image.onload=()=>feature.append(badge)
+    image.onerror=()=>image.remove()
     image.src='/assets/match24/gwangju.webp'
-    feature.append(image,el('small','','AI 생성 이미지'),el('span','','승강 플레이오프'),el('b','','광주와 서울 이랜드, 승격과 잔류를 가른 두 골'))
+    feature.append(image,el('span','','승강 플레이오프'),el('b','','광주와 서울 이랜드, 승격과 잔류를 가른 두 골'))
     mount.append(feature)
     const show=boards(v,mount)
     mount.prepend(group('국내 리그',[['kor.1','K리그1'],['kor.2','K리그2']],'kor.1',id=>{
@@ -349,6 +352,17 @@
     ref.href='/transfer/#guide39'
     mount.append(groupBox,ref,reports)
     faces()
+  }
+  if(document.currentScript?.dataset.panel60==='sections'){
+    const mounted=new Set()
+    const sections={intl,domestic,national,transfer}
+    window.ccMountSection60=id=>{
+      if(mounted.has(id))return
+      sections[id]()
+      mounted.add(id)
+      faces()
+    }
+    return
   }
   function mountSections(){
     for(const init of [intl,domestic,national,transfer])init()
