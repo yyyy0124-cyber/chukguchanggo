@@ -91,6 +91,7 @@
     input.placeholder=innerWidth<=370?'축구 검색':'선수·구단·도구 검색'
     input.setAttribute('aria-label','선수, 구단, 경기 해설과 도구 검색')
     input.setAttribute('aria-controls',out.id)
+    const placeholder=input.placeholder
     const key='cc.searchRecent.v1'
     function enabled(){
       try{return JSON.parse(localStorage.getItem('cc.recent.v1'))?.enabled!==false}catch{return false}
@@ -176,7 +177,7 @@
           img.onload=()=>face.replaceChildren(img)
           img.src='/player-photos/'+file
         })
-      }else face.textContent=({tools:'도구',brief:'해설',club:'구단',player:'선수'})[item.kind]||'읽기'
+      }else face.textContent=({tools:'도구',brief:'해설',club:'구단',player:'선수',page:'메뉴'})[item.kind]||'읽기'
       return face
     }
     function history(){
@@ -194,21 +195,18 @@
       }
       open(true)
     }
-    let timer40
+    let timer40,closed=false
+    const groups={player:'선수',club:'구단',story:'기사',tools:'도구',page:'메뉴'}
+    const groupOf=item=>['mag','brief'].includes(item.kind)?'story':item.kind
     function draw(){
       clearTimeout(timer40)
       const q=input.value.trim(),index=window.ccSearchIndex
       out.replaceChildren()
+      out.scrollTop=0
+      if(index)input.placeholder=placeholder
       if(!q){history();return}
-      const found=index?window.ccStories.search(q,index):[]
-      // Exact and prefix club matches precede articles referencing their nickname.
+      const found=index?(window.ccStories.searchAll||window.ccStories.search)(q,index):[]
       const term=q.toLowerCase().replace(/\s/g,'')
-      const prefix=index?.filter(x=>x.kind==='club'&&x.url!=='/teams/'&&
-        (x.title.replace(/\s/g,'').toLowerCase().startsWith(term)||x.alias?.split(/\s+/).some(a=>a.toLowerCase()===term)))||[]
-      const playerFirst=found[0]?.category==='해외파'&&found[0].title.toLowerCase().replace(/\s/g,'').startsWith(term)
-      if(prefix.length&&!playerFirst&&found[0]?.category!=='경기 일정'){
-        found.splice(0,found.length,...[...new Set([...prefix,...found])].slice(0,8))
-      }
       if(index&&term.length>=2){
         const hit=found.find(x=>x.category==='경기 일정'&&x.url.includes('?player=')&&/^\/players\/schedule\//.test(x.url))||found.find(x=>['player','club','tools'].includes(x.kind)&&x.title.replace(/\s/g,'').toLowerCase().startsWith(term))
         const safe=hit?hit.title.split(' 경기')[0].replace(' 소속팀 일정·중계',' 일정').slice(0,38):['해외파','일정','순위','경기','이적시장','분석','칼럼','실시간'].includes(term)?term:'기타'
@@ -217,15 +215,73 @@
         },750)
       }
       if(!found.length){
-        const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오지 못했어요. 다시 입력해 주세요.')
+        const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'일치하는 결과가 없어요. 선수 이름이나 구단명, 초성 두 글자 이상으로 검색해 보세요.':'검색 목록을 불러오지 못했어요.')
         msg.setAttribute('role','status');out.append(msg)
+        const name=q.replace(/\s+(기사|뉴스|해설|매거진)$/,'').trim()
+        if(index&&name&&name!==q&&window.ccStories.search(name,index).length){
+          msg.textContent='이 검색어와 일치하는 기사가 없어요.'
+          const again=make('button','‘'+name.slice(0,32)+'’ 전체 검색','retry62')
+          again.onclick=()=>{input.value=name;input.focus();draw()}
+          out.append(again)
+        }
+        if(!index&&!pending){
+          const retry=make('button','다시 시도','retry62')
+          retry.onclick=()=>{input.focus();load();draw()}
+          out.append(retry)
+        }
+        open(true)
+        return
       }
-      found.forEach((item,i)=>{
+      const filters=make('div','','filters62')
+      filters.setAttribute('role','group')
+      filters.setAttribute('aria-label','검색 결과 종류')
+      const list=make('div','','results62')
+      const counts=new Map([['all',found.length]])
+      for(const item of found){
+        const key=groupOf(item)
+        counts.set(key,(counts.get(key)||0)+1)
+      }
+      for(const [id,label] of Object.entries({all:'전체',...groups})){
+        if(!counts.has(id))continue
+        const b=make('button',label+' '+counts.get(id))
+        b.dataset.scope=id
+        b.onclick=()=>render(id)
+        filters.append(b)
+      }
+      out.append(filters,list)
+      if(filters.childElementCount===6)filters.classList.add('wide62')
+      function render(id){
+        const rows=id==='all'?found:found.filter(x=>groupOf(x)===id)
+        for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.scope===id))
+        list.replaceChildren()
+        out.scrollTop=0
+        let shown=0
+        function appendPage(focus){
+          const start=shown
+          shown=Math.min(rows.length,start+8)
+          for(let i=start;i<shown;i++)list.append(result(rows[i],i))
+          if(shown<rows.length){
+            const more=make('button','결과 더보기 · '+shown+' / '+rows.length,'more62')
+            more.onclick=()=>{more.remove();appendPage(true)}
+            list.append(more)
+          }
+          if(focus){
+            const first=list.children[start].querySelector('a')
+            first.focus({preventScroll:true})
+            first.scrollIntoView({block:'nearest'})
+          }
+        }
+        appendPage(false)
+      }
+      render('all')
+      open(true)
+      out.style.scrollPaddingTop=filters.offsetHeight+'px'
+      function result(item,i){
         const row=make('div','','discovery-result'),a=make('a'),copy=make('span','','finder-text30')
         a.href=item.url
-        const kind={player:'선수',club:'구단',brief:'해설',tools:'도구'}[item.kind]||'매거진'
+        const kind={player:'선수',club:'구단',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
         const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
-        copy.append(make('small',kind+' · '+(item.category||'축구창고')),make('strong',shortTitle))
+        copy.append(make('small',kind+' · '+(item.category||'축구창고')+(item.kind==='brief'?' · '+item.date.replaceAll('-','.'):'')),make('strong',shortTitle))
         a.append(icon(item),copy)
         a.addEventListener('click',()=>{
           if(q.length<=60)save([q,...get().filter(s=>s.toLowerCase()!==q.toLowerCase())])
@@ -239,9 +295,8 @@
           const sync=()=>{const on=tools.has(item.id);b.textContent=on?'저장됨':'저장';b.setAttribute('aria-pressed',String(on))}
           b.onclick=()=>{tools.toggle(item.id);sync()};sync();row.append(b)
         }
-        out.append(row)
-      })
-      open(true)
+        return row
+      }
     }
     async function load(){
       if(window.ccSearchIndex||pending||!window.ccStories)return
@@ -252,18 +307,18 @@
           const rows=window.ccIndex55?await window.ccIndex55():await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null)
           if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
-      }catch{}finally{pending=false;if(input===document.activeElement)draw()}
+      }catch{}finally{pending=false;if(!closed&&input===document.activeElement)draw()}
     }
-    input.addEventListener('focus',()=>{load();draw()})
-    input.addEventListener('input',()=>{load();draw()})
-    input.addEventListener('click',()=>{if(out.hidden)draw()})
+    input.addEventListener('focus',e=>{closed=false;if(out.contains(e.relatedTarget)&&!out.hidden)return;load();draw()})
+    input.addEventListener('input',()=>{closed=false;load();draw()})
+    input.addEventListener('click',()=>{if(out.hidden){closed=false;load();draw()}})
     document.addEventListener('click',e=>{if(!e.composedPath().includes(wrap))open(false)})
     wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))open(false)})
     wrap.addEventListener('keydown',e=>{
       if(e.isComposing||e.keyCode===229||out.hidden)return
       const links=[...out.querySelectorAll('a,.finder-recent30 button:first-child')],i=links.indexOf(e.target)
-      if(e.key==='Escape'){e.preventDefault();input.focus();open(false);return}
-      if(!links.length)return
+      if(e.key==='Escape'){e.preventDefault();input.focus();closed=true;open(false);return}
+      if(!links.length||e.target.closest('.filters62,.more62'))return
       if(e.key==='Enter'&&e.target===input&&input.value.trim()){e.preventDefault();links[0].click()}
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault()

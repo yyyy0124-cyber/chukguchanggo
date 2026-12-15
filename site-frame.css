@@ -325,3 +325,17 @@ body.cc-site #hr-news-list[aria-busy=true] .hr-empty{color:var(--cc-sub);line-he
  html:root{scroll-behavior:auto!important}
  body.cc-site :is(.hfade,.mag-page,#sg-newslinks-sec *,#feed34 *){animation:none!important;transition:none!important}
 }
+
+/* Unified search */
+html body.cc-site #cc-head #gs-out{overscroll-behavior:contain;max-height:min(62dvh,580px);scroll-padding-top:68px}
+html body.cc-site #cc-head #gs-out .filters62{position:sticky;top:-8px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 2px 8px;background:var(--cc-card);border-bottom:1px solid var(--cc-line)}
+html body.cc-site #cc-head #gs-out .filters62 button{font-size:12px;min-height:44px;padding:6px 9px;border-radius:12px;background:transparent;color:var(--cc-sub);white-space:nowrap}
+html body.cc-site #cc-head #gs-out .filters62 button[aria-pressed=true]{background:var(--cc-soft);color:var(--cc-key);box-shadow:inset 0 0 0 1px var(--cc-key)}
+html body.cc-site #cc-head #gs-out :is(.more62,.retry62){width:100%;min-height:44px;margin-top:5px}
+html body.cc-site #cc-head #gs-out .results62 button{min-height:44px}
+html body.cc-site #cc-head #gs-out :is(button,a):focus-visible{outline:2px solid var(--cc-key);outline-offset:-2px}
+@media(max-width:400px){html body.cc-site #cc-head #gs-out .filters62 button{padding-inline:6px}}
+@media(max-width:400px){
+ html body.cc-site #cc-head #gs-out .wide62{display:grid;grid-template-columns:repeat(3,1fr)}
+}
+html body.cc-site #cc-head #gs-out .retry62{white-space:normal;overflow-wrap:anywhere}

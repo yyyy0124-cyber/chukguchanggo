@@ -9,7 +9,7 @@ document.addEventListener("click",function(e){
   const p=document.getElementById("cfg-panel");
   if(p&&!p.hidden&&!e.target.closest("#cfg-panel")&&!e.target.closest("#cfg-btn")) p.hidden=true;
   const g=document.getElementById("gs-out");
-  if(g&&!g.hidden&&!e.target.closest("#gs-wrap")) g.hidden=true;
+  if(g&&!g.hidden&&!e.composedPath().includes(document.getElementById("gs-wrap"))) g.hidden=true;
 });
 
 // ── 🔎 상단바 통합 검색 (도구 + 글 + 게시판) ─────────────
