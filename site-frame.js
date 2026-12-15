@@ -55,6 +55,7 @@
     }
     window.addEventListener('pageshow',e=>{if(e.persisted){sync();reveal()}})
     window.addEventListener('storage',e=>{if(e.key==='theme')sync()})
+    bindSearch($('gsearch'),$('gs-out'),$('gs-wrap'))
     if(home)return
     // Directory pages retain their native catalog filter and settings controls.
     if(!$('catalog-search')){
@@ -75,57 +76,154 @@
       document.addEventListener('click',e=>{if(!e.target.closest('.settings'))show(false)})
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){show(false);toggle.focus()}})
     }
-    const input=$('gsearch'),out=$('gs-out'),wrap=$('gs-wrap')
-    let index=null, pending=false
-    const open=flag=>{out.hidden=!flag;input.setAttribute('aria-expanded',String(flag))}
-    const draw=()=>{
-      const q=input.value.trim()
-      if(!q){open(false);return}
-      const found=index?window.ccStories.search(q,index):[]
+  })
+  function bindSearch(input,out,wrap){
+    if(!input||!out||!wrap)return
+    input.placeholder='선수·구단·도구 검색'
+    input.setAttribute('aria-label','선수, 구단, 경기 해설과 도구 검색')
+    input.setAttribute('aria-controls',out.id)
+    const key='cc.searchRecent.v1'
+    function enabled(){
+      try{return JSON.parse(localStorage.getItem('cc.recent.v1'))?.enabled!==false}catch{return false}
+    }
+    function get(){
+      try{
+        const items=JSON.parse(localStorage.getItem(key))
+        return enabled()&&Array.isArray(items)?items.filter(x=>typeof x==='string'&&x.length>0&&x.length<=60).slice(0,6):[]
+      }catch{return []}
+    }
+    function save(items){
+      try{
+        if(items.length&&enabled())localStorage.setItem(key,JSON.stringify(items.slice(0,6)))
+        else localStorage.removeItem(key)
+      }catch{}
+    }
+    const make=(tag,text,cls)=>{
+      const n=document.createElement(tag)
+      if(text)n.textContent=text
+      if(cls)n.className=cls
+      if(tag==='button')n.type='button'
+      return n
+    }
+    const open=flag=>{
+      out.hidden=!flag;input.setAttribute('aria-expanded',String(flag))
+      if(!flag)return
+      out.style.removeProperty('right')
+      const r=out.getBoundingClientRect(),vw=document.documentElement.clientWidth
+      const shift=Math.max(6-r.left,Math.min(0,vw-r.right-6))
+      if(shift)out.style.setProperty('right',((parseFloat(getComputedStyle(out).right)||0)-shift)+'px','important')
+    }
+    window.addEventListener('resize',()=>{if(!out.hidden)open(true)})
+    const marks={"arsenal":["ARS","#c3243a","#fff"],"atletico":["ATM","#c3243a","#fff"],"augsburg":["FCA","#c3243a","#fff"],"barcelona":["BAR","#152e57","#e4354c"],"bayern-munich":["FCB","#c3243a","#fff"],"besiktas":["BJK","#212935","#fff"],"birmingham-city":["BIR","#1653ad","#fff"],"celtic":["CEL","#078653","#fff"],"chelsea":["CHE","#1653ad","#fff"],"club-brugge":["CLU","#1957a1","#ffd643"],"gladbach":["BMG","#078653","#fff"],"grasshopper":["GCA","#1653ad","#fff"],"lafc":["LAFC","#212935","#fff"],"liverpool":["LIV","#c3243a","#fff"],"mainz-05":["M05","#c3243a","#fff"],"man-city":["MCI","#1979ad","#c1f0ff"],"man-utd":["MUN","#c3243a","#fff"],"midtjylland":["FCM","#23262f","#e02e47"],"nacional":["NAC","#f3f6f8","#1c3452"],"porto":["FCP","#1653ad","#fff"],"rangers":["RAN","#1653ad","#fff"],"real-madrid":["RMA","#f3f6f8","#1c3452"],"red-star-belgrade":["CZV","#c3243a","#fff"],"schalke-04":["S04","#1653ad","#fff"],"stoke-city":["STK","#c3243a","#fff"],"swansea-city":["SWA","#212935","#fff"],"tottenham":["TOT","#f3f6f8","#1c3452"],"westerlo":["WES","#ffd046","#1e252e"]}
+    let pending=false, catalog
+    function icon(item){
+      const id=item.id.replace(/^(player|club)-/,'')
+      const face=make('span','','finder30')
+      face.setAttribute('aria-hidden','true')
+      if(item.kind==='club'&&Object.hasOwn(marks,id)){
+        const [name,color,trim]=marks[id]
+        face.classList.add('crest30')
+        face.style.setProperty('--team',color)
+        face.style.setProperty('--accent',trim)
+        face.append(make('i',name))
+      }else if(item.kind==='player'&&/^player-[a-z-]+$/.test(item.id)&&['해외파','경기 일정'].includes(item.category)&&id!=='korean'){
+        face.textContent=item.title.slice(0,2)
+        catalog??=window.ccPhotoCatalog||fetch('/player-photos/catalog.json').then(r=>r.json()).catch(()=>({}))
+        catalog.then(data=>{
+          const p=data?.[id]?.photo
+          if(!face.isConnected||!p?.credit||!['CC0','CC BY 3.0','CC BY 4.0','CC BY-SA 4.0'].includes(p.license)||
+            !p.terms?.startsWith('https://creativecommons.org/')||!p.source?.startsWith('https://commons.wikimedia.org/wiki/File:')||!Array.isArray(p.focus))return
+          const file=id==='seol-young-woo'?p.file:p.small
+          if(!/^[a-z-]+\.webp$/.test(file))return
+          const [x,y,side]=p.focus
+          if(![x,y,side].every(Number.isFinite)||side<=0)return
+          const img=make('img')
+          img.alt='';img.decoding='async'
+          img.style.height=10100/side+'%'
+          img.style.setProperty('transform','translate(-'+x+'%, -'+y+'%)','important')
+          img.onload=()=>face.replaceChildren(img)
+          img.src='/player-photos/'+file
+        })
+      }else face.textContent=({tools:'도구',brief:'해설',club:'구단',player:'선수'})[item.kind]||'읽기'
+      return face
+    }
+    function history(){
+      const items=get()
+      if(!items.length){open(false);return}
+      const head=make('div','','finder-head30'),all=make('button','전체 삭제')
+      all.onclick=()=>{save([]);input.focus();draw()}
+      head.append(make('strong','최근 검색어'),all);out.append(head)
+      for(const word of items){
+        const row=make('div','','finder-recent30'),go=make('button',word),del=make('button','×')
+        go.onclick=()=>{input.value=word;input.focus();load();draw()}
+        del.setAttribute('aria-label',word+' 검색어 삭제')
+        del.onclick=()=>{save(items.filter(x=>x!==word));input.focus();draw()}
+        row.append(go,del);out.append(row)
+      }
+      open(true)
+    }
+    function draw(){
+      const q=input.value.trim(),index=window.ccSearchIndex
       out.replaceChildren()
+      if(!q){history();return}
+      const found=index?window.ccStories.search(q,index):[]
+      // Exact and prefix club matches precede articles referencing their nickname.
+      const term=q.toLowerCase().replace(/\s/g,'')
+      const prefix=index?.filter(x=>x.kind==='club'&&x.url!=='/teams/'&&
+        (x.title.replace(/\s/g,'').toLowerCase().startsWith(term)||x.alias?.split(/\s+/).some(a=>a.toLowerCase()===term)))||[]
+      const playerFirst=found[0]?.category==='해외파'&&found[0].title.toLowerCase().replace(/\s/g,'').startsWith(term)
+      if(prefix.length&&!playerFirst&&found[0]?.category!=='경기 일정'){
+        found.splice(0,found.length,...[...new Set([...prefix,...found])].slice(0,8))
+      }
       if(!found.length){
-        const msg=document.createElement('p')
-        msg.setAttribute('role','status')
-        msg.textContent=pending?'검색 목록을 불러오고 있습니다.':index?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오지 못했어요. 다시 입력해 주세요.'
-        out.append(msg)
+        const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오지 못했어요. 다시 입력해 주세요.')
+        msg.setAttribute('role','status');out.append(msg)
       }
       found.forEach((item,i)=>{
-        const row=document.createElement('div'),a=document.createElement('a')
-        row.className='discovery-result'
+        const row=make('div','','discovery-result'),a=make('a'),copy=make('span','','finder-text30')
         a.href=item.url
-        const label=document.createElement('small'),title=document.createElement('strong')
-        label.textContent=item.category||'축구창고'
-        title.textContent=item.title
-        a.append(label,title)
+        const kind={player:'선수',club:'구단',brief:'해설',tools:'도구'}[item.kind]||'매거진'
+        const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
+        copy.append(make('small',kind+' · '+(item.category||'축구창고')),make('strong',shortTitle))
+        a.append(icon(item),copy)
         a.addEventListener('click',()=>{
+          if(q.length<=60)save([q,...get().filter(s=>s.toLowerCase()!==q.toLowerCase())])
           if(typeof window.gtag==='function')window.gtag('event','search_result_click',{result_path:a.pathname,result_position:i+1})
         })
         row.append(a)
+        const tools=window.ccSearchTools
+        if(item.kind==='tools'&&tools){
+          const b=make('button')
+          b.dataset.searchSave=item.id;b.setAttribute('aria-label',item.title+' 저장')
+          const sync=()=>{const on=tools.has(item.id);b.textContent=on?'저장됨':'저장';b.setAttribute('aria-pressed',String(on))}
+          b.onclick=()=>{tools.toggle(item.id);sync()};sync();row.append(b)
+        }
         out.append(row)
       })
       open(true)
     }
     async function load(){
-      if(index||pending||!window.ccStories)return
+      if(window.ccSearchIndex||pending||!window.ccStories)return
       pending=true
       try{
-        const response=await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
-        if(response.ok)index=window.ccStories.select(await response.json()).index
-      }catch{}finally{
-        pending=false
-        if(input===document.activeElement)draw()
-      }
+        if(window.ccSearchLoading)await window.ccSearchLoading
+        if(!window.ccSearchIndex){
+          const response=await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
+          if(response.ok)window.ccSearchIndex=window.ccStories.select(await response.json()).index
+        }
+      }catch{}finally{pending=false;if(input===document.activeElement)draw()}
     }
     input.addEventListener('focus',()=>{load();draw()})
     input.addEventListener('input',()=>{load();draw()})
-    document.addEventListener('click',e=>{if(!wrap.contains(e.target))open(false)})
-    wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))open(false)})
+    input.addEventListener('click',()=>{if(out.hidden)draw()})
+    document.addEventListener('click',e=>{if(!e.composedPath().includes(wrap))open(false)})
+    wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))open(false)})
     wrap.addEventListener('keydown',e=>{
-      if(e.isComposing || out.hidden)return
-      const links=[...out.querySelectorAll('a')],i=links.indexOf(e.target)
+      if(e.isComposing||e.keyCode===229||out.hidden)return
+      const links=[...out.querySelectorAll('a,.finder-recent30 button:first-child')],i=links.indexOf(e.target)
       if(e.key==='Escape'){e.preventDefault();input.focus();open(false);return}
       if(!links.length)return
-      if(e.key==='Enter'&&e.target===input){e.preventDefault();links[0].click()}
+      if(e.key==='Enter'&&e.target===input&&input.value.trim()){e.preventDefault();links[0].click()}
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault()
         const next=i+(e.key==='ArrowDown'?1:-1)
@@ -133,5 +231,5 @@
         else links[next<0?links.length-1:next].focus()
       }
     })
-  })
+  }
 })()

@@ -111,7 +111,7 @@ function startClubs(){
    if(!r.ok)throw Error()
    const data=await r.json()
    if(!Array.isArray(data.players)||!data.players.length)throw Error()
-   ps=data.players;paint();last=Date.now()
+   ps=data.players;window.ccTeamPlayers=ps;paint();last=Date.now();document.dispatchEvent(new CustomEvent("cc-club-players",{detail:ps}))
    document.querySelector('#refresh-error').hidden=true
   }catch{document.querySelector('#refresh-error').hidden=false}
   finally{pending=false}

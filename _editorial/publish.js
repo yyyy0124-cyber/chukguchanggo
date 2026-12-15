@@ -34,6 +34,7 @@ function publish(d,files){
   const html=`<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" fetchpriority="high" href="${image}">
 <title>${esc(d.title)} | 축구창고</title>
 <meta name="description" content="${esc(d.summary)}"><link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(d.title)}"><meta property="og:description" content="${esc(d.summary)}">
@@ -41,22 +42,23 @@ function publish(d,files){
 <link rel="alternate" type="application/rss+xml" title="축구창고 경기 해설" href="/news/feed.xml">
 <link rel="stylesheet" href="/news/brief.css?v=1">
 <link rel="stylesheet" href="/player-photos/desk.css?v=25">
-<script defer src="/player-photos/desk.js?v=24"></script>
+<script defer src="/player-photos/desk.js?v=30"></script>
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TKC505GRGB')</script>
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/site-frame.css?v=23a">
+<link rel="stylesheet" href="/site-frame.css?v=30">
 <link rel="stylesheet" href="/detail-frame.css?v=23a">
-<link rel="preload" href="/site-frame.js?v=23a" as="script">
+<link rel="preload" href="/site-frame.js?v=30" as="script">
 <script defer src="/front-stories.js?v=1"></script>
 <link rel="stylesheet" href="/club-mark.css?v=1"><link rel="stylesheet" href="/news/match28.css?v=1">
 <script defer src="/club-mark.js?v=1"></script><script defer src="/news/match28.js?v=1"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script>
 </head><body class="cc-site cc-sub cc-detail cc-reader story28">
 <nav id="cc-fallback" aria-label="바로가기" data-section="news"><a href="/">축구창고 홈</a> <a href="/news/">분석·칼럼</a></nav>
-<script src="/site-frame.js?v=23a"></script>
+<script src="/site-frame.js?v=30"></script>
 <main>
 <article><header><small>${esc(d.category)}　·　축구창고 경기 해설　·　<time datetime="${date}">${date.replaceAll('-','.')}</time></small>
 <h1>${esc(d.title)}</h1>

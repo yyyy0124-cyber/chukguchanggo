@@ -141,3 +141,47 @@ html[data-theme=dark] .cc-players main :is(th,td,summary,.story,.panel,.rank-row
 html[data-theme=dark] .cc-players main :is(.duo,.bio,.fx-main,.summary,.hero){color:#f5fff9}
 html[data-theme=dark] .cc-players main .cell b{color:#0e3a30}
 html[data-theme=dark] .cc-teams main .directory{color:var(--cc-fg)}
+
+/* Previously independent readers and widgets use the active palette as a pair. */
+html body.cc-site.cc-sub footer.ft{color:var(--cc-sub);border-color:var(--cc-line)}
+html body.cc-site.cc-archive main.wrap a.cta,html body.cc-site.cc-reader main article a.watch{color:#fff;background:#124837}
+html body.cc-site #profile-share button{background:#124837;color:#fff}
+html body.cc-players .cell.absent b{color:#495e57}
+html[data-theme=dark] body.cc-site main :is(.histo,.locker,.watch:not(a),.board p.brief,.result div>b,.form>b,article h2>b,.ranking button,.bar #order,#options button:not([class]),#options button[class=""]){
+ background:var(--cc-soft);color:var(--cc-fg);border-color:var(--cc-line)}
+html[data-theme=dark] body.cc-site main :is(.watch #yes,.find #reset,.row #local,.share-buttons button){background:#11654c;color:white;border-color:#44826e}
+html[data-theme=dark] body.cc-site main .row #local[aria-pressed=true]{background:var(--cc-lime);color:#0b231d}
+html[data-theme=dark] body.cc-site.cc-reader main :is(.line strong,nav>a,article p>small,.histo small,caption),
+html[data-theme=dark] body.cc-site.cc-teams-view main :is(.score time,.member span,.board>small),
+html[data-theme=dark] body.cc-site.cc-teams main section .fine,
+html[data-theme=dark] body.cc-site.cc-mag .shell p{color:var(--cc-sub)}
+html[data-theme=dark] body.cc-site.cc-players main :is(.switches a,.panel th,.panel td small,.panel .result small,.panel .result div,.legend small,.body small,.legend #status),
+html[data-theme=dark] body.cc-site.cc-players footer a{color:var(--cc-sub)}
+html[data-theme=dark] body.cc-site.cc-players main .pick a:not([aria-current]){color:var(--cc-key)}
+html[data-theme=dark] body.cc-site.cc-players main .panel .result div>b{background:var(--cc-card);color:var(--cc-key)}
+html[data-theme=dark] body.cc-site.cc-tools-view main>article{color:var(--cc-fg);background-color:var(--cc-card)}
+html[data-theme=dark] body.cc-site.cc-tools-view main>article p{color:var(--cc-fg)}
+html[data-theme=dark] body.cc-site.cc-tools-view main :is(.round-bar #round,.top #date,#search-status,button small,.ranking button strong,#chart-jump){color:var(--cc-key)}
+html[data-theme=dark] body.cc-site.cc-tools-view main :is(#shoe-chart tr:nth-child(even) td,table tbody tr:nth-child(even) td,td strong){background-color:var(--cc-soft);color:var(--cc-fg)}
+html[data-theme=dark] body.cc-site.cc-tools-view main #shoe-chart tr:is(.active,.selected,.highlight,.match,.hit) td{background:#185743;color:white}
+html[data-theme=dark] body.cc-site.cc-players main .pick a:not([aria-current]){background:var(--cc-card);border-color:var(--cc-line)}
+html[data-theme=dark] body.cc-site main :is(.watch #counts,.board p.brief b,.locker #roster-info){color:var(--cc-key)}
+html[data-theme=dark] body.cc-site.cc-tools main.shell p{color:var(--cc-sub)}
+html[data-theme=dark] body.cc-site.cc-tools-view main table [data-home=true]{background:var(--cc-soft);color:var(--cc-fg)}
+/* Shared autocomplete */
+html body.cc-site #cc-head #gs-out :is(.finder-recent30,.finder-head30,.discovery-result){display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 3px;color:var(--cc-fg);font:14px/1.45 var(--cc-font)}
+html body.cc-site #cc-head #gs-out .discovery-result a{display:flex;align-items:center;flex:1;min-width:0;padding:10px 7px;gap:12px;word-break:keep-all;overflow-wrap:anywhere}
+html body.cc-site #cc-head #gs-out .finder-text30{min-width:0;white-space:normal;text-align:left;line-height:1.5}
+html body.cc-site #cc-head #gs-out .finder-text30 strong{color:var(--cc-fg);display:block;letter-spacing:-.035em}
+html body.cc-site #cc-head #gs-out .finder30{display:grid;place-items:center;flex:none;position:relative;overflow:hidden;width:42px;height:42px;border-radius:50%;font:bold 13px var(--cc-font);color:var(--cc-key);background:var(--cc-soft)}
+html body.cc-site #cc-head #gs-out .finder30 img{position:absolute;top:50%;left:50%;width:auto!important;min-width:0;max-width:none!important;max-height:none;border-radius:0;margin:0;padding:0;transform-origin:center}
+html body.cc-site #cc-head #gs-out .crest30{background:linear-gradient(120deg,var(--team) 38%,var(--accent) 38% 63%,var(--team) 63%);border-radius:0;clip-path:polygon(50% 0,97% 13%,93% 64%,80% 83%,50% 100%,20% 83%,7% 64%,3% 13%)}
+html body.cc-site #cc-head #gs-out .crest30 i{font:bold 11px/1.6 system-ui;color:white;width:100%;text-align:center;background:#0b1b2bea}
+html body.cc-site #cc-head #gs-out button{background:var(--cc-soft);color:var(--cc-key);min-height:40px;min-width:40px;font:700 13px var(--cc-font);padding:5px 9px;border:0;border-radius:9px;cursor:pointer;white-space:nowrap;text-align:center}
+html body.cc-site #cc-head #gs-out :is(.finder-recent30,.finder-head30) button{background:transparent}
+html body.cc-site #cc-head #gs-out .finder-head30 strong{padding:0 8px}
+html body.cc-site #cc-head #gs-out .finder-recent30 button:first-child{flex:1;color:var(--cc-fg);font-weight:500;font-size:15px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+html body.cc-site #cc-head #gs-out .finder-recent30 button:last-child{font-size:20px}
+html body.cc-site #cc-head #gs-out .finder-recent30 button:hover{background:var(--cc-soft)}
+html body.cc-site #cc-head #gs-out .discovery-result{background:transparent}
+html[data-theme=dark] body.cc-site.cc-tools footer .shell p{color:var(--cc-sub)}

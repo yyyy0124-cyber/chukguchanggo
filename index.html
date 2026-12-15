@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="feLjuKQQJOCpCvXlPBK7891yTFu2rOTfjFFYyX1U7dE">
 <meta name="naver-site-verification" content="7a0f7a95f99b8bd3ea3a6a9239b0877285508d8f">
+<link rel="preload" as="image" href="/logo-clear.png" fetchpriority="high">
+<link rel="preload" as="fetch" href="/discovery-index.json" crossorigin="anonymous">
 <title>축구창고 | 해외축구·K리그 뉴스, 경기 일정과 순위</title>
 <meta name="description" content="해외축구와 K리그, 국가대표, 이적시장 소식을 한곳에서 만나보세요. 경기 일정·결과와 리그 순위, 해외파 한국 선수 기록, 축구창고 경기 해설과 영상까지 확인하세요.">
 <meta property="og:title" content="축구창고 | 해외축구·K리그 뉴스, 경기 일정과 순위">
@@ -613,7 +615,7 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=home2"></script><link rel="stylesheet" href="/my-home.css?v=1"><script defer src="/recent.js?v=profile1"></script><script defer src="/my-home.js?v=1"></script><link rel="stylesheet" href="/matchday-front.css?v=2"><style>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=1214cp"><script defer src="/players/favorites.js?v=home2"></script><link rel="stylesheet" href="/my-home.css?v=30"><script defer src="/recent.js?v=30"></script><link rel="stylesheet" href="/matchday-front.css?v=2"><style>
 html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;padding:18px 22px;border-radius:17px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);text-decoration:none;line-height:1.5;min-width:0;word-break:keep-all}
 #sg-home .cc-minute-lead small,#sg-home .cc-minute-lead div:first-child span{font-size:13px;font-weight:700;color:var(--cc-key)}
 #sg-home .cc-minute-lead strong{display:block;font-size:clamp(17px,2vw,21px);margin:4px 0 6px;letter-spacing:-.05em}
@@ -626,9 +628,9 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 </style><link rel="stylesheet" href="/edition21.css?v=1215-news">
 <script defer src="/league-data.js?v=1215-news"></script>
 <link rel="stylesheet" href="/club-mark.css?v=1"><link rel="stylesheet" href="/standings28.css?v=1">
-<script defer src="/club-mark.js?v=1"></script><script defer src="/tables28.js?v=1"></script><script defer src="/standings28.js?v=1"></script>
-<link rel="stylesheet" href="/site-frame.css?v=23a">
-<script defer src="/site-frame.js?v=23a"></script>
+<script defer src="/club-mark.js?v=1"></script><script defer src="/teams/roster30.js?v=1"></script><script defer src="/teams/follow30.js?v=1"></script><script defer src="/my-home.js?v=30"></script><script defer src="/tables28.js?v=1"></script><script defer src="/standings28.js?v=1"></script>
+<link rel="stylesheet" href="/site-frame.css?v=30">
+<script defer src="/site-frame.js?v=30"></script>
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
@@ -637,7 +639,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 <script defer src="/edition24.js?v=26"></script>
 <link rel="stylesheet" href="/edition26.css?v=1">
 <script defer src="/edition26.js?v=28"></script>
-<script defer src="/player-photos/desk.js?v=25"></script>
+<script defer src="/player-photos/desk.js?v=30"></script>
 </head>
 <body class="cc-site cc-home">
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
@@ -660,7 +662,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
     <div class="tagline">축구팬을 위한 모든 것을 한곳에</div>
     <div style="display:flex;gap:8px;align-items:center">
     <div style="position:relative" id="gs-wrap">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="gsearch" type="text" placeholder="선수·경기·도구 검색" aria-label="선수·경기·도구 검색" oninput="gSearch()" onkeydown="gsKey(event)" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="gsearch" type="text" placeholder="선수·경기·도구 검색" aria-label="선수·경기·도구 검색" autocomplete="off">
       <div id="gs-out" class="gsout" hidden=""></div>
     </div>
     <div style="position:relative">
@@ -706,6 +708,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
           </div>
         </section>
         <section id="focus24" hidden aria-label="해외파 포커스"></section>
+          <section id="my-home" aria-label="나의 축구창고" hidden></section>
         <section id="match-centre" aria-labelledby="match-title" tabindex="-1">
           <div class="head21"><h2 id="match-title">경기 일정·결과와 순위</h2><a href="/players/schedule/">해외파 일정·중계 →</a></div>
           <div id="league-choices" role="group" aria-label="리그 선택"></div>
@@ -737,7 +740,6 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
         <section class="expats21" aria-label="해외파 한국 선수">
           <div class="head21"><h2>해외파 한국 선수</h2><a href="/players/korean/">기록·소식 전체 →</a></div>
           <div class="player-links"><a href="/players/schedule/">일정·중계</a><a href="/players/reviews/">경기 리뷰</a><a href="/players/compare/">선수 비교</a><a href="/players/minutes/">출전 시간</a></div>
-          <section id="my-home" aria-label="나의 축구창고" hidden></section>
         <details id="roster21" hidden>
             <summary>해외파 출전·공격포인트</summary>
             <p>소속팀 정규리그 기준 · 출전은 선발과 교체 출전의 합계입니다. MLS와 유럽 리그는 시즌 기간이 다릅니다. 선수 이름을 누르면 최근 소식과 기록 출처를 볼 수 있습니다.</p>
@@ -1158,7 +1160,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
 <script defer src="/transfer-news.js?v=26"></script>
-<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=1"></script><script defer src="/home-proposal.js?v=edition24"></script>
+<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=1"></script><script defer src="/home-proposal.js?v=30"></script>
 
 <script defer src="/magazine-rotation-data.js?v=1214-fast7"></script><script defer src="/home-imagery.js?v=1214-fast7"></script><script defer src="/magazine-rotation.js?v=1214-fast7"></script>
 <script>

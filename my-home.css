@@ -56,3 +56,24 @@
  #my-home .my-heading>a{font-size:12px}
  #my-home .my-story span{font-size:14px}
 }
+html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;overflow:hidden}
+#my-home *{box-sizing:border-box}
+#my-home .my-bar{flex-wrap:wrap;gap:5px}
+#my-home .my-bar button[data-action=teams]{background:var(--cc-soft)}
+#my-home .my-bar .my-note{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#my-home .my-games30{padding:14px 16px;border-top:1px solid var(--cc-line)}
+#my-home .games30{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:8px}
+#my-home a.my-next30{display:flex;align-items:center;gap:12px;padding:12px;background:var(--cc-soft);border-radius:12px}
+#my-home .my-next30 time{display:block;color:var(--cc-key);font-size:13px;font-weight:700;white-space:pre}
+#my-home .my-next30 strong{display:block;word-break:keep-all;color:var(--cc-fg);overflow-wrap:anywhere}
+#my-home .my-next30 .club-mark{--size:32px}
+#my-home .club-grid30 button{word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
+#my-home .my-heading small{color:var(--cc-sub);font-size:13px}
+@media(max-width:750px){
+ #my-home .club-grid30{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #my-home .my-bar{font-size:12px;gap:2px;padding:6px}
+ #my-home .my-bar button{padding:6px}
+ #my-home .my-games30{padding:12px}
+ #my-home .games30{grid-template-columns:1fr}
+ #my-home .my-next30 .club-mark{--size:30px}
+}

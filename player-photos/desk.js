@@ -159,8 +159,9 @@
     watch('#fx-home',homeStats)
     watch('#results',roster)
   }
-  fetch(base+'catalog.json',{cache:'no-cache'}).then(r=>{
+  window.ccPhotoCatalog=fetch(base+'catalog.json',{cache:'no-cache'}).then(r=>{
     if(!r.ok)throw Error('photo catalog')
     return r.json()
-  }).catch(()=>({})).then(init) // Existing text, links and stats remain usable if the catalog is offline.
+  }).catch(()=>({}))
+  window.ccPhotoCatalog.then(init) // Existing text, links and stats remain usable if the catalog is offline.
 })()

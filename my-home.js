@@ -26,39 +26,98 @@
   const picked = () => window.ccFavorites?.chosen(players) || []
   const bar = el('div',null,'my-bar')
   const pick = button('☆ 관심 선수 선택','choose')
+  const clubs=window.ccClubs30||{},follow=window.ccFollowing
+  const team=button('☆ 관심 구단','teams')
+  team.hidden=!follow
+  const games=el('div',null,'my-games30')
   const recent = button('최근 본 콘텐츠','history')
   const panel = el('div',null,'my-panel')
   panel.id = 'my-panel'
-  for (const b of [pick,recent]) b.setAttribute('aria-controls',panel.id)
+  for (const b of [pick,team,recent]) b.setAttribute('aria-controls',panel.id)
   const note = el('span','내 선수의 일정과 소식을 홈에서 만나보세요.','my-note')
   const news = el('div',null,'my-news')
   const status = el('p',null,'my-status')
   status.setAttribute('role','status')
   const schedule = link('/players/schedule/?player=saved','경기 일정 ↗','my-schedule')
-  bar.append(pick,note,schedule,recent)
-  root.append(bar,panel,status,news)
+  bar.append(pick,team,note,schedule,recent)
+  root.append(bar,panel,status,games,news)
   root.hidden = false
 
-  function headlines(saved) {
+  function chooseTeams(){
+    const head=el('div',null,'my-heading'),group=el('div',null,'my-grid club-grid30')
+    head.append(el('h2','관심 구단 선택'),button('완료','close'))
+    panel.replaceChildren(head,el('p','구단을 누르면 이 브라우저에 저장돼요. 다시 누르면 해제됩니다.'),group)
+    for(const [id,c] of Object.entries(clubs).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))){
+      const b=button('','club-star')
+      b.dataset.teamId=id
+      const i=el('i');i.setAttribute('aria-hidden','true')
+      b.append(i,el('span',c.name));group.append(b)
+    }
+    favorites()
+  }
+  function matches(saved,teams){
+    games.replaceChildren()
+    const names=new Set(saved.map(p=>p.club))
+    const ids=new Set(teams)
+    for(const [id,c] of Object.entries(clubs))if(names.has(c.name))ids.add(id)
+    games.hidden=!ids.size
+    if(games.hidden)return
+    const head=el('div',null,'my-heading'),list=el('div',null,'games30')
+    head.append(el('h2','맞춤 경기 일정'),el('small','한국시간'))
+    games.append(head,list)
+    const all=[]
+    for(const id of ids){
+      const c=clubs[id]
+      for(const [time,opp,venue] of follow.next(c,players)){
+        all.push({id,name:c.name,time,opp,venue})
+      }
+    }
+    const seen=new Set()
+    for(const g of all.sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))){
+      const normal=s=>s.replace(/\s/g,'').replace('맨체스터유나이티드','맨유').replace('맨체스터시티','맨시티').replace('아스널','아스날')
+      const key=Date.parse(g.time)+'/'+[normal(g.name),normal(g.opp)].sort().join('/')
+      if(seen.has(key))continue
+      seen.add(key)
+      const row=link('/teams/'+g.id+'/',null,'my-next30')
+      const info=el('div'),time=el('time',g.time.slice(5,10).replace('-','.')+'  '+g.time.slice(11,16)+' · '+g.venue)
+      time.dateTime=g.time
+      info.append(time,el('strong',g.name+' vs '+g.opp))
+      const badge=el('span')
+      if(window.ccMark)badge.innerHTML=window.ccMark(g.name)
+      row.append(badge,info);list.append(row)
+      if(seen.size===3)break
+    }
+    if(!seen.size)list.append(link('/teams/','다음 일정이 등록되면 여기에 표시돼요. 구단 보기 →'))
+  }
+  function headlines(saved,teams) {
+    const sources=[...saved,...teams.map(id=>({name:clubs[id].name,news:follow.stories(clubs[id],players)}))]
+
     news.replaceChildren()
-    news.hidden = !saved.length
-    if (!saved.length) return
+    news.hidden = !sources.length
+    if (!sources.length) return
     const stories = []
-    for (const player of saved) {
+    for (const player of sources) {
       for (const n of player.news || []) {
         if (!n?.title || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
         let url
-        try { url = new URL(n.url) } catch { continue }
+        try { url = new URL(n.url,location.origin) } catch { continue }
         if (url.protocol !== 'https:' || url.username || url.password) continue
         stories.push({...n,url,name:player.name})
       }
     }
     stories.sort((a,b) => b.date.localeCompare(a.date))
+    // Keep at least one headline per selection when there is room.
+    const represented=new Set(), first=[], more=[]
+    for(const story of stories){
+      const group=story.name
+      if(represented.has(group))more.push(story)
+      else{first.push(story);represented.add(group)}
+    }
     const urls = new Set(), feed = el('div',null,'my-feed')
     const head = el('div',null,'my-heading')
-    head.append(el('h2','관심 선수 소식'),link('/players/korean/?saved=1','기록·소식 전체 ↗'))
+    head.append(el('h2',teams.length?'맞춤 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
     news.append(head,feed)
-    for (const story of stories) {
+    for (const story of [...first,...more]) {
       if (urls.has(story.url.href)) continue
       urls.add(story.url.href)
       const a = link(story.url.href,null,'my-story')
@@ -90,8 +149,6 @@
   }
   function favorites() {
     const saved = picked()
-    pick.textContent = saved.length ? '★ 관심 선수 '+saved.length+'명' : '☆ 관심 선수 선택'
-    note.textContent = saved.length ? saved.map(p => p.name).join(' · ') : '내 선수의 일정과 소식을 홈에서 만나보세요.'
     schedule.hidden = !saved.length
     const ids = new Set(saved.map(p => p.id))
     for (const b of panel.querySelectorAll('[data-id]')) {
@@ -99,7 +156,17 @@
       b.setAttribute('aria-pressed',String(on))
       b.firstChild.textContent = on ? '★' : '☆'
     }
-    headlines(saved)
+    const teams=follow?.chosen()||[]
+    pick.textContent=saved.length?'★ 관심 선수 '+saved.length:'☆ 관심 선수'
+    team.textContent=teams.length?'★ 관심 구단 '+teams.length:'☆ 관심 구단'
+    const names=[...saved.map(p=>p.name),...teams.map(id=>clubs[id].name)]
+    note.textContent=names.length?names.join(' · '):'관심 선수와 구단의 일정과 소식을 모아 보세요.'
+    for(const b of panel.querySelectorAll('[data-team-id]')){
+      const on=teams.includes(b.dataset.teamId)
+      b.setAttribute('aria-pressed',String(on));b.firstChild.textContent=on?'★':'☆'
+    }
+    matches(saved,teams)
+    headlines(saved,teams)
   }
   const labels = {players:'선수',teams:'구단',mag:'매거진',news:'경기 해설',tools:'도구'}
   function history() {
@@ -140,8 +207,10 @@
     status.textContent = ''
     panel.hidden = !active
     pick.setAttribute('aria-expanded',String(active==='choose'))
+    team.setAttribute('aria-expanded',String(active==='teams'))
     recent.setAttribute('aria-expanded',String(active==='history'))
     panel.replaceChildren()
+    if (active==='teams') chooseTeams()
     if (active==='choose') { choose(); favorites() }
     history()
     if (active) track('open_'+active)
@@ -154,11 +223,16 @@
       return
     }
     const action = b.dataset.action
-    if (action==='choose' || action==='history') return open(action)
+    if (action==='choose' || action==='history' || action==='teams') return open(action)
     if (action==='close') {
-      const trigger = active==='choose'?pick:recent
+      const trigger = active==='choose'?pick:active==='teams'?team:recent
       open('')
       trigger.focus()
+      return
+    }
+    if(action==='club-star'){
+      const id=b.dataset.teamId,result=follow.toggle(id)
+      status.textContent=result===null?'브라우저 저장 공간을 확인해 주세요.':clubs[id].name+(result?' 저장 완료':' 해제 완료')
       return
     }
     if (action==='star') {
@@ -189,6 +263,9 @@
     favorites()
   })
   document.addEventListener('cc-favorites',favorites)
+  document.addEventListener('cc-clubs',favorites)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)favorites()})
+  setInterval(()=>{if(!document.hidden&&!games.hidden)matches(picked(),follow?.chosen()||[])},60000)
   open('')
   favorites()
 })()

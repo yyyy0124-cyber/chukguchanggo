@@ -50,3 +50,45 @@ main .box:first-of-type{margin-top:0}
 #refresh-error{background:#fff3dc;padding:12px;font-size:14px;color:#744619}
 @media(max-width:540px){.intro{padding:20px 16px}.intro h1{font-size:27px}.headrow{display:block}.fixture{grid-template-columns:105px 1fr;gap:10px}.fixture time{font-size:12px}.fixture b{font-size:22px}.fixture strong{font-size:16px}.board small{font-size:12px}.score{gap:8px;grid-template-columns:41px 1fr auto 28px}.convert{grid-template-columns:1.25fr 1fr;padding:10px}.convert button{grid-column:1/-1}.record{font-size:18px}.record span{font-size:14px}.directory .cards{grid-template-columns:1fr 1fr;gap:7px}.directory .cards a{padding:12px}.directory .cards b{font-size:16px}.directory .cards small{font-size:12px}}
 @media(max-width:375px){.convert{grid-template-columns:1fr}.directory .cards{grid-template-columns:1fr}}
+
+/* Team identity and standings */
+html body.cc-site main[data-team]>.intro.cc-title:has(.club-record30){padding:clamp(16px,3vw,28px)!important;margin-bottom:14px}
+html body.cc-site main[data-team]>.intro.cc-title:has(.club-record30):after{content:none!important}
+body.cc-site main[data-team] .intro:has(.club-record30)>:is(h1,p,span:not(.shield30)){max-width:75%;word-break:keep-all;overflow-wrap:anywhere}
+body.cc-site main[data-team] .intro>.shield30{position:absolute;top:24px;right:6%;filter:drop-shadow(0 6px 9px #00241b70)}
+html body.cc-site main .intro .shield30 .club-mark{--size:clamp(47px,13vw,86px)}
+body.cc-site .club-record30{display:grid;width:100%;grid-template-columns:repeat(4,1fr);padding:14px 0;margin:14px 0 6px;background:#00231f85;border-radius:13px;text-align:center}
+html body.cc-site .intro .club-record30 span{color:#c5dfd9;font:600 13px/1.3 var(--cc-font)}
+.club-record30 span+span{border-left:1px solid #ffffff30}
+html body.cc-site .intro .club-record30 b{display:block;font-size:clamp(21px,5vw,28px);margin-top:6px;color:white;font-variant-numeric:tabular-nums}
+html body.cc-site .intro .club-record30 span:first-child b{color:var(--cc-lime)}
+.club-head30,.saved30{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;justify-content:space-between;width:100%}
+html body.cc-site main[data-team]>.intro a.club-source30{color:#d9f0e8;font-size:12px}
+html body.cc-site button.follow30{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #ffffff55;color:#fff;background:#103c33;border-radius:12px;padding:7px 13px;font:700 14px var(--cc-font);cursor:pointer}
+html body.cc-site button.follow30[aria-pressed=true]{color:#123112;background:#ccff61}
+html body.cc-site .follow30.mini30{position:absolute;right:6px;top:6px;min-width:42px;padding:0;font-size:22px;color:var(--cc-key);background:var(--cc-soft);border-color:var(--cc-line)}
+.club-tile30{position:relative;min-width:0}
+body.cc-site .directory .club-tile30 a{height:100%;gap:5px;justify-content:flex-start;word-break:keep-all;overflow-wrap:anywhere}
+.club-tile30:has(a[hidden]){display:none}
+body.cc-site .directory .club-tile30 .shield30{display:flex;align-items:center;height:44px;margin-bottom:4px}
+body.cc-site .saved30:not([hidden]){justify-content:flex-start;margin:14px 0}
+body.cc-site .saved30 a{font-size:14px;font-weight:700;color:var(--cc-key);background:var(--cc-soft);border-radius:25px;padding:10px 14px;text-decoration:none}
+.members30,.pair30{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.members30:empty{display:none}
+body.cc-site .profile30{display:flex;align-items:center;gap:12px;background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:16px;padding:14px;margin-bottom:14px;text-decoration:none}
+.profile30>span:last-child{margin-left:auto;color:var(--cc-key)}
+.profile30 .pos30{color:var(--cc-key);background:var(--cc-soft);border-radius:50%;padding:12px;font-weight:bold}
+html body.cc-site .profile30 .pd-face{width:52px;height:52px;flex:none}
+body.cc-site :is(.profile30,.club-games30,.club-story30) small{display:block;margin:3px 0;color:var(--cc-sub);font-size:13px;line-height:1.6}
+body.cc-site main .pair30 .club-games30{margin:0;min-width:0}
+body.cc-site main .club-games30 h2{font-size:19px}
+.next30{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 8px;padding:9px 0;border-top:1px solid var(--cc-line)}
+.next30 time{grid-column:1/-1;color:var(--cc-sub);font-size:13px}
+.next30 b{font-size:21px}.next30 strong{word-break:keep-all}
+html body.cc-site main .club-games30>a{display:inline-block;margin-top:12px;font-size:13px;color:var(--cc-key)}
+.club-time30{margin:14px 0}
+.club-time30 summary{cursor:pointer;color:var(--cc-key);font-weight:bold;padding:10px 0}
+body.cc-site main .club-story30{display:block;border-top:1px solid var(--cc-line);padding:12px 0;line-height:1.55;color:var(--cc-fg);text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+body.cc-site main :is(.club-story30,.profile30):hover{color:var(--cc-key)}
+html body.cc-site main[data-team] .intro.cc-title .club-record30 span{color:#c5dfd9!important;font-size:13px!important}
+html body.cc-site main[data-team] .intro.cc-title>.club-head30 a.club-source30{font-size:12px!important;color:#d9f0e8!important}
