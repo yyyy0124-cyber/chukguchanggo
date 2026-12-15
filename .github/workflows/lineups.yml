@@ -1,7 +1,7 @@
 name: Match centre and starting elevens
 on:
   schedule:
-    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
+    - cron: '3-58/5 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -27,6 +27,9 @@ jobs:
             players
             teams
       - run: python3 -B _editorial/matchday_test.py
+      - name: Record trigger and collection time
+        run: |
+          echo "실행 유형 $GITHUB_EVENT_NAME · $(TZ=Asia/Seoul date '+%F %R') 한국시간" >> "$GITHUB_STEP_SUMMARY"
       - name: Collect matches
         id: collect
         run: python3 -B _editorial/matchday.py
