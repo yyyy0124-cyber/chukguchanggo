@@ -1,5 +1,5 @@
-const CACHE='chukgu-v34'
-const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png','/players/atlas/','/news/']
+const CACHE='chukgu-v36'
+const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
  await Promise.allSettled(shell.map(p=>cache.add(p)))

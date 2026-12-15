@@ -48,7 +48,7 @@
   if(!Object.hasOwn(games,key))throw Error()
   const [t,a,b,score,c,r,path]=games[key],home=clubs[a],away=clubs[b],done=score.length>0
   const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
-  const records=await fetchData('/match/'+c+'.json?v=33'),detail=records[key]||{}
+  const records=await fetchData('/match/'+c+'.json?v=36'),detail=records[key]||{}
   if(done&&!detail.l&&/^\d+$/.test(key)){
    try{Object.assign(detail,await fetchData('/pulse/reports/'+key+'.json'))}catch{}
   }
@@ -79,6 +79,7 @@
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
   content+='<p class="note33">'+date(window.ccPulse?.games[key]?ccPulse.days[c]:'2026-12-15')+' 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
   main.insertAdjacentHTML('beforeend',content+links)
+  window.ccReport36?.(detail,home.name,away.name)
   window.ccLive?.watch(key,games[key])
   window.ccGameExtras?.(key,games[key],detail,games,records)
  }catch{

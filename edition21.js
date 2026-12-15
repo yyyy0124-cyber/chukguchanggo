@@ -112,6 +112,7 @@
   for(const l of data.leagues){
     models.set(l.id,{checked:0})
     const b=key(labels[l.id],l===league,()=>{
+      cup=null;epoch++
       league=l
       expanded=false
       for(const child of group.querySelectorAll('button'))child.setAttribute('aria-pressed',String(child===b))
@@ -122,6 +123,72 @@
     })
     b.setAttribute('aria-label',l.name)
     group.append(b)
+  }
+  let cup=null,pending,epoch=0,groupIndex=0
+  const competitions={'42':['챔스','챔피언스리그'],'73':['유로파','유로파리그'],'130':['MLS','메이저리그 사커'],'223':['J1리그','J1리그']}
+  for(const [id,[abbr,title]] of Object.entries(competitions)){
+   const b=key(abbr,false,async()=>{
+    const ticket=++epoch
+    cup={id,title}
+    for(const child of group.querySelectorAll('button'))child.setAttribute('aria-pressed',String(child===b))
+    name.textContent=title;rows.textContent='기록을 불러오는 중입니다.';ranks.replaceChildren();ft.replaceChildren();more.hidden=true
+    try{
+     pending??=fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(9500)}).then(r=>r.json())
+     const d=(await pending)[id]
+     if(ticket!==epoch)return
+     if(!d?.games?.length)throw Error()
+     cup.data=d;groupIndex=0;expanded=false
+     mode=d.games.some(g=>!g[3]&&Date.parse(g[0]+':00+09:00')>Date.now())?'next':'results'
+     render()
+    }catch{
+     pending=null
+     if(ticket===epoch)rows.replaceChildren(link('https://www.fotmob.com/leagues/'+id+'/overview','대회 원자료 확인 ↗'))
+    }
+   })
+   b.dataset.cup=id;b.setAttribute('aria-label',title);group.append(b)
+  }
+  function drawCup(){
+   const {id,title,data:d}=cup
+   if(!d)return
+   const future=mode==='next'
+   const list=future?d.games.filter(g=>!g[3]&&Date.parse(g[0]+':00+09:00')>Date.now()):d.games.filter(g=>g[3]).reverse()
+   upcoming.setAttribute('aria-pressed',future);final.setAttribute('aria-pressed',!future)
+   name.textContent=title;rows.replaceChildren();ranks.replaceChildren()
+   const cell=(tag,k)=>{
+    const [text,slug]=d.teams[k],item=el(tag)
+    const local=window.ccClubs30?.[slug]?.name
+    if(window.ccMark)item.innerHTML=ccMark.match(local||text)
+    item.append(document.createTextNode(text));return item
+   }
+   for(const [when,h,a,y,r,u] of list.slice(0,expanded?list.length:5)){
+    const row=el('a',null,'m-row')
+    row.href='https://www.fotmob.com'+u;row.target='_blank';row.rel='noopener noreferrer'
+    const date=el('span',when.slice(5,10).replace('-','.'))
+    date.append(el('small',future?when.slice(11):'종료'))
+    row.append(date,cell('b',h),el('strong',future?'VS':y.replace(' - ',' – ')),cell('b',a))
+    if(r==='final')row.prepend(el('small','결승','final36'))
+    rows.append(row)
+   }
+   if(!list.length)rows.append(el('p',future?'등록된 다음 경기가 없습니다.':'아직 종료된 경기가 없습니다.'))
+   more.hidden=list.length<=5;more.textContent=expanded?'접기':'나머지 '+(list.length-5)+'경기 보기'
+   more.setAttribute('aria-expanded',expanded)
+   ft.replaceChildren(el('span',d.day+' · 한국시간'),link('https://www.fotmob.com/leagues/'+id+'/overview','풋몹 전체 일정 ↗'))
+   const header=el('div',null,'m-head'),options=el('div',null,'m-options')
+   if(d.groups.length>1)d.groups.forEach(([label],i)=>options.append(key(label==='Eastern'?'동부':'서부',i===groupIndex,()=>{groupIndex=i;drawCup()})))
+   header.append(el('h3',d.season.replace('2026/2027','2026/27')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
+   const table=el('div',null,'cuptable36'),group=d.groups[groupIndex][1]
+   const head=el('div');['순위','구단','경기','득실','승점'].forEach(v=>head.append(el('small',v)));table.append(head)
+   group.forEach(([k,apps,points,gd,w,draw,l],i)=>{
+    const row=el('a'),slug=d.teams[k][1]
+    row.href=slug?'/teams/'+slug+'/':'https://www.fotmob.com/teams/'+k+'/overview'
+    row.title=w+'승 '+draw+'무 '+l+'패'
+    row.append(el('b',String(i+1)),cell('span',k),el('span',String(apps)),el('span',String(gd)),el('b',String(points)))
+    table.append(row)
+   })
+   const show=key('전체 순위 보기',false,()=>{
+    const on=table.classList.toggle('all36');show.textContent=on?'접기':'전체 순위 보기';show.setAttribute('aria-pressed',on)
+   })
+   show.classList.add('expand36');ranks.append(header,table,show)
   }
   const nt=link('#national','국가대표 ↗')
   nt.onclick=()=>window.navTo('national')
@@ -154,6 +221,7 @@
     return {next,results:recent?m.games.results:l.results,fromFeed:mode==='next'?nextFeed:recent}
   }
   function render(){
+    if(cup)return drawCup()
     const l=league,m=models.get(l.id),k=l.id.startsWith('kor.')
     const {next,results,fromFeed}=games(l)
     const future=mode==='next', list=future?next:results

@@ -189,3 +189,34 @@ html[data-theme=dark] body.cc-site.cc-tools footer .shell p{color:var(--cc-sub)}
 html body.cc-site #cc-head #gs-out .search-crest32{display:grid;place-items:center;width:42px;height:42px;flex:none}
 html body.cc-site #cc-head #gs-out .search-crest32 img{display:block;position:static!important;width:26px!important;height:26px!important;object-fit:contain!important;border-radius:0!important;transform:none!important;margin:0}
 html[data-theme=dark] body.cc-site #cc-head #gs-out .search-crest32 img:is([src$="/espn-367.svg"],[src$="/espn-318.svg"],[src$="/espn-392.svg"],[src$="/midtjylland.svg"]){outline:2px solid #fff;border-radius:4px!important;background:white}
+
+/* Shared reading and touch behaviour for the archive, rankings and live pages. */
+html:has(body.cc-site){scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+body.cc-site main :where(h1,h2,h3,strong,summary){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+body.cc-site main :where(p,li,td){overflow-wrap:anywhere}
+body.cc-site main :is(a,button,input,summary,select):focus-visible{outline:3px solid var(--cc-key);outline-offset:3px}
+html body.cc-site.cc-news main.wrap{background:var(--cc-card)!important;color:var(--cc-fg)!important;border-color:var(--cc-line)}
+html body.cc-site.cc-news main #briefs li:not(:first-child) a{color:var(--cc-fg);line-height:1.55}
+html body.cc-site.cc-news main #briefs li:not(:first-child) time, html body.cc-site.cc-news main p.lead{color:var(--cc-sub)}
+html body.cc-site .pd-image:is(.pd-face,.pd-frame)>img,html body.cc-site .pd-image .pd-frame>img{position:absolute!important;inset:50% auto auto 50%!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:cover;aspect-ratio:auto!important}
+html body.cc-site .pd-image.pd-face{flex-shrink:0;aspect-ratio:1}
+html body.cc-site main .match24-art:not(.pd-tile) img{object-fit:cover;object-position:68% 20%}
+html body.cc-site main article figure.match24-art img{height:auto;width:100%;object-fit:contain}
+html body.cc-site main :is(.hero,.cc-title) h1{text-wrap:balance}
+html body.cc-site .cc-related{overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+html body.cc-site .cc-related a{scroll-snap-align:start}
+@media(max-width:600px){
+ body.cc-site main :is(input[type=text],input[type=search],input:not([type]),textarea,select){font-size:16px}
+ html body.cc-site .cc-related:not(:has(a:nth-child(7))):has(a:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5px;padding:4px 7px;box-sizing:border-box}
+ html body.cc-site .cc-related:not(:has(a:nth-child(7))):has(a:nth-child(5)) a{justify-content:center;min-height:39px;font-size:13px;line-height:1.35;text-align:center;white-space:normal;word-break:keep-all}
+ html body.cc-site .cc-related a[aria-current=page]{border-radius:9px;background:var(--cc-soft);box-shadow:none}
+ html body.cc-site main :is(.hero,.cc-title) p{line-height:1.55}
+ html body.cc-site #detail33 .compare33{font-size:14px}
+ html body.cc-site #detail33 .near33 a{min-height:40px;align-content:center}
+ html body.cc-site #atlas34 .filters34>*{flex:1 1 auto}
+}
+/* Keep article links and tap targets clear of in-page automatic placements. */
+html body.cc-site main :is(.match-links,.next,#copy,.watch,nav,form,button,.hr-filters,.m-options,#league-choices,.player-links):has(+ .google-auto-placed){margin-bottom:max(32px,2rem)}
+html body.cc-site main .google-auto-placed + :is(.match-links,.next,#copy,.watch,nav,form,button,.hr-filters,.m-options,#league-choices,.player-links){margin-top:max(32px,2rem)}
+html body.cc-site.cc-reader main article:has(+ .google-auto-placed){padding-bottom:24px}
+html body.cc-site.cc-reader main .google-auto-placed + h2{margin-top:34px}

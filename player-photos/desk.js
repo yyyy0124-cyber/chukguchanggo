@@ -67,7 +67,7 @@
       img.alt=''
       if(type==='pd-cover' && ['oh-hyeon-gyu','lee-jae-sung','kim-min-su','lee-young-jun','seol-young-woo'].includes(p.id))box.classList.add('pd-portrait')
       img.decoding='async'
-      if(large)img.fetchPriority='high'
+      if(large)img.fetchPriority='auto'
       else img.loading='lazy'
       box.dataset.player=p.id
       const framed=box.classList.contains('pd-portrait')
@@ -119,7 +119,7 @@
     function homeStats() {
       const poster=document.querySelector('#fx-home .cc-poster')
       const names=poster?.querySelectorAll('.cc-name a')
-      if(poster)decorate(poster,names.length===1?byLink(names[0]):null,'pd-cover',true)
+      if(poster)decorate(poster,names.length===1?byLink(names[0]):null,'pd-cover',false)
       for(const a of document.querySelectorAll('#fx-home .cc-row'))
         decorate(a.querySelector('strong'),byLink(a),'pd-face')
     }

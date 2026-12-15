@@ -91,6 +91,7 @@
   if(x.lineup){
    const el=detail.lineup
    if(el)el.innerHTML='<h2>선발 명단</h2><div class="squad33">'+x.lineup.map(([formation,squad],i)=>'<div><h3>'+esc(name(g[i+1]))+'</h3>'+esc(formation)+squad.map(([n,v])=>'<div><b>'+esc(n)+'</b>'+esc(v)+'</div>').join('')+'</div>').join('')+'</div>'
+   window.ccField36?.(el,x.lineup,[name(g[1]),name(g[2])])
    document.getElementById('expected34')?.remove()
   }
  }

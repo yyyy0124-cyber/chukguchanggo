@@ -6,14 +6,15 @@
  const load=async p=>(await fetch('/players/'+p+'.json',{cache:'no-cache'})).json()
  const [k,d]=await Promise.all([load('overseas'),load('atlas/pool')].map(p=>p.catch(()=>null)))
  const rows=[...(k?.players||[]).map(p=>({...p,kr:true,own:true,stats:[Number.isFinite(p.starts+p.subs)?p.starts+p.subs:null,p.goals,p.assists,p.minutes]})),...(d?.players||[])]
- const club=p=>window.ccClubs30?.[p.slug]?.name||p.club
- const summary=p=>'<span><b>'+esc(p.name)+'</b><small>'+esc(club(p))+'</small></span><span class="r34">'+(p.stats[0]!=null?esc(p.stats[0])+'경기　'+esc(p.stats[1])+'골　'+esc(p.stats[2])+'도움':'기록 보기')+'</span>'
+ const club=p=>p.clubKo||window.ccClubs30?.[p.slug]?.name||p.club
+ const summary=p=>'<span><b>'+esc(p.name)+'</b><small>'+esc(club(p))+'</small></span><span class="r34">'+(p.stats[0]!=null?esc(p.stats[0])+'경기　'+(p.profile?.pos==='GK'?esc(p.profile.shut)+' 무실점':esc(p.stats[1])+'골　'+esc(p.stats[2])+'도움'):'기록 보기')+'</span>'
  function draw(){
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
   const q=clean(input.value)
   const filtered=rows.filter(p=>(tab===0||p.kr===(tab===1))&&clean([p.name,p.alias,p.id==='737066'?'홀란드':'',p.club,club(p),p.league].join(' ')).includes(q))
   status.textContent=rows.length?filtered.length+'명'+(!d||!k?' · 일부 데이터 연결 실패':''):'기록을 불러오지 못했습니다.'
   list.innerHTML=filtered.map(p=>{
+   if(p.kr&&!p.own)return '<a id="'+esc(p.id)+'" href="/players/atlas/'+esc(p.id)+'/">'+summary(p)+'</a>'
    if(p.own)return '<a href="/players/'+encodeURIComponent(p.id)+'/">'+summary(p)+'</a>'
    const recent=p.recent.map(([day,opp,s,min,g,a])=>'<li><small>'+esc(day.slice(5).replace('-','.'))+'</small><span>'+esc(opp)+'　'+s.map(esc).join('–')+'</span><b>'+esc(min)+'분'+(g?' '+esc(g)+'골':'')+(a?' '+esc(a)+'도움':'')+'</b></li>').join('')
    return '<details id="'+esc(p.id)+'"><summary>'+summary(p)+'</summary><div><small>'+esc(p.alias)+'</small><p>'+esc(p.season)+' '+esc(p.league)+(p.stats[3]!=null?' · '+esc(p.stats[3])+'분':'시즌 기록 확인 중')+'</p>'+(recent?'<b>최근 출전 · 소속팀 점수 먼저</b><ul>'+recent+'</ul>':'')+(p.slug?'<a href="/teams/'+esc(p.slug)+'/">'+esc(club(p))+' →</a>　':'')+'<a href="https://www.fotmob.com/players/'+esc(p.id)+'" target="_blank" rel="noopener noreferrer">FotMob ↗</a> · '+esc(p.checked||d.checked)+'</div></details>'
@@ -24,7 +25,7 @@
   if(!/^\d+$/.test(id))return
   tab=0;input.value='';draw()
   const el=document.getElementById(id)
-  if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+  if(el?.tagName==='A'){location.replace(el.href);return}if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
  }
  input.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{tab=i;draw()})
  draw();jump();addEventListener('hashchange',jump)

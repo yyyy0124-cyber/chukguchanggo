@@ -2,6 +2,17 @@ window.ccTransfers33=[{"name":"황희찬","src":"울버햄프턴","to":"샬케 0
 window.renderTransfers33=(root,portrait)=>{
  const el=(tag,txt,cls='')=>{const n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n}
  const items=window.ccTransfers33
+ const reports=[
+  {name:'안토니오 누사',src:'RB 라이프치히',to:'아스널',stage:'이적설',date:'2026.12.15',site:'Sky Sports',details:'아스널과 PSG의 영입 관심 보도',url:'https://www.skysports.com/football/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk'},
+  {name:'브레누 살리스',src:'바스쿠 다 가마',to:'아스널',stage:'협상 보도',date:'2026.12.11',site:'CaughtOffside',details:'선수 측 접촉 및 구두 제안 보도',url:'https://www.livescore.com/en/news/football/premier-league/theyre-talking-fabrizio-romano-reveals-arsenals-verbal-offer-to-sign-brazilian-caughtoffside/'},
+  {name:'라민 카마라',src:'AS 모나코',to:'리버풀',stage:'협상 보도',date:'2026.12.10',site:'FootballTransfers',details:'구단 간 논의 개시 보도',url:'https://www.livescore.com/en/news/football/premier-league/liverpool-open-talks-with-70m-midfielder-footballtransfers/'}
+ ]
+ const stage=el('div',null,'steps36'),help=el('p'),modes=['구단 발표','협상 보도','이적설']
+ let active=modes[0]
+ for(const t of modes){
+  const b=el('button',t);b.type='button'
+  b.onclick=()=>{active=t;team.value='';type.selectedIndex=0;draw()};stage.append(b)
+ }
  const menu=el('div',null,'filters33'),team=el('select'),type=el('select'),status=el('p'),grid=el('div',null,'deals33')
  status.setAttribute('role','status')
  team.setAttribute('aria-label','이적 구단')
@@ -15,6 +26,23 @@ window.renderTransfers33=(root,portrait)=>{
  const badge=(name,id)=>id?link('/teams/'+id+'/',name):el('span',name)
  const draw=()=>{
   grid.replaceChildren()
+  for(const b of stage.children)b.setAttribute('aria-pressed',b.textContent===active)
+  const official=active===modes[0]
+  menu.hidden=!official
+  help.textContent=official?'기본 이적료와 임대료를 표시합니다. 옵션과 보너스는 계약 조건에 따로 표시합니다.':'보도 시점의 내용입니다. 계약이 확정되면 구단 발표에서 확인하세요.'
+  if(!official){
+   const rows=reports.filter(r=>r.stage===active)
+   status.textContent=active+' · '+rows.length+'건'
+   for(const x of rows){
+    const card=el('article'),head=el('header'),foot=el('div',null,'fee33')
+    head.append(el('strong',x.name),el('small',x.stage+' · '+x.date))
+    const source=link(x.url,x.site+' ↗');source.target='_blank';source.rel='noopener noreferrer'
+    foot.append(el('small','이적료·계약 기간 미확정'),source)
+    card.append(head,el('div',x.src+' · '+x.details,'route33'),foot);grid.append(card)
+    if(active==='협상 보도')card.querySelector('.route33').textContent=x.src+' · '+x.to+'　'+x.details
+   }
+   return
+  }
   const club=team.value,what=type.value
   const filtered=items.filter(x=>!club||[x.src,x.to].includes(club))
   const incoming=filtered.filter(x=>x.to===club).length
@@ -25,13 +53,15 @@ window.renderTransfers33=(root,portrait)=>{
    const card=el('article'),head=el('header'),route=el('div',null,'route33'),foot=el('div',null,'fee33')
    const name=x.player?link('/players/'+x.player+'/',x.name):el('strong',x.name)
    if(x.player&&portrait)head.append(portrait(x.player,x.name))
-   head.append(name,el('small',x.type+(x.date?' · '+x.date:'')))
+   head.append(name,el('small','구단 발표 · '+x.type+(x.date?' · '+x.date:'')))
    const dir=club?(x.to===club?'영입':'방출'):what==='영입'||what==='방출'?what:''
    if(dir)route.append(el('small',dir))
    route.append(badge(x.src,x.srcId),el('span','→'),badge(x.to,x.toId))
    const source=link(x.url,x.url.endsWith('.pdf')?'구단 공시 ↗':'구단 발표 ↗')
    source.rel='noopener noreferrer';source.target='_blank'
-   foot.append(el('strong',x.fee),source);card.append(head,route,foot,el('small',x.details))
+   foot.append(el('strong',x.fee),source);const term=/까지|개월 계약|년 계약/.test(x.details)?x.details:'기간 미확인'
+   card.append(head,route,foot,el('small','계약 · '+term))
+   if(term!==x.details&&!x.details.endsWith('발표'))card.append(el('small',x.details))
    grid.append(card)
   }
   document.dispatchEvent(new Event('cc-transfer-faces'))
@@ -39,7 +69,7 @@ window.renderTransfers33=(root,portrait)=>{
  team.onchange=type.onchange=draw
  menu.append(team,type)
  const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'),link('/teams/','구단 찾기 →'))
- root.append(title,menu,status,grid,el('p','구단 발표에서 확인한 주요 계약입니다. 금액은 부대비용을 제외한 기본 이적료 또는 임대료입니다.'))
+ root.append(title,stage,menu,status,grid,help)
  draw()
 }
 if(location.pathname.startsWith('/transfer/')&&document.getElementById('market33'))window.renderTransfers33(document.getElementById('market33'))

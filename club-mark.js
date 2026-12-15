@@ -214,7 +214,7 @@
   if(!src)return mark(n)
   const surface=['juventus','marseille','napoli','inter','midtjylland','espn-367','espn-318','espn-392','espn-2502'].includes(id)?' contrast31':''
   const original=mark(n)
-  return '<span aria-hidden="true" class="fixture-mark31'+surface+'">'+original+'<img width="40" height="40" alt="" decoding="async" src="'+src+'"></span>'
+  return '<span aria-hidden="true" class="fixture-mark31'+surface+'">'+original+'<img width="40" height="40" alt="" decoding="async" loading="lazy" src="'+src+'"></span>'
  }
  // Fall back to the existing mark on a failed local image, including offline navigation.
  document.addEventListener('error',e=>{

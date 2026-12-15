@@ -17,3 +17,8 @@ html body.cc-site #market33 header{position:static;background:none;border:0;padd
 #market33 .route33 a,#market33 header a{color:var(--cc-fg)}
 #market33 a:hover{text-decoration:underline}
 .cc-transfer-view details{margin-top:24px}
+#market33 .filters33[hidden]{display:none!important}
+#market33 .steps36{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;background:var(--cc-soft);border-radius:13px;margin:5px 0 12px}
+#market33 .steps36 button{font:700 14px/1.5 var(--cc-font);padding:10px 2px;color:var(--cc-fg);border:none;background:none;border-radius:10px;cursor:pointer}
+#market33 .steps36 [aria-pressed=true]{background:#0a5944;color:#fff}
+#market33 .deals33 article>small{display:block;margin:4px 0;line-height:1.55}

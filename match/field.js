@@ -1,0 +1,53 @@
+(()=>{
+ const el=(tag,cls,t)=>{const n=document.createElement(tag);n.className=cls;if(t!=null)n.textContent=t;return n}
+ function draw(panel,teams){
+  if(!panel||!teams?.length||!panel.querySelector('.squad33'))return
+  const list=panel.querySelector('.squad33')
+  const selected=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side||'0'
+  panel.querySelector('.board36')?.remove()
+  const top=el('div','board36'),tabs=el('div','switch36'),pitch=el('div','pitch36')
+  pitch.append(el('i','circle36'),el('i','goal36'),el('i','goal36 back36'))
+  const desc=el('p','player36','등번호를 눌러 선수 이름을 확인하세요.')
+  const buttons=[]
+  function show(i){
+   pitch.querySelectorAll('button').forEach(b=>b.remove())
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+   const [formation,players,points,label]=teams[i]
+   const shape=[1,...formation.split('-').map(Number)]
+   if(!points&&(shape.some(n=>!(n>=1&&n<=6))||shape.reduce((a,b)=>a+b,0)!==11)){pitch.hidden=true;desc.textContent='선발 명단에서 선수를 확인하세요.';return}
+   pitch.hidden=false;desc.textContent=label+' · '+formation+'　등번호를 눌러보세요.'
+   const rows=points||shape.flatMap((n,j)=>Array.from({length:n},(_,k)=>[(k+.5)*100/n,10+78*j/(shape.length-1)]))
+   players.forEach(([number,full],idx)=>{
+    const [x,y]=rows[idx],btn=el('button','pin36'),short=full.split(' ').at(-1)
+    btn.type='button';btn.title=full;btn.setAttribute('aria-label',number+' '+full)
+    btn.style.left=Math.max(9,Math.min(91,100-x))+'%';btn.style.bottom=y+'%'
+    btn.append(el('b','',number||'–'),el('span','',short))
+    btn.onclick=()=>{pitch.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===btn));desc.textContent=label+'　'+number+' · '+full}
+    pitch.append(btn)
+   })
+  }
+  for(const [i,t] of teams.entries()){
+   const b=el('button','',t[3]);b.type='button';b.dataset.side=i;b.onclick=()=>show(i);tabs.append(b);buttons.push(b)
+  }
+  top.append(tabs,pitch,desc)
+  list.before(top);show(Number(selected))
+ }
+ window.ccField36=(panel,squads,names,xy)=>{if(squads?.length===2)draw(panel,squads.map(([f,a],i)=>[f,a,xy?.[i],names[i]]))}
+ window.ccReport36=(d,a,b)=>{
+  const main=document.querySelector('#detail33'),sections=[...main.querySelectorAll('section.box')],find=t=>sections.find(s=>s.querySelector('h2')?.textContent===t)
+  const panel=find('경기 기록')||find('리그 비교')
+  if(panel&&d.goals){
+   const time=el('section','box');time.id='events36'
+   time.append(el('h2','','득점 시간표'))
+   const score=[0,0]
+   for(const [min,side,n,t] of d.goals){
+    score[side]++
+    const row=el('div','goalrow36'),name=n+(t?' · '+t:'')
+    row.append(el('span','',side?'':name),el('b','',score.join(' – ')),el('span','',side?name:''));row.children[1].prepend(el('small','',min+'′'));time.append(row)
+   }
+   if(!d.goals.length)time.append(el('p','','득점 없이 경기가 끝났습니다.'))
+   panel.before(time)
+  }
+  window.ccField36(find('선발 명단'),d.l,[a,b],d.xy)
+ }
+})()

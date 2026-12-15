@@ -53,12 +53,13 @@ function formView(p,h){
 }
 function ranking(players,sort,pos,season,h,go,feed){
  const ratings=new Map(players.map(p=>{
+  if(p.extra)return [p,{count:p.avg.length,avg:p.avg.length?Math.round(100*p.avg.reduce((x,v)=>x+v,0)/p.avg.length)/100:null}]
   const form=p.form,first=form?.games?.[0],last=p.latest
   const ready=first&&last&&last.date===first.date&&last.score===first.score&&last.opponent===first.opponent&&/^https:\/\//.test(form.source)
   const rated=ready?form.games.slice(0,5).filter(g=>['선발','교체','출전'].includes(g.status)&&Number.isFinite(g.rating)&&g.rating>0&&g.rating<=10):[]
   return [p,{count:rated.length,avg:rated.length?Math.round(rated.reduce((a,g)=>a+Math.round(g.rating*10),0)*10/rated.length)/100:null}]
  }))
- const metrics={ga:['공격포인트',x=>x.goals+x.assists],apps:['출전',x=>x.starts+x.subs],goals:['골',x=>x.goals],assists:['도움',x=>x.assists],starts:['선발',x=>x.starts],minutes:['출전 시간',x=>x.minutes??null],rating:['최근 평점',x=>ratings.get(x).avg]}
+ const metrics={ga:['공격포인트',x=>x.goals==null||x.assists==null?null:x.goals+x.assists],apps:['출전',x=>x.extra?x.apps:x.starts+x.subs],goals:['골',x=>x.goals],assists:['도움',x=>x.assists],starts:['선발',x=>x.starts],minutes:['출전 시간',x=>x.minutes??null],rating:['최근 평점',x=>ratings.get(x).avg]}
  const list=players.filter(x=>(pos==='all'||x.pos===pos)&&(!season||season==='all'||x.season===season))
  const [label,value]=metrics[sort]||['이름',()=>0]
  const byName=(a,b)=>a.name.localeCompare(b.name,'ko')
@@ -80,22 +81,22 @@ function ranking(players,sort,pos,season,h,go,feed){
   const fields=[main,...['ga','apps','goals','assists'].filter(k=>k!==main)].slice(0,4)
   return {saved:saved.has(x.id),html:`<a href="${go(x)}" class="rank-row">${number}<span class="identity"><i aria-hidden="true">${h(x.pos)}</i><strong>${h(x.name)}</strong><small>${h(x.club)} · ${h(x.season)}</small></span>
   <span class="stats28">${fields.map(cell).join('')}</span>
-  <span class="meta28">${sort==='rating'?'평점 '+rating.count+'경기':x.minutes==null?'출전 시간 미확인':x.minutes.toLocaleString('ko-KR')+'분'} · ${sort==='rating'?'정규리그 '+x.goals+'골 '+x.assists+'도움':rating.count?'최근 평점 '+rating.avg.toFixed(2):'최근 평점 없음'}<b>상세 ↗</b></span></a>`}
+  <span class="meta28">${sort==='rating'?'평점 '+rating.count+'경기':x.minutes==null?'출전 시간 미확인':x.minutes.toLocaleString('ko-KR')+'분'} · ${sort==='rating'?'정규리그 '+(x.goals??'–')+'골 '+(x.assists??'–')+'도움':rating.count?'최근 평점 '+rating.avg.toFixed(2):'최근 평점 없음'}<b>상세 ↗</b></span></a>`}
  })
  const pinned=rows.filter(r=>r.saved)
  const group=items=>'<div class="cards28">'+items.map(r=>r.html).join('')+'</div>'
  const sections=pinned.length&&pinned.length<rows.length?'<div class="pin28">★ 관심 선수</div>'+group(pinned)+'<div class="pin28">다른 선수</div>'+group(rows.filter(r=>!r.saved)):group(rows)
  const news=list.flatMap(x=>x.news.map(n=>({...n,name:x.name}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20)
  return `<div class="rank-count" role="status">${label}${sort==='name'?'순':' 순위'} · ${list.length}명</div>${sections}
- <p class="note">최근 평점은 소속팀 공식전 5경기 중 풋몹 평점이 있는 경기만 평균을 냅니다. 출전 시간·골·도움은 정규리그 기준입니다.</p>
- <h2>최근 소식</h2><div class="box">${feed(news,true)}</div>`
+ <p class="note">최근 평점은 최대 5경기의 풋몹 평점 평균입니다. 기록 미확인 항목은 순위에서 제외합니다. 출전 시간·골·도움은 정규리그 기준입니다.</p>
+ ${news.length?'<h2>최근 소식</h2><div class="box">'+feed(news,true)+'</div>':''}`
 }
 function render(players,id,sort='ga',pos='all',season='all'){
  const h=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const href=v=>/^https:\/\/[a-z0-9.-]+\//i.test(v)?h(v):'#'
  const fmt=d=>h(d).replace(/-/g,'.')
- const apps=p=>p.starts+p.subs, points=p=>p.goals+p.assists
- const go=p=>'/players/'+h(p.id)+'/'
+ const apps=p=>p.starts+p.subs, points=p=>p.goals==null||p.assists==null?null:p.goals+p.assists
+ const go=p=>p.extra?'/players/atlas/'+p.id+'/':'/players/'+h(p.id)+'/'
  const p=players.find(x=>x.id===id)
  const names={FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}
  const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(title)} <i>↗</i></strong></a>`).join('')
@@ -219,16 +220,26 @@ function render(players,id,sort='ga',pos='all',season='all'){
  try{
  const r=await fetch('/players/overseas.json',{cache:'no-cache'})
  if(!r.ok)throw Error()
- const value=await r.text(),json=JSON.parse(value),ps=json.players
+ let value=await r.text();const json=JSON.parse(value),ps=json.players
  if(!Array.isArray(ps)||!ps.length||new Set(ps.map(p=>p.id)).size!==ps.length||!ps.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.news)&&p.news.length&&[p.starts,p.subs,p.goals,p.assists,p.minutes??0].every(n=>Number.isInteger(n)&&n>=0))||(id!=='korean'&&!ps.some(p=>p.id===id)))throw Error()
+ let expanded=ps.slice()
+ try{
+  const pool=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)})).json()
+  for(const a of pool.players.filter(a=>a.kr&&/^\d+$/.test(a.id))){
+   const [apps,goals,assists,minutes]=a.stats
+   expanded.push({extra:true,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news:[],checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
+  }
+  value+=JSON.stringify(pool.players)
+ }catch{}
+ if(sort)document.querySelector('main>.hero small').textContent='한국 해외파　 /　 '+expanded.length+'명'
  if(value!==previous){
  if(sort){
- const seasons=[...new Set(ps.map(p=>p.season))].sort().reverse()
+ const seasons=[...new Set(expanded.map(p=>p.season).filter(s=>s!=='기록 대기'))].sort().reverse()
  season.replaceChildren(new Option('전체 시즌','all'),...seasons.map(x=>new Option(x,x)));read()
  document.getElementById('date').textContent=ps.map(x=>x.checked).sort().pop().replace(/-/g,'.')
  controls.forEach(el=>el.disabled=false)
  }
- data=json;paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:ps}))
+ data={players:expanded};paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:ps}))
  if(alignHash){
    const target=document.getElementById(location.hash.slice(1))
    requestAnimationFrame(()=>{

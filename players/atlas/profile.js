@@ -1,0 +1,18 @@
+(async()=>{
+ const host=document.querySelector('#career36'),key=host.parentNode.dataset.player
+ const text=x=>String(x??'–').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const digits=x=>/^\d+$/.test(String(x))
+ try{
+  const d=await (await fetch('/players/atlas/pool.json',{cache:'no-cache'})).json(),p=d.players.find(i=>i.id===key)
+  const f=p.profile,[apps,g,a,m]=p.stats
+  const club=p.clubKo||p.club,link=p.slug?'/teams/'+encodeURIComponent(p.slug)+'/':'https://www.fotmob.com/teams/'+Number(f.team)+'/overview'
+  const metrics=[['출전',apps],['선발',f.starts],...(f.pos==='GK'?[['무실점',f.shut],['실점',f.conceded]]:[['골',g],['도움',a]])]
+  const bio=[{GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'}[f.pos],f.no?'등번호 '+f.no:'',f.height?f.height+'cm':'',({left:'왼발',right:'오른발',both:'양발'})[f.foot]].filter(Boolean)
+  const next=f.next&&Date.parse(f.next[0]+':00+09:00')>Date.now()&&digits(f.next[3])?'<h2>다음 경기</h2><a class="next36" href="https://www.fotmob.com/match/'+f.next[3]+'"><b>'+text(f.next[1])+' vs '+text(f.next[2])+'</b><small>'+text(f.next[0].replace('T',' '))+' 한국시간 · 경기 정보 ↗</small></a>':''
+  const recent=p.recent.map(([date,r,score,min,goals,assists,id])=>{
+   const [x,y]=score,rate=Number(f.ratings[id])
+   return '<div class="appearance36"><b data-result="'+(x>y?'W':x===y?'D':'L')+'">'+(x>y?'승':x===y?'무':'패')+'</b><span><strong>'+text(r)+'</strong><small>'+text(date.slice(5).replace('-','.'))+' · '+text(min)+'분'+(goals?' · '+text(goals)+'골':'')+(assists?' · '+text(assists)+'도움':'')+'</small></span><b>'+score.map(text).join(' – ')+'</b><strong>'+(rate>0?rate.toFixed(1):'–')+'</strong></div>'
+  }).join('')
+  host.innerHTML='<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+' · '+text(p.league)+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>최근 출전</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
+ }catch{host.querySelector('p').textContent='선수 기록을 불러오지 못했습니다.'}
+})()

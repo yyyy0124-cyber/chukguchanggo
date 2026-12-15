@@ -29,6 +29,14 @@ function check(read) {
     if ((tags.length || manualUnits.includes(filename)) && (/^tools\//.test(filename)||filename==='links.html')) issues.push('Review interactive placement '+filename)
   }
   if (!codePages.includes('index.html')) issues.push('Homepage AdSense code not found')
+  for(const file of codePages){
+    const html=read(file)
+    if(!html.includes('/site-frame.css')) issues.push('Missing control spacing styles '+file)
+    if(!html.includes('/contact.html')) issues.push('No contact link '+file)
+    if(/<ins\b[^>]*adsbygoogle/i.test(html)&&/<(?:nav|button|form)\b[^>]*>(?:(?!<\/(?:nav|button|form)>)[\s\S])*?<ins\b[^>]*adsbygoogle/i.test(html)) issues.push('Ad within a control '+file)
+    if(/^(?:match|players|teams|transfer)\//.test(file)) issues.push('Review interactive page '+file)
+  }
+  if(!/Google AdSense/.test(read('privacy.html')))issues.push('Check privacy disclosure')
   return {pages:urls.length,codePages,manualUnits,issues}
 }
 const report = check(file=>{

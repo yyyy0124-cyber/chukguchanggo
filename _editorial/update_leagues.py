@@ -20,11 +20,27 @@ def page(url,key):
  return json.loads(re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>',data,re.S)[1])['props']['pageProps']
 def stamp(s):
  return dt.datetime.fromisoformat(s.replace('Z','+00:00')).astimezone(KST).isoformat(timespec='minutes')[:16]
+def visuals(c,y):
+ rows=[];score=[0,0]
+ for ev in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or []):
+  if ev.get('type')!='Goal':continue
+  side=0 if ev['isHome'] else 1
+  score[side]+=1
+  rows.append([str(ev['timeStr']).replace(' ',''),side,(ev.get('player') or {}).get('name') or '득점','자책골' if ev.get('ownGoal') else 'PK' if ev.get('goalDescription')=='Penalty' else ''])
+ v={'goals':rows} if score==y else {}
+ lineup=c.get('lineup') or {}
+ xy=[]
+ for side in ['homeTeam','awayTeam']:
+  squad=(lineup.get(side) or {}).get('starters') or []
+  if len(squad)!=11 or not all(p.get('verticalLayout') for p in squad):break
+  xy.append([[round(100*p['verticalLayout'][k],1) for k in ('x','y')] for p in squad])
+ if len(xy)==2:v['xy']=xy
+ return v
 def report(k,g):
  try:
   d=page(g[6],'m'+k)
   if str(d['general']['matchId'])!=k:return {}
-  c=d['content'];out={}
+  c=d['content'];out=visuals(c,g[3])
   lineup=c.get('lineup') or {}
   if lineup.get('lineupType')=='standard':
    squads=[]
@@ -129,7 +145,15 @@ def player(row):
  values=[stats.get(k) for k in ['Matches','Goals','Assists','Minutes played']]
  if any(v is not None and (not isinstance(v,int) or v<0) for v in values):raise ValueError('invalid stats')
  if tm['teamName']==row['club'] and row['season']==league.get('season') and (values[0] or 0)<(row['stats'][0] or 0):raise ValueError('older player totals')
- return dict(row,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
+ info={x['title']:x['value'] for x in d['playerInformation']}
+ loc=d['positionDescription']['primaryPosition']['label'].lower()
+ pos='GK' if 'keeper' in loc else 'DF' if 'back' in loc or 'defend' in loc else 'MF' if 'midfield' in loc else 'FW' if loc in ['striker','forward','right winger','left winger'] else '–'
+ profile=dict(team=tm['teamId'],pos=pos,height=info.get('Height',{}).get('numberValue'),no=info.get('Shirt',{}).get('numberValue'),foot=info.get('Preferred foot',{}).get('key'),starts=stats.get('Started'),shut=stats.get('Clean sheets'),conceded=stats.get('Goals conceded'))
+ nxt=d.get('nextMatch') or {};st=nxt.get('status') or {}
+ if st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
+  profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
+ profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
+ return dict(row,clubKo=row.get("clubKo") if tm["teamName"]==row["club"] else None,profile=profile,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
 def players():
  path=Path('players/atlas/pool.json')
  data=json.loads(path.read_text());rows=data['players'];n=0
@@ -145,6 +169,52 @@ def players():
   path.write_text(compact(data))
  print('Players updated',n,'of',len(rows))
 
+CUP_NAMES={"8633":"레알 마드리드","8634":"바르셀로나","9847":"PSG","10171":"코모","8603":"레알 베티스","9789":"도르트문트","8650":"리버풀","9768":"스포르팅","9825":"아스널","10252":"애스턴 빌라","8456":"맨시티","8637":"갈라타사라이","8636":"인테르","9773":"FC 포르투","8342":"클럽 브뤼헤","10205":"비야레알","8695":"페네르바흐체","9823":"바이에른 뮌헨","9906":"아틀레티코 마드리드","10260":"맨유","9728":"샤흐타르","9977":"LASK","10269":"슈투트가르트","8478":"비킹","9875":"나폴리","178475":"RB 라이프치히","8639":"릴","8402":"보되글림트","8686":"로마","8588":"랑스","8640":"PSV","7787":"슬라비아 프라하","8563":"AEK 아테네","10235":"페예노르트","951893":"사바흐","6019":"슬로반 브라티슬라바","9885":"유벤투스","8178":"레버쿠젠","9772":"벤피카","8678":"본머스","8222":"페렌츠바로시","8464":"NEC 네이메헌","7978":"위니옹 SG","10229":"AZ 알크마르","8638":"올림피아코스","8226":"호펜하임","10188":"베식타시","10013":"잘츠부르크","9826":"크리스털 팰리스","8564":"AC 밀란","8635":"안데를레흐트","6033":"빅토리아 플젠","9851":"렌","9748":"리옹","9925":"셀틱","8560":"레알 소시에다드","8632":"레프스키 소피아","8472":"선덜랜드","10156":"디나모 자그레브","8592":"마르세유","212820":"토렌스","4622":"첼레","8044":"오모니아","7753":"OFI 크레타","1957":"야기엘로니아","2182":"레흐 포즈난","10247":"스파르타 프라하","9910":"셀타 비고","10014":"슈투름 그라츠","8476":"릴레스트룀","9754":"하포엘 베르셰바","866109":"아라라트 아르메니아","915807":"내슈빌","960720":"인터 마이애미","6580":"뉴잉글랜드","6397":"시카고 파이어","1323940":"샬럿","191716":"필라델피아","6001":"콜럼버스","267810":"올랜도 시티","722265":"신시내티","6514":"뉴욕 레드불스","546238":"뉴욕 시티","56453":"토론토","773958":"애틀랜타","6602":"DC 유나이티드","161195":"CF 몽레알","307691":"밴쿠버","6399":"댈러스","1427963":"세인트루이스 시티","6603":"산호세","8259":"휴스턴","867280":"LAFC","307690":"포틀랜드","130394":"시애틀 사운더스","6606":"리얼 솔트레이크","207242":"미네소타","6637":"LA 갤럭시","8314":"콜로라도","1701119":"샌디에이고","1218886":"오스틴","6604":"스포팅 캔자스시티","4399":"FC 도쿄","8699":"가시와 레이솔","194011":"마치다 젤비아","6224":"산프레체 히로시마","4688":"비셀 고베","6581":"요코하마 F. 마리노스","6304":"가와사키 프론탈레","164739":"파지아노 오카야마","4397":"가시마 앤틀러스","6244":"우라와 레즈","8006":"나고야 그램퍼스","8542":"교토 상가","9756":"제프 유나이티드 지바","4426":"시미즈 에스펄스","162195":"미토 홀리호크","6582":"감바 오사카","4692":"세레소 오사카","6223":"도쿄 베르디","194016":"V바렌 나가사키","8270":"아비스파 후쿠오카"}
+def competition(n):
+ d=page('/leagues/'+str(n)+'/overview','l'+str(n))
+ season=str(d['details']['selectedSeason'])
+ if season!=('2026' if n==130 else '2026/2027'):raise ValueError('review new season')
+ t=d['table'][0]['data'];groups=[];names={}
+ for g in (t.get('tables') or [t])[:2]:
+  rows=[]
+  for team in g['table']['all']:
+   k=str(team['id'])
+   if k in names or not k.isdigit() or team['wins']+team['draws']+team['losses']!=team['played']:raise ValueError('invalid standings')
+   names[k]=[CUP_NAMES.get(k,team['name']),MAP.get(k)]
+   rows.append([k,team['played'],team['pts'],team['goalConDiff'],team['wins'],team['draws'],team['losses']])
+  groups.append([g['leagueName'],rows])
+ if len(names)!={42:36,73:36,130:30,223:20}[n]:raise ValueError('missing clubs')
+ games=[]
+ for m in d['fixtures']['allMatches']:
+  st=m['status']
+  if st.get('cancelled') or st.get('postponed') or not st.get('utcTime'):continue
+  a,b=[str(m[k]['id']) for k in ('home','away')]
+  if a not in names or b not in names:continue
+  if not re.fullmatch(r'/matches/[-a-zA-Z0-9/]+#\d+',m['pageUrl']):continue
+  y=st.get('scoreStr') if st.get('finished') else ''
+  if y and not re.fullmatch('[0-9]+ - [0-9]+',y):continue
+  games.append([stamp(st['utcTime']),a,b,y,str(m['round']),m['pageUrl']])
+ games.sort()
+ if not games:raise ValueError('no fixtures')
+ day=TODAY
+ return dict(day=day,season=season,teams=names,groups=groups,games=[g for g in games if g[3]][-36:]+[g for g in games if not g[3]][:36])
+def cups():
+ path=ROOT/'cups.json';old=json.loads(path.read_text()) if path.exists() else {}
+ with cf.ThreadPoolExecutor(max_workers=3) as pool:
+  for n,f in {i:pool.submit(competition,i) for i in (42,73,130,223)}.items():
+   try:
+    nextdata=f.result();previous=old.get(str(n))
+    if previous:
+     counts=lambda d:{v[0]:v[1] for _,group in d['groups'] for v in group}
+     if previous['day']>TODAY or any(counts(nextdata).get(k,-1)<v for k,v in counts(previous).items()):raise ValueError('older data')
+     if dict(previous,day=TODAY)==nextdata:continue
+    old[str(n)]=nextdata
+   except Exception as e:print('Competition unchanged',n,str(e)[:120],file=sys.stderr)
+ if len(old)!=4:raise ValueError('missing competition')
+ path.write_text(compact(old))
+ print('Additional competitions',len(old))
+
 if __name__=='__main__':
  refresh()
+ cups()
  if '--players' in sys.argv:players()

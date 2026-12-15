@@ -55,3 +55,22 @@ html body a.toast34{position:fixed;z-index:999999;bottom:calc(82px + env(safe-ar
 @media(max-width:480px){html body.cc-site .filters34 button{font-size:13px;padding:8px 10px}#list34 .r34{font-size:12px}#feed34 .filters34{display:grid;grid-template-columns:repeat(3,1fr)}#feed34 .filters34 button{padding:8px 4px}}
 #feed34 #recent-items strong{text-wrap:pretty}
 #feed34 #recent-items strong span{white-space:nowrap}
+#career36 a,#atlas34>p a{color:var(--cc-key);text-decoration:none}
+#career36 h2{font-size:19px;margin:24px 0 6px}
+#career36 h2:first-child{margin-top:0;font-size:22px}
+.metrics36,.next36{display:grid;background:var(--cc-soft);border-radius:13px;padding:14px 8px;margin-top:15px}
+.metrics36{grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px}
+.metrics36 b{display:block;font-size:24px;color:var(--cc-key)}
+#career36 .next36{padding:14px}
+.appearance36{display:grid;grid-template-columns:28px 1fr auto 32px;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--cc-line);font-size:14px}
+.appearance36>[data-result]{background:#506760;border-radius:9px;color:white;text-align:center;padding:4px 0}
+.appearance36 [data-result=W]{background:#007950}.appearance36 [data-result=L]{background:#ab3843}
+.appearance36>strong{color:var(--cc-key);text-align:right}
+#match-centre .cuptable36>:is(div,a){display:grid;grid-template-columns:30px 1fr 32px 33px 34px;align-items:center;color:var(--cc-fg);font-size:14px;line-height:1.4;gap:4px;text-align:center;padding:10px 0;border-bottom:1px solid var(--cc-line);text-decoration:none}
+#match-centre .cuptable36 small{font-size:12px;color:var(--cc-sub)}
+#match-centre .cuptable36 a>span:nth-child(2){display:flex;align-items:center;gap:7px;text-align:left;overflow-wrap:anywhere}
+#match-centre .cuptable36 .fixture-mark31{--slot:23px}
+#match-centre .cuptable36 a>b:last-child{color:var(--cc-key)}
+#match-centre .cuptable36:not(.all36) a:nth-child(n+10){display:none}
+#match-centre button.expand36{width:100%;margin-top:9px;padding:10px}
+#match-centre .final36{grid-column:1/-1;color:var(--cc-key);text-align:center}

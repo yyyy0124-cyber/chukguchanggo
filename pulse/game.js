@@ -38,6 +38,7 @@
  }
  async function estimate(g,records,el){
   const teams=g.slice(1,3)
+  const choices=[]
   const prior=await Promise.all(teams.map(async id=>{
    const list=window.ccPulse.played(id,g[0]).reverse()
    const past=await Promise.all(list.map(async([k,v])=>{
@@ -53,11 +54,13 @@
    for(const [,players] of lineups)for(const [,n] of players)freq.set(n,1+(freq.get(n)||0))
    const total=x=>x[1].reduce((s,[,n])=>s+freq.get(n),0)
    const [shape,names]=lineups.sort((a,b)=>total(b)-total(a))[0]
+   choices[teams.indexOf(id)]=[shape,names]
    return '<div><h3>'+esc(name(id))+'</h3><b>'+esc(shape)+'</b> <small>최근 '+lineups.length+'경기</small>'+names.map(([num,n])=>'<div><b>'+esc(num)+'</b>'+esc(n)+'</div>').join('')+'</div>'
   }))
   if(!prior.every(Boolean)||!el.isConnected)return
   el.hidden=false
   el.innerHTML='<summary>예상 선발 11명</summary><p>최근 리그 경기에서 선발 출전 횟수의 합이 가장 높은 조합입니다. 부상·징계와 감독의 선택에 따라 달라질 수 있습니다.</p><div class="squad33">'+prior.join('')+'</div>'
+  window.ccField36?.(el,choices,teams.map(name))
  }
  function comparison(section,prior){
   if(!prior?.every(v=>v.length)||prior.length!==2)return
