@@ -128,13 +128,14 @@
   if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
   busy=true
   const notice=document.getElementById('match-warning55')
+  const health=data=>window.ccMatchHealth?.inspect(data,fixtures)
   let fresh=false
   try{
    const bucket=Math.floor(Date.now()/60000)
    // Reuse the current minute across pages. Active games never use an older bucket.
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
-    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form){
+    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem){
      fresh=true;
      records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
@@ -159,13 +160,13 @@
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
      const snapshot=combine(data)
      if(Object.keys(snapshot).some(k=>/^\d+$/.test(k)&&(!snapshot[k]?.t||!['pre','in','post'].includes(snapshot[k].state)||!Array.isArray(snapshot[k].score))))continue
-     fresh=!urgent||!stale(snapshot)
+     fresh=!(health(snapshot)?.problem??(urgent&&stale(snapshot)))
      records=snapshot
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
-     if(url!==mirror&&urgent&&stale(records))continue
+     if(url!==mirror&&!fresh)continue
      break
     }catch{}
    }
@@ -175,8 +176,13 @@
    if(notice){
     notice.hidden=fresh
     if(!fresh){
-     const when=Object.values(records).map(v=>Date.parse(v?.checked)).filter(Number.isFinite).sort((a,b)=>b-a)[0]
-     notice.textContent=when?'경기 정보 갱신 지연 · 최근 확인 '+new Date(when).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'실시간 경기 정보에 연결하지 못했어요. 잠시 후 자동으로 다시 확인합니다.'
+     const state=health(records)
+     const at=state?.oldest
+     const detail=state?.missing.length?'일정과 경기 자료를 대조하고 있어요.':state?.overdue.length?'경기 시작·종료를 확인하고 있어요.':'경기 정보 갱신이 늦어지고 있어요.'
+     const stamp=Number.isFinite(at)&&at<=Date.now()+60000?' · 실시간 대상 중 가장 이른 확인 '+new Date(at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):''
+     notice.textContent=detail+stamp+' '
+     const link=document.createElement('a')
+     link.href='/status/';link.textContent='데이터 상태 보기';notice.append(link)
     }
    }
   }

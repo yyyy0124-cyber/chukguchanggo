@@ -3,8 +3,8 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
-    paths: ['**.html', '**.js', '**.css', 'tests/**', '.github/workflows/verify55.yml']
+    branches: [main, 'preflight/**']
+    paths: ['**.html', '**.js', '**.css', 'tests/**', '_editorial/*.py', '.github/workflows/verify55.yml']
   workflow_dispatch:
 permissions:
   contents: read

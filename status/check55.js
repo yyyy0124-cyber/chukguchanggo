@@ -10,14 +10,31 @@
     const old=first<=date(Date.now()-2*86400000);
     return [info+' · '+first+(first===last?'':' ~ '+last),old?'날짜 확인':'정상',old?'warn':'ok'];
   }
+  const calendar='teams/data41/season47/calendar';
+  const clock=ccData55.clock;
+  function match(q,feed,days){
+    const s=ccMatchHealth.report(q,feed,days);
+    const trigger={push:'변경 후 점검',schedule:'예약 점검',workflow_dispatch:'수동 점검'}[q.trigger];
+    const scheduled=Date.parse(q.scheduledAt);
+    const hasTime=Number.isFinite(scheduled)&&scheduled<=s.at;
+    const waiting=!s.active.length&&!s.problem;
+    $('current56').textContent=waiting?'실시간 확인 대상 경기가 없어요':s.active.length?'실시간 확인 대상 '+s.active.length+'경기':'경기 상태를 확인해 주세요';
+    $('timer56').textContent=waiting&&Number.isFinite(s.next)?
+      '다음 경기 '+clock(s.next)+'\n실시간 확인 시작 '+clock(s.next-7200000):
+      s.active.length&&Number.isFinite(s.oldest)&&s.oldest<=Date.now()+60000?
+      '대상 경기 중 가장 이른 확인 '+clock(s.oldest):'경기센터에서 세부 일정을 확인할 수 있어요.';
+    $('audit56').textContent=clock(s.at)+(trigger?' · '+trigger:'');
+    $('scheduled56').textContent=hasTime?clock(scheduled)+(Date.now()-scheduled>28800000?' · 최근 기록 없음':''):'아직 확인된 기록 없음';
+    $('reason56').hidden=!s.reasons.length;
+    $('reason56').textContent=s.reasons.join(' · ');
+    $('watch56').querySelector('.focus56').dataset.warn=String(!!s.reasons.length);
+    $('watch56').hidden=false;
+    const detail='저장된 '+s.count+'경기 · '+(s.reasons.length?s.reasons[0]:waiting?'실시간 확인 대기':'갱신 상태 정상');
+    return [detail,s.reasons.length?'점검 필요':waiting?'대기':'정상',s.reasons.length?'warn':waiting?'idle':'ok'];
+  }
   const jobs=[
-    ['경기 결과와 선발 명단','/live/',['pulse/quality41','pulse/lineups'],(q,m)=>{
-      const at=Date.parse(q.at), games=Object.keys(m).filter(k=>/^\d+$/.test(k));
-      requireData(Number.isFinite(at)&&at<Date.now()+300000&&Array.isArray(q.flags)&&m._meta?.form&&games.length&&games.every(k=>['pre','in','post'].includes(m[k]?.state)&&Array.isArray(m[k].score)));
-      const issues=q.flags.length||games.length!==q.matches,late=Date.now()-at>7200000;
-      return [games.length+'경기 · '+ccData55.clock(at)+' 수집'+(issues?' · 점검 기록 불일치 또는 경고':''),issues?'점검 필요':late?'시각 확인':'정상',issues||late?'warn':'ok'];
-    }],
-    ['대회 일정','/#matches',['teams/data41/season47/calendar'],d=>{
+    ['경기 결과와 선발 명단','/live/',['pulse/quality41','pulse/lineups',calendar],match],
+    ['대회 일정','/#matches',[calendar],d=>{
       const rows=Object.values(d);
       requireData([47,87,54,55,53,9080,9116,42,73,130,223].every(k=>d[k]?.games?.length));
       return daily(rows.map(r=>r.day),rows.length+'개 대회');
@@ -50,19 +67,35 @@
       return row(name,url,state);
     }));
   }
-  async function get(file){
-    const r=await fetch('/'+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  async function json(url,ms){
+    const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(ms)});
     if(!r.ok||r.headers.has('X-CC-Saved'))throw Error('network');
     return r.json();
   }
+  // Collector commits may precede the static site. Keep the two match files on the same origin.
+  async function pair(){
+    const read=prefix=>Promise.all(['quality41','lineups'].map(file=>
+      json(prefix+'pulse/'+file+'.json'+(prefix==='/'?'':'?m='+Math.floor(Date.now()/60000)),prefix==='/'?12000:4000)));
+    try{return await read('https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/')}
+    catch{return read('/')}
+  }
+  let last=0;
   async function run(){
     if($('refresh').disabled)return;
     $('refresh').disabled=true;$('checks').setAttribute('aria-busy','true');
     $('summary').textContent='공개 자료를 확인하고 있어요.';local();
+    const requests=new Map(),matches=pair();
+    function get(file){
+      if(file==='pulse/quality41')return matches.then(v=>v[0]);
+      if(file==='pulse/lineups')return matches.then(v=>v[1]);
+      if(!requests.has(file))requests.set(file,json('/'+file+'.json',12000));
+      return requests.get(file);
+    }
     const out=await Promise.all(jobs.map(async([name,url,files,check])=>{
       let state;
       try{state=check(...await Promise.all(files.map(get)));ccData55.save('monitor.'+url,state[0]);}
       catch(e){
+        if(check===match)$('watch56').hidden=true;
         const old=ccData55.read('monitor.'+url)?.data;
         state=[(e.message==='format'?'자료 형식이나 항목 수를 확인해 주세요.':'자료를 불러오지 못했어요.')+(old?' 이전 확인 내역 · '+old:''),'확인 실패','fail'];
       }
@@ -70,8 +103,13 @@
     }));
     $('checks').replaceChildren(...out);
     const n=$('checks').querySelectorAll('[data-tone=ok]').length;
-    $('summary').textContent=ccData55.clock(Date.now())+' 확인 · 정상 '+n+'개 · 점검 대상 '+(out.length-n)+'개';
+    const idle=$('checks').querySelectorAll('[data-tone=idle]').length;
+    last=Date.now();
+    $('summary').textContent=clock(last)+' 확인 · 정상 '+n+'개'+(idle?' · 대기 '+idle+'개':'')+' · 점검 대상 '+(out.length-n-idle)+'개';
     $('checks').setAttribute('aria-busy','false');$('refresh').disabled=false;
   }
+  function resume(){if(!document.hidden&&Date.now()-last>=300000)run()}
+  document.addEventListener('visibilitychange',resume);
+  setInterval(resume,60000);
   $('refresh').onclick=run;run();
 })();

@@ -40,10 +40,14 @@ with sync_playwright() as playwright:
             page.wait_for_selector('#checks[aria-busy=false]')
             assert page.locator('#checks [data-tone]').count()==5
             assert not page.locator('#checks [data-tone=fail]').count(),page.locator('#checks').inner_text()
+            assert page.locator('#watch56').is_visible()
+            assert requests.count('/teams/data41/season47/calendar.json')==1
+            assert page.locator('#scheduled56').inner_text()
             offline.add('/pulse/lineups.json')
             page.click('#refresh')
             page.wait_for_selector('#checks [data-tone=fail]')
             assert '이전 확인 내역' in page.locator('#checks').inner_text()
+            assert not page.locator('#watch56').is_visible()
             offline.clear()
             page.click('#refresh')
             page.wait_for_selector('#checks[aria-busy=false]')

@@ -105,9 +105,11 @@ def check(now=None):
     return dict(at=now.isoformat(timespec='minutes'),players=len(reg),matches=len(feed)-1,fixtures=len(games),checked=meta['discovered'],flags=flags)
 
 if __name__=='__main__':
+    from audit_stamp56 import snapshot
     path=Path('pulse/quality41.json')
     report=check()
     old=read(path) if path.exists() else {}
-    if not old or any(v!=old.get(k) for k,v in report.items() if k!='at') or age(datetime.now(KST),old['at'])>=360:
-        path.write_text(compact(report)+'\n')
+    updated=snapshot(report,old,os.getenv('GITHUB_EVENT_NAME'))
+    if updated is not None:
+        path.write_text(compact(updated)+'\n')
     print('Audit:',report['players'],'players,',report['matches'],'matches,',len(report['flags']),'flags')
