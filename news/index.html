@@ -48,10 +48,14 @@ ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
 <link rel="stylesheet" href="/internal.css?v=0908-review1">
 <link rel="alternate" type="application/rss+xml" title="축구창고 경기 해설" href="/news/feed.xml">
 <style>
+/* Keep the reading surface in sync with the site's theme, including manual switches. */
+body.cc-news>main.wrap{background:var(--cc-card);color:var(--cc-fg);border-color:var(--cc-line)}
+body.cc-news>footer.ft{color:var(--cc-sub);border-color:var(--cc-line)}
+body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 #briefs{list-style:none;padding:0;margin:12px 0 18px}
 #briefs li{margin:0;border-bottom:1px solid #d9dedb}
 #briefs a{display:block;padding:14px 4px;font-weight:700;line-height:1.5;word-break:keep-all}
-#briefs time{display:block;font-size:12px;font-weight:500;color:#52665d;margin-bottom:4px}
+#briefs time{display:block;font-size:12px;font-weight:500;color:var(--cc-sub);margin-bottom:4px}
 #briefs li:first-child a{padding:20px;background:#123b30;color:white;border-radius:12px;font-size:20px}
 #briefs li:first-child time{color:#ffdf79}
 #briefs li:nth-child(n+5){display:none}
