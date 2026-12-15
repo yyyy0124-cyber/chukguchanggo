@@ -98,7 +98,7 @@ function comparisonTools(){
    const history=Array.from({length:Math.max(...forms.map(f=>f?.games.length||0))},(_,i)=>`<div class="match">${forms.map(f=>game(f,f?.games[i])).join('')}</div>`).join('')
    const links=side.map(p=>`<a href="${path(p)}${p.extra?'':'#form'}">${h(p.name)} 선수 기록 →</a>`).join('')
    const seasonNote=a.season!==b.season?'두 선수의 시즌 기간이 달라요. 경기당 수치도 함께 확인하세요.':'리그와 팀에 따라 치른 경기 수가 달라요.'
-   return {bio:side.map(profile).join(''),content:`<section class="quick48"><div><button type="button">이번 시즌</button><button type="button">최근 5경기</button></div><div class="totals48"></div><small></small></section>${radar(a,b,players)}<section id="season"><h2>시즌 정규리그</h2>
+   return {bio:side.map(profile).join(''),content:`<section class="quick48"><div><button type="button">이번 시즌</button><button type="button">최근 5경기</button><button type="button">90분당</button></div><div class="totals48"></div><small></small></section>${radar(a,b,players)}<section id="season"><h2>시즌 정규리그</h2>
    <p class="hint">${seasonNote}</p><div class="panel">${league}</div>
    <p class="hint">공격P는 골과 도움의 합이에요. 90분당 수치는 공격포인트를 출전 시간으로 나눈 뒤 90을 곱해 계산해요. 막대 길이는 각 항목의 큰 값에 맞췄어요. 미확인 값은 —로 표시해요.</p>
    <p class="stamp">${side.map(p=>h(p.name)+' '+date(p.checked)).join('　·　')} 기준</p></section>
@@ -210,9 +210,11 @@ function startComparison(){
    el('stats').innerHTML=html.content
    const quick=el('stats').querySelector('.quick48')
    const show=i=>{
-    const list=i?pair.map(tools.form):pair.map(tools.season)
+    const list=i===1?pair.map(tools.form):pair.map(tools.season)
+    if(i===2)for(const row of list)for(const k of ['goals','assists','points'])
+     row[k]=row.minutes>0&&Number.isFinite(row[k])?Math.round(row[k]*9000/row.minutes)/100:null
     const box=quick.querySelector('.totals48');box.replaceChildren()
-    const items=i?[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['avg','평균 평점','']]:[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['per90','90분당 공격P','']]
+    const items=i===2?[['goals','골',''],['assists','도움',''],['points','공격P',''],['minutes','표본','분']]:i?[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['avg','평균 평점','']]:[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['per90','90분당 공격P','']]
     for(const [key,name,unit] of items){
      const row=document.createElement('div')
      const values=list.map(p=>p?.[key])
@@ -221,12 +223,19 @@ function startComparison(){
       cell.textContent=j===1?name:Number.isFinite(value)?value.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:'–'
       row.append(cell)
      }
+     if(i===2&&key!=='minutes'&&values.every(Number.isFinite)){
+       const sum=values[0]+values[1]
+       if(sum){
+        row.classList.add('ratio51')
+        row.style.setProperty('--cut',100*values[0]/sum+'%')
+       }
+     }
      box.append(row)
     }
     Array.from(quick.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
-    quick.querySelector('small').textContent=i?'소속팀 최근 경기 기준 · 평점이 있는 경기만 평균에 반영':'각 선수의 정규리그 기록 · 대회와 시즌이 다를 수 있어요.'
+    quick.querySelector('small').textContent=i===2?'정규리그 기록 ÷ 출전 시간 × 90 · 막대는 두 수치의 비율입니다. 출전 시간이 짧으면 변동 폭이 커요.':i?'소속팀 최근 경기 기준 · 평점이 있는 경기만 평균에 반영':'각 선수의 정규리그 기록 · 대회와 시즌이 다를 수 있어요.'
    }
-   quick.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(0)
+   quick.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(i);const url=new URL(location.href);url.searchParams.set('mode',['season','recent','90'][i]);history.replaceState(null,'',url)});show(q.get('mode')==='90'?2:q.get('mode')==='recent'?1:0)
    trends(el('recent'),tools,pair)
    const btn=document.querySelector('.radar39 button')
    if(btn)btn.onclick=()=>{
@@ -238,24 +247,28 @@ function startComparison(){
    manual.hidden=true
    if(action)track(action)
  }
+ function compared(a,b){
+   const mode=new URLSearchParams(location.search).get('mode')
+   return tools.href(a,b)+(['90','recent'].includes(mode)?'&mode='+mode:'')
+ }
  function change(a,b,action){
    if(!a||!b||a===b)return
-   history.pushState(null,'',tools.href(a,b))
+   history.pushState(null,'',compared(a,b))
    paint(action)
  }
  left.onchange=()=>change(players.find(p=>p.id===left.value),pair[1],'select')
  right.onchange=()=>change(pair[0],players.find(p=>p.id===right.value),'select')
  swap.onclick=()=>change(pair[1],pair[0],'swap')
  copy.onclick=async()=>{
-   const url=new URL(tools.href(...pair),location.origin).href
+   const url=new URL(compared(...pair),location.origin).href
    try{
      await navigator.clipboard.writeText(url)
-     if(!url.endsWith(tools.href(...pair)))return
+     if(!url.endsWith(compared(...pair)))return
      message.textContent='비교 링크를 복사했어요.'
      manual.hidden=true
      track('copy')
    }catch{
-     if(!url.endsWith(tools.href(...pair)))return
+     if(!url.endsWith(compared(...pair)))return
      manual.value=url
      manual.hidden=false
      manual.focus()
@@ -269,12 +282,13 @@ function startComparison(){
    if(pending||(!force&&Date.now()-checked<900000))return
    pending=true
    try{
+     const poolRequest=fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)}).then(r=>r.ok?r.json():null).catch(()=>null)
      const response=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
      if(!response.ok)throw Error()
      const raw=await response.text()
      let more=[]
      try{
-       const pool=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)})).json()
+       const pool=await poolRequest
        more=pool.players.filter(p=>/^\d+$/.test(p.id)&&Array.isArray(p.stats)&&Array.isArray(p.recent)).map(tools.atlas)
      }catch{
        more=players.filter(p=>p.extra)

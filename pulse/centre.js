@@ -155,7 +155,7 @@
   if(delayed.length&&!show.length)el('status39').textContent='최신 기록을 기다리고 있어요.'
   if(suggest.length)section('다음 킥오프',suggest)
   else if(!delayed.length&&!show.length&&only){
-   const link=node('a','관심 선수·구단 선택 →');link.href='/?favorites=1';list.append(link)
+   const link=node('a','내 경기 일정과 관심 설정 →');link.href='/my/';list.append(link)
   }
   let group=[],last=''
   for(const p of show.slice(0,limit)){

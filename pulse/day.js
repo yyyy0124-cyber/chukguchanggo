@@ -327,6 +327,11 @@
   return fallback.sort((a,b)=>a[1].t.localeCompare(b[1].t))
  }
  function favorite(r){
+  try{
+   const ids=JSON.parse(localStorage.getItem('cc.favoriteLeagues.v1')||'[]')
+   const code=({'eng.1':'47','esp.1':'87','ger.1':'54','ita.1':'55','fra.1':'53','kor.1':'9080','kor.2':'9116'})[r.c]||String(r.c)
+   if(Array.isArray(ids)&&ids.includes(code))return true
+  }catch{}
   const saved=window.ccFavorites?.chosen(r.kr.map(p=>({id:p[4].replace(/^atlas\//,'')})))||[]
   if(saved.length)return true
   return (window.ccFollowing?.chosen()||[]).some(id=>{

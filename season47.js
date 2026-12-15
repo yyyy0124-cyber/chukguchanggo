@@ -73,7 +73,7 @@
        if(r&&pulse)row.href=ccDay.href(mid,r)
        else if(pulse||cup)row.href='/match/?game='+mid+(cup?'&cup='+id:'')
        else if(r)row.href='/match/?day='+mid
-       else {row.href='https://www.fotmob.com/match/'+mid;row.target='_blank';row.rel='noopener noreferrer'}
+       else row.href='/match/?fixture='+mid
        const when=el('small',start.slice(11,16)+(row.target?' ↗':''))
        const center=el('b',result||'VS')
        if(live){when.textContent='진행 중';center.className='hot47'}

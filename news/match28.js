@@ -33,17 +33,39 @@
  const text=[...article.querySelectorAll('h1,h2,p,.goal')].map(n=>n.textContent).join(' ')
  const names=load('/discovery-index.json').then(data=>{
   if(!Array.isArray(data))return
-  const links=new Map()
+  const links=new Map(),players=[]
+  function inline(label,url){
+   if(label.length<3)return
+   for(const p of article.querySelectorAll('p:not(.meta)')){
+    if(p.closest('a,.match-links,figure,.sources'))continue
+    for(const node of [...p.childNodes]){
+     if(node.nodeType!==3)continue
+     const start=node.data.indexOf(label)
+     if(start<0)continue
+     const target=node.splitText(start)
+     target.splitText(label.length)
+     const a=document.createElement('a')
+     a.textContent=label;a.href=url;a.style.cssText='color:var(--cc-key);text-decoration:underline;text-underline-offset:3px;font-weight:700'
+     target.replaceWith(a);return
+    }
+   }
+  }
   for(const x of data){
    if(x.kind==='player'&&x.category==='해외파'&&/^\/players\/(?:atlas\/)?[a-z0-9-]+\/$/.test(x.url)){
     const name=x.title.split(' 경기')[0]
-    if(name.length>=3&&text.includes(name))show(x.url,name+' 기록·일정')
+    if(name.length>=3&&text.includes(name)){
+     show(x.url,name+' 기록·일정');inline(name,x.url);players.push([name,x.url.split('/').at(-2)])
+    }
    }
    if(x.kind==='club'&&/^\/teams\/[a-z0-9-]+\/$/.test(x.url)){
     const id=x.url.split('/')[2],name=x.title.split(/ 경기 | 순위| 일정/)[0]
     if(id)links.set(id,{name,url:x.url})
-    if(teams.some(t=>key(t)===id||key(t)===key(name)))show(x.url,name+' 구단 정보')
+    if(teams.some(t=>key(t)===id||key(t)===key(name))){show(x.url,name+' 구단 정보');inline(name,x.url)}
    }
+  }
+  if(players.length){
+   const [[a,id],other]=players
+   show('/players/compare/?left='+id+(other?'&right='+other[1]:'')+'&mode=90',other?a+' · '+other[0]+' 비교':a+' 90분당 기록 비교')
   }
   const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
   const related=stories.find(x=>[x.home,x.away].some(n=>teams.some(t=>key(t)===key(n))))

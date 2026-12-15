@@ -49,6 +49,9 @@
  hero.append(record,line)
  const compare=link('/teams/?left='+encodeURIComponent(id)+'#compare48','구단 비교 →','clubCompare48')
  line.append(compare)
+ if(['eng.1','esp.1','ger.1','ita.1','fra.1','kor.1','kor.2'].includes(c.code)){
+  line.append(link('/tools/table-lab/?league='+c.code+'&team='+id,'가상 순위 →','clubCompare48'))
+ }
  const source=link(c.source,'','club-source30')
  line.append(follow.star(id),source);follow.update()
  function drawRank(values,day){

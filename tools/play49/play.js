@@ -68,7 +68,7 @@
     const area=node('textarea');area.readOnly=true;area.value=text+'\n'+url
     wrap.replaceChildren(area);area.select()
    }
-  },'primary49'),link('/tools/','다른 게임'),msg)
+  },'primary49'),link('/tools/#games','다른 게임'),msg)
   return wrap
  }
  function source(p){
@@ -185,7 +185,7 @@
    const text=single?score+'점':examMode?score+'점 · '+grade+'등급':a.points+' / '+max+' 정답'
    stage.append(node('h2',text,'score49'),note(single?'첫 힌트 100점 · 두 번째 70점 · 세 번째 40점':'오늘의 첫 도전 결과예요. 한국시간 자정에 새 문제가 열려요.'))
    if(examMode)stage.append(note('S 90점 이상 · A 80점 · B 60점 · C 40점 · D 40점 미만'))
-   stage.append(share('축구창고 '+label()+' '+day+' · '+text),link('/tools/my-records/','내 기록과 업적 보기 →'))
+   stage.append(link('/tools/my-records/#missions51','주간 미션과 레벨 확인 →'),share('축구창고 '+label()+' '+day+' · '+text))
    const details=node('details');details.append(node('summary','정답과 해설 다시 보기'))
    questions.forEach((q,j)=>details.append(node('h3',(j+1)+'. '+q.title),node('p','내 선택 '+a.answers[j]+' · 정답 '+q.answer+'\n'+q.why)))
    stage.append(details)
@@ -227,6 +227,7 @@
  const leagues={47:'프리미어리그',54:'분데스리가',55:'세리에 A',87:'라리가',53:'리그 1',9080:'K리그1',9116:'K리그2',42:'챔피언스리그',73:'유로파리그',130:'MLS',223:'J1리그'}
  let games=[],filter='',showMine=false,count=10,busy=false,ready=false
  const outcomes=['홈승','무승부','원정승']
+ const focusGame=new URLSearchParams(location.search).get('game')
  function summary(){
   const settled=Object.values(state.bets).filter(b=>Number.isInteger(b.outcome)).sort((a,b)=>a.t.localeCompare(b.t)||a.id-b.id)
   let wins=0,streak=0,best=0
@@ -252,11 +253,17 @@
   const mode=mine=>{showMine=mine;count=10;predict()}
   stage.append(bar(tab('예정 경기',!showMine,()=>mode(false)),tab('내 예측 '+total,showMine,()=>mode(true)),select))
   const list=(showMine?Object.values(state.bets).sort((a,b)=>b.t.localeCompare(a.t)):games.filter(g=>g.start>Date.now()&&!g.closed)).filter(g=>!filter||g.code===filter)
+  if(focusGame&&!showMine&&!filter&&ready){
+   const index=list.findIndex(x=>x.id===focusGame)
+   if(index===-1)stage.append(note('선택한 경기는 마감됐거나 일정을 확인할 수 없어요.'))
+   else list.unshift(...list.splice(index,1))
+  }
   if(!ready)stage.append(note('일정을 불러오지 못했어요. 저장된 예측은 그대로 유지됩니다.'),button('다시 확인',refresh))
   else if(!list.length)stage.append(note(showMine?'저장한 예측이 없습니다.':'등록된 예정 경기가 없습니다.'))
   for(const g of list.slice(0,count)){
    const box=node('section',null,'fixture49')
    const saved=state.bets[g.id],locked=Date.now()>=g.start||g.closed||!ready||!games.some(x=>x.id===g.id)
+   if(g.id===focusGame)box.append(node('b','선택한 경기','selected51'))
    box.append(node('small',leagues[g.code]+' · '+g.t.slice(5).replace('T',' ').replace('-','.')+' 한국시간'))
    const teams=node('h3')
    teams.append(node('span',g.home),node('b',g.score?.replace('-','–')||'VS'),node('span',g.away));box.append(teams)
@@ -282,6 +289,7 @@
  }
  async function refresh(){
   if(busy)return
+  if(game==='my-records'&&!Object.keys(state.bets).length){ready=true;render();return}
   busy=true
   try{
    const all=await fetchData('/teams/data41/season47/calendar.json')
@@ -398,13 +406,39 @@
   let streak=0
   while(state.days[date(-streak)]&&streak<5000)streak++
   const s=summary(),title=node('h2','나의 경기장')
+  const week=date(-((new Date(day).getUTCDay()+6)%7))
+  const weekResults=results.filter(a=>a.day>=week&&a.day<=day)
+  const answered=[...new Set(results.map(a=>a.day))].sort()
+  const weeklyDays=answered.filter(d=>d>=week&&d<=day)
+  let run=0,bestRun=0,previous=''
+  for(const d of answered){
+   run=Date.parse(d)-Date.parse(previous)===dayMs?run+1:1
+   previous=d;bestRun=Math.max(run,bestRun)
+  }
+  const todayDone=answered.includes(day)
+  if(!todayDone&&!answered.includes(date(-1)))run=0
+  const xp=results.reduce((n,a)=>n+10+(a.result===100?10:0),0)+answered.length*5
+  const level=Math.floor(xp/100)+1
+  const goals=[
+   ['3일 도전',weeklyDays.length,3,'daily-player'],
+   ['퀴즈 5회 완료',weekResults.length,5,'football-exam'],
+   ['80점 이상 2회',weekResults.filter(a=>a.result>=80).length,2,'higher-value']
+  ]
+  const weekBox=node('section',null,'missions51'),meter=node('progress')
+  weekBox.id='missions51';meter.value=xp%100;meter.max=100;meter.setAttribute('aria-label','다음 레벨까지 경험치')
+  weekBox.append(node('h3','레벨 '+level+' · '+xp+' XP'),meter,note('다음 레벨까지 '+(100-xp%100)+' XP · 퀴즈 완료 10, 만점 추가 10, 하루 첫 완료 5 XP'),node('b','연속 도전 '+run+'일 · 최고 '+bestRun+'일'),node('h3','주간 미션 · '+week.slice(5).replace('-','.')+' 시작'))
+  for(const [title,count,target,slug] of goals){
+   const a=link('/tools/'+slug+'/','');a.className='record49'
+   a.append(node('span',title),node('b',count>=target?'★ 완료':count+' / '+target+' →'));weekBox.append(a)
+  }
+  weekBox.append(note('매주 월요일 한국시간 0시에 미션이 초기화돼요. 퀴즈를 끝까지 풀면 연속 도전이 이어져요.'))
   const best=results.reduce((v,a)=>Math.max(v,a.result),0)
   stage.replaceChildren(title,stats([['연속 출석',streak+'일'],['도전 완료',results.length+'회'],['최고 점수',results.length?best+'점':'–']]))
-  stage.append(node('h3','승부예측'),stats([['적중률',s.rate],['채점 완료',s.n+'경기'],['최다 연승',s.best+'회']]),link('/tools/predict/','내 예측 확인 →'))
+  stage.append(weekBox,node('h3','승부예측'),stats([['적중률',s.rate],['채점 완료',s.n+'경기'],['최다 연승',s.best+'회']]),link('/tools/predict/','내 예측 확인 →'))
   if(!ready)stage.append(note('저장된 기록 기준 · 새 결과를 확인하지 못했어요.'))
   stage.append(node('h3','달성한 업적'))
   const medals=node('div',null,'medals49')
-  for(const [name,test] of [['첫 퀴즈 완료',results.length],['만점 달성',best===100],['3일 연속 출석',streak>=3||Object.keys(state.days).some(d=>[1,2].every(n=>state.days[new Date(Date.parse(d)-n*dayMs).toISOString().slice(0,10)]))],['스쿼드 완성',state.squad.completed],['첫 적중',s.wins],['3연승',s.best>=3]]){
+  for(const [name,test] of [['첫 퀴즈 완료',results.length],['7일 연속 도전',bestRun>=7],['레벨 5',level>=5],['만점 달성',best===100],['3일 연속 출석',streak>=3||Object.keys(state.days).some(d=>[1,2].every(n=>state.days[new Date(Date.parse(d)-n*dayMs).toISOString().slice(0,10)]))],['스쿼드 완성',state.squad.completed],['첫 적중',s.wins],['3연승',s.best>=3]]){
    medals.append(node('span',(test?'★ ':'☆ ')+name,test?'earned49':''))
   }
   stage.append(medals,node('h3','게임별 최고 기록'))
@@ -418,6 +452,7 @@
   if(game==='predict'||game==='my-records'){
    render=game==='predict'?predict:records
    await refresh()
+   if(location.hash==='#missions51')document.getElementById('missions51')?.scrollIntoView({block:'start'})
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
    setInterval(()=>{if(!document.hidden)refresh()},300000)
    setInterval(()=>{if(game==='predict'&&games.some(g=>!g.closed&&g.start<=Date.now())){games.forEach(g=>{if(g.start<=Date.now())g.closed=true});predict()}},1000)

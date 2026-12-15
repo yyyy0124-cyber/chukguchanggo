@@ -26,6 +26,25 @@
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
   }
+  if(params.has('fixture')){
+   const key=params.get('fixture')
+   if(!/^\d+$/.test(key))throw Error()
+   const item=await window.ccFan51.find(key)
+   if(!item)throw Error()
+   const {g,d,code}=item
+   if(window.ccPulse?.games?.[key]){
+    location.replace('/match/?game='+key);return
+   }
+   if(['42','73','130','223'].includes(code)){
+    const cup=(await fetchData('/pulse/cups.json').catch(()=>null))?.[code]
+    if(cup?.games.some(x=>x[5].split('#').pop()===key)){location.replace('/match/?game='+key+'&cup='+code);return}
+   }
+   const slug=id=>item.slugs.get(String(id))||null
+   layout(window.ccFan51.names[code],g[0],[slug(g[1]),d.teams[g[1]]],[slug(g[2]),d.teams[g[2]]],g[3]||'VS','한국시간')
+   main.insertAdjacentHTML('beforeend',links)
+   window.ccFan51.preview(key,main,item)
+   return
+  }
   if(params.has('day')){
    const k=params.get('day'),r=await window.ccDay?.lookup(k,true)
    if(!r)throw Error()
@@ -42,6 +61,7 @@
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
    if(y?.length)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:pair(a)[1],other:pair(b)[1],sub:title,big:Array.isArray(y)?y.join(' – '):y,day:t.slice(0,10),line:'경기 종료'})
    window.ccDay?.bind(key,[t,a,b,y,code])
+   window.ccFan51?.preview(key,main)
    window.ccLineups?.registerCup(code,d)
    if(!y&&window.ccLive?.games?.[key])window.ccLive.watch(key,window.ccLive.games[key])
    window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
@@ -117,6 +137,7 @@
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
   content+='<p class="note33">'+date(window.ccPulse?.games[key]?ccPulse.days[c]:'2026-12-15')+' 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
   main.insertAdjacentHTML('beforeend',content+links)
+  if(!done)window.ccFan51?.preview(key,main)
   if(done&&detail.goals){
    const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccKo44?.(name)||name,kind]),detail.s?.['슈팅'])
    if(note){note.id='recap47';main.querySelector('.hero33').after(note)}

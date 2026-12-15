@@ -103,6 +103,9 @@
    ref('https://www.espn.com/soccer/standings/_/league/'+id,'ESPN')
    ref('https://www.theguardian.com/football/'+l.path+'/table','가디언')
   }
+  const lab=el('a','lab51','가상 순위표 →')
+  lab.href='/tools/table-lab/?league='+encodeURIComponent(id)
+  footer.prepend(lab)
   root.append(head,table,keyline,footer)
   mount.replaceChildren(root)
   if(mount.classList.contains('ranks21'))window.ccProject48?.(mount,id)

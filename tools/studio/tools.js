@@ -80,6 +80,7 @@
   $('#reset-filters').onclick=()=>change('tools')
   update();return
  }
+ if(main.dataset.tool==='table-lab'){pin(id,main.querySelector('h1').textContent,$('#pin50'));sync();return}
  if(main.dataset.old){
   const head=el('div',null,'oldnav50'),title=main.querySelector('h1')?.textContent||id
   const b=btn('');b.id='pin50'
@@ -318,7 +319,9 @@
    const choices=Object.keys(leagues).filter(k=>data[k]?.games?.length&&Object.keys(data[k].teams).length>1)
    if(!choices.length)throw Error()
    const league=select(choices.map(k=>[k,leagues[k]])),first=el('select'),second=el('select'),n=select([[5,'최근 5경기'],[10,'최근 10경기'],[10000,'시즌 전체']])
-   if(choices.includes('47'))league.value='47'
+   const q=new URLSearchParams(location.search)
+   if(choices.includes(q.get('league')))league.value=q.get('league')
+   else if(choices.includes('47'))league.value='47'
    const group=box(field(duel?'첫 번째 팀':'응원팀',first))
    if(duel)group.append(field('두 번째 팀',second))
    const out=el('div',null,'result50'),meta=note('')
@@ -336,7 +339,12 @@
     const options=Object.entries(data[league.value].teams).sort((a,b)=>a[1].localeCompare(b[1],'ko'))
     for(const s of [first,second])s.replaceChildren(...options.map(([id,name])=>new Option(name,id)))
     second.selectedIndex=1
-    if(league.value==='47'){first.value='9825';second.value='8650'}
+    if(league.value==='47'&&options.some(x=>x[0]==='9825')&&options.some(x=>x[0]==='8650')){first.value='9825';second.value='8650'}
+    if(league.value===q.get('league')){
+     if(options.some(x=>x[0]===q.get('a')))first.value=q.get('a')
+     if(options.some(x=>x[0]===q.get('b')))second.value=q.get('b')
+     if(first.value===second.value)second.selectedIndex=first.selectedIndex===0?1:0
+    }
     render()
    }
    for(const s of [first,second])s.onchange=()=>{
