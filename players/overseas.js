@@ -218,7 +218,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  if(Date.now()-at<900000||(data&&document.hidden))return
  at=Date.now()
  try{
- const other=fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)}).then(r=>r.json()).catch(()=>null)
+ const other=window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))
  const r=await fetch('/players/overseas.json',{cache:'no-cache'})
  if(!r.ok)throw Error()
  let value=await r.text();const json=JSON.parse(value),ps=json.players
@@ -226,14 +226,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
  let expanded=ps.slice()
  try{
   const pool=await other
-  for(const a of pool.players.filter(a=>a.kr&&/^\d+$/.test(a.id))){
+  for(const a of pool.filter(a=>a.kr&&/^\d+$/.test(a.id))){
    const [apps,goals,assists,minutes]=a.stats
-   const news=a.recent.slice(0,1).map(([date,opponent,score,m,g,ast,key])=>({date,url:'https://www.fotmob.com/match/'+key,source:'풋몹 출전 기록',title:opponent+'전 '+m+'분 출전 · '+g+'골 '+ast+'도움'}))
-   const latest=a.form?.games?.[0]
-   if(latest)news.splice(0,1,{date:latest.date,url:latest.source,source:'풋몹 경기 기록',title:latest.opponent+'전 '+latest.status+(latest.minutes?' '+latest.minutes+'분 · '+latest.goals+'골 '+latest.assists+'도움':'')})
+   const news=a.news
    expanded.push({extra:true,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
   }
-  value+=JSON.stringify(pool.players)
+  value+=JSON.stringify(pool)
  }catch{}
  if(sort)document.querySelector('main>.hero small').textContent='한국 해외파　 /　 '+expanded.length+'명'
  if(value!==previous){

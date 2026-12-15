@@ -319,9 +319,23 @@
  })
 })()
 
+
 window.ccExtraPlayers40=async(raw=false)=>{
- try{
-  const d=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})).json()
-  return d.players.filter(p=>p.kr&&p.form&&/^\d+$/.test(p.id)).map(p=>raw?p:({...p,club:p.clubKo||p.club}))
- }catch{return []}
+ const read=path=>fetch('/players/'+path+'.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(d=>d.players).catch(()=>[])
+ const [pool,items]=await Promise.all([read('atlas/pool'),read('coverage')])
+ return pool.filter(p=>p.kr&&/^\d+$/.test(p.id)).map(p=>{
+  const entry=items.find(i=>i.id===p.id&&i.team===p.profile.team)
+  const news=(entry?.news||[]).filter(n=>/^https:\/\//.test(n.url))
+  const g=p.form?.games?.[0]
+  if(g&&!news.some(n=>n.url===g.source))news.push({date:g.date,url:g.source,source:'풋몹 경기 기록',title:g.opponent+'전 '+g.status+(g.minutes?' '+g.minutes+'분':'')+' · '+g.score})
+  news.sort((a,b)=>b.date.localeCompare(a.date))
+  const fixtures=(entry?.fixtures||[]).filter(f=>/^https:\/\//.test(f.source)&&Date.parse(f.kickoff)>Date.now()-5*3600000&&(!g||g.date<f.kickoff.slice(0,10)))
+  const next=p.profile.next
+  if(next&&!fixtures.some(f=>String(f.key)===String(next[3])||f.kickoff.startsWith(next[0]))&&(!entry||entry.fixtures.every(x=>x.checked<p.checked))){
+   const [t,h,a,key]=next
+   if([h,a].includes(p.club)&&/^\d+$/.test(key)&&Date.parse(t+':00+09:00')>Date.now())fixtures.push({key,kickoff:t+':00+09:00',opponent:p.club===h?a:h,venue:p.club===h?'홈':'원정',competition:'소속팀 경기',source:'https://www.fotmob.com/match/'+key,checked:p.checked})
+  }
+  fixtures.sort((a,b)=>a.kickoff.localeCompare(b.kickoff))
+  return {...p,news:news.slice(0,5),fixtures,club:raw?p.club:(p.clubKo||p.club)}
+ })
 }

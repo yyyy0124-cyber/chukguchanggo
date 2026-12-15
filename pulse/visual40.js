@@ -73,9 +73,45 @@
   panel.ontoggle=()=>{if(panel.open&&!ready){ready=true;if(!tabs.querySelector('[aria-pressed=true]'))paint(0)}}
   box.append(panel)
  }
+ function individual(r,box){
+  const rows=r.stats.filter(p=>p.length>=14&&p.slice(10).some(Number.isFinite))
+  if(!rows.length)return
+  const host=el('details','','insight40');host.dataset.slot='individual'
+  const picker=el('select',''),view=el('div','','individual41')
+  picker.setAttribute('aria-label','선수 세부 기록 선택')
+  for(const p of rows){
+   const name=r.kr.find(x=>x[1]===p[1])?.[2]||p[2]
+   picker.add(new Option(name+' · '+r.names[p[0]],p[1]))
+  }
+  picker.value=rows.find(p=>r.kr.some(k=>k[1]===p[1]))?.[1]||rows[0][1]
+  function draw(){
+   const p=rows.find(p=>p[1]===picker.value)
+   if(!p)return
+   const [side,id,name,rating,min,pct,shots,total,goals,ast,xg,inside,ok,tries]=p
+   const metrics=el('div','','skills41')
+   for(const [label,value] of [['패스 성공률',pct==null?'–':pct+'%'],['패스 성공 / 시도',ok!=null&&tries!=null?ok+' / '+tries:'–'],['기대득점 xG',xg==null?'–':xg.toFixed(2)],['터치',total??'–']]){
+    const cell=el('div','')
+    cell.append(el('small',label),el('strong',value))
+    metrics.append(cell)
+   }
+   view.replaceChildren(metrics)
+   if(Number.isFinite(total)&&Number.isFinite(inside)&&inside>=0&&total>=inside){
+    const map=el('div','','zones41')
+    const rest=el('span','그 외 구역'),area=el('span','상대 박스')
+    rest.append(el('b',(total-inside)+'회'));area.append(el('b',inside+'회'))
+    map.append(rest,area)
+    view.append(map,el('small','공격 방향 →  ·  상대 페널티박스 안과 나머지 구역의 터치 수'))
+   }else view.append(el('small','터치 구역 자료 미제공'))
+   const attempts=(r.shots||[]).filter(s=>s[0]===side&&s[4]===name)
+   if(attempts.length)view.append(el('p','슈팅 시각  '+attempts.map(s=>s[3]+(s[6]?'+'+s[6]:'')+'′'+(s[5]?' 득점':'')).join('  ·  ')))
+  }
+  picker.onchange=draw
+  host.append(el('summary','선수별 터치 구역 · 패스 · xG'),picker,view)
+  draw();box.append(host)
+ }
  window.ccVisual40=(r,box)=>{
   if(r.state==='pre')preview(r,box)
-  else chart(r,box)
+  else {chart(r,box);individual(r,box)}
   if(r.state==='post'&&!document.querySelector('.hero33 .save40'))window.ccCard40?.(box,{title:r.names[0],other:r.names[1],big:r.score.join('  –  '),sub:r.league,day:r.t.slice(0,10),line:r.kr.map(p=>p[2]+' '+p[5]).join(' · ')||'경기 종료',kind:'경기 결과'})
  }
 })()

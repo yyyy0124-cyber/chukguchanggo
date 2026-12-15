@@ -81,3 +81,10 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #my-home .finder33{width:100%;box-sizing:border-box;padding:10px 12px;background:var(--cc-bg);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;font-size:16px;margin:0 0 8px}
 #my-home .club-grid30{max-height:min(44vh,410px);overflow-y:auto;overscroll-behavior:contain}
 #my-home .club-grid30 button[hidden]{display:none}
+
+#my-home .choice41{border-top:1px solid var(--cc-line);padding:6px 12px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#my-home .choice41 button{font-size:13px;min-height:36px}
+#my-home .caps41{min-width:0;display:flex;overflow:auto;gap:7px;flex:1 1 240px;scrollbar-width:none}
+#my-home .capsule41{background:var(--cc-soft);color:var(--cc-fg);min-width:115px;padding:8px 12px;border-radius:11px;white-space:nowrap}
+#my-home .capsule41 small{display:block;font:500 12px/1.65 system-ui;color:var(--cc-sub)}
+#sg-home.personal41 #my-home{order:-1!important}

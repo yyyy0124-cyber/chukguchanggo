@@ -133,3 +133,87 @@
   detail.append(node('summary','','공식 일정과 한국시간 변환'),board)
  }
 })()
+
+;(async()=>{
+ const main=document.querySelector('main[data-team]'),slug=main?.dataset.team,c=window.ccClubs30?.[slug]
+ if(!c||!main.querySelector('.intro'))return
+ const mk=(tag,value='',cls='')=>{const e=document.createElement(tag);e.textContent=value;e.className=cls;return e}
+ const file=/^(?:eng|ger|ita|esp|fra)\.1$|^kor\.[12]$/.test(c.code)?c.code:'other'
+ const part=mk('section','','box club41')
+ const data=async(group)=>{
+  const path='teams/data41/'+group+'.json'
+  for(const url of ['/'+path,'https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/'+path]){
+   try{
+    const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)})
+    if(!r.ok)continue
+    const d=(await r.json())[slug]
+    if(d?.roster?.length&&/^\d+$/.test(d.id)&&(/githubusercontent/.test(url)||Date.now()-Date.parse(d.day+'T00:00:00+09:00')<36*36e5))return d
+    if(d?.roster?.length)part._backup=d
+   }catch{}
+  }
+  return part._backup
+ }
+ const d=await data(file)||file!=='other'&&await data('other')
+ if(!d)return
+ const groups={coach:'감독',keepers:'골키퍼',defenders:'수비수',midfielders:'미드필더',attackers:'공격수'}
+ const members=d.roster.filter(p=>p[0]!=='coach'),injuries=members.filter(p=>p[3])
+ const tabs=mk('div','','tabs41'),body=mk('div','','body41'),source=mk('a',d.day+' · 풋몹 ↗')
+ source.href='https://www.fotmob.com/teams/'+d.id+'/squad';source.target='_blank';source.rel='noopener noreferrer'
+ const heading=mk('div','','header41');heading.append(mk('h2','구단 정보'),source)
+ part.append(heading,tabs,body)
+ function row(a,b,last){
+  const e=mk('div','','row41')
+  e.append(mk('small',a),mk('b',b),mk('span',last));body.append(e)
+ }
+ function when(v){
+  const t=/^(Early|Mid|Late) (\w+) (\d{4})$/.exec(v)
+  if(t)return t[3]+'년 '+(new Date(t[2]+' 1, 2026').getMonth()+1)+'월 '+({Early:'초',Mid:'중순',Late:'말'})[t[1]]
+  return ({'About 1-2 weeks':'약 1~2주','Doubtful':'출전 불투명','A few weeks':'수 주','Back in training':'훈련 복귀','Out for season':'시즌 아웃','Day to day':'경과 관찰','Unknown':'미정'})[v]||v
+ }
+ function show(i){
+  Array.from(tabs.children).forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+  body.replaceChildren()
+  if(!i){
+   const stats=mk('div','','stats41')
+   d.stats.forEach((v,j)=>{
+    if(!Number.isFinite(v))return
+    const e=mk('div')
+    e.append(mk('small',['경기당 득점','경기당 실점','평균 점유율','무실점 경기','기대득점','기대실점','경기당 유효슈팅','경기당 패스 성공'][j]),mk('b',v+(j===2?'%':'')))
+    stats.append(e)
+   })
+   body.append(stats, mk('small','소속 리그 기준 · 기대득점과 기대실점은 누적 수치'))
+  }else if(i===1){
+   const input=mk('input');input.type='search';input.placeholder='이름 또는 등번호';input.setAttribute('aria-label','선수단 검색')
+   body.append(input)
+   const results=mk('div');body.append(results)
+   input.oninput=()=>{
+    const term=input.value.toLowerCase().trim()
+    results.replaceChildren()
+    for(const [group,title] of Object.entries(groups)){
+     const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||String(no??'')===term))
+     if(!squad.length)continue
+     results.append(mk('h3',title+' · '+squad.length))
+     for(const [,no,name,injury] of squad){
+      const e=mk('div','','row41')
+      e.append(mk('small',no??'–'),mk('b',name),mk('span',injury?'부상 정보':''))
+      results.append(e)
+     }
+    }
+    if(!results.childElementCount)results.append(mk('p','일치하는 선수가 없습니다.'))
+   }
+   input.oninput()
+  }else if(i===2){
+   if(injuries.length)body.append(mk('p','자료 확인일 기준 예상 복귀 시점입니다. 실제 출전 여부는 경기 명단에서 확인하세요.'))
+   else body.append(mk('p','등록된 부상 정보가 없습니다.'))
+   for(const [,no,name,v] of injuries)row(no??'–',name,when(v))
+  }else{
+   if(!d.moves.length)body.append(mk('p','제공된 최근 이적 기록이 없습니다.'))
+   for(const [day,mode,name,club] of d.moves)row(mode?'방출':'영입',name,day.slice(2).replaceAll('-','.')+(club?' · '+club:''))
+   const a=mk('a','이적시장 보기 →');a.href='/transfer/';body.append(a)
+  }
+ }
+ for(const [i,title] of ['기록','선수단 '+members.length,'부상 '+injuries.length,'이적'].entries()){
+  const b=mk('button',title);b.type='button';b.onclick=()=>show(i);tabs.append(b)
+ }
+ show(0);main.querySelector('.intro').after(part)
+})()

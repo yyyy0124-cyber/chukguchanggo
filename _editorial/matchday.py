@@ -37,7 +37,7 @@ def discover(pid, person, now):
             extra[k]=[t,a,b,'x'+code,path,[],names,league]
     n=data.get('nextMatch') or {}
     s=n.get('status') or {}
-    if s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd')):
+    if s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd','matchTimeTbd')):
         add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),str(n.get('parentLeagueId') or n['leagueId']),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
     for m in data.get('recentMatches') or []:
         if str(m['teamId'])!=person[1]:continue
@@ -124,7 +124,7 @@ def player_rows(c,ids):
         pct=round(100*passes/attempts) if attempts and passes!=None and passes<=attempts else None
         if minutes is None and not rating:continue
         seen.add(pid)
-        rows.append([ids.index(tid),pid,text(p['name']),round(rating,1) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40)])
+        rows.append([ids.index(tid),pid,text(p['name']),round(rating,1) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40),val('expected_goals',40),val('touches_opp_box'),passes,attempts])
     return sorted(rows,key=lambda row:(row[0],-(row[3] or 0),row[2]))
 
 def participation(c,ids,players,confirmed,rows,state):

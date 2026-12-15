@@ -31,6 +31,21 @@ window.renderTransfers33=(root,portrait)=>{
  for(const k of ['전체 유형','영입','방출','완전 이적','임대','한국 선수','금액 확인'])type.add(new Option(k,k))
  const link=(href,text)=>{const a=el('a',text);a.href=href;return a}
  const badge=(name,id)=>id?link('/teams/'+id+'/',name):el('span',name)
+ const evidence=(x,official)=>{
+  const d=el('details',null,'evidence41')
+  const domain=new URL(x.url).hostname.replace(/^www\./,'')
+  const label=official?'공식 확인':x.stage==='협상 보도'?'협상 보도 · 미확정':'관심 보도 · 미확정'
+  d.append(el('summary',label+'  ·  근거 보기'))
+  const line=el('div',null,'track41')
+  for(const [i,title] of ['관심','협상','발표'].entries()){
+   const item=el('span',title)
+   if(i===(official?2:x.stage==='협상 보도'?1:0))item.dataset.current='true'
+   line.append(item)
+  }
+  d.append(line,el('p',official?'구단이 직접 발표한 계약입니다. 이적료와 계약 기간은 공개된 범위만 표시합니다.':x.stage==='협상 보도'?'선수 또는 구단과 접촉했다는 보도입니다. 계약 체결 여부는 확인되지 않았습니다.':'영입 후보로 언급된 단계입니다. 구체적인 제안이나 협상 여부는 확인되지 않았습니다.'))
+  d.append(el('small',(official?'공식 출처':'연결된 보도 1건')+' · '+domain))
+  return d
+ }
  const draw=()=>{
   grid.replaceChildren()
   for(const b of stage.children){
@@ -49,7 +64,7 @@ window.renderTransfers33=(root,portrait)=>{
   menu.hidden=!official
   help.textContent=official?'기본 이적료와 임대료를 표시합니다. 옵션과 보너스는 계약 조건에 따로 표시합니다.':'보도 시점의 내용입니다. 계약이 확정되면 구단 발표에서 확인하세요.'
   if(!official){
-   const rows=reports.filter(r=>r.stage===active&&hit(r))
+   const rows=reports.filter(r=>r.stage===active&&hit(r)&&!items.some(v=>v.name===r.name&&v.to===r.to))
    status.textContent=active+' · '+rows.length+'건'
    help.textContent=active==='이적설'?'관심이나 영입 가능성을 다룬 보도입니다. 협상 여부는 확인되지 않았습니다.':'선수 측 접촉이나 제안, 구단 간 논의를 보도한 기사입니다. 계약 여부는 구단 발표에서 확인하세요.'
    if(!rows.length)grid.append(el('p','검색어와 일치하는 보도가 없습니다.'))
@@ -58,7 +73,7 @@ window.renderTransfers33=(root,portrait)=>{
     head.append(el('strong',x.name),el('small',x.stage+' · '+x.date))
     const source=link(x.url,x.site+' ↗');source.target='_blank';source.rel='noopener noreferrer'
     foot.append(el('small','이적료·계약 기간 미확정'),source)
-    card.append(head,el('div',x.src+' · '+x.details,'route33'),foot);grid.append(card)
+    card.append(head,el('div',x.src+' · '+x.details,'route33'),foot,evidence(x,false));grid.append(card)
     if(active==='협상 보도')card.querySelector('.route33').textContent=x.src+' · '+x.to+'　'+x.details
    }
    return
@@ -82,7 +97,7 @@ window.renderTransfers33=(root,portrait)=>{
    foot.append(el('strong',x.fee),source);const term=/까지|개월 계약|년 계약/.test(x.details)?x.details:'기간 미확인'
    card.append(head,route,foot,el('small','계약 · '+term))
    if(term!==x.details&&!x.details.endsWith('발표'))card.append(el('small',x.details))
-   grid.append(card)
+   card.append(evidence(x,true));grid.append(card)
   }
   document.dispatchEvent(new Event('cc-transfer-faces'))
  }

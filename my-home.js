@@ -76,12 +76,16 @@
     const names=new Set(saved.map(p=>p.club))
     const ids=new Set(teams)
     for(const [id,c] of Object.entries(clubs))if(names.has(c.name))ids.add(id)
-    games.hidden=!ids.size
+    games.hidden=!ids.size&&!saved.some(p=>p.fixtures?.length)
     if(games.hidden)return
     const head=el('div',null,'my-heading'),list=el('div',null,'games30')
     head.append(el('h2','맞춤 경기 일정'),el('small','한국시간'))
     games.append(head,list)
     const all=[]
+    for(const p of saved)for(const f of p.fixtures||[]){
+      if(Date.parse(f.kickoff)<Date.now())continue
+      all.push({name:p.club,time:f.kickoff,opp:f.opponent,venue:f.venue,player:p.id,key:f.key})
+    }
     for(const id of ids){
       const c=clubs[id]
       for(const [time,opp,venue,mid] of follow.next(c,players)){
@@ -94,7 +98,7 @@
       const key=Date.parse(g.time)+'/'+[normal(g.name),normal(g.opp)].sort().join('/')
       if(seen.has(key))continue
       seen.add(key)
-      const row=link(g.mid?'/match/?game='+g.mid:'/teams/'+g.id+'/',null,'my-next30')
+      const row=link(g.player?(g.key&&window.ccLineups?.records()[g.key]?'/match/?day='+g.key:'/players/schedule/?player='+g.player):g.mid?'/match/?game='+g.mid:'/teams/'+g.id+'/',null,'my-next30')
       const info=el('div'),time=el('time',g.time.slice(5,10).replace('-','.')+'  '+g.time.slice(11,16)+' · '+g.venue)
       time.dateTime=g.time
       info.append(time,el('strong',g.name+' vs '+g.opp))
@@ -170,6 +174,38 @@
       group.append(b)
     }
   }
+  const choice=el('div',null,'choice41'),toggle=button('맞춤 홈 우선','personal41'),caps=el('div',null,'caps41')
+  const home=root.parentNode,original=root.nextElementSibling
+  choice.append(toggle,caps);bar.after(choice)
+  let personal=true
+  try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
+  toggle.onclick=()=>{
+    personal=!personal
+    try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
+    favorites();track('personal_home')
+  }
+  function promote(saved,teams){
+    const selected=saved.length+teams.length>0,on=selected&&personal
+    choice.hidden=!selected
+    toggle.textContent=on?'★ 맞춤 홈 우선':'맞춤 홈 우선 보기'
+    toggle.setAttribute('aria-pressed',String(on))
+    caps.hidden=!on;caps.replaceChildren()
+    if(on){
+      for(const p of saved){
+        const line=p.form?.games?.[0]
+        const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/',null,'capsule41')
+        a.append(el('b',p.name),el('small',line?line.date.slice(5).replace('-','.')+' · '+line.status+(line.minutes?' '+line.minutes+'분':''):p.club))
+        caps.append(a)
+      }
+      for(const id of teams){
+        const c=clubs[id],a=link('/teams/'+id+'/',null,'capsule41')
+        a.append(el('b',c.short||c.name),el('small',c.rank?.length?c.rank[0]+'위 · 승점 '+c.rank[2]:c.league));caps.append(a)
+      }
+    }
+    const anchor=on?home.querySelector('.press'):original
+    if(anchor&&anchor.parentNode===home&&root.nextElementSibling!==anchor)anchor.before(root)
+    home.classList.toggle('personal41',!!on)
+  }
   function favorites() {
     const saved = picked()
     schedule.hidden = !saved.length
@@ -188,6 +224,7 @@
       const on=teams.includes(b.dataset.teamId)
       b.setAttribute('aria-pressed',String(on));b.firstChild.textContent=on?'★':'☆'
     }
+    promote(saved,teams)
     matches(saved,teams)
     headlines(saved,teams)
   }
@@ -289,11 +326,12 @@
   document.addEventListener('cc-clubs',favorites)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)favorites()})
   setInterval(()=>{if(!document.hidden&&!games.hidden)matches(picked(),follow?.chosen()||[])},60000)
-  fetch('/players/atlas/pool.json',{signal:AbortSignal.timeout(7000)}).then(r=>r.json()).then(d=>{
-    extra=d.players.filter(p=>p.kr&&/^\d+$/.test(p.id)).map(p=>({id:p.id,club:p.clubKo||p.club,name:p.name,news:[]}))
+  const extraLoad=()=>window.ccExtraPlayers40().then(d=>{
+    extra=d
     if(active==='choose')choose()
     favorites()
   }).catch(()=>{})
+  if(window.ccExtraPlayers40)extraLoad();else document.addEventListener('DOMContentLoaded',extraLoad,{once:true})
   open('')
   favorites()
   if(new URLSearchParams(location.search).get('favorites')==='1'){

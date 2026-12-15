@@ -13,6 +13,24 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(report["경기 누락"],["3"])
         self.assertEqual(report["20분 초과"],["1"])
 
+    def test_consistency(self):
+        from check41 import check,read
+        from matchday import moment
+        from unittest.mock import patch
+        feed=read('pulse/lineups.json')
+        known=set(fixtures())|set(feed['_meta']['extra'])
+        key=next((k for k,v in feed.items() if k in known and v['state']=='post' and v['score']),None)
+        if not key:self.skipTest('No completed match')
+        feed[key]['complete']=False
+        feed[key]['t']='2000-01-01T00:00'
+        def source(p):
+            if p=='pulse/lineups.json':return feed
+            return read(p)
+        with patch('check41.read',side_effect=source),patch('builtins.print'):
+            report=check(moment('2026-12-15T14:00'))
+        self.assertIn(['점수·득점 기록 대조',key],report['flags'])
+        self.assertIn(['경기 시간·구단 불일치',key],report['flags'])
+
     def test_frames(self):
         from matchday import visuals
         shot=dict(x=99,y=33,min=45,minAdded=2,teamId=10,playerName='Player',eventType='Goal')

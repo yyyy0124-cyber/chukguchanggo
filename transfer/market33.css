@@ -33,3 +33,9 @@ html body.cc-site #market33 header{position:static;background:none;border:0;padd
 
 .source39{margin:26px 0 18px;padding:18px;border-radius:16px;background:var(--cc-card);border:1px solid var(--cc-line);color:var(--cc-fg);font-size:14px;line-height:1.8}
 .source39 h2{margin:0;font-size:18px;color:inherit}
+
+#market33 .evidence41{margin-top:12px;padding-top:10px;border-top:1px solid var(--cc-line);overflow-wrap:anywhere}
+#market33 .evidence41 summary{color:var(--cc-fg);font-size:13px;font-weight:750;cursor:pointer}
+#market33 .track41{margin:12px 0 4px;display:flex;gap:5px}
+#market33 .track41 span{padding:6px;text-align:center;flex:1;background:rgba(130,156,143,.16);font-size:12px;border-radius:6px}
+#market33 .track41 [data-current]{background:#d9ff77;color:#173523;font-weight:800}

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 concurrency:
@@ -30,14 +30,28 @@ jobs:
       - name: Collect matches
         id: collect
         run: python3 -B _editorial/matchday.py
+      - name: Audit scores, times and player registration
+        run: python3 -B _editorial/check41.py
       - name: Save verified changes
         if: success()
         run: |
           set -eu
-          git add -- pulse/lineups.json
+          git add -- pulse/lineups.json pulse/quality41.json
           if test -d pulse/history; then git add -- pulse/history; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update match centre and verified lineups'
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+
+      - name: Update club records when a new day begins
+        if: success()
+        run: |
+          set -eu
+          python3 -B _editorial/clubs41.py
+          git add -- teams/data41
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh team squads, metrics and transfer records'
           git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)

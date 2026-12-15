@@ -159,7 +159,7 @@ def player(row):
  pos='GK' if 'keeper' in loc else 'DF' if 'back' in loc or 'defend' in loc else 'MF' if 'midfield' in loc else 'FW' if loc in ['striker','forward','right winger','left winger'] else '–'
  profile=dict(team=tm['teamId'],pos=pos,height=info.get('Height',{}).get('numberValue'),no=info.get('Shirt',{}).get('numberValue'),foot=info.get('Preferred foot',{}).get('key'),starts=stats.get('Started'),shut=stats.get('Clean sheets'),conceded=stats.get('Goals conceded'))
  nxt=d.get('nextMatch') or {};st=nxt.get('status') or {}
- if st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
+ if st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled','matchDateTbd','matchTimeTbd']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
   profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
  if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))

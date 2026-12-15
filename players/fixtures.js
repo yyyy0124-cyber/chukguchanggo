@@ -245,7 +245,7 @@ function participants(g,personal=false){
  if(root||Date.now()-loaded<900000)return
  loaded=Date.now()
  try{
- const more=board?window.ccExtraPlayers40?.(true):null
+ const more=board?(window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))):null
  const res=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  const raw=await res.text()
@@ -255,18 +255,10 @@ function participants(g,personal=false){
  const items=JSON.parse(raw).players
  if(!Array.isArray(items)||!items.length||new Set(items.map(p=>p.id)).size!==items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)&&[p.goals,p.assists].every(n=>Number.isInteger(n)&&n>=0)))throw Error()
  for(const a of extra){
-  const f=a.profile,p={id:a.id,club:a.clubKo||a.club,name:a.name,league:a.league||'소속팀 경기',fixtures:[]}
-  if(f.next){
-   const [t,h,b,key]=f.next,home=a.club===h
-   if((home||a.club===b)&&/^\d+$/.test(key))p.fixtures.push({kickoff:t+':00+09:00',key,competition:'소속팀 경기',venue:home?'홈':'원정',opponent:home?b:h,checked:a.checked,source:'https://www.fotmob.com/match/'+key})
-  }
-  if(a.recent.length){
-   const [date,opponent,score,m,g,assist,key]=a.recent[0],source='https://www.fotmob.com/match/'+key
-   p.latest={date,opponent,key,score:score.join(' – '),competition:'최근 출전',status:'출전 '+m+'분 · '+g+'골 '+assist+'도움',source,review:{date,opponent,fotmob:source,rating:Number(f.ratings[key])||null}}
-  }
+  const p={...a,club:a.clubKo||a.club,league:a.league||'소속팀 경기'}
   const game=a.form?.games?.[0]
   if(game){
-   const key=game.source.split('/').pop()
+   const key=game.source?.split('/').pop()
    p.latest={...game,key,status:['선발','교체'].includes(game.status)?game.status+' 출전 '+game.minutes+'분 · '+game.goals+'골 '+game.assists+'도움':game.status,review:{...game,fotmob:game.source}}
   }
   items.push(p)

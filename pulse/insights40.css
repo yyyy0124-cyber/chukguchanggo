@@ -35,3 +35,12 @@
 .flow40 em{display:block;color:white;font-style:normal}
 
 .insight40 summary{background:transparent!important}.insight40 .flow40 em{line-height:1.55}.insight40 .flow40 span{min-width:0}
+.insight40[data-slot=individual] select{margin:16px 0 8px}
+.skills41{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.skills41>div{background:#ffffff0d;border-radius:9px;padding:6px 10px 12px}
+.skills41 strong{display:block;font-size:20px;letter-spacing:-.5px}
+.zones41{margin-top:12px;position:relative;display:flex;align-items:center;justify-content:space-between;min-height:144px;border:1px solid #72b4a5;border-radius:8px;background:repeating-linear-gradient(90deg,#0f4739 0 10%,#165142 10% 20%);color:white}
+.zones41:before{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #83bca980}
+.zones41 span{width:46%;text-align:center;font-size:12px;padding:10px 0}
+.zones41 span:last-child{width:35%;border:1px solid #b4dcc7;border-right:0;background:#08745b}
+.zones41 b{display:block;font-size:21px}

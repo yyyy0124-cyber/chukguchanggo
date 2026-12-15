@@ -211,7 +211,11 @@
   for(const d of box.querySelectorAll('details')){
    const prev=old?.querySelector('[data-slot="'+d.dataset.slot+'"]')
    d.open=prev?prev.open:live(r)&&d.dataset.slot==='events'
-   const btn=prev?.querySelector('[aria-pressed=true]')
+   if(prev&&d.dataset.slot==='individual'){
+    const s=d.querySelector('select'),v=prev.querySelector('select')?.value
+    if(Array.from(s.options).some(o=>o.value===v)){s.value=v;s.onchange()}
+   }
+   const btn=prev?.querySelector('button[aria-pressed=true]')
    if(btn)d.querySelectorAll('button')[[...btn.parentNode.children].indexOf(btn)]?.click()
   }
   if(old)old.replaceWith(box)
