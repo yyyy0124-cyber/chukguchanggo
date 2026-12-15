@@ -80,7 +80,7 @@
    const badge=el('span','rank28 '+zone,i+1)
    if(zone){badge.title=labels[zone];zones.add(zone);badge.setAttribute('aria-label',(i+1)+'위 '+labels[zone])}
    const club=el('span','club28')
-   if(window.ccMark)club.innerHTML=window.ccMark(name)
+   if(window.ccMark)club.innerHTML=(window.ccMark.match||window.ccMark)(name)
    club.append(el('b','',name))
    const run=el('span','run28')
    if(seq)for(const letter of seq)run.append(el('i',letter==='승'?'win':letter==='패'?'loss':'draw',letter))

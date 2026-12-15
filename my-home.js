@@ -83,7 +83,7 @@
       time.dateTime=g.time
       info.append(time,el('strong',g.name+' vs '+g.opp))
       const badge=el('span')
-      if(window.ccMark)badge.innerHTML=window.ccMark(g.name)
+      if(window.ccMark)badge.innerHTML=(window.ccMark.match||window.ccMark)(g.name)
       row.append(badge,info);list.append(row)
       if(seen.size===3)break
     }

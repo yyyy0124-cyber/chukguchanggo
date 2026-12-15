@@ -166,7 +166,13 @@
       const row=el('div',null,'m-row')
       const d=el('span',future?when.slice(5,10).replace('-','.'):when)
       d.append(el('small',future?when.slice(11,16):tag||'종료'))
-      row.append(d,el('b',h),el('strong',future?'vs':hs+' – '+as),el('b',a))
+      const teamCell=team=>{
+        const b=el('b')
+        if(future&&window.ccMark?.match)b.innerHTML=window.ccMark.match(team)
+        b.append(document.createTextNode(team))
+        return b
+      }
+      row.append(d,teamCell(h),el('strong',future?'vs':hs+' – '+as),teamCell(a))
       rows.append(row)
     }
     if(!list.length)rows.append(el('p',future?'확인된 예정 경기가 없습니다. 아래 일정에서 다음 경기를 확인하세요.':'확인된 경기 결과가 없습니다.'))

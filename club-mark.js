@@ -24,5 +24,41 @@
   const [base,trim]=palettes[color]||palettes.teal
   return '<span aria-hidden="true" class="club-mark" style="--base:'+base+';--trim:'+trim+'"><i>'+code+'</i></span>'
  }
- window.ccMark=Object.assign(mark,{add})
+
+ // Only match listings and standings opt in. All other uses keep original monograms.
+ const fixtures=new Map()
+ const norm=n=>String(n).normalize('NFC').replace(/\s+/g,'').toLowerCase()
+ for(const [slug,aliases] of [
+  ['schalke','샬케04 샬케 Schalke04 FCSchalke04'],
+  ['mainz','마인츠05 마인츠 Mainz05 1.FSVMainz05'],
+  ['gladbach','묀헨글라트바흐 묀헨글라드바흐 보루시아묀헨글라트바흐 BorussiaMönchengladbach BorussiaMonchengladbach'],
+  ['bayern','바이에른뮌헨 바이에른 바이에른뮌헨FC BayernMunich BayernMünchen FCBayernMünchen'],
+  ['dortmund','도르트문트 보루시아도르트문트 BorussiaDortmund'],
+  ['werder','브레멘 베르더브레멘 WerderBremen SVWerderBremen'],
+  ['hamburg','함부르크 함부르크SV HamburgerSV HamburgSV'],
+  ['hoffenheim','호펜하임 TSG호펜하임 TSG1899Hoffenheim TSGHoffenheim'],
+  ['inter','인터밀란 인테르 인터 인터밀라노 인테르밀라노 Internazionale InterMilan Inter'],
+  ['napoli','나폴리 SSC나폴리 Napoli SSCNapoli'],
+  ['juventus','유벤투스 Juventus'],
+  ['marseille','마르세유 올림피크마르세유 Marseille OlympiquedeMarseille'],
+  ['grasshopper','그라스호퍼 그라스호퍼취리히 GrasshopperClubZürich'],
+  ['midtjylland','미트윌란 FC미트윌란 미드틸란 FCMidtjylland']
+ ])for(const alias of aliases.split(' '))fixtures.set(norm(alias),slug)
+ function match(n){
+  const id=fixtures.get(norm(n))
+  if(!id)return mark(n)
+  const surface=['juventus','marseille','napoli','inter','midtjylland'].includes(id)?' contrast31':''
+  const original=mark(n)
+  return '<span aria-hidden="true" class="fixture-mark31'+surface+'">'+original+'<img width="40" height="40" alt="" decoding="async" src="/assets/fixtures/'+id+'.svg"></span>'
+ }
+ // Fall back to the existing mark on a failed local image, including offline navigation.
+ document.addEventListener('error',e=>{
+  const img=e.target
+  if(img?.matches?.('.fixture-mark31>img')){
+   const box=img.parentElement,alt=box.querySelector('.club-mark')
+   if(alt)box.replaceWith(alt)
+   else box.remove()
+  }
+ },true)
+ window.ccMark=Object.assign(mark,{add,match})
 })()

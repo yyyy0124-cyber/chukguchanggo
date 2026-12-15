@@ -1,0 +1,119 @@
+{
+  "reviewed": "2026-12-15",
+  "scope": "Fixture and standings identifiers next to team names only. No sponsorship, advertising, club profiles, search, merchandise or promotional artwork. Keep originals unchanged.",
+  "rights": "Rights in club marks remain with their owners. No individual trademark licences claimed. Commons design classifications are not rights-holder approvals. Re-check when a club changes its mark or before extending the scope.",
+  "files": [
+    {
+      "file": "/assets/fixtures/schalke.svg",
+      "name": "샬케04",
+      "sha256": "e6888638a50015dcf689e9c631b0c8e1c854b3974e3477b0e06779b91aa911dc",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:FC_Schalke_04_Logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/6/6d/FC_Schalke_04_Logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/mainz.svg",
+      "name": "마인츠05",
+      "sha256": "aa191f55eb74c191143f096f3de47c6bce7e7371569ee4dfe92f191e46f7440e",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:1._FSV_Mainz_05_logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/1/1b/1._FSV_Mainz_05_logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/gladbach.svg",
+      "name": "묀헨글라트바흐",
+      "sha256": "6b03b0d2b9820c9b19282ced0ede51603de5dc892967357c179a4181867b8b71",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Borussia_M%C3%B6nchengladbach_logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/8/81/Borussia_M%C3%B6nchengladbach_logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/bayern.svg",
+      "name": "바이에른뮌헨",
+      "sha256": "d76ad7bc2e4e504acd7d4f5b16d3601541e707714cb448f7ad2ec9b3bc7fe86f",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/8/8d/FC_Bayern_M%C3%BCnchen_logo_(2024).svg"
+    },
+    {
+      "file": "/assets/fixtures/dortmund.svg",
+      "name": "도르트문트",
+      "sha256": "e517d63b08b5310310a867b8412a9cdb7d4f8e45cfed07e3d7e2e78e41b639c9",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Borussia_Dortmund_logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/werder.svg",
+      "name": "브레멘",
+      "sha256": "dcdcd84a9af8aa78ea7ec96fe65cb13d1f9cabf3c3f20704fef9741a5d475762",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:SV-Werder-Bremen-Logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/b/be/SV-Werder-Bremen-Logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/hamburg.svg",
+      "name": "함부르크",
+      "sha256": "41d5bfd7ba1f2b36b12464e21126c323915eb41d1ddd141ab7e9004b67faad47",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Hamburger_SV_logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Hamburger_SV_logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/hoffenheim.svg",
+      "name": "호펜하임",
+      "sha256": "64f512d4e8fd8557e1dd713ce3f50614a1f9aef10762df9a12feb2755e15cbb4",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Logo_TSG_Hoffenheim.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Logo_TSG_Hoffenheim.svg"
+    },
+    {
+      "file": "/assets/fixtures/inter.svg",
+      "name": "인터밀란",
+      "sha256": "6fb4c9bb1b3297c6d72ed87206caa5f0c77576d379595f374fef089382e230b6",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:FC_Internazionale_Milano_2021.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg"
+    },
+    {
+      "file": "/assets/fixtures/napoli.svg",
+      "name": "나폴리",
+      "sha256": "8b3e4c88db789a6241d023856346d679e07d92dcf9d92b0ccc5f5bdd187666da",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:SSC_Napoli_2024_%28azure%29.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/3/35/SSC_Napoli_2024_(azure).svg"
+    },
+    {
+      "file": "/assets/fixtures/juventus.svg",
+      "name": "유벤투스",
+      "sha256": "0aea6aae0ca3e4a2a71d42fb8b30d3dc357341f097127ba1872c3d4d786d729c",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Juventus_FC_-_logo_black_(Italy,_2020).svg"
+    },
+    {
+      "file": "/assets/fixtures/marseille.svg",
+      "name": "마르세유",
+      "sha256": "3fc2eb6df2da7e18243aa94f1610b8e6e9f124d8d7e784089c8e4f0d8c893161",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:Logo_Olympique_Marseille_-_2026.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Logo_Olympique_Marseille_-_2026.svg"
+    },
+    {
+      "file": "/assets/fixtures/grasshopper.svg",
+      "name": "그라스호퍼",
+      "sha256": "a8a158116b84cf7d60477b5281479c4abf7ad35b5425de9b32cda3dfc0e5ce5f",
+      "basis": "Commons PD-textlogo classification, simple geometry or type",
+      "reference": "https://commons.wikimedia.org/wiki/File:GC_Z%C3%BCrich_Logo.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/f/ff/GC_Z%C3%BCrich_Logo.svg"
+    },
+    {
+      "file": "/assets/fixtures/midtjylland.svg",
+      "name": "미트윌란",
+      "sha256": "98f98b960174bd16cf5bc296c996e152bbd527103f8d827610d3eab2b6914a23",
+      "basis": "Club press resources for editorial identification",
+      "reference": "https://www.fcm.dk/presse/",
+      "source": "https://www.fcm.dk/ — full colour SVG #Badge"
+    }
+  ]
+}

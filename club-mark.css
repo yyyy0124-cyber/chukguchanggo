@@ -1,3 +1,23 @@
 html body .club-mark{--size:38px;display:inline-grid;place-items:center;width:var(--size);height:calc(var(--size)*1.1);isolation:isolate;vertical-align:middle;flex:none;position:relative;background:var(--base);clip-path:polygon(50% 0,97% 13%,93% 64%,80% 83%,50% 100%,20% 83%,7% 64%,3% 13%);color:white;line-height:1;letter-spacing:0;font-size:calc(var(--size)*.27);padding:0;margin:0}
 html body .club-mark:before{content:"";position:absolute;inset:7%;background:linear-gradient(120deg,var(--trim) 0 18%,var(--base) 18% 37%,var(--trim) 37% 62%,var(--base) 62% 81%,var(--trim) 81%);clip-path:inherit;z-index:-1}
 html body .club-mark i{font:bold 1em/1.55 system-ui,sans-serif;letter-spacing:-.035em;background:#0b1b2bea;color:#fff;width:100%;text-align:center;white-space:nowrap}
+
+/* Unmodified rectangular SVG viewports, independent of the clipped house shield. */
+html body .fixture-mark31{--slot:40px;position:relative;display:inline-grid;place-items:center;flex:0 0 var(--slot);width:var(--slot);height:var(--slot);isolation:isolate;vertical-align:middle}
+html body .fixture-mark31>.club-mark{display:none!important}
+html body .fixture-mark31>img{box-sizing:border-box;display:block;position:absolute;inset:0;width:var(--slot)!important;height:var(--slot)!important;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;border:0;padding:0;margin:0;filter:none;border-radius:0!important;background:transparent}
+html body .board-rank28 .fixture-mark31{--slot:27px}
+html body #my-home .my-next30 .fixture-mark31{--slot:32px}
+html[data-theme=dark] body .fixture-mark31.contrast31:before{content:"";position:absolute;inset:-1px;background:#f8faf9;border-radius:50%;z-index:-1}
+html body #match-centre .m-row .fixture-mark31{--slot:21px;display:inline-grid}
+#match-centre .m-row b:has(>.fixture-mark31,>.club-mark){display:flex;align-items:center;gap:7px;line-height:1.35;min-width:0;word-break:keep-all;overflow-wrap:anywhere;padding-block:6px}
+#match-centre .m-row b:first-of-type:has(>.fixture-mark31,>.club-mark){flex-direction:row-reverse}
+@media(max-width:720px){
+ html body .board-rank28 .fixture-mark31{--slot:22px}
+ html body #match-centre .m-row .fixture-mark31{--slot:18px}
+ #match-centre .m-row b:has(>.fixture-mark31,>.club-mark){gap:5px}
+}
+html[data-theme=dark] body .fixture-mark31.contrast31:has(img[src$="/juventus.svg"]):before{border-radius:5px;inset:-2px}
+
+html body #match-centre .m-row b>.club-mark{--size:20px;display:inline-grid;font-size:calc(var(--size)*.27);line-height:1;flex-shrink:0}
+@media(max-width:720px){html body #match-centre .m-row b>.club-mark{--size:17px}}
