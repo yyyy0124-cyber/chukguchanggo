@@ -13,32 +13,74 @@
     n.href=href
     return n
   }
-  // Original colour shields. Unknown clubs use a short text monogram.
+  // Original shirt symbols. No third-party badges or remote image requests.
   const teams={
     '가지안테프':['GFK','#d72533','#191a21'],'베식타시':['BJK','#16181c','#fff'],
     '아틀레티코':['ATM','#d6213e','#fff'],'발렌시아':['VAL','#ffa426','#141719'],
     '브렌트퍼드':['BRE','#db2138','#fff'],'뉴캐슬':['NEW','#1d222b','#fff'],
-    '헐시티':['HUL','#f49d21','#202126'],'토트넘':['TOT','#fff','#253258']
+    '헐시티':['HUL','#f49d21','#202126'],'토트넘':['TOT','#fcfeff','#273255'],
+    '맨유':['MUN','#e52a33','#171c25'],'팰리스':['CRY','#125ad4','#df2443'],
+    '크리스털 팰리스':['CRY','#125ad4','#df2443'],'아스널':['ARS','#e52e35','#fff'],
+    '맨체스터 시티':['MCI','#81cdf4','#fff'],'맨체스터시티':['MCI','#81cdf4','#fff'],
+    '리버풀':['LIV','#cf162c','#fff'],'첼시':['CHE','#244fc3','#fff'],
+    '브라이턴':['BHA','#0088db','#fff'],'본머스':['BOU','#ce2930','#10161c'],
+    '리즈':['LEE','#fff','#ffe072'],'풀럼':['FUL','#fff','#191919'],
+    '코번트리':['COV','#8aceef','#173556'],'입스위치':['IPS','#1871ca','#fff'],
+    '선덜랜드':['SUN','#e22c44','#fff'],'애스턴 빌라':['AVL','#9f224b','#96d7fa'],
+    '베식타스':['BJK','#16181c','#fff'],'아틀레티코 마드리드':['ATM','#d6213e','#fff'],
+    '광주':['GWJ','#fbc714','#cd2539'],'서울 이랜드':['SEL','#173460','#d5a566']
   }
   function team(name){
     const [short,primary,secondary]=teams[name]||[name.slice(0,2),'#107f66','#ebfff5']
     const box=elem('span','club24')
-    const badge=elem('span','shield24')
+    const badge=elem('span','kit25')
     badge.setAttribute('aria-hidden','true')
-    badge.style.setProperty('--one',primary)
-    badge.style.setProperty('--two',secondary)
-    badge.append(elem('b','',short))
+    const striped=['GFK','BJK','ATM','BRE','NEW','HUL','CRY','BHA','BOU','SUN'].includes(short)
+    const sleeve=['ATM','ARS','AVL'].includes(short)?(short==='ATM'?'#16366b':secondary):primary
+    // All SVG paths are fixed. Only the local palette and a plain-text abbreviation vary.
+    const svgNS='http://www.w3.org/2000/svg'
+    function shape(tag,attrs){
+      const n=document.createElementNS(svgNS,tag)
+      for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)
+      return n
+    }
+    const svg=shape('svg',{viewBox:'0 0 64 60',width:'100%',height:'100%'})
+    svg.append(shape('path',{d:'M23 4L12 7 2 24 13 31 17 26V55Q32 58 47 55V26L51 31 62 24 52 7 41 4Q32 14 23 4Z',fill:sleeve,stroke:'#eafaf4','stroke-width':1.6,'stroke-linejoin':'round'}))
+    svg.append(shape('path',{d:'M18 12L23 5Q32 15 41 5L46 12V54Q32 57 18 54Z',fill:primary}))
+    if(striped)svg.append(shape('path',{d:'M23 8L29 11V55H23ZM35 11L41 8V55H35Z',fill:secondary}))
+    svg.append(shape('path',{d:'M23 5Q32 18 41 5M4 21L14 27M50 27L60 21',stroke:secondary,'stroke-width':3,fill:'none'}))
+    svg.append(shape('rect',{x:17,y:24,width:30,height:15,rx:2,fill:'#091b25'}))
+    const label=shape('text',{x:32,y:35,'text-anchor':'middle',fill:'white','font-size':11,'font-weight':850,'letter-spacing':0})
+    label.textContent=short
+    svg.append(label)
+    badge.append(svg)
     box.append(badge,elem('span','',name))
     return box
   }
   const rail=document.getElementById('scores24')
+  const pager=document.getElementById('pages25')
+  function markPage(){
+    const overflow=rail.scrollWidth-rail.clientWidth
+    const active=Number(rail.scrollLeft>overflow/2)
+    pager.hidden=overflow<3
+    Array.from(pager.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===active)))
+  }
+  for(const [i,label] of ['앞 경기','다음 경기'].entries()){
+    const btn=elem('button','')
+    btn.type='button'
+    btn.setAttribute('aria-label',label)
+    btn.onclick=()=>rail.scrollTo({left:i*rail.scrollWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    pager.append(btn)
+  }
+  rail.addEventListener('scroll',markPage,{passive:true})
+  new ResizeObserver(markPage).observe(rail)
   let briefs=[]
   function scores(){
     const cards=[]
-    function add(h,a,value,status,url,upcoming=false){
+    function add(h,a,value,status,url,competition,upcoming=false){
       const card=link(url,'score24'+(upcoming?' upcoming':''))
       const info=elem('span','score-info')
-      info.append(elem('strong','',value),elem('small','',status))
+      info.append(elem('span','comp25',competition),elem('strong','',value),elem('small','',status))
       card.append(team(h),info,team(a))
       if(url==='#match-centre')card.onclick=e=>{
         e.preventDefault()
@@ -53,19 +95,33 @@
       const day=b.match?.match(/(\d+)월\s*(\d+)일/)
       const score=b.score?.match(/^(\d+)\s*[–—:-]\s*(\d+)$/)
       if(!b.home||!b.away||!score||!day)continue
-      add(b.home,b.away,score[1]+' : '+score[2],day[1]+'.'+day[2]+' 종료',b.url)
+      add(b.home,b.away,score[1]+' : '+score[2],day[1]+'.'+day[2]+' 종료',b.url,(b.category||'경기 해설').replace('튀르키예 ',''))
       if(cards.length===2)break
     }
     const league=window.ccLeagueData?.leagues?.[0]
     const next=league?.next.find(row=>Date.parse(row[0]+':00+09:00')>Date.now())
     for(const [date,h,a,x,y] of league?.results||[]){
       if(cards.length>=(next?2:3))break
-      add(h,a,x+' : '+y,date+' 종료','#match-centre')
+      add(h,a,x+' : '+y,date+' 종료','#match-centre','EPL')
     }
-    if(next)add(next[1],next[2],next[0].slice(11,16),next[0].slice(5,10).replace('-','.')+' 예정','#match-centre',true)
+    if(next)add(next[1],next[2],next[0].slice(11,16),next[0].slice(5,10).replace('-','.')+' 예정','#match-centre','EPL',true)
     rail.replaceChildren(...cards)
+    markPage()
   }
-  document.addEventListener('cc-home-briefs',e=>{briefs=e.detail;scores()})
+  function international(){
+    const target=document.getElementById('intl25')
+    if(!target)return
+    const matches=briefs.filter(b=>!/(국내축구|K리그|코리아컵|승강|국가대표|대표팀)/i.test(b.category+' '+b.match))
+    matches.push({url:'/mag/palace-united-2026/',category:'프리미어리그',short:'맨유와 팰리스, 승점 차가 사라진 90분'})
+    const cards=matches.slice(0,3).map(item=>{
+      const a=link(item.url,'intl-story')
+      a.append(elem('small','',item.category),elem('b','',item.short||item.title))
+      return a
+    })
+    target.replaceChildren(...cards)
+  }
+  document.addEventListener('cc-home-briefs',e=>{briefs=e.detail;scores();international()})
+  international()
   scores()
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scores()})
   let players,photos

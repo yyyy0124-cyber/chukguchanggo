@@ -16,24 +16,31 @@
   const matchArt=new Map([
     ['/news/2026-12-15/','oh'],
     ['/news/2026-12-14/','lee'],
+    ['/mag/palace-united-2026/','palace'],
     ['/mag/gwangju-seoul-e-2026/','gwangju']
   ])
   function illustrate(a, tile=false) {
-    const key=a && (a.origin===location.origin || a.origin==='https://chukguchanggo.com') && matchArt.get(a.pathname)
+    if(!a)return false
+    const local=a.origin===location.origin || a.origin==='https://chukguchanggo.com'
+    const path=local ? a.pathname : ''
+    // Daily covers are siblings of the article, with no URL supplied by news feeds.
+    const key=matchArt.get(path) || (/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(path) ? 'daily' : null)
+    const src=key==='daily' ? path+'cover.webp' : key?'/assets/match24/'+key+'.webp':''
     const prior=a?.querySelector(':scope > .match24-art')
-    if(prior && prior.dataset.art!==key)prior.remove()
+    if(prior && prior.dataset.src!==src)prior.remove()
     if(!key)return false
-    if(prior?.dataset.art===key)return true
+    if(prior?.dataset.src===src)return true
     a.querySelector(':scope > .pd-image')?.remove()
     const frame=el('span','match24-art'+(tile?' pd-tile':''))
     frame.dataset.art=key
+    frame.dataset.src=src
     const img=new Image()
     img.alt=''
     img.decoding='async'
-    if(tile)img.loading='lazy'
+    if(tile || a.closest('#intl25'))img.loading='lazy'
     else if(a.classList.contains('feature'))img.fetchPriority='high'
     img.onerror=()=>{frame.hidden=true}
-    img.src='/assets/match24/'+key+'.webp'
+    img.src=src
     frame.append(img,el('span','art-label',tile?'AI':'AI 생성 이미지'))
     a.prepend(frame)
     return true
@@ -102,6 +109,7 @@
         if(!illustrate(a))decorate(a,byTitle(a.querySelector('b')?.textContent||''),'pd-tile')
     }
     function news() {
+      for(const a of document.querySelectorAll('#intl25 a'))illustrate(a)
       for(const a of document.querySelectorAll('#hr-news-list a.hr-news, #briefs li a, #recent-items li a')) {
         if(illustrate(a,true))continue
         const title=(a.querySelector('h3')||a).textContent
@@ -142,12 +150,12 @@
       function update(){
         observer.disconnect()
         paint()
-        for(const n of nodes)observer.observe(n,{childList:true,subtree:true,characterData:true})
+        for(const n of nodes)observer.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href']})
       }
       update()
     }
     watch('.press',press)
-    watch('#hr-news-list,#briefs,#recent-items',news)
+    watch('#intl25,#hr-news-list,#briefs,#recent-items',news)
     watch('#fx-home',homeStats)
     watch('#results',roster)
   }

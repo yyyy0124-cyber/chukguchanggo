@@ -79,3 +79,21 @@ article figure.match24-art{margin:20px 0 22px;aspect-ratio:2.22;border-radius:14
 .match24-art.pd-tile{margin-left:12px;border-radius:9px}
 .match24-art.pd-tile .art-label{top:auto;bottom:3px;right:3px;padding:2px 4px;font-size:10px}
 @media(max-width:520px){article figure.match24-art{aspect-ratio:1.65;margin:15px 0 18px}}
+.match24-art[data-art="palace"] img{object-position:72% 10%}
+.match24-art[data-art="daily"] img{object-position:70% 15%}
+article figure.match24-art figcaption{left:10px;right:auto}
+body #briefs li a:has(.match24-art){display:block;min-height:110px;padding:16px 12px;border:0;overflow:hidden;line-height:1.4;color:var(--cc-fg,#112d26);font-size:17px}
+body #briefs li a .match24-art.pd-tile{width:126px;height:78px;float:right;margin:0 0 0 14px}
+body.cc-site.cc-news #briefs li:first-child a:has(.match24-art){position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;isolation:isolate;min-height:clamp(230px,34vw,355px);border-radius:16px;background:#032f25;color:#fff;padding:24px 33% 24px 24px;font-size:clamp(21px,3vw,32px);letter-spacing:-.05em;text-wrap:balance;line-height:1.25}
+body #briefs li:first-child a .match24-art.pd-tile{position:absolute;inset:0;z-index:-1;width:100%;height:100%;margin:0;border-radius:0}
+body #briefs li:first-child .match24-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#001810df,transparent 64%),linear-gradient(90deg,#0016108c,transparent 70%)}
+body #briefs li:first-child .art-label{top:10px;left:10px;bottom:auto;right:auto;padding:4px 7px}
+body.cc-site.cc-news #briefs li:first-child a:has(.match24-art) time{color:#76ffcf;font-size:13px;margin-bottom:9px}
+@media(max-width:520px){
+ body.cc-site.cc-news #briefs li:first-child a:has(.match24-art){padding:16px 16% 16px 16px;font-size:21px}
+ body #briefs li a:has(.match24-art){padding:12px 2px;min-height:94px;font-size:16px}
+ body #briefs li a .match24-art.pd-tile{width:88px;height:72px;margin-left:9px}
+}
+@media(max-width:760px){
+ html body.cc-site.cc-news main.wrap{width:calc(100% - 20px);margin-inline:auto;padding:14px}
+}

@@ -6,6 +6,9 @@ function publish(d,files){
   const esc=s=>String(s).replace(/["&'<>]/g,c=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]));
   const one=(s,mark,value)=>{check(s.split(mark).length===2,'marker: '+mark);return s.replace(mark,()=>value)};
   check(/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date+'T00:00:00Z').toISOString().startsWith(date),'date');
+  const image=path+'cover.webp'
+  check(valid(d.imageAlt,70)&&!d.imageAlt.includes('AI 생성'),'imageAlt')
+  const alt=d.imageAlt+' · AI 생성 이미지'
   const search=JSON.parse(files['discovery-index.json']),map=files['sitemap.xml'];
   check(!files[path.slice(1)+'index.html']&&!map.includes(url)&&!search.some(x=>x.url===path||x.title===d.title||x.kind==='brief'&&x.match===d.match&&x.home===d.home&&x.away===d.away||x.kind==='brief'&&x.date>=date),'duplicate or out of order');
   for(const [key,n] of Object.entries({title:70,short:38,deck:60,category:20,match:42,home:15,away:15,summary:145,intro:450}))check(valid(d[key],n),key);
@@ -24,24 +27,29 @@ function publish(d,files){
   check(domains.size>=2,'sources');
   check(d.related.length>=2&&d.related.every(([n,u])=>valid(n)&&/^\/(mag|tools|news|players|teams)\/[a-z0-9-]+\/$/.test(u)&&map.includes('<loc>'+site+u+'</loc>')),'related');
   const item={id:'brief-'+date,kind:'brief',url:path,date,category:d.category,title:d.title,desc:d.summary,short:d.short,deck:d.deck,match:d.match,home:d.home,away:d.away,score:h+' – '+a};
-  const briefs=[item,...search.filter(x=>x.kind==='brief')].slice(0,30);
-  const schema={'@context':'https://schema.org','@type':'NewsArticle',headline:d.title,description:d.summary,datePublished:date,mainEntityOfPage:url,author:{'@type':'Organization',name:'축구창고',url:site+'/'},publisher:{'@type':'Organization',name:'축구창고',url:site+'/'},citation:d.sources.map(x=>x[1])};
+  item.image=image
+  const briefs=[item,...search.filter(x=>x.kind==='brief')]
+  const recent=briefs.slice(0,30)
+  const schema={'@context':'https://schema.org','@type':'NewsArticle',headline:d.title,image:site+image,description:d.summary,datePublished:date,mainEntityOfPage:url,author:{'@type':'Organization',name:'축구창고',url:site+'/'},publisher:{'@type':'Organization',name:'축구창고',url:site+'/'},citation:d.sources.map(x=>x[1])};
   const html=`<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(d.title)} | 축구창고</title>
 <meta name="description" content="${esc(d.summary)}"><link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(d.title)}"><meta property="og:description" content="${esc(d.summary)}">
-<meta property="og:url" content="${url}"><meta property="og:type" content="article"><meta property="og:image" content="${site}/og-image-v2.png">
+<meta property="og:url" content="${url}"><meta property="og:type" content="article"><meta property="og:image" content="${site+image}"><meta property="og:image:alt" content="${esc(alt)}">
 <link rel="alternate" type="application/rss+xml" title="축구창고 경기 해설" href="/news/feed.xml">
 <link rel="stylesheet" href="/news/brief.css?v=1">
+<link rel="stylesheet" href="/player-photos/desk.css?v=25">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TKC505GRGB')</script>
 </head><body><main>
 <nav><a href="/">축구창고</a><a href="/news/">뉴스</a><a href="/mag/">매거진</a><a href="/tools/">축구 도구</a></nav>
 <article><header><small>${esc(d.category)}　·　축구창고 경기 해설　·　<time datetime="${date}">${date.replaceAll('-','.')}</time></small>
-<h1>${esc(d.title)}</h1><p>${esc(d.intro)}</p></header>
+<h1>${esc(d.title)}</h1>
+<figure class="match24-art" data-art="daily"><img src="${image}" fetchpriority="high" alt="${esc(alt)}"><figcaption>AI 생성 이미지</figcaption></figure>
+<p>${esc(d.intro)}</p></header>
 <section aria-label="경기 결과"><small>${esc(d.match)}</small>
 <div class="final"><b>${esc(d.home)}</b><strong>${item.score}</strong><b>${esc(d.away)}</b></div>
 ${d.goals.map(([m,n,x,y])=>`<div class="goal"><span>${esc(m)}</span><span>${esc(n)}</span><b>${x} – ${y}</b></div>`).join('\n')}
@@ -62,7 +70,7 @@ document.querySelectorAll('.next').forEach(a=>a.addEventListener('click',()=>gta
 </script></body></html>\n`;
   const feed=`<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>축구창고 경기 해설</title><link>${site}/news/</link><language>ko</language><description>스코어와 기록으로 다시 보는 축구 경기</description><atom:link href="${site}/news/feed.xml" rel="self" type="application/rss+xml"/>
-${briefs.map(i=>`<item><title>${esc(i.title)}</title><description>${esc(i.desc)}</description><link>${site+i.url}</link><guid>${site+i.url}</guid></item>`).join('\n')}
+${recent.map(i=>`<item><title>${esc(i.title)}</title><description>${esc(i.desc)}</description><link>${site+i.url}</link><guid>${site+i.url}</guid></item>`).join('\n')}
 </channel></rss>\n`;
   const mark='<!-- brief-list -->';
   const list=one(files['news/index.html'],mark,mark+`\n<li><a href="${path}"><time>${date}</time> ${esc(d.title)}</a></li>`);
