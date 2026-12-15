@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const boards=require('../board-categories.js');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'), 'utf8')+fs.readFileSync(require('node:path').join(__dirname,'../home-runtime-0.js'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'), 'utf8')+fs.readFileSync(require('node:path').join(__dirname,'../home-runtime-0.js'),'utf8')+fs.readFileSync(require('node:path').join(__dirname,'../community-board59.js'),'utf8');
 test('Eight requested topics and legacy free board have stable unique routes',()=>{
  assert.deepEqual(boards.categories.map(c=>c.id),['epl','laliga','bundesliga','serie-a','ligue-1','korean-players','kleague','national','free']);
  assert.equal(new Set(boards.categories.map(c=>c.id)).size,9);
