@@ -2,6 +2,14 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_rounding_and_bench(self):
+        for value,expected in [(8.45,8.5),(6.05,6.1),(6.86,6.9)]:
+            p=dict(name='A',id=9,teamId=1,stats=[dict(stats={'rating':dict(key='rating_title',stat=dict(value=value))})])
+            self.assertEqual(player_rows({'playerStats':{'9':p}},['1','2'])[0][3],expected)
+        c={'lineup':{'homeTeam':{'id':1,'subs':[{'id':9}]}}}
+        for state,label in [('pre','벤치'),('in','벤치'),('post','벤치 미출전')]:
+            self.assertEqual(participation(c,['1','2'],{'9':['A','1','team','slug']},True,[],state)[0][0][-1],label)
+
     def test_audit(self):
         from matchday import audit, moment
         from unittest.mock import patch

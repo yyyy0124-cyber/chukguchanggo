@@ -2,6 +2,7 @@
  const article=document.querySelector('article')
  if(!article)return
  const score=article.querySelector('.final')
+ const teams=[...article.querySelectorAll('.final>b,.score>div>span')].map(n=>n.textContent.trim())
  for(const club of article.querySelectorAll('.final>b,.score>div>span')){
   if(window.ccMark)club.insertAdjacentHTML('afterbegin',(ccMark.match||ccMark)(club.textContent.trim()))
  }
@@ -24,14 +25,66 @@
    a.href=path;a.textContent=label+' →';nav.append(a)
  }
  const load=url=>fetch(url,{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.json():null)
- load('/players/overseas.json').then(data=>{
-  for(const p of data?.players||[]){
-   if(/^[a-z-]+$/.test(p.id)&&heading.includes(p.name))show('/players/'+p.id+'/',p.name+' 기록·일정')
+ const result=(article.querySelector('.final>strong,.score>div>b')?.textContent||'').match(/\d+/g)?.join('-')
+ const norm=t=>String(t).normalize('NFKC').replace(/\s/g,'').toLowerCase()
+ const aliases=new Map([['아틀레티코','atletico'],['아틀레티코마드리드','atletico'],['맨유','man-utd'],['맨체스터유나이티드','man-utd'],['크리스털팰리스','crystal-palace'],['아스널','arsenal'],['토트넘','tottenham'],['토트넘홋스퍼','tottenham'],['서울이랜드','seoul-eland'],['가지안테프','gaziantepfk'],['포르투','porto']])
+ const key=t=>aliases.get(norm(t))||norm(t)
+ const when=article.querySelector('time')?.dateTime
+ const text=[...article.querySelectorAll('h1,h2,p,.goal')].map(n=>n.textContent).join(' ')
+ const names=load('/discovery-index.json').then(data=>{
+  if(!Array.isArray(data))return
+  const links=new Map()
+  for(const x of data){
+   if(x.kind==='player'&&x.category==='해외파'&&/^\/players\/(?:atlas\/)?[a-z0-9-]+\/$/.test(x.url)){
+    const name=x.title.split(' 경기')[0]
+    if(name.length>=3&&text.includes(name))show(x.url,name+' 기록·일정')
+   }
+   if(x.kind==='club'&&/^\/teams\/[a-z0-9-]+\/$/.test(x.url)){
+    const id=x.url.split('/')[2],name=x.title.split(/ 경기 | 순위| 일정/)[0]
+    if(id)links.set(id,{name,url:x.url})
+    if(teams.some(t=>key(t)===id||key(t)===key(name)))show(x.url,name+' 구단 정보')
+   }
   }
- }).catch(()=>{})
- load('/discovery-index.json').then(data=>{
-  const items=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
-  const related=items.find(x=>x.category&&x.category===data.find(d=>d.url===location.pathname)?.category)||items[0]
+  const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
+  const related=stories.find(x=>[x.home,x.away].some(n=>teams.some(t=>key(t)===key(n))))
   if(related)show(related.url,related.short||related.title)
- }).catch(()=>{})
+  return links
+ }).catch(()=>null)
+ if(teams.length===2&&result&&when&&!nav.querySelector('a[href^="/match/"]')){
+  Promise.all([names,load('/pulse/lineups.json')]).then(([links,feed])=>{
+   if(!feed||!links)return
+   const matches=Object.entries(feed).filter(([k,r])=>{
+    if(!/^\d+$/.test(k)||r.state!=='post'||r.score.join('-')!==result||!r.u?.endsWith('#'+k))return false
+    const diff=Date.parse(when)-Date.parse(r.t.slice(0,10))
+    return diff>=0&&diff<=6*86400000&&teams.every((t,i)=>{
+     const id=i?r.b:r.a
+     return key(t)===key(r.names[i])||key(t)===id||key(t)===key(links.get(id)?.name)
+    })
+   })
+   if(matches.length!==1)return
+   const [id,r]=matches[0]
+   show('/match/?'+(r.c.startsWith('x')?'day='+id:'game='+id+(/^\d+$/.test(r.c)?'&cup='+r.c:'')),'경기 상세 기록')
+   for(const k of [r.a,r.b])if(links.has(k))show(links.get(k).url,links.get(k).name+' 구단 정보')
+  }).catch(()=>{})
+ }
+})()
+
+// Set this only after a responsive display unit is provisioned for articles.
+;(()=>{
+ const slot=''
+ if(!/^\d{10}$/.test(slot)||!document.body.classList.contains('story28'))return
+ const script=document.querySelector('script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="]')
+ const client=script&&new URL(script.src).searchParams.get('client')
+ const article=document.querySelector('main>article')
+ if(!article||client!=='ca-pub-2139001800218485'||article.querySelector('ins.adsbygoogle,.articleAd43'))return
+ const headings=[...article.querySelectorAll(':scope>h2')]
+ const pivot=headings[Math.floor(headings.length/2)]
+ if(headings.length<2||pivot.previousElementSibling?.tagName!=='P'||pivot.nextElementSibling?.tagName!=='P')return
+ if([...article.querySelectorAll(':scope>p')].map(p=>p.textContent.trim()).join('').length<350)return
+ const wrapper=document.createElement('div'),label=document.createElement('small'),unit=document.createElement('ins')
+ wrapper.className='articleAd43';label.textContent='광고'
+ unit.className='adsbygoogle';unit.style.display='block'
+ Object.assign(unit.dataset,{adClient:client,adSlot:slot,adFormat:'auto',fullWidthResponsive:'true'})
+ wrapper.append(label,unit);pivot.before(wrapper)
+ try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{wrapper.remove()}
 })()

@@ -24,7 +24,7 @@ window.renderTransfers33=(root,portrait)=>{
  status.setAttribute('role','status')
  team.setAttribute('aria-label','이적 구단')
  type.setAttribute('aria-label','이적 유형')
- for(const s of [...new Set(items.flatMap(x=>[x.src,x.to]))].sort((a,b)=>a.localeCompare(b,'ko')))team.add(new Option(s,s))
+ for(const s of [...new Set([...items,...reports].flatMap(x=>[x.src,x.to]))].sort((a,b)=>a.localeCompare(b,'ko')))team.add(new Option(s,s))
  team.insertBefore(new Option('전체 구단','',true,true),team.firstChild)
  const mode=new URLSearchParams(location.search).get('club')
  if([...team.options].some(o=>o.value===mode))team.value=mode
@@ -46,25 +46,33 @@ window.renderTransfers33=(root,portrait)=>{
   d.append(el('small',(official?'공식 출처':'연결된 보도 1건')+' · '+domain))
   return d
  }
+ const byTeam=x=>!team.value||[x.src,x.to].includes(team.value)
+ const openReports=reports.filter(x=>!items.some(v=>v.name===x.name&&v.to===x.to))
+ const trust=(x,official)=>{
+  const info=el('div',null,'trust43')
+  info.dataset.level=official?'2':x.stage==='협상 보도'?'1':'0'
+  info.append(el('b',official?'공식 발표':x.stage==='협상 보도'?'협상 단계':'관심 단계'),el('span',official?'구단 원문 확인':'보도 1건 · 미확정'))
+  return info
+ }
  const draw=()=>{
   grid.replaceChildren()
   for(const b of stage.children){
    const mode=b.dataset.mode
-   const total=(mode===modes[0]?items:reports.filter(r=>r.stage===mode)).filter(hit).length
+   const total=(mode===modes[0]?items:openReports.filter(r=>r.stage===mode)).filter(byTeam).filter(hit).length
    b.setAttribute('aria-pressed',mode===active);b.textContent=mode+' '+total
   }
   if(location.pathname==='/transfer/'){
    const u=new URL(location.href)
-   for(const [key,val] of Object.entries({stage:active===modes[0]?'':codes[modes.indexOf(active)],q:search.value.trim(),club:active===modes[0]?team.value:'',type:active===modes[0]&&type.selectedIndex>0?type.value:''})){
+   for(const [key,val] of Object.entries({stage:active===modes[0]?'':codes[modes.indexOf(active)],q:search.value.trim(),club:team.value,type:active===modes[0]&&type.selectedIndex>0?type.value:''})){
     if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)
    }
    if(u.href!==location.href)history.replaceState(null,'',u.href)
   }
   const official=active===modes[0]
-  menu.hidden=!official
+  menu.hidden=false;type.hidden=!official
   help.textContent=official?'기본 이적료와 임대료를 표시합니다. 옵션과 보너스는 계약 조건에 따로 표시합니다.':'보도 시점의 내용입니다. 계약이 확정되면 구단 발표에서 확인하세요.'
   if(!official){
-   const rows=reports.filter(r=>r.stage===active&&hit(r)&&!items.some(v=>v.name===r.name&&v.to===r.to))
+   const rows=openReports.filter(r=>r.stage===active&&hit(r)&&byTeam(r))
    status.textContent=active+' · '+rows.length+'건'
    help.textContent=active==='이적설'?'관심이나 영입 가능성을 다룬 보도입니다. 협상 여부는 확인되지 않았습니다.':'선수 측 접촉이나 제안, 구단 간 논의를 보도한 기사입니다. 계약 여부는 구단 발표에서 확인하세요.'
    if(!rows.length)grid.append(el('p','검색어와 일치하는 보도가 없습니다.'))
@@ -73,7 +81,7 @@ window.renderTransfers33=(root,portrait)=>{
     head.append(el('strong',x.name),el('small',x.stage+' · '+x.date))
     const source=link(x.url,x.site+' ↗');source.target='_blank';source.rel='noopener noreferrer'
     foot.append(el('small','이적료·계약 기간 미확정'),source)
-    card.append(head,el('div',x.src+' · '+x.details,'route33'),foot,evidence(x,false));grid.append(card)
+    card.append(head,trust(x,false),el('div',x.src+' · '+x.details,'route33'),foot,evidence(x,false));grid.append(card)
     if(active==='협상 보도')card.querySelector('.route33').textContent=x.src+' · '+x.to+'　'+x.details
    }
    return
@@ -97,7 +105,7 @@ window.renderTransfers33=(root,portrait)=>{
    foot.append(el('strong',x.fee),source);const term=/까지|개월 계약|년 계약/.test(x.details)?x.details:'기간 미확인'
    card.append(head,route,foot,el('small','계약 · '+term))
    if(term!==x.details&&!x.details.endsWith('발표'))card.append(el('small',x.details))
-   card.append(evidence(x,true));grid.append(card)
+   head.after(trust(x,true));card.append(evidence(x,true));grid.append(card)
   }
   document.dispatchEvent(new Event('cc-transfer-faces'))
  }
@@ -108,6 +116,65 @@ window.renderTransfers33=(root,portrait)=>{
  menu.append(team,type)
  const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'),link('/teams/','구단 찾기 →'))
  root.append(title,actions,stage,menu,status,help,grid)
+ const directory=window.ccClubs30
+ if(directory&&location.pathname.startsWith('/transfer/')){
+  const details=el('details',null,'moves43'),choose=el('select'),bar=el('div',null,'dir43'),result=el('div'),summary=el('summary','구단별 영입·방출 기록')
+  choose.setAttribute('aria-label','이적 내역 구단 선택')
+  const options=Object.entries(directory).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))
+  for(const [id,c] of options)choose.add(new Option(c.name+' · '+c.league,id))
+  const chosen=params.get('squad')
+  choose.value=options.find(([id])=>id===chosen)?.[0]||options.find(([,c])=>clean(c.name)===clean(team.value))?.[0]||'arsenal'
+  let sequence=0,filter=0
+  const files=new Map()
+  async function loadMoves(){
+   const id=choose.value,c=directory[id],order=++sequence
+   if(!c)return
+   result.textContent='이적 기록을 확인하고 있습니다.'
+   const key=/^(eng|esp|ger|ita|fra)\.1$|^kor\.[12]$/.test(c.code)?c.code:'other'
+   const read=async f=>{
+    if(!files.has(f)){
+     const response=await fetch('/teams/data41/'+f+'.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})
+     if(response.ok)files.set(f,await response.json())
+    }
+    return files.get(f)?.[id]
+   }
+   try{
+    const data=await read(key)||await read('other')
+    if(order!==sequence)return
+    const rows=data.moves
+    const paint=()=>{
+     bar.replaceChildren();result.replaceChildren()
+     for(const [i,t] of ['전체','영입','방출'].entries()){
+      const label=t+' '+rows.filter(x=>!i||x[1]===i-1).length
+      const b=el('button',label);b.type='button';b.setAttribute('aria-pressed',String(filter===i))
+      b.onclick=()=>{filter=i;paint();bar.children[i].focus({preventScroll:true})};bar.append(b)
+     }
+     const view=rows.filter(x=>!filter||x[1]===filter-1)
+     for(const [date,dir,player,club] of view){
+      const row=el('div',null,'move43')
+      row.dataset.type=dir
+      row.append(el('b',dir?'방출':'영입'),el('span',player),el('small',date.slice(2).replaceAll('-','.')),el('small',club?(dir?'→ ':'← ')+club:'상대 구단 미확인'))
+      result.append(row)
+     }
+     if(!view.length)result.append(el('p','수집된 이적 기록이 없습니다.'))
+     const src=link('https://www.fotmob.com/teams/'+data.id+'/transfers','풋몹 ↗')
+     src.target='_blank';src.rel='noopener noreferrer'
+     const foot=el('p',data.day+' 기준 · 최근 최대 8건 · ')
+     foot.append(src,' · ',link('/teams/'+id+'/',c.name+' 정보 →'))
+     result.append(foot)
+    }
+    paint()
+   }catch{if(order===sequence)result.textContent='이적 내역을 불러오지 못했습니다. 닫았다가 다시 열어 주세요.'}
+  }
+  choose.onchange=()=>{
+   const url=new URL(location.href);url.searchParams.set('squad',choose.value);history.replaceState(null,'',url.href)
+   filter=0;loadMoves()
+  }
+  details.append(summary,choose,bar,result);title.after(details)
+  details.ontoggle=()=>{if(details.open)loadMoves()}
+  if(chosen&&choose.value===chosen)details.open=true
+ }
+
  draw()
 }
 if(location.pathname.startsWith('/transfer/')&&document.getElementById('market33'))window.renderTransfers33(document.getElementById('market33'))

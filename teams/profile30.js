@@ -209,11 +209,95 @@
   }else{
    if(!d.moves.length)body.append(mk('p','제공된 최근 이적 기록이 없습니다.'))
    for(const [day,mode,name,club] of d.moves)row(mode?'방출':'영입',name,day.slice(2).replaceAll('-','.')+(club?' · '+club:''))
-   const a=mk('a','이적시장 보기 →');a.href='/transfer/';body.append(a)
+   const a=mk('a','이적시장 보기 →');a.href='/transfer/?squad='+encodeURIComponent(slug);body.append(a)
   }
  }
  for(const [i,title] of ['기록','선수단 '+members.length,'부상 '+injuries.length,'이적'].entries()){
   const b=mk('button',title);b.type='button';b.onclick=()=>show(i);tabs.append(b)
  }
+ const panel=mk('details','','team43')
+ panel.append(mk('summary','선발 명단과 최근 전적'))
+ part.append(panel)
+ let ticket=0
+ panel.ontoggle=async()=>{
+  if(!panel.open)return
+  const pass=++ticket
+  const slot=mk('div','명단을 확인하고 있습니다.')
+  panel.replaceChildren(panel.firstChild,slot)
+  const load=url=>fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(5500)}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+  const league=window.ccPulse?.played(slug)||[]
+  const [feed,history]=await Promise.all([load('/pulse/lineups.json'),league.length?load('/match/'+file+'.json'):{}])
+  const side=r=>[r.a,r.b].findIndex(k=>k===slug||k===d.id)
+  const records=Object.entries(feed).filter(([key,r])=>/^\d+$/.test(key)&&r?.source==='FotMob'&&side(r)>=0&&r.u?.endsWith('#'+key)).sort((a,b)=>b[1].t.localeCompare(a[1].t))
+  const now=Date.now(),time=r=>Date.parse(r.t+':00+09:00')
+  const current=records.find(([,r])=>r.state!=='post'&&r.l&&time(r)>now-3*36e5&&time(r)<now+3*36e5&&now-Date.parse(r.checked)<20*60000)
+  const teams=new Map()
+  for(const [key,r] of records){
+   if(r.state!=='post')continue
+   const i=side(r)
+   teams.set(key,{t:r.t,xi:r.l?.[i],score:i?[...r.score].reverse():r.score,opp:r.names[1-i],url:'/match/?'+(r.c.startsWith('x')?'day='+key:'game='+key+(/^\d+$/.test(r.c)?'&cup='+r.c:''))})
+  }
+  for(const [key,[t,a,b,y]] of league){
+   const i=+(b===slug),prev=teams.get(key)
+   if(prev&&prev.t!==t)continue
+   teams.set(key,{t,xi:prev?.xi||history[key]?.l?.[i],score:i?[...y].reverse():y,opp:window.ccClubs30[i?a:b].name,url:'/match/?game='+key})
+  }
+  const recent=[...teams.values()].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,5)
+  await Promise.all(recent.filter(x=>!x.xi&&/game=\d+$/.test(x.url)).map(async x=>{
+   const key=x.url.split('=').pop()
+   const g=window.ccPulse?.games[key]
+   if(g&&!history[key])x.xi=(await load('/pulse/reports/'+key+'.json')).l?.[+(g[2]===slug)]
+  }))
+  if(pass!==ticket)return
+  slot.replaceChildren()
+  const valid=xi=>xi?.[1]?.length===11&&xi[1].every(v=>Array.isArray(v)&&v[1])
+  const available=recent.filter(x=>valid(x.xi))
+  const count=new Map()
+  for(const x of available)for(const [,n] of x.xi[1])count.set(n,1+(count.get(n)||0))
+  const injury=new Set(injuries.map(x=>x[2]))
+  const value=x=>x.xi[1].reduce((sum,[,n])=>sum+(count.get(n)||0)-(injury.has(n)?6:0),0)
+  const likely=available.slice().sort((a,b)=>value(b)-value(a))[0]
+  const official=current?.[1].l[side(current[1])]
+  const confirmed=valid(official)
+  const xi=confirmed?official:likely?.xi
+  if(xi){
+   const [shape,players]=xi
+   const planned=available.length>=2&&now-Date.parse(available[0].t+':00+09:00')<21*86400000
+   const label=confirmed?'확정 선발':planned?'예상 선발':'최근 선발'
+   slot.append(mk('h3',label+' · '+shape))
+   slot.append(mk('small',confirmed?current[1].names[1-side(current[1])]+'전 · '+current[1].t.replace('T',' '):planned?'최근 '+available.length+'경기의 선발 빈도와 부상 정보를 반영한 기존 조합입니다. 실제 선발은 달라질 수 있습니다.':likely.t.slice(0,10)+' · '+likely.opp+'전 기준'))
+   const field=mk('div','','pitch43')
+   const lines=[1,...shape.split('-').map(Number)]
+   let index=0
+   for(const size of (lines.every(x=>x>=1&&x<=5)&&lines.reduce((s,n)=>s+n,0)===11?lines:[1,4,4,2])){
+    const line=mk('div')
+    for(const [no,n] of players.slice(index,index+size)){
+     const item=mk('span')
+     const risk=!confirmed&&injury.has(n)
+     item.append(mk('b',no||'–'),mk('small',n))
+     if(risk)item.append(mk('em','부상 정보'))
+     line.append(item)
+    }
+    field.append(line);index+=size
+   }
+   slot.append(field)
+  }else slot.append(mk('p','확인된 선발 명단이 없습니다.'))
+  if(recent.length){
+   const win=recent.filter(x=>x.score[0]>x.score[1]).length,draw=recent.filter(x=>x.score[0]===x.score[1]).length
+   slot.append(mk('h3','최근 수집 경기 · '+win+'승 '+draw+'무 '+(recent.length-win-draw)+'패'))
+   for(const x of recent){
+    const a=mk('a','','form43');a.href=x.url
+    a.append(mk('small',x.t.slice(5,10).replace('-','.')),mk('span',x.opp),mk('b',x.score.join(' – ')),mk('strong',x.score[0]===x.score[1]?'무':x.score[0]>x.score[1]?'승':'패'))
+    slot.append(a)
+   }
+  }else if(c.recent?.length){
+   slot.append(mk('h3','최근 리그 경기'))
+   for(const [date,opp,y] of c.recent.slice(0,5)){
+    const row=mk('div','','form43');row.append(mk('small',date.slice(5)),mk('span',opp),mk('b',y));slot.append(row)
+   }
+  }
+  if(injuries.length)slot.append(mk('small','부상 정보 · '+injuries.map(x=>x[2]).join(', ')))
+ }
+
  show(0);main.querySelector('.intro').after(part)
 })()

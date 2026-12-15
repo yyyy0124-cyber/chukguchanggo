@@ -18,8 +18,9 @@
  }))
  const ko=v=>translations.get(v)||v
  const translate=r=>{
+  const kr=r.kr.map(p=>p[5]==='교체 미출전'?[...p.slice(0,5),'벤치 미출전']:p)
   const players=new Map(r.stats.map(p=>[p[2],r.kr.find(x=>x[1]===p[1])?.[2]||p[2]]))
-  return {...r,names:r.names.map(ko),league:r.c==='x11023'?'태국 FA컵':ko(r.league),events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||e[4],players.get(e[5])||e[5]])}
+  return {...r,kr,names:r.names.map(ko),league:r.c==='x11023'?'태국 FA컵':ko(r.league),events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||e[4],players.get(e[5])||e[5]])}
  }
  const record=(k,r=api.records()[k])=>{
   if(!/^\d+$/.test(k)||!r||!['in','pre','post'].includes(r.state)||!Number.isFinite(time(r.t))||r.names?.length!==2||r.source!=='FotMob'||!r.u?.endsWith('#'+k)||!r.u.startsWith('/matches/'))return
@@ -70,6 +71,46 @@
    bar.append(b)
   })
   parent.append(bar);bar.children[initial].click()
+ }
+ function periods(r,root){
+  if(!r.events.length)return
+  const box=node('section','periods43')
+  const count=r.events.some(e=>e[0]>90)?8:6
+  const groups=Array.from({length:count},()=>[])
+  for(const e of r.events){
+   if(!r.complete&&goal(e))continue
+   groups[Math.min(count-1,Math.max(0,Math.ceil(e[0]/15)-1))].push(e)
+  }
+  if(!groups.some(g=>g.length))return
+  const rows=node('div','bands43'),read=node('div','read43')
+  read.setAttribute('aria-live','polite')
+  const draw=i=>{
+   Array.from(rows.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   read.replaceChildren()
+   for(const e of groups[i]){
+    const line=node('div'),type=goal(e)?'goal':e[3]==='교체'?'sub':e[3]==='경고'?'yellow':'red'
+    line.dataset.event=type
+    line.append(node('time','',minute(e)),node('b','',e[3]),node('span','',r.names[e[2]]+' · '+e[4]+(e[5]?(type==='sub'?' 투입 / '+e[5]+' 교체 아웃':' · 도움 '+e[5]):'')))
+    read.append(line)
+   }
+  }
+  const head=node('div','head38')
+  head.append(node('b','','시간대별 주요 장면'),node('small','muted38','득점 · 교체 · 카드'))
+  const scale=Math.max(1,...groups.map(g=>g.length))
+  groups.forEach((g,i)=>{
+   const b=node('button'),stack=node('span')
+   b.type='button';b.disabled=!g.length
+   b.setAttribute('aria-label',(15*i+1)+'분부터 '+15*(i+1)+'분까지 '+g.length+'건')
+   for(const [type,n] of [['goal',g.filter(goal).length],['sub',g.filter(e=>e[3]==='교체').length],['yellow',g.filter(e=>e[3]==='경고').length],['red',g.filter(e=>e[3].includes('퇴장')).length]]){
+    if(n){const bar=node('i');bar.dataset.event=type;bar.style.height=n*100/scale+'%';stack.append(bar)}
+   }
+   b.append(stack,node('small','',15*(i+1)+'′'));b.onclick=()=>draw(i)
+   rows.append(b)
+  })
+  box.append(head,rows,read);root.append(box)
+  const selected=document.querySelector('#report38 .bands43 [aria-pressed=true]')
+  const prior=selected&&[...selected.parentNode.children].indexOf(selected)
+  draw(groups[prior]?.length?prior:groups.map(g=>!!g.length).lastIndexOf(true))
  }
  function timeline(r,root){
   const d=node('details','fold38')
@@ -192,7 +233,7 @@
    if(!newer&&hero.nextElementSibling?.textContent.includes('실시간 기록을 확인하지 못했습니다'))hero.nextElementSibling.hidden=true
   }
   const conflict=newer&&fast.score!==score(r)
-  const sig=key+r.checked+conflict+status(r)
+  const sig=JSON.stringify([key,r.checked,conflict,status(r),r.score,r.events,r.kr])
   if(sig===signature)return
   signature=sig
   const old=$('#report38'),box=node('section','day38')
@@ -200,7 +241,7 @@
   if(!conflict)summary(r,box)
   else box.append(node('p','muted38','최신 스코어에 맞춰 경기 기록을 확인하고 있습니다.'))
   if(r.state!=='pre'){
-   if(!conflict)timeline(r,box)
+   if(!conflict){periods(r,box);timeline(r,box)}
    if(r.stats.length)ratings(r,box)
   }
   if(!conflict)window.ccVisual40?.(r,box)
@@ -262,7 +303,7 @@
    const r=merged.get(k),g=window.ccPulse?.games[k]
    if(!g||r?.state==='post'||x.state==='pre'||Date.now()-x.stamp>=100000)continue
    const names=g.slice(1,3).map(id=>window.ccClubs30[id].short||window.ccClubs30[id].name)
-   merged.set(k,{t:g[0],c:g[4],names,league:window.ccClubs30[g[1]].league,kr:[],stats:[],...r,score:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
+   merged.set(k,{t:g[0],c:g[4],names,league:window.ccClubs30[g[1]].league,kr:[],stats:[],...r,...(r&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),score:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
   const entries=[...merged].filter(([,r])=>mins(r)<7200&&mins(r)>=-4320)
   const byTime=(a,b)=>a[1].t.localeCompare(b[1].t)

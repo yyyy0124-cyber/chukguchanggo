@@ -39,3 +39,11 @@ html body.story28 main article :is(.final>b,.score>div>span) .fixture-mark31{--s
 @media(max-width:359px){
  html body.story28 main article :is(.final>b,.score>div>span):has(.fixture-mark31){flex-direction:column;font-size:13px}
 }
+html body.story28 main article .match-links{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+html body.story28 main article .match-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;box-sizing:border-box;background:var(--cc-soft);border:1px solid var(--cc-line);font:680 14px/1.45 var(--cc-font);color:var(--cc-fg);border-radius:11px;text-decoration:none}
+html body.story28 main article .match-links a[href^="/match/"]{color:var(--cc-key);flex-basis:100%}
+html body.story28 main article .match-links a:hover{border-color:var(--cc-key)}
+html body.story28 main article .match-links:empty{display:none}
+.articleAd43{margin:36px auto;padding-block:15px;border-block:1px solid var(--cc-line);text-align:center;clear:both}
+.articleAd43 small{display:block;margin-bottom:10px;color:var(--cc-sub);font-size:12px}
+.articleAd43:has(ins[data-ad-status=unfilled]){display:none}

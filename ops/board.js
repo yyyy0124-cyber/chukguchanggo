@@ -39,9 +39,38 @@
    return make('p',title+' · '+time(x.created_at)+' · '+status,status==='성공'?'':'warn')
   }))
  }
+ async function publishing(){
+  const read=async path=>{
+   const r=await fetch(path,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(8000)})
+   if(!r.ok)throw Error(path)
+   return r.text()
+  }
+  const report=(id,lines)=>$(id).replaceChildren(...lines.map(([title,ok])=>make('p',title+(ok?' · 정상':' · 확인 필요'),ok?'ok':'warn')))
+  const paths=['/sitemap.xml','/news/feed.xml','/ads.txt','/robots.txt','/','/privacy.html','/news/match28.js']
+  const [map,rss,seller,robots,home,privacy,script]=(await Promise.allSettled(paths.map(read))).map(r=>r.value||'')
+  const xml=t=>new DOMParser().parseFromString(t,'application/xml')
+  const list=[...xml(map).querySelectorAll('loc')].map(x=>x.textContent)
+  const links=[...xml(rss).querySelectorAll('item>link')].map(x=>x.textContent)
+  const url=links[0]||''
+  const article=/^https:\/\/chukguchanggo\.com\/news\/\d{4}-\d\d-\d\d\/$/.test(url)?await read(new URL(url).pathname).catch(()=>''):''
+  const data=[...article.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)].flatMap(m=>{try{return [JSON.parse(m[1])]}catch{return []}})
+  report('search43',[
+   ['사이트맵 '+list.length+'개',list.length&&list.length===new Set(list).size&&robots.includes('https://chukguchanggo.com/sitemap.xml')],
+   ['RSS 기사 '+links.length+'건',links.length&&links.every(v=>list.includes(v))],
+   ['최신 기사 대표 이미지와 경로',data.some(d=>d['@type']==='NewsArticle'&&d.image&&d.mainEntityOfPage===url)&&data.some(d=>d['@type']==='BreadcrumbList')],
+   ['검색 소유 확인 태그',home.includes('google-site-verification')&&home.includes('naver-site-verification')]
+  ])
+  const valid=t=>t.split('adsbygoogle.js?client=ca-pub-2139001800218485').length===2
+  report('ads43',[
+   ['ads.txt 판매자 ID',seller.split('\n').some(l=>l.replace(/\s/g,'')==='google.com,pub-2139001800218485,DIRECT,f08c47fec0942fa0')],
+   ['홈과 최신 기사 게시자 코드',valid(home)&&valid(article)],
+   ['개인정보 안내와 정정 문의',privacy.includes('Google AdSense')&&article.includes('/contact.html')&&article.includes('/privacy.html')]
+  ])
+  $('ads43').append(make('p',!script?'수동 광고 설정 확인 불가':/const slot='\d{10}'/.test(script)?'기사 중간 수동 광고 설정됨':'수동 광고 단위 미설정'))
+ }
  $('reload').onclick=async()=>{
   $('reload').disabled=true
-  try{await Promise.allSettled([audit(),actions()])}finally{$('reload').disabled=false}
+  try{await Promise.allSettled([audit(),actions(),publishing()])}finally{$('reload').disabled=false}
  }
  $('reload').click()
  const names=new Map()

@@ -14,6 +14,12 @@
    const [k,r]=pair,a=day.card(pair)
    const box=node('article',null,'game39')
    box.append(a)
+   const last=r.events?.filter(e=>r.complete||!e[3].includes('득점')&&e[3]!=='자책골').at(-1)
+   if(last&&r.state!=='pre'){
+    const line=node('div',null,'last43')
+    line.append(node('b',last[0]+(last[1]?'+'+last[1]:'')+'′ '+last[3]),node('span',r.names[last[2]]+' · '+last[4]))
+    a.append(line)
+   }
    if(r.kr.length){
     a.querySelector('.who38')?.remove()
     for(const p of r.kr){

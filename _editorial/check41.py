@@ -45,6 +45,20 @@ def check(now=None):
         if last and recent and any(last.get(f)!=recent[0].get(f) for f in ['date','opponent','score']):warn('최근 결과 불일치',name)
         if any((a['date']<=b['date']) for a,b in zip(recent,recent[1:])):warn('경기 기록 날짜 순서',name)
         for r in recent:
+            if r.get('status') in ('미출전','명단 제외','벤치','결장') and any(r.get(f) for f in ('minutes','rating','goals','assists')):
+                warn('미출전 기록 대조',name)
+            key=next((key for key,v in meta.get('form',{}).get(pid,{}).get('rows',{}).items() if v[0]==r['date']),None)
+            match=feed.get(key,{})
+            if match.get('state')=='post' and match['t'][:10]==r['date']:
+                row=next((x for x in match['stats'] if x[1]==pid),None)
+                who=next((x for x in match['kr'] if x[1]==pid),None)
+                if who and who[-1] in ('선발','교체 출전','벤치 미출전','명단 제외'):
+                    if (who[-1] in ('선발','교체 출전'))!=(r.get('status') in ('선발','교체')):warn('경기·선수 출전 대조',name)
+                    score=match['score'][::-1] if who[0] else match['score']
+                    if list(map(int,re.findall(r'\d+',r['score'])))!=score:warn('경기·선수 점수 대조',name)
+                if row:
+                    for i,f,label in [(3,'rating','평점'),(4,'minutes','시간'),(8,'goals','골'),(9,'assists','도움')]:
+                        if row[i]!=None and r.get(f)!=row[i]:warn('경기·선수 '+label+' 대조',name)
             if not re.fullmatch(r'\d{1,2}\s*[-–:]\s*\d{1,2}',r['score']):warn('점수 형식',name)
             if r.get('minutes') is not None and not 0<=r['minutes']<=150:warn('출전 시간',name)
         seen=set()

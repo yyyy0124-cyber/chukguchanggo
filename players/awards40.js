@@ -45,3 +45,70 @@
  }
  document.addEventListener('cc-day',draw);draw()
 })()
+
+;(()=>{
+ const target=document.querySelector('#results[data-id=korean]')
+ if(!target)return
+ const el=(tag,text,cls='')=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n}
+ const host=el('section',null,'insight40')
+ host.id='trend43'
+ let selected='',metric=0
+ document.addEventListener('cc-players',e=>{
+  const pool=e.detail.filter(p=>p.form?.games?.length&&/^[\da-z-]+$/.test(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+  if(!pool.length)return
+  const games=p=>p.form.games.slice(0,5)
+  const score=p=>games(p).reduce((s,g)=>s+(g.goals||0)+(g.assists||0),0)
+  const ranked=pool.filter(p=>games(p).length===5&&games(p).every(g=>Number.isInteger(g.goals)&&Number.isInteger(g.assists))).sort((a,b)=>score(b)-score(a))
+  const head=el('div',null,'trendHead43'),pick=el('select')
+  pick.setAttribute('aria-label','최근 경기 선수 선택')
+  for(const p of pool)pick.add(new Option(p.name,p.id))
+  pick.value=pool.find(p=>p.id===selected)?.id||ranked[0]?.id||pool[0].id
+  const tabs=el('div',null,'toggle40'),bars=el('div',null,'plot43'),caption=el('p'),info=el('a'),list=el('details')
+  caption.setAttribute('aria-live','polite')
+  head.append(el('h2','최근 5경기'),pick)
+  const labels=['평점','출전 시간','공격포인트']
+  let index=-1
+  function draw(){
+   selected=pick.value
+   const p=pool.find(v=>v.id===selected)
+   const data=games(p).reverse()
+   if(index<0||index>=data.length)index=data.length-1
+   Array.from(tabs.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===metric)))
+   bars.replaceChildren()
+   const values=data.map(g=>[g.rating>0?g.rating:null,g.minutes,Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+g.assists:null][metric])
+   const max=Math.max([10,90,1][metric],...values.filter(Number.isFinite))
+   data.forEach((g,i)=>{
+    const b=el('button'),track=el('span'),v=values[i],fill=el('i')
+    b.type='button'
+    const label=Number.isFinite(v)?metric===0?v.toFixed(1):v+['','분','P'][metric]:'–'
+    b.setAttribute('aria-label',g.date+' '+g.opponent+'전 '+labels[metric]+' '+label)
+    fill.style.height=(Number.isFinite(v)?100*v/max:0)+'%'
+    track.append(fill)
+    b.append(el('b',label),track,el('small',g.date.slice(5).replace('-','.')))
+    b.onclick=()=>{
+     index=i
+     Array.from(bars.children).forEach(child=>child.setAttribute('aria-pressed',String(child===b)))
+     caption.textContent=[g.opponent+'전 '+g.score,g.status+(g.minutes?' '+g.minutes+'분':''),Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+'골 '+g.assists+'도움':'',g.rating?'평점 '+g.rating.toFixed(1):''].filter(Boolean).join(' · ')
+    }
+    bars.append(b)
+   })
+   bars.children[index].click()
+   info.href='/players/'+(p.extra?'atlas/':'')+p.id+'/'
+   info.textContent=p.name+' · '+p.club+' 상세 보기 →'
+  }
+  pick.onchange=()=>{index=-1;draw()}
+  labels.forEach((v,i)=>{
+   const b=el('button',v);b.type='button';b.onclick=()=>{metric=i;draw()};tabs.append(b)
+  })
+  list.append(el('summary','최근 5경기 공격포인트 순위'),el('small','소속팀 공식전 5경기 · 골과 도움 합계 · 미출전 포함'))
+  for(const p of ranked){
+   const b=el('button'),g=games(p).reduce((s,x)=>s+x.goals,0)
+   b.type='button';b.append(el('b',(1+ranked.findIndex(v=>score(v)===score(p)))+'위'),el('span',p.name),el('small',g+'골 '+(score(p)-g)+'도움'),el('strong',score(p)+'P'))
+   b.onclick=()=>{pick.value=p.id;metric=2;pick.onchange();list.open=false;host.scrollIntoView({block:'center'});pick.focus({preventScroll:true})}
+   list.append(b)
+  }
+  host.replaceChildren(head,tabs,bars,caption,info)
+  if(ranked.length)host.append(list)
+  document.querySelector('.rank-tools').before(host);draw()
+ })
+})()

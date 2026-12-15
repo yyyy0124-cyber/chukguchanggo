@@ -100,3 +100,21 @@ html body .day38 .side38 .club-mark{--size:20px}
 #match-centre .links39 a{display:block;flex:1;background:var(--cc-soft);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;text-align:center;font-size:13px;font-weight:730;padding:10px 0}
 #board38 .bar38 button{font-size:12px}
 #my-home{scroll-margin-top:140px}
+#report38 .periods43{border-top:1px solid var(--line);padding:16px clamp(12px,3vw,22px)}
+#report38 .bands43{display:flex;gap:5px;margin:13px 0}
+#report38 .bands43 button{flex:1;min-width:0;display:grid;gap:4px;border:1px solid transparent;border-radius:8px;padding:6px 3px;background:var(--cc-bg);color:var(--ink)}
+#report38 .bands43 button[aria-pressed=true]{border-color:var(--cc-key);background:var(--cc-soft)}
+#report38 .bands43 button:disabled{opacity:.55}
+#report38 .bands43 span{height:46px;display:flex;flex-direction:column-reverse;align-items:center}
+#report38 .bands43 i{width:60%;border-radius:2px;background:var(--event)}
+#report38 [data-event=goal]{--event:#22c68f}
+#report38 [data-event=yellow]{--event:#f4bf34}
+#report38 [data-event=red]{--event:#f4615b}
+#report38 [data-event=sub]{--event:#639ae9}
+#report38 .read43>div{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.55;margin-top:6px}
+#report38 .read43 time{font-weight:750;min-width:28px}
+#report38 .read43 b{border-left:4px solid var(--event);padding-left:6px;flex:none}
+#report38 .read43 span{color:var(--sub);overflow-wrap:anywhere}
+#games39 .last43{display:flex;gap:8px;align-items:center;border-top:1px solid #ffffff30;padding-top:8px;font-size:12px}
+#games39 .last43 b{color:#c5fd60;flex:none}
+#games39 .last43 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

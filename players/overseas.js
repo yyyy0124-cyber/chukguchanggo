@@ -229,7 +229,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
   for(const a of pool.filter(a=>a.kr&&/^\d+$/.test(a.id))){
    const [apps,goals,assists,minutes]=a.stats
    const news=a.news
-   expanded.push({extra:true,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
+   expanded.push({extra:true,form:a.form,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
   }
   value+=JSON.stringify(pool)
  }catch{}

@@ -1,4 +1,5 @@
 """Collect the match centre and Korean players. Run from the repository root."""
+from decimal import Decimal, ROUND_HALF_UP
 import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -124,7 +125,7 @@ def player_rows(c,ids):
         pct=round(100*passes/attempts) if attempts and passes!=None and passes<=attempts else None
         if minutes is None and not rating:continue
         seen.add(pid)
-        rows.append([ids.index(tid),pid,text(p['name']),round(rating,1) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40),val('expected_goals',40),val('touches_opp_box'),passes,attempts])
+        rows.append([ids.index(tid),pid,text(p['name']),float(Decimal(str(rating)).quantize(Decimal('0.1'),rounding=ROUND_HALF_UP)) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40),val('expected_goals',40),val('touches_opp_box'),passes,attempts])
     return sorted(rows,key=lambda row:(row[0],-(row[3] or 0),row[2]))
 
 def participation(c,ids,players,confirmed,rows,state):
@@ -149,7 +150,7 @@ def participation(c,ids,players,confirmed,rows,state):
             reason=next((x[3] for x in absent if x[1]==pid),None)
             if pid in starts:label='선발'
             elif pid in swaps or stat and stat[4]:label='교체 출전' if pid in bench or pid in swaps else '출전'
-            elif pid in bench:label='벤치' if state!='post' else '교체 미출전'
+            elif pid in bench:label='벤치' if state!='post' else '벤치 미출전'
             elif confirmed and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
             elif reason:label=reason
             else:label='명단 대기' if state=='pre' else '출전 미확인'
@@ -195,7 +196,11 @@ def fetch(k,g,players,previous):
             raise ValueError('Regressed match state')
         if 'l' in previous and not rec.get('l'):
             rec['l']=previous['l']
-            rec['kr']=previous.get('kr',rec['kr'])
+            prior={x[1]:x for x in previous.get('kr',[])}
+            for x in rec['kr']:
+                if x[5] in ('출전 미확인','명단 대기') and x[1] in prior:
+                    x[5]=prior[x[1]][5]
+                if rec['state']=='post' and x[5]=='벤치':x[5]='벤치 미출전'
         if previous.get('score')==rec['score'] and rec['state']!='pre':
             if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
             for field in ('stats','events'):
@@ -242,6 +247,8 @@ def run(now=None):
         if not k.isdigit():continue
         if r['c'].startswith('x') and not clubs.intersection([r['a'],r['b']]):del old[k];continue
         r['kr']=[x for x in r['kr'] if x[1] in players]
+        for x in r['kr']:
+            if x[5]=='교체 미출전':x[5]='벤치 미출전'
     retry=meta.get('retry',{})
     errors=[]
     discovered=meta.get('discovered')
