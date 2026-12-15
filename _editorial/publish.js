@@ -49,7 +49,7 @@ function publish(d,files){
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/site-frame.css?v=32">
+<link rel="stylesheet" href="/site-frame.css?v=39">
 <link rel="stylesheet" href="/detail-frame.css?v=23a">
 <link rel="preload" href="/site-frame.js?v=32" as="script">
 <script defer src="/front-stories.js?v=1"></script>
@@ -76,7 +76,7 @@ ${d.sections.map(([title,...body])=>`<h2>${esc(title)}</h2>`+body.map(p=>`<p>${e
 <h2>이어서 보기</h2>
 ${d.related.map(([n,u])=>`<a class="next" href="${u}">${esc(n)} →</a>`).join('\n')}
 <a class="next" href="/news/">다른 경기 해설과 최근 소식 →</a>
-<footer><a href="/about.html">소개</a><a href="/contact.html">문의·정정 요청</a><a href="/privacy.html">개인정보처리방침</a></footer>
+<footer><a href="/about.html#editing">편집 기준</a> <a href="/contact.html">문의·정정 요청</a><a href="/privacy.html">개인정보처리방침</a></footer>
 </main><script>
 const copy=document.getElementById('copy'),link=document.querySelector('link[rel=canonical]').href;
 copy.hidden=false;

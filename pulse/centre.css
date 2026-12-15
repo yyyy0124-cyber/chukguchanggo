@@ -1,0 +1,28 @@
+#hub39{width:min(92%,880px);margin:14px auto 35px;padding:0}
+#hub39 .nav39{display:flex;gap:5px;justify-content:space-between;align-items:center;margin:10px 0 15px;font-weight:700;color:var(--cc-sub)}
+#hub39 .nav39 a{text-align:center;flex:1;padding:10px 1px;border-radius:9px;font-size:clamp(11px,3vw,14px)}
+#hub39 .nav39 [aria-current]{color:#d1ff70;background:#0a4237}
+#hub39 .hero39{background:radial-gradient(circle at 94% 160%,transparent 33%,#ffffff16 33.3%,transparent 34%),linear-gradient(115deg,#062421,#0d6050);border-radius:18px;padding:21px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+#hub39 h1{margin:5px 0 0;font-size:clamp(23px,5.6vw,36px);letter-spacing:-.06em;color:white}
+#hub39 .hero39 small{color:#adedd4}
+#hub39 :is(button,select){border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px;font-weight:700;font-size:13px;min-height:40px}
+#hub39 #refresh39{background:#eefff115;border-color:#abefd659;color:white;font-size:12px}
+#hub39 .switch39{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:16px 0 10px}
+#hub39 .switch39 button{padding:8px 1px;font-size:clamp(11px,3.2vw,14px)}
+#hub39 button[aria-pressed=true]{background:#c9f65b;color:#103227;border-color:transparent}
+#hub39 .tools39{display:flex;gap:8px}
+#league39{flex:1;min-width:0}
+#hub39 #status39{font-size:13px;color:var(--sub);margin:14px 0}
+#hub39 .group39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px;align-items:start}
+#hub39 .group39 h2{grid-column:1/-1;margin:0;font-size:16px;letter-spacing:-.035em}
+#hub39 .game39{margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#hub39 .game39 .tile38{padding:15px}
+#hub39 .game39>small{display:block;text-align:right;padding:6px 12px;color:var(--sub)}
+#hub39 .player39{display:flex;align-items:center;gap:8px;padding:11px 12px;font-size:13px}
+#hub39 .player39 span{flex:1;color:var(--sub)}
+#hub39 .player39 a{font-weight:750}
+#hub39 .player39 b{background:#ccf5dd;color:#0b5134;border-radius:7px;font-size:12px;padding:4px 7px}
+#hub39 .info39{border-top:1px solid var(--line);margin-top:18px;padding:17px 0;line-height:1.75}
+#hub39 summary{cursor:pointer;font-weight:700}
+#hub39 #more39 button{width:100%}
+@media(max-width:700px){#hub39 .group39{grid-template-columns:1fr}#hub39 .hero39{padding:17px 14px}}

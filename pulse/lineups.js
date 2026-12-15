@@ -124,7 +124,7 @@
    update()
   }finally{busy=false}
  }
- window.ccLineups={mark,bind,registerCup,live,tick,records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ window.ccLineups={mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick()},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)

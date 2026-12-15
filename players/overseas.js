@@ -239,7 +239,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  document.getElementById('date').textContent=ps.map(x=>x.checked).sort().pop().replace(/-/g,'.')
  controls.forEach(el=>el.disabled=false)
  }
- data={players:expanded};paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:ps}))
+ data={players:expanded};paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:sort?expanded:ps}))
  if(alignHash){
    const target=document.getElementById(location.hash.slice(1))
    requestAnimationFrame(()=>{

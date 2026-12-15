@@ -222,6 +222,35 @@
   const r=await lookup(key,Boolean(g?.[3]?.length))
   if(r)detail()
  }
+ let focusPlayers=[]
+ document.addEventListener('cc-home-players',e=>{focusPlayers=e.detail;lists()})
+ function later(pinned){
+  const fallback=[]
+  for(const p of window.ccFavorites?.chosen(focusPlayers)||[]){
+   if(pinned.some(([,r])=>r.kr.some(x=>x[4]===p.id)))continue
+   const f=p.fixtures?.find(v=>Date.parse(v.kickoff)>Date.now())
+   if(!f)continue
+   const names=f.venue==='원정'?[f.opponent,p.club]:[p.club,f.opponent]
+   fallback.push(['p'+p.id,{t:f.kickoff.slice(0,16),names,score:[],stats:[],kr:[[names.indexOf(p.club),'',p.name,p.club,p.id,'출전 미정']],state:'pre',league:f.competition||p.league,c:'other',personal:p.id}])
+  }
+  for(const id of window.ccFollowing?.chosen()||[]){
+   if(pinned.some(([,r])=>[r.a,r.b].includes(id)))continue
+   const club=window.ccClubs30[id]
+   const g=club?.next?.find(row=>row[3]&&Date.parse(row[0])>Date.now())
+   if(!g)continue
+   const names=g[2]==='원정'?[g[1],club.name]:[club.name,g[1]]
+   fallback.push([g[3],{t:g[0].slice(0,16),names,score:[],stats:[],kr:[],state:'pre',league:club.league,c:club.code}])
+  }
+  return fallback.sort((a,b)=>a[1].t.localeCompare(b[1].t))
+ }
+ function favorite(r){
+  const saved=window.ccFavorites?.chosen(r.kr.map(p=>({id:p[4].replace(/^atlas\//,'')})))||[]
+  if(saved.length)return true
+  return (window.ccFollowing?.chosen()||[]).some(id=>{
+   const club=window.ccClubs30?.[id]
+   return [r.a,r.b].includes(id)||club&&r.names.some(s=>s===club.name||s===club.short)
+  })
+ }
  function shortlist(){
   const merged=new Map(all())
   for(const [k,x] of window.ccLive?.active||[]){
@@ -244,7 +273,7 @@
  }
  function card([k,r]){
   const a=node('a','tile38')
-  a.href=href(k,r)
+  a.href=r.personal?'/match/?player='+encodeURIComponent(r.personal)+'&date='+r.t.slice(0,10):href(k,r)
   const title=node('div','head38')
   title.append(node('small','',r.league),node('b',live(r)?'live38':'',r.t.slice(5,10).replace('-','.')+' · '+status(r)))
   const teams=node('div','teams38')
@@ -287,26 +316,24 @@
  function lists(){
   for(const row of document.querySelectorAll('[data-day-cup]'))cup(row)
   const {on,next,recent,waiting,korean,unique}=shortlist()
-  if(!unique.length)return
+  if(!unique.length&&!focusPlayers.length)return
   const rail=$('#scores24'),match=$('#match-centre')
   if(rail&&match){
    let top=$('#top38')
    if(!top){
     top=node('div','day38');top.id='top38';rail.before(top)
-    top.addEventListener('click',e=>{
-     if(e.target.closest('.jump38')){
-      e.preventDefault();$('#board38')?.scrollIntoView({block:'start'})
-     }
-    })
    }
-   const picks=unique.slice(0,3)
-   if(!picks.some(([,r])=>r.kr.length)&&korean.length)picks[picks.length-1]=korean[0]
-   const stamp=picks.map(([k,r])=>k+status(r)+score(r)+r.kr.join()).join()+'-'+on.length
+   const pinned=[...on,...waiting,...next,...recent].filter(([,r])=>favorite(r))
+   pinned.push(...later(pinned))
+   const picks=[...new Map([...pinned,...unique])].slice(0,3)
+   if(!picks.length){top.remove();return}
+   if(!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length)picks[picks.length-1]=korean[0]
+   const stamp=picks.map(([k,r])=>k+status(r)+score(r)+r.kr.join()).join()+'-'+on.length+'-'+pinned.length
    if(stamp!==top._key){
     top._key=stamp
-    const heading=node('div','head38'),go=node('a','jump38','경기 전체 보기 →')
-    go.href='#matches'
-    heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':'주요 경기 · 해외파'),go)
+    const heading=node('div','head38'),go=node('a','jump38','실시간 경기 →')
+    go.href='/live/'
+    heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':'주요 경기 · 해외파'),go)
     const strip=node('div','rail38')
     strip.append(...picks.filter(Boolean).map(card))
     const pager=node('div','dots38')
@@ -324,7 +351,7 @@
     board=node('div','day38');board.id='board38'
     match.querySelector('.head21')?.after(board)
    }
-   feed(board,[[...on,...waiting,...next],korean,recent],['진행·예정','해외파','최근 결과'])
+   feed(board,[[...on,...waiting,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
   }
   const target=$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
   if(target&&korean.length){
@@ -333,14 +360,15 @@
     list=node('section','day38');list.id='korean38';target.before(list)
    }
    const query=new URLSearchParams(location.search).get('player')
-   const fix=korean.filter(([,r])=>!query||r.kr.some(x=>x[4]===query))
+   const fix=korean.filter(([,r])=>!query||(query==='saved'?favorite(r):r.kr.some(x=>x[4]===query)))
    list.hidden=!fix.length
    feed(list,[fix.filter(([,r])=>r.state!=='post'),fix.filter(([,r])=>r.state==='post')],['출전 현황·예정','최근 출전 결과'])
   }
  }
  function render(){detail();lists()}
- window.ccDay={byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ window.ccDay={favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
  document.addEventListener('cc-day',render)
+ for(const event of ['cc-favorites','cc-clubs'])document.addEventListener(event,lists)
  document.addEventListener('cc-live-tick',render)
  document.addEventListener('DOMContentLoaded',render)
  api.ready.then(render)

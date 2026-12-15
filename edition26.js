@@ -345,11 +345,9 @@
     title.append(el('small','','최근 7일'))
     reports.append(title,by('transfer-news-list'))
     section.querySelector('.note')?.remove()
-    const tabs=group('이적시장 분야',[['all','전체'],['official','구단 발표'],['press','이적설·보도']],'all',value=>{
-      groupBox.hidden=value==='press'
-      reports.hidden=value==='official'
-    })
-    mount.append(tabs,groupBox,reports)
+    const ref=el('a','','이적 단계와 계약 형태 읽기 →')
+    ref.href='/transfer/#guide39'
+    mount.append(groupBox,ref,reports)
     faces()
   }
   document.addEventListener('DOMContentLoaded',()=>{

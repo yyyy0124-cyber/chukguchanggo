@@ -2,7 +2,7 @@
 'use strict'
 function comparisonTools(){
  const h=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
- const path=p=>'/players/'+p.id+'/'
+ const path=p=>'/players/'+(p.extra?'atlas/':'')+p.id+'/'
  const valid=n=>Number.isInteger(n)&&n>=0
  const slug=id=>typeof id==='string'&&/^[a-z-]+$/.test(id)
  function roster(players){
@@ -31,11 +31,42 @@ function comparisonTools(){
    return {games,played,rated:g=>ratings.includes(g),n:ratings.length,avg,apps:apps.length,minutes:sum('minutes'),goals:sum('goals'),assists:sum('assists')}
  }
  function season(p){
-   const apps=p.starts+p.subs,points=p.goals+p.assists,minutes=valid(p.minutes)?p.minutes:null
+   const apps=p.extra?p.apps:p.starts+p.subs,points=valid(p.goals)&&valid(p.assists)?p.goals+p.assists:null,minutes=valid(p.minutes)?p.minutes:null
    return {apps,starts:p.starts,subs:p.subs,minutes,goals:p.goals,assists:p.assists,points,
-    perGame:apps?Math.round(points*100/apps)/100:null,per90:minutes?Math.round(points*9000/minutes)/100:null}
+    perGame:apps&&points!=null?Math.round(points*100/apps)/100:null,per90:minutes&&points!=null?Math.round(points*9000/minutes)/100:null}
  }
- function render(a,b){
+ function atlas(p){
+   const [apps,goals,assists,minutes]=p.stats,starts=p.profile?.starts
+   const games=p.recent.slice(0,5).map(([date,opponent,score,minutes,goals,assists,key])=>({
+    date,opponent,score:score.join('–'),minutes,goals,assists,rating:Number(p.profile?.ratings?.[key])||null,competition:'공식전',status:'출전'
+   }))
+   return {id:p.id,extra:true,name:p.name,club:p.clubKo||p.club,league:p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos||'–',apps,starts:valid(starts)?starts:null,subs:valid(starts)&&valid(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games}}
+ }
+ function radar(a,b,players){
+   const data=players.map(season),pair=[season(a),season(b)]
+   const axes=[['apps','출전'],['starts','선발'],['minutes','출전 시간'],['goals','골'],['assists','도움'],['points','공격P']]
+   const scale=axes.map(([key])=>Math.max(1,...data.map(row=>row[key]).filter(Number.isFinite)))
+   const point=(i,r)=>[168+Math.sin(i*Math.PI/3)*r,145-Math.cos(i*Math.PI/3)*r]
+   const pos=(i,r)=>point(i,r).map(v=>v.toFixed(1)).join(',')
+   const ring=r=>axes.map((_,i)=>pos(i,r)).join(' ')
+   const lines=[24,48,72,96].map(r=>'<polygon points="'+ring(r)+'"/>').join('')
+   const labels=axes.map(([key,label],i)=>{
+    const [x,y]=point(i,130)
+    return '<text x="'+x+'" y="'+y+'">'+label+'</text><text class="max39" x="'+x+'" y="'+(y+14)+'">'+scale[i].toLocaleString('ko-KR')+'</text>'
+   }).join('')
+   const polys=pair.map((row,j)=>{
+    const values=axes.map(([key],i)=>Number.isFinite(row[key])?pos(i,96*row[key]/scale[i]):null)
+    const points=values.map((v,i)=>v?'<circle cx="'+v.split(',')[0]+'" cy="'+v.split(',')[1]+'" r="3.2"/>':'').join('')
+    const edges=values.every(Boolean)?'<polygon points="'+values.join(' ')+'"/>':values.map((v,i)=>v&&values[(i+1)%6]?'<path d="M'+v+' L'+values[(i+1)%6]+'"/>':'').join('')
+    return '<g class="side'+j+'">'+edges+points+'</g>'
+   }).join('')
+   const missing=pair.some(row=>axes.some(([key])=>!Number.isFinite(row[key])))
+   if(pair.every(row=>!axes.some(([k])=>Number.isFinite(row[k]))))return ''
+   return '<section class="radar39"><div class="rhead39"><h2>시즌 기록 비교</h2><button type="button" aria-expanded="true" aria-controls="chart39">접기</button></div><div id="chart39"><div class="key39"><b>'+h(a.name)+'</b><b>'+h(b.name)+'</b></div>'+
+    '<svg viewBox="0 0 336 300" role="img" aria-label="시즌 정규리그 6개 항목 비교. 실제 수치는 아래 표에서 확인할 수 있습니다."><g class="wire39">'+lines+axes.map((_,i)=>'<path d="M168,145 L'+pos(i,96)+'"/>').join('')+'</g>'+polys+labels+'</svg>'+
+    '<p>바깥 숫자는 비교 가능한 '+players.length+'명 중 항목별 최댓값입니다. 각 선수의 시즌 누적 기록을 이 값에 맞춰 표시합니다.'+(missing?' 자료가 없는 항목은 점과 연결선을 생략합니다.':'')+'</p></div></section>'
+ }
+ function render(a,b,players=[a,b]){
    const side=[a,b],forms=side.map(form),stats=side.map(season)
    const date=d=>h(d).replace(/-/g,'.')
    const profile=(p,idx)=>`<div class="bio"><span>${h(p.club)} · ${{FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}[p.pos]||h(p.pos)}</span><small>${h(p.season)} ${h(p.league)}</small><a href="${path(p)}">${h(p.name)} 상세 →</a></div>`
@@ -64,19 +95,19 @@ function comparisonTools(){
      return `<div class="result"><small>${date(g.date.slice(5))} · ${h(g.competition)}</small><strong>${h(g.opponent)} <span>${h(g.score)}</span></strong><div>${status}${contributions?' · '+contributions:''} ${score}</div></div>`
    }
    const history=Array.from({length:Math.max(...forms.map(f=>f?.games.length||0))},(_,i)=>`<div class="match">${forms.map(f=>game(f,f?.games[i])).join('')}</div>`).join('')
-   const links=side.map(p=>`<a href="${path(p)}#form">${h(p.name)} 평점 추이 →</a>`).join('')
+   const links=side.map(p=>`<a href="${path(p)}${p.extra?'':'#form'}">${h(p.name)} 선수 기록 →</a>`).join('')
    const seasonNote=a.season!==b.season?'두 선수의 시즌 기간이 달라요. 경기당 수치도 함께 확인하세요.':'리그와 팀에 따라 치른 경기 수가 달라요.'
-   return {bio:side.map(profile).join(''),content:`<section id="season"><h2>시즌 정규리그</h2>
+   return {bio:side.map(profile).join(''),content:`${radar(a,b,players)}<section id="season"><h2>시즌 정규리그</h2>
    <p class="hint">${seasonNote}</p><div class="panel">${league}</div>
    <p class="hint">공격P는 골과 도움의 합이에요. 90분당 수치는 공격포인트를 출전 시간으로 나눈 뒤 90을 곱해 계산해요. 막대 길이는 각 항목의 큰 값에 맞췄어요. 미확인 값은 —로 표시해요.</p>
    <p class="stamp">${side.map(p=>h(p.name)+' '+date(p.checked)).join('　·　')} 기준</p></section>
-   <section id="recent"><h2>최근 5경기</h2><p class="hint">각 소속팀의 최근 공식전 기준으로 컵대회도 포함해요. 평점은 풋몹이 점수를 제공한 경기만 평균을 냈어요.</p>
+   <section id="recent"><h2>최근 5경기</h2><p class="hint">${side.some(p=>p.extra)?side.map(p=>h(p.name)+(p.extra?' · 최근 출전 경기':' · 소속팀 최근 경기')).join(' · ')+' 기준입니다.':'소속팀의 최근 공식전 기준으로 컵대회도 포함해요.'} 평점은 풋몹이 점수를 제공한 경기만 평균을 냈어요.</p>
    ${forms.some(f=>!f||f.games.length<5)?'<p class="hint">일부 경기 기록을 확인하고 있어요.</p>':''}
    <div class="panel">${recent}</div>
-   <h3>경기별 출전과 평점</h3><p class="hint">각 선수의 최신 경기부터, 소속팀 점수를 먼저 표시해요.</p>
+   <h3>경기별 출전과 평점</h3><p class="hint">최근 경기부터 소속팀 점수를 먼저 표시해요.</p>
    <div class="panel">${legend()}${history}<nav class="links" aria-label="선수별 상세 기록">${links}</nav></div></section>`}
  }
- return {roster,pair,href,render,season,form,h}
+ return {roster,pair,href,render,season,form,h,atlas}
 }
 function startComparison(){
  const tools=comparisonTools(),el=id=>document.getElementById(id)
@@ -104,10 +135,15 @@ function startComparison(){
    if((q.has('left')&&q.get('left')!==a.id)||(q.has('right')&&q.get('right')!==b.id)){
      history.replaceState(null,'',tools.href(a,b)+location.hash)
    }
-   const html=tools.render(a,b)
+   const html=tools.render(a,b,players)
    choices()
    el('bios').innerHTML=html.bio
    el('stats').innerHTML=html.content
+   const btn=document.querySelector('.radar39 button')
+   if(btn)btn.onclick=()=>{
+     const chart=el('chart39')
+     chart.hidden=!chart.hidden;btn.setAttribute('aria-expanded',String(!chart.hidden));btn.textContent=chart.hidden?'펼치기':'접기'
+   }
    document.title=a.name+' vs '+b.name+' 기록 비교 | 축구창고'
    message.textContent=action?a.name+' · '+b.name+' 비교 중':''
    manual.hidden=true
@@ -147,10 +183,19 @@ function startComparison(){
      const response=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
      if(!response.ok)throw Error()
      const raw=await response.text()
-     if(raw!==last){
-       players=tools.roster(JSON.parse(raw).players)
+     let more=[]
+     try{
+       const pool=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)})).json()
+       more=pool.players.filter(p=>p.kr&&/^\d+$/.test(p.id)&&Array.isArray(p.stats)&&Array.isArray(p.recent)).map(tools.atlas)
+     }catch{
+       more=players.filter(p=>p.extra)
+       if(['left','right'].some(k=>/^\d+$/.test(new URLSearchParams(location.search).get(k)))&&!more.length)throw Error()
+     }
+     const token=raw+JSON.stringify(more)
+     if(token!==last){
+       players=[...tools.roster(JSON.parse(raw).players),...more]
        paint()
-       last=raw
+       last=token
      }
      for(const node of [left,right,swap,copy])node.disabled=false
      problem.hidden=true

@@ -22,3 +22,14 @@ html body.cc-site #market33 header{position:static;background:none;border:0;padd
 #market33 .steps36 button{font:700 14px/1.5 var(--cc-font);padding:10px 2px;color:var(--cc-fg);border:none;background:none;border-radius:10px;cursor:pointer}
 #market33 .steps36 [aria-pressed=true]{background:#0a5944;color:#fff}
 #market33 .deals33 article>small{display:block;margin:4px 0;line-height:1.55}
+
+#market33 .find39{display:flex;gap:8px;margin:0 0 10px}
+#market33 .find39 :is(input,button){border-radius:11px;background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);padding:10px 12px;font:inherit}
+#market33 .find39 input{flex:1;min-width:0;font-size:16px}
+#market33 .find39 button{font-size:13px;font-weight:700;cursor:pointer}
+#market33 .steps36 button{font-size:clamp(11px,3.2vw,14px)}
+#market33 .filters33[hidden]{display:none!important}
+#market33 .deals33{margin-top:12px}
+
+.source39{margin:26px 0 18px;padding:18px;border-radius:16px;background:var(--cc-card);border:1px solid var(--cc-line);color:var(--cc-fg);font-size:14px;line-height:1.8}
+.source39 h2{margin:0;font-size:18px;color:inherit}

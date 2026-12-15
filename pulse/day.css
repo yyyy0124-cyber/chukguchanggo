@@ -95,3 +95,8 @@ html body .day38 .side38 .club-mark{--size:20px}
  #top38 .dots38 button[aria-pressed=true]:before{width:22px;background:var(--cc-key,#168766);opacity:1}
 }
 .day38 .grid38.compact38 .tile38:only-child{flex:1;grid-column:1/-1}
+
+#match-centre .links39{display:flex;gap:8px;justify-content:space-between;margin:12px 0 15px}
+#match-centre .links39 a{display:block;flex:1;background:var(--cc-soft);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;text-align:center;font-size:13px;font-weight:730;padding:10px 0}
+#board38 .bar38 button{font-size:12px}
+#my-home{scroll-margin-top:140px}

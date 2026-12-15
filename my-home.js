@@ -22,8 +22,9 @@
   const track = action => {
     if (typeof window.gtag === 'function') window.gtag('event','personal_home',{interaction:action})
   }
+  let extra=[]
   let players = [], active = '', pending = ''
-  const picked = () => window.ccFavorites?.chosen(players) || []
+  const picked = () => window.ccFavorites?.chosen([...players,...extra]) || []
   const bar = el('div',null,'my-bar')
   const pick = button('☆ 관심 선수 선택','choose')
   const clubs=window.ccClubs30||{},follow=window.ccFollowing
@@ -38,7 +39,7 @@
   const news = el('div',null,'my-news')
   const status = el('p',null,'my-status')
   status.setAttribute('role','status')
-  const schedule = link('/players/schedule/?player=saved','경기 일정 ↗','my-schedule')
+  const schedule = link('/players/today/?mine=1','경기 일정 ↗','my-schedule')
   bar.append(pick,team,note,schedule,recent)
   root.append(bar,panel,status,games,news)
   root.hidden = false
@@ -160,7 +161,7 @@
       group.append(link('/players/korean/?edit=1','선수 페이지에서 선택하기 →'))
       return
     }
-    for (const p of players.slice().sort((a,b) => a.name.localeCompare(b.name,'ko'))) {
+    for (const p of [...players,...extra].sort((a,b) => a.name.localeCompare(b.name,'ko'))) {
       const b = button('','star')
       b.dataset.id = p.id
       const icon = el('i')
@@ -288,6 +289,17 @@
   document.addEventListener('cc-clubs',favorites)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)favorites()})
   setInterval(()=>{if(!document.hidden&&!games.hidden)matches(picked(),follow?.chosen()||[])},60000)
+  fetch('/players/atlas/pool.json',{signal:AbortSignal.timeout(7000)}).then(r=>r.json()).then(d=>{
+    extra=d.players.filter(p=>p.kr&&/^\d+$/.test(p.id)).map(p=>({id:p.id,club:p.clubKo||p.club,name:p.name,news:[]}))
+    if(active==='choose')choose()
+    favorites()
+  }).catch(()=>{})
   open('')
   favorites()
+  if(new URLSearchParams(location.search).get('favorites')==='1'){
+    const focus=()=>requestAnimationFrame(()=>{root.scrollIntoView({block:'center'});pick.focus({preventScroll:true})})
+    window.addEventListener('load',focus,{once:true})
+    document.addEventListener('cc-home-players',focus,{once:true})
+    focus()
+  }
 })()

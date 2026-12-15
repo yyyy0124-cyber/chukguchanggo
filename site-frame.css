@@ -220,3 +220,7 @@ html body.cc-site main :is(.match-links,.next,#copy,.watch,nav,form,button,.hr-f
 html body.cc-site main .google-auto-placed + :is(.match-links,.next,#copy,.watch,nav,form,button,.hr-filters,.m-options,#league-choices,.player-links){margin-top:max(32px,2rem)}
 html body.cc-site.cc-reader main article:has(+ .google-auto-placed){padding-bottom:24px}
 html body.cc-site.cc-reader main .google-auto-placed + h2{margin-top:34px}
+
+/* Keep new match navigation clear of automatically placed advertising. */
+html body.cc-site :is(#board38,#top38,.links39,.rail38,.bar38,.more38,.my-bar,.my-grid,.steps36,.find39,.cc-related,.m-row,.cc-actions):has(+ .google-auto-placed){margin-bottom:max(32px,2rem)}
+html body.cc-site .google-auto-placed + :is(#board38,#top38,.links39,.rail38,.bar38,.more38,.my-bar,.my-grid,.steps36,.find39,.cc-related,.m-row,.cc-actions){margin-top:max(32px,2rem)}

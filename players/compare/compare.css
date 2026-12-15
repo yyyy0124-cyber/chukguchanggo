@@ -80,3 +80,21 @@ tbody th,th:nth-child(2){width:29%;font-size:12px}
 .result div{gap:4px}.result b{font-size:13px}
 }
 @media(max-width:380px){.picker select{font-size:13px;padding-inline:2px}.compare-title h1{font-size:21px}.duo{padding-inline:9px}.switches{gap:6px}.links a{font-size:11px}}
+
+.radar39{background:var(--cc-card);border-radius:18px;border:1px solid var(--cc-line);margin-top:16px;padding:15px 18px}
+.rhead39,.key39{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.radar39 .rhead39 h2{font-size:17px;margin:0}
+.rhead39 button{border:1px solid var(--cc-line);background:transparent;color:var(--cc-fg);border-radius:9px;padding:6px 13px;font-size:13px}
+.radar39 p{font-size:12px;line-height:1.65;color:var(--cc-sub);margin:3px 0}
+.key39{justify-content:center;gap:24px;padding:8px 0;font-size:14px}
+.key39 b:before{content:'';width:16px;height:4px;display:inline-block;background:#139c76;margin-right:7px;vertical-align:middle;border-radius:4px}
+.key39 b+b:before{background:#ec8534}
+.radar39 svg{display:block;width:min(100%,430px);margin:0 auto;overflow:visible}
+.radar39 svg text{text-anchor:middle;fill:var(--cc-fg);font:700 14px system-ui}
+.radar39 svg .max39{font:12px system-ui;fill:var(--cc-sub)}
+.wire39{fill:none;stroke:var(--cc-line);stroke-width:1.4}
+.radar39 .side0{color:#12aa82}
+.radar39 .side1{color:#ef8637}
+.radar39 :is(.side0,.side1) :is(polygon,path){stroke-width:2.4;stroke:currentColor;fill:currentColor;fill-opacity:.15;stroke-linejoin:round}
+.radar39 .side1 :is(path,polygon){stroke-dasharray:5 3}
+.radar39 circle{fill:currentColor;stroke:var(--cc-card);stroke-width:1}

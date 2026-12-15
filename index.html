@@ -615,7 +615,7 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=33"><script defer src="/players/favorites.js?v=home2"></script><link rel="stylesheet" href="/my-home.css?v=33"><script defer src="/recent.js?v=30"></script><link rel="stylesheet" href="/matchday-front.css?v=2"><style>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/players/fixtures.css?v=33"><script defer src="/players/favorites.js?v=39"></script><link rel="stylesheet" href="/my-home.css?v=33"><script defer src="/recent.js?v=30"></script><link rel="stylesheet" href="/matchday-front.css?v=2"><style>
 html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;padding:18px 22px;border-radius:17px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);text-decoration:none;line-height:1.5;min-width:0;word-break:keep-all}
 #sg-home .cc-minute-lead small,#sg-home .cc-minute-lead div:first-child span{font-size:13px;font-weight:700;color:var(--cc-key)}
 #sg-home .cc-minute-lead strong{display:block;font-size:clamp(17px,2vw,21px);margin:4px 0 6px;letter-spacing:-.05em}
@@ -628,8 +628,8 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 </style><link rel="stylesheet" href="/edition21.css?v=33">
 <script defer src="/league-data.js?v=33"></script>
 <link rel="stylesheet" href="/club-mark.css?v=33"><link rel="stylesheet" href="/standings28.css?v=33">
-<script defer src="/club-mark.js?v=36"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/pulse/sync.js?v=34"></script><script defer src="/pulse/lineups.js?v=38"></script><script defer src="/pulse/day.js?v=38"></script><script defer src="/pulse/live.js?v=38"></script><script defer src="/teams/follow30.js?v=33"></script><script defer src="/my-home.js?v=37"></script><script defer src="/standings28.js?v=34"></script>
-<link rel="stylesheet" href="/site-frame.css?v=36">
+<script defer src="/club-mark.js?v=36"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/pulse/sync.js?v=34"></script><script defer src="/pulse/lineups.js?v=39"></script><script defer src="/pulse/day.js?v=39"></script><script defer src="/pulse/live.js?v=38"></script><script defer src="/teams/follow30.js?v=33"></script><script defer src="/my-home.js?v=39"></script><script defer src="/standings28.js?v=34"></script>
+<link rel="stylesheet" href="/site-frame.css?v=39">
 <script defer src="/site-frame.js?v=34"></script>
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
@@ -638,9 +638,9 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 <link rel="stylesheet" href="/edition24.css?v=33">
 <script defer src="/edition24.js?v=33"></script>
 <link rel="stylesheet" href="/edition26.css?v=33">
-<link rel="stylesheet" href="/transfer/market33.css?v=36"><script defer src="/transfer/market33.js?v=36"></script><script defer src="/edition26.js?v=37"></script>
+<link rel="stylesheet" href="/transfer/market33.css?v=39"><script defer src="/transfer/market33.js?v=39"></script><script defer src="/edition26.js?v=39"></script>
 <script defer src="/player-photos/desk.js?v=36"></script>
-<link rel="stylesheet" href="/pulse/desk.css?v=37"><link rel="stylesheet" href="/pulse/day.css?v=38"></head>
+<link rel="stylesheet" href="/pulse/desk.css?v=37"><link rel="stylesheet" href="/pulse/day.css?v=39"></head>
 <body class="cc-site cc-home">
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -711,7 +711,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
           <section id="my-home" aria-label="나의 축구창고" hidden></section>
         <section id="match-centre" aria-labelledby="match-title" tabindex="-1">
           <div class="head21"><h2 id="match-title">경기 일정·결과와 순위</h2><a href="/players/schedule/">해외파 일정·중계 →</a></div>
-          <div id="league-choices" role="group" aria-label="리그 선택"></div>
+          <nav class="links39" aria-label="경기 바로가기"><a href="/live/">실시간 경기 →</a><a href="/players/today/">오늘의 해외파 →</a></nav><div id="league-choices" role="group" aria-label="리그 선택"></div>
           <div id="score-content"><a href="https://www.premierleague.com/en/matches">프리미어리그 일정 ↗</a> · <a href="https://www.kleague.com/schedule.do?leagueId=1">K리그 일정 ↗</a> · <a href="#national" onclick="return navTo('national')">국가대표 →</a></div>
         </section>
         <details id="install34"><summary>축구창고를 홈 화면에 추가</summary><button type="button" class="action34" hidden>앱 설치</button><p>아이폰은 Safari의 공유 메뉴에서, 안드로이드는 Chrome 메뉴에서 ‘홈 화면에 추가’를 선택하세요.</p></details>
@@ -1162,7 +1162,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
 <script defer src="/transfer-news.js?v=33"></script>
-<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=36"></script><script defer src="/home-proposal.js?v=30"></script>
+<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=39"></script><script defer src="/home-proposal.js?v=30"></script>
 
 <script defer src="/magazine-rotation-data.js?v=1214-fast7"></script><script defer src="/home-imagery.js?v=1214-fast7"></script><script defer src="/magazine-rotation.js?v=1214-fast7"></script>
 <script>

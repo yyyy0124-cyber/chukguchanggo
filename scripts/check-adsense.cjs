@@ -31,10 +31,17 @@ function check(read) {
   if (!codePages.includes('index.html')) issues.push('Homepage AdSense code not found')
   for(const file of codePages){
     const html=read(file)
+    const body=html.split('<main').slice(1).join('<main').split('</main>')[0]||''
+    if(file!=='index.html'){
+      if(!/<h1[ >]/i.test(body)||!/<h2[ >]/i.test(body))issues.push('Check article headings '+file)
+      if(!/href="https:\/\/(?!chukguchanggo\.com)/i.test(body))issues.push('Review external references '+file)
+      if(!html.includes('/about.html#editing'))issues.push('Missing editorial information '+file)
+      if(/AI 생성/.test(body)&&!/(?:AI 생성|AI로 생성)/.test(body.replace(/<[^>]*>/g,'')))issues.push('Review AI disclosure '+file)
+    }
     if(!html.includes('/site-frame.css')) issues.push('Missing control spacing styles '+file)
     if(!html.includes('/contact.html')) issues.push('No contact link '+file)
     if(/<ins\b[^>]*adsbygoogle/i.test(html)&&/<(?:nav|button|form)\b[^>]*>(?:(?!<\/(?:nav|button|form)>)[\s\S])*?<ins\b[^>]*adsbygoogle/i.test(html)) issues.push('Ad within a control '+file)
-    if(/^(?:match|players|teams|transfer)\//.test(file)) issues.push('Review interactive page '+file)
+    if(/^(?:live|match|players|teams|transfer)\//.test(file)) issues.push('Review interactive page '+file)
   }
   if(!/Google AdSense/.test(read('privacy.html')))issues.push('Check privacy disclosure')
   return {pages:urls.length,codePages,manualUnits,issues}

@@ -1,10 +1,12 @@
 (() => {
   'use strict'
   const key = 'cc.favoritePlayers.v1'
+  const atlas='cc.favoriteAtlas.v1'
   function read() {
     try {
-      const ids = JSON.parse(localStorage.getItem(key))
-      if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string' && /^[a-z-]+$/.test(id)))
+      const base=JSON.parse(localStorage.getItem(key)||'[]'),more=JSON.parse(localStorage.getItem(atlas)||'[]')
+      const ids=[...(Array.isArray(base)?base:[]),...(Array.isArray(more)?more:[])]
+      if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string' && /^(?:[a-z-]+|[0-9]+)$/.test(id)))
     } catch {}
     return new Set()
   }
@@ -17,17 +19,18 @@
     ids = next
     notify()
   }
-  window.addEventListener('storage', event => { if (!event.key || event.key === key) sync() })
+  window.addEventListener('storage', event => { if (!event.key || event.key === key || event.key===atlas) sync() })
   window.addEventListener('pageshow', sync)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() })
   function toggle(id,placement) {
-    if (!/^[a-z-]+$/.test(id)) return null
+    if (!/^(?:[a-z-]+|[0-9]+)$/.test(id)) return null
     const next = read()
     const remove = next.has(id)
     if (remove) next.delete(id)
     else next.add(id)
     try {
-      localStorage.setItem(key, JSON.stringify([...next]))
+      const numeric=/^\d+$/.test(id)
+      localStorage.setItem(numeric?atlas:key,JSON.stringify([...next].filter(x=>/^\d+$/.test(x)===numeric)))
     } catch {
       return null
     }
@@ -74,7 +77,7 @@
     if (!list.length) return
     const open = bar.querySelector('details')?.open
     bar.innerHTML = hub ?
-      '<div class="cc-fav-actions"><button type="button" data-saved-only>관심 선수만 보기</button><a data-saved-link href="/players/schedule/?player=saved">관심 경기 일정 →</a></div><details><summary></summary><p>이 브라우저에 자동 저장돼요. 홈에서 선택한 선수의 일정과 소식을 먼저 볼 수 있어요.</p><div class="cc-fav-grid"></div></details>' :
+      '<div class="cc-fav-actions"><button type="button" data-saved-only>관심 선수만 보기</button><a data-saved-link href="/players/today/?mine=1">관심 경기 일정 →</a></div><details><summary></summary><p>이 브라우저에 자동 저장돼요. 홈에서 선택한 선수의 일정과 소식을 먼저 볼 수 있어요.</p><div class="cc-fav-grid"></div></details>' :
       '<div class="cc-fav-actions"><a data-saved-link href="/players/korean/?saved=1">관심 선수 모아보기 →</a></div>'
     const group = bar.querySelector(hub ? '.cc-fav-grid' : '.cc-fav-actions')
     buttons = list.map(p => {
