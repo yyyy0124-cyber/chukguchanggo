@@ -79,6 +79,12 @@ with sync_playwright() as pw:
     p.click('#directory65 a[href="/my/"]')
     p.wait_for_url(base+'/my/')
     directory('내 일정')
+    p.click('#directory65 a[href="/?favorites=1"]')
+    p.wait_for_url(base+'/?favorites=1')
+    directory('관심 목록')
+    p.click('#directory65 a[href$="#intl"]')
+    p.wait_for_selector('[data-view=intl]:not([hidden])',state='attached')
+    directory('해외축구')
     assert not errors,errors
     browser.close()
 print('65: primary navigation, directory links, keyboard focus and subpage shortcuts passed')

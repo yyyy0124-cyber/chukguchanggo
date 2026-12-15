@@ -578,7 +578,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    const here=new URL(location.href)
    const active=rows.find(({source})=>source?.getAttribute('aria-current')==='page')
    const exact=here.pathname==='/'?
-    (here.searchParams.get('favorites')==='1'&&!here.hash&&rows.find(({a})=>a.search==='?favorites=1')):
+    (here.searchParams.get('favorites')==='1'&&!here.hash&&rows.find(({a,source})=>!source&&a.search==='?favorites=1')):
     rows.find(({a})=>a.pathname===here.pathname)
    const current=exact||active
    for(const row of rows){
