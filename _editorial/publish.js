@@ -41,11 +41,23 @@ function publish(d,files){
 <link rel="alternate" type="application/rss+xml" title="축구창고 경기 해설" href="/news/feed.xml">
 <link rel="stylesheet" href="/news/brief.css?v=1">
 <link rel="stylesheet" href="/player-photos/desk.css?v=25">
+<script defer src="/player-photos/desk.js?v=24"></script>
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKC505GRGB"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TKC505GRGB')</script>
-</head><body><main>
-<nav><a href="/">축구창고</a><a href="/news/">뉴스</a><a href="/mag/">매거진</a><a href="/tools/">축구 도구</a></nav>
+<link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
+<meta name="theme-color" content="#0b1918">
+<link rel="stylesheet" href="/site-frame.css?v=23a">
+<link rel="stylesheet" href="/detail-frame.css?v=23a">
+<link rel="preload" href="/site-frame.js?v=23a" as="script">
+<script defer src="/front-stories.js?v=1"></script>
+<link rel="stylesheet" href="/club-mark.css?v=1"><link rel="stylesheet" href="/news/match28.css?v=1">
+<script defer src="/club-mark.js?v=1"></script><script defer src="/news/match28.js?v=1"></script>
+</head><body class="cc-site cc-sub cc-detail cc-reader story28">
+<nav id="cc-fallback" aria-label="바로가기" data-section="news"><a href="/">축구창고 홈</a> <a href="/news/">분석·칼럼</a></nav>
+<script src="/site-frame.js?v=23a"></script>
+<main>
 <article><header><small>${esc(d.category)}　·　축구창고 경기 해설　·　<time datetime="${date}">${date.replaceAll('-','.')}</time></small>
 <h1>${esc(d.title)}</h1>
 <figure class="match24-art" data-art="daily"><img src="${image}" fetchpriority="high" alt="${esc(alt)}"><figcaption>AI 생성 이미지</figcaption></figure>
@@ -55,6 +67,7 @@ function publish(d,files){
 ${d.goals.map(([m,n,x,y])=>`<div class="goal"><span>${esc(m)}</span><span>${esc(n)}</span><b>${x} – ${y}</b></div>`).join('\n')}
 </section>
 ${d.sections.map(([title,...body])=>`<h2>${esc(title)}</h2>`+body.map(p=>`<p>${esc(p)}</p>`).join('')).join('\n')}
+<div class="match-links" role="group" aria-label="관련 기록과 기사"></div>
 <aside>자료 출처　${d.sources.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join('　')}</aside>
 <button hidden id="copy">이 해설 링크 복사</button><span id="status" role="status"></span>
 </article>

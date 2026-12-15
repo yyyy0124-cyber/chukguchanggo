@@ -137,7 +137,7 @@
       const source=l.liveTable?'https://www.espn.com/soccer/standings/_/league/'+l.id:korean?l.standings||'https://www.kleague.com/record/team.do':guardian+'table'
       const f=el('div','foot26')
       f.append(el('span','',l.checked.replaceAll('-','.')+' 기준'),link(source,'순위 출처 ↗'))
-      ranks.append(th,table,f)
+      if(!window.ccStandings28?.(ranks,l,l.fullTable,l.checked,l.formEvents))ranks.append(th,table,f)
       grid.replaceChildren(fixtures,ranks)
     }
     const refresh=()=>{if(!v.hidden&&selected)draw(true)}

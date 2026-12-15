@@ -1,0 +1,31 @@
+html body.story28 main article figure.match24-art{aspect-ratio:2.1;overflow:hidden;margin:19px 0 0;border-radius:15px 15px 0 0}
+html body.story28 main article figure.match24-art img{height:100%;width:100%;object-fit:cover}
+html body.story28 main article .final{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:12px 0 17px;font-size:clamp(15px,3vw,20px)}
+html body.story28 main article :is(.final>b,.score>div>span){display:grid;justify-items:center;gap:7px;align-self:start;line-height:1.35;color:#fff}
+html body.story28 main article :is(section:has(>.final),.score){border:0;background:linear-gradient(120deg,#062924,#09513e);color:white;border-radius:0 0 15px 15px;padding:15px 20px;margin:0 0 23px;text-align:center}
+html body.story28 main article .final strong{font:850 clamp(30px,6vw,47px)/1.25 system-ui,sans-serif;letter-spacing:-.05em;color:var(--cc-lime);white-space:nowrap}
+html body.story28 main article section:has(.final) small{color:#bbebdb}
+html body.story28 main article .goal{grid-template-columns:1fr 62px 1fr;gap:8px;display:grid;padding:9px 0;border-top:1px solid #ffffff24;align-items:center;line-height:1.5;font-size:14px;text-align:center}
+.story28 .goal b{grid-column:2;grid-row:1;color:white;font-size:14px;white-space:nowrap;background:#ffffff1c;border-radius:5px}
+.story28 .goal span:first-child{grid-column:3;grid-row:1;text-align:left;color:#b5f6d7}
+.story28 .goal span:nth-child(2){grid-column:1;grid-row:1;text-align:right}
+.story28 .goal.right28 span:first-child{grid-column:1;text-align:right}
+.story28 .goal.right28 span:nth-child(2){grid-column:3;text-align:left}
+.story28 article .match-links{display:flex;flex-wrap:wrap;gap:9px;margin:25px 0 12px}
+.story28 article .match-links a{border-radius:10px;background:var(--cc-soft);font-size:14px;padding:9px 12px;text-decoration:none;color:var(--cc-key);font-weight:720}
+.story28 article .match-links a:hover{text-decoration:underline}
+.story28 article .match-links:empty{display:none}
+.story28 main article h2{margin-top:31px}
+.story28 main article aside{border-color:var(--cc-line)}
+.story28 main .next{border-color:var(--cc-line);color:var(--cc-key)}
+.story28 main #copy{background:#0b573f;color:#fff}
+@media(max-width:540px){
+ html body.story28 main article:not(.lesson){padding:16px}
+ html body.story28 main article :is(section:has(>.final),.score){padding:12px 9px}
+ html body.story28 main article .goal{font-size:13px;grid-template-columns:1fr 48px 1fr;gap:7px}
+ html body.story28 main article .final{font-size:14px}
+ html body.story28 .club-mark{--size:34px}
+ html body.story28 main article header>small{font-size:12px}
+}
+html body.cc-detail.cc-reader.story28 main>article header section[aria-label]>small{color:#c8f3e4}
+html body.story28 article figure[data-art=palace] figcaption{top:auto;bottom:8px;left:8px;right:auto}

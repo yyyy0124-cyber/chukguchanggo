@@ -108,7 +108,7 @@
   const day=86400000
   const models=new Map()
   let league=data.leagues[0],mode='next',expanded=false
-  const labels={'eng.1':'EPL','kor.1':'K리그1','esp.1':'라리가','ger.1':'분데스리가','ita.1':'세리에 A','fra.1':'리그 1'}
+  const labels={'eng.1':'EPL','kor.1':'K리그1','kor.2':'K리그2','esp.1':'라리가','ger.1':'분데스리가','ita.1':'세리에 A','fra.1':'리그 1'}
   for(const l of data.leagues){
     models.set(l.id,{checked:0})
     const b=key(labels[l.id],l===league,()=>{
@@ -154,7 +154,7 @@
     return {next,results:recent?m.games.results:l.results,fromFeed:mode==='next'?nextFeed:recent}
   }
   function render(){
-    const l=league,m=models.get(l.id),k=l.id==='kor.1'
+    const l=league,m=models.get(l.id),k=l.id.startsWith('kor.')
     const {next,results,fromFeed}=games(l)
     const future=mode==='next', list=future?next:results
     const src='https://www.theguardian.com/football/'+l.path+'/'
@@ -180,6 +180,7 @@
     const gameURL=fromFeed?'https://www.espn.com/soccer/schedule/_/league/'+l.id:k?'https://portal.kleague.com/main/schedule/calendar.do':src+(future?'fixtures':'results')
     ft.replaceChildren(el('span',(future||fromFeed?'한국시간':'현지 날짜')+' · '+dayLabel+' 확인'),link(gameURL,source+' '+(future?'일정':'결과')+' ↗'))
     const fresh=m.table&&Date.now()-m.tableAt<1800000
+    if(window.ccStandings28?.(ranks,l,fresh?m.table:null,fresh?stamp(m.tableAt).slice(0,10):null,m.games?.formEvents))return
     const table=el('table')
     table.setAttribute('aria-label',l.name+' 상위 5팀')
     const head=table.createTHead().insertRow()
@@ -201,20 +202,23 @@
     const groups=d.children||[]
     if(groups.length!==1)return
     const entries=groups[0]?.standings?.entries
-    if(!Array.isArray(entries)||entries.length<5)return
+    const archive=window.ccTables28?.rows[l.id]
+    if(!Array.isArray(entries)||entries.length<5||archive&&entries.length!==archive.length)return
     const rows=entries.map(e=>{
       const stat=k=>numeric(e.stats.find(s=>s.name===k)?.value)
-      return [stat('rank'),team(e.team),stat('gamesPlayed'),stat('pointDifferential'),stat('points')]
-    }).sort((a,b)=>a[0]-b[0]).slice(0,5)
+      const uid=String(e.team.id),prev=archive?.find(r=>r[5]===uid)
+      return [stat('rank'),prev?.[0]||team(e.team),stat('gamesPlayed'),stat('pointDifferential'),stat('points'),'',uid,null,null,e.note?.description||'']
+    }).sort((a,b)=>a[0]-b[0])
     if(rows.some(([rank,t,g,gd,p],i)=>rank!==i+1||!t||![g,gd,p].every(Number.isInteger)||g<0||g>50||p>g*3))return
-    if(new Set(rows.map(r=>r[1])).size!==5)return
+    if(new Set(rows.map(r=>r[1])).size!==rows.length)return
     const date=now()
     const sameSeason=l.id==='kor.1'?date<'2027-01-01':date<'2027-07-01'
-    if(sameSeason && rows.reduce((s,r)=>s+r[2],0)<l.table.reduce((s,r)=>s+r[1],0)-2)return
+    if(sameSeason && rows.slice(0,5).reduce((s,r)=>s+r[2],0)<l.table.reduce((s,r)=>s+r[1],0)-2)return
+    if(sameSeason&&archive&&rows.some(r=>{const old=archive.find(x=>x[5]===r[6]);return !old||old[1]>r[2]}))return
     return rows.map(r=>r.slice(1))
   }
   function scoreboard(d){
-    const next=[],results=[],seen=new Set(),now=Date.now()
+    const next=[],results=[],formEvents=[],seen=new Set(),now=Date.now()
     for(const event of d.events||[]){
       const c=event.competitions?.[0],state=c?.status?.type||event.status?.type
       const date=Date.parse(event.date)
@@ -227,17 +231,20 @@
         next.push([stamp(date).slice(0,16),h,a])
       }else if(state.completed&&state.state==='post'&&date<=now&&/FULL_TIME|FINAL|END_OF|FT|PENALTIES|AET/.test(state.name)){
         const goals=[numeric(home.score),numeric(away.score)]
-        if(goals.every(g=>Number.isInteger(g)&&g>=0))results.push([stamp(date).slice(0,10),h,a,...goals])
+        if(goals.every(g=>Number.isInteger(g)&&g>=0)){
+          results.push([stamp(date).slice(0,10),h,a,...goals])
+          if(stamp(date).slice(0,10)>window.ccTables28?.day)formEvents.push([date,String(home.team.id),String(away.team.id),...goals])
+        }
       }
     }
     next.sort((a,b)=>a[0].localeCompare(b[0]))
     results.sort((a,b)=>b[0].localeCompare(a[0]))
     for(const r of results)r[0]=r[0].slice(5).replace('-','.')
-    return {next,results}
+    return {next,results,formEvents:formEvents.sort((a,b)=>a[0]-b[0])}
   }
   async function refresh(l,section=false){
     const m=models.get(l.id)
-    if(document.hidden||(!section&&home.hidden)||Date.now()-m.checked<600000)return
+    if(l.id==='kor.2'||document.hidden||(!section&&home.hidden)||Date.now()-m.checked<600000)return
     m.checked=Date.now()
     const dayID=delta=>stamp(Date.now()+delta*day).slice(0,10).replaceAll('-','')
     const path='v2/sports/soccer/'+l.id+'/'
@@ -268,7 +275,7 @@
     const m=models.get(id)
     const fresh=m.table&&Date.now()-m.tableAt<1800000
     const recent=m.games?.results.length&&Date.now()-m.gameAt<1800000
-    return {...l,...games(l),table:fresh?m.table:l.table,
+    return {...l,...games(l),table:fresh?m.table.slice(0,5):l.table,fullTable:fresh?m.table:null,formEvents:m.games?.formEvents,
       checked:fresh?stamp(m.tableAt).slice(0,10):data.checked,liveTable:!!fresh,liveResults:!!recent,liveNext:!!m.games?.next.length&&Date.now()-m.gameAt<1800000}
   }
   function tick(){
