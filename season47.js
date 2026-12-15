@@ -91,19 +91,23 @@
    }
  }
  function leaders(data){
-   const labels=['득점','도움','공격포인트']
+   const labels=['득점','도움','공격포인트','평점','무실점']
    const line=el('div',null,'bar47')
    labels.forEach((v,i)=>line.append(btn(v,()=>{metric=i;draw()},metric===i)))
    hub.replaceChildren(select(rank,v=>{rank=v;draw()}),line)
    if(!data[rank])return hub.append(el('p','해당 대회는 집계 중입니다.'))
    const {day,season,boards}=data[rank]
    hub.append(el('small',season+' · '+day+' 기준 · 공동 순위 포함 20위까지'))
+   const full=el('a','리그별 통계센터 →','full52')
+   full.href='/stats/?league='+rank+'&metric='+metric
+   hub.append(full)
+   if(!boards[metric])return hub.append(el('p','해당 기록은 집계 중입니다.'))
    const table=el('ol');table.setAttribute('aria-label',labels[metric]+' 순위')
    for(const [place,value,id,name,club] of boards[metric]){
      const row=el('li'),a=el('a'),who=el('span')
      a.href='https://www.fotmob.com/players/'+id;a.target='_blank';a.rel='noopener noreferrer'
      who.append(el('strong',ko(name)),el('small',ko(club)))
-     a.append(el('span',place),mark(club),who,el('b',value+(metric===0?'골':metric===1?'도움':'P')))
+     a.append(el('span',place),mark(club),who,el('b',(metric===3?Number(value).toFixed(2):value)+['골','도움','P','점','경기'][metric]))
      row.append(a);table.append(row)
    }
    hub.append(table)

@@ -8,7 +8,7 @@
   }
   const usable = (item,now) => item && typeof item.title==='string' && item.title.trim() &&
     (item.kind==='brief' ? dateMs(item.date)<=now && item.url==='/news/'+item.date+'/' :
-      ['/live/','/transfer/'].includes(item.url) || /^\/(?:mag|teams|players|tools)\/(?:[a-z0-9-]+\/)?$/.test(item.url) || /^\/players\/atlas\/(?:#\d+|\d+\/)$/.test(item.url))
+      ['/live/','/transfer/','/briefing/','/week-xi/','/stats/','/my/'].includes(item.url) || /^\/(?:mag|teams|players|tools)\/(?:[a-z0-9-]+\/)?$/.test(item.url) || /^\/players\/atlas\/(?:#\d+|\d+\/)$/.test(item.url))
   function select(items,now=Date.now()) {
     const index = Array.isArray(items) ? items.filter(x=>usable(x,now)) : []
     const briefs = index.filter(x=>x.kind==='brief').sort((a,b)=>b.date.localeCompare(a.date))

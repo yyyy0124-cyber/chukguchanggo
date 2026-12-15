@@ -24,7 +24,7 @@
    if(n)rows.push({...p,g,a,m,n,score:3*g+2*a+m/90})
   }
   rows.sort((a,b)=>b.score-a.score||b.g-a.g||b.a-a.a||b.m-a.m||a.name.localeCompare(b.name,'ko'))
-  const top=mk('summary',month?'이달의 해외파':'주간 베스트 11')
+  const top=mk('summary',month?'이달의 해외파':'해외파 주간 활약 순위')
   if(rows.length)top.append(mk('strong',rows[0].name+'  '+rows[0].score.toFixed(1)+'점'))
   const tabs=mk('div','');tabs.className='toggle40'
   for(const [i,label] of ['최근 7일','이번 달'].entries()){

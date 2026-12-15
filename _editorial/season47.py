@@ -6,7 +6,7 @@ from datetime import date
 from update_leagues import CODES,MAP,TODAY,compact,page,stamp
 
 ROOT=Path('teams/data41/season47')
-METRICS=('goals','goal_assist','_goals_and_goal_assist')
+METRICS=('goals','goal_assist','_goals_and_goal_assist','rating','clean_sheet')
 
 def read(path):
     return json.loads(Path(path).read_text())
@@ -55,11 +55,14 @@ def league(k,teams,fetch,readstats,old):
                 # Rank solely by the selected total and include ties at the cutoff.
                 rank=rows[-1][0] if rows and val==rows[-1][1] else len(rows)+1
                 if rank>20:break
-                if not (0<val==int(val) and str(pid).isdigit() and rank>0 and p['ParticipantName']):
+                if name=='rating':
+                    if not 0<val<=10:raise ValueError('invalid rating')
+                elif not 0<val==int(val):raise ValueError('invalid total')
+                if not (str(pid).isdigit() and rank>0 and p['ParticipantName']):
                     raise ValueError('invalid player')
                 if rows and val>rows[-1][1]:
                     raise ValueError('invalid ranking')
-                rows.append([rank,int(val),pid,p['ParticipantName'],teams.get(str(p['TeamId']),p['TeamName'])])
+                rows.append([rank,round(val,2) if name=="rating" else int(val),pid,p['ParticipantName'],teams.get(str(p['TeamId']),p['TeamName'])])
             if not rows or rows[0][1]!=src['topThree'][0]['value']:raise ValueError('leaders differ')
             boards.append(rows)
         return calendar,dict(base,boards=boards)
@@ -118,6 +121,11 @@ def run(fetch=page,readstats=stats):
             except Exception as exc:print('::warning::Retained season data',k,str(exc)[:90])
     for path,doc in zip(paths,[cal,rank,people]):
         if doc and (not path.exists() or read(path)!=doc):path.write_text(compact(doc)+'\n')
+    try:
+        from highlights52 import weekly
+        weekly(ROOT,TODAY,CODES,compact)
+    except Exception as exc:
+        print('::warning::Retained weekly records',str(exc)[:80])
     print('Schedules, leaderboards, careers:',len(cal),len(rank),len(people))
 
 if __name__=='__main__':run()

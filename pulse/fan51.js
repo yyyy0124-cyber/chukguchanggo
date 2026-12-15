@@ -51,6 +51,38 @@
   if(extra?.games?.some(a=>a[5].split('#').pop()===String(g[4])))return '/match/?game='+g[4]+'&cup='+code
   return '/match/?fixture='+g[4]
  }
+ function forecast(x,y,previous){
+  const box=el('div',null,'forecast52')
+  box.append(el('h3','승부 전망'))
+  if(x.n!==5||y.n!==5||previous.length<20){
+   box.append(note('양 팀 각각 5경기와 같은 대회 종료 기록 20경기가 모이면 계산해요.'))
+   return box
+  }
+  const totals=[0,0]
+  for(const g of previous)g[3].split('-').forEach((v,i)=>totals[i]+=Number(v))
+  const mean=(a,b,i)=>.65*(a.f+b.c)/10+.35*totals[i]/previous.length
+  const h=mean(x,y,0),v=mean(y,x,1)
+  function poisson(lambda){
+   const values=[Math.exp(-lambda)]
+   for(let k=1;k<=Math.max(20,Math.ceil(lambda+10*Math.sqrt(lambda)));k++)values.push(values[k-1]*lambda/k)
+   return values
+  }
+  const p=[0,0,0],home=poisson(h),away=poisson(v)
+  home.forEach((a,i)=>away.forEach((b,j)=>p[i>j?0:i===j?1:2]+=a*b))
+  const total=p.reduce((a,b)=>a+b,0)
+  const amounts=p.map(n=>n/total*100),ints=amounts.map(Math.floor)
+  const order=[0,1,2].sort((a,b)=>amounts[b]-ints[b]-(amounts[a]-ints[a]))
+  for(let k=0,left=100-ints[0]-ints[1]-ints[2];k<left;k++)ints[order[k]]++
+  const meter=el('div',null,'forecastBar52'),legend=el('div',null,'probs52')
+  for(const [i,title] of ['홈 승','무승부','원정 승'].entries()){
+    const seg=el('i');seg.style.width=ints[i]+'%';meter.append(seg)
+    const stat=el('span',title);stat.append(el('b',ints[i]+'%'));legend.append(stat)
+  }
+  const how=el('details')
+  how.append(el('summary','산출 근거와 한계'),note('팀별 예상 득점은 최근 5경기에서 본인 팀의 경기당 득점과 상대의 경기당 실점을 평균한 값에 65%, 이 대회 종료 '+previous.length+'경기의 홈·원정별 평균 득점에 35%를 적용했어요.'),note('홈 '+h.toFixed(2)+'골 · 원정 '+v.toFixed(2)+'골을 각각 독립적인 포아송 분포에 넣어 스코어별 확률을 합산했어요. 가중치는 축구창고에서 정한 값이며 선발·부상·상대 강도는 반영하지 않아요.'))
+  box.append(meter,legend,note('최근 기록 기반 추정치 · 예측 정확도는 검증 전이에요.'),how)
+  return box
+ }
  async function preview(key,main,item){
   try{
    const found=item||await find(String(key))
@@ -86,7 +118,7 @@
     }
     const n=list.length
     card.append(el('b',d.teams[k]),dots,el('small',n?w+'승 '+(n-w-l)+'무 '+l+'패':'결과 확인 전'),el('small',n?f+'득점 · '+c+'실점':''))
-    rows.append(card);return {n,clean,scored}
+    rows.append(card);return {n,clean,scored,f,c}
    }
    const x=calc(a),y=calc(b)
    root.append(rows,note(names[code]+' · 같은 대회에서 경기 전 최대 5경기, 오른쪽이 최신 경기'))
@@ -101,11 +133,12 @@
    root.append(el('b','이번 시즌 맞대결'))
    if(!h.length)root.append(note('이 대회에서 확인된 이전 맞대결이 없어요.'))
    for(const x of h.slice(0,5))root.append(link('/match/?fixture='+x[4],x[0].slice(0,10)+' · '+d.teams[x[1]]+' '+x[3]+' '+d.teams[x[2]]))
+   if(future)root.append(forecast(x,y,prev))
    root.append(links)
    hero.after(root)
    if(future){
     const remaining=stamp(t)-Date.now()
-    if(remaining<2147483647)setTimeout(()=>{root.querySelector('h2').textContent='경기 전 기록';links.querySelector('a[href*="predict"]')?.remove();links.querySelector('a[href*="table-lab"]')?.remove()},remaining)
+    if(remaining<2147483647)setTimeout(()=>{root.querySelector('.forecast52')?.remove();root.querySelector('h2').textContent='경기 전 기록';links.querySelector('a[href*="predict"]')?.remove();links.querySelector('a[href*="table-lab"]')?.remove()},remaining)
    }
   }catch{}
  }
