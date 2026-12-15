@@ -12,16 +12,22 @@
  const date=t=>t.slice(0,10).replaceAll('-','.')
  const block=(title,html)=>'<section class="box"><h2>'+title+'</h2>'+html+'</section>'
  const url=(s,t)=>/^https:\/\/[a-z0-9.-]+\//i.test(s)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(s)+'">'+t+' ↗</a>':''
- const team=n=>Object.keys(clubs).find(i=>[clubs[i].name,clubs[i].short].includes(n))
+ const team=n=>n&&Object.keys(clubs).find(i=>[clubs[i].name,clubs[i].short].includes(n))
+ const profile=id=>'/players/'+(/^\d+$/.test(id)?'atlas/':'')+id+'/'
+ const broadcast=r=>typeof r.broadcast==='string'?r.broadcast:r.broadcast?.name?
+  ({official:'중계 확인 · ',league:'리그 중계사 · ',guide:'예상 중계 · '}[r.broadcast.type]||'중계 정보 · ')+r.broadcast.name:''
+ let selected
  const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
- const layout=(l,t,x,y,score,venue)=>{
+ const layout=(l,t,x,y,score,venue,matchId)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
   main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(window.ccKo44?.(venue)||venue):'')+'</small></article>'
+  if(score!=='VS'&&matchId)window.ccStories?.matchStory?.(main,{matchId,t,home:x[1],away:y[1],score})?.catch(()=>{})
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
   async function watchExtra(key,r){
-   layout(r.league,r.t,[null,r.names[0]],[null,r.names[1]],r.score.join(' – ')||'VS','')
+   const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:team(name),name]
+   layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',r.state==='post'?key:null)
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
@@ -40,7 +46,7 @@
     if(cup?.games.some(x=>x[5].split('#').pop()===key)){location.replace('/match/?game='+key+'&cup='+code);return}
    }
    const slug=id=>item.slugs.get(String(id))||null
-   layout(window.ccFan51.names[code],g[0],[slug(g[1]),d.teams[g[1]]],[slug(g[2]),d.teams[g[2]]],g[3]||'VS','한국시간')
+   layout(window.ccFan51.names[code],g[0],[slug(g[1]),d.teams[g[1]]],[slug(g[2]),d.teams[g[2]]],g[3]||'VS','한국시간',key)
    main.insertAdjacentHTML('beforeend',links)
    window.ccFan51.preview(key,main,item)
    return
@@ -57,7 +63,7 @@
    const d=(await fetchData('/pulse/cups.json'))[code]
    const [t,a,b,y,r,u]=d.games.find(g=>g[5].split('#').pop()===key)
    const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
-   layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'')
+   layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'',key)
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
    if(y?.length)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:pair(a)[1],other:pair(b)[1],sub:title,big:Array.isArray(y)?y.join(' – '):y,day:t.slice(0,10),line:'경기 종료'})
    window.ccDay?.bind(key,[t,a,b,y,code])
@@ -67,34 +73,37 @@
    window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
    return
   }
-  const games={...await fetchData('/match/games.json?v=33'),...window.ccPulse?.games}
+  const games={...await fetchData('/match/games.json?v=33').catch(()=>({})),...window.ccPulse?.games}
   let key=params.get('game'),player,record
   if(params.has('player')){
-   const ps=(await fetchData('/players/overseas.json')).players
-   player=ps.find(p=>p.id===params.get('player'))
-   const when=params.get('date')
-   record=player.form?.games?.find(g=>g.date===when)||(player.latest?.date===when?player.latest:player.fixtures.find(g=>g.kickoff.slice(0,10)===when))
+   const idParam=params.get('player'),when=params.get('date')
+   if(!/^(?:[a-z-]+|\d+)$/.test(idParam)||!/^\d{4}-\d{2}-\d{2}$/.test(when))throw Error()
+   const atlas=/^\d+$/.test(idParam)
+   const ps=atlas?await window.ccExtraPlayers40():(await fetchData('/players/overseas.json')).players
+   player=ps.find(p=>p.id===idParam)
+   if(!player)throw Error()
+   selected=player
+   record=player.form?.games?.find(g=>g.date===when)||(player.latest?.date===when?player.latest:player.fixtures?.find(g=>g.kickoff.slice(0,10)===when))
    key=null
-   if(when){
-    const item=await window.ccDay?.byPlayer(player.id,when)
-    if(item){
-     if(games[item[0]])key=item[0]
-     else return watchExtra(...item)
-    }
+   const item=await window.ccDay?.byPlayer(atlas?'atlas/'+player.id:player.id,when)
+   if(item){
+    if(games[item[0]])key=item[0]
+    else return watchExtra(...item)
    }
    if(!record&&!key)throw Error()
    if(!record)player=null
-   const id=team(player?.club)
+   const id=team(selected.club)
    key=key||Object.keys(games).find(k=>{
     const [t,a,b]=games[k]
     return t.startsWith(when)&&id&&[a,b].includes(id)&&((record.kickoff&&t===record.kickoff.slice(0,16))||team(record.opponent)===(id===a?b:a))
    })
    if(!key){
-    const away=record.venue==='원정',sides=[[id,player.club],[team(record.opponent),record.opponent]]
+    const opponent=window.ccKo44?.(record.opponent)||record.opponent
+    const away=record.venue==='원정'&&!record.score,sides=[[id,player.club],[team(opponent),opponent]]
     if(away)sides.reverse()
-    layout(record.competition||player.league,record.kickoff||when,...sides,record.score||'VS',record.venue||'소속팀 점수 먼저')
-    const who='<a href="/players/'+player.id+'/">'+esc(player.name)+' · 선수 기록 →</a>'
-    main.insertAdjacentHTML('beforeend',block('경기 정보','<p>'+who+'</p><p>'+esc(record.broadcast||record.status||'중계 미확인')+(record.minutes!=null?' · '+esc(record.minutes)+'분':'')+(record.rating?' · 평점 '+esc(record.rating):'')+'</p>'+url(record.source||player.form?.source,'원문 보기')))
+    layout(record.competition||player.league,record.kickoff||when,...sides,record.score||'VS',record.score?'소속팀 점수 먼저':record.venue||'한국시간')
+    const who='<a href="'+profile(player.id)+'">'+esc(player.name)+' · 선수 기록 →</a>'
+    main.insertAdjacentHTML('beforeend',block('경기 정보','<p>'+who+'</p><p>'+esc(broadcast(record)||record.status||'중계 미확인')+(record.minutes!=null?' · '+esc(record.minutes)+'분':'')+(record.rating?' · 평점 '+esc(record.rating):'')+'</p>'+url(record.source||player.form?.source,'원문 보기')))
     const prior=(player.form?.games||[]).filter(g=>g.date<when).map(g=>[g.date,g.opponent,...g.score.split(/\s*[–:-]\s*/).map(Number)]).filter(g=>g.length===4&&g.slice(2).every(Number.isInteger))
     if(prior.length)main.insertAdjacentHTML('beforeend',block('경기 전 소속팀 기록',form(prior)))
     main.insertAdjacentHTML('beforeend',links)
@@ -105,7 +114,7 @@
   const [t,a,b,score,c,r,path]=games[key],home={...clubs[a]},away={...clubs[b]},done=score.length>0
   for(const side of [home,away])side.name=window.ccKo44?.(side.name)||side.name
   const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
-  const records=await fetchData('/match/'+c+'.json?v=36'),detail=records[key]||{}
+  const records=await fetchData('/match/'+c+'.json?v=36').catch(()=>({})),detail=records[key]||{}
   if(done&&!detail.l&&/^\d+$/.test(key)){
    try{Object.assign(detail,await fetchData('/pulse/reports/'+key+'.json'))}catch{}
   }
@@ -113,10 +122,10 @@
    detail.prior=[a,b].map(i=>ccPulse.played(i,t).map(([,g])=>[g[0].slice(0,10),i===g[1]?g[2]:g[1],...(i===g[1]?g[3]:g[3].slice().reverse())]))
    if(!detail.h?.length)detail.h=Object.values(games).filter(g=>g[0]<t&&g[3].length&&g.slice(1,3).includes(a)&&g.slice(1,3).includes(b)).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,5).map(g=>[g[0].slice(0,10),g[1]===a,...g[3]])
   }
-  layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue)
+  layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue,key)
   if(done)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:home.name,other:away.name,sub:league,big:score.join(' – '),day:t.slice(0,10),line:'경기 종료'})
   let content=''
-  if(player)content+='<div class="note33"><a href="/players/'+player.id+'/">'+esc(player.name)+' 기록 →</a>　'+esc(record.broadcast||record.status||'')+'</div>'
+  if(player)content+='<div class="note33"><a href="'+profile(player.id)+'">'+esc(player.name)+' 기록 →</a>　'+esc(broadcast(record)||record.status||'')+'</div>'
   const panels=[]
   const stats=Object.entries(detail.s||{}).map(([name,[x,y]])=>{
    const pct=(Number(x)+Number(y))?Number(x)/(Number(x)+Number(y))*100:50
@@ -148,7 +157,21 @@
   window.ccDay?.bind(key,games[key])
   if(!detail.l)window.ccLineups?.bind(key,games[key],[home.name,away.name])
  }catch{
-  main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)
+  const playerLinks=selected?'<nav class="near33"><a href="'+profile(selected.id)+'">'+esc(selected.name)+' 선수 기록</a><a href="/players/schedule/?player='+selected.id+'">소속팀 일정</a></nav>':''
+  main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+playerLinks+links)
+ }finally{
+  if(selected&&main.querySelector('.hero33')){
+   const extra=document.createElement('nav')
+   extra.className='near33 player64'
+   extra.setAttribute('aria-label',selected.name+' 관련 기록')
+   for(const [href,label] of [[profile(selected.id),'선수 기록'],['/players/schedule/?player='+selected.id,'경기 일정']]){
+    if([...main.querySelectorAll('a')].some(a=>a.getAttribute('href')===href))continue
+    const a=document.createElement('a')
+    a.href=href;a.textContent=selected.name+' '+label;extra.append(a)
+   }
+   if(extra.childElementCount)main.querySelector('.hero33').after(extra)
+  }
+
  }
 })()
 

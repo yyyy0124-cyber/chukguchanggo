@@ -315,7 +315,7 @@
     const t=f.kickoff.slice(0,16),k=String(f.key||f.source?.match(/#(\d+)$/)?.[1]||[p.club,t,f.opponent].join('/'))
     let row=entries.get(k)||(club&&times.get(club+'/'+t))
     if(!row){
-     const url=/^\d+$/.test(p.id)?'/players/atlas/'+p.id+'/':'/match/?player='+p.id+'&date='+t.slice(0,10)
+     const url='/match/?player='+encodeURIComponent(p.id)+'&date='+t.slice(0,10)
      row={t,s:'',title:(f.venue==='원정'?[f.opponent,p.club]:[p.club,f.opponent]).join(' vs '),league:f.competition||p.league,personal:true,url,who:[]}
      entries.set(k,row)
     }

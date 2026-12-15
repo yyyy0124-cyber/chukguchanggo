@@ -133,5 +133,61 @@
     return [...unique.values()]
   }
   const search=(term,data)=>searchAll(term,data).slice(0,8)
-  window.ccStories={select,paint,search,searchAll}
+  // Reuse the published, date-checked search index. This request is optional on detail pages.
+  async function published(){
+    if(!window.ccSearchIndex&&!window.ccSearchLoading){
+      window.ccSearchLoading=fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(7000)})
+        .then(r=>r.ok?r.json():null).then(data=>{
+          if(Array.isArray(data))window.ccSearchIndex=select(data).index
+        }).catch(()=>{})
+    }
+    await window.ccSearchLoading
+    return select(window.ccSearchIndex)
+  }
+  const teamKey=name=>{
+    const key=clean(name)
+    if(['아틀레티코마드리드','아틀레티코'].includes(key))return '아틀레티코'
+    return variants.get(key)?.[0]||key
+  }
+  function showStory(root,anchor,story,label){
+    if(!anchor||!story||root.querySelector('.story64')||
+        [...root.querySelectorAll('a')].some(a=>a.pathname===story.url&&a.origin===location.origin))return
+    const link=document.createElement('a'),tag=document.createElement('small'),title=document.createElement('strong')
+    link.className='story64'
+    link.href=story.url
+    tag.textContent=label+' · '+story.date.replaceAll('-','.')
+    title.textContent=story.short||story.title
+    link.append(tag,title)
+    anchor.after(link)
+  }
+  const scoreKey=v=>String(v).match(/^\s*(\d{1,2})\s*[-–:,]\s*(\d{1,2})\s*$/)?.slice(1).join('-')
+  async function matchStory(root,game){
+    const score=scoreKey(game.score)
+    if(!score||!game.home||!game.away)return
+    const {briefs}=await published()
+    const matches=briefs.filter(b=>{
+      const age=Date.parse(b.date)-Date.parse(game.t.slice(0,10))
+      return age>=0&&age<=3*86400000&&(!b.matchId||String(b.matchId)===String(game.matchId))&&
+        teamKey(b.home)===teamKey(game.home)&&teamKey(b.away)===teamKey(game.away)&&scoreKey(b.score)===score
+    })
+    if(matches.length===1)showStory(root,root.querySelector('.hero33'),matches[0],'이 경기 해설')
+  }
+  async function profileStory(){
+    const club=document.querySelector('main[data-team]:not([data-team="directory"])')
+    const player=document.querySelector('#results[data-id]:not([data-id="korean"]),#atlas34[data-player]')
+    if(!club&&!player)return
+    const path=location.pathname.replace(/index\.html$/,'')
+    const {index,briefs}=await published()
+    const item=index.find(x=>x.url===path&&x.kind===(club?'club':'player'))
+    if(!item)return
+    const name=item.title.split(/ 경기 | 순위| 일정/)[0].trim()
+    const root=club||player.closest('main')
+    if(!root||!name)return
+    const story=briefs.find(b=>club?[b.home,b.away].some(side=>teamKey(side)===teamKey(name)):
+      [b.title,b.short,b.deck,b.desc].some(text=>text?.includes(name)))
+    const anchor=club?club.querySelector('.intro'):player.id==='atlas34'?player.querySelector('.cc-title'):player
+    showStory(root,anchor,story,'관련 경기 해설')
+  }
+  if(typeof document!=='undefined')document.addEventListener?.('DOMContentLoaded',()=>profileStory().catch(()=>{}),{once:true})
+  window.ccStories={select,paint,search,searchAll,matchStory}
 })()

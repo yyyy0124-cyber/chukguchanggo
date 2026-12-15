@@ -375,3 +375,13 @@ html body.cc-site #cc-head #gs-out .retry62{white-space:normal;overflow-wrap:any
  }
  html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))) a:nth-child(-n+3){flex-basis:30%}
 }
+
+html body.cc-site main a.story64{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;box-sizing:border-box;
+ margin:14px 0;padding:14px 16px;min-height:54px;border-radius:14px;background:var(--cc-soft);
+ text-decoration:none;color:var(--cc-fg);text-align:left;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere
+}
+html body.cc-site main a.story64 small{font-size:12px;font-weight:700;color:var(--cc-key)}
+html body.cc-site main a.story64 strong{grid-column:1;font-size:16px;color:var(--cc-fg)}
+html body.cc-site main a.story64:after{content:'→';grid-area:1/2/3/3;color:var(--cc-key);font-size:20px}
+html body.cc-site main a.story64:hover strong{text-decoration:underline;text-underline-offset:3px}

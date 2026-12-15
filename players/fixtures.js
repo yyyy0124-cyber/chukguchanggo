@@ -19,8 +19,9 @@ function matchReview(game) {
 window.ccMatchReview=matchReview
 function fixtureTools(){
  const matchLink=(id,day,key)=>{
-  if(!key||!/^\d+$/.test(String(key)))return '/match/?player='+encodeURIComponent(id)+'&date='+encodeURIComponent(day)
-  return window.ccLineups?.records()[key]?'/match/?day='+key:'https://www.fotmob.com/match/'+key
+  const row=/^\d+$/.test(String(key))&&window.ccLineups?.records()[key]
+  if(row&&row.t?.slice(0,10)===day)return window.ccDay?.href(key,row)||'/match/?day='+key
+  return '/match/?player='+encodeURIComponent(id)+'&date='+encodeURIComponent(day)
  }
  const h=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const link=(url,txt)=>/^https:\/\/[a-z0-9.-]+\//i.test(url)?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(txt)} ↗</a>`:h(txt)

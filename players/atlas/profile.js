@@ -29,7 +29,7 @@
     if(!more.fixtures.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
     for(const f of more.fixtures){
      const name=f.broadcast?.name
-     add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),'/players/schedule/?player='+key,f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
+     add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),'/match/?player='+key+'&date='+f.kickoff.slice(0,10),f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
     }
     if(more.news.length)add('최근 소식')
     for(const n of more.news)add(n.title,n.url,n.date+' · '+n.source+' ↗')
@@ -40,7 +40,15 @@
    a.textContent='경기 일정과 중계 →'
    const review=document.createElement('a')
    review.href='/players/reviews/?player='+key;review.textContent='최근 경기 리뷰 →'
-   nav.append(a,document.createElement('br'),review);host.prepend(nav)
+   nav.append(a,document.createElement('br'),review)
+   const last=p.form?.games?.[0]
+   if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last.date)){
+    const match=document.createElement('a')
+    match.href='/match/?player='+key+'&date='+last.date
+    match.textContent='직전 경기 상세 →'
+    nav.append(document.createElement('br'),match)
+   }
+   host.prepend(nav)
    const first=host.querySelector('.appearance36')
    if(first)first.id='last-game'
    const anchor=document.createElement('span');anchor.id='form';if(first)first.before(anchor);else host.append(anchor)
