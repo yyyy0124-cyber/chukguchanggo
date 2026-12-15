@@ -69,6 +69,7 @@
     }
   }
   document.addEventListener('cc-home-photos',e=>{photos=e.detail;faces()})
+  document.addEventListener('cc-transfer-faces',faces)
   function portrait(id,name){
     const slot=el('span','face26',name[0])
     slot.setAttribute('aria-hidden','true')
@@ -94,13 +95,13 @@
     function draw(request=false){
       grid.hidden=!selected
       if(!selected)return
-      const l=selected===k2.id?k2:window.ccLeaguePanel(selected,request&&!v.hidden)
+      const l=window.ccLeaguePanel(selected,request&&!v.hidden)||(selected===k2.id?k2:null)
       if(!l)return
       const korean=l.id.startsWith('kor.')
       const next=mode==='next' || (!mode && l.next.length)
       const live=next?l.liveNext:l.liveResults
       const guardian='https://www.theguardian.com/football/'+l.path+'/'
-      const url=korean?'https://www.kleague.com/schedule.do':live?'https://www.espn.com/soccer/schedule/_/league/'+l.id:guardian+(next?'fixtures':'results')
+      const url=!live&&l.fixtureSource?l.fixtureSource:korean?'https://www.kleague.com/schedule.do':live?'https://www.espn.com/soccer/schedule/_/league/'+l.id:guardian+(next?'fixtures':'results')
       const fixtures=el('div','box26')
       const top=heading(l.name)
       const buttons=group(l.name+' 경기 구분',[['results','결과'],['next','예정']],next?'next':'results',value=>{
@@ -111,8 +112,10 @@
       top.append(buttons)
       fixtures.append(top)
       const list=next?l.next:l.results
-      for(const [date,h,a,x,y,tag] of list.slice(0,4)){
-        const row=el('div','match26')
+      for(const [date,h,a,x,y,tag,mid] of list.slice(0,4)){
+        const id=mid||[...window.ccLeagueData.leagues.find(q=>q.id===l.id)?.next||[],...window.ccLeagueData.leagues.find(q=>q.id===l.id)?.results||[]].find(v=>v[1]===h&&v[2]===a&&v[0].slice(0,10)===date.slice(0,10))?.[6]
+        const row=el(id?'a':'div','match26')
+        if(id)row.href='/match/?game='+id
         const day=el('small','',next?date.slice(5,10).replace('-','.'):date)
         if(tag)day.append(el('span','',tag))
         row.append(day,el('span','',h),el('b','',next?date.slice(11,16):x+' : '+y),el('span','',a))
@@ -120,7 +123,7 @@
       }
       if(!list.length)fixtures.append(el('div','empty26',next?'표시할 예정 경기가 없습니다.':'표시할 결과가 없습니다.'))
       const foot=el('div','foot26')
-      foot.append(el('span','',next||live?'한국시간':korean?'2026 시즌':'현지 날짜 · '+(l.resultsChecked||window.ccLeagueData.checked)),link(url,'전체 일정·결과 ↗'))
+      foot.append(el('span','',next||live?'한국시간':korean?'2026 시즌':'한국시간 · '+(l.resultsChecked||window.ccLeagueData.checked)),link(url,'전체 일정·결과 ↗'))
       fixtures.append(foot)
       const ranks=el('div','box26')
       const th=heading(korean?'정규리그 순위':'리그 순위')
@@ -329,37 +332,19 @@
     old.remove()
     fixtures.remove()
   }
-  const deals=[
-    ['황희찬','울버햄프턴','샬케 04','임대','2027.06까지','https://medien.schalke04.de/pressreleases/schalke-04-leiht-wm-teilnehmer-hee-chan-hwang-bis-saisonende-3464125'],
-    ['이강인','PSG','아틀레티코 마드리드','완전 이적','2031.06까지','https://www.atleticodemadrid.com/noticias/kang-in-lee-signs-with-atletico-de-madrid'],
-    ['오현규','헹크','베식타시','완전 이적','3년 6개월 계약','https://bjk.com.tr/en/news/93547/welcome-to-besiktas-hyeon-gyu-oh.html']
-  ]
   function transfer(){
     const v=view('transfer'),mount=panel('transfer','/players/korean/','해외파 기록')
     const section=by('transfer-news-section')
     section.prepend(mount)
     const groupBox=el('section','deals26')
-    const grid=el('div','dealgrid26')
-    for(const [name,from,to,type,term,source] of deals){
-      const tile=el('article','deal26')
-      const a=link('/players/'+ids[name]+'/',null,'bio26')
-      const data=el('div')
-      data.append(el('b','',name),el('small','',type))
-      a.append(portrait(ids[name],name),data)
-      const change=el('div','route26')
-      change.append(el('span','',from),el('span','','→'),el('b','',to))
-      const foot=el('div','foot26')
-      foot.append(el('span','',term),link(source,'구단 발표 ↗'))
-      tile.append(a,change,foot)
-      grid.append(tile)
-    }
-    groupBox.append(heading('2026 해외파 이적 확정'),grid)
+    groupBox.id='market33'
+    if(window.renderTransfers33)window.renderTransfers33(groupBox,portrait)
     const reports=el('section','reports26')
     const title=heading('이적설·관련 보도')
     title.append(el('small','','최근 7일'))
     reports.append(title,by('transfer-news-list'))
     section.querySelector('.note')?.remove()
-    const tabs=group('이적시장 분야',[['all','전체'],['official','이적 확정'],['press','이적설·보도']],'all',value=>{
+    const tabs=group('이적시장 분야',[['all','전체'],['official','구단 발표'],['press','이적설·보도']],'all',value=>{
       groupBox.hidden=value==='press'
       reports.hidden=value==='official'
     })

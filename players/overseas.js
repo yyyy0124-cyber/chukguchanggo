@@ -39,7 +39,7 @@ function formView(p,h){
   return `<button type="button" data-game="${g.date}" aria-pressed="${g===first}" aria-label="${detail(g)}"><span class="pf-point ${r==null?'fm-gap':'fm-dot'}" style="top:${pos}%"><b>${r==null?(played(g)?'없음':'미출전'):r.toFixed(1)}</b></span>${minutes}<time datetime="${g.date}">${date(g)}</time></button>`
  }).join('')
  const chart=`<div class="fm-chart" role="group" aria-label="날짜별 경기 기록"><div class="pf-time-grid" aria-hidden="true">${timeGrid}</div><div class="pf-rate-grid" aria-hidden="true">${grid.join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg></div>${marks}</div>`
- const rows=games.map(g=>`<tr data-row="${g.date}"${g===first?' class="fm-current"':''}><th scope="row"><small>${date(g)} · ${h(g.competition)}</small>${validURL(g.source)?link(g.source,h(g.opponent)):h(g.opponent)}</th><td>${h(g.score)}</td><td>${role(g)}<small>${stats(g)}</small></td><td>${point(g)==null?(played(g)?'없음':'—'):rate(g)}</td></tr>`).join('')
+ const rows=games.map(g=>`<tr data-row="${g.date}"${g===first?' class="fm-current"':''}><th scope="row"><small>${date(g)} · ${h(g.competition)}</small><a href="/match/?player=${encodeURIComponent(p.id)}&date=${g.date}">${h(g.opponent)} →</a></th><td>${h(g.score)}</td><td>${role(g)}<small>${stats(g)}</small></td><td>${point(g)==null?(played(g)?'없음':'—'):rate(g)}</td></tr>`).join('')
  const contributions=[sum('goals')==null?'':sum('goals')+'골',sum('assists')==null?'':sum('assists')+'도움'].filter(Boolean)
  const metric=rated.length?'rating':'minutes'
  return `<section class="fm" id="form" aria-labelledby="fm-title" data-metric="${metric}">
@@ -105,6 +105,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
  const rank=1+players.filter(x=>points(x)>points(p)).length
  const tied=players.some(x=>x.id!==id&&points(x)===points(p))
  const share=apps(p)?p.starts/apps(p)*100:0
+ const per90=p.minutes>0?(90*points(p)/p.minutes).toFixed(2):'—'
+ const recent=p.form?.games||[]
+ const ready=recent.length&&recent[0].date===p.latest?.date
+ const played=recent.filter(v=>['선발','교체','출전'].includes(v.status))
+ const minutes=played.every(v=>Number.isInteger(v.minutes))?played.reduce((s,g)=>s+g.minutes,0)+'분':'—'
+ const recentLine=ready?`<div class="record33" title="선발 비율과 90분당 골·도움은 정규리그 기준입니다."><div>최근 ${recent.length}경기 출전<b>${played.length}경기 · ${minutes}</b></div><div>리그 선발 비율<b>${apps(p)?Math.round(share)+'%':'—'}</b></div><div>90분당 골·도움<b>${per90}</b></div></div>`:''
  const team=clubId?`<a href="/teams/${clubId}/">${h(p.club)} ↗</a>`:h(p.club)
  return `<section class="hero" aria-label="선수 프로필과 시즌 기록">
  <span class="pf-position" aria-hidden="true">${h(p.pos)}</span>
@@ -117,6 +123,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <a class="pf-rank" href="/players/korean/?order=ga">공격포인트 <b>${tied?'공동 ':''}${rank}위</b> →</a>
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
  <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#fx-slot">다음 경기</a>${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
+ ${recentLine}
  <div class="pf-games">
  <div id="fx-slot"></div>
  ${g?`<div id="last-game"><div class="pf-heading"><h2>직전 경기</h2><a href="/players/reviews/?player=${h(p.id)}">경기 분석 →</a></div>

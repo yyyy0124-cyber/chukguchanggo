@@ -77,3 +77,7 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
  #my-home .games30{grid-template-columns:1fr}
  #my-home .my-next30 .club-mark{--size:30px}
 }
+
+#my-home .finder33{width:100%;box-sizing:border-box;padding:10px 12px;background:var(--cc-bg);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;font-size:16px;margin:0 0 8px}
+#my-home .club-grid30{max-height:min(44vh,410px);overflow-y:auto;overscroll-behavior:contain}
+#my-home .club-grid30 button[hidden]{display:none}

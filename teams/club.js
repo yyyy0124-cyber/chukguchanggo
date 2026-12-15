@@ -68,10 +68,16 @@ function startClubs(){
  if(search){
   const cards=Array.from(document.querySelectorAll('a[data-terms]'))
   const normal=s=>s.toLowerCase().replace(/[\s.-]/g,'')
+  const menu=document.getElementById('league33')
+  if(menu){
+   menu.value=new URLSearchParams(location.search).get('league')||''
+   if(!menu.value)menu.value=''
+   menu.addEventListener('change',filter)
+  }
   function filter(){
    const term=normal(search.value)
    let count=0
-   for(const a of cards){a.hidden=!normal(a.textContent+a.dataset.terms).includes(term);if(!a.hidden)count++}
+   for(const a of cards){a.hidden=!!(menu?.value&&(menu.value==="players"?a.dataset.korean!=="1":a.closest("[data-group]").dataset.group!==menu.value))||!normal(a.textContent+a.dataset.terms).includes(term);if(!a.hidden)count++}
    for(const section of document.querySelectorAll('[data-group]'))section.hidden=!section.querySelector('a[data-terms]:not([hidden])')
    document.querySelector('#matches').textContent=count?`${count}개 구단`:'일치하는 구단이 없어요. 다른 이름으로 검색해 보세요.'
   }

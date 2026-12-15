@@ -79,7 +79,9 @@
    const zone=band(note||'',i+1,id,!live||currentSeason)
    const badge=el('span','rank28 '+zone,i+1)
    if(zone){badge.title=labels[zone];zones.add(zone);badge.setAttribute('aria-label',(i+1)+'위 '+labels[zone])}
-   const club=el('span','club28')
+   const slug=Object.keys(window.ccClubs30||{}).find(k=>ccClubs30[k].uid===uid&&ccClubs30[k].code===id)
+   const club=el(slug?'a':'span','club28')
+   if(slug)club.href='/teams/'+slug+'/'
    if(window.ccMark)club.innerHTML=(window.ccMark.match||window.ccMark)(name)
    club.append(el('b','',name))
    const run=el('span','run28')

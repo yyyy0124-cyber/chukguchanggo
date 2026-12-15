@@ -1,0 +1,19 @@
+#market33{margin:14px auto;font-family:var(--cc-font);text-align:left;color:var(--cc-fg);max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+#market33 :is(.filters33,.route33,.fee33,header,.mtitle33){display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#market33 .face26{--pd-size:38px;width:38px;height:38px;flex:0 0 38px}
+#market33 h2{font-size:19px;margin:5px 0 14px;padding:0;border:none}
+#market33 select{flex:1;min-width:0;width:42%;color:var(--cc-fg);padding:10px;border:1px solid var(--cc-line);border-radius:10px;background:var(--cc-card);font:600 16px var(--cc-font)}
+#market33 :is(p,small){font-size:13px;color:var(--cc-sub);line-height:1.6;margin:10px 0}
+#market33 .deals33{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px}
+html body.cc-site #market33 article{margin:0;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px;padding:17px;min-width:0;box-shadow:none}
+html body.cc-site #market33 header{position:static;background:none;border:0;padding:0;justify-content:flex-start;font-size:17px;font-weight:800;min-height:35px}
+#market33 header small{margin:0 0 0 auto;font-weight:500}
+#market33 .route33{justify-content:flex-start;margin:12px 0;padding:10px;border-radius:10px;background:var(--cc-soft);font-size:14px;line-height:1.5}
+#market33 .route33 small{margin:0}
+#market33 a{color:var(--cc-key);text-decoration:none;font-weight:700}
+#market33 :is(.fee33,.mtitle33)>a{font-size:13px}
+#market33 .fee33{font-size:15px}
+#market33 article>small{display:block;margin:5px 0 0}
+#market33 .route33 a,#market33 header a{color:var(--cc-fg)}
+#market33 a:hover{text-decoration:underline}
+.cc-transfer-view details{margin-top:24px}

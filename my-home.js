@@ -47,9 +47,24 @@
     const head=el('div',null,'my-heading'),group=el('div',null,'my-grid club-grid30')
     head.append(el('h2','관심 구단 선택'),button('완료','close'))
     panel.replaceChildren(head,el('p','구단을 누르면 이 브라우저에 저장돼요. 다시 누르면 해제됩니다.'),group)
+    const query=el('input',null,'finder33')
+    query.type='search';query.placeholder='구단명 또는 리그 검색';query.setAttribute('aria-label',query.placeholder)
+    const empty=el('p','일치하는 구단이 없어요.')
+    empty.hidden=true
+    panel.insertBefore(query,group);panel.append(empty)
+    query.oninput=()=>{
+     const clean=s=>s.toLowerCase().replace(/\s/g,'')
+     let n=0
+     for(const b of group.children){
+      b.hidden=!clean(b.dataset.key).includes(clean(query.value))
+      if(!b.hidden)n++
+     }
+     empty.hidden=n>0
+    }
     for(const [id,c] of Object.entries(clubs).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))){
       const b=button('','club-star')
       b.dataset.teamId=id
+      b.dataset.key=[c.name,c.short,c.league,id,id==='man-city'?'맨시티':''].join(' ')
       const i=el('i');i.setAttribute('aria-hidden','true')
       b.append(i,el('span',c.name));group.append(b)
     }
@@ -68,8 +83,8 @@
     const all=[]
     for(const id of ids){
       const c=clubs[id]
-      for(const [time,opp,venue] of follow.next(c,players)){
-        all.push({id,name:c.name,time,opp,venue})
+      for(const [time,opp,venue,mid] of follow.next(c,players)){
+        all.push({id,name:c.name,time,opp,venue,mid:mid||c.next?.find(v=>v[0]===time)?.[3]})
       }
     }
     const seen=new Set()
@@ -78,7 +93,7 @@
       const key=Date.parse(g.time)+'/'+[normal(g.name),normal(g.opp)].sort().join('/')
       if(seen.has(key))continue
       seen.add(key)
-      const row=link('/teams/'+g.id+'/',null,'my-next30')
+      const row=link(g.mid?'/match/?game='+g.mid:'/teams/'+g.id+'/',null,'my-next30')
       const info=el('div'),time=el('time',g.time.slice(5,10).replace('-','.')+'  '+g.time.slice(11,16)+' · '+g.venue)
       time.dateTime=g.time
       info.append(time,el('strong',g.name+' vs '+g.opp))
@@ -96,6 +111,13 @@
     news.hidden = !sources.length
     if (!sources.length) return
     const stories = []
+    const used=new Set()
+    for(const id of new Set([...teams,...Object.keys(clubs).filter(i=>clubs[i].players.some(k=>saved.some(p=>p.id===k)))])){
+      const c=clubs[id],g=c.last
+      if(!g||used.has(g[0]))continue
+      used.add(g[0])
+      stories.push({name:c.name,title:g[2],source:c.league+' 결과',date:g[1].slice(0,10),url:new URL('/match/?game='+g[0],location.origin)})
+    }
     for (const player of sources) {
       for (const n of player.news || []) {
         if (!n?.title || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
@@ -115,7 +137,7 @@
     }
     const urls = new Set(), feed = el('div',null,'my-feed')
     const head = el('div',null,'my-heading')
-    head.append(el('h2',teams.length?'맞춤 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
+    head.append(el('h2',teams.length?'최근 결과와 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
     news.append(head,feed)
     for (const story of [...first,...more]) {
       if (urls.has(story.url.href)) continue

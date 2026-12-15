@@ -18,6 +18,7 @@ function matchReview(game) {
 }
 window.ccMatchReview=matchReview
 function fixtureTools(){
+ const matchLink=(id,day)=>'/match/?player='+encodeURIComponent(id)+'&date='+encodeURIComponent(day)
  const h=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const link=(url,txt)=>/^https:\/\/[a-z0-9.-]+\//i.test(url)?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(txt)} ↗</a>`:h(txt)
  const kst=t=>new Date(t+32400000).toISOString().slice(0,10)
@@ -83,7 +84,7 @@ function participants(g,personal=false){
  const future=g.t>now
  return `<article class="fx-game"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
  ${personal?participants(g,true)+'<div class="fx-match">'+versus(g)+'</div>':(g.venue==='원정'?matchup(g.opponent,g.p.club):matchup(g.p.club,g.opponent))}
- <div class="fx-muted">${h(g.competition)} · ${h(g.venue)}</div>
+ <div class="fx-muted"><a class="game33" href="${matchLink(g.p.id,g.date)}">경기 상세 →</a> · ${h(g.competition)} · ${h(g.venue)}</div>
  ${personal?'':participants(g)}
  <div class="fx-tv">${personal?broadcast(g.broadcast):stream(g.broadcast)}</div>
  <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(namesOf(g))} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
@@ -130,7 +131,7 @@ function participants(g,personal=false){
  shown.sort((a,b)=>(order==='rating'?b.review.rating-a.review.rating:0)||b.l.date.localeCompare(a.l.date)||a.p.name.localeCompare(b.p.name,'ko'))
  const hint=`<p class="fx-hint" role="status">선수별 최근 한 경기 · ${shown.length}명 · 소속팀 점수 먼저</p>`
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
- return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
+ return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''

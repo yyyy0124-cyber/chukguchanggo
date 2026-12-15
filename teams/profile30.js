@@ -37,6 +37,11 @@
  }
  const c=clubs[id]
  if(!c||!hero)return
+ const moves={"schalke-04":"샬케 04","psg":"PSG","atletico":"아틀레티코 마드리드","besiktas":"베식타시","tottenham":"토트넘","juventus":"유벤투스","lafc":"LAFC","midtjylland":"미트윌란","bologna":"볼로냐","bayern-munich":"바이에른 뮌헨","leverkusen":"레버쿠젠"}
+ if(Object.hasOwn(moves,id)){
+  const panel=main.querySelector('.season33 .near33')||main.querySelector('.links')
+  panel?.append(link('/transfer/?club='+encodeURIComponent(moves[id]),'영입 · 방출 →'))
+ }
  const sign=mark(c.name)
  hero.querySelector('h1')?.prepend(sign)
  const line=node('div','club-head30'),record=node('div','club-record30')
@@ -54,7 +59,7 @@
  }
  drawRank(c.rank,'2026-12-15')
  // Accept a newer table only when it belongs to the same regular season and identifies the same club.
- if(c.uid&&id!=='lafc'){
+ if(c.uid&&id!=='lafc'&&!c.code.startsWith('kor.')){
   fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+c.code+'/standings',{signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{
    if(d?.season?.year!==2026||d.children?.length!==1)return
    const row=d.children[0].standings.entries.find(x=>String(x.team.id)===c.uid)
@@ -91,6 +96,14 @@
  document.addEventListener('cc-home-photos',e=>{photos=e.detail;fill()})
  document.addEventListener('cc-club-players',e=>{roster=e.detail;fill()})
  fill()
+ for(const side of main.querySelectorAll('[data-side]')){
+  const other=clubs[side.dataset.side]
+  if(other)side.prepend(mark(other.name))
+ }
+ if(c.form&&board.querySelector('.convert')){
+  const wrap=node('details','club-time30')
+  board.before(wrap);wrap.append(node('summary','','공식 일정과 한국시간 변환'),board)
+ }
  if(c.recent){
   const fixtures=node('section','box club-games30'),results=node('section','box club-games30')
   const base='https://www.theguardian.com/football/'+c.path+'/'

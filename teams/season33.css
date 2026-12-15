@@ -1,0 +1,28 @@
+html body.cc-site .season33{font-variant-numeric:tabular-nums;color:var(--cc-fg);min-width:0}
+.line33,.form33,.near33{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+body.cc-site main .line33{justify-content:space-between}
+body.cc-site main .season33 h2{margin:0;font-size:18px;line-height:1.5}
+body.cc-site main .season33 h3{margin:15px 0 6px;font-size:15px}
+body.cc-site main .season33 :is(small,.fine,.row33>span,.row33>time){color:var(--cc-sub);font-size:12px}
+body.cc-site main .season33 .fine{display:flex;margin-top:12px}
+html body.cc-site [data-out]{font:700 12px/1.8 var(--cc-font);text-align:center;min-width:22px;padding:0 3px;border-radius:6px;background:var(--cc-soft);color:var(--cc-key)}
+html body.cc-site [data-out=승]{background:#007554;color:#fff}
+html body.cc-site [data-out=무]{background:#526463;color:#fff}
+html body.cc-site [data-out=패]{background:#ae4039;color:#fff}
+.numbers33{display:grid;grid-template-columns:repeat(5,1fr);border-radius:13px;padding:12px 0;background:var(--cc-bg);margin:12px 0 22px;text-align:center;font-size:13px;color:var(--cc-sub)}
+.numbers33 strong{display:block;font-size:21px;color:var(--cc-fg)}
+.pairs33{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px 24px}
+html body.cc-site main a.row33{display:grid;grid-template-columns:42px 26px minmax(0,1fr) 48px 32px;gap:6px;align-items:center;min-height:50px;padding:9px 0;border-top:1px solid var(--cc-line);color:var(--cc-fg);font-size:14px;text-decoration:none;line-height:1.4}
+.row33>b{display:flex;align-items:center;gap:6px;word-break:keep-all;overflow-wrap:anywhere}
+.row33 .fixture-mark31{--slot:21px}
+.row33>strong{text-align:center;white-space:nowrap}
+html body.cc-site main .row33:hover,html body.cc-site main .near33 a:hover{color:var(--cc-key);background:var(--cc-soft)}
+html body.cc-site main .near33 a{border:1px solid var(--cc-line);color:var(--cc-fg);font-size:13px;padding:8px;border-radius:9px;text-decoration:none}
+body.cc-site #league33{width:100%;margin:9px 0;padding:11px;border-radius:10px;background:var(--cc-bg);border:1px solid var(--cc-line);color:var(--cc-fg);font:600 16px var(--cc-font)}
+@media(max-width:390px){html body.cc-site main a.row33{grid-template-columns:35px 22px minmax(0,1fr) 41px 29px;gap:4px;font-size:13px}.form33{gap:3px}}
+@media(max-width:375px){
+ html body.cc-site .directory .club-tile30 a{padding:12px 44px 12px 10px;gap:1px}
+ html body.cc-site .directory .club-tile30 b{flex-direction:row;align-items:center;gap:8px;min-height:30px;font-size:15px}
+ html body.cc-site .directory .club-tile30 a>:is(span,small){padding-left:32px;font-size:12px}
+ html body.cc-site .directory .club-tile30 .mini30{top:calc(50% - 21px)}
+}

@@ -1,0 +1,78 @@
+(async()=>{
+ 'use strict'
+ const main=document.getElementById('detail33'),params=new URLSearchParams(location.search),clubs=window.ccClubs30
+ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const fetchData=async path=>{
+  const r=await fetch(path,{signal:AbortSignal.timeout(9500)})
+  if(!r.ok)throw Error()
+  return r.json()
+ }
+ const side=(id,name=clubs[id]?.name)=> (id?'<a href="/teams/'+id+'/">':'<span>')+window.ccMark.match(name)+'<strong>'+esc(name)+'</strong>'+(id?'</a>':'</span>')
+ const line=(a,label,b)=>'<div class="compare33"><b>'+esc(a)+'</b><span>'+label+'</span><b>'+esc(b)+'</b></div>'
+ const date=t=>t.slice(0,10).replaceAll('-','.')
+ const block=(title,html)=>'<section class="box"><h2>'+title+'</h2>'+html+'</section>'
+ const url=(s,t)=>/^https:\/\/[a-z0-9.-]+\//i.test(s)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(s)+'">'+t+' ↗</a>':''
+ const team=n=>Object.keys(clubs).find(i=>[clubs[i].name,clubs[i].short].includes(n))
+ const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
+ const layout=(l,t,x,y,score,venue)=>{
+  document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
+  main.innerHTML='<article class="hero33"><div>'+esc(l)+'</div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(venue):'')+'</small></article>'
+ }
+ const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
+ try{
+  const games=await fetchData('/match/games.json?v=33')
+  let key=params.get('game'),player,record
+  if(params.has('player')){
+   const ps=(await fetchData('/players/overseas.json')).players
+   player=ps.find(p=>p.id===params.get('player'))
+   const when=params.get('date')
+   record=player.form?.games?.find(g=>g.date===when)||(player.latest?.date===when?player.latest:player.fixtures.find(g=>g.kickoff.slice(0,10)===when))
+   if(!record)throw Error()
+   const id=team(player.club)
+   key=Object.keys(games).find(k=>{
+    const [t,a,b]=games[k]
+    return t.startsWith(when)&&id&&[a,b].includes(id)&&((record.kickoff&&t===record.kickoff.slice(0,16))||team(record.opponent)===(id===a?b:a))
+   })
+   if(!key){
+    const away=record.venue==='원정',sides=[[id,player.club],[team(record.opponent),record.opponent]]
+    if(away)sides.reverse()
+    layout(record.competition||player.league,record.kickoff||when,...sides,record.score||'VS',record.venue||'소속팀 점수 먼저')
+    const who='<a href="/players/'+player.id+'/">'+esc(player.name)+' · 선수 기록 →</a>'
+    main.insertAdjacentHTML('beforeend',block('경기 정보','<p>'+who+'</p><p>'+esc(record.broadcast||record.status||'중계 미확인')+(record.minutes!=null?' · '+esc(record.minutes)+'분':'')+(record.rating?' · 평점 '+esc(record.rating):'')+'</p>'+url(record.source||player.form?.source,'원문 보기')))
+    const prior=(player.form?.games||[]).filter(g=>g.date<when).map(g=>[g.date,g.opponent,...g.score.split(/\s*[–:-]\s*/).map(Number)]).filter(g=>g.length===4&&g.slice(2).every(Number.isInteger))
+    if(prior.length)main.insertAdjacentHTML('beforeend',block('경기 전 소속팀 기록',form(prior)))
+    main.insertAdjacentHTML('beforeend',links)
+    return
+   }
+  }
+  if(!Object.hasOwn(games,key))throw Error()
+  const [t,a,b,score,c,r,path]=games[key],home=clubs[a],away=clubs[b],done=score.length>0
+  const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
+  const detail=(await fetchData('/match/'+c+'.json?v=33'))[key]||{}
+  layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue)
+  let content=''
+  if(player)content+='<div class="note33"><a href="/players/'+player.id+'/">'+esc(player.name)+' 기록 →</a>　'+esc(record.broadcast||record.status||'')+'</div>'
+  const panels=[]
+  const stats=Object.entries(detail.s||{}).map(([name,[x,y]])=>{
+   const pct=(Number(x)+Number(y))?Number(x)/(Number(x)+Number(y))*100:50
+   const suffix=name==='점유율'?'%':''
+   return line(x+suffix,esc(name),y+suffix)+'<div class="g33"><i style="width:'+pct+'%"></i></div>'
+  }).join('')
+  if(stats)panels.push(['경기 기록',stats])
+  else if(c===away.code)panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>2026.12.15 정규리그 기준</small>'])
+  if(detail.h?.length){
+   const records=detail.h.map(([d,isHome,x,y])=>[d,isHome?x:y,isHome?y:x])
+   const wins=records.filter(([,x,y])=>x>y).length,draw=records.filter(([,x,y])=>x===y).length
+   panels.push(['상대 전적',line(wins+'승',draw+'무',records.length-wins-draw+'승')+records.map(([d,x,y])=>line(x,date(d),y)).join('')])
+  }else panels.push(['상대 전적','<p>이 경기 전 두 팀의 맞대결 기록을 확인하지 못했습니다.</p>'])
+  if(detail.prior?.length)panels.push(['경기 전 최근 5경기','<div class="pairs33">'+detail.prior.map((v,j)=>'<div><h3>'+esc((j?away:home).name)+'</h3>'+form(v.slice().reverse().map(([d,i,x,y])=>[d,clubs[i].name,x,y]))+'</div>').join('')+'</div>'])
+  if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(name)+'</div>').join('')+'</div>').join('')+'</div>'])
+  else panels.push(['선발 명단','<p>'+(done?'확인된 선발 명단이 없습니다.':'선발 발표 전에는 예상 명단을 표시하지 않습니다. 이후 변경 사항은 경기 출처에서 확인하세요.')+'</p>'])
+  content+='<nav class="near33">'+panels.map(([label],i)=>'<a href="#panel'+i+'">'+(label==='경기 전 최근 5경기'?'최근 5경기':label)+'</a>').join('')+'</nav>'
+  content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
+  content+='<p class="note33">2026.12.15 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
+  main.insertAdjacentHTML('beforeend',content+links)
+ }catch{
+  main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)
+ }
+})()

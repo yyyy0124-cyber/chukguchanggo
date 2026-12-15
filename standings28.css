@@ -70,3 +70,7 @@ html body .board-rank28 .refs28 a{font-weight:680;color:var(--cc-key)}
  html body #sg-home #match-centre .head21 a{font-size:11px;white-space:nowrap}
 }
 html body.cc-site:has(#sg-home:not([hidden])) :is(#main-navigation,#sg-bottomnav):has([data-nav=matches].on) a[data-nav=home]:not(:hover){box-shadow:none!important;color:#c4d5ce!important}
+
+html body.cc-site a:is(.club28,.m-row,.match26){color:var(--cc-fg);text-decoration:none}
+html body.cc-site a:is(.club28,.m-row,.match26):is(:hover,:focus-visible){color:var(--cc-key);background:var(--cc-soft);border-radius:6px}
+@media(max-width:359px){html body #match-centre .m-row b:has(>.fixture-mark31){font-size:12px;gap:4px;text-wrap:balance}}

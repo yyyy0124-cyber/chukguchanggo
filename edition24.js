@@ -105,11 +105,11 @@
     }
     const league=window.ccLeagueData?.leagues?.[0]
     const next=league?.next.find(row=>Date.parse(row[0]+':00+09:00')>Date.now())
-    for(const [date,h,a,x,y] of league?.results||[]){
+    for(const [date,h,a,x,y,,mid] of league?.results||[]){
       if(cards.length>=(next?2:3))break
-      add(h,a,x+' : '+y,date+' 종료','#match-centre','EPL')
+      add(h,a,x+' : '+y,date+' 종료',mid?'/match/?game='+mid:'#match-centre','EPL')
     }
-    if(next)add(next[1],next[2],next[0].slice(11,16),next[0].slice(5,10).replace('-','.')+' 예정','#match-centre','EPL',true)
+    if(next)add(next[1],next[2],next[0].slice(11,16),next[0].slice(5,10).replace('-','.')+' 예정',next[6]?'/match/?game='+next[6]:'#match-centre','EPL',true)
     rail.replaceChildren(...cards)
     markPage()
   }

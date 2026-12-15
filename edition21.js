@@ -162,8 +162,10 @@
     upcoming.setAttribute('aria-pressed',String(future))
     final.setAttribute('aria-pressed',String(!future))
     rows.replaceChildren()
-    for(const [when,h,a,hs,as,tag] of list.slice(0,expanded?list.length:5)){
-      const row=el('div',null,'m-row')
+    for(const [when,h,a,hs,as,tag,mid] of list.slice(0,expanded?list.length:5)){
+      const id=mid||[...l.next,...l.results].find(v=>v[1]===h&&v[2]===a&&v[0].slice(0,10)===when.slice(0,10))?.[6]
+      const row=el(id?'a':'div',null,'m-row')
+      if(id)row.href='/match/?game='+id
       const d=el('span',future?when.slice(5,10).replace('-','.'):when)
       d.append(el('small',future?when.slice(11,16):tag||'종료'))
       const teamCell=team=>{
@@ -182,9 +184,9 @@
     const old=Date.now()-Date.parse(data.checked+'T00:00:00+09:00')>7*day
     const archived=old?'보관 기록 · ':''
     const dayLabel=fromFeed?stamp(m.gameAt).slice(0,16).replace('T',' '):archived+(future?data.checked:l.resultsChecked||data.checked)
-    const source=fromFeed?'ESPN':k?'K리그':'가디언'
-    const gameURL=fromFeed?'https://www.espn.com/soccer/schedule/_/league/'+l.id:k?'https://portal.kleague.com/main/schedule/calendar.do':src+(future?'fixtures':'results')
-    ft.replaceChildren(el('span',(future||fromFeed?'한국시간':'현지 날짜')+' · '+dayLabel+' 확인'),link(gameURL,source+' '+(future?'일정':'결과')+' ↗'))
+    const source=fromFeed?'ESPN':l.fixtureSource?'풋몹':k?'K리그':'가디언'
+    const gameURL=!fromFeed&&l.fixtureSource?l.fixtureSource:fromFeed?'https://www.espn.com/soccer/schedule/_/league/'+l.id:k?'https://portal.kleague.com/main/schedule/calendar.do':src+(future?'fixtures':'results')
+    ft.replaceChildren(el('span',('한국시간')+' · '+dayLabel+' 확인'),link(gameURL,source+' '+(future?'일정':'결과')+' ↗'))
     const fresh=m.table&&Date.now()-m.tableAt<1800000
     if(window.ccStandings28?.(ranks,l,fresh?m.table:null,fresh?stamp(m.tableAt).slice(0,10):null,m.games?.formEvents))return
     const table=el('table')
@@ -202,7 +204,7 @@
     ranks.replaceChildren(el('h3','리그 순위'),table,footer)
   }
   const ko=t=>window.fxName?.(t)||t
-  const team=t=>typeof t?.displayName==='string' && t.displayName.trim()?ko(t.displayName.trim()):''
+  const team=t=>Object.values(window.ccClubs30||{}).find(c=>c.uid===String(t?.id))?.short||(typeof t?.displayName==='string' && t.displayName.trim()?ko(t.displayName.trim()):'')
   const numeric=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^[+-]?\d+$/.test(v)?Number(v):NaN
   function standings(d,l){
     const groups=d.children||[]

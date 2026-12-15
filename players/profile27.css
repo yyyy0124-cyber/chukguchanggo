@@ -149,3 +149,8 @@ html[data-theme=dark] body.cc-profile #results .fm-dot{background:#86e7c0;border
 html[data-theme=dark] body.cc-profile #results .fm-chart [aria-pressed=true] .pf-bar{background:var(--cc-lime)}
 .cc-profile #results .pf-track:has(i:only-child[data-empty]){background:#ffffff38}
 .cc-profile .pf-roster summary{text-align:left}
+
+.cc-profile .record33{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:14px 4px;margin:14px 0;text-align:center;border-radius:14px;background:var(--cc-soft);font-size:clamp(11px,3.1vw,14px);color:var(--cc-fg)}
+.record33 b{display:block;margin-top:4px;font-size:clamp(13px,3.9vw,18px);font-variant-numeric:tabular-nums}
+.record33 div+div{border-left:1px solid var(--cc-line)}
+.cc-profile .pf-table th a{color:var(--cc-key);text-decoration:none}
