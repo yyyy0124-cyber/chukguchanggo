@@ -122,7 +122,8 @@ window.renderTransfers33=(root,portrait)=>{
  team.onchange=()=>{type.selectedIndex=0;preferAvailable();draw()}
  type.onchange=draw
  menu.append(team,type)
- const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'),link('/teams/','구단 찾기 →'))
+ const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'))
+ if(!document.querySelector('main .cc-title a[href="/teams/"]'))title.append(link('/teams/','구단 찾기 →'))
  root.append(title,actions,stage,menu,status,help,grid)
  const directory=window.ccClubs30
  if(directory&&location.pathname.startsWith('/transfer/')){

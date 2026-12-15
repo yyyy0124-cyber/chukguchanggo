@@ -30,7 +30,7 @@
     <div id="settings-panel" hidden><button type="button" data-theme-choice="light">화이트 모드</button><button type="button" data-theme-choice="dark">블랙 모드</button></div></div>
   </div>
 </div></header>
-<nav aria-label="주요 메뉴" id="main-navigation"><div class="cc-scroll"><ul><li><a href="/" data-nav="home">홈</a></li><li><a href="/#intl" data-nav="intl">해외축구</a></li><li><a href="/#domestic" data-nav="domestic">국내축구</a></li><li><a href="/#national" data-nav="national">국가대표</a></li><li><a href="/#transfer" data-nav="transfer">이적시장</a></li><li><a href="/#matches" data-nav="matches">일정·순위</a></li><li><a href="/players/korean/" data-nav="players">해외파</a></li><li><a href="/news/" data-nav="news">분석·칼럼</a></li><li><a href="/tools/" data-nav="tools">게임·도구</a></li><li><a href="/teams/" data-nav="teams">구단 찾기</a></li></ul></div></nav>
+<nav aria-label="주요 메뉴" id="main-navigation"><div class="cc-scroll"><ul><li><a href="/" data-nav="home">홈</a></li><li><a href="/#intl" data-nav="intl">해외축구</a></li><li><a href="/#domestic" data-nav="domestic">국내축구</a></li><li><a href="/#national" data-nav="national">국가대표</a></li><li><a href="/#transfer" data-nav="transfer">이적시장</a></li><li><a href="/#matches" data-nav="matches">일정·순위</a></li><li><a href="/players/korean/" data-nav="players">해외파</a></li><li><a href="/news/" data-nav="news">뉴스</a></li><li><a href="/tools/" data-nav="tools">게임·도구</a></li><li><a href="/teams/" data-nav="teams">구단 찾기</a></li></ul></div></nav>
 <nav aria-label="모바일 메뉴" id="sg-bottomnav"><a href="/" data-nav="home"><span>홈</span></a><a href="/#matches" data-nav="matches"><span>일정·순위</span></a><a href="/players/korean/" data-nav="players"><span>해외파</span></a><a href="/news/" data-nav="news"><span>뉴스</span></a><a href="/tools/" data-nav="tools"><span>게임·도구</span></a></nav>`
     const section=fallback.dataset.section
     for(const link of fragment.content.querySelectorAll('a[data-nav]')){
@@ -437,6 +437,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
 ;(()=>{
  'use strict'
  const icons={
+  book65:'M12 6q-5-4-10-1v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14',
+  find65:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
   home:'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1Z',
   matches:'M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2ZM7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',
   players:'M8 3l-6 3 2 6 3-1v10h10V11l3 1 2-6-6-3c-.7 4.1-7.3 4.1-8 0ZM10 10h4l-2 6',
@@ -525,28 +527,63 @@ window.ccExtraPlayers40=async(raw=false)=>{
   star.href='/?favorites=1';star.prepend(icon('star',17))
   document.getElementById('gs-wrap')?.before(star)
   if(innerWidth<=370&&document.getElementById('gsearch'))document.getElementById('gsearch').placeholder='축구 검색'
+  // Hide a top link on small screens only when the bottom bar offers the same destination.
+  const primary=new Map([...menu.querySelectorAll('a[data-nav]')].map(a=>[a.dataset.nav,a]))
+  for(const a of document.querySelectorAll('#sg-bottomnav a[data-nav]')){
+   const other=primary.get(a.dataset.nav)
+   if(other?.href===a.href)other.closest('li')?.classList.add('bottom65')
+  }
+  if(primary.has('news'))primary.get('news').textContent='뉴스'
   const more=make('button',null,'more42')
   more.type='button';more.setAttribute('aria-label','전체 메뉴');more.setAttribute('aria-haspopup','dialog')
+  more.setAttribute('aria-controls','directory65')
   more.append(icon('menu',21));menu.append(more)
   const box=make('dialog',null,'menu42'),top=make('div'),title=make('strong','전체 메뉴'),close=make('button')
-  box.setAttribute('aria-label','전체 메뉴')
+  box.id='directory65';box.setAttribute('aria-label','전체 메뉴')
   close.type='button';close.setAttribute('aria-label','메뉴 닫기');close.append(icon('close'))
-  const links=make('div',null,'short42')
-  for(const link of menu.querySelectorAll('a[data-nav]')){
-   const a=make('a',link.textContent.trim())
-   a.href=link.href;a.prepend(icon(link.dataset.nav))
-   if(link.getAttribute('aria-current')==='page')a.setAttribute('aria-current','page')
-   a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();box.close();link.click()}}
-   links.append(a)
+  const groups=[
+   ['홈·뉴스',['home','news','intl','domestic','national',['/mag/','매거진','book65']]],
+   ['경기·도구',['matches',['/live/','실시간 경기','live'],['/my/','내 일정','matches'],
+     ['/?favorites=1','관심 목록','star'],['/stats/','통계센터','rank'],'tools']],
+   ['선수·구단',['players',['/players/today/','오늘의 해외파','ball'],
+     ['/players/schedule/','해외파 일정','matches'],['/players/compare/','선수 비교','compare'],
+     ['/players/atlas/','선수 찾기','find65'],'teams','transfer',['/transfer/','이적 검색','find65']]]
+  ]
+  const rows=[],seen=new Set(),grid=make('div',null,'groups65')
+  for(const [label,items] of groups){
+   const section=make('div',null,'group65'),links=make('div',null,'short42')
+   section.setAttribute('role','group');section.setAttribute('aria-label',label)
+   for(const item of items){
+    const source=primary.get(item)
+    if(!source&&!Array.isArray(item))continue
+    const [url,text,name]=source?[source.href,source.textContent.trim(),item]:item
+    const a=make('a',text)
+    a.href=url
+    if(seen.has(a.href))continue
+    seen.add(a.href)
+    a.prepend(icon(name,18))
+    a.onclick=e=>{
+     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+     box.close()
+     if(source){e.preventDefault();source.click()}
+    }
+    rows.push({a,source})
+    links.append(a)
+   }
+   section.append(make('div',label,'caption65'),links)
+   grid.append(section)
   }
-  for(const [url,label,name] of [['/live/','실시간 경기','live'],['/?favorites=1','관심 목록','star'],['/players/today/','오늘의 해외파','players'],['/players/compare/','선수 비교','compare'],['/transfer/','이적 검색','transfer'],['/mag/','매거진','news']]){
-   const a=make('a',label);a.href=url;a.prepend(icon(name));links.append(a)
-  }
-  top.append(title,close);box.append(top,links);document.body.append(box)
+  top.append(title,close);box.append(top,grid);document.body.append(box)
   more.onclick=()=>{
-   for(const [i,a] of [...menu.querySelectorAll('a[data-nav]')].entries()){
-    if(a.getAttribute('aria-current')==='page')links.children[i].setAttribute('aria-current','page')
-    else links.children[i].removeAttribute('aria-current')
+   const here=new URL(location.href)
+   const active=rows.find(({source})=>source?.getAttribute('aria-current')==='page')
+   const exact=here.pathname==='/'?
+    (here.searchParams.get('favorites')==='1'&&!here.hash&&rows.find(({a})=>a.search==='?favorites=1')):
+    rows.find(({a})=>a.pathname===here.pathname)
+   const current=exact||active
+   for(const row of rows){
+    if(row===current)row.a.setAttribute('aria-current',exact||here.pathname==='/'?'page':'location')
+    else row.a.removeAttribute('aria-current')
    }
    box.showModal();box.scrollTop=0;close.focus({preventScroll:true})
   }

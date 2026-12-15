@@ -68,3 +68,4 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','tests/search62.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/touch63.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/routes64.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/menu65.py'],cwd=root,check=True)

@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     base='https://cc.test'
     p=ctx.new_page()
     def tab(name):
-        p.locator('#main-navigation [data-nav="'+name+'"]').first.click()
+        p.locator('#main-navigation [data-nav="'+name+'"]:visible,#sg-bottomnav [data-nav="'+name+'"]:visible').first.click()
         p.wait_for_selector('[data-view="'+name+'"]:not([hidden])',state='attached')
     def hub(name):
         p.wait_for_selector('[data-view="'+name+'"] .hub26')

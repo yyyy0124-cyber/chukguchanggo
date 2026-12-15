@@ -385,3 +385,38 @@ html body.cc-site main a.story64 small{font-size:12px;font-weight:700;color:var(
 html body.cc-site main a.story64 strong{grid-column:1;font-size:16px;color:var(--cc-fg)}
 html body.cc-site main a.story64:after{content:'→';grid-area:1/2/3/3;color:var(--cc-key);font-size:20px}
 html body.cc-site main a.story64:hover strong{text-decoration:underline;text-underline-offset:3px}
+
+/* Keep each destination in one of the two visible mobile bars. */
+@media(max-width:760px){
+ html body.cc-site nav#main-navigation .cc-scroll ul li.bottom65:nth-child(n){display:none!important}
+ html body.cc-site nav#main-navigation .cc-scroll ul:has(.bottom65){--slice:20%}
+}
+@media(max-width:374px){
+ html body.cc-site nav#main-navigation .cc-scroll ul:has(.bottom65) li a{font-size:clamp(12px,3.8vw,14px)!important;letter-spacing:-.055em}
+}
+@media(min-width:761px) and (max-width:900px){
+ html body.cc-site nav#main-navigation .cc-scroll ul{gap:clamp(11px,calc(7vw - 41px),21px)!important}
+ html body.cc-site nav#main-navigation .cc-scroll ul li a{font-size:14px!important}
+}
+@media(min-width:1001px){
+ html body.cc-site nav#main-navigation .cc-scroll{padding-right:calc(var(--cc-pad) + 58px)!important}
+ html body.cc-site nav#main-navigation .more42{
+  display:grid;place-items:center;position:absolute;right:max(var(--cc-pad),calc((100% - var(--cc-width))/2 + var(--cc-pad)));top:0;
+  width:46px;height:46px;border:0;background:#0e191a;color:white;cursor:pointer
+ }
+ html body.cc-site nav#main-navigation .more42:hover{background:#20372b}
+}
+html body.cc-site .menu42#directory65{width:min(450px,95vw);max-height:90dvh;scroll-padding-top:66px}
+#directory65>div:first-child{z-index:1;border-bottom:1px solid var(--cc-line);padding:9px 12px 9px 17px}
+#directory65 .groups65{display:grid;gap:14px;padding:13px 15px 18px}
+#directory65 .caption65{font:750 13px/1.4 var(--cc-font);color:var(--cc-sub);margin:0 0 6px 2px}
+html body.cc-site #directory65 .short42{padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+html body.cc-site #directory65 .short42 a{
+ min-height:45px;box-sizing:border-box;gap:8px;padding:8px 10px;word-break:keep-all;border:1px solid transparent
+}
+html body.cc-site #directory65 .short42 a[aria-current]{border-color:var(--cc-key)}
+#directory65 :is(a,button):focus-visible{outline:2px solid var(--cc-key);outline-offset:-2px}
+@media(min-width:900px){
+ html body.cc-site .menu42#directory65{width:min(980px,94vw)}
+ #directory65 .groups65{grid-template-columns:repeat(3,minmax(0,1fr));padding:20px;gap:20px}
+}
