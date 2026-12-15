@@ -1,7 +1,7 @@
 {
-  "name": "축구창고 — 축구 팬의 창고",
+  "name": "축구창고",
   "short_name": "축구창고",
-  "description": "축구 도구 60여 종 · 30분마다 갱신되는 축구 뉴스 · 익명 토론방",
+  "description": "축구 경기 일정과 결과, 순위, 선수 기록과 경기 해설",
   "start_url": "/?utm_source=pwa&utm_medium=app",
   "scope": "/",
   "display": "standalone",
@@ -25,6 +25,21 @@
       "src": "/favicon.png?v=23",
       "sizes": "128x128",
       "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "일정·순위",
+      "url": "/#matches"
+    },
+    {
+      "name": "뉴스센터",
+      "url": "/news/"
+    },
+    {
+      "name": "선수 찾기",
+      "url": "/players/atlas/"
     }
   ]
 }

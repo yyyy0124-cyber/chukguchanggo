@@ -20,7 +20,7 @@
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
-  const games=await fetchData('/match/games.json?v=33')
+  const games={...await fetchData('/match/games.json?v=33'),...window.ccPulse?.games}
   let key=params.get('game'),player,record
   if(params.has('player')){
    const ps=(await fetchData('/players/overseas.json')).players
@@ -48,7 +48,14 @@
   if(!Object.hasOwn(games,key))throw Error()
   const [t,a,b,score,c,r,path]=games[key],home=clubs[a],away=clubs[b],done=score.length>0
   const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
-  const detail=(await fetchData('/match/'+c+'.json?v=33'))[key]||{}
+  const records=await fetchData('/match/'+c+'.json?v=33'),detail=records[key]||{}
+  if(done&&!detail.l&&/^\d+$/.test(key)){
+   try{Object.assign(detail,await fetchData('/pulse/reports/'+key+'.json'))}catch{}
+  }
+  if(window.ccPulse&&(!done||!detail.prior)){
+   detail.prior=[a,b].map(i=>ccPulse.played(i,t).map(([,g])=>[g[0].slice(0,10),i===g[1]?g[2]:g[1],...(i===g[1]?g[3]:g[3].slice().reverse())]))
+   if(!detail.h?.length)detail.h=Object.values(games).filter(g=>g[0]<t&&g[3].length&&g.slice(1,3).includes(a)&&g.slice(1,3).includes(b)).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,5).map(g=>[g[0].slice(0,10),g[1]===a,...g[3]])
+  }
   layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue)
   let content=''
   if(player)content+='<div class="note33"><a href="/players/'+player.id+'/">'+esc(player.name)+' 기록 →</a>　'+esc(record.broadcast||record.status||'')+'</div>'
@@ -59,7 +66,7 @@
    return line(x+suffix,esc(name),y+suffix)+'<div class="g33"><i style="width:'+pct+'%"></i></div>'
   }).join('')
   if(stats)panels.push(['경기 기록',stats])
-  else if(c===away.code)panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>2026.12.15 정규리그 기준</small>'])
+  else if(c===away.code)panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>'+date(home.day||'2026-12-15')+' 정규리그 기준</small>'])
   if(detail.h?.length){
    const records=detail.h.map(([d,isHome,x,y])=>[d,isHome?x:y,isHome?y:x])
    const wins=records.filter(([,x,y])=>x>y).length,draw=records.filter(([,x,y])=>x===y).length
@@ -67,11 +74,13 @@
   }else panels.push(['상대 전적','<p>이 경기 전 두 팀의 맞대결 기록을 확인하지 못했습니다.</p>'])
   if(detail.prior?.length)panels.push(['경기 전 최근 5경기','<div class="pairs33">'+detail.prior.map((v,j)=>'<div><h3>'+esc((j?away:home).name)+'</h3>'+form(v.slice().reverse().map(([d,i,x,y])=>[d,clubs[i].name,x,y]))+'</div>').join('')+'</div>'])
   if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(name)+'</div>').join('')+'</div>').join('')+'</div>'])
-  else panels.push(['선발 명단','<p>'+(done?'확인된 선발 명단이 없습니다.':'선발 발표 전에는 예상 명단을 표시하지 않습니다. 이후 변경 사항은 경기 출처에서 확인하세요.')+'</p>'])
+  else panels.push(['선발 명단','<p>'+(done?'확인된 선발 명단이 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>'])
   content+='<nav class="near33">'+panels.map(([label],i)=>'<a href="#panel'+i+'">'+(label==='경기 전 최근 5경기'?'최근 5경기':label)+'</a>').join('')+'</nav>'
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
-  content+='<p class="note33">2026.12.15 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
+  content+='<p class="note33">'+date(window.ccPulse?.games[key]?ccPulse.days[c]:'2026-12-15')+' 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
   main.insertAdjacentHTML('beforeend',content+links)
+  window.ccLive?.watch(key,games[key])
+  window.ccGameExtras?.(key,games[key],detail,games,records)
  }catch{
   main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)
  }

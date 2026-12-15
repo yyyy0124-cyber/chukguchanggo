@@ -23,6 +23,7 @@
   for(const card of cards){
    const key=card.pathname.split('/')[2],c=clubs[key]
    if(!c)continue
+   if(c.day)card.querySelector('span').textContent=c.rank[0]+'위 · '+c.rank[2]+'점'
    const wrap=node('div','club-tile30')
    card.before(wrap);wrap.append(card,follow.star(key,true));card.querySelector('b')?.prepend(mark(c.name))
   }
@@ -57,7 +58,8 @@
    const stat=node('span','',title);stat.append(node('b','',val));record.append(stat)
   }
  }
- drawRank(c.rank,'2026-12-15')
+ drawRank(c.rank,c.day||'2026-12-15')
+ window.ccPulse?.club(main,id)
  // Accept a newer table only when it belongs to the same regular season and identifies the same club.
  if(c.uid&&id!=='lafc'&&!c.code.startsWith('kor.')){
   fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+c.code+'/standings',{signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{

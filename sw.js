@@ -1,25 +1,38 @@
-// 축구창고 PWA 서비스워커 — 같은 도메인만 개입, 네트워크 우선(항상 최신) + 오프라인 캐시 폴백
-var CACHE = "chukgu-v13-images-0915";
-var ASSETS = ["/media-home.css?v=0914-release1","/media-edition.css?v=0914-release1","/media-edition.js?v=0915-structure4","/transfer-news.js?v=0914-release1","/community-security-config.js?v=0914-release1","/community-security.js?v=0914-release1","/board-categories.js?v=0914-release1", "/community.css?v=0914-release1", "/", "/index.html", "/internal.css?v=0908-review1", "/internal.js?v=0915-content2", "/homepage.css?v=0908", "/news-filters.js?v=0908-filter1", "/homepage.js?v=0915-structure4", "/logo_header.png", "/favicon.png", "/icon-192.png", "/manifest.json"];
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
-});
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
-});
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
-  var u = new URL(e.request.url);
-  if (u.origin !== self.location.origin) return; // 뉴스 API 등 외부 요청은 건드리지 않음
-  e.respondWith(
-    fetch(e.request).then(function (r) {
-      var clone = r.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
-      return r;
-    }).catch(function () {
-      return caches.match(e.request).then(function (m) { return m || caches.match("/index.html"); });
-    })
-  );
-});
+const CACHE='chukgu-v34'
+const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png','/players/atlas/','/news/']
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE)
+ await Promise.allSettled(shell.map(p=>cache.add(p)))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await Promise.all((await caches.keys()).filter(k=>k.startsWith('chukgu-')&&k!==CACHE).map(k=>caches.delete(k)))
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',e=>{
+ const req=e.request,u=new URL(req.url)
+ if(req.method!=='GET'||u.origin!==location.origin||req.headers.has('range'))return
+ const page=req.mode==='navigate'
+ if(!page&&!/\.(?:css|js|json|woff2)$/.test(u.pathname)&&!/^\/icon-\d+\.png$/.test(u.pathname))return
+ const key=page?u.pathname:req
+ e.respondWith((async()=>{
+  try{
+   const res=await fetch(req)
+   if(res.ok&&!res.redirected&&!/no-store|private/i.test(res.headers.get('Cache-Control')||'')){
+    const copy=res.clone()
+    e.waitUntil(caches.open(CACHE).then(c=>c.put(key,copy)).catch(()=>{}))
+   }
+   return res
+  }catch{
+   const cached=await caches.match(key,{cacheName:CACHE})
+   if(cached)return cached
+   if(!page)return Response.error()
+   return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축구창고</title><body style="margin:12vh 8%;background:#0b1918;color:#fff;font:17px system-ui"><h1>축구창고</h1><p>이 페이지를 불러오려면 인터넷 연결이 필요합니다.</p><a href="/" style="color:#ccff54">홈으로</a></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8'},status:503})
+  }
+ })())
+})
+self.addEventListener('notificationclick',e=>{
+ e.notification.close()
+ const u=new URL(e.notification.data?.url||'/',location.origin)
+ if(u.origin===location.origin)e.waitUntil(clients.openWindow(u.href))
+})

@@ -96,7 +96,7 @@
   const ref=(href,label)=>{
    const a=el('a','',label+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';footer.append(a)
   }
-  const date=live?stamp:source.day
+  const date=live?stamp:l.checked||source.day
   footer.append(el('span','',date.replaceAll('-','.')+' 기준'))
   if(korean)ref('https://www.kleague.com/record/team.do','K리그')
   else {

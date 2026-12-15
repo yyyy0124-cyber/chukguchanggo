@@ -183,7 +183,7 @@
     more.setAttribute('aria-expanded',String(expanded))
     const old=Date.now()-Date.parse(data.checked+'T00:00:00+09:00')>7*day
     const archived=old?'보관 기록 · ':''
-    const dayLabel=fromFeed?stamp(m.gameAt).slice(0,16).replace('T',' '):archived+(future?data.checked:l.resultsChecked||data.checked)
+    const dayLabel=fromFeed?stamp(m.gameAt).slice(0,16).replace('T',' '):archived+(future?l.checked||data.checked:l.resultsChecked||data.checked)
     const source=fromFeed?'ESPN':l.fixtureSource?'풋몹':k?'K리그':'가디언'
     const gameURL=!fromFeed&&l.fixtureSource?l.fixtureSource:fromFeed?'https://www.espn.com/soccer/schedule/_/league/'+l.id:k?'https://portal.kleague.com/main/schedule/calendar.do':src+(future?'fixtures':'results')
     ft.replaceChildren(el('span',('한국시간')+' · '+dayLabel+' 확인'),link(gameURL,source+' '+(future?'일정':'결과')+' ↗'))
@@ -225,31 +225,6 @@
     if(sameSeason&&archive&&rows.some(r=>{const old=archive.find(x=>x[5]===r[6]);return !old||old[1]>r[2]}))return
     return rows.map(r=>r.slice(1))
   }
-  function scoreboard(d){
-    const next=[],results=[],formEvents=[],seen=new Set(),now=Date.now()
-    for(const event of d.events||[]){
-      const c=event.competitions?.[0],state=c?.status?.type||event.status?.type
-      const date=Date.parse(event.date)
-      if(!c||!state||!Number.isFinite(date)||date<now-10*day||date>now+22*day)continue
-      const home=c.competitors?.find(t=>t.homeAway==='home'),away=c.competitors?.find(t=>t.homeAway==='away')
-      const h=team(home?.team),a=team(away?.team),key=[date,h,a].join('/')
-      if(!h||!a||seen.has(key))continue
-      seen.add(key)
-      if(state.state==='pre'&&state.name==='STATUS_SCHEDULED'&&date>now&&c.timeValid!==false){
-        next.push([stamp(date).slice(0,16),h,a])
-      }else if(state.completed&&state.state==='post'&&date<=now&&/FULL_TIME|FINAL|END_OF|FT|PENALTIES|AET/.test(state.name)){
-        const goals=[numeric(home.score),numeric(away.score)]
-        if(goals.every(g=>Number.isInteger(g)&&g>=0)){
-          results.push([stamp(date).slice(0,10),h,a,...goals])
-          if(stamp(date).slice(0,10)>window.ccTables28?.day)formEvents.push([date,String(home.team.id),String(away.team.id),...goals])
-        }
-      }
-    }
-    next.sort((a,b)=>a[0].localeCompare(b[0]))
-    results.sort((a,b)=>b[0].localeCompare(a[0]))
-    for(const r of results)r[0]=r[0].slice(5).replace('-','.')
-    return {next,results,formEvents:formEvents.sort((a,b)=>a[0]-b[0])}
-  }
   async function refresh(l,section=false){
     const m=models.get(l.id)
     if(l.id==='kor.2'||document.hidden||(!section&&home.hidden)||Date.now()-m.checked<600000)return
@@ -262,11 +237,6 @@
       return r.json()
     }
     await Promise.allSettled([
-      request('site/'+path+'scoreboard?dates='+dayID(-10)+'-'+dayID(22)+'&limit=150').then(d=>{
-        const games=scoreboard(d)
-        if(!games.next.length&&!games.results.length)return
-        m.games=games;m.gameAt=Date.now()
-      }),
       request(path+'standings').then(d=>{
         const table=standings(d,l)
         if(table){m.table=table;m.tableAt=Date.now()}
@@ -284,7 +254,7 @@
     const fresh=m.table&&Date.now()-m.tableAt<1800000
     const recent=m.games?.results.length&&Date.now()-m.gameAt<1800000
     return {...l,...games(l),table:fresh?m.table.slice(0,5):l.table,fullTable:fresh?m.table:null,formEvents:m.games?.formEvents,
-      checked:fresh?stamp(m.tableAt).slice(0,10):data.checked,liveTable:!!fresh,liveResults:!!recent,liveNext:!!m.games?.next.length&&Date.now()-m.gameAt<1800000}
+      checked:fresh?stamp(m.tableAt).slice(0,10):l.checked||data.checked,liveTable:!!fresh,liveResults:!!recent,liveNext:!!m.games?.next.length&&Date.now()-m.gameAt<1800000}
   }
   function tick(){
     if(document.hidden||home.hidden)return
@@ -292,6 +262,7 @@
     render()
     refresh(league)
   }
+  document.addEventListener('cc-live-final',render)
   mode=games(league).next.length?'next':'results'
   render()
   refresh(league)
