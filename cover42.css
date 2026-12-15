@@ -176,3 +176,13 @@ html body #sg-home #hub47 h3{font-size:14px!important;min-height:0!important;lin
 /* Reserve the switch row before enhancing the static navigation. */
 html body.cc-site #sg-home>.nav52.home52{margin-top:51px}
 #sg-home #focus24[aria-busy=true] a{color:inherit}
+
+/* Leave space for desktop cards while the roster and live data are in flight. */
+@media(min-width:681px){
+ #sg-home #focus24[aria-busy=true]{min-height:228px}
+}
+@media(min-width:941px){
+ #sg-home #focus24:has(+ #my-home[hidden]:empty){margin-bottom:82px}
+ #sg-home #match-centre:not([data-mode])>.head21{margin-bottom:78px!important}
+ #sg-home #match-centre:not([data-mode]),#sg-home #match-centre[data-mode=day]:not(:has(#board38)){min-height:426px}
+}

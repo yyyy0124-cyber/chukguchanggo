@@ -71,6 +71,9 @@
  const observers=[]
  let lcp=null,cls=types.includes('layout-shift')?0:null,start=0,last=0,batch=0
  let interrupted=document.hidden,done=false
+ // Save only fixed area codes. Never collect titles, selectors, names or URLs.
+ const areas=['#cc-head,#main-navigation','#lead42 .press','#matchrail42','.switch52,.home52','#focus24','#my-home','#match-centre','#sg-newslinks-sec,#analysis21','#sg-home']
+ let biggest=0,moved=[]
  const interrupt=()=>{interrupted=true}
  function observe(type,record){
   if(!types.includes(type))return
@@ -81,6 +84,10 @@
  observe('largest-contentful-paint',e=>{if(!box.contains(e.element))lcp=e.startTime})
  observe('layout-shift',e=>{
   if(e.hadRecentInput)return
+  if(e.value>biggest){
+   biggest=e.value
+   moved=[...new Set((e.sources||[]).map(s=>areas.findIndex(q=>s.node?.closest?.(q))).filter(i=>i>=0))].slice(0,3)
+  }
   if(!last||e.startTime-last>=1000||e.startTime-start>=5000){batch=0;start=e.startTime}
   last=e.startTime
   batch+=e.value
@@ -105,7 +112,7 @@
   const count=ext=>files.filter(e=>new URL(e.name).pathname.endsWith(ext)).length
   const json=files.filter(e=>new URL(e.name).pathname.endsWith('.json')).map(e=>e.name)
   const sample={at:Date.now(),width:innerWidth,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null,
-   lcp,cls,requests:files.length,bytes:files.reduce((sum,e)=>sum+e.transferSize,0),js:count('.js'),css:count('.css'),repeats:json.length-new Set(json).size}
+   lcp,cls,moved,requests:files.length,bytes:files.reduce((sum,e)=>sum+e.transferSize,0),js:count('.js'),css:count('.css'),repeats:json.length-new Set(json).size}
   try{
    sessionStorage.setItem(key,JSON.stringify(sample))
    status.textContent='홈 속도 측정 완료'

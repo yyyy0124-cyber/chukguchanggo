@@ -361,6 +361,9 @@
   }))
   $('when59').textContent=new Date(m.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · 한국시간 · 폭 '+m.width+'px'
   $('counts59').textContent='홈 요청 '+m.requests+'건 · JS '+m.js+'개 · CSS '+m.css+'개 · 같은 JSON 주소 재요청 '+m.repeats+'건'
+  const areas=['상단 메뉴','대표 기사','주요 경기','바로가기','해외파 포커스','관심 설정','경기 일정','뉴스·해설','홈 본문']
+  const labels=Array.isArray(m.moved)?m.moved.filter(i=>Number.isInteger(i)&&i>=0&&i<areas.length).map(i=>areas[i]):[]
+  $('moved59').textContent=labels.length?'가장 큰 화면 밀림 때 움직인 영역 · '+labels.join(', '):m.cls===0?'측정 중 화면 밀림 없음':''
   $('sample59').hidden=false
  }
  $('erase59').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}draw()}
