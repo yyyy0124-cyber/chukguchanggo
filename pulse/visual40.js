@@ -1,33 +1,59 @@
 (()=>{
  const el=(tag,value,cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=value;return n}
  function preview(r,box){
-  if(!r.form?.some(Boolean)&&!r.h2h?.length)return
-  const p=el('section','','insight40')
-  p.append(el('strong','경기 프리뷰'))
-  const wins=[]
-  for(const [side,f] of (r.form||[]).entries()){
-   const row=el('div',r.names[side],'form40'),marks=el('span','')
-   for(const v of f){
+  if(!r.form?.some(Boolean)&&!r.h2h?.length&&!r.out?.length)return
+  const p=el('section','','insight40 preview46')
+  const header=el('div','','pvtitle46')
+  header.append(el('strong','경기 프리뷰'),el('small',r.local?'최근 리그 기준':'경기 전 기록'))
+  p.append(header)
+  const streaks=[]
+  for(const [i,name] of r.names.entries()){
+   const seq=Array.from(r.form?.[i]||'').filter(x=>'WDL'.includes(x)).slice(-5)
+   const row=el('div',name,'form40'),marks=el('span','')
+   for(const v of seq){
     const mark=el('i',({W:'승',L:'패',D:'무'})[v]);mark.dataset.v=v;marks.append(mark)
    }
-   wins.push([...f].filter(x=>x==='W').length)
+   if(!seq.length)marks.append(el('small','기록 대기'))
+   const won=seq.filter(v=>v==='W').length,draw=seq.filter(v=>v==='D').length
+   if(seq.length)marks.setAttribute('aria-label',won+'승 '+draw+'무 '+(seq.length-won-draw)+'패')
    row.append(marks);p.append(row)
+   let length=0
+   for(const v of seq.reverse()){if(v!==seq[0])break;length++}
+   if(length>=2)streaks.push(name+' '+length+({W:'연승',D:'경기 연속 무승부',L:'연패'})[seq[0]])
   }
-  if(wins.length)p.append(el('small','최근 경기 · 오른쪽이 최신'))
-  let focus=''
-  if(r.h2h?.length){
-   const h=r.h2h,w=h.filter(([a,b])=>a>b).length,d=h.filter(([a,b])=>a===b).length
-   p.append(el('p','최근 맞대결 '+h.length+'경기 · '+r.names[0]+' 기준 '+w+'승 '+d+'무 '+(h.length-w-d)+'패'))
-   const [a,b]=h[0]
-   focus=a===b?'직전 맞대결은 '+a+'–'+b+' 무승부였습니다. 이번에는 어느 팀이 승부를 가를까요?':r.names[+(a>b)]+'의 설욕전입니다. 지난 맞대결은 '+r.names[+(b>a)]+'의 '+Math.max(a,b)+'–'+Math.min(a,b)+' 승리였습니다.'
+  if(r.form?.some(Boolean))p.append(el('small','최근 최대 5경기 · 오른쪽이 최신'))
+  const games=(r.h2h||[]).slice(0,5)
+  if(games.length){
+   const wins=games.filter(([a,b])=>a>b).length,draws=games.filter(([a,b])=>a===b).length
+   const row=el('div','','pvduel46')
+   const bar=el('div','','pvbar46')
+   for(const n of [wins,draws,games.length-wins-draws]){
+    const seg=el('i','');seg.style.flexGrow=n;bar.append(seg)
+   }
+   row.append(el('b','최근 맞대결 '+games.length+'경기'),bar)
+   const legends=el('div','','pvlegend46')
+   legends.append(el('span',r.names[0]+' '+wins+'승'),el('span',draws+'무'),el('span',r.names[1]+' '+(games.length-wins-draws)+'승'))
+   row.append(legends);p.append(row)
   }
-  if(r.form?.every(f=>f.length>=3)){
-   const i=+(wins[1]>wins[0]),f=r.form[i]
-   if(f.endsWith('WW'))focus=r.names[i]+'의 연승이 이어질까요? 최근 '+f.length+'경기에서 '+wins[i]+'승을 거뒀습니다.'
-   else if(!focus)focus=r.names[0]+'의 최근 '+r.form[0].length+'경기 성적은 '+wins[0]+'승입니다. 홈에서 승수를 더할 수 있을까요?'
+  if(streaks.length)p.append(el('p',streaks.join(' · '),'pvnote46'))
+  else if(games.length)p.append(el('p','직전 맞대결　'+r.names[0]+' '+games[0].join(' – ')+' '+r.names[1],'pvnote46'))
+  if(r.out?.length){
+   const a=el('button','부상·징계 정보 '+r.out.length+'명 보기 ↓','pvout46');a.type='button'
+   a.onclick=()=>{
+    const list=box.querySelector('[data-slot=out]')
+    if(list){list.open=true;list.scrollIntoView({block:'start'});list.querySelector('summary')?.focus({preventScroll:true})}
+   }
+   p.append(a)
   }
-  if(focus)p.append(el('p','관전 포인트 · '+focus))
   box.append(p)
+ }
+ window.ccPreview46=(names,d,host)=>{
+  if(!host||document.getElementById('report38'))return
+  const form=d.prior?.map(group=>group.slice(-5).map(([,,a,b])=>a>b?'W':a===b?'D':'L').join(''))
+  const h2h=d.h?.slice().sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5).map(([,isHome,a,b])=>isHome?[a,b]:[b,a])
+  const shell=el('div','','local46')
+  preview({names,form,h2h,local:true},shell)
+  if(shell.childElementCount)host.before(shell)
  }
  function chart(r,box){
   const shots=r.shots?.filter(s=>[0,1].includes(s[0])&&s[1]>=0&&s[1]<=105&&s[2]>=0&&s[2]<=68&&s[3]>=0&&s[3]<=150)

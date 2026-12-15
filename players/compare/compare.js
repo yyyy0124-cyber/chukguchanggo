@@ -37,10 +37,11 @@ function comparisonTools(){
  }
  function atlas(p){
    const [apps,goals,assists,minutes]=p.stats,starts=p.profile?.starts
-   const games=p.recent.slice(0,5).map(([date,opponent,score,minutes,goals,assists,key])=>({
+   const registered=Array.isArray(p.form?.games)&&p.form.games.length>0
+   const games=registered?p.form.games:p.recent.slice(0,5).map(([date,opponent,score,minutes,goals,assists,key])=>({
     date,opponent,score:score.join('–'),minutes,goals,assists,rating:Number(p.profile?.ratings?.[key])||null,competition:'공식전',status:'출전'
    }))
-   return {id:p.id,extra:true,name:p.name,club:p.clubKo||p.club,league:p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos||'–',apps,starts:valid(starts)?starts:null,subs:valid(starts)&&valid(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games}}
+   return {id:p.id,extra:true,registered,name:p.name,club:p.clubKo||p.club,league:p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos||'–',apps,starts:valid(starts)?starts:null,subs:valid(starts)&&valid(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games}}
  }
  function radar(a,b,players){
    const data=players.map(season),pair=[season(a),season(b)]
@@ -101,13 +102,65 @@ function comparisonTools(){
    <p class="hint">${seasonNote}</p><div class="panel">${league}</div>
    <p class="hint">공격P는 골과 도움의 합이에요. 90분당 수치는 공격포인트를 출전 시간으로 나눈 뒤 90을 곱해 계산해요. 막대 길이는 각 항목의 큰 값에 맞췄어요. 미확인 값은 —로 표시해요.</p>
    <p class="stamp">${side.map(p=>h(p.name)+' '+date(p.checked)).join('　·　')} 기준</p></section>
-   <section id="recent"><h2>최근 5경기</h2><p class="hint">${side.some(p=>p.extra)?side.map(p=>h(p.name)+(p.extra?' · 최근 출전 경기':' · 소속팀 최근 경기')).join(' · ')+' 기준입니다.':'소속팀의 최근 공식전 기준으로 컵대회도 포함해요.'} 평점은 풋몹이 점수를 제공한 경기만 평균을 냈어요.</p>
+   <section id="recent"><h2>최근 5경기</h2><p class="hint">${side.some(p=>p.extra)?side.map(p=>h(p.name)+(p.extra&&!p.registered?' · 최근 출전 경기':' · 소속팀 최근 경기')).join(' · ')+' 기준입니다.':'소속팀의 최근 공식전 기준으로 컵대회도 포함해요.'} 평점은 풋몹이 점수를 제공한 경기만 평균을 냈어요.</p>
    ${forms.some(f=>!f||f.games.length<5)?'<p class="hint">일부 경기 기록을 확인하고 있어요.</p>':''}
    <div class="panel">${recent}</div>
    <h3>경기별 출전과 평점</h3><p class="hint">최근 경기부터 소속팀 점수를 먼저 표시해요.</p>
    <div class="panel">${legend()}${history}<nav class="links" aria-label="선수별 상세 기록">${links}</nav></div></section>`}
  }
  return {roster,pair,href,render,season,form,h,atlas}
+}
+function trends(host,tools,players){
+ const forms=players.map(tools.form)
+ if(!forms.some(f=>f?.games.length))return
+ const create=(tag,value,cls)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n}
+ const chart=create('div',null,'trend46'),head=create('div',null,'trendKeys46')
+ const tabs=create('div',null,'trendTabs46'),bars=create('div',null,'trendBars46'),info=create('div',null,'trendInfo46')
+ const keys=['평점','출전 시간','공격포인트']
+ let metric=0,slot=4
+ info.setAttribute('role','status')
+ players.forEach(p=>head.append(create('b',p.name)))
+ const gamesAt=i=>forms.map(f=>f?.games[4-i])
+ const value=(g,f)=>!g||!f?.played(g)?null:metric===0?(f.rated(g)?Number(g.rating.toFixed(1)):null):metric===1?g.minutes:Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+g.assists:null
+ const unit=()=>['점','분','개'][metric]
+ function label(g,i){
+  const n=value(g,forms[i])
+  return !g?'기록 없음':!forms[i]?.played(g)?g.status:n==null?'기록 없음':n+unit()
+ }
+ function select(j){
+  slot=j
+  Array.from(bars.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)))
+  info.replaceChildren()
+  gamesAt(j).forEach((g,i)=>{
+   const line=create('div')
+   line.append(create('b',players[i].name),create('span',g?g.date.slice(5).replace('-','.')+' '+(window.ccKo44?.(g.opponent)||g.opponent)+'전':'–'),create('strong',label(g,i)))
+   info.append(line)
+  })
+ }
+ function draw(m){
+  metric=m
+  Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)))
+  const max=Math.max([10,90,1][m],...forms.flatMap(f=>f?.games.map(g=>value(g,f)??0)||[]))
+  bars.replaceChildren()
+  for(let i=0;i<5;i++){
+   const b=create('button'),duo=create('span'),games=gamesAt(i)
+   b.type='button';b.onclick=()=>select(i)
+   const when=i===4?'최신':(4-i)+'경기 전'
+   b.setAttribute('aria-label',when+' · '+games.map((g,j)=>players[j].name+' '+label(g,j)).join(', '))
+   games.forEach((g,j)=>{
+    const n=value(g,forms[j]),bar=create('i')
+    if(Number.isFinite(n)){bar.style.height=(n*100/max)+'%';if(n===0)bar.className='zero46'}
+    else bar.className='missing46'
+    duo.append(bar)
+   })
+   b.append(duo,create('small',when))
+   bars.append(b)
+  }
+  select(slot)
+ }
+ keys.forEach((k,i)=>{const b=create('button',k);b.type='button';b.onclick=()=>draw(i);tabs.append(b)})
+ chart.append(head,tabs,bars,info,create('small','각 선수의 경기 순서대로 비교해요. 점선은 미출전 또는 기록 없음, 짧은 실선은 0입니다.'))
+ host.querySelector('.panel').before(chart);draw(metric)
 }
 function startComparison(){
  const tools=comparisonTools(),el=id=>document.getElementById(id)
@@ -139,6 +192,7 @@ function startComparison(){
    choices()
    el('bios').innerHTML=html.bio
    el('stats').innerHTML=html.content
+   trends(el('recent'),tools,pair)
    const btn=document.querySelector('.radar39 button')
    if(btn)btn.onclick=()=>{
      const chart=el('chart39')

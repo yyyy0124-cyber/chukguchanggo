@@ -5,7 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    # Published stories and match-centre updates also refresh the feed.
+    # Exclude generated snapshots so a collector push cannot retrigger itself.
+    paths: ['discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 concurrency:
@@ -32,7 +34,14 @@ jobs:
           echo "실행 유형 $GITHUB_EVENT_NAME · $(TZ=Asia/Seoul date '+%F %R') 한국시간" >> "$GITHUB_STEP_SUMMARY"
       - name: Collect matches
         id: collect
-        run: python3 -B _editorial/matchday.py
+        run: |
+          set -eu
+          if ! python3 -B _editorial/matchday.py; then
+            echo '::warning::First collection failed. Retrying the last verified snapshot.'
+            sleep 20
+            git restore --worktree -- pulse/lineups.json pulse/quality41.json
+            python3 -B _editorial/matchday.py
+          fi
       - name: Audit scores, times and player registration
         run: python3 -B _editorial/check41.py
       - name: Save verified changes

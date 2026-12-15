@@ -117,6 +117,15 @@
   const models=new Map()
   let league=data.leagues[0],mode='next',expanded=false
   const labels={'eng.1':'EPL','kor.1':'K리그1','kor.2':'K리그2','esp.1':'라리가','ger.1':'분데스리가','ita.1':'세리에 A','fra.1':'리그 1'}
+  const icons={"eng.1":47,"esp.1":87,"ger.1":54,"ita.1":55,"fra.1":53,"kor.1":9080,"kor.2":9116,"42":42,"73":73,"130":130,"223":223}
+  function icon(btn,id){
+   if(!icons[id])return
+   const img=el('img')
+   img.alt='';img.width=22;img.height=22;img.decoding='async';img.loading='lazy'
+   img.onerror=()=>img.remove()
+   img.src='/assets/competitions/'+icons[id]+'.png'
+   btn.prepend(img)
+  }
   for(const l of data.leagues){
     models.set(l.id,{checked:0})
     const b=key(labels[l.id],l===league,()=>{
@@ -129,7 +138,7 @@
       refresh(l)
       if(typeof window.gtag==='function')window.gtag('event','league_select',{league:l.id})
     })
-    b.setAttribute('aria-label',l.name)
+    icon(b,l.id);b.setAttribute('aria-label',l.name)
     group.append(b)
   }
   let cup=null,pending,epoch=0,groupIndex=0
@@ -154,7 +163,7 @@
      if(ticket===epoch)rows.replaceChildren(link('https://www.fotmob.com/leagues/'+id+'/overview','대회 원자료 확인 ↗'))
     }
    })
-   b.dataset.cup=id;b.setAttribute('aria-label',title);group.append(b)
+   icon(b,id);b.dataset.cup=id;b.setAttribute('aria-label',title);group.append(b)
   }
   function drawCup(){
    const {id,title,data:d}=cup

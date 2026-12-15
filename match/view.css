@@ -71,3 +71,7 @@ html body.cc-site #detail33 .jump44 a:is([aria-current],:hover,:focus-visible){b
 @media(max-width:360px){#detail33 .league44{font-size:12px}#detail33 .duo33>b{font-size:28px}#detail33 .duo33 strong{font-size:13px}#detail33 .jump44{gap:14px}}
 
 #detail33 .jump44:first-of-type a:first-child:not(:has(~[aria-current])){border-bottom-color:#35b588;color:inherit}
+
+#detail33 #instant44 [data-event]{border-inline-start:4px solid #10af77;padding-inline-start:10px;margin:6px 0}
+#detail33 #instant44 [data-event=red]{border-inline-start-color:#f15366}
+#detail33 #instant44 [data-event=sub]{border-inline-start-color:#5098e4}

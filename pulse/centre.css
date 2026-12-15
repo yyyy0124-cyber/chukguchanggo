@@ -26,3 +26,33 @@
 #hub39 summary{cursor:pointer;font-weight:700}
 #hub39 #more39 button{width:100%}
 @media(max-width:700px){#hub39 .group39{grid-template-columns:1fr}#hub39 .hero39{padding:17px 14px}}
+
+#hub39 .announce46{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#hub39 .last43[data-action]{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.55;flex-wrap:wrap}
+#hub39 .last43[data-action] span{flex:1;min-width:86px;overflow-wrap:anywhere;white-space:normal}
+#hub39 .last43[data-action] b{border-radius:6px;padding:3px 7px;background:#fff0ad;color:#694400}
+#hub39 .last43[data-action=goal] b{background:#baf6cf;color:#064227}
+#hub39 .last43[data-action=red] b{background:#ffdada;color:#841124}
+#hub39 .last43[data-action=sub] b{background:#daebff;color:#144381}
+#hub39 .new46{font-size:11px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+#hub39 .game39[data-change]{box-shadow:inset 0 0 0 2px #11a574}
+#hub39 .game39[data-change=red]{box-shadow:inset 0 0 0 2px #f45162}
+#hub39 .game39[data-change=sub]{box-shadow:inset 0 0 0 2px #448fdc}
+
+#hub39 .digest46{padding:15px;border:1px solid var(--line);background:var(--surface);border-radius:16px;margin-top:12px;font-size:13px}
+#hub39 .digestHead46{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#hub39 .digestHead46 h2{font-size:17px;margin:0}
+#hub39 .digest46 small,#hub39 .digest46 p{color:var(--sub);font-size:12px}
+#hub39 .digestGroup46{margin-top:12px}
+#hub39 .digestGroup46>strong{display:block;margin-bottom:4px;color:var(--sub)}
+#hub39 .drow46{display:grid;grid-template-columns:49px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-top:1px solid var(--line);min-height:52px;padding:7px 0;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#hub39 .drow46 span:last-child{text-align:right;font-weight:650}
+#hub39 .drow46 b,#hub39 .drow46 small{display:block}
+#hub39 .drow46 time{background:#dcf7e6;color:#0b533c;text-align:center;font-size:12px;font-weight:700;border-radius:6px;padding:4px 0}
+#hub39 .drow46[data-live] time{background:#beff65;color:#14352a}
+#hub39 .digestGroup46 summary{padding:10px 0}
+
+#hub39 .guide46{font-size:13px;color:var(--sub);line-height:1.7;border-top:1px solid var(--line);padding-top:12px}
+#hub39 .guide46 h2{color:var(--ink);font-size:15px;margin:0}
+#hub39 .guide46 p{margin:5px 0}
+#hub39 .guide46 a{text-decoration:underline}

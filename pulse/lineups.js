@@ -25,6 +25,7 @@
    const key=u.split('#').pop()
    if(/^\d+$/.test(key))fixtures.set(key,[t,a,b,y,code,r,u])
   }
+  window.ccLive?.registerCup?.(code,d)
   tick()
  }
  function paint(row){
@@ -116,23 +117,36 @@
     }
    }catch{}
    // The scheduled writer updates main independently of the Pages build.
-   for(const url of [origin+'?m='+Math.floor(Date.now()/60000),'/pulse/lineups.json']){
+   const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main'
+   const stale=data=>Object.entries(data).some(([k,r])=>{
+    const elapsed=delta([r?.t])
+    return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-80&&elapsed<=210&&Date.now()-Date.parse(r.checked)>600000
+   })
+   const sources=[origin+'?m='+bucket,'/pulse/lineups.json']
+   let last=0
+   try{last=Number(sessionStorage.getItem('cc.mirror46')||0)}catch{}
+   if(urgent&&Date.now()-last>300000)sources.push(mirror)
+   for(const url of sources){
+    if(url===mirror)try{sessionStorage.setItem('cc.mirror46',String(Date.now()))}catch{}
     try{
-     const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
+     const res=await fetch(url,{headers:url===mirror?{Accept:'application/vnd.github.raw+json'}:{},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
      if(!res.ok)continue
      const data=await res.json()
+     if(url===mirror&&(!data?._meta?.form||data.type==='file'))continue
      if(!data||typeof data!=='object'||Array.isArray(data)||data._meta&&!data._meta.form)continue
      for(const [key,next] of Object.entries(data)){
       const prev=records[key]
       if(!prev||!next?.t||!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
       if(Date.parse(prev.checked)>Date.parse(next.checked)||prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre')data[key]=prev
      }
-     if(url.startsWith('/')){
+     if(url===mirror||url.startsWith('/')){
       for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.checked||r?.discovered)>Date.parse(records[k].checked||records[k].discovered))records[k]=r
      }else records=data
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
+     update()
+     if(url!==mirror&&sources.includes(mirror)&&stale(records))continue
      break
     }catch{}
    }

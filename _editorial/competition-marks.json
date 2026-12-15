@@ -1,0 +1,60 @@
+{
+  "scope": "대회 선택 및 일정 식별용. 각 상표 권리는 원 권리자에게 있으며 별도 사용 허가를 확인하지 않음.",
+  "marks": {
+    "eng.1": {
+      "path": "/assets/competitions/47.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/47.png",
+      "sha256": "05dac67c405666b206c65fead5bcf7b75ff31c37af645e4dda37de692da19763"
+    },
+    "esp.1": {
+      "path": "/assets/competitions/87.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/87.png",
+      "sha256": "9eec4cacb8a3a6fe36e76c2c0606a3ca2bacc7e2d350b51360a7c0c1fb452ef8"
+    },
+    "ger.1": {
+      "path": "/assets/competitions/54.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/54.png",
+      "sha256": "ee8e705ad3459b074125f49c2f1edbe896aaf1caaf11af7af202babb176735b5"
+    },
+    "ita.1": {
+      "path": "/assets/competitions/55.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/55.png",
+      "sha256": "839f1fc72bbee22f866d9d8c9d2dd579383ff6cbb86abc32afefe8e60cd09580"
+    },
+    "fra.1": {
+      "path": "/assets/competitions/53.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/53.png",
+      "sha256": "a68de3524abb6848b8adc7c9999441cdac2ab25758013fa35d8547c48d359447"
+    },
+    "kor.1": {
+      "path": "/assets/competitions/9080.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/9080.png",
+      "sha256": "80462ab04fb604086de4d646435f6f50787d82b0e45f4690cc42be0694edcfa0"
+    },
+    "kor.2": {
+      "path": "/assets/competitions/9116.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/9116.png",
+      "sha256": "cfe3c937593e4ce8b7e7815511fa24dcf8d4ce847413f083645b86bd330d471c"
+    },
+    "42": {
+      "path": "/assets/competitions/42.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/42.png",
+      "sha256": "ff31f366f237b6de94c5fe571eb8ae7ec6075e306ffc4f4a6564e73259dbd6ba"
+    },
+    "73": {
+      "path": "/assets/competitions/73.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/73.png",
+      "sha256": "bf24bf4ae7f5ae18ac1ba28212d9dd0ea677769c07c83122d2cd1c094e00d474"
+    },
+    "130": {
+      "path": "/assets/competitions/130.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/130.png",
+      "sha256": "a11738c44435fc40b21b4c09d49d8f578ba31ed055786ab775b3ca1a01cd0b65"
+    },
+    "223": {
+      "path": "/assets/competitions/223.png",
+      "source": "https://images.fotmob.com/image_resources/logo/leaguelogo/dark/223.png",
+      "sha256": "af8e74c53bfc9fed9f8d047f2b27591319e6c994f1b9f18e1d9c3846a258d0bf"
+    }
+  }
+}

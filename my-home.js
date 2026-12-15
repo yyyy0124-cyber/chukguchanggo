@@ -71,6 +71,7 @@
     }
     favorites()
   }
+  let highlighted=new Set()
   function matches(saved,teams){
     games.replaceChildren()
     const names=new Set(saved.map(p=>p.club))
@@ -96,7 +97,7 @@
     for(const g of all.sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))){
       const normal=s=>s.replace(/\s/g,'').replace('맨체스터유나이티드','맨유').replace('맨체스터시티','맨시티').replace('아스널','아스날')
       const key=Date.parse(g.time)+'/'+[normal(g.name),normal(g.opp)].sort().join('/')
-      if(seen.has(key))continue
+      if(seen.has(key)||highlighted.has(String(g.key||g.mid))||highlighted.has(key))continue
       seen.add(key)
       const row=link(g.player?(g.key&&window.ccLineups?.records()[g.key]?'/match/?day='+g.key:'/players/schedule/?player='+g.player):g.mid?'/match/?game='+g.mid:'/teams/'+g.id+'/',null,'my-next30')
       const info=el('div'),time=el('time',g.time.slice(5,10).replace('-','.')+'  '+g.time.slice(11,16)+' · '+g.venue)
@@ -107,6 +108,7 @@
       row.append(badge,info);if(g.mid)window.ccLineups?.mark(row,g.mid);list.append(row)
       if(seen.size===3)break
     }
+    if(!seen.size&&highlighted.size){games.hidden=true;return}
     if(!seen.size)list.append(link('/teams/','다음 일정이 등록되면 여기에 표시돼요. 구단 보기 →'))
   }
   function headlines(saved,teams) {
@@ -184,6 +186,66 @@
     try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
     favorites();track('personal_home')
   }
+  const agenda=el('section',null,'agenda46')
+  agenda.hidden=true;choice.after(agenda)
+  const scope=el('div',null,'scope46'),stack=el('div',null,'stack46')
+  const modes=['가까운 경기','최근 결과']
+  let mode=0,stamp=''
+  try{mode=localStorage.getItem('cc.agenda46')==='1'?1:0}catch{}
+  const controls=modes.map((title,i)=>{
+   const b=button(title,'agenda46')
+   b.onclick=()=>{
+    mode=i
+    try{localStorage.setItem('cc.agenda46',String(i))}catch{}
+    scheduleForMe()
+   }
+   scope.append(b);return b
+  })
+  scope.append(link('/live/?mine=1','전체 보기 →'))
+  agenda.append(scope,stack)
+  function scheduleForMe(){
+   const api=window.ccDay
+   const selected=picked(),teams=follow?.chosen()||[]
+   const enabled=api&&personal&&(selected.length||teams.length)
+   agenda.hidden=!enabled
+   if(!enabled){stamp='';highlighted.clear();return}
+   const data=api.shortlist()
+   const upcoming=[...data.on,...data.waiting,...data.next].filter(([,r])=>api.favorite(r))
+   const done=data.recent.filter(([,r])=>api.favorite(r))
+   const pairs=(mode?done:upcoming).slice(0,3)
+   const sig=JSON.stringify([mode,selected.map(p=>p.id),teams,upcoming.length,done.length,pairs.map(([k,r])=>[k,r.state,r.t,r.score,r.clock,r.kr,!!r.l,r.late])])
+   if(stamp===sig)return
+   stamp=sig
+   controls.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===mode))
+    b.textContent=modes[i]+' '+(i?done:upcoming).length
+   })
+   stack.replaceChildren()
+   highlighted=new Set()
+   const normalize=s=>s.replace(/\s/g,'').replace('맨체스터유나이티드','맨유').replace('맨체스터시티','맨시티').replace('아스널','아스날')
+   for(const [k,r] of pairs){
+    highlighted.add(k)
+    highlighted.add(Date.parse(r.t+':00+09:00')+'/'+r.names.map(normalize).sort().join('/'))
+   }
+   matches(selected,teams)
+   if(!pairs.length){
+    const more=selected.length?'/players/schedule/?player=saved':'/teams/'
+    stack.append(link(mode?'/live/?mine=1':more,mode?'최근 5일간 확인된 결과가 없어요. 관심 경기 보기 →':'가까운 일정이 없어요. 다음 일정 찾기 →','empty46'))
+   }
+   for(const [k,r] of pairs){
+    const a=link(api.href(k,r),null,'pick46')
+    const when=api.live(r)?'LIVE '+r.clock:r.state==='in'||r.state==='pre'&&Date.parse(r.t+':00+09:00')+600000<=Date.now()?'갱신 대기':r.t.slice(5,10).replace('-','.')
+    const side=el('span')
+    side.append(el('strong',r.names.join(' vs ')))
+    const who=r.kr.filter(p=>selected.some(s=>s.id===p[4].replace('atlas/',''))).map(p=>p[2]+' '+p[5])
+    side.append(el('small',who.join(' · ')||r.league+(r.l&&r.state==='pre'?' · 선발 확정':'')))
+    a.append(el('time',when),side,el('b',r.score.length?r.score.join(' – '):r.t.slice(11,16)))
+    if(api.live(r))a.classList.add('playing46')
+    stack.append(a)
+   }
+   if(selected.length>=2)stack.append(link('/players/compare/?left='+selected[0].id+'&right='+selected[1].id,selected[0].name+' · '+selected[1].name+' 비교 →','pair46'))
+  }
+  for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,scheduleForMe)
   function promote(saved,teams){
     const selected=saved.length+teams.length>0,on=selected&&personal
     choice.hidden=!selected
@@ -225,6 +287,7 @@
       b.setAttribute('aria-pressed',String(on));b.firstChild.textContent=on?'★':'☆'
     }
     promote(saved,teams)
+    scheduleForMe()
     matches(saved,teams)
     headlines(saved,teams)
   }

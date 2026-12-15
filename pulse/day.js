@@ -243,6 +243,7 @@
   const sig=JSON.stringify([key,r.checked,conflict,status(r),r.score,r.events,r.kr])
   if(sig===signature)return
   signature=sig
+  if(r.form?.some(Boolean)||r.h2h?.length||r.out?.length||r.state!=='pre')$('.local46')?.remove()
   const old=$('#report38'),box=node('section','day38')
   box.id='report38'
   if(!conflict)summary(r,box)
@@ -307,14 +308,17 @@
  function shortlist(){
   const merged=new Map(all())
   for(const [k,x] of window.ccLive?.active||[]){
-   const r=merged.get(k),g=window.ccPulse?.games[k]
+   const r=merged.get(k),g=window.ccLive?.games?.[k]||window.ccPulse?.games[k]
    if(!g||r?.state==='post'||x.state==='pre'&&(!x.lineup||r&&r.state!=='pre'))continue
    const late=Date.now()-x.stamp>=100000&&x.state!=='post'
    if(late&&(x.state!=='in'||r&&live(r)))continue
-   const names=g.slice(1,3).map(id=>ko(window.ccClubs30[id].short||window.ccClubs30[id].name))
-   const last=x.log?.at(-1),stamp=/^(\d+)(?:\+(\d+))?/.exec(last?.[0])
-   const fastLast=stamp?[+stamp[1],+stamp[2]||0,last[3],last[1],last[4]?ko(last[4])+' → '+ko(last[2]):ko(last[2])||'']:null
-   merged.set(k,{fastLast,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:window.ccClubs30[g[1]].league,kr:[],stats:[],...r,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
+   const names=x.names||g.slice(1,3).map(id=>ko(window.ccClubs30[id].short||window.ccClubs30[id].name))
+   const fastEvents=[]
+   for(const [m,type,who,side,off] of x.log||[]){
+    const stamp=/^(\d+)(?:\+(\d+))?/.exec(m)
+    if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,ko(who)||'',ko(off)||''])
+   }
+   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
   const entries=[...merged].filter(([,r])=>mins(r)<7200&&mins(r)>=-4320)
   const byTime=(a,b)=>a[1].t.localeCompare(b[1].t)

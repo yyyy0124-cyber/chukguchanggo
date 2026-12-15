@@ -98,3 +98,25 @@ tbody th,th:nth-child(2){width:29%;font-size:12px}
 .radar39 :is(.side0,.side1) :is(polygon,path){stroke-width:2.4;stroke:currentColor;fill:currentColor;fill-opacity:.15;stroke-linejoin:round}
 .radar39 .side1 :is(path,polygon){stroke-dasharray:5 3}
 .radar39 circle{fill:currentColor;stroke:var(--cc-card);stroke-width:1}
+
+.trend46{border:1px solid var(--cc-line,var(--edge));border-radius:16px;padding:14px;margin:12px 0;background:var(--cc-card,var(--paper));font-size:13px;--one:#148060;--two:#bd5813}
+html[data-theme=dark] .trend46{--one:#73eac0;--two:#ffb271}
+.trendKeys46,.trendTabs46,.trendBars46,.trendInfo46>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.trendKeys46 b{display:flex;gap:6px;align-items:center}
+.trendKeys46 b:before{content:'';width:10px;height:10px;background:var(--one);border-radius:3px}
+.trendKeys46 b+b:before{background:var(--two)}
+.trendTabs46{margin:12px 0}
+.trend46 button{flex:1;min-width:0;min-height:40px;background:transparent;color:inherit;border:1px solid var(--cc-line,var(--edge));border-radius:9px;font-weight:700;font-size:12px;padding:4px 0}
+.trendTabs46 button[aria-pressed=true]{background:#0b483a;color:#dbff88}
+.trendBars46 button{border-color:transparent;font-size:12px}
+.trendBars46 button[aria-pressed=true]{border-color:var(--one);background:#54bd8d12}
+.trendBars46 button span{display:flex;align-items:end;justify-content:center;gap:3px;height:96px;background:linear-gradient(transparent 49%,#8d9b981f 49% 50%,transparent 50%);margin:4px 0}
+.trendBars46 i{width:28%;max-width:21px;background:var(--one);border-radius:4px 4px 1px 1px;min-height:3px}
+.trendBars46 i+i{background:var(--two)}
+.trendBars46 i.missing46{background:none;border-bottom:2px dotted currentColor}
+.trendInfo46{margin:12px 0;line-height:1.6}
+.trendInfo46>div{padding:6px 0;border-bottom:1px solid var(--cc-line,var(--edge));overflow-wrap:anywhere}
+.trendInfo46 b,.trendInfo46 strong{flex:none}
+.trendInfo46 b{color:var(--one)}
+.trendInfo46>div+div b{color:var(--two)}
+.trend46 small{font-size:11px;color:var(--cc-sub,var(--sub));line-height:1.5}

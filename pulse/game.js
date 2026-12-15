@@ -76,6 +76,7 @@
   if(future){
    nav.insertAdjacentHTML('beforebegin','<div id="alarm34"><div class="filters34"><button type="button"></button><a download="match-'+key+'.ics" href="#calendar">캘린더 추가</a></div><small role="status"></small></div>')
    reminders(document.getElementById('alarm34'),key,title,t)
+   window.ccPreview46?.([name(a),name(b)],d,nav)
    if(!d.l&&window.ccPulse){
     nav.insertAdjacentHTML('afterend','<details id="expected34" class="box" hidden></details>')
     estimate(g,records,document.getElementById('expected34')).catch(()=>{})

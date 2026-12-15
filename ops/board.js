@@ -58,14 +58,30 @@
   const url=links[0]||''
   const article=/^https:\/\/chukguchanggo\.com\/news\/\d{4}-\d\d-\d\d\/$/.test(url)?await read(new URL(url).pathname).catch(()=>''):''
   const data=[...article.matchAll(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/g)].flatMap(m=>{try{return [JSON.parse(m[1])]}catch{return []}})
+  const landing=['/live/','/players/today/','/players/compare/']
+  const pages=await Promise.all(landing.map(async path=>{
+   const doc=new DOMParser().parseFromString(await read(path).catch(()=>''),'text/html')
+   const canonical='https://chukguchanggo.com'+path
+   return {title:doc.title,ok:list.includes(canonical)&&doc.querySelector('link[rel=canonical]')?.getAttribute('href')===canonical&&
+    doc.querySelector('meta[property="og:url"]')?.content===canonical&&!!doc.querySelector('meta[name=description]')?.content&&
+    !/noindex/i.test(doc.querySelector('meta[name=robots]')?.content||'')&&doc.querySelectorAll('h1').length===1&&
+    Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).some(x=>{try{return JSON.parse(x.textContent).url===canonical}catch{return false}}),
+    clean:!!doc.title&&!doc.querySelector('ins.adsbygoogle,script[src*="adsbygoogle.js"]')}
+  }))
   report('search43',[
+   ['경기센터·해외파·비교 페이지 검색 정보',pages.every(p=>p.ok)&&new Set(pages.map(p=>p.title)).size===3],
    ['사이트맵 '+list.length+'개',list.length&&list.length===new Set(list).size&&robots.includes('https://chukguchanggo.com/sitemap.xml')],
    ['RSS 기사 '+links.length+'건',links.length&&links.every(v=>list.includes(v))],
    ['최신 기사 대표 이미지와 경로',data.some(d=>d['@type']==='NewsArticle'&&d.image&&d.mainEntityOfPage===url)&&data.some(d=>d['@type']==='BreadcrumbList')],
    ['검색 소유 확인 태그',home.includes('google-site-verification')&&home.includes('naver-site-verification')]
   ])
-  const valid=t=>t.split('adsbygoogle.js?client=ca-pub-2139001800218485').length===2
+  const valid=t=>{
+   const doc=new DOMParser().parseFromString(t,'text/html')
+   const scripts=doc.querySelectorAll('script[src*="adsbygoogle.js"]')
+   return scripts.length===1&&doc.head.contains(scripts[0])&&scripts[0].hasAttribute('async')&&scripts[0].getAttribute('src')==='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485'
+  }
   report('ads43',[
+   ['경기·비교 화면 광고 코드 분리',pages.every(p=>p.clean)],
    ['ads.txt 판매자 ID',seller.split('\n').some(l=>l.replace(/\s/g,'')==='google.com,pub-2139001800218485,DIRECT,f08c47fec0942fa0')],
    ['홈과 최신 기사 게시자 코드',valid(home)&&valid(article)],
    ['개인정보 안내와 정정 문의',privacy.includes('Google AdSense')&&article.includes('/contact.html')&&article.includes('/privacy.html')]

@@ -47,3 +47,6 @@ html body.story28 main article .match-links:empty{display:none}
 .articleAd43{margin:36px auto;padding-block:15px;border-block:1px solid var(--cc-line);text-align:center;clear:both}
 .articleAd43 small{display:block;margin-bottom:10px;color:var(--cc-sub);font-size:12px}
 .articleAd43:has(ins[data-ad-status=unfilled]){display:none}
+
+.articleAd43:has(ins:not([data-ad-status])){min-height:clamp(150px,32vw,280px)}
+@media(max-width:600px){.articleAd43:has(ins:not([data-ad-status])){min-height:250px}}

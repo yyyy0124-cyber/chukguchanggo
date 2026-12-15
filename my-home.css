@@ -88,3 +88,14 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #my-home .capsule41{background:var(--cc-soft);color:var(--cc-fg);min-width:115px;padding:8px 12px;border-radius:11px;white-space:nowrap}
 #my-home .capsule41 small{display:block;font:500 12px/1.65 system-ui;color:var(--cc-sub)}
 #sg-home.personal41 #my-home{order:-1!important}
+
+#my-home .agenda46{border-top:1px solid var(--cc-line);padding:10px 12px;font-size:13px}
+#my-home .scope46{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#my-home .scope46 button{font-size:12px;border-radius:9px;min-height:38px;padding:7px;border:1px solid var(--cc-line);color:inherit;background:transparent}
+#my-home .scope46 button[aria-pressed=true]{background:#174b3c;color:#deff7a}
+#my-home .scope46 a{margin-left:auto;font-size:12px;font-weight:700}
+#my-home .pick46{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:9px;text-decoration:none;color:inherit;padding:11px 0;line-height:1.45;border-bottom:1px solid var(--cc-line)}
+#my-home .pick46 small,#my-home .pick46 time{color:var(--cc-sub);font-size:12px;display:block}
+#my-home .pick46.playing46 time{font-weight:800;color:var(--cc-key)}
+#my-home .pick46 b{font-size:15px;font-variant-numeric:tabular-nums}
+#my-home :is(.empty46,.pair46){display:block;padding:12px 0 3px;font-size:12px;color:var(--cc-sub)}

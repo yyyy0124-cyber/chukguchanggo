@@ -74,3 +74,11 @@ html body.cc-site:has(#sg-home:not([hidden])) :is(#main-navigation,#sg-bottomnav
 html body.cc-site a:is(.club28,.m-row,.match26){color:var(--cc-fg);text-decoration:none}
 html body.cc-site a:is(.club28,.m-row,.match26):is(:hover,:focus-visible){color:var(--cc-key);background:var(--cc-soft);border-radius:6px}
 @media(max-width:359px){html body #match-centre .m-row b:has(>.fixture-mark31){font-size:12px;gap:4px;text-wrap:balance}}
+
+#sg-home #match-centre #league-choices :is(button,a){display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 9px;line-height:1.25}
+#sg-home #match-centre #league-choices img{box-sizing:border-box;display:block;flex:0 0 auto;background:#102e29;width:29px;height:29px;object-fit:contain;padding:3px;border-radius:8px}
+#sg-home #match-centre #league-choices button[aria-pressed=true] img{background:#063028;outline:1px solid #9ac851}
+@media(max-width:760px){
+ #sg-home #match-centre #league-choices :is(button,a){flex-direction:column;font-size:clamp(11px,3.1vw,13px);gap:4px;min-height:61px;padding:6px 0}
+ #sg-home #match-centre #league-choices img{height:27px;width:27px}
+}

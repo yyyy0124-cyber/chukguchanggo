@@ -43,6 +43,7 @@
    if(y?.length)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:pair(a)[1],other:pair(b)[1],sub:title,big:Array.isArray(y)?y.join(' – '):y,day:t.slice(0,10),line:'경기 종료'})
    window.ccDay?.bind(key,[t,a,b,y,code])
    window.ccLineups?.registerCup(code,d)
+   if(!y&&window.ccLive?.games?.[key])window.ccLive.watch(key,window.ccLive.games[key])
    window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
    return
   }

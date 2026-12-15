@@ -1,7 +1,22 @@
 (()=>{
  'use strict'
- const pulse=window.ccPulse,clubs=window.ccClubs30
- if(!pulse||!clubs)return
+ const pulse=window.ccPulse
+ if(!pulse||!window.ccClubs30)return
+ const clubs={...window.ccClubs30},games={...pulse.games}
+ const cupIds={"8633":"86","8634":"83","9847":"160","10171":"2572","8603":"244","9789":"124","8650":"364","9768":"2250","9825":"359","10252":"362","8456":"382","8637":"432","8636":"110","9773":"437","8342":"570","10205":"102","8695":"436","9823":"132","9906":"1068","10260":"360","9728":"493","9977":"4411","10269":"134","8478":"510","9875":"114","178475":"11420","8639":"166","8402":"2980","8686":"104","8588":"175","8640":"148","7787":"494","8563":"887","10235":"142","951893":"21922","6019":"521","9885":"111","8178":"131","9772":"1929","8678":"349","8222":"622","8464":"147","7978":"5807","10229":"140","8638":"435","8226":"7911","10188":"1895","10013":"2790","9826":"384","8564":"103","8635":"441","6033":"11706","9851":"169","9748":"167","9925":"256","8560":"89","8632":"490","8472":"366","10156":"597","8592":"176","212820":"21615","4622":"3362","8044":"617","7753":"1010","1957":"11505","2182":"2990","10247":"433","9910":"85","10014":"3746","8476":"987","9754":"13083","866109":"20024","915807":"18986","960720":"20232","6580":"189","6397":"182","1323940":"21300","191716":"10739","6001":"183","267810":"12011","722265":"18267","6514":"190","546238":"17606","56453":"7318","773958":"18418","6602":"193","161195":"9720","307691":"9727","6399":"185","1427963":"21812","6603":"191","8259":"6077","867280":"18966","307690":"9723","130394":"9726","6606":"4771","207242":"17362","6637":"187","8314":"184","1701119":"22529","1218886":"20906","6604":"186","4399":"3384","8699":"7476","194011":"22167","6224":"7114","4688":"7477","6581":"7116","6304":"7112","164739":"22522","4397":"7115","6244":"3385","8006":"7108","8542":"21361","9756":"7111","4426":"7104","162195":"131701","6582":"7102","4692":"7109","6223":"3393","194016":"19001","8270":"7107"}
+ const paths={"42":"uefa.champions","73":"uefa.europa","130":"usa.1","223":"jpn.1"}
+ const leagues={'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}
+ function registerCup(code,d){
+  if(!paths[code])return
+  for(const [id,[name]] of Object.entries(d.teams)){
+   if(cupIds[id])clubs[id]={uid:cupIds[id],name,league:leagues[code]}
+  }
+  for(const [t,a,b,y,r,u] of d.games){
+   const key=u.split('#')[1]
+   if(!/^\d+$/.test(key)||!cupIds[a]||!cupIds[b]||!d.teams[a]||!d.teams[b]||y)continue
+   games[key]=[t,a,b,[],code,r,u]
+  }
+ }
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const kst=t=>Date.parse(t+':00+09:00')
  const board=document.getElementById('match-centre')
@@ -35,7 +50,7 @@
  }
  function parse(e,g){
   const c=e?.competitions?.[0],stat=e?.status||c?.status
-  if(!stat?.type||!c||!/^\d+$/.test(e.id)||!Number.isFinite(Date.parse(e.date))||Math.abs(Date.parse(e.date)-kst(g[0]))>4*3600000)return
+  if(!stat?.type||!c||!/^\d+$/.test(e.id)||!Number.isFinite(Date.parse(e.date))||Math.abs(Date.parse(e.date)-kst(g[0]))>0)return
   const teams=['home','away'].map(k=>c.competitors.find(t=>t.homeAway===k))
   if(teams.some((t,i)=>!t||String(t.id)!==clubs[g[1+i]].uid))return
   const type=stat.type,state=type.state
@@ -51,8 +66,8 @@
   const list=[...active].filter(([,v])=>v.state==='in'&&Date.now()-v.stamp<100000)
   area.hidden=!list.length
   if(list.length)area.innerHTML='<div class="pulse34"><b>● LIVE</b> 진행 중인 경기</div>'+list.map(([k,v])=>{
-   const [,a,b]=pulse.games[k]
-   return '<a href="/match/?game='+k+'"><small>'+esc(v.time)+'</small><span>'+esc(name(a))+'</span><b>'+v.score+'</b><span>'+esc(name(b))+'</span></a>'
+   const [,a,b,,code]=games[k]
+   return '<a href="/match/?game='+k+(paths[code]?'&amp;cup='+code:'')+'"><small>'+esc(v.time)+'</small><span>'+esc(name(a))+'</span><b>'+v.score+'</b><span>'+esc(name(b))+'</span></a>'
   }).join('')
  }
  async function update(key,g,ev){
@@ -61,8 +76,10 @@
   const interested=detail?.key===key||alerts()[key]
   const previous=active.get(key)
   if(previous?.state==='in'&&x.state==='in'&&x.score===previous.score&&previous.summaryAt&&Date.now()-previous.summaryAt<100000){
-   x.log=previous.log;x.stats=previous.stats;x.lineup=previous.lineup;x.summaryAt=previous.summaryAt
+   x.log=x.log.concat(previous.log.filter(v=>v[1]==='교체')).sort((a,b)=>clock(a[0])-clock(b[0]));x.stats=previous.stats;x.lineup=previous.lineup;x.summaryAt=previous.summaryAt
   }
+  x.names=[name(g[1]),name(g[2])]
+  x.league=leagues[g[4]]||clubs[g[1]].league
   active.set(key,x)
   if(x.state==='post'){
    end.add(key)
@@ -78,7 +95,7 @@
   if(interested||pre||browse&&(x.state==='in'||previous?.state==='in')){
    paint(key,x)
    try{
-    const d=await request(g[4]+'/summary?event='+x.id)
+    const d=await request((paths[g[4]]||g[4])+'/summary?event='+x.id)
     if(String(d.header?.id)!==x.id||active.get(key)!==x)return
     x.summaryAt=Date.now();delete x.lineup
     x.log=parse(ev,g).log
@@ -106,12 +123,13 @@
   }
   notify(key,x)
  }
- let busy=false,detail
+ let busy=false,retryCups=false,detail
  function paint(key,x){
   if(detail?.key!==key)return
   const {box,game:g}=detail
   const live=x.state==='in',ended=x.state==='post'
   if(live||ended){
+   document.querySelector('.local46')?.remove()
    document.querySelector('#alarm34 a')?.remove()
    document.getElementById('expected34')?.remove()
    if(ended)document.getElementById('alarm34')?.remove()
@@ -124,7 +142,7 @@
   const h=document.querySelector('.duo33>b')
   if(h&&(live||ended))h.textContent=x.score
   box.hidden=false
-  const events=x.log.map(([minute,type,who,i,off])=>'<p>'+esc(minute)+' · '+type+'　'+esc(off?ko(off)+' → '+ko(who):ko(who)||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
+  const events=x.log.map(([minute,type,who,i,off])=>'<p data-event="'+(type==='교체'?'sub':type==='퇴장'?'red':'goal')+'">'+esc(minute)+' · '+type+'　'+esc(off?ko(off)+' → '+ko(who):ko(who)||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
   const rows=(x.stats||[]).map(([label,a,b])=>'<div class="compare33"><b>'+esc(a)+'</b>'+label+'<b>'+esc(b)+'</b></div>').join('')
   box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':'경기 예정')+'</b> ESPN · '+new Date(x.stamp).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' 확인</div>'+events+rows
   if(x.lineup&&(!window.ccLineups||Date.now()-kst(g[0])>180*60000)){
@@ -139,11 +157,11 @@
   busy=true
   try{
    const now=Date.now(),requests=new Map(),favorites=alerts()
-   for(const [k,g] of Object.entries(pulse.games)){
+   for(const [k,g] of Object.entries(games)){
     if(g[3].length||end.has(k)||(!browse&&detail?.key!==k&&!favorites[k]))continue
     const t=kst(g[0]),hrs=(now-t)/3600000
     if(hrs< -2||hrs>23||hrs>3&&active.get(k)?.state!=='in'&&now-(active.get(k)?.stamp||0)<900000)continue
-    const u=g[4]+'/scoreboard?dates='+new Date(t).toISOString().slice(0,10).replaceAll('-','')
+    const u=(paths[g[4]]||g[4])+'/scoreboard?dates='+new Date(t).toISOString().slice(0,10).replaceAll('-','')
     if(!requests.has(u))requests.set(u,[])
     requests.get(u).push([k,g])
    }
@@ -166,7 +184,7 @@
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'
     }
    }
-  }finally{busy=false}
+  }finally{busy=false;if(retryCups){retryCups=false;tick()}}
  }
  function watch(key,game){
   const hero=document.querySelector('.hero33')
@@ -196,8 +214,15 @@
   document.body.append(item);setTimeout(()=>item.remove(),13000)
   if(sub.os&&window.Notification?.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?.showNotification(sub.title,{body:text.join(' · '),tag:'match-'+k,icon:'/icon-192.png',data:{url:item.href}})).catch(()=>{})
  }
- window.ccLive={watch,parse,alerts,alertKey,tick,active}
- if(browse)tick()
+ window.ccLive={registerCup,games,watch,parse,alerts,alertKey,tick,active}
+ if(browse){
+  tick()
+  const load=()=>fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(all=>{
+   for(const code of Object.keys(paths))if(all[code])window.ccLineups?.registerCup(code,all[code])
+   if(!busy)tick();else retryCups=true
+  }).catch(()=>{})
+  load()
+ }
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)
