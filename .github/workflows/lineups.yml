@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 concurrency:
@@ -24,7 +24,7 @@ jobs:
           sparse-checkout: |
             _editorial
             pulse
-            players/atlas
+            players
             teams
       - run: python3 -B _editorial/matchday_test.py
       - name: Collect matches

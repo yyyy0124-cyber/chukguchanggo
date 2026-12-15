@@ -2,6 +2,11 @@
   'use strict'
   const key = 'cc.favoritePlayers.v1'
   const atlas='cc.favoriteAtlas.v1'
+  try {
+    const saved=JSON.parse(localStorage.getItem(atlas)||'[]')
+    const eligible=new Set(["1232390","1328820","433677","1440103","1107251","1149438","1109166","253836","949673","1341538","1085809"])
+    if(Array.isArray(saved)&&saved.some(id=>!eligible.has(id)))localStorage.setItem(atlas,JSON.stringify(saved.filter(id=>eligible.has(id))))
+  }catch{}
   function read() {
     try {
       const base=JSON.parse(localStorage.getItem(key)||'[]'),more=JSON.parse(localStorage.getItem(atlas)||'[]')

@@ -203,6 +203,7 @@
    if(!conflict)timeline(r,box)
    if(r.stats.length)ratings(r,box)
   }
+  if(!conflict)window.ccVisual40?.(r,box)
   if(r.out.length)absences(r,box)
   const source=node('a','ref38','풋몹 경기 기록 ↗')
   source.href='https://www.fotmob.com'+r.u;source.rel='noopener noreferrer';source.target='_blank'
@@ -360,7 +361,7 @@
     list=node('section','day38');list.id='korean38';target.before(list)
    }
    const query=new URLSearchParams(location.search).get('player')
-   const fix=korean.filter(([,r])=>!query||(query==='saved'?favorite(r):r.kr.some(x=>x[4]===query)))
+   const fix=korean.filter(([,r])=>!query||(query==='saved'?favorite(r):r.kr.some(x=>x[4]===query||x[4]==='atlas/'+query)))
    list.hidden=!fix.length
    feed(list,[fix.filter(([,r])=>r.state!=='post'),fix.filter(([,r])=>r.state==='post')],['출전 현황·예정','최근 출전 결과'])
   }

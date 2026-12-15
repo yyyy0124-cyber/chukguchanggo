@@ -14,10 +14,18 @@ MAP={"9825":"arsenal","8669":"coventry","8667":"hull-city","10260":"man-utd","86
 def compact(obj):return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
 def page(url,key):
  cache=Path(os.getenv('CC_FIXTURES','__not_cached__'))/key
- if cache.is_file():data=cache.read_text()
- else:
-  data=subprocess.check_output(['curl','--compressed','--max-time','28','--retry','1','-fsSL','https://www.fotmob.com'+url]).decode()
- return json.loads(re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>',data,re.S)[1])['props']['pageProps']
+ def unpack(data):
+  return json.loads(re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>',data,re.S)[1])['props']['pageProps']
+ if cache.is_file():return unpack(cache.read_text())
+ for prefix in ('','/en-GB'):
+  try:
+   data=subprocess.check_output(['curl','--compressed','--max-time','22','-fsSL','https://www.fotmob.com'+prefix+url]).decode()
+   value=unpack(data)
+   if key.startswith('m') and key[1:].isdigit() and str(value['general']['matchId'])!=key[1:]:raise ValueError('Different fixture')
+   if key.startswith('p') and key[1:].isdigit() and str(value['data']['id'])!=key[1:]:raise ValueError('Different player')
+   return value
+  except (ValueError,KeyError,TypeError,subprocess.SubprocessError):
+   if prefix:raise
 def stamp(s):
  return dt.datetime.fromisoformat(s.replace('Z','+00:00')).astimezone(KST).isoformat(timespec='minutes')[:16]
 def visuals(c,y):
@@ -135,6 +143,7 @@ def player(row):
  d=page('/players/'+key,'p'+key)['data']
  if str(d['id'])!=key:raise ValueError('player mismatch')
  tm=d['primaryTeam'];league=d.get('mainLeague') or {}
+ if row.get('kr') and tm['teamId']!=row['profile']['team']:raise ValueError('Review transfer and league before changing registry')
  stats={x['title']:x['value'] for x in league.get('stats',[])} if league.get('season','').startswith('2026') else {}
  if not stats and row['season']:raise ValueError('missing player season')
  last=[]
@@ -153,7 +162,20 @@ def player(row):
  if st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
   profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
+ if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))
  return dict(row,clubKo=row.get("clubKo") if tm["teamName"]==row["club"] else None,profile=profile,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
+def recent_form(d,team):
+ games=[]
+ for m in d.get('recentMatches',[]):
+  if m['teamId']!=team or 'friendl' in m['leagueName'].lower():continue
+  if not str(m['id']).isdigit() or any(type(m.get(k))!=int for k in ('homeScore','awayScore','minutesPlayed')):continue
+  scores=[m['homeScore'],m['awayScore']]
+  if not m['isHomeTeam']:scores.reverse()
+  role=('교체' if m.get('subbedIn') else '선발') if m.get('playedInMatch') else ('벤치' if m.get('onBench') else '미출전')
+  rate=(m.get('ratingProps') or {}).get('rating')
+  games.append(dict(date=stamp(m['matchDate']['utcTime'])[:10],opponent=m['opponentTeamName'],competition=m['leagueName'],score='–'.join(map(str,scores)),status=role,minutes=m['minutesPlayed'],goals=m.get('goals'),assists=m.get('assists'),rating=float(rate) if rate and re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',str(rate)) else None,source='https://www.fotmob.com/match/'+str(m['id'])))
+ return dict(source='https://www.fotmob.com/players/'+str(d['id']),games=sorted(games,key=lambda g:g['date'],reverse=True)[:5])
+
 def players():
  path=Path('players/atlas/pool.json')
  data=json.loads(path.read_text());rows=data['players'];n=0

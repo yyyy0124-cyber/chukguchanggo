@@ -185,7 +185,9 @@
       }
       open(true)
     }
+    let timer40
     function draw(){
+      clearTimeout(timer40)
       const q=input.value.trim(),index=window.ccSearchIndex
       out.replaceChildren()
       if(!q){history();return}
@@ -197,6 +199,13 @@
       const playerFirst=found[0]?.category==='해외파'&&found[0].title.toLowerCase().replace(/\s/g,'').startsWith(term)
       if(prefix.length&&!playerFirst&&found[0]?.category!=='경기 일정'){
         found.splice(0,found.length,...[...new Set([...prefix,...found])].slice(0,8))
+      }
+      if(index&&term.length>=2){
+        const hit=found.find(x=>x.category==='경기 일정'&&x.url.includes('?player=')&&/^\/players\/schedule\//.test(x.url))||found.find(x=>['player','club','tools'].includes(x.kind)&&x.title.replace(/\s/g,'').toLowerCase().startsWith(term))
+        const safe=hit?hit.title.split(' 경기')[0].replace(' 소속팀 일정·중계',' 일정').slice(0,38):['해외파','일정','순위','경기','이적시장','분석','칼럼','실시간'].includes(term)?term:'기타'
+        timer40=setTimeout(()=>{
+          if(typeof window.gtag==='function')window.gtag('event','search_summary',{search_term:safe,result_group:found.length?'hits':'empty'})
+        },750)
       }
       if(!found.length){
         const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오지 못했어요. 다시 입력해 주세요.')
@@ -256,3 +265,63 @@
     })
   }
 })()
+
+;(()=>{
+ const event=(name,attrs)=>{if(typeof window.gtag==='function')window.gtag('event',name,attrs)}
+ let loading
+ window.ccCard40=(host,card)=>{
+  if(!host||host.querySelector('.save40'))return
+  const b=document.createElement('button')
+  b.type='button';b.className='save40';b.textContent='↓ '+card.kind+' 카드 저장'
+  b.style.cssText='display:block;margin:12px auto;padding:11px 19px;border:1px solid #699586;border-radius:999px;font:700 14px system-ui;background:#10342e;color:#d6ff73;cursor:pointer'
+  b.onclick=async()=>{
+   b.disabled=true
+   try{
+    if(!window.ccExport40)await (loading||=new Promise((resolve,reject)=>{
+     const s=document.createElement('script');s.onload=resolve;s.onerror=reject;s.src='/pulse/cards40.js';document.head.append(s)
+    }))
+    await window.ccExport40(b,card)
+    event('card_preview',{card_type:card.kind})
+   }catch{loading=null;b.textContent='카드 다시 만들기'}
+   finally{b.disabled=false}
+  }
+  host.append(b)
+ }
+ function profile(p,host){
+  if(!p||!host||![p.goals,p.assists].every(Number.isFinite))return
+  const apps=p.apps??p.starts+p.subs
+  window.ccCard40(host,{title:p.name,big:p.goals+'골  ·  '+p.assists+'도움',club:p.club,sub:p.season+'  /  정규리그',line:apps+'경기'+(p.minutes==null?'':'  ·  '+p.minutes+'분'),kind:'선수 기록',day:p.checked})
+ }
+ document.addEventListener('cc-players',e=>{
+  const root=document.querySelector('#results[data-id]')
+  if(root)profile(e.detail.find(p=>p.id===root.dataset.id),root.querySelector('.hero'))
+ })
+ document.addEventListener('cc-profile40',e=>profile(e.detail,document.querySelector('#career36>p')))
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('#main-navigation a[data-nav],#sg-bottomnav a[data-nav]')
+  if(a)event('menu_select',{menu_name:a.dataset.nav,menu_position:a.closest('#sg-bottomnav')?'bottom':'header'})
+ },true)
+ document.addEventListener('DOMContentLoaded',()=>{
+  const path=location.pathname
+  const player=path.match(/^\/players\/(atlas\/\d+|[a-z-]+)\/$/)
+  if(player&&(document.querySelector('#career36')||document.querySelector('#results[data-id]')&&player[1]!=='korean'))event('player_view',{player_slug:player[1]})
+  try{
+   const day=new Date(Date.now()+32400000).toISOString().slice(0,10),key='cc.visitDay40',prev=localStorage.getItem(key)
+   if(!prev||prev<day){
+    const days=(Date.parse(day)-Date.parse(prev))/86400000
+    event('daily_visit',{visit_type:!prev?'first':days<=1?'next_day':days<=7?'within_week':'later'})
+    localStorage.setItem(key,day)
+   }
+  }catch{}
+  const seen=new Set()
+  document.querySelectorAll('#main-navigation a[data-nav],#sg-bottomnav a[data-nav]').forEach(a=>seen.add(a.dataset.nav))
+  if(seen.size)event('menu_view',{menu_name:document.querySelector('[data-nav][aria-current=page]')?.dataset.nav||'home'})
+ })
+})()
+
+window.ccExtraPlayers40=async(raw=false)=>{
+ try{
+  const d=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})).json()
+  return d.players.filter(p=>p.kr&&p.form&&/^\d+$/.test(p.id)).map(p=>raw?p:({...p,club:p.clubKo||p.club}))
+ }catch{return []}
+}

@@ -15,7 +15,7 @@ function reviewTools(){
   if(!Array.isArray(ps))throw Error('players')
   const players=[],entries=[],ids=new Set()
   for(const p of ps){
-   if(!p||typeof p.id!=='string'||!/^[a-z]+(?:-[a-z]+)*$/.test(p.id)||!p.name||!p.club||ids.has(p.id)||!url(p.form?.source)||!Array.isArray(p.form.games))continue
+   if(!p||typeof p.id!=='string'||!/^(?:[a-z]+(?:-[a-z]+)*|[0-9]+)$/.test(p.id)||!p.name||!p.club||ids.has(p.id)||!url(p.form?.source)||!Array.isArray(p.form.games))continue
    const games=p.form.games.slice(0,5),l=p.latest,first=games[0]
    if(!first||l&&(l.date!==first.date||l.opponent!==first.opponent||l.score!==first.score))continue
    if(!games.every((g,i)=>g&&date(g.date)&&(!i||g.date<games[i-1].date)&&g.opponent&&g.competition&&/^\d{1,2}\s*[-–:]\s*\d{1,2}$/.test(g.score)&&[g.minutes,g.goals,g.assists].every(x=>x==null||num(x))&&(on(g)||['벤치','명단 제외','미출전'].includes(g.status))))continue
@@ -71,6 +71,7 @@ function reviewTools(){
  }
  function player(row,multi,single){
   const {p,g,latest,report}=row
+  const profile='/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/#form'
   const source=new Map()
   function add(u,label){if(url(u)&&!source.has(u))source.set(u,label)}
   add(latest?.source||g.source,'경기 기록')
@@ -80,12 +81,12 @@ function reviewTools(){
   const role=on(g)?g.status+(num(g.minutes)?' '+g.minutes+'분':''):g.status==='벤치'?'벤치 · 미출전':g.status
   const insight=analysis(row)
   return `<section class="player" data-player="${p.id}">
-  <div class="identity"><h3><a href="/players/${p.id}/#form">${h(p.name)}</a>${multi?`<small>${h(p.club)}</small>`:''}</h3>
+  <div class="identity"><h3><a href="${profile}">${h(p.name)}</a>${multi?`<small>${h(p.club)}</small>`:''}</h3>
   ${rate(g)!==null?`<span class="rating">풋몹 <b>${rate(g).toFixed(1)}</b></span>`:on(g)?'<small>평점 없음</small>':''}</div>
   <div class="role">${role}${pts(g)?`<strong>${amount(g.goals,g.assists)}</strong>`:''}</div>
   ${report?`<p>${h(report.summary)}</p>`:''}
   ${insight?`<div class="form"><b>출전 흐름</b> ${h(insight)}</div>`:''}
-  <div class="bottom"><div>${links}</div><a href="${single?'/players/'+p.id+'/#form':'?player='+p.id}">${single?'기록 그래프':'최근 경기 분석'} →</a></div></section>`
+  <div class="bottom"><div>${links}</div><a href="${single?profile:'?player='+p.id}">${single?'선수 기록':'최근 경기 분석'} →</a></div></section>`
  }
  function card(xs,single){
   const [{p,g,score}]=xs
@@ -160,7 +161,8 @@ function startReviews(){
   try{
    const res=await fetch('/players/overseas.json',{cache:'no-cache'})
    if(!res.ok)throw Error()
-   const raw=await res.text()
+   const players=(await res.json()).players
+   const raw=JSON.stringify({players:players.concat(await window.ccExtraPlayers40())})
    if(raw!==previous){
     data=tools.collect(JSON.parse(raw).players)
     day.replaceChildren(new Option('날짜별 보기',''),...data.days.map(d=>new Option(d.slice(0,4)+' · '+tools.pretty(d),d)))

@@ -218,16 +218,20 @@ function render(players,id,sort='ga',pos='all',season='all'){
  if(Date.now()-at<900000||(data&&document.hidden))return
  at=Date.now()
  try{
+ const other=fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)}).then(r=>r.json()).catch(()=>null)
  const r=await fetch('/players/overseas.json',{cache:'no-cache'})
  if(!r.ok)throw Error()
  let value=await r.text();const json=JSON.parse(value),ps=json.players
  if(!Array.isArray(ps)||!ps.length||new Set(ps.map(p=>p.id)).size!==ps.length||!ps.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.news)&&p.news.length&&[p.starts,p.subs,p.goals,p.assists,p.minutes??0].every(n=>Number.isInteger(n)&&n>=0))||(id!=='korean'&&!ps.some(p=>p.id===id)))throw Error()
  let expanded=ps.slice()
  try{
-  const pool=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)})).json()
+  const pool=await other
   for(const a of pool.players.filter(a=>a.kr&&/^\d+$/.test(a.id))){
    const [apps,goals,assists,minutes]=a.stats
-   expanded.push({extra:true,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news:[],checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
+   const news=a.recent.slice(0,1).map(([date,opponent,score,m,g,ast,key])=>({date,url:'https://www.fotmob.com/match/'+key,source:'풋몹 출전 기록',title:opponent+'전 '+m+'분 출전 · '+g+'골 '+ast+'도움'}))
+   const latest=a.form?.games?.[0]
+   if(latest)news.splice(0,1,{date:latest.date,url:latest.source,source:'풋몹 경기 기록',title:latest.opponent+'전 '+latest.status+(latest.minutes?' '+latest.minutes+'분 · '+latest.goals+'골 '+latest.assists+'도움':'')})
+   expanded.push({extra:true,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
   }
   value+=JSON.stringify(pool.players)
  }catch{}

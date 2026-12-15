@@ -18,13 +18,16 @@ function matchReview(game) {
 }
 window.ccMatchReview=matchReview
 function fixtureTools(){
- const matchLink=(id,day)=>'/match/?player='+encodeURIComponent(id)+'&date='+encodeURIComponent(day)
+ const matchLink=(id,day,key)=>{
+  if(!key||!/^\d+$/.test(String(key)))return '/match/?player='+encodeURIComponent(id)+'&date='+encodeURIComponent(day)
+  return window.ccLineups?.records()[key]?'/match/?day='+key:'https://www.fotmob.com/match/'+key
+ }
  const h=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const link=(url,txt)=>/^https:\/\/[a-z0-9.-]+\//i.test(url)?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(txt)} ↗</a>`:h(txt)
  const kst=t=>new Date(t+32400000).toISOString().slice(0,10)
  const day=(date,now)=>{let wd='일월화수목금토'[new Date(date+'T12:00:00+09:00').getUTCDay()]
  return (date===kst(now)?'오늘 ':date===kst(now+86400000)?'내일 ':'')+(date.slice(0,4)===kst(now).slice(0,4)?'':date.slice(0,4)+'.')+date.slice(5).replace('-','.')+' ('+wd+')'}
- const path=id=>'/players/'+id+'/',schedule='/players/schedule/'
+ const path=id=>'/players/'+(/^\d+$/.test(id)?'atlas/':'')+id+'/',schedule='/players/schedule/'
  function left(ms){
  if(ms<=0)return '결과 확인 중'
  const n=Math.ceil(ms/60000),d=Math.floor(n/1440),hr=Math.floor(n%1440/60),m=n%60
@@ -84,7 +87,7 @@ function participants(g,personal=false){
  const future=g.t>now
  return `<article class="fx-game"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
  ${personal?participants(g,true)+'<div class="fx-match">'+versus(g)+'</div>':(g.venue==='원정'?matchup(g.opponent,g.p.club):matchup(g.p.club,g.opponent))}
- <div class="fx-muted"><a class="game33" href="${matchLink(g.p.id,g.date)}">경기 상세 →</a> · ${h(g.competition)} · ${h(g.venue)}</div>
+ <div class="fx-muted"><a class="game33" href="${matchLink(g.p.id,g.date,g.key)}">경기 상세 →</a> · ${h(g.competition)} · ${h(g.venue)}</div>
  ${personal?'':participants(g)}
  <div class="fx-tv">${personal?broadcast(g.broadcast):stream(g.broadcast)}</div>
  <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(namesOf(g))} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
@@ -131,7 +134,7 @@ function participants(g,personal=false){
  shown.sort((a,b)=>(order==='rating'?b.review.rating-a.review.rating:0)||b.l.date.localeCompare(a.l.date)||a.p.name.localeCompare(b.p.name,'ko'))
  const hint=`<p class="fx-hint" role="status">선수별 최근 한 경기 · ${shown.length}명 · 소속팀 점수 먼저</p>`
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
- return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
+ return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date,l.key)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''
@@ -242,18 +245,38 @@ function participants(g,personal=false){
  if(root||Date.now()-loaded<900000)return
  loaded=Date.now()
  try{
+ const more=board?window.ccExtraPlayers40?.(true):null
  const res=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  const raw=await res.text()
- if(raw!==last){
+ const extra=(await more)||[]
+ const revision=raw+JSON.stringify(extra)
+ if(revision!==last){
  const items=JSON.parse(raw).players
  if(!Array.isArray(items)||!items.length||new Set(items.map(p=>p.id)).size!==items.length||!items.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.fixtures)&&[p.goals,p.assists].every(n=>Number.isInteger(n)&&n>=0)))throw Error()
+ for(const a of extra){
+  const f=a.profile,p={id:a.id,club:a.clubKo||a.club,name:a.name,league:a.league||'소속팀 경기',fixtures:[]}
+  if(f.next){
+   const [t,h,b,key]=f.next,home=a.club===h
+   if((home||a.club===b)&&/^\d+$/.test(key))p.fixtures.push({kickoff:t+':00+09:00',key,competition:'소속팀 경기',venue:home?'홈':'원정',opponent:home?b:h,checked:a.checked,source:'https://www.fotmob.com/match/'+key})
+  }
+  if(a.recent.length){
+   const [date,opponent,score,m,g,assist,key]=a.recent[0],source='https://www.fotmob.com/match/'+key
+   p.latest={date,opponent,key,score:score.join(' – '),competition:'최근 출전',status:'출전 '+m+'분 · '+g+'골 '+assist+'도움',source,review:{date,opponent,fotmob:source,rating:Number(f.ratings[key])||null}}
+  }
+  const game=a.form?.games?.[0]
+  if(game){
+   const key=game.source.split('/').pop()
+   p.latest={...game,key,status:['선발','교체'].includes(game.status)?game.status+' 출전 '+game.minutes+'분 · '+game.goals+'골 '+game.assists+'도움':game.status,review:{...game,fotmob:game.source}}
+  }
+  items.push(p)
+ }
  if(picker){
  const target=player||new URLSearchParams(location.search).get('player')
  picker.replaceChildren(new Option('모든 선수',''),new Option('★ 관심 선수','saved'),...items.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>new Option(p.name,p.id)))
  picker.value=player=target==='saved'||items.some(p=>p.id===target)?target:''
  }
- ps=items;paint();last=raw
+ ps=items;paint();last=revision
  if(home)document.dispatchEvent(new CustomEvent('cc-home-players',{detail:items}))
  }
  if(notice)notice.hidden=true

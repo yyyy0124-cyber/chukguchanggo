@@ -65,12 +65,12 @@
     for(const item of data) {
       const title=clean(item.title),alias=clean(item.alias)
       const all=[title,alias,clean(item.desc),clean(item.category),clean(item.short),clean(item.deck),clean(item.home),clean(item.away)]
-      if(item.category==='해외파' && item.id!=='player-korean' && /^\/players\/[a-z0-9-]+\/$/.test(item.url)) {
+      if(item.category==='해외파' && item.id!=='player-korean' && /^\/players\/(?:[a-z0-9-]+|atlas\/\d+)\/$/.test(item.url)) {
         const name=item.title.split(' 경기')[0]
         const names = name==='옌스 카스트로프' ? [clean(name),'옌스','카스트로프'] : [clean(name)]
         const rest=q.replace(names.find(n=>q.includes(n))||'','')
         if(rest!==q && /^(?:(?:다음|오늘|내일)?경기|(?:다음|오늘|내일)?(?:경기)?(?:일정|중계|시간|방송|몇시))$/.test(rest)){
-          const id=item.url.split('/')[2]
+          const id=item.url.split('/').at(-2)
           hits.push({rank:12,item:{...item,category:'경기 일정',title:name+' 소속팀 일정·중계',url:'/players/schedule/?player='+id}})
         }
       }

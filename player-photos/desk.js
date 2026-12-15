@@ -37,7 +37,7 @@
     const img=new Image()
     img.alt=''
     img.decoding='async'
-    if(tile || a.closest('#intl25'))img.loading='lazy'
+    if(tile || a.closest('#intl25') || !a.classList.contains('feature')){img.loading='lazy';img.fetchPriority='low'}
     else if(a.classList.contains('feature'))img.fetchPriority='high'
     img.onerror=()=>{frame.hidden=true}
     img.src=src
@@ -67,7 +67,7 @@
       img.alt=''
       if(type==='pd-cover' && ['oh-hyeon-gyu','lee-jae-sung','kim-min-su','lee-young-jun','seol-young-woo'].includes(p.id))box.classList.add('pd-portrait')
       img.decoding='async'
-      if(large)img.fetchPriority='auto'
+      if(large)img.fetchPriority=type==='pd-face'?'high':'auto'
       else img.loading='lazy'
       box.dataset.player=p.id
       const framed=box.classList.contains('pd-portrait')

@@ -7,11 +7,11 @@ function minutesReport(players) {
   const date = s=>/^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s))
   for (const p of players) {
     const games = p?.form?.games
-    if (!p?.name || !p.club || !/^[a-z-]+$/.test(p.id) || seen.has(p.id) || !date(p.checked) ||
+    if (!p?.name || !p.club || !/^(?:[a-z-]+|[0-9]+)$/.test(p.id) || seen.has(p.id) || !date(p.checked) ||
         !/^https:\/\/(www\.)?fotmob\.com\/(?:[a-zA-Z-]+\/)?players\//.test(p.form?.source) ||
         !Array.isArray(games) || games.length!==5 || !games.every((g,i)=>
           date(g?.date) && g.date<=p.checked && (!i||games[i-1].date>g.date) && g.opponent &&
-          ['선발','교체','벤치','명단 제외','결장'].includes(g.status) &&
+          ['선발','교체','벤치','명단 제외','미출전','결장'].includes(g.status) &&
           Number.isInteger(g.minutes) && g.minutes>=0 && g.minutes<=150 &&
           (['교체','선발'].includes(g.status) || g.minutes===0))) continue
     if (p.latest && (p.latest.date!==games[0].date || p.latest.opponent!==games[0].opponent)) continue
@@ -31,7 +31,7 @@ function minutesReport(players) {
     const lines = seq.map(g=>'<li><time>'+safe(g.date.replaceAll('-','.'))+'</time><span>'+safe(g.opponent)+'<small>'+safe(g.competition)+'</small></span><strong>'+safe(g.status)+' · '+g.minutes+'분</strong></li>').join('')
     return '<details data-id="'+p.id+'"><summary><span class="who"><b>'+safe(p.name)+'</b><small>'+safe(p.club)+'</small></span><span class="minutes"><b>'+total+'분</b><small>선발 '+starts+' · 교체 '+subs+'</small></span><span class="bars" aria-label="경기별 출전 시간, 분">'+bars+'</span><span class="delta '+(delta>0?'up':'')+'"><b>'+signed(delta)+'분</b><small>'+avg(before)+' → '+avg(after)+'</small></span><span class="expand" aria-hidden="true">＋</span></summary>'+
       '<div class="body"><p>앞 3경기 평균 '+avg(before)+'분에서 최근 2경기 평균 '+avg(after)+'분으로 '+(delta===0?'같았습니다.':avg(Math.abs(delta))+'분 '+(delta>0?'늘었습니다.':'줄었습니다.'))+'</p><ol>'+lines+'</ol>'+
-      '<div class="links"><a href="/players/'+p.id+'/">'+safe(p.name)+' 기록 →</a><a href="/players/reviews/?player='+p.id+'">경기 리뷰 →</a><a href="'+safe(p.form.source)+'" target="_blank" rel="noopener noreferrer">풋몹 원자료 ↗</a></div><small>기록 확인 '+safe(p.checked)+'</small></div></details>'
+      '<div class="links"><a href="/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/">'+safe(p.name)+' 기록 →</a><a href="/players/reviews/?player='+p.id+'">경기 리뷰 →</a><a href="'+safe(p.form.source)+'" target="_blank" rel="noopener noreferrer">풋몹 원자료 ↗</a></div><small>기록 확인 '+safe(p.checked)+'</small></div></details>'
   }
   const order = (a,b)=>b.total-a.total || a.p.name.localeCompare(b.p.name,'ko')
   const sorted = records.slice().sort(order)
@@ -80,7 +80,7 @@ async function refresh(){
  try{
    const res=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)})
    if(!res.ok)throw Error()
-   update((await res.json()).players)
+   update((await res.json()).players.concat(await window.ccExtraPlayers40()))
  }catch{$('note').textContent='최신 자료 연결이 지연돼 마지막으로 확인한 기록을 표시합니다.'}
 }
 refresh()

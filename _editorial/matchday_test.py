@@ -13,6 +13,26 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(report["경기 누락"],["3"])
         self.assertEqual(report["20분 초과"],["1"])
 
+    def test_frames(self):
+        from matchday import visuals
+        shot=dict(x=99,y=33,min=45,minAdded=2,teamId=10,playerName='Player',eventType='Goal')
+        game=dict(status=dict(utcTime='2026-10-01T17:00:00Z',finished=True,scoreStr='1 - 2'),home=dict(id=20),away=dict(id=10))
+        c=dict(shotmap=dict(shots=[shot,dict(shot,x=106),dict(shot,isOwnGoal=True),dict(shot,period='PenaltyShootout')]),h2h=dict(matches=[game]))
+        view=visuals(c,['10','20'],'2026-12-10T21:00')
+        self.assertEqual(view['shots'],[[0,99,33,45,'Player',1,2]])
+        self.assertEqual(view['h2h'],[[2,1]])
+        self.assertFalse(visuals(c,['10','20'],'2026-09-01T00:00')['h2h'])
+
+    def test_alternate(self):
+        from update_leagues import page
+        from unittest.mock import patch
+        import json
+        value={'props':{'pageProps':{'general':{'matchId':999}}}}
+        fallback=('<script id="__NEXT_DATA__">'+json.dumps(value)+'</script>').encode()
+        with patch('subprocess.check_output',side_effect=[b'not ready',fallback]) as fetch:
+            self.assertEqual(page('/matches/test','m999')['general']['matchId'],999)
+            self.assertIn('/en-GB/matches/test',fetch.call_args.args[0][-1])
+
     def test_events(self):
         goal=dict(type='Goal',isHome=True,time=45,overloadTime=2,player=dict(name='A'),assistInput='B')
         sub=dict(type='Substitution',isHome=False,time=50,swap=[dict(name='C',id=3),dict(name='D',id=4)])

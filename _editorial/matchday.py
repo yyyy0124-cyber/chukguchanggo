@@ -29,7 +29,7 @@ def discover(pid, person, now):
     data=page('/players/'+pid,'p'+pid)['data']
     if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=person[1]:
         raise ValueError('Player or team mismatch')
-    extra={}
+    extra={}; form={}
     def add(k,t,a,b,code,path,names,league):
         if (not k.isdigit() or not code.isdigit() or person[1] not in [a,b] or
             not re.fullmatch(r'/matches/[\w/-]+#'+k,path or '',re.ASCII)):return
@@ -41,11 +41,39 @@ def discover(pid, person, now):
         add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),str(n.get('parentLeagueId') or n['leagueId']),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
     for m in data.get('recentMatches') or []:
         if str(m['teamId'])!=person[1]:continue
+        when=stamp(m['matchDate']['utcTime'])
+        if (m.get('playedInMatch') and 0<(now-moment(when)).total_seconds()<=35*86400
+            and 'friendly' not in m['leagueName'].lower() and 'friendlies' not in m['leagueName'].lower()
+            and all(number(m.get(k),160)!=None for k in ['minutesPlayed','goals','assists'])):
+            form[str(m['id'])]=[when[:10],m['minutesPlayed'],m['goals'],m['assists']]
         teams=[person[1],str(m['opponentTeamId'])]
         names=[m['teamName'],m['opponentTeamName']]
         if not m['isHomeTeam']:teams.reverse();names.reverse()
         add(str(m['id']),stamp(m['matchDate']['utcTime']),*teams,str(m['leagueId']),m.get('matchPageUrl'),names,m['leagueName'])
-    return extra
+    return extra,form
+
+def visuals(c,ids,t):
+    shots=[]
+    for x in (c.get('shotmap') or {}).get('shots') or []:
+        tid=str(x.get('teamId'))
+        if tid not in ids or x.get('isOwnGoal') or 'shootout' in str(x.get('period')).lower():continue
+        a,b,m=number(x.get('x'),105),number(x.get('y'),68),number(x.get('min'),150)
+        if None in (a,b,m):continue
+        shots.append([ids.index(tid),round(a,1),round(b,1),m,text(x.get('playerName')),int(x.get('eventType')=='Goal'),number(x.get('minAdded'),40) or 0])
+    stats=[]
+    for team in (c.get('matchFacts') or {}).get('teamForm') or []:
+        results=sorted((stamp(f['date']['utcTime']),f['resultString']) for f in team if f.get('resultString') in ('W','D','L') and (f.get('date') or {}).get('utcTime'))
+        stats.append(''.join(v for date,v in results if date<t)[-5:])
+    meetings={}
+    for m in (c.get('h2h') or {}).get('matches') or []:
+        status=m.get('status') or {}
+        if not status.get('finished') or not status.get('utcTime') or status.get('awarded'):continue
+        date=stamp(status['utcTime'])
+        sides=[str((m.get(k) or {}).get('id')) for k in ('home','away')]
+        goals=re.fullmatch(r'(\d+)\s*-\s*(\d+)',str(status.get('scoreStr')))
+        if date>=t or set(sides)!=set(ids) or not goals:continue
+        meetings[date]=[int(goals[1+sides.index(i)]) for i in ids]
+    return dict(shots=shots,form=stats if len(stats)==2 else [],h2h=[meetings[d] for d in sorted(meetings,reverse=True)[:5]])
 
 def clubids(g):
     return list(g[1:3]) if g[3] in CUPS or g[3].startswith('x') else [str(TEAM_IDS.get(k,'')) for k in g[1:3]]
@@ -149,6 +177,10 @@ def parse(k,g,d,players):
     xi=extract(k,g[:6],d)
     kr,absent=participation(c,ids,players,isinstance(xi,dict),rows,state)
     rec=dict(t=t,a=a,b=b,c=code,u=path,source='FotMob',state=state,score=goals,clock=clock,events=events,complete=ok,stats=rows,kr=kr,out=absent)
+    try:
+        rec.update({k:v for k,v in visuals(c,ids,t).items() if v and (state=='pre')!=(k=='shots')})
+    except (TypeError,KeyError,ValueError,AttributeError):
+        print('::warning::Missing optional visualization',k)
     if xi:rec['l']=xi['l']
     if len(g)>6:rec.update(names=g[6],league=g[7])
     return rec
@@ -165,6 +197,7 @@ def fetch(k,g,players,previous):
             rec['l']=previous['l']
             rec['kr']=previous.get('kr',rec['kr'])
         if previous.get('score')==rec['score'] and rec['state']!='pre':
+            if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
             for field in ('stats','events'):
                 if previous.get(field) and not rec[field]:rec[field]=previous[field]
     return rec
@@ -200,22 +233,32 @@ def run(now=None):
     games=fixtures()
     players=roster()
     old=read(TARGET)
+    original=compact(old)
     meta=old.get('_meta',{})
-    extra=meta.get('extra',{})
+    clubs={p[1] for p in players.values()}
+    extra={k:v for k,v in meta.get('extra',{}).items() if clubs.intersection(v[1:3])}
+    form={k:v for k,v in meta.get('form',{}).items() if k in players}
+    for k,r in list(old.items()):
+        if not k.isdigit():continue
+        if r['c'].startswith('x') and not clubs.intersection([r['a'],r['b']]):del old[k];continue
+        r['kr']=[x for x in r['kr'] if x[1] in players]
     retry=meta.get('retry',{})
     errors=[]
     discovered=meta.get('discovered')
-    if age(now,discovered)>=720:
+    if age(now,discovered)>=360 or not form:
         add={}
         with cf.ThreadPoolExecutor(3) as pool:
             tasks={pid:pool.submit(discover,pid,p,now) for pid,p in players.items()}
             for pid,task in tasks.items():
-                try:add.update(task.result())
+                try:
+                    more,rows=task.result()
+                    add.update(more)
+                    form[pid]=dict(rows=rows,at=at,name=players[pid][0],slug=players[pid][3],club=players[pid][2])
                 except Exception as exc:
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
-        discovered=at if not errors else (now-timedelta(hours=11)).isoformat(timespec='minutes')
+        discovered=at if not errors else (now-timedelta(hours=5)).isoformat(timespec='minutes')
     for k,v in extra.items():games.setdefault(k,v)
     cups=read('pulse/cups.json')
     teams=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
@@ -287,11 +330,11 @@ def run(now=None):
             archive=TARGET.parent/'history'/(k+'.json')
             archive.parent.mkdir(exist_ok=True)
             if not archive.exists():archive.write_text(compact(r)+'\n')
-    result['_meta']=dict(extra=extra,discovered=discovered,retry=fail)
+    result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form)
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
     audit(now,games,result,fail,players,due,errors)
-    if old!=result:
+    if original!=compact(result):
         temp=TARGET.with_suffix('.tmp')
         temp.write_text(compact(result)+'\n')
         temp.replace(TARGET)

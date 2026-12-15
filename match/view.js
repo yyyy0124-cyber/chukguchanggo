@@ -40,6 +40,7 @@
    const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
    layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'')
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
+   if(y?.length)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:pair(a)[1],other:pair(b)[1],sub:title,big:Array.isArray(y)?y.join(' – '):y,day:t.slice(0,10),line:'경기 종료'})
    window.ccDay?.bind(key,[t,a,b,y,code])
    window.ccLineups?.registerCup(code,d)
    window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
@@ -91,6 +92,7 @@
    if(!detail.h?.length)detail.h=Object.values(games).filter(g=>g[0]<t&&g[3].length&&g.slice(1,3).includes(a)&&g.slice(1,3).includes(b)).sort((x,y)=>y[0].localeCompare(x[0])).slice(0,5).map(g=>[g[0].slice(0,10),g[1]===a,...g[3]])
   }
   layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue)
+  if(done)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:home.name,other:away.name,sub:league,big:score.join(' – '),day:t.slice(0,10),line:'경기 종료'})
   let content=''
   if(player)content+='<div class="note33"><a href="/players/'+player.id+'/">'+esc(player.name)+' 기록 →</a>　'+esc(record.broadcast||record.status||'')+'</div>'
   const panels=[]

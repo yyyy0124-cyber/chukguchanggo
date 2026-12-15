@@ -99,23 +99,32 @@
   document.querySelectorAll('[data-xi-game]').forEach(paint)
   display()
  }
- async function tick(){
+ async function tick(force=false){
   if(busy||document.hidden)return
   update()
   const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
   if(loaded&&Date.now()-loaded<(urgent?30000:280000))return
   busy=true
   try{
+   const bucket=Math.floor(Date.now()/60000)
+   // Reuse the current minute across pages. Active games never use an older bucket.
+   if(!loaded&&!force)try{
+    const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
+    if(saved?.bucket===bucket&&saved.data?._meta?.form){
+     records=saved.data;loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
+    }
+   }catch{}
    // The scheduled writer updates main independently of the Pages build.
    for(const url of [origin+'?m='+Math.floor(Date.now()/60000),'/pulse/lineups.json']){
     try{
      const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
      if(!res.ok)continue
      const data=await res.json()
-     if(!data||typeof data!=='object'||Array.isArray(data))continue
+     if(!data||typeof data!=='object'||Array.isArray(data)||data._meta&&!data._meta.form)continue
      if(url.startsWith('/')){
-      for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.at)>Date.parse(records[k].at))records[k]=r
+      for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.checked||r?.discovered)>Date.parse(records[k].checked||records[k].discovered))records[k]=r
      }else records=data
+     if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      break
@@ -124,7 +133,7 @@
    update()
   }finally{busy=false}
  }
- window.ccLineups={mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick()},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ window.ccLineups={mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)
