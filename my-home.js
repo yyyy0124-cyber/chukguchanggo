@@ -127,7 +127,7 @@
     }
     for (const player of sources) {
       for (const n of player.news || []) {
-        if (!n?.title || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
+        if (!n?.title || window.SGNewsFilters?.blocked(n) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
         let url
         try { url = new URL(n.url,location.origin) } catch { continue }
         if (url.protocol !== 'https:' || url.username || url.password) continue
@@ -142,12 +142,12 @@
       if(represented.has(group))more.push(story)
       else{first.push(story);represented.add(group)}
     }
-    const urls = new Set(), feed = el('div',null,'my-feed')
+    const titles48=new Set(), urls = new Set(), feed = el('div',null,'my-feed')
     const head = el('div',null,'my-heading')
     head.append(el('h2',teams.length?'최근 결과와 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
     news.append(head,feed)
     for (const story of [...first,...more]) {
-      if (urls.has(story.url.href)) continue
+      if (urls.has(story.url.href)||window.SGNewsFilters?.duplicate(titles48,story.title)) continue
       urls.add(story.url.href)
       const a = link(story.url.href,null,'my-story')
       const external = story.url.origin !== location.origin
@@ -228,7 +228,7 @@
     highlighted.add(Date.parse(r.t+':00+09:00')+'/'+r.names.map(normalize).sort().join('/'))
    }
    matches(selected,teams)
-   if(!pairs.length){
+   if(!pairs.length&&(mode||games.hidden||!games.querySelector('.games30 time'))){
     const more=selected.length?'/players/schedule/?player=saved':'/teams/'
     stack.append(link(mode?'/live/?mine=1':more,mode?'최근 5일간 확인된 결과가 없어요. 관심 경기 보기 →':'가까운 일정이 없어요. 다음 일정 찾기 →','empty46'))
    }
@@ -243,12 +243,26 @@
     if(api.live(r))a.classList.add('playing46')
     stack.append(a)
    }
-   if(selected.length>=2)stack.append(link('/players/compare/?left='+selected[0].id+'&right='+selected[1].id,selected[0].name+' · '+selected[1].name+' 비교 →','pair46'))
   }
   for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,scheduleForMe)
+  const prefs=el('div',null,'prefs48'),links48=el('nav',null,'compareLinks48')
+  const menu48=el('select');menu48.setAttribute('aria-label','맞춤 홈 표시 항목')
+  for(const [id,name] of [['all','일정과 소식'],['games','경기만 보기'],['news','소식만 보기'],['compact','간단히 보기']])menu48.add(new Option(name,id))
+  try{menu48.value=localStorage.getItem('cc.preference48')||'all'}catch{}
+  if(!menu48.value)menu48.value='all'
+  menu48.onchange=()=>{
+   root.dataset.display=menu48.value
+   try{localStorage.setItem('cc.preference48',menu48.value)}catch{}
+  }
+  prefs.append(menu48,links48);choice.after(prefs)
   function promote(saved,teams){
     const selected=saved.length+teams.length>0,on=selected&&personal
     choice.hidden=!selected
+    prefs.hidden=!on;links48.replaceChildren()
+    root.dataset.display=on?menu48.value:'all'
+    const params=ids=>ids.length?'?left='+ids[0]+(ids.length>1?'&right='+ids[1]:''):''
+    if(saved.length)links48.append(link('/players/compare/'+params(saved.map(p=>p.id)),'선수 비교 →'))
+    if(teams.length)links48.append(link('/teams/'+params(teams)+'#compare48','구단 비교 →'))
     toggle.textContent=on?'★ 맞춤 홈 우선':'맞춤 홈 우선 보기'
     toggle.setAttribute('aria-pressed',String(on))
     caps.hidden=!on;caps.replaceChildren()

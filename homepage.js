@@ -49,7 +49,7 @@
     return stories.concat(archive,live).map(normalise).filter(n => {
       if (filters.blocked(n) || (!n.archive && !n.world && !filters.football(n))) return false;
       if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
-      const key = n.title.toLowerCase().replace(/[\s\p{P}]/gu,'');
+      const key = filters.headline(n.title);
       if (seen.has(n.href) || seen.has(key)) return false;
       seen.add(n.href); seen.add(key); return true;
     });

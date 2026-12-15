@@ -47,6 +47,8 @@
  hero.querySelector('h1')?.prepend(sign)
  const line=node('div','club-head30'),record=node('div','club-record30')
  hero.append(record,line)
+ const compare=link('/teams/?left='+encodeURIComponent(id)+'#compare48','구단 비교 →','clubCompare48')
+ line.append(compare)
  const source=link(c.source,'','club-source30')
  line.append(follow.star(id),source);follow.update()
  function drawRank(values,day){

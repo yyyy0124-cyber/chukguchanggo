@@ -105,6 +105,7 @@
   }
   root.append(head,table,keyline,footer)
   mount.replaceChildren(root)
+  if(mount.classList.contains('ranks21'))window.ccProject48?.(mount,id)
   if(focused)btn.focus({preventScroll:true})
   return true
  }

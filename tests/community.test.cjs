@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const boards=require('../board-categories.js');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'), 'utf8')+fs.readFileSync(require('node:path').join(__dirname,'../home-runtime-0.js'),'utf8');
 test('Eight requested topics and legacy free board have stable unique routes',()=>{
  assert.deepEqual(boards.categories.map(c=>c.id),['epl','laliga','bundesliga','serie-a','ligue-1','korean-players','kleague','national','free']);
  assert.equal(new Set(boards.categories.map(c=>c.id)).size,9);
@@ -16,7 +16,7 @@ test('Legacy posts stay in free and every topic is isolated',()=>{
 });
 test('Slow replies cannot overwrite the newly selected board',async()=>{
  const pending=[],list={innerHTML:''},renders=[];
- const ctx={SGBoards:boards,boardCur:'epl',boardReady:true,boardLoadVersion:0,boardPosts:[],boardCmts:{},window:{firebase:true},document:{getElementById:()=>list},renderBoardList(){renders.push(ctx.boardPosts.map(p=>p.t));},firebase:{database(){return {ref(){return {orderByChild(){return this;},equalTo(id){this.category=id;return this;},limitToLast(){return this;},once(){return new Promise(resolve=>pending.push({category:this.category,resolve}));}};}};}}};
+ const ctx={SGCommunitySecurity:{enabled:false},SGBoards:boards,boardCur:'epl',boardReady:true,boardLoadVersion:0,boardPosts:[],boardCmts:{},window:{firebase:true},document:{getElementById:()=>list},renderBoardList(){renders.push(ctx.boardPosts.map(p=>p.t));},firebase:{database(){return {ref(){return {orderByChild(){return this;},equalTo(id){this.category=id;return this;},limitToLast(){return this;},once(){return new Promise(resolve=>pending.push({category:this.category,resolve}));}};}};}}};
  vm.createContext(ctx);vm.runInContext(html.slice(html.indexOf('function boardLoad(){'),html.indexOf('function renderBoardList(){')),ctx);
  ctx.boardLoad();ctx.boardCur='national';ctx.boardLoad();
  assert.deepEqual(pending.map(p=>p.category),['epl','national']);
@@ -29,7 +29,7 @@ test('Post writes include selected topic and chat client is removed',()=>{
  for(const old of ['id="chat-ui"','id="chat-in"','function chatSend','function chatJoin','ref("chat/'])assert.ok(!html.includes(old),old);
 });
 test('Submitting a post sends the captured category and guards duplicate writes',async()=>{
- const els={'bw-nick':{value:'tester'},'bw-title':{value:'test title'},'bw-body':{value:'test body'},'board-submit':{disabled:false},'board-write':{hidden:false}};
+ const els={'bw-topic':{value:'laliga'},'bw-nick':{value:'tester'},'bw-title':{value:'test title'},'bw-body':{value:'test body'},'board-submit':{disabled:false},'board-write':{hidden:false}};
  let payload,finish,loads=0;
  const db=()=>({ref(p){assert.equal(p,'posts');return {push(value){payload=value;return new Promise(r=>finish=r);}};}});db.ServerValue={TIMESTAMP:123};
  const ctx={boardReady:true,boardCur:'laliga',boardSaving:false,boardLastWrite:0,BOARD_BAN:/forbidden/,SGBoards:boards,window:{firebase:true},firebase:{database:db},document:{getElementById:id=>els[id]},boardIp:cb=>cb('0.0'),boardLoad:()=>loads++,alert:message=>assert.fail(message)};

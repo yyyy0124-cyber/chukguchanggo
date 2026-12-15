@@ -120,3 +120,19 @@ html[data-theme=dark] .trend46{--one:#73eac0;--two:#ffb271}
 .trendInfo46 b{color:var(--one)}
 .trendInfo46>div+div b{color:var(--two)}
 .trend46 small{font-size:11px;color:var(--cc-sub,var(--sub));line-height:1.5}
+
+#presets48,.quick48>div:first-child{display:flex;align-items:center;gap:5px;margin:10px 0;flex-wrap:wrap}
+#presets48 button,.quick48 button{border-radius:10px;cursor:pointer;padding:8px 11px;border:1px solid var(--cc-line);color:var(--cc-fg);background:var(--cc-card);font:650 13px var(--cc-font);min-height:40px}
+#presets48 button[aria-pressed=true],.quick48 button[aria-pressed=true]{background:var(--cc-soft);color:var(--cc-key);border-color:var(--cc-key)}
+.quick48 button{flex:1}
+.quick48{padding:5px 15px 14px;border:1px solid var(--cc-line);border-radius:16px;background:var(--cc-card);margin:14px 0 20px}
+.quick48 small{font-size:12px;color:var(--cc-sub)}
+.totals48>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-variant-numeric:tabular-nums;min-height:41px;border-bottom:1px solid var(--cc-line)}
+.totals48 span{font-size:13px;color:var(--cc-sub)}
+.totals48 b{font-size:16px;color:var(--left)}
+.totals48 b:last-child{text-align:right;color:var(--right)}
+.totals48{margin-bottom:10px}
+@media(max-width:480px){#presets48 button{flex:1;font-size:12px;padding:7px 3px;white-space:nowrap}.picker select{font-size:16px}}
+
+html[data-theme=dark] .quick48{--left:#86eec5;--right:#ffc995}
+@media(max-width:370px){html body .picker select{font-size:14px;letter-spacing:-.055em;padding-inline:3px}.bio a{overflow-wrap:anywhere}}

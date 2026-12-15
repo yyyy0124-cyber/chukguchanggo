@@ -3061,7 +3061,17 @@ function sgLoadTM(){
     }).catch(function(){});
   } catch(e){}
 }
-sgLoadTM();
+function whenTransferVisible48(fn){
+  var target=document.getElementById('official-live');
+  if(!target)return;
+  if(!window.IntersectionObserver){fn();return;}
+  var observer=new IntersectionObserver(function(entries){
+    if(!entries.some(function(e){return e.isIntersecting;}))return;
+    observer.disconnect();fn();
+  },{rootMargin:'300px'});
+  observer.observe(target.parentElement||target);
+}
+whenTransferVisible48(sgLoadTM);
 document.addEventListener("error", function(e){
   var im = e.target;
   if (im && im.classList && im.classList.contains("sg-nthumb")) {
@@ -3186,7 +3196,7 @@ function sgLoadTMTable(){
       }).catch(function(){});
   } catch(e){}
 }
-sgLoadTMTable();
+whenTransferVisible48(sgLoadTMTable);
 setTimeout(function(){ try { sgFillBadges(); } catch(e){} }, 4000);
 setTimeout(function(){ try { sgFillBadges(); } catch(e){} }, 9000);
 

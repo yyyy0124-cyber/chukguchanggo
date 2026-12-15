@@ -39,6 +39,7 @@
     img.decoding='async'
     if(tile || a.closest('#intl25') || !a.classList.contains('feature')){img.loading='lazy';img.fetchPriority='low'}
     else if(a.classList.contains('feature'))img.fetchPriority='high'
+    if(a.closest('.press-list'))img.loading='lazy'
     img.onerror=()=>{frame.hidden=true}
     img.src=src
     frame.append(img,el('span','art-label',tile?'AI':'AI 생성 이미지'))
@@ -83,6 +84,9 @@
         img.style.objectPosition=p.focus[0]+'% '+Math.max(0,p.focus[1]-15)+'%'
       }
       img.onerror=()=>{box.hidden=true}
+      if(large&&type==='pd-face'&&p.file!==p.small){
+        img.srcset=base+p.small+' 1x, '+base+p.file+' 2x'
+      }
       img.src=base+(large||p.id==='seol-young-woo'?p.file:p.small)
       frame.prepend(img)
       if(zoom)box.prepend(frame)

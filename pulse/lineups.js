@@ -101,11 +101,31 @@
   document.querySelectorAll('[data-xi-game]').forEach(paint)
   display()
  }
+ // Do not let a missing live fixture, incomplete XI or an older mirror erase verified data.
+ function combine(data){
+  const result={...data}
+  for(const [key,prev] of Object.entries(records)){
+   if(!/^\d+$/.test(key))continue
+   const next=data[key]
+   if(!next){
+    if(delta([prev.t])>=-120&&delta([prev.t])<=300)result[key]=prev
+    continue
+   }
+   if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
+   const newer=Date.parse(next.checked)
+   if(!Number.isFinite(newer)||newer>Date.now()+60000||Date.parse(prev.checked)>newer||
+      prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
+    result[key]=prev;continue
+   }
+   if(valid(prev.l)&&!valid(next.l))result[key]={...next,l:prev.l,at:prev.at}
+  }
+  return result
+ }
  async function tick(force=false){
   if(busy||document.hidden)return
   update()
   const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
-  if(loaded&&Date.now()-loaded<(urgent?30000:280000))return
+  if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
   busy=true
   try{
    const bucket=Math.floor(Date.now()/60000)
@@ -113,12 +133,12 @@
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
     if(saved?.bucket===bucket&&saved.data?._meta?.form){
-     records=saved.data;loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
+     records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
    }catch{}
    // The scheduled writer updates main independently of the Pages build.
    const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main'
-   const stale=data=>Object.entries(data).some(([k,r])=>{
+   const stale=data=>[...fixtures].some(([id,g])=>near(g)&&!data[id])||Object.entries(data).some(([k,r])=>{
     const elapsed=delta([r?.t])
     return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-80&&elapsed<=210&&Date.now()-Date.parse(r.checked)>600000
    })
@@ -133,20 +153,15 @@
      if(!res.ok)continue
      const data=await res.json()
      if(url===mirror&&(!data?._meta?.form||data.type==='file'))continue
-     if(!data||typeof data!=='object'||Array.isArray(data)||data._meta&&!data._meta.form)continue
-     for(const [key,next] of Object.entries(data)){
-      const prev=records[key]
-      if(!prev||!next?.t||!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
-      if(Date.parse(prev.checked)>Date.parse(next.checked)||prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre')data[key]=prev
-     }
-     if(url===mirror||url.startsWith('/')){
-      for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.checked||r?.discovered)>Date.parse(records[k].checked||records[k].discovered))records[k]=r
-     }else records=data
+     if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
+     const snapshot=combine(data)
+     if(Object.keys(snapshot).some(k=>/^\d+$/.test(k)&&(!snapshot[k]?.t||!['pre','in','post'].includes(snapshot[k].state)||!Array.isArray(snapshot[k].score))))continue
+     records=snapshot
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
-     if(url!==mirror&&sources.includes(mirror)&&stale(records))continue
+     if(url!==mirror&&urgent&&stale(records))continue
      break
     }catch{}
    }
@@ -156,6 +171,6 @@
  window.ccLineups={withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
- setInterval(tick,60000)
+ setInterval(tick,30000)
  window.ccLineups.ready=tick()
 })()

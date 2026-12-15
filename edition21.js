@@ -150,7 +150,7 @@
     for(const child of group.querySelectorAll('button'))child.setAttribute('aria-pressed',String(child===b))
     name.textContent=title;rows.textContent='기록을 불러오는 중입니다.';ranks.replaceChildren();ft.replaceChildren();more.hidden=true
     try{
-     pending??=fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(9500)}).then(r=>r.json())
+     pending??=window.ccCups48?window.ccCups48():fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(9500)}).then(r=>r.json())
      const d=(await pending)[id]
      if(ticket!==epoch)return
      if(!d?.games?.length)throw Error()
@@ -210,6 +210,7 @@
     const on=table.classList.toggle('all36');show.textContent=on?'접기':'전체 순위 보기';show.setAttribute('aria-pressed',on)
    })
    show.classList.add('expand36');ranks.append(header,table,show)
+   window.ccProject48?.(ranks,id,d,group)
   }
   const nt=link('#national','국가대표 ↗')
   nt.onclick=()=>window.navTo('national')

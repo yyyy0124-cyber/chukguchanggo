@@ -21,7 +21,13 @@
    return b
  }
  const cache={}
- async function load(file){
+ const tasks=new Map()
+ function load(file){
+   if(!tasks.has(file))tasks.set(file,read(file).finally(()=>tasks.delete(file)))
+   return tasks.get(file)
+ }
+ async function read(file){
+   if(file==='pulse/cups'&&window.ccCups48)return cache[file]=await window.ccCups48()
    if(cache[file])return cache[file]
    const res=await fetch('/'+file+'.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
    if(!res.ok)throw Error()
@@ -122,5 +128,14 @@
    if(key==='calendar'&&!cache['pulse/cups'])load('pulse/cups').then(()=>{if(mode==='calendar')draw()}).catch(()=>{})
    draw()
  }
+ let scores=''
+ function sync(){
+   if(mode!=='calendar'||document.hidden||!cache['teams/data41/season47/calendar'])return
+   const data=window.ccDay?.shortlist()
+   if(!data)return
+   const id=JSON.stringify([...data.on,...data.recent,...data.waiting,...data.next].map(([k,r])=>[k,r.t,r.state,r.score]))
+   if(scores!==id&&!hub.contains(document.activeElement)){scores=id;draw()}
+ }
+ for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,sync)
  window.ccLineups?.ready?.then(()=>{if(mode==='calendar')draw()}).catch(()=>{})
 })()

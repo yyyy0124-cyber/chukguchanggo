@@ -56,3 +56,27 @@ body.cc-site #league33{width:100%;margin:9px 0;padding:11px;border-radius:10px;b
 .club41 .record47 span{color:var(--cc-sub)}
 .club41 .roles47{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .club41 .roles47 button{font-size:12px;padding:5px 1px;min-height:40px;white-space:nowrap;min-width:0}
+
+#compare48{padding:0 16px;scroll-margin-top:100px;color:var(--cc-fg);background:var(--cc-card);margin:14px 0}
+#compare48[open]{padding-bottom:18px}
+#compare48 summary{padding:16px 0;cursor:pointer;font-weight:800;font-size:17px}
+#compare48 summary:after{content:"맞대결 · 최근 5경기";float:right;color:var(--cc-sub);font-size:12px;padding:4px 0}
+#compare48 p,#compare48 small{font-size:13px;color:var(--cc-sub);line-height:1.5}
+#compare48 p{margin:0 0 12px}
+#compare48 h3{margin:20px 0 6px;font-size:16px}
+#compare48 .select48,#compare48 .metric48{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;text-align:center}
+#compare48 button,#compare48 select,.clubCompare48{background:var(--cc-soft);border-radius:11px;border:1px solid var(--cc-line);padding:8px;cursor:pointer;min-height:44px;color:var(--cc-key);min-width:0;font-weight:700}
+#compare48 select{font-size:15px;color:var(--cc-fg);width:100%}
+#compare48 .select48 button{font-size:19px;width:40px}
+#compare48 .pair48{display:grid;grid-template-columns:1fr 1fr;margin:16px 0;gap:10px}
+#compare48 .pair48 a{display:grid;justify-items:center;text-align:center;align-content:start;gap:4px;color:inherit;overflow-wrap:anywhere}
+#compare48 .metric48{min-height:40px;border-bottom:1px solid var(--cc-line);font-size:15px;font-variant-numeric:tabular-nums}
+#compare48 .metric48 b:first-child{color:var(--cc-key)}
+#compare48 .form48 b{font-size:13px}
+#compare48 .form48 small{font-size:11px}
+#compare48 div>small{display:block;margin-top:8px;font-size:12px}
+.clubCompare48{display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+@media(max-width:360px){#compare48{padding-inline:10px}#compare48 .form48 b{font-size:12px}#compare48 summary:after{font-size:11px}}
+
+html body.cc-site #compare48.box{border-radius:16px;overflow:hidden}
+#compare48 .pair48 a{text-decoration:none}

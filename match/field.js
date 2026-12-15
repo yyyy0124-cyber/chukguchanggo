@@ -1,5 +1,16 @@
 (()=>{
  const el=(tag,cls,t)=>{const n=document.createElement(tag);n.className=cls;if(t!=null)n.textContent=t;return n}
+ const query=new URLSearchParams(location.search),key=query.get('day')||query.get('game')
+ const norm=v=>String(v).normalize('NFKC').trim().toLowerCase()
+ function grades(){
+  const r=window.ccLineups?.records()[key]
+  if(!r||r.source!=='FotMob'||r.state==='pre'||!Array.isArray(r.stats)||
+     r.state==='in'&&(Date.now()-Date.parse(r.checked)>900000||!Number.isFinite(Date.parse(r.checked))))return []
+  const live=window.ccLive?.active?.get(key)
+  if(live&&live.stamp>Date.parse(r.checked)&&live.score!==r.score.join(' – '))return []
+  return r.stats
+ }
+ let redraw=()=>{}
  function draw(panel,teams){
   if(!panel||!teams?.length||!panel.querySelector('.squad33'))return
   const list=panel.querySelector('.squad33')
@@ -17,22 +28,47 @@
    if(!points&&(shape.some(n=>!(n>=1&&n<=6))||shape.reduce((a,b)=>a+b,0)!==11)){pitch.hidden=true;desc.textContent='선발 명단에서 선수를 확인하세요.';return}
    pitch.hidden=false;desc.textContent=label+' · '+formation+'　등번호를 눌러보세요.'
    const rows=points||shape.flatMap((n,j)=>Array.from({length:n},(_,k)=>[(k+.5)*100/n,10+78*j/(shape.length-1)]))
+   const stats=grades()
+   let count=0
    players.forEach(([number,full],idx)=>{
+    const found=stats.filter(x=>x[0]===i&&norm(x[2])===norm(full))
+    const row=found.length===1&&players.filter(x=>norm(x[1])===norm(full)).length===1?found[0]:null
+    const rating=Number.isFinite(row?.[3])&&row[3]>0&&row[3]<=10?row[3]:null
     full=window.ccKo44?.(full)||full
     const [x,y]=rows[idx],btn=el('button','pin36'),short=full.split(' ').at(-1)
     btn.type='button';btn.title=full;btn.setAttribute('aria-label',number+' '+full)
     btn.style.left=Math.max(9,Math.min(91,100-x))+'%';btn.style.bottom=y+'%'
     btn.append(el('b','',number||'–'),el('span','',short))
-    btn.onclick=()=>{pitch.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===btn));desc.textContent=label+'　'+number+' · '+full}
+    const detail=[number+' '+full]
+    if(rating){
+     const badge=el('em','grade48',rating.toFixed(1))
+     badge.dataset.level=rating>=8?'high':rating>=7?'good':'normal'
+     btn.append(badge);detail.push('평점 '+rating.toFixed(1));count++
+    }
+    if(row?.[4]!=null)detail.push(row[4]+'분')
+    if(row?.[8])detail.push(row[8]+'골')
+    if(row?.[9])detail.push(row[9]+'도움')
+    btn.title=detail.join(' · ');btn.setAttribute('aria-label',btn.title)
+    btn.onclick=()=>{pitch.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===btn));desc.textContent=btn.title}
     pitch.append(btn)
    })
+   desc.textContent=formation+' · '+(count?'풋몹 평점 '+count+'명 · 선수 선택 시 상세 기록':'선수를 누르면 이름과 기록이 표시됩니다.')
   }
   for(const [i,t] of teams.entries()){
    const b=el('button','',t[3]);b.type='button';b.dataset.side=i;b.onclick=()=>show(i);tabs.append(b);buttons.push(b)
   }
   top.append(tabs,pitch,desc)
   list.before(top);show(Number(selected))
+  let stamp=JSON.stringify(grades())
+  redraw=()=>{
+   const next=JSON.stringify(grades())
+   if(!top.isConnected||stamp===next)return
+   const index=[...pitch.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')
+   stamp=next;show(buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true'))
+   if(index>=0)pitch.querySelectorAll('button')[index]?.click()
+  }
  }
+ for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,()=>redraw())
  window.ccField36=(panel,squads,names,xy)=>{if(squads?.length===2)draw(panel,squads.map(([f,a],i)=>[f,a,xy?.[i],names[i]]))}
  window.ccReport36=(d,a,b)=>{
   const main=document.querySelector('#detail33'),sections=[...main.querySelectorAll('section.box')],find=t=>sections.find(s=>s.querySelector('h2')?.textContent===t)

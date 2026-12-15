@@ -64,3 +64,14 @@ test('the archived overseas headlines contain no volleyball or sports promotion'
   assert.doesNotMatch(html,/김연경|토토티비/);
   assert.match(html,/Haaland/);
 });
+
+test('news filtering keeps changed scores and removes duplicate headlines and deceptive promotions',()=>{
+ const {blocked,headline}=require('../news-filters.js')
+ assert.equal(headline('[속보] 손흥민, 2-1 승리 - 뉴스'),headline('손흥민 2–1 승리'))
+ assert.notEqual(headline('토트넘 1-0'),headline('토트넘 1-1'))
+ assert.equal(blocked({title:'충격! 손흥민 영입, 알고 보니…'}),true)
+ assert.equal(blocked({title:'맨유 무료 실시간 축구 중계'}),true)
+ assert.equal(blocked({title:'손흥민, 후반 42분 페널티킥으로 결승골'}),false)
+ assert.equal(blocked({title:'맨유, 충격의 0-3 패배'}),false)
+ assert.equal(blocked({title:'김민재 홈런 3개'}),true)
+})

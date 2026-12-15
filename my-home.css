@@ -99,3 +99,11 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #my-home .pick46.playing46 time{font-weight:800;color:var(--cc-key)}
 #my-home .pick46 b{font-size:15px;font-variant-numeric:tabular-nums}
 #my-home :is(.empty46,.pair46){display:block;padding:12px 0 3px;font-size:12px;color:var(--cc-sub)}
+
+#my-home .prefs48,#my-home .compareLinks48{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#my-home .prefs48{padding:0 12px 10px;justify-content:space-between}
+#my-home .prefs48 :is(a,select){min-height:38px;display:inline-flex;align-items:center;padding:6px 8px;border-radius:9px;background:var(--cc-soft);font:650 12px var(--cc-font);color:var(--cc-key);border:1px solid var(--cc-line)}
+#my-home .prefs48 select{color:var(--cc-fg)}
+#sg-home #my-home:is([data-display=games],[data-display=compact]) .my-news,
+#sg-home #my-home:is([data-display=news],[data-display=compact]) :is(.agenda46,.my-games30){display:none!important}
+@media(max-width:380px){#my-home .prefs48{padding:0 7px 9px}#my-home .prefs48 :is(select,a){padding:5px;font-size:11px}}

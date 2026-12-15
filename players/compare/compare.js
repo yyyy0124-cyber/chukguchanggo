@@ -2,7 +2,7 @@
 'use strict'
 function comparisonTools(){
  const h=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
- const path=p=>'/players/'+(p.extra?'atlas/':'')+p.id+'/'
+ const path=p=>p.international?'/players/atlas/#'+p.id:'/players/'+(p.extra?'atlas/':'')+p.id+'/'
  const valid=n=>Number.isInteger(n)&&n>=0
  const slug=id=>typeof id==='string'&&/^[a-z-]+$/.test(id)
  function roster(players){
@@ -41,7 +41,7 @@ function comparisonTools(){
    const games=registered?p.form.games:p.recent.slice(0,5).map(([date,opponent,score,minutes,goals,assists,key])=>({
     date,opponent,score:score.join('–'),minutes,goals,assists,rating:Number(p.profile?.ratings?.[key])||null,competition:'공식전',status:'출전'
    }))
-   return {id:p.id,extra:true,registered,name:p.name,club:p.clubKo||p.club,league:p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos||'–',apps,starts:valid(starts)?starts:null,subs:valid(starts)&&valid(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games}}
+   return {id:p.id,extra:true,international:!p.kr,registered,name:p.name,club:p.clubKo||globalThis.ccKo44?.(p.club)||p.club,league:p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos||'–',apps,starts:valid(starts)?starts:null,subs:valid(starts)&&valid(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games}}
  }
  function radar(a,b,players){
    const data=players.map(season),pair=[season(a),season(b)]
@@ -98,7 +98,7 @@ function comparisonTools(){
    const history=Array.from({length:Math.max(...forms.map(f=>f?.games.length||0))},(_,i)=>`<div class="match">${forms.map(f=>game(f,f?.games[i])).join('')}</div>`).join('')
    const links=side.map(p=>`<a href="${path(p)}${p.extra?'':'#form'}">${h(p.name)} 선수 기록 →</a>`).join('')
    const seasonNote=a.season!==b.season?'두 선수의 시즌 기간이 달라요. 경기당 수치도 함께 확인하세요.':'리그와 팀에 따라 치른 경기 수가 달라요.'
-   return {bio:side.map(profile).join(''),content:`${radar(a,b,players)}<section id="season"><h2>시즌 정규리그</h2>
+   return {bio:side.map(profile).join(''),content:`<section class="quick48"><div><button type="button">이번 시즌</button><button type="button">최근 5경기</button></div><div class="totals48"></div><small></small></section>${radar(a,b,players)}<section id="season"><h2>시즌 정규리그</h2>
    <p class="hint">${seasonNote}</p><div class="panel">${league}</div>
    <p class="hint">공격P는 골과 도움의 합이에요. 90분당 수치는 공격포인트를 출전 시간으로 나눈 뒤 90을 곱해 계산해요. 막대 길이는 각 항목의 큰 값에 맞췄어요. 미확인 값은 —로 표시해요.</p>
    <p class="stamp">${side.map(p=>h(p.name)+' '+date(p.checked)).join('　·　')} 기준</p></section>
@@ -171,12 +171,28 @@ function startComparison(){
    if(!players.length)return
    const saved=window.ccFavorites?.chosen(players)||[]
    const all=players.slice().sort((a,b)=>Number(saved.includes(b))-Number(saved.includes(a))||a.name.localeCompare(b.name,'ko'))
+   const chips=el('presets48')
+   chips.replaceChildren()
+   const sets=[['손흥민 · 이강인','son-heung-min','lee-kang-in'],['홀란 · 음바페','737066','701154'],['메시 · 호날두','30981','30893']]
+   if(saved.length>=2)sets.unshift(['★ 관심 선수',saved[0].id,saved[1].id])
+   for(const [label,first,second] of sets){
+    const a=players.find(p=>p.id===first),b=players.find(p=>p.id===second)
+    if(!a||!b)continue
+    const btn=document.createElement('button');btn.type='button';btn.textContent=label
+    btn.setAttribute('aria-pressed',String(pair[0]===a&&pair[1]===b))
+    btn.onclick=()=>change(a,b,'preset');chips.append(btn)
+   }
    ;[left,right].forEach((select,i)=>{
-     select.replaceChildren(...all.map(p=>{
+     select.replaceChildren()
+     for(const [title,items] of [['한국 해외파',all.filter(p=>!p.international)],['해외 선수',all.filter(p=>p.international)]]){
+      if(!items.length)continue
+      const group=document.createElement('optgroup');group.label=title+' '+items.length+'명'
+      for(const p of items){
        const option=new Option((saved.includes(p)?'★ ':'')+p.name,p.id)
-       option.disabled=p===pair[1-i]
-       return option
-     }))
+       option.disabled=p===pair[1-i];group.append(option)
+      }
+      select.append(group)
+     }
      select.value=pair[i].id
    })
  }
@@ -192,6 +208,25 @@ function startComparison(){
    choices()
    el('bios').innerHTML=html.bio
    el('stats').innerHTML=html.content
+   const quick=el('stats').querySelector('.quick48')
+   const show=i=>{
+    const list=i?pair.map(tools.form):pair.map(tools.season)
+    const box=quick.querySelector('.totals48');box.replaceChildren()
+    const items=i?[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['avg','평균 평점','']]:[['minutes','출전 시간','분'],['goals','골',''],['assists','도움',''],['per90','90분당 공격P','']]
+    for(const [key,name,unit] of items){
+     const row=document.createElement('div')
+     const values=list.map(p=>p?.[key])
+     for(const [j,value] of [values[0],name,values[1]].entries()){
+      const cell=document.createElement(j===1?'span':'b')
+      cell.textContent=j===1?name:Number.isFinite(value)?value.toLocaleString('ko-KR',{maximumFractionDigits:2})+unit:'–'
+      row.append(cell)
+     }
+     box.append(row)
+    }
+    Array.from(quick.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+    quick.querySelector('small').textContent=i?'소속팀 최근 경기 기준 · 평점이 있는 경기만 평균에 반영':'각 선수의 정규리그 기록 · 대회와 시즌이 다를 수 있어요.'
+   }
+   quick.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(0)
    trends(el('recent'),tools,pair)
    const btn=document.querySelector('.radar39 button')
    if(btn)btn.onclick=()=>{
@@ -240,7 +275,7 @@ function startComparison(){
      let more=[]
      try{
        const pool=await (await fetch('/players/atlas/pool.json',{cache:'no-cache',signal:AbortSignal.timeout(5500)})).json()
-       more=pool.players.filter(p=>p.kr&&/^\d+$/.test(p.id)&&Array.isArray(p.stats)&&Array.isArray(p.recent)).map(tools.atlas)
+       more=pool.players.filter(p=>/^\d+$/.test(p.id)&&Array.isArray(p.stats)&&Array.isArray(p.recent)).map(tools.atlas)
      }catch{
        more=players.filter(p=>p.extra)
        if(['left','right'].some(k=>/^\d+$/.test(new URLSearchParams(location.search).get(k)))&&!more.length)throw Error()

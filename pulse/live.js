@@ -75,6 +75,7 @@
   if(!x||window.ccLineups?.records()?.[key]?.state==='post'||active.get(key)?.state==='in'&&x.state==='pre')return
   const interested=detail?.key===key||alerts()[key]
   const previous=active.get(key)
+  if(previous?.lineup&&previous.state==='pre'&&x.state==='pre')x.lineup=previous.lineup
   if(previous?.state==='in'&&x.state==='in'&&x.score===previous.score&&previous.summaryAt&&Date.now()-previous.summaryAt<100000){
    x.log=x.log.concat(previous.log.filter(v=>v[1]==='교체')).sort((a,b)=>clock(a[0])-clock(b[0]));x.stats=previous.stats;x.lineup=previous.lineup;x.summaryAt=previous.summaryAt
   }
@@ -93,11 +94,16 @@
   }
   const pre=browse&&x.state==='pre'&&Math.abs(Date.now()-kst(g[0]))<=90*60000
   if(interested||pre||browse&&(x.state==='in'||previous?.state==='in')){
+   if(previous?.lineup&&x.state==='pre'&&Date.now()-previous.summaryAt<90000){
+    x.summaryAt=previous.summaryAt
+    window.ccLineups?.live(key,x.lineup)
+    paint(key,x);notify(key,x);return
+   }
    paint(key,x)
    try{
     const d=await request((paths[g[4]]||g[4])+'/summary?event='+x.id)
     if(String(d.header?.id)!==x.id||active.get(key)!==x)return
-    x.summaryAt=Date.now();delete x.lineup
+    x.summaryAt=Date.now()
     x.log=parse(ev,g).log
     const ids=new Set()
     const squads=['home','away'].map((side,i)=>{
@@ -111,7 +117,7 @@
     if(squads.every(Boolean)&&ids.size===22&&Date.parse(ev.date)===kst(g[0])){
      x.lineup=squads
      window.ccLineups?.live(key,squads)
-    }else if(x.state==='pre')window.ccLineups?.withdraw?.(key)
+    }else if(!x.lineup&&x.state==='pre')window.ccLineups?.withdraw?.(key)
     if(x.state!=='pre'){
      if(Date.parse(ev.date)===kst(g[0]))enrich(x,d,g)
      const stats=['home','away'].map((side,i)=>d.boxscore?.teams?.find(t=>t.team?.id===clubs[g[i+1]].uid)?.statistics)
@@ -215,9 +221,19 @@
   if(sub.os&&window.Notification?.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?.showNotification(sub.title,{body:text.join(' · '),tag:'match-'+k,icon:'/icon-192.png',data:{url:item.href}})).catch(()=>{})
  }
  window.ccLive={registerCup,games,watch,parse,alerts,alertKey,tick,active}
+ let cupTask,cupStamp=0
+ window.ccCups48=()=>{
+  if(cupTask&&Date.now()-cupStamp<300000)return cupTask
+  cupStamp=Date.now()
+  cupTask=fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(7000)}).then(r=>{
+   if(!r.ok)throw Error()
+   return r.json()
+  }).catch(e=>{cupTask=null;throw e})
+  return cupTask
+ }
  if(browse){
   tick()
-  const load=()=>fetch('/pulse/cups.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(all=>{
+  const load=()=>window.ccCups48().then(all=>{
    for(const code of Object.keys(paths))if(all[code])window.ccLineups?.registerCup(code,all[code])
    if(!busy)tick();else retryCups=true
   }).catch(()=>{})
@@ -225,5 +241,14 @@
  }
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
- setInterval(tick,60000)
+ // Poll the score feed more often only during a match or the line-up window.
+ let lastTick=Date.now()
+ setInterval(()=>{
+  if(document.hidden)return
+  const now=Date.now()
+  if(now-lastTick>=58000||Object.entries(games).some(([id,g])=>!g[3].length&&!end.has(id)&&
+    (browse||detail?.key===id)&&now-kst(g[0])>=-75*60000&&now-kst(g[0])<=180*60000)){
+   lastTick=now;tick()
+  }
+ },30000)
 })()

@@ -80,3 +80,10 @@ html body.cc-site #detail33 .jump44 a:is([aria-current],:hover,:focus-visible){b
 #detail33 .auto47 b{color:var(--cc-key)}
 #detail33 .auto47 small{color:var(--cc-sub);font-size:13px}
 #detail33:has(#report38) #recap47{display:none}
+
+#detail33 .pin36 .grade48{position:absolute;left:calc(50% + 6px);top:-5px;color:#fff;background:#1a3335;border:1px solid #bddbd1;font:800 11px/16px var(--cc-font);padding:0 4px;border-radius:7px;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #001d1b88}
+#detail33 .grade48[data-level=good]{background:#a6f384;color:#12251f}
+#detail33 .grade48[data-level=high]{background:#ffdb72;color:#282100}
+#detail33 .player36{min-height:42px;white-space:normal;line-height:1.5;overflow-wrap:anywhere}
+#detail33 .pitch36[hidden]{display:none!important}
+@media(max-width:400px){#detail33 .pin36 .grade48{left:calc(50% + 2px);padding:0 3px;top:-7px;font-size:10px}}

@@ -9,7 +9,7 @@
   if(!window.SGNewsFilters||SGNewsFilters.blocked({title,url}))return
   const ms=Date.parse(date.length===10?date+'T00:00:00+09:00':date)
   if(!title||!Number.isFinite(ms)||ms>Date.now()+300000||!/^https:\/\/[a-z0-9.-]+\/|^\/(news|mag)\//i.test(url))return
-  const key=title.normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]/g,'')
+  const key=SGNewsFilters.headline(title)
   if(!key)return
   const tags=window.SGNewsFilters?.classify({title})||{}
   tags[type]=true
@@ -43,7 +43,9 @@
  const load=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(8500)});if(!r.ok)throw Error();return r.json()}
  async function update(){
   if(busy||document.hidden)return
-  busy=true;render()
+  busy=true
+  for(const [key,x] of source)if(x.url.startsWith('https://news.google.com/')&&Date.now()-x.ms>72*3600000)source.delete(key)
+  render()
   const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:'한국 축구 국가대표팀'}
   await Promise.allSettled([
    load('/news/feed34.json').then(rows=>rows.forEach(row=>add(...row))),

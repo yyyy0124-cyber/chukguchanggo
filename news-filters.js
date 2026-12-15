@@ -13,10 +13,29 @@
   const activeDeal = /영입\s?(?:확정|완료|발표)|이적\s?(?:확정|합의|임박|협상)|완전\s?이적|임대\s?이적|재계약\s?(?:체결|합의|발표)|계약\s?연장|이적설|영입설/i;
   const commercial = /스폰서|스폰서십|후원\s?계약|중계권|파트너십|공식\s?파트너|광고\s?계약|용품\s?계약|유니폼\s?계약/i;
   const staff = /감독|코치|사령탑|선임|경질/i;
+  // Ignore publisher suffixes, editorial prefixes and punctuation, but keep score changes.
+  function headline(title) {
+    return String(title||'').normalize('NFKC').toLowerCase()
+      .replace(/^(?:\s*[\[【](?:속보|종합\d*보?|단독|공식|오피셜|영상|포토|현장|해외축구|스포츠|사진|인터뷰)[\]】])+/gi,'')
+      .replace(/\s+[-|｜]\s+[^|]{1,20}$/,'').replace(/([0-9]+)\s*[–\-:]\s*(?=\d)/g,'$1:')
+      .replace(/[^\p{Letter}\p{Number}:]+/gu,'')
+  }
+  function duplicate(seen,title){
+    const key=headline(title)
+    if(!key||seen.has(key))return true
+    seen.add(key);return false
+  }
+  function bait(title){
+    const t=String(title||'').normalize('NFKC').replace(/\s/g,'')
+    return /(?:클릭(?:하면|해서)|지금바로확인|링크클릭|정답은잠시후|무료(?:실시간)?(?:스포츠|축구|해외축구)?중계|가입머니|배팅사이트|먹튀검증|토토사이트|캐시백이벤트)/i.test(t) ||
+      /(?:충격|경악|발칵|난리|초대박|소름|대반전|입이쩍|믿기지않는|실화냐).{0,65}(?:그이유[는가]?|누구[일까]*|이것|무슨일[이가]?|알고보니|결국|이럴수가)[…?!！.]*$/.test(t) ||
+      /(?:충격|경악|초대박|발칵|대반전)[?!！]{3,}/.test(t)
+  }
   function blocked(article) {
+    if(bait(article.title||article.t))return true;
     const text = [article.title||article.t,article.category,article.tag,article.summary]
       .join(' ').normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff·‐‑–—-]/g,'');
-    return /토토티비|배구|브이리그|V리그|KOVO|FIVB|volleyball|VNL대회|세트스코어|세트포인트|서브에이스|블로킹|아웃사이드히터|아포짓|미들블로커|풀세트|김연경|허수봉|모마바소코|빅스톰|우리카드우리WON|도로공사하이패스|스파이크서브|세터진|서브득점|흥국생명|현대캐피탈|페퍼저축은행|OK저축은행|OK금융그룹|KB손해보험|대한항공점보스|한국전력빅스톰|정관장레드스파크스|GS칼텍스|IBK기업은행|현대건설힐스테이트|핑크스파이더스|야구|농구|골프|프로농구|KBO리그|WKBL|프로테니스/i.test(text)
+    return /토토티비|비치발리볼|한국배구연맹|정관장레드|우리카드한성정|프로야구|메이저리그야구|MLB리그|메이저리거|홈런|선발투수|마운드|3점슛|덩크슛|NBA리그|프로당구|배드민턴|아이스하키|핸드볼리그|테니스대회|격투기|UFC대회|배구|브이리그|V리그|KOVO|FIVB|volleyball|VNL대회|세트스코어|세트포인트|서브에이스|블로킹|아웃사이드히터|아포짓|미들블로커|풀세트|김연경|허수봉|모마바소코|빅스톰|우리카드우리WON|도로공사하이패스|스파이크서브|세터진|서브득점|흥국생명|현대캐피탈|페퍼저축은행|OK저축은행|OK금융그룹|KB손해보험|대한항공점보스|한국전력빅스톰|정관장레드스파크스|GS칼텍스|IBK기업은행|현대건설힐스테이트|핑크스파이더스|야구|농구|골프|프로농구|KBO리그|WKBL|프로테니스/i.test(text)
       || /\/(?:volley(?:ball)?|baseball|basketball|kovo|v-league)(?:[/?#.]|$)/i.test(article.url||article.l||article.href||article.link||'');
   }
   function football(article) {
@@ -46,10 +65,11 @@
     return {korean, domestic, intl:intl&&!national, transfer, national};
   }
   function select(articles, filter, limit = 4) {
+    const seen=new Set();
     const rows = articles.filter(n=>!blocked(n)).map(article => ({...article, topics:classify(article)}));
     return rows.filter(n => filter === 'all' || (n.topics[filter] === true && !(filter === 'domestic' && n.topics.national))).sort((a,b) =>
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || a.title.localeCompare(b.title,'ko')
-    ).slice(0,limit);
+    ).filter(n=>!duplicate(seen,n.title||n.t)).slice(0,limit);
   }
-  return {classify,select,blocked,football};
+  return {classify,select,blocked,football,headline,duplicate};
 });
