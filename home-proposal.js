@@ -27,7 +27,9 @@ document.getElementById('clear-saved').addEventListener('click',()=>{chosen=[];p
 document.querySelectorAll('#sg-tools-grid>.edition-tool').forEach(a=>{let id=a.getAttribute('href').replace(/^#|^\/tools\//g,'').replace(/\/$/,'');let wrap=document.createElement('div');wrap.className='saved-tool-card';a.before(wrap);wrap.append(a);let button=document.createElement('button');button.type='button';button.className='save-tool';button.dataset.save=id;button.setAttribute('aria-label',a.querySelector('strong').textContent+' 저장');button.setAttribute('aria-pressed','false');button.textContent='저장';button.addEventListener('click',()=>toggle(id));wrap.append(button);});
 const input=document.getElementById('gsearch')
 window.ccSearchTools={has:id=>chosen.includes(id),toggle}
-window.ccSearchLoading=fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(items=>{const feed=window.ccStories.select(items);data=feed.index;window.ccSearchIndex=data;showStories(feed.stories);document.dispatchEvent(new CustomEvent("cc-home-briefs",{detail:feed.briefs}));saveList();}).catch(()=>{saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
+window.ccSearchLoading=window.ccIndex55().then(items=>{const feed=window.ccStories.select(items);data=feed.index;window.ccSearchIndex=data;
+window.ALLT=data.filter(x=>x.kind==='tools'&&/^[a-z0-9-]+$/.test(x.id)).map(x=>[x.id,'',esc(x.title)]);
+showStories(feed.stories);document.dispatchEvent(new CustomEvent("cc-home-briefs",{detail:feed.briefs}));saveList();}).catch(()=>{saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
 document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
   const channel=e.target.closest('a[data-channel]')?.dataset.channel
   if(channel && typeof window.gtag==='function')window.gtag('event','channel_click',{profile_channel:channel,placement:'home'})

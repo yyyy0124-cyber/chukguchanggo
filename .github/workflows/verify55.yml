@@ -1,0 +1,28 @@
+name: Site checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['**.html', '**.js', '**.css', 'tests/**', '.github/workflows/verify55.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-site-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check links, data, football filters, offline recovery and responsive layouts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cc-checks"
+          source "$RUNNER_TEMP/cc-checks/bin/activate"
+          python -m pip install playwright==1.56.0
+          export BROWSER_BIN="$(command -v google-chrome)"
+          python -B tests/verify55.py

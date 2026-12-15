@@ -52,7 +52,7 @@ function gsGo(kind,key){
   var inp=document.getElementById("gsearch"),out=document.getElementById("gs-out");
   if(out){out.hidden=true;out.innerHTML="";}
   if(inp) inp.value="";
-  if(kind==="tool") navToolA(key);
+  if(kind==="tool") location.assign("/tools/"+encodeURIComponent(key)+"/");
   else if(kind==="art") openArticle(key);
   else navTo(key);
   return false;
@@ -124,6 +124,7 @@ function setHash(h){
   catch(e){NAV_SILENT=true;location.hash=h;setTimeout(function(){NAV_SILENT=false;},0);}
 }
 function navTo(v){
+  if(v==="tools"){location.assign("/tools/");return false;}
   if(v==="matches" || v==="sg-newslinks-sec"){
     const target=document.getElementById(v==="matches"?"match-centre":v);
     const silent=NAV_SILENT; NAV_SILENT=true; navTo("home"); NAV_SILENT=silent; setHash(v);
@@ -145,917 +146,16 @@ function navTo(v){
   return false; // 링크 기본 동작 방지
 }
 function navTool(id){
-  const s=NAV_SILENT; NAV_SILENT=true;
-  navTo("tools");
-  NAV_SILENT=s; setHash(id);
-  setTimeout(()=>{const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});},80);
+  location.assign(/^[a-z0-9-]+$/.test(id)?"/tools/"+id+"/":"/tools/");
 }
 
-// ── 도구 1: 축구화 사이즈 변환 ─────────────────────────
-// 표준 남성 사이즈 참고표 (브랜드별 상이할 수 있음)
-const SIZES = [
-  [240,"38.5","5.5","6"],[245,"39","6","6.5"],[250,"40","6","7"],
-  [255,"40.5","6.5","7.5"],[260,"41","7","8"],[265,"42","7.5","8.5"],
-  [270,"42.5","8","9"],[275,"43","8.5","9.5"],[280,"44","9","10"],
-  [285,"44.5","9.5","10.5"],[290,"45","10","11"],[295,"45.5","10.5","11.5"],
-  [300,"46","11","12"]
-];
-const chart = document.getElementById("bs-chart");
-if(chart) SIZES.forEach(r=>{
-  const tr=document.createElement("tr");
-  tr.dataset.mm=r[0];
-  tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>`;
-  chart.appendChild(tr);
-});
-function convBoot(){
-  const mm=parseInt(document.getElementById("bs-mm").value,10);
-  const out=document.getElementById("bs-out");
-  document.querySelectorAll("#bs-chart tr").forEach(tr=>tr.classList.remove("hit"));
-  if(!mm||mm<230||mm>310){
-    out.className="result show";
-    out.innerHTML="발 길이를 230~310mm 사이로 입력해 주세요.";
-    return;
-  }
-  // 가장 가까운 5mm 단위로 매칭 (같은 거리면 큰 쪽 = 여유 있는 사이즈)
-  let best=SIZES[0];
-  if(chart) SIZES.forEach(r=>{
-    const d=Math.abs(r[0]-mm), bd=Math.abs(best[0]-mm);
-    if(d<bd||(d===bd&&r[0]>best[0])) best=r;
-  });
-  out.className="result show";
-  out.innerHTML=`발 길이 <b>${mm}mm</b> 기준 → EU <b>${best[1]}</b> · UK <b>${best[2]}</b> · US <b>${best[3]}</b>`
-    +`<div class="small">참고용 대응표입니다. 실제 구매 전 브랜드·모델별 사이즈표와 착화감을 확인하세요.</div>`;
-  const tr=document.querySelector(`#bs-chart tr[data-mm="${best[0]}"]`);
-  if(tr){tr.classList.add("hit"); tr.closest("details").open=true;}
-}
-
-// ── 도구 2: 킥오프 한국시간 변환 ───────────────────────
-// 방식: 해당 시간대의 UTC 오프셋을 Intl API로 구해 정확히 변환 (DST 자동 반영)
-function tzOffsetMin(tz, utcDate){
-  const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,
-    year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
-  const parts=Object.fromEntries(f.formatToParts(utcDate).map(x=>[x.type,x.value]));
-  const asUTC=Date.UTC(parts.year,parts.month-1,parts.day,parts.hour==="24"?0:parts.hour,parts.minute);
-  return (asUTC-utcDate.getTime())/60000;
-}
-function convKickoff(){
-  const tz=document.getElementById("ko-tz").value;
-  const d=document.getElementById("ko-date").value;
-  const tm=document.getElementById("ko-time").value;
-  const out=document.getElementById("ko-out");
-  if(!d||!tm){out.className="result show";out.innerHTML="날짜와 시간을 입력해 주세요.";return;}
-  const [y,mo,da]=d.split("-").map(Number), [h,mi]=tm.split(":").map(Number);
-  // 1차 추정 후 오프셋 보정 (2-pass)
-  let guess=new Date(Date.UTC(y,mo-1,da,h,mi));
-  let off=tzOffsetMin(tz,guess);
-  let utc=new Date(guess.getTime()-off*60000);
-  off=tzOffsetMin(tz,utc);
-  utc=new Date(guess.getTime()-off*60000);
-  const kst=new Date(utc.getTime()+9*60*60000);
-  const days=["일","월","화","수","목","금","토"];
-  const pad=n=>String(n).padStart(2,"0");
-  const kd=`${kst.getUTCFullYear()}년 ${kst.getUTCMonth()+1}월 ${kst.getUTCDate()}일 (${days[kst.getUTCDay()]}) ${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`;
-  const nextDay=(kst.getUTCDate()!==da)||(kst.getUTCMonth()+1!==mo);
-  out.className="result show";
-  out.innerHTML=`한국시간 <b>${kd}</b>${nextDay?' <span style="color:var(--danger);font-weight:700">— 한국 기준 다음 날 새벽!</span>':''}`
-    +`<div class="small">현지 시간대 오프셋 UTC${off>=0?"+":""}${off/60}시간 적용 (서머타임 자동 반영)</div>`;
-}
-// 오늘 날짜 기본값
-
-
-// ── 도구 3: 주요 경기·개막 D-day ───────────────────────
-// 개막일 출처: 각 리그 사무국 발표 (라리가는 잠정)
-const LEAGUES=[];
-function renderDday(){
-  const grid=document.getElementById("dday-grid");
-  const now=new Date();
-  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-  grid.innerHTML="";
-  LEAGUES.forEach(l=>{
-    const [y,m,d]=l.d.split("-").map(Number);
-    const target=Date.UTC(y,m-1,d);
-    const diff=Math.round((target-today)/86400000);
-    const card=document.createElement("div");
-    let num,cls="";
-    if(diff>0){num="D-"+diff;}
-    else if(diff===0){num="오늘!";cls="live";}
-    else{num="개막 완료";cls="live";}
-    card.className="dcard "+cls;
-    card.innerHTML=`<div class="flag">${l.f}</div><b>${l.n}</b><div class="dnum">${num}</div><small>${l.d.replace(/-/g,".")} · ${l.note}</small>`;
-    grid.appendChild(card);
-  });
-}
-
+// Standalone tools are indexed by the same catalog as the header search.
+window.ALLT=[];
 function renderSideDday(){
-  const el=document.getElementById("side-dday"); if(!el) return;
-  const now=new Date();
-  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-  el.innerHTML=LEAGUES.map(function(l){
-    const p=l.d.split("-").map(Number);
-    const diff=Math.round((Date.UTC(p[0],p[1]-1,p[2])-today)/86400000);
-    if(diff<0) return "";
-    const num=diff===0?"오늘!":"D-"+diff;
-    return '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--line);padding:2px 0"><span>'+l.f+" "+l.n+'</span><b style="color:var(--pitch)">'+num+"</b></div>";
-  }).join("")||'<div style="color:var(--sub)">예정된 일정이 없습니다</div>';
+  const el=document.getElementById("side-dday");
+  if(el)el.innerHTML='<a href="/#matches">경기 일정과 순위 보기 →</a>';
 }
 renderSideDday();
-
-// ── 도구 4: 유니폼 사이즈 가이드 ───────────────────────
-// 일반 참고 기준 (브랜드별 상이) — [가슴둘레lo, hi, 아시아, US, EU, 남미(BR)]
-function convUniform(){location.href='/tools/uniform/';}
-
-// ── 도구 5: 축구 팬 레벨 테스트 (랜덤 출제 은행) ────────
-// 사실 데이터 약 160건 × 무작위 오답·순서 조합 → 1,000개 이상의 문제 변형이 생성됩니다.
-// 데이터는 시즌과 무관한 확정 사실(홈구장·역대 기록·규칙·용어)만 사용해 갱신 부담이 없습니다.
-const QB={
-stadium:[["아스널","에미레이츠 스타디움"],["맨체스터 유나이티드","올드 트래퍼드"],["리버풀","안필드"],["맨체스터 시티","에티하드 스타디움"],["첼시","스탬퍼드 브리지"],["토트넘","토트넘 홋스퍼 스타디움"],["뉴캐슬","세인트 제임스 파크"],["웨스트햄","런던 스타디움"],["아스톤 빌라","빌라 파크"],["레알 마드리드","산티아고 베르나베우"],["바르셀로나","캄 노우"],["아틀레티코 마드리드","메트로폴리타노"],["바이에른 뮌헨","알리안츠 아레나"],["도르트문트","지그날 이두나 파크"],["유벤투스","알리안츠 스타디움(토리노)"],["AC 밀란","산 시로"],["파리 생제르맹","파르크 데 프랭스"],["마르세유","스타드 벨로드롬"],["아약스","요한 크루이프 아레나"],["포르투","이스타디우 두 드라강"],["셀틱","셀틱 파크"],["보카 주니어스","라 봄보네라"],["리버 플레이트","엘 모누멘탈"]],
-league:[["아스널","프리미어리그"],["맨체스터 유나이티드","프리미어리그"],["리버풀","프리미어리그"],["맨체스터 시티","프리미어리그"],["첼시","프리미어리그"],["토트넘","프리미어리그"],["뉴캐슬","프리미어리그"],["웨스트햄","프리미어리그"],["아스톤 빌라","프리미어리그"],["에버턴","프리미어리그"],["브라이턴","프리미어리그"],["레알 마드리드","라리가"],["바르셀로나","라리가"],["아틀레티코 마드리드","라리가"],["세비야","라리가"],["발렌시아","라리가"],["아틀레틱 빌바오","라리가"],["바이에른 뮌헨","분데스리가"],["도르트문트","분데스리가"],["레버쿠젠","분데스리가"],["RB 라이프치히","분데스리가"],["프랑크푸르트","분데스리가"],["유벤투스","세리에 A"],["AC 밀란","세리에 A"],["인터 밀란","세리에 A"],["나폴리","세리에 A"],["AS 로마","세리에 A"],["라치오","세리에 A"],["파리 생제르맹","리그 1"],["마르세유","리그 1"],["리옹","리그 1"],["모나코","리그 1"],["아약스","에레디비시"],["PSV 아인트호벤","에레디비시"],["페예노르트","에레디비시"],["포르투","프리메이라 리가"],["벤피카","프리메이라 리가"],["스포르팅","프리메이라 리가"]],
-leaguePool:["프리미어리그","라리가","분데스리가","세리에 A","리그 1","에레디비시","프리메이라 리가"],
-nick:[["거너스","아스널"],["레드 데블스","맨체스터 유나이티드"],["블루스","첼시"],["스퍼스","토트넘"],["토피스","에버턴"],["맥파이스(까치 군단)","뉴캐슬"],["해머스","웨스트햄"],["라 베키아 시뇨라(노부인)","유벤투스"],["네라추리","인터 밀란"],["로소네리","AC 밀란"],["로스 블랑코스","레알 마드리드"],["블라우그라나","바르셀로나"],["콜초네로스","아틀레티코 마드리드"]],
-wc:[["브라질",5],["독일",4],["이탈리아",4],["아르헨티나",3],["프랑스",2],["우루과이",2],["잉글랜드",1],["스페인",1]],
-ballon:[["1998","지네딘 지단"],["2004","안드리 셰브첸코"],["2005","호나우지뉴"],["2006","파비오 칸나바로"],["2007","카카"],["2013","크리스티아누 호날두"],["2016","크리스티아누 호날두"],["2018","루카 모드리치"],["2019","리오넬 메시"],["2022","카림 벤제마"]],
-ballonPool:["지네딘 지단","안드리 셰브첸코","호나우지뉴","파비오 칸나바로","카카","크리스티아누 호날두","루카 모드리치","리오넬 메시","카림 벤제마","웨인 루니","사비 에르난데스","안드레스 이니에스타","티에리 앙리"],
-player:[["티에리 앙리","아스널"],["스티븐 제라드","리버풀"],["프랭크 램파드","첼시"],["프란체스코 토티","AS 로마"],["파올로 말디니","AC 밀란"],["라이언 긱스","맨체스터 유나이티드"],["사비 에르난데스","바르셀로나"],["이케르 카시야스","레알 마드리드"],["잔루이지 부폰","유벤투스"],["박지성","맨체스터 유나이티드"],["손흥민","토트넘"],["필립 람","바이에른 뮌헨"]],
-term:[["하프스페이스","중앙과 측면 사이의 세로 공간"],["로우블록","자기 진영 깊숙이 내려앉은 밀집 수비"],["게겐프레싱","공을 뺏긴 직후 즉시 되빼앗으러 가는 역압박"],["빌드업","후방에서 패스로 공격을 전개하는 과정"],["오버래핑","풀백이 윙어 바깥쪽으로 추월해 올라가는 움직임"],["컷백","엔드라인 부근에서 페널티 지점 쪽으로 꺾어 내주는 패스"],["세컨볼","경합 이후 튀어나온 공"],["폴스나인","최전방에서 내려와 플레이메이킹하는 가짜 9번"],["인버티드 풀백","공격 시 중앙 미드필더 자리로 들어오는 풀백"],["더블 피벗","수비형 미드필더 2명을 나란히 두는 구성"],["xG","슛이 골이 될 확률을 합산한 기대득점 지표"],["스위칭","긴 패스로 반대 측면으로 공격 방향을 전환하는 것"],["포켓","상대 미드필더 라인과 수비 라인 사이의 빈 공간"],["박투박","공격과 수비 양면을 오가며 넓게 뛰는 미드필더"],["오프사이드 트랩","수비 라인을 일제히 끌어올려 상대를 오프사이드에 빠뜨리는 전술"],["클린시트","실점 없이 경기를 마치는 것"]],
-rules:[
-{q:"다음 중 오프사이드가 선언될 수 있는 상황은?",o:["스로인으로 받은 공","골킥으로 받은 공","코너킥으로 받은 공","프리킥으로 받은 공"],a:3,exp:"오프사이드는 스로인·골킥·코너킥에서 직접 받은 경우 적용되지 않습니다. 프리킥은 예외가 아닙니다."},
-{q:"페널티킥 상황에서 골키퍼에게 허용되는 것은?",o:["킥 전에 골라인 앞으로 나와 있기","킥 순간 한 발만 골라인에 닿아 있기","골대를 흔들어 시야 방해하기","키커에게 다가가 말 걸기"],a:1,exp:"킥이 이뤄지는 순간 최소 한 발이 골라인 위(또는 선상)에 있으면 됩니다."},
-{q:"EPL 38경기 무패 우승 '디 인빈시블스'를 달성한 팀은?",o:["맨체스터 유나이티드","아스널","첼시","리버풀"],a:1,exp:"2003-04 시즌 아스널이 26승 12무로 무패 우승했습니다."},
-{q:"다음 중 챔피언스리그(유러피언컵 포함)를 한 번도 우승하지 못한 클럽은?",o:["아스톤 빌라","노팅엄 포레스트","토트넘 홋스퍼","FC 포르투"],a:2,exp:"함정! 아스톤 빌라(1982)·노팅엄 포레스트(1979·80)·포르투(1987·2004)는 우승 경험이 있고, 토트넘은 2019 준우승이 최고 성적입니다."},
-{q:"골키퍼가 손으로 잡으면 백패스 반칙이 되는 경우는?",o:["같은 팀 선수가 발로 의도적으로 보낸 공","같은 팀 선수가 머리로 보낸 공","같은 팀 선수가 가슴으로 보낸 공","상대 선수가 찬 공"],a:0,exp:"발로 의도적으로 보낸 백패스만 손 처리 금지입니다."},
-{q:"남미 최대 더비 '수페르클라시코'는 어느 두 팀의 경기인가?",o:["상파울루 vs 코린치안스","플라멩구 vs 플루미넨세","보카 주니어스 vs 리버 플레이트","페냐롤 vs 나시오날"],a:2,exp:"아르헨티나 부에노스아이레스의 보카 주니어스와 리버 플레이트의 더비입니다."},
-{q:"현행 규칙상 토너먼트 연장전 방식은?",o:["골든골(먼저 넣으면 즉시 종료)","실버골(전반 종료 시 앞서면 종료)","연장 전·후반을 모두 치른 뒤 승부차기","연장 없이 곧바로 승부차기"],a:2,exp:"골든골·실버골은 2004년 이후 폐지됐고, 현재는 연장 전·후반 30분을 모두 치릅니다."},
-{q:"한 팀의 필드 위 인원이 몇 명 미만이 되면 경기를 진행할 수 없나?",o:["9명","8명","7명","6명"],a:2,exp:"경기 규칙 제3조: 한 팀은 최소 7명이 있어야 경기를 진행할 수 있습니다."},
-{q:"다음 중 VAR이 개입할 수 있는 판정이 아닌 것은?",o:["득점 장면","페널티킥 여부","코너킥 여부","다이렉트 퇴장"],a:2,exp:"VAR은 득점·페널티킥·다이렉트 퇴장·신원 오인 4가지 상황에만 개입합니다."},
-{q:"선수가 퇴장당하면 그 팀은?",o:["5분 후 교체 선수 투입 가능","다음 하프에 교체 투입 가능","교체 없이 10명으로 경기","벤치 선수로 즉시 교체"],a:2,exp:"퇴장 인원은 보충할 수 없어 수적 열세로 경기해야 합니다."},
-{q:"다음 중 직접 득점이 인정되지 않는 것은?",o:["골킥","코너킥","스로인","직접 프리킥"],a:2,exp:"스로인으로 곧장 들어간 골은 무효(상대 골이면 골킥, 자책이면 코너킥). 골킥·코너킥은 직접 득점이 인정됩니다."},
-{q:"공격수가 오프사이드 '위치'에 서 있기만 한 경우 판정은?",o:["즉시 간접 프리킥","경고 후 프리킥","반칙 아님 — 플레이에 관여해야 반칙","주심 재량"],a:2,exp:"위치 자체는 반칙이 아니며, 공에 관여하거나 상대를 방해할 때만 오프사이드가 선언됩니다."}
-]
-};
-const qPick=arr=>arr[Math.floor(Math.random()*arr.length)];
-function qShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function qWrong(pool,correct,n){
-  const uniq=Array.from(new Set(pool)).filter(x=>x!==correct);
-  return qShuffle(uniq).slice(0,n);
-}
-const QGEN=[
-  ()=>{const p=qPick(QB.stadium);return{q:p[0]+"의 홈구장은?",correct:p[1],pool:QB.stadium.map(x=>x[1]),exp:p[0]+"의 홈구장은 "+p[1]+"입니다."};},
-  ()=>{const p=qPick(QB.stadium);return{q:p[1]+"을(를) 홈으로 쓰는 클럽은?",correct:p[0],pool:QB.stadium.map(x=>x[0]),exp:p[1]+"은(는) "+p[0]+"의 홈구장입니다."};},
-  ()=>{const p=qPick(QB.league);return{q:p[0]+"이(가) 속한 리그는?",correct:p[1],pool:QB.leaguePool,exp:p[0]+"은(는) "+p[1]+" 소속입니다."};},
-  ()=>{const p=qPick(QB.nick);return{q:"'"+p[0]+"'라는 별명으로 불리는 클럽은?",correct:p[1],pool:QB.nick.map(x=>x[1]),exp:"'"+p[0]+"'은(는) "+p[1]+"의 별명입니다."};},
-  ()=>{const p=qPick(QB.wc);return{q:p[0]+"의 월드컵 우승 횟수는? (2022년 대회까지)",correct:p[1]+"회",pool:["0회","1회","2회","3회","4회","5회"],exp:p[0]+"은(는) 2022년까지 월드컵을 "+p[1]+"회 우승했습니다."};},
-  ()=>{const p=qPick(QB.ballon);return{q:p[0]+"년 발롱도르 수상자는?",correct:p[1],pool:QB.ballonPool,exp:p[0]+"년 발롱도르는 "+p[1]+"이(가) 수상했습니다."};},
-  ()=>{const p=qPick(QB.player);return{q:p[0]+"이(가) 커리어를 대표하는 시절을 보낸 클럽은?",correct:p[1],pool:QB.player.map(x=>x[1]),exp:p[0]+"의 대표 클럽은 "+p[1]+"입니다."};},
-  ()=>{const p=qPick(QB.term);return{q:"축구 용어 '"+p[0]+"'의 뜻은?",correct:p[1],pool:QB.term.map(x=>x[1]),exp:"'"+p[0]+"' = "+p[1]};},
-  ()=>{const p=qPick(QB.term);return{q:"다음 설명이 가리키는 용어는? — \""+p[1]+"\"",correct:p[0],pool:QB.term.map(x=>x[0]),exp:"'"+p[0]+"'에 대한 설명입니다."};},
-  ()=>({fixed:qPick(QB.rules)})
-];
-let usedQ=new Set(),qCur=null,qAnswered=false,blockN=0,blockCorrect=0,totalN=0,totalCorrect=0;
-function nextQuestion(){
-  let item=null,tries=0;
-  while(tries++<40){
-    const g=QGEN[Math.floor(Math.random()*QGEN.length)]();
-    if(g.fixed){
-      item={q:g.fixed.q,opts:g.fixed.o.slice(),a:g.fixed.o[g.fixed.a],exp:g.fixed.exp};
-    }else{
-      const wrong=qWrong(g.pool,g.correct,3);
-      if(wrong.length<3) continue;
-      item={q:g.q,opts:qShuffle([g.correct].concat(wrong)),a:g.correct,exp:g.exp};
-    }
-    if(!usedQ.has(item.q)) break; // 세션 내 중복 출제 방지
-  }
-  usedQ.add(item.q);
-  if(usedQ.size>150) usedQ.clear();
-  qCur=item; qAnswered=false;
-  const acc=totalN?Math.round(totalCorrect/totalN*100)+"% ("+totalCorrect+"/"+totalN+")":"—";
-  document.getElementById("quiz-box").innerHTML=
-    '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:8px">'
-    +'<span>이번 라운드 <b>'+(blockN+1)+' / 10</b></span><span>누적 정답률 '+acc+'</span></div>'
-    +'<div class="qq" style="font-weight:700;font-size:15px;margin-bottom:10px">'+item.q+'</div>'
-    +item.opts.map((o,i)=>'<button type="button" class="qopt" style="width:100%;text-align:left;font-family:inherit" onclick="answerQ('+i+')">'+o+'</button>').join("")
-    +'<div class="qexp" id="q-exp">💡 '+item.exp+'</div>'
-    +'<button class="go" id="q-next" onclick="nextQuestion()" style="margin-top:10px;display:none">다음 문제 →</button>';
-}
-function answerQ(i){
-  if(qAnswered) return;
-  qAnswered=true;
-  const btns=document.querySelectorAll("#quiz-box .qopt");
-  btns.forEach(function(b,j){
-    if(qCur.opts[j]===qCur.a) b.classList.add("correct");
-    else if(j===i) b.classList.add("wrong");
-    b.disabled=true; b.style.cursor="default";
-  });
-  if(qCur.opts[i]===qCur.a){blockCorrect++;totalCorrect++;}
-  blockN++; totalN++;
-  document.getElementById("q-exp").classList.add("show");
-  const nextBtn=document.getElementById("q-next");
-  nextBtn.style.display="inline-block";
-  if(blockN===10){
-    let level,msg;
-    if(blockCorrect<=3){level="⚽ 유망주";msg="이제 막 입덕하셨군요. '축구 용어 사전'부터 읽어보세요!";}
-    else if(blockCorrect<=6){level="🔄 로테이션 멤버";msg="기본기는 탄탄합니다. 하이라이트 말고 풀경기에 도전!";}
-    else if(blockCorrect<=8){level="⭐ 주전 멤버";msg="친구들 사이에서 축구 좀 본다는 소리 듣는 레벨.";}
-    else{level="🏆 레전드 (해설위원급)";msg="이 정도면 직접 분석 글을 쓰셔야 합니다.";}
-    window.lastQuizScore=blockCorrect;
-    window.lastQuizLevel=level;
-    // 주간 챌린지: 이번 주 최고 기록 갱신 (WK·renderChal은 하단 스크립트에 정의 — 클릭 시점엔 존재)
-    try{
-      const ck="chal-"+WK, prev=parseInt(localStorage.getItem(ck)||"-1",10);
-      if(blockCorrect>prev) localStorage.setItem(ck,String(blockCorrect));
-      if(typeof renderChal==="function") renderChal();
-    }catch(e){}
-    const out=document.getElementById("qz-out");
-    out.className="result show";
-    out.innerHTML="<b>"+blockCorrect+" / 10</b> — "+level
-      +'<div class="small">'+msg+" 다음 문제부터 새 라운드가 시작됩니다.</div>"
-      +'<button class="go" style="margin-top:8px" onclick="shareQuiz()">📤 결과 공유하기</button>';
-    blockN=0; blockCorrect=0;
-    nextBtn.textContent="새 라운드 시작 →";
-  }else{
-    nextBtn.textContent="다음 문제 →";
-  }
-}
-
-
-// ── 도구 6: 승점 시뮬레이터 ─────────────────────────────
-function simPoints(){
-  const now=parseInt(document.getElementById("ps-now").value,10);
-  const played=parseInt(document.getElementById("ps-played").value,10);
-  const total=parseInt(document.getElementById("ps-total").value,10);
-  const goal=parseInt(document.getElementById("ps-goal").value,10);
-  const out=document.getElementById("ps-out");
-  out.className="result show";
-  if([now,played,total,goal].some(isNaN)||total<played||now>played*3){
-    out.innerHTML="입력을 확인해 주세요. (총 경기 ≥ 치른 경기, 승점 ≤ 치른 경기×3)";return;
-  }
-  const left=total-played, max=now+left*3, need=goal-now;
-  if(need<=0){out.innerHTML="이미 목표 승점을 달성했습니다! 🎉 (현재 "+now+"점 ≥ 목표 "+goal+"점)";return;}
-  if(need>left*3){out.innerHTML="남은 "+left+"경기를 전승해도 최대 <b>"+max+"점</b> — 목표 "+goal+"점은 산술적으로 불가능합니다. 😢";return;}
-  const minW=Math.ceil(need/3);
-  const rem=need-(minW-1)*3;
-  const alt=(minW>1&&rem<3&&(minW-1)+rem<=left)?" 또는 "+(minW-1)+"승 "+rem+"무":"";
-  out.innerHTML="남은 <b>"+left+"경기</b>에서 <b>"+need+"점</b>이 더 필요합니다.<br>최소 시나리오: <b>"+minW+"승</b>"+alt
-    +"<div class='small'>최대 가능 승점 "+max+"점 · 남은 경기 전패 시 "+now+"점 유지</div>";
-}
-
-// ── 도구 7: 승률 계산기 ────────────────────────────────
-function calcWinRate(){
-  const w=parseInt(document.getElementById("wr-w").value,10)||0;
-  const d=parseInt(document.getElementById("wr-d").value,10)||0;
-  const l=parseInt(document.getElementById("wr-l").value,10)||0;
-  const out=document.getElementById("wr-out");
-  const g=w+d+l;
-  out.className="result show";
-  if(g===0){out.innerHTML="경기 수를 입력해 주세요.";return;}
-  const pts=w*3+d;
-  out.innerHTML=g+"경기 <b>"+w+"승 "+d+"무 "+l+"패</b><br>"
-    +"승률 <b>"+Math.round(w/g*1000)/10+"%</b> · 무패율 "+Math.round((w+d)/g*1000)/10+"%"
-    +(g>d?" · 무 제외 승률 "+Math.round(w/(g-d)*1000)/10+"%":"")
-    +"<div class='small'>승점 "+pts+"점 · 경기당 평균 "+(Math.round(pts/g*100)/100)+"점 (리그 우승권은 통상 경기당 2.2점 이상)</div>";
-}
-
-// ── 도구 8: 풋살 팀 나누기 + 대관비 1/N ─────────────────
-function splitFutsal(){
-  const names=(document.getElementById("fs-names").value||"").split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
-  const cost=parseFloat(document.getElementById("fs-cost").value)||0;
-  const tn=parseInt(document.getElementById("fs-teams").value,10);
-  const out=document.getElementById("fs-out");
-  out.className="result show";
-  if(names.length<2){out.innerHTML="참가자를 2명 이상 입력해 주세요.";return;}
-  if(names.length<tn){out.innerHTML="참가자("+names.length+"명)가 팀 수("+tn+"팀)보다 적습니다.";return;}
-  const per=cost>0?Math.ceil(cost/names.length/100)*100:0;
-  const sh=qShuffle(names.slice());
-  const teams=Array.from({length:tn},function(){return[];});
-  sh.forEach(function(n,i){teams[i%tn].push(n);});
-  out.innerHTML=(cost>0?"1인당 <b>"+per.toLocaleString()+"원</b> <span class='small'>(총 "+cost.toLocaleString()+"원 ÷ "+names.length+"명, 100원 단위 올림)</span><br>":"")
-    +teams.map(function(t,i){return "<b>팀 "+(i+1)+"</b> ("+t.length+"명): "+t.join(", ");}).join("<br>")
-    +"<div class='small'>버튼을 다시 누르면 팀이 새로 섞입니다.</div>"
-    +'<button class="go" style="margin-top:8px" onclick="shareSplit()">📤 팀 배정 공유하기</button>';
-  window.lastSplit="⚽ 오늘의 팀 배정\n"
-    +teams.map(function(t,i){return "팀 "+(i+1)+" ("+t.length+"명): "+t.join(", ");}).join("\n")
-    +(cost>0?"\n💰 1인당 "+per.toLocaleString()+"원 (총 "+cost.toLocaleString()+"원)":"");
-}
-
-// ── 도구 9: 스터드 선택기 ──────────────────────────────
-const STUD={
-  fg:["FG (Firm Ground)","일반 천연잔디의 표준. 대부분의 축구화 기본형입니다. 비에 젖은 프로급 잔디용 SG(금속 스터드)는 동호회 구장에서는 오히려 위험합니다."],
-  ag:["AG (Artificial Grass)","긴 인조잔디 전용. 짧고 많은 스터드가 하중을 분산합니다. FG를 신어도 되지만 무릎·발목 부담이 커집니다."],
-  tf:["TF (터프화)","짧은 인조잔디 풋살장의 정답. 잘게 박힌 고무 돌기로 접지력을 얻습니다. 국내 풋살장 대부분이 여기 해당합니다."],
-  ic:["IC/IN (풋살화)","실내 마루·우레탄 코트용 평평한 고무 밑창. 코트를 손상시키지 않으면서 접지력이 가장 좋습니다."],
-  dirt:["TF (터프화) 권장","맨땅·흙에서는 긴 스터드가 박히지 않고 겉돕니다. 돌기가 낮은 TF가 가장 안정적입니다."]
-};
-function pickStud(){
-  const k=document.getElementById("st-ground").value;
-  const out=document.getElementById("st-out");
-  out.className="result show";
-  out.innerHTML="추천: <b>"+STUD[k][0]+"</b><div class='small'>"+STUD[k][1]+"</div>";
-}
-
-// ── 도구 10: 해외 직관 경비 계산기 ──────────────────────
-function calcTrip(){
-  const v=function(id){return parseFloat(document.getElementById(id).value)||0;};
-  const air=v("tc-air"), hotel=v("tc-hotel")*v("tc-nights"), ticket=v("tc-ticket")*v("tc-games"),
-        daily=v("tc-daily")*v("tc-days"), etc=v("tc-etc");
-  const total=air+hotel+ticket+daily+etc;
-  const out=document.getElementById("tc-out");
-  out.className="result show";
-  if(total<=0){out.innerHTML="금액을 입력해 주세요.";return;}
-  const row=function(k,val){const p=Math.round(val/total*100);
-    return "<div class='vrow'><span class='vlabel' style='width:90px'>"+k+"</span><div class='vtrack'><div class='vfill' style='width:"+p+"%'></div></div><span class='vpct'>"+p+"%</span></div>";};
-  out.innerHTML="총 예상 경비 <b>"+total.toLocaleString()+"원</b>"
-    +row("항공",air)+row("숙박",hotel)+row("티켓",ticket)+row("식비·교통",daily)+row("기타",etc)
-    +"<div class='small'>환율 변동·돌발 지출 대비 +10% 여유 권장: 약 "+Math.round(total*1.1).toLocaleString()+"원</div>";
-}
-
-// ── 도구 11: FPL 예산 트래커 ────────────────────────────
-let fplList=[];
-function fplRender(){
-  const out=document.getElementById("fpl-out");
-  if(!out) return;
-  const sum=Math.round(fplList.reduce(function(a,b){return a+b;},0)*10)/10;
-  const left=Math.round((100.0-sum)*10)/10;
-  const slots=15-fplList.length;
-  out.innerHTML="영입 <b>"+fplList.length+" / 15명</b> · 사용 <b>£"+sum.toFixed(1)+"m</b> · 잔액 <b style='color:"+(left<0?"var(--danger)":"inherit")+"'>£"+left.toFixed(1)+"m</b>"
-    +(slots>0
-      ?"<div class='small'>남은 "+slots+"자리 · 슬롯당 평균 £"+(left/slots).toFixed(1)+"m"+(left<0?" — ⚠️ 예산 초과!":"")+"</div>"
-      :"<div class='small'>스쿼드 완성! "+(left>=0?"예산 통과 ✓":"⚠️ 예산 초과 — 조정 필요")+"</div>")
-    +(fplList.length?"<div class='small'>목록: "+fplList.map(function(p){return "£"+p.toFixed(1);}).join(", ")+"</div>":"");
-}
-function fplAdd(){
-  const p=parseFloat(document.getElementById("fpl-price").value);
-  if(!p||p<3.5||p>16){alert("선수 가격은 £3.5m~£16.0m 사이로 입력해 주세요.");return;}
-  if(fplList.length>=15){alert("스쿼드는 15명까지입니다.");return;}
-  fplList.push(Math.round(p*10)/10);
-  document.getElementById("fpl-price").value="";
-  fplRender();
-}
-function fplUndo(){fplList.pop();fplRender();}
-function fplReset(){fplList=[];fplRender();}
-fplRender();
-
-// ── 도구 12: 유니폼 마킹 미리보기 ───────────────────────
-function renderMark(){
-  const name=((document.getElementById("mk-name").value||"NAME").toUpperCase().replace(/[^A-Z .\-]/g,"").slice(0,12))||"NAME";
-  const no=Math.min(99,Math.max(1,parseInt(document.getElementById("mk-no").value,10)||7));
-  const c=document.getElementById("mk-color").value;
-  const j=document.getElementById("mk-jersey");
-  j.style.background=c;
-  j.style.color=(c==="#f8fafc")?"#111827":"#fff";
-  document.getElementById("mk-jname").textContent=name;
-  document.getElementById("mk-jno").textContent=no;
-  document.getElementById("mk-out").style.display="flex";
-}
-
-// ── 도구 13: 축구 용어 검색 (QB.term 데이터 재사용) ──────
-function searchTerm(){
-  const q=(document.getElementById("ts-q").value||"").trim().toLowerCase();
-  const out=document.getElementById("ts-out");
-  if(!q){out.innerHTML="용어를 입력하면 뜻이 표시됩니다. 전체 목록은 용어 사전에서 볼 수 있습니다.";return;}
-  const hits=QB.term.filter(function(t){return t[0].toLowerCase().indexOf(q)>-1||t[1].toLowerCase().indexOf(q)>-1;});
-  out.innerHTML=hits.length
-    ?hits.slice(0,6).map(function(t){return "<b>"+t[0]+"</b> — "+t[1];}).join("<br>")
-    :"'"+q+"'에 대한 결과가 없습니다. <a href='#' onclick=\"return openArticle('glossary')\" style='font-weight:700;color:var(--pitch)'>용어 사전 전체 보기</a>에서 찾아보세요.";
-}
-
-// ── 도구 14: 포메이션 뷰어 ──────────────────────────────
-const FORMATIONS={
-"4-3-3":[["GK",50,92],["LB",14,73],["CB",37,78],["CB",63,78],["RB",86,73],["CM",28,52],["CDM",50,60],["CM",72,52],["LW",16,28],["ST",50,20],["RW",84,28]],
-"4-4-2":[["GK",50,92],["LB",14,73],["CB",37,78],["CB",63,78],["RB",86,73],["LM",14,48],["CM",38,52],["CM",62,52],["RM",86,48],["ST",36,22],["ST",64,22]],
-"4-2-3-1":[["GK",50,92],["LB",14,73],["CB",37,78],["CB",63,78],["RB",86,73],["CDM",38,60],["CDM",62,60],["LAM",18,38],["CAM",50,40],["RAM",82,38],["ST",50,18]],
-"3-5-2":[["GK",50,92],["CB",26,78],["CB",50,80],["CB",74,78],["LWB",10,50],["CM",32,52],["CDM",50,60],["CM",68,52],["RWB",90,50],["ST",38,22],["ST",62,22]],
-"3-4-3":[["GK",50,92],["CB",26,78],["CB",50,80],["CB",74,78],["LM",14,50],["CM",38,54],["CM",62,54],["RM",86,50],["LW",20,26],["ST",50,18],["RW",80,26]],
-"5-3-2":[["GK",50,92],["LWB",8,66],["CB",28,78],["CB",50,80],["CB",72,78],["RWB",92,66],["CM",30,50],["CM",50,54],["CM",70,50],["ST",38,22],["ST",62,22]]
-};
-function drawFormation(){
-  const p=document.getElementById("fm-pitch");
-  if(!p) return;
-  p.querySelectorAll(".pdot").forEach(function(d){d.remove();});
-  (FORMATIONS[document.getElementById("fm-sel").value]||[]).forEach(function(pos){
-    const d=document.createElement("div");
-    d.className="pdot";
-    d.textContent=pos[0];
-    d.style.left=pos[1]+"%";
-    d.style.top=pos[2]+"%";
-    p.appendChild(d);
-  });
-}
-drawFormation();
-
-// ── 도구 15: 승부차기 도우미 ────────────────────────────
-function pkDraw(){
-  const names=(document.getElementById("pk-names").value||"").split(/[\n,]/).map(function(s){return s.trim();}).filter(Boolean);
-  const out=document.getElementById("pk-out");
-  const first=Math.random()<0.5?"우리 팀 선축! ⚽":"상대 팀 선축 (우리는 후축) 🧤";
-  out.className="result show";
-  let html="🪙 동전 결과: <b>"+first+"</b>";
-  if(names.length>=2){
-    const order=qShuffle(names.slice());
-    html+="<br>키커 순서: "+order.map(function(n,i){return "<b>"+(i+1)+"</b>."+n;}).join(" → ")
-      +"<div class='small'>5명 이후는 서든데스 순서입니다. 다시 누르면 새로 추첨됩니다.</div>";
-  }else{
-    html+="<div class='small'>명단을 입력하면 키커 순서도 추첨해 드립니다.</div>";
-  }
-  out.innerHTML=html;
-}
-
-// ── 도구 16: 경기 종료 시각 계산기 ──────────────────────
-function calcEndTime(){
-  const ko=document.getElementById("et-ko").value;
-  const extra=parseInt(document.getElementById("et-extra").value,10)||0;
-  const ot=parseInt(document.getElementById("et-ot").value,10);
-  const out=document.getElementById("et-out");
-  out.className="result show";
-  if(!ko){out.innerHTML="킥오프 시각을 입력해 주세요.";return;}
-  const parts=ko.split(":");
-  const base=new Date(2000,0,1,parseInt(parts[0],10),parseInt(parts[1],10));
-  const fmt=function(min){
-    const t=new Date(base.getTime()+min*60000);
-    const h=t.getHours(),m=("0"+t.getMinutes()).slice(-2);
-    return (t.getDate()>1?"다음 날 ":"")+h+":"+m;
-  };
-  const htStart=45+Math.round(extra/2);
-  const end=45+15+45+extra;
-  out.innerHTML="하프타임 시작 약 <b>"+fmt(htStart)+"</b> · 후반 킥오프 약 <b>"+fmt(htStart+15)+"</b><br>"
-    +"정규시간 종료 약 <b>"+fmt(end)+"</b>"
-    +(ot?"<br>연장 포함 종료 약 <b>"+fmt(end+35)+"</b> · 승부차기까지 가면 +10~15분":"")
-    +"<div class='small'>추가시간은 예상치입니다. VAR·부상 등으로 ±5분 여유를 두세요.</div>";
-}
-
-// ── 도구 17: 득점 페이스 계산기 ─────────────────────────
-function calcPace(){
-  const goals=parseInt(document.getElementById("gp-goals").value,10);
-  const games=parseInt(document.getElementById("gp-games").value,10);
-  const total=parseInt(document.getElementById("gp-total").value,10);
-  const out=document.getElementById("gp-out");
-  out.className="result show";
-  if([goals,games,total].some(isNaN)||games<1||total<games){out.innerHTML="입력을 확인해 주세요.";return;}
-  const pace=Math.round(goals/games*total*10)/10;
-  let grade;
-  if(pace>=30) grade="🚀 역대급 페이스! (38경기 EPL 최다는 홀란의 36골)";
-  else if(pace>=20) grade="👑 득점왕 경쟁권 페이스";
-  else if(pace>=13) grade="⭐ 리그 정상급 공격수 페이스";
-  else if(pace>=8) grade="👍 준수한 주전 공격수 페이스";
-  else grade="🌱 더 많은 슛이 필요합니다";
-  out.innerHTML=games+"경기 "+goals+"골 → 시즌 "+total+"경기 환산 <b>"+pace+"골 페이스</b><div class='small'>"+grade+" · 경기당 "+(Math.round(goals/games*100)/100)+"골</div>";
-}
-
-// ── 도구 18: 나의 포지션 테스트 ─────────────────────────
-const POSQ=[
-{q:"1. 경기에서 가장 짜릿한 순간은?",o:[["상대의 결정적 슛을 막아냈을 때","g"],["완벽한 태클로 공격을 끊었을 때","d"],["내 스루패스가 그대로 연결됐을 때","m"],["골망이 흔들리는 걸 봤을 때","f"]]},
-{q:"2. 팀원들이 말하는 나는?",o:[["위기에도 침착한 사람","g"],["묵묵히 자리를 지키는 사람","d"],["시야가 넓고 눈치 빠른 사람","m"],["승부욕이 불타는 사람","f"]]},
-{q:"3. 선호하는 플레이는?",o:[["마지막 보루로서 집중 유지","g"],["몸싸움과 공중볼 경합","d"],["볼 배급과 템포 조절","m"],["수비 뒷공간 침투","f"]]},
-{q:"4. 스스로 아쉬운 점은?",o:[["발재간이 부족하다","g"],["스피드가 아쉽다","d"],["마무리 슛이 아쉽다","m"],["수비 가담이 귀찮다","f"]]},
-{q:"5. 가장 닮고 싶은 유형은?",o:[["빌드업까지 하는 골키퍼","g"],["라인을 지휘하는 센터백","d"],["경기를 지배하는 미드필더","m"],["한 방이 있는 스트라이커","f"]]}
-];
-const POSR={
-g:["🧤 골키퍼 (GK)","팀의 마지막 보루. 침착함과 집중력이 무기입니다. 빌드업 시대의 GK는 발밑도 훈련하세요!"],
-d:["🛡️ 수비수 (DF)","묵묵한 헌신형. 위치 선정과 몸싸움으로 팀을 지킵니다. 센터백 또는 풀백이 어울립니다."],
-m:["🎩 미드필더 (MF)","경기의 지휘자. 넓은 시야와 패스로 팀을 움직입니다. 중원 장악이 곧 승리입니다."],
-f:["⚡ 공격수 (FW)","골에 진심인 승부사. 순간 스피드와 결정력으로 경기를 끝냅니다."]
-};
-(function(){
-  const box=document.getElementById("pt-box");
-  if(!box) return;
-  box.innerHTML=POSQ.map(function(item,qi){
-    return '<div class="qitem"><div class="qq">'+item.q+'</div>'
-      +item.o.map(function(op,oi){
-        return '<label class="qopt"><input type="radio" name="pt'+qi+'" value="'+op[1]+'">'+op[0]+'</label>';
-      }).join("")+'</div>';
-  }).join("");
-})();
-function gradePos(){
-  const score={g:0,d:0,m:0,f:0};
-  let answered=0;
-  POSQ.forEach(function(_,qi){
-    const sel=document.querySelector('input[name="pt'+qi+'"]:checked');
-    if(sel){score[sel.value]++;answered++;}
-  });
-  const out=document.getElementById("pt-out");
-  out.className="result show";
-  if(answered<POSQ.length){out.innerHTML="아직 "+(POSQ.length-answered)+"문항이 남았습니다.";return;}
-  const best=Object.keys(score).sort(function(a,b){return score[b]-score[a];})[0];
-  window.lastPos=POSR[best][0];
-  out.innerHTML="당신의 포지션: <b>"+POSR[best][0]+"</b><div class='small'>"+POSR[best][1]+" (G"+score.g+" D"+score.d+" M"+score.m+" F"+score.f+")</div>"
-    +'<button class="go" style="margin-top:8px" onclick="sharePos()">📤 결과 공유하기</button>';
-}
-
-// ── 도구 19: 직구 환율 계산기 ───────────────────────────
-async function fxRate(cur){
-  const key="fx:"+cur+":"+new Date().toISOString().slice(0,10);
-  try{const c=localStorage.getItem(key); if(c) return parseFloat(c);}catch(e){}
-  const res=await fetch("https://open.er-api.com/v6/latest/"+cur);
-  if(!res.ok) throw new Error("rate");
-  const j=await res.json();
-  const r=j&&j.rates&&j.rates.KRW;
-  if(!r) throw new Error("rate");
-  try{localStorage.setItem(key,r);}catch(e){}
-  return r;
-}
-async function fxCalc(){
-  const cur=document.getElementById("fx-cur").value;
-  const amt=parseFloat(document.getElementById("fx-amt").value);
-  const manual=parseFloat(document.getElementById("fx-manual").value);
-  const out=document.getElementById("fx-out");
-  out.className="result show";
-  if(!amt||amt<=0){out.innerHTML="금액을 입력해 주세요.";return;}
-  let rate,src;
-  if(manual&&manual>0){rate=manual;src="직접 입력 환율";}
-  else{
-    out.innerHTML="실시간 환율 조회 중…";
-    try{rate=await fxRate(cur);src="실시간 환율 (exchangerate-api, 1일 캐시)";}
-    catch(e){out.innerHTML="환율 조회에 실패했습니다. '환율 직접 입력' 칸에 환율을 넣고 다시 눌러주세요.";return;}
-  }
-  const krw=Math.round(amt*rate);
-  out.innerHTML=amt.toLocaleString()+" "+cur+" ≈ <b>"+krw.toLocaleString()+"원</b>"
-    +"<div class='small'>"+src+": 1 "+cur+" = "+Math.round(rate*100)/100+"원 · 카드 수수료·배송비 별도</div>";
-}
-
-// ── 도구 20: 축구공 사이즈 가이드 ───────────────────────
-const BALLS={
-adult:["5호","성인·만 13세 이상 표준 (둘레 68~70cm). 11인제 정식 경기 규격으로, 중학생부터는 5호로 훈련하는 것이 표준입니다."],
-kid:["4호","만 8~12세 (초등) 권장 (둘레 63.5~66cm). 유소년 리그 공식 규격으로, 어른 공(5호)은 아이 발목에 무리를 줄 수 있습니다."],
-child:["3호","만 8세 미만 권장 (둘레 58~60cm). 가볍고 작아 첫 공으로 적합합니다."],
-futsal:["풋살 전용구 (4호 크기·저반발)","크기는 4호지만 반발력을 낮추고 무게를 높인 전용구입니다. 일반 4호 축구공과 달라서, 풋살엔 반드시 '풋살볼'을 고르세요."]
-};
-function pickBall(){
-  const k=document.getElementById("bl-sel").value;
-  const out=document.getElementById("bl-out");
-  out.className="result show";
-  out.innerHTML="추천: <b>"+BALLS[k][0]+"</b><div class='small'>"+BALLS[k][1]+"</div>";
-}
-
-// ══════════════════════════════════════════════════════
-// 미니 도구 레지스트리 (80종) — 데이터로 정의하면 화면·홈 디렉터리·인기 랭킹에 자동 반영
-// kind: calc(입력→계산) / select(선택→답) / random(명단→추첨) / custom(전용 UI)
-// ══════════════════════════════════════════════════════
-// 코어 도구 20종 목록 (인기 랭킹·홈 디렉터리 공용) — 반드시 아래 window.ALLT보다 먼저 선언
-const TOOLLIST=[
-  ["boot-size","⚽","축구화 사이즈 변환기"],["kickoff","🕐","킥오프 한국시간 변환기"],
-  ["dday","⏳","경기·개막 D-day"],["uniform","👕","유니폼 사이즈 가이드"],
-  ["fanquiz","🧠","축구 팬 레벨 테스트"],["points-sim","🏆","승점 시뮬레이터"],
-  ["winrate","📈","승률 계산기"],["futsal-split","🤝","풋살 팀 나누기·정산"],
-  ["stud-pick","👟","스터드 선택기"],["trip-cost","✈️","직관 경비 계산기"],
-  ["fpl-budget","📊","FPL 예산 트래커"],["marking","🎽","유니폼 마킹 미리보기"],
-  ["term-search","🔎","축구 용어 검색"],["formation","🧩","포메이션 뷰어"],
-  ["pk-helper","🥅","승부차기 도우미"],["endtime","⏱️","경기 종료 시각"],
-  ["goal-pace","🎯","득점 페이스 계산기"],["pos-test","🧬","포지션 테스트"],
-  ["fx-calc","💱","직구 환율 계산기"],["ball-size","⚽","축구공 사이즈 가이드"]
-];
-const WON=function(n){return Math.round(n).toLocaleString()+"원";};
-const MINI_ALL=[
-// ── 📊 기록·통계 (10) ──
-{id:"ga-point",cat:"📊 기록·통계",icon:"🅰️",name:"공격포인트 계산기",desc:"골+도움을 합산하고 경기당 생산성을 계산합니다.",kind:"calc",fields:[{k:"g",label:"골",ph:"12"},{k:"a",label:"도움",ph:"7"},{k:"m",label:"경기 수",ph:"25"}],fn:function(v){if(!v.m)return"";const p=(v.g||0)+(v.a||0);return "공격포인트 <b>"+p+"개</b> ("+(v.g||0)+"골 "+(v.a||0)+"도움)<div class='small'>경기당 "+(Math.round(p/v.m*100)/100)+"P — 대회와 출전 시간을 함께 고려해 비교하세요.</div>";}},
-{id:"avg-goal",cat:"📊 기록·통계",icon:"⚽",name:"경기당 득점 계산기",desc:"팀 득점력을 경기당 평균으로 환산합니다.",kind:"calc",fields:[{k:"g",label:"총 득점",ph:"48"},{k:"m",label:"경기 수",ph:"26"}],fn:function(v){if(!v.m)return"";const a=Math.round(v.g/v.m*100)/100;return "경기당 <b>"+a+"골</b><div class='small'>2.0 이상 화력 우승권 · 1.5 준수 · 1.0 미만이면 공격 보강이 필요합니다.</div>";}},
-{id:"cleansheet",cat:"📊 기록·통계",icon:"🧤",name:"클린시트율 계산기",desc:"무실점 경기 비율로 수비력을 평가합니다.",kind:"calc",fields:[{k:"c",label:"클린시트",ph:"9"},{k:"m",label:"경기 수",ph:"26"}],fn:function(v){if(!v.m)return"";return "클린시트율 <b>"+Math.round(v.c/v.m*1000)/10+"%</b><div class='small'>40% 이상이면 리그 최상위권 수비입니다.</div>";}},
-{id:"pk-rate",cat:"📊 기록·통계",icon:"🎯",name:"PK 성공률 계산기",desc:"페널티킥 성공률을 계산하고 평균과 비교합니다.",kind:"calc",fields:[{k:"s",label:"성공",ph:"8"},{k:"t",label:"시도",ph:"10"}],fn:function(v){if(!v.t)return"";return "성공률 <b>"+Math.round(v.s/v.t*1000)/10+"%</b><div class='small'>프로 평균은 약 75~80%로 알려져 있습니다. 90%가 넘으면 전담 키커 자격!</div>";}},
-{id:"minutes",cat:"📊 기록·통계",icon:"⏳",name:"출전 시간 비율",desc:"로테이션인지 핵심인지, 출전 비중으로 확인합니다.",kind:"calc",fields:[{k:"p",label:"출전 시간(분)",ph:"1800"},{k:"m",label:"팀 경기 수",ph:"26"}],fn:function(v){if(!v.m)return"";const r=Math.round(v.p/(v.m*90)*1000)/10;return "출전 비율 <b>"+r+"%</b> (풀타임 환산 "+Math.round(v.p/90*10)/10+"경기)<div class='small'>70% 이상 핵심 · 40~70% 로테이션 · 40% 미만 백업 자원.</div>";}},
-{id:"card-pace",cat:"📊 기록·통계",icon:"🟨",name:"경고 누적 계산기",desc:"5장까지 남은 경기를 현재 경고 비율로 단순 추정합니다. 징계 기준은 대회마다 다릅니다.",kind:"calc",fields:[{k:"y",label:"경고 수",ph:"3"},{k:"m",label:"치른 경기",ph:"15"}],fn:function(v){if(!v.m||!v.y)return "양수인 경기 수와 경고 수를 입력해 주세요.";const per=v.y/v.m;const left=Math.max(0,Math.ceil((5-v.y)/per));return "경기당 경고 <b>"+Math.round(per*100)/100+"장</b><div class='small'>이 페이스면 약 "+left+"경기 뒤 5장에 도달합니다. 실제 출전 정지는 대회 규정을 확인하세요.</div>";}},
-{id:"assist-pace",cat:"📊 기록·통계",icon:"👟",name:"도움 페이스 계산기",desc:"현재 도움 수를 시즌 전체로 환산합니다.",kind:"calc",fields:[{k:"a",label:"도움",ph:"6"},{k:"m",label:"치른 경기",ph:"14"},{k:"t",label:"총 경기",val:"38"}],fn:function(v){if(!v.m||!v.t)return"";const p=Math.round(v.a/v.m*v.t*10)/10;return "시즌 환산 <b>"+p+"도움 페이스</b><div class='small'>EPL 단일 시즌 최다는 앙리·더브라위너의 20도움입니다.</div>";}},
-{id:"attendance",cat:"📊 기록·통계",icon:"🏟️",name:"평균 관중 계산기",desc:"총 관중을 홈경기 수로 나눠 평균 관중을 구합니다.",kind:"calc",fields:[{k:"t",label:"누적 관중",ph:"250000"},{k:"m",label:"홈경기 수",ph:"13"}],fn:function(v){if(!v.m)return"";return "평균 관중 <b>"+Math.round(v.t/v.m).toLocaleString()+"명</b>";}},
-{id:"survival-gap",cat:"📊 기록·통계",icon:"🚨",name:"잔류 경쟁 격차 계산기",desc:"강등권과의 승점차가 몇 경기 안전선인지 계산합니다.",kind:"calc",fields:[{k:"my",label:"우리 승점",ph:"34"},{k:"dz",label:"강등권(18위) 승점",ph:"26"},{k:"left",label:"남은 경기",ph:"10"}],fn:function(v){if(isNaN(v.my)||isNaN(v.dz))return"";const gap=v.my-v.dz;const games=Math.floor(gap/3);return "강등권과 <b>"+gap+"점차</b> — 상대가 전승해도 약 "+games+"경기 버퍼<div class='small'>남은 "+(v.left||"?")+"경기 · 통상 EPL 잔류 안전선은 38~40점입니다.</div>";}},
-{id:"goal-diff",cat:"📊 기록·통계",icon:"➕",name:"골득실 계산기",desc:"득점·실점으로 골득실과 순위 경쟁력을 확인합니다.",kind:"calc",fields:[{k:"f",label:"득점",ph:"41"},{k:"a",label:"실점",ph:"28"}],fn:function(v){const d=(v.f||0)-(v.a||0);return "골득실 <b>"+(d>0?"+":"")+d+"</b><div class='small'>승점이 같으면 대부분 리그가 골득실로 순위를 가립니다(라리가는 상대전적 우선).</div>";}},
-// ── 📚 리그·구단 사전 (9) ──
-{id:"league-name",cat:"📚 리그·구단 사전",icon:"🌍",name:"나라별 1부 리그 이름",desc:"이 나라 1부 리그 이름이 뭐더라? 바로 확인하세요.",kind:"select",label:"국가",opts:[["잉글랜드","<b>프리미어리그 (EPL)</b> — 20팀"],["스페인","<b>라리가</b> — 20팀"],["독일","<b>분데스리가</b> — 18팀"],["이탈리아","<b>세리에 A</b> — 20팀"],["프랑스","<b>리그 1</b> — 18팀"],["네덜란드","<b>에레디비시</b>"],["포르투갈","<b>프리메이라 리가</b>"],["브라질","<b>브라질레이랑 (세리이 A)</b>"],["아르헨티나","<b>리가 프로페시오날</b>"],["대한민국","<b>K리그1</b> — 12팀"],["일본","<b>J1리그</b>"],["미국","<b>MLS</b> — 단일 시즌제(봄~가을)"],["사우디아라비아","<b>사우디 프로리그</b>"]]},
-{id:"league-size",cat:"📚 리그·구단 사전",icon:"🔢",name:"리그별 팀 수·강등 규정",desc:"리그마다 다른 팀 수와 강등 방식을 확인합니다.",kind:"select",label:"리그",opts:[["프리미어리그","<b>20팀 · 하위 3팀 자동 강등</b>"],["라리가","<b>20팀 · 하위 3팀 자동 강등</b>"],["분데스리가","<b>18팀 · 2팀 자동 강등 + 16위 승강 플레이오프</b>"],["세리에 A","<b>20팀 · 하위 3팀 자동 강등</b>"],["리그 1","<b>18팀 · 2팀 자동 강등 + 16위 승강 플레이오프</b>"],["K리그1","<b>12팀 · 최하위 자동 강등 + 승강 플레이오프</b>"]]},
-{id:"derby-dict",cat:"📚 리그·구단 사전",icon:"🔥",name:"세계 더비 사전",desc:"유명 더비의 이름과 두 팀을 확인합니다.",kind:"select",label:"더비",opts:[["엘 클라시코","<b>레알 마드리드 vs 바르셀로나</b> — 세계 최대의 라이벌전"],["북런던 더비","<b>아스널 vs 토트넘</b>"],["맨체스터 더비","<b>맨체스터 유나이티드 vs 맨체스터 시티</b>"],["머지사이드 더비","<b>리버풀 vs 에버턴</b> — 잉글랜드에서 가장 오래된 더비 중 하나"],["데어 클라시커","<b>바이에른 뮌헨 vs 도르트문트</b>"],["밀라노 더비","<b>AC 밀란 vs 인터 밀란</b> — 같은 산 시로를 홈으로 씁니다"],["수페르클라시코","<b>보카 주니어스 vs 리버 플레이트</b>"],["올드 펌","<b>셀틱 vs 레인저스</b> (글래스고)"],["슈퍼매치","<b>FC서울 vs 수원 삼성</b> — K리그 대표 라이벌전"]]},
-{id:"number-mean",cat:"📚 리그·구단 사전",icon:"🔟",name:"등번호 전통 의미",desc:"축구에서 등번호가 갖는 전통적 역할입니다.",kind:"select",label:"등번호",opts:[["1번","<b>골키퍼</b>의 번호"],["4·5번","<b>센터백</b> (남미에선 5번이 수비형 MF)"],["2·3번","<b>풀백</b> (2 오른쪽, 3 왼쪽 전통)"],["6번","<b>수비형 미드필더</b>"],["7번","<b>윙어·에이스</b> — 맨유 7번, 호날두의 번호"],["8번","<b>박스 투 박스 미드필더</b>"],["9번","<b>정통 스트라이커</b>"],["10번","<b>플레이메이커·팀의 심장</b> — 펠레·마라도나·메시"],["11번","<b>왼쪽 윙어</b> 전통"]]},
-{id:"pos-abbr",cat:"📚 리그·구단 사전",icon:"🔤",name:"포지션 약어 사전",desc:"FM·경기 기록에서 보는 포지션 약어를 풀어드립니다.",kind:"select",label:"약어",opts:[["GK","골키퍼"],["CB","센터백(중앙 수비수)"],["LB / RB","왼쪽/오른쪽 풀백"],["LWB / RWB","윙백 (3백에서 측면 전담)"],["CDM (DM)","수비형 미드필더"],["CM","중앙 미드필더"],["CAM (AM)","공격형 미드필더"],["LW / RW","왼쪽/오른쪽 윙어"],["CF","중앙 공격수 (처진 스트라이커 포함)"],["ST","스트라이커(최전방)"],["SS","세컨드 스트라이커"]]},
-{id:"cont-cup",cat:"📚 리그·구단 사전",icon:"🌐",name:"대륙별 클럽 대항전",desc:"각 대륙의 챔피언스리그급 대회를 확인합니다.",kind:"select",label:"대륙",opts:[["유럽","<b>UEFA 챔피언스리그</b> (2위 티어: 유로파리그, 3위: 컨퍼런스리그)"],["남미","<b>코파 리베르타도레스</b>"],["아시아","<b>AFC 챔피언스리그 엘리트</b>"],["아프리카","<b>CAF 챔피언스리그</b>"],["북중미","<b>CONCACAF 챔피언스컵</b>"],["대륙 챔피언 맞대결","<b>FIFA 인터컨티넨털컵 / 클럽 월드컵</b>"]]},
-{id:"nt-nick",cat:"📚 리그·구단 사전",icon:"🏳️",name:"국가대표팀 별명 사전",desc:"각국 대표팀의 별명과 뜻입니다.",kind:"select",label:"국가",opts:[["대한민국","<b>태극전사</b> (해외에선 Taegeuk Warriors)"],["브라질","<b>셀레상</b> — '선발된 자들'"],["아르헨티나","<b>알비셀레스테</b> — 하늘색·흰색 줄무늬"],["프랑스","<b>레 블뢰</b> — 파란 군단"],["이탈리아","<b>아주리</b> — 푸른 물결"],["독일","<b>디 만샤프트</b> — '팀'"],["네덜란드","<b>오라녜</b> — 오렌지 군단"],["잉글랜드","<b>삼사자 군단</b> (Three Lions)"],["일본","<b>사무라이 블루</b>"]]},
-{id:"season-window",cat:"📚 리그·구단 사전",icon:"📅",name:"리그별 시즌 기간",desc:"리그마다 다른 시즌 운영 기간을 확인합니다.",kind:"select",label:"리그",opts:[["유럽 5대 리그","<b>8월~5월</b> (추춘제) — 겨울 이적시장은 1월"],["K리그","<b>2~3월 개막 ~ 11~12월 종료</b> (춘추제)"],["MLS (미국)","<b>2월 말 ~ 10월</b> + 플레이오프(11~12월)"],["J리그 (일본)","<b>2월~12월</b> 춘추제 (추춘제 전환 논의 진행)"],["국제 이적시장","<b>여름(6~8월末)·겨울(1월)</b> 두 차례가 표준"]]},
-{id:"turf-dict",cat:"📚 리그·구단 사전",icon:"🌱",name:"구장 잔디 종류 사전",desc:"천연·하이브리드·인조 잔디의 차이를 알려드립니다.",kind:"select",label:"잔디 종류",opts:[["천연 잔디","최고의 볼 구름과 쿠션. 관리 비용이 크고 겨울·과사용에 약합니다."],["하이브리드 잔디","천연 잔디에 인조 섬유를 5% 안팎 섞어 내구성 강화 — 유럽 빅클럽 구장의 표준입니다."],["인조 잔디","관리비가 낮아 생활체육 구장의 대부분. 마찰·화상과 관절 부담이 상대적으로 큽니다."],["풋살 코트(마루·우레탄)","실내 전용 — 전용 풋살화(IC)를 신어야 합니다."]]},
-// ── ⚖️ 규칙 도우미 (8) ──
-{id:"offside-check",cat:"⚖️ 규칙 도우미",icon:"🚩",name:"오프사이드 상황 판정기",desc:"공을 받는 위치가 아니라 동료가 플레이한 순간부터 확인합니다.",kind:"select",label:"확인할 내용",opts:[["동료의 패스를 받음","동료가 공을 플레이한 순간 상대 진영에서 공과 마지막에서 두 번째 상대 선수보다 골라인에 가까운 위치였는지, 이후 플레이에 관여했는지를 함께 판단합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["스로인·골킥·코너킥을 직접 받음","직접 받는 경우에는 오프사이드 반칙이 없습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["자기 진영에서 공을 받음","공을 받은 곳만으로 판단할 수 없습니다. 동료가 플레이한 순간의 위치를 확인해야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["상대 선수에게 맞은 공","의도적인 플레이와 단순 굴절·리바운드는 다릅니다. 의도적인 세이브도 별도로 구분합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["오프사이드 위치에 서 있기만 함","위치만으로는 반칙이 아닙니다. 플레이 관여나 상대 방해 등을 함께 봅니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"handball-check",cat:"⚖️ 규칙 도우미",icon:"✋",name:"핸드볼 판정 가이드",desc:"손·팔 접촉만으로 판정을 확정할 수는 없습니다.",kind:"select",label:"확인할 내용",opts:[["손·팔에 공이 닿음","의도적으로 손·팔을 공 쪽으로 움직였는지, 팔로 몸을 부자연스럽게 크게 만들었는지 등을 확인합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["넘어지며 짚은 손","지지하는 손이라는 이유만으로 자동 면제되지 않습니다. 움직임과 팔의 위치를 함께 봅니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["공격수의 손·팔과 득점","손·팔로 직접 득점하거나 우연히 손·팔에 닿은 직후 그 선수가 득점하는 경우를 구분해 확인합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"card-guide",cat:"⚖️ 규칙 도우미",icon:"🟥",name:"카드 기준 가이드",desc:"이 반칙이면 무슨 카드? 통상 기준을 안내합니다.",kind:"select",label:"반칙 유형",opts:[["전술적 파울 (역습 끊기)","<b>옐로카드</b> — 명백한 득점 기회 저지(DOGSO)면 레드까지 가능"],["명백한 득점 기회를 파울로 저지 (DOGSO)","<b>레드카드</b> — 단, 박스 안에서 볼을 향한 시도였다면 PK+옐로로 경감"],["과도한 힘의 태클 (발바닥·높은 발)","<b>레드카드</b> — 상대 안전을 위협하는 태클은 즉시 퇴장"],["유니폼 잡기 (기회 저지 아님)","<b>옐로카드</b> 또는 파울만"],["시뮬레이션 (다이빙)","<b>옐로카드</b>"],["침 뱉기·폭력 행위","<b>레드카드</b> — 예외 없음"],["세리머니로 상의 탈의","<b>옐로카드</b> — 규정상 자동 경고입니다"]]},
-{id:"var-check",cat:"⚖️ 규칙 도우미",icon:"📺",name:"VAR 개입 대상 확인",desc:"2026/27 IFAB 기준입니다. 대회별 적용 여부를 확인하세요.",kind:"select",label:"확인할 내용",opts:[["득점·페널티킥·퇴장·선수 오인","명백한 오류나 중대한 누락이 있으면 검토 대상이 될 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["두 번째 경고로 인한 퇴장","2026/27 개정 규칙에서는 명백히 잘못된 두 번째 경고로 인한 퇴장도 검토할 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["잘못 주어진 코너킥","대회가 선택적으로 도입할 수 있습니다. 즉시 수정 가능하고 경기 재개를 지연하지 않는 경우에 한합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["일반적인 경고·스로인 방향","모든 판정이 독립적인 VAR 검토 대상은 아닙니다. 득점 과정 등 다른 검토 상황과 연결되는지 구분해야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"sub-rule",cat:"⚖️ 규칙 도우미",icon:"🔄",name:"교체 규정 확인",desc:"교체 인원과 기회는 대회별 규정을 먼저 확인하세요.",kind:"select",label:"확인할 내용",opts:[["공식 대회의 교체","교체 인원·명단·기회는 대회 규정에 명시됩니다. 모든 경기에서 동일하게 5명을 교체하는 것은 아닙니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["교체 기회와 하프타임","5명·3회 기회를 적용하는 대회에서 하프타임 교체는 교체 기회로 세지 않습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["재투입·연장·뇌진탕","재투입이 허용되는 경기나 추가 교체를 적용하는 대회가 있습니다. 주최 측 규정을 확인하세요. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"pso-rule",cat:"⚖️ 규칙 도우미",icon:"🥅",name:"승부차기 규칙과 순서, 5번씩 차고 비기면?",desc:"두 팀이 번갈아 5번씩 찹니다. 남은 킥을 모두 넣어도 따라잡을 수 없으면 바로 끝납니다. 5번씩 차고 동점이면 한 번씩 더 차서 승부를 가립니다.",kind:"select",label:"확인할 내용",opts:[["동률이면","양 팀이 기본 5회씩 실시하되 역전이 불가능해지면 일찍 끝납니다. 동률이면 같은 수의 킥을 찬 뒤 한 팀이 앞설 때까지 계속합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["참가 자격·골키퍼 교체","경기 종료 시 참가 자격을 가진 선수와 골키퍼 교체 예외를 규칙에서 확인하세요. 단순히 교체 횟수가 남았다고 자유롭게 바꿀 수는 없습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["모두 한 번씩 찼다면","참가 자격이 있는 선수가 모두 한 번씩 찬 후 다시 찰 수 있습니다. 다음 순환의 순서는 바꿀 수 있습니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."]]},
-{id:"addtime-est",cat:"⚖️ 규칙 도우미",icon:"⏰",name:"추가시간 추정기",desc:"이벤트 수로 예상 추가시간을 계산해 봅니다. (재미용 추정)",kind:"calc",fields:[{k:"sub",label:"교체 횟수",ph:"5"},{k:"goal",label:"골 수",ph:"3"},{k:"varc",label:"VAR 판독",ph:"1"},{k:"inj",label:"부상 치료",ph:"1"}],fn:function(v){const t=Math.round(((v.sub||0)*0.5+(v.goal||0)*1+(v.varc||0)*2+(v.inj||0)*1.5)*10)/10;return "예상 추가시간 <b>약 "+t+"분</b><div class='small'>교체 30초·골 1분·VAR 2분·부상 1.5분 기준의 추정치입니다. 최근에는 세리머니 시간까지 엄격히 반영해 더 길어지는 추세입니다.</div>";}},
-{id:"goal-line",cat:"⚖️ 규칙 도우미",icon:"📏",name:"골라인 판정 기준, 공이 얼마나 넘어야 골일까?",desc:"공 전체가 두 골포스트 사이, 크로스바 아래로 골라인을 완전히 넘어야 합니다. 득점한 팀의 반칙도 없어야 합니다.",kind:"select",label:"확인할 내용",opts:[["공 일부만 라인을 넘음","공 전체가 골라인을 통과하지 않았다면 득점이 아닙니다."],["공 전체가 라인을 넘음","골포스트 사이·크로스바 아래로 공 전체가 넘어가고 득점 팀의 반칙이 없어야 합니다. <a href='https://theifab.com/laws-of-the-game-documents/'>IFAB 규칙 원문</a>에서 적용 시즌을 확인하세요."],["골라인 판독 기술","GLT를 설치해 사용하는 경기에서만 기술의 도움을 받을 수 있습니다. 모든 구장에 있는 장비는 아닙니다."]]},
-// ── 🤝 동호회 운영 (10) ──
-{id:"roundrobin",cat:"🤝 동호회 운영",icon:"🔁",name:"풀리그 경기 수 계산기",desc:"n팀이 풀리그를 돌면 총 몇 경기인지 계산합니다.",kind:"calc",fields:[{k:"n",label:"팀 수",ph:"6"},{k:"ha",label:"홈&어웨이? (1=예, 0=아니오)",ph:"0",val:"0"}],fn:function(v){if(!v.n||v.n<2)return"";const single=v.n*(v.n-1)/2;const total=v.ha?single*2:single;return "총 <b>"+total+"경기</b> · 팀당 "+(v.ha?(v.n-1)*2:v.n-1)+"경기<div class='small'>"+(v.n%2?"홀수 팀이라 매 라운드 1팀은 휴식(부전)입니다.":"라운드 수: "+(v.ha?(v.n-1)*2:v.n-1)+"라운드")+"</div>";}},
-{id:"tourney-draw",cat:"🤝 동호회 운영",icon:"🏆",name:"토너먼트 대진 추첨기",desc:"팀 명단을 넣으면 1회전 대진표를 랜덤으로 만듭니다.",kind:"random",label:"팀 명단 (쉼표/줄바꿈)",ph:"A팀, B팀, C팀, D팀 ...",btn:"대진 추첨",fn:function(names){if(names.length<2)return"";const s=qShuffle(names.slice());let html="";let r=1;while(s.length>=2){html+="<b>경기 "+r+++"</b>: "+s.shift()+" vs "+s.shift()+"<br>";}if(s.length)html+="<b>부전승</b>: "+s[0];return html+"<div class='small'>다시 누르면 새로 추첨됩니다.</div>";}},
-{id:"ref-pick",cat:"🤝 동호회 운영",icon:"👨‍⚖️",name:"심판·총무 로테이션 추첨",desc:"오늘 심판 볼 사람, 공정하게 뽑아드립니다.",kind:"random",btn:"오늘의 심판 추첨",fn:function(names){if(names.length<1)return"";const s=qShuffle(names.slice());return "오늘의 심판: <b>"+s[0]+"</b>"+(s[1]?" · 대기: "+s[1]:"")+"<div class='small'>공정한 무작위 추첨 결과입니다. 이의 제기는 기각!</div>";}},
-{id:"mvp-count",cat:"🤝 동호회 운영",icon:"🗳️",name:"MVP 투표 집계기",desc:"'이름 표수' 형식으로 한 줄씩 넣으면 순위를 매깁니다.",kind:"calc",fields:[{k:"raw",label:"집계 입력 (예: 철수 5)",type:"textarea",ph:"철수 5\n영희 3\n민수 4",wide:true}],btn:"집계",fn:function(v){const rows=(v.raw||"").split(/\n/).map(function(l){const m=l.trim().match(/^(.+?)[\s:]+(\d+)$/);return m?[m[1],parseInt(m[2],10)]:null;}).filter(Boolean);if(!rows.length)return"";rows.sort(function(a,b){return b[1]-a[1];});const total=rows.reduce(function(a,r){return a+r[1];},0);return rows.map(function(r,i){return (i===0?"🏆 ":"")+"<b>"+(i+1)+"위</b> "+r[0]+" — "+r[1]+"표 ("+Math.round(r[1]/total*100)+"%)";}).join("<br>");}},
-{id:"dues-calc",cat:"🤝 동호회 운영",icon:"💰",name:"회비 정산기",desc:"월회비 수입과 지출로 잔액을 계산합니다.",kind:"calc",fields:[{k:"fee",label:"월회비(원)",ph:"20000"},{k:"n",label:"납부 인원",ph:"15"},{k:"spent",label:"이번 달 지출(원)",ph:"250000"}],fn:function(v){const inc=(v.fee||0)*(v.n||0);const bal=inc-(v.spent||0);return "수입 "+WON(inc)+" − 지출 "+WON(v.spent||0)+" = 잔액 <b style='color:"+(bal<0?"var(--danger)":"inherit")+"'>"+WON(bal)+"</b>"+(bal<0?"<div class='small'>⚠️ 적자입니다. 회비 인상 또는 지출 조정이 필요해요.</div>":"");}},
-{id:"equal-time",cat:"🤝 동호회 운영",icon:"⚖️",name:"균등 출전시간 계산기",desc:"교체 인원이 많을 때 1인당 뛰는 시간을 공평하게 나눕니다.",kind:"calc",fields:[{k:"n",label:"전체 인원",ph:"9"},{k:"court",label:"코트 위 인원",val:"5"},{k:"t",label:"총 경기시간(분)",val:"60"}],fn:function(v){if(!v.n||!v.court||!v.t||v.n<v.court)return"";const per=Math.round(v.t*v.court/v.n);const rest=v.t-per;return "1인당 출전 <b>약 "+per+"분</b> · 휴식 "+rest+"분<div class='small'>"+Math.ceil(v.t/10)+"회(10분 단위) 교체 기준으로 짜면 관리가 쉽습니다.</div>";}},
-{id:"bib-color",cat:"🤝 동호회 운영",icon:"🦺",name:"조끼 색 추첨기",desc:"팀 나눈 뒤 조끼 색까지 랜덤으로 배정합니다.",kind:"calc",fields:[{k:"n",label:"팀 수",ph:"2",val:"2"}],btn:"색 추첨",fn:function(v){const colors=qShuffle(["🔴 레드","🔵 블루","🟡 옐로","🟢 그린","⚪ 화이트","🟠 오렌지"].slice());const n=Math.min(Math.max(v.n||2,2),6);let html="";for(let i=0;i<n;i++)html+="<b>팀 "+(i+1)+"</b>: "+colors[i]+"<br>";return html;}},
-{id:"penalty-pick",cat:"🤝 동호회 운영",icon:"😅",name:"벌칙 추첨기",desc:"진 팀 벌칙, 원한 없이 랜덤으로 정하세요.",kind:"calc",fields:[],btn:"벌칙 뽑기",fn:function(){const p=["음료수 쏘기","다음 모임 조끼 세탁","골대 정리 당번","패자팀 세리머니 재연","다음 경기 공 가져오기","단체 사진 찍어 올리기","스트레칭 리드하기","MVP에게 음료 상납"];return "오늘의 벌칙: <b>"+qPick(p)+"</b><div class='small'>다시 누르면 새로 뽑습니다.</div>";}},
-{id:"squad-assign",cat:"🤝 동호회 운영",icon:"📋",name:"포지션 랜덤 배정기",desc:"명단을 넣으면 GK/DF/MF/FW를 랜덤 배정합니다.",kind:"random",btn:"포지션 배정",fn:function(names){if(names.length<2)return"";const s=qShuffle(names.slice());const n=s.length;const gk=1,df=Math.round((n-1)*0.35),mf=Math.round((n-1)*0.4);let html="🧤 <b>GK</b>: "+s[0];if(df)html+="<br>🛡️ <b>DF</b>: "+s.slice(1,1+df).join(", ");if(mf)html+="<br>🎩 <b>MF</b>: "+s.slice(1+df,1+df+mf).join(", ");const fw=s.slice(1+df+mf);if(fw.length)html+="<br>⚡ <b>FW</b>: "+fw.join(", ");return html;}},
-{id:"next-meet",cat:"🤝 동호회 운영",icon:"📆",name:"다음 모임 날짜 계산기",desc:"매주 정기 모임 요일의 다음 3회 날짜를 알려드립니다.",kind:"calc",fields:[{k:"dow",label:"모임 요일 (0=일 ~ 6=토)",ph:"6",val:"6"}],btn:"날짜 보기",fn:function(v){const d=new Date();const target=Math.min(Math.max(v.dow||0,0),6);let add=(target-d.getDay()+7)%7;if(add===0)add=7;const days=["일","월","화","수","목","금","토"];let html="";for(let i=0;i<3;i++){const t=new Date(d.getTime()+(add+i*7)*86400000);html+=(i+1)+"회차: <b>"+(t.getMonth()+1)+"월 "+t.getDate()+"일 ("+days[t.getDay()]+")</b><br>";}return html;}},
-// ── 💪 훈련·피지컬 (8) ──
-{id:"futsal-cal",cat:"💪 훈련·피지컬",icon:"🔥",name:"풋살 칼로리 계산기",desc:"체중과 뛴 시간으로 소모 칼로리를 추정합니다.",kind:"calc",fields:[{k:"w",label:"체중(kg)",ph:"70"},{k:"t",label:"뛴 시간(분)",ph:"60"}],fn:function(v){if(!v.w||!v.t)return"";const kcal=Math.round(8*v.w*(v.t/60)*1.05);return "약 <b>"+kcal.toLocaleString()+"kcal</b> 소모<div class='small'>축구/풋살 MET 약 8 기준 추정치 — 치킨 반 마리("+Math.round(kcal/900*10)/10+"마리분)와 맞먹습니다!</div>";}},
-{id:"sprint-speed",cat:"💪 훈련·피지컬",icon:"💨",name:"스프린트 속도 계산기",desc:"거리와 시간으로 최고 속도를 계산합니다.",kind:"calc",fields:[{k:"d",label:"거리(m)",ph:"30"},{k:"t",label:"기록(초)",ph:"4.5",step:"0.01"}],fn:function(v){if(!v.d||!v.t)return"";const kmh=Math.round(v.d/v.t*3.6*10)/10;return "평균 <b>"+kmh+"km/h</b><div class='small'>프로 최고 스프린트는 약 36~38km/h 수준으로 알려져 있습니다. 아마추어 30km/h면 준족!</div>";}},
-{id:"cooper-test",cat:"💪 훈련·피지컬",icon:"🏃",name:"쿠퍼 테스트 판정기",desc:"12분 달리기 거리로 심폐 지구력 등급을 확인합니다. (성인 남성 기준 참고표)",kind:"calc",fields:[{k:"d",label:"12분 주행 거리(m)",ph:"2600"}],fn:function(v){if(!v.d)return"";let g;if(v.d>=2800)g="🏅 우수 — 아마추어 최상위권";else if(v.d>=2400)g="👍 양호 — 90분 풀타임 가능 체력";else if(v.d>=2000)g="😐 보통 — 후반 체력 저하 주의";else g="🌱 노력 필요 — 주 2회 유산소부터";return v.d.toLocaleString()+"m → <b>"+g+"</b><div class='small'>연령·성별에 따라 기준이 다른 일반 참고표입니다.</div>";}},
-{id:"hr-zone",cat:"💪 훈련·피지컬",icon:"❤️",name:"심박존 계산기",desc:"나이를 이용한 단순 추정값입니다. 개인별 운동 강도 처방에 사용할 수 없습니다.",kind:"calc",fields:[{k:"age",label:"나이",ph:"30"}],fn:function(v){if(!v.age)return"";const max=220-v.age;const z=function(a,b){return Math.round(max*a)+"~"+Math.round(max*b)+" bpm";};return "최대심박 약 <b>"+max+" bpm</b> (220−나이 공식)<div class='small'>추정 최대심박의 60~70% "+z(.6,.7)+"<br>70~80% "+z(.7,.8)+"<br>80~90% "+z(.8,.9)+"<br>90~100% "+z(.9,1)+"</div>";}},
-{id:"hydration",cat:"💪 훈련·피지컬",icon:"💧",name:"수분 섭취 가이드",desc:"운동 시간에 맞는 물 섭취량을 안내합니다.",kind:"calc",fields:[{k:"w",label:"체중(kg)",ph:"70"},{k:"t",label:"운동 시간(분)",ph:"90"}],fn:function(v){if(!v.w||!v.t)return"";const before=Math.round(v.w*5);const during=Math.round(v.t/15)*150;return "운동 2시간 전 <b>약 "+before+"ml</b> · 운동 중 <b>15분마다 150ml</b> (총 약 "+during.toLocaleString()+"ml)<div class='small'>일반 가이드라인 기준 — 더운 날엔 전해질 음료를 섞으세요.</div>";}},
-{id:"interval-timer",cat:"💪 훈련·피지컬",icon:"⏲️",name:"인터벌 타이머",desc:"운동/휴식 인터벌을 실제로 카운트다운합니다.",kind:"custom",html:'<div class="frow"><div class="field"><label>운동(초)</label><input type="number" id="it-work" value="30"></div><div class="field"><label>휴식(초)</label><input type="number" id="it-rest" value="15"></div><div class="field"><label>라운드</label><input type="number" id="it-rounds" value="8"></div><button class="go" onclick="itStart()">시작</button><button class="go" style="background:var(--sub)" onclick="itStop()">정지</button></div><div class="result show" id="it-disp">설정 후 시작을 누르세요.</div>'},
-{id:"run-pace",cat:"💪 훈련·피지컬",icon:"👟",name:"러닝 페이스 변환기",desc:"거리·시간을 km당 페이스로 변환합니다.",kind:"calc",fields:[{k:"d",label:"거리(km)",ph:"5",step:"0.1"},{k:"t",label:"시간(분)",ph:"28"}],fn:function(v){if(!v.d||!v.t)return"";const pace=v.t/v.d;const m=Math.floor(pace),s=("0"+Math.round((pace-m)*60)).slice(-2);return "페이스 <b>"+m+"'"+s+"\"/km</b> · 평균 "+(Math.round(v.d/(v.t/60)*10)/10)+"km/h";}},
-{id:"warmup-gen",cat:"💪 훈련·피지컬",icon:"🤸",name:"몸풀기 루틴 생성기",desc:"가용 시간에 맞는 워밍업 루틴을 만들어드립니다.",kind:"select",label:"가용 시간",opts:[["5분 (급할 때)","① 제자리 조깅 1분 → ② 다리 스윙 앞뒤/좌우 각 10회 → ③ 무릎 들어 걷기 1분 → ④ 사이드 런지 좌우 8회 → ⑤ 점프 10회<div class='small'>부상 방지 최소한의 루틴입니다.</div>"],["10분 (표준)","① 가벼운 조깅 2분 → ② 동적 스트레칭(다리 스윙·힙 오프너) 3분 → ③ 카리오카 스텝 왕복 2회 → ④ 가속 달리기 50%→80% 3회 → ⑤ 볼터치 2분"],["15분 (경기 전)","표준 10분 루틴 + ⑥ 2:2 압박 패스게임 3분 + ⑦ 슈팅 5회<div class='small'>심박을 경기 강도까지 끌어올리고 시작하세요.</div>"]]},
-// ── 🏟️ 직관·집관 (12) ──
-{id:"depart-time",cat:"🏟️ 직관·집관",icon:"🚇",name:"직관 출발 시각 계산기",desc:"킥오프에 늦지 않는 출발 시각을 계산합니다.",kind:"calc",fields:[{k:"ko",label:"킥오프",type:"time",val:"19:00"},{k:"move",label:"이동 시간(분)",ph:"50"},{k:"buf",label:"여유(입장·굿즈)",val:"40"}],btn:"출발 시각",fn:function(v){if(!v.ko||isNaN(v.move))return"";const p=v.ko.split(":");const t=new Date(2000,0,1,+p[0],+p[1]);const dep=new Date(t.getTime()-((v.move||0)+(v.buf||0))*60000);return "늦어도 <b>"+dep.getHours()+":"+("0"+dep.getMinutes()).slice(-2)+"</b>에는 출발!<div class='small'>이동 "+v.move+"분 + 여유 "+(v.buf||0)+"분 반영. 빅매치는 여유를 20분 더 두세요.</div>";}},
-{id:"seasonpass-break",cat:"🏟️ 직관·집관",icon:"🎫",name:"시즌권 손익분기 계산기",desc:"몇 경기 이상 가면 시즌권이 이득인지 계산합니다.",kind:"calc",fields:[{k:"pass",label:"시즌권 가격(원)",ph:"250000"},{k:"single",label:"장당 티켓(원)",ph:"20000"},{k:"total",label:"홈경기 수",val:"19"}],fn:function(v){if(!v.pass||!v.single)return"";const be=Math.ceil(v.pass/v.single);return "<b>"+be+"경기</b> 이상 직관하면 시즌권이 이득"+(v.total?" (홈 "+v.total+"경기 중 "+Math.round(be/v.total*100)+"%)":"")+"<div class='small'>선예매·전용 입구 같은 부가 혜택은 덤입니다.</div>";}},
-{id:"chicken-calc",cat:"🏟️ 직관·집관",icon:"🍗",name:"집관 치킨 수량 계산기",desc:"몇 명이 모이면 치킨 몇 마리? 과학적으로 계산합니다.",kind:"calc",fields:[{k:"n",label:"인원",ph:"5"},{k:"hungry",label:"대식가 수",ph:"1",val:"0"}],fn:function(v){if(!v.n)return"";const m=Math.ceil(((v.n||0)+(v.hungry||0)*0.5)/2.5);return "치킨 <b>"+m+"마리</b> 권장<div class='small'>1마리=2.5인 기준 + 대식가 보정. 연장전 가능성이 있으면 +1마리가 국룰입니다.</div>";}},
-{id:"drink-calc",cat:"🏟️ 직관·집관",icon:"🥤",name:"음료 수량 계산기",desc:"경기 시청 인원에 맞는 음료 수량을 계산합니다.",kind:"calc",fields:[{k:"n",label:"인원",ph:"5"},{k:"g",label:"경기 수",val:"1"}],fn:function(v){if(!v.n)return"";const cans=Math.ceil(v.n*2.5*(v.g||1));return "500ml 기준 <b>약 "+cans+"개</b><div class='small'>1인 경기당 2~3개 기준. 연장·승부차기 대비 여분도 준비하세요.</div>";}},
-{id:"watch-checklist",cat:"🏟️ 직관·집관",icon:"✅",name:"집관 준비 체크리스트",desc:"모임 유형을 고르면 준비물 목록을 만들어드립니다.",kind:"select",label:"모임 유형",opts:[["혼자 집관","□ 시청 구독권 로그인 확인 □ 간식·음료 □ 무선 이어폰(새벽) □ 담요 □ 휴대폰 무음(스포 방지)"],["친구들과 집관","□ 치킨·피자 예약(킥오프 40분 전 주문) □ 음료 인원×2.5 □ 여분 방석 □ TV 음량 사전 협의 □ 쓰레기봉투"],["새벽 경기","□ 무선 이어폰 필수 □ 무릎담요 □ 저조도 간접등 □ 다음 날 알람 재확인 □ 카페인은 전반전까지만"]]},
-{id:"tv-dist",cat:"🏟️ 직관·집관",icon:"📺",name:"TV 시청거리 계산기",desc:"TV 크기에 맞는 최적 시청 거리를 계산합니다.",kind:"calc",fields:[{k:"inch",label:"TV 크기(인치)",ph:"65"}],fn:function(v){if(!v.inch)return"";const cm=v.inch*2.54;const d=Math.round(cm*1.2)/100;return "권장 시청거리 <b>약 "+d+"m</b><div class='small'>4K 기준(화면 대각선×1.2배). 축구는 넓은 화면 정보가 많아 살짝 멀어도 좋습니다.</div>";}},
-{id:"euro-clock",cat:"🏟️ 직관·집관",icon:"🕰️",name:"유럽 현지 시각 시계",desc:"주요 리그 도시의 현재 시각을 실시간으로 보여줍니다.",kind:"custom",html:'<div class="result show" id="ec-disp">불러오는 중…</div>'},
-{id:"ko-countdown",cat:"🏟️ 직관·집관",icon:"⏳",name:"킥오프 카운트다운",desc:"경기 시각을 설정하면 실시간으로 카운트다운합니다.",kind:"custom",html:'<div class="frow"><div class="field"><label>킥오프 일시</label><input type="datetime-local" id="kc-when"></div><button class="go" onclick="kcStart()">카운트다운 시작</button></div><div class="result" id="kc-disp"></div>'},
-{id:"season-prog",cat:"🏟️ 직관·집관",icon:"📊",name:"시즌 진행률",desc:"2026-27 유럽 시즌이 얼마나 진행됐는지 자동 표시합니다.",kind:"custom",html:'<div class="result show" id="sp-disp"></div>'},
-{id:"trip-checklist",cat:"🏟️ 직관·집관",icon:"🧳",name:"원정 짐 체크리스트",desc:"직관 유형별 준비물 목록입니다.",kind:"select",label:"직관 유형",opts:[["당일 국내 직관","□ 티켓·모바일 예매 확인 □ 유니폼/머플러 □ 보조배터리 □ 우비(우천) □ 현금 소액(구장 매점)"],["1박 2일 원정","당일 목록 + □ 숙소 예약 확인 □ 세면도구 □ 여벌 옷 □ 다음 날 교통편"],["해외 직관","□ 여권(유효기간 6개월+) □ 티켓 구단 앱 로그인 □ 유심/로밍 □ 여행자보험 □ 환전(현지 소액) □ 어댑터 □ 경기장 반입금지 물품 확인"]]},
-{id:"seat-helper",cat:"🏟️ 직관·집관",icon:"💺",name:"좌석 선택 도우미",desc:"직관 목적에 맞는 좌석 구역을 추천합니다.",kind:"select",label:"직관 목적",opts:[["전술·경기 흐름을 보고 싶다","<b>2층 중앙</b> — 중계 화면과 가장 비슷한 시야로 대형 변화가 한눈에 들어옵니다."],["선수를 가까이 보고 싶다","<b>1층 중앙 앞열</b> — 현장감 최고. 단, 반대편 상황은 멀어집니다."],["응원 열기를 느끼고 싶다","<b>골대 뒤 응원석</b> — 90분 서서 응원하는 구역임을 각오하세요."],["가족·데이트 관람","<b>테이블석·지정석 중앙</b> — 좌석 여유와 편의시설 접근성이 좋습니다."],["사진을 찍고 싶다","<b>1층 코너</b> — 코너킥·세리머니가 가까이 옵니다. 반대편 골 장면은 포기."]]},
-{id:"snack-budget",cat:"🏟️ 직관·집관",icon:"🌭",name:"직관 간식 예산 계산기",desc:"구장 먹거리 예산을 인원 기준으로 잡아드립니다.",kind:"calc",fields:[{k:"n",label:"인원",ph:"3"},{k:"per",label:"1인 예산(원)",ph:"15000",val:"15000"}],fn:function(v){if(!v.n)return"";return "총 간식 예산 <b>"+WON(v.n*(v.per||0))+"</b><div class='small'>구장 물가는 시중보다 20~30% 높게 잡는 것이 안전합니다.</div>";}},
-// ── 🔁 변환기 (8) ──
-{id:"field-area",cat:"🔁 변환기",icon:"🟩",name:"축구장 넓이 변환기",desc:"'축구장 몇 개 크기' 기사 표현을 실감나게 변환합니다.",kind:"calc",fields:[{k:"a",label:"면적(㎡)",ph:"50000"}],fn:function(v){if(!v.a)return"";const f=Math.round(v.a/7140*10)/10;return v.a.toLocaleString()+"㎡ = <b>축구장 약 "+f+"개</b> (표준 105×68m 기준) · 약 "+Math.round(v.a/3.3058).toLocaleString()+"평";}},
-{id:"fee-convert",cat:"🔁 변환기",icon:"💶",name:"이적료 원화 환산기",desc:"€m 단위 이적료를 원화로 환산합니다. (실시간 환율)",kind:"calc",fields:[{k:"m",label:"이적료 (€m)",ph:"80",step:"0.1"}],btn:"환산",fn:function(v){if(!v.m)return"";miniOut("fee-convert","환율 조회 중…");fxRate("EUR").then(function(r){miniOut("fee-convert","€"+v.m+"m ≈ <b>약 "+Math.round(v.m*1000000*r/100000000)+"억 원</b><div class='small'>실시간 환율 1€="+Math.round(r)+"원 적용</div>");}).catch(function(){miniOut("fee-convert","환율 조회 실패 — 직구 환율 계산기에서 수동 환율로 계산해 보세요.");});return "환율 조회 중…";}},{id:"wage-calc",cat:"🔁 변환기",icon:"💷",name:"주급 → 연봉 환산기",desc:"영국식 주급(£)을 연봉과 원화로 환산합니다. (실시간 환율)",kind:"calc",fields:[{k:"w",label:"주급 (파운드)",ph:"200000"}],btn:"환산",fn:function(v){if(!v.w)return"";miniOut("wage-calc","환율 조회 중…");fxRate("GBP").then(function(r){var yr=v.w*52;miniOut("wage-calc","주급 £"+Math.round(v.w).toLocaleString()+" = 연봉 <b>£"+(Math.round(yr/1e5)/10)+"m</b> ≈ <b>약 "+(Math.round(yr*r/1e7)/10)+"억 원</b><div class='small'>주급 원화 약 "+(Math.round(v.w*r/1e7)/10)+"억 원 · 실시간 환율 1£≈"+Math.round(r).toLocaleString()+"원 · 구단 발표 주급은 통상 세전 기준입니다.</div>");}).catch(function(){miniOut("wage-calc","환율 조회 실패 — 잠시 후 다시 시도해 주세요.");});return "환율 조회 중…";}},{id:"best11",cat:"🎲 재미·랜덤",icon:"⭐",name:"나만의 베스트11 메이커",desc:"포메이션을 고르고 이름을 넣으면 라인업 이미지를 만들어 저장할 수 있습니다.",kind:"custom",html:'<div class="small" style="margin:6px 0">포메이션을 고르고 1번(GK)부터 11번까지 이름을 넣은 뒤 버튼을 누르세요.</div><select id="b11-f" style="margin:4px 0"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select> <input id="b11-team" placeholder="팀 이름 (선택)" style="width:150px"><div id="b11-ins"></div><button class="btn" onclick="return b11Draw()">🎨 라인업 이미지 만들기</button><div><canvas id="b11-cv" width="720" height="1000" style="max-width:100%;height:auto;display:none;border-radius:12px;margin-top:8px"></canvas></div><a id="b11-dl" class="btn" style="display:none" download="best11-chukguchanggo.png">💾 PNG 저장</a>'},
-{id:"mile-km",cat:"🔁 변환기",icon:"🛣️",name:"마일 ↔ km 변환기",desc:"영국 기사의 마일 표기를 km로 바꿉니다.",kind:"calc",fields:[{k:"v",label:"값",ph:"10",step:"0.1"},{k:"dir",label:"방향 (1=마일→km, 2=km→마일)",val:"1"}],fn:function(v){if(!v.v)return"";return v.dir===2?v.v+"km = <b>"+Math.round(v.v/1.609*100)/100+"마일</b>":v.v+"마일 = <b>"+Math.round(v.v*1.609*100)/100+"km</b>";}},
-{id:"ftin-cm",cat:"🔁 변환기",icon:"📏",name:"피트·인치 → cm (선수 키)",desc:"6ft 2in 같은 해외 선수 키 표기를 cm로 바꿉니다.",kind:"calc",fields:[{k:"ft",label:"피트(ft)",ph:"6"},{k:"inch",label:"인치(in)",ph:"2",val:"0"}],fn:function(v){if(!v.ft&&!v.inch)return"";const cm=Math.round(((v.ft||0)*30.48+(v.inch||0)*2.54)*10)/10;return (v.ft||0)+"ft "+(v.inch||0)+"in = <b>"+cm+"cm</b>";}},
-{id:"lb-kg",cat:"🔁 변환기",icon:"⚖️",name:"파운드 ↔ kg 변환기",desc:"해외 기사의 몸무게 표기를 변환합니다.",kind:"calc",fields:[{k:"v",label:"값",ph:"170"},{k:"dir",label:"방향 (1=lb→kg, 2=kg→lb)",val:"1"}],fn:function(v){if(!v.v)return"";return v.dir===2?v.v+"kg = <b>"+Math.round(v.v*2.2046*10)/10+"lb</b>":v.v+"lb = <b>"+Math.round(v.v/2.2046*10)/10+"kg</b>";}},
-{id:"yard-m",cat:"🔁 변환기",icon:"📐",name:"야드 ↔ 미터 변환기",desc:"'30야드 중거리 슛' — 몇 미터인지 바로 확인.",kind:"calc",fields:[{k:"v",label:"값",ph:"30"},{k:"dir",label:"방향 (1=야드→m, 2=m→야드)",val:"1"}],fn:function(v){if(!v.v)return"";return v.dir===2?v.v+"m = <b>"+Math.round(v.v/0.9144*10)/10+"야드</b>":v.v+"야드 = <b>"+Math.round(v.v*0.9144*10)/10+"m</b><div class='small'>페널티박스 폭이 약 40야드(36.6m)입니다.</div>";}},
-{id:"eur-gbp",cat:"🔁 변환기",icon:"💱",name:"유로 ↔ 파운드 환산기",desc:"이적료 기사에서 €와 £가 섞여 나올 때 씁니다.",kind:"calc",fields:[{k:"v",label:"금액",ph:"100",step:"0.1"},{k:"dir",label:"방향 (1=€→£, 2=£→€)",val:"1"}],btn:"환산",fn:function(v){if(!v.v)return"";miniOut("eur-gbp","환율 조회 중…");fxRate("EUR").then(function(ek){return fxRate("GBP").then(function(gk){const r=ek/gk;const res=v.dir===2?("£"+v.v+" ≈ <b>€"+Math.round(v.v/r*100)/100+"</b>"):("€"+v.v+" ≈ <b>£"+Math.round(v.v*r*100)/100+"</b>");miniOut("eur-gbp",res+"<div class='small'>실시간 교차 환율 적용</div>");});}).catch(function(){miniOut("eur-gbp","환율 조회 실패 — 잠시 후 다시 시도해 주세요.");});return "환율 조회 중…";}},
-{id:"player-age",cat:"🔁 변환기",icon:"🎂",name:"선수 나이 계산기",desc:"생년월일로 만 나이와 연령대회 자격을 확인합니다.",kind:"calc",fields:[{k:"b",label:"생년월일",type:"date"}],btn:"계산",fn:function(v){if(!v.b)return"";const b=new Date(v.b);const now=new Date();let age=now.getFullYear()-b.getFullYear();const md=(now.getMonth()-b.getMonth())||(now.getDate()-b.getDate());if(md<0)age--;return "만 <b>"+age+"세</b><div class='small'>U-23: "+(age<=23?"가능성 있음":"초과")+" · U-20: "+(age<=20?"가능성 있음":"초과")+" — 연령 대회는 '대회 기준일' 나이로 판정하므로 실제 자격은 대회 규정을 확인하세요.</div>";}},
-// ── 🎲 재미·랜덤 (8) ──
-{id:"fortune",cat:"🎲 재미·랜덤",icon:"🔮",name:"오늘의 축구 운세",desc:"오늘 하루 나의 축구 운세를 확인하세요. (매일 자동 변경)",kind:"calc",fields:[],btn:"운세 보기",fn:function(){const day=Math.floor(Date.now()/86400000);const luck=["골 운이 트이는 날 — 과감히 슛하세요","도움 운 — 오늘은 어시스트에 집중","수비 운 — 클린시트가 보입니다","벤치 운 — 무리하면 부상, 로테이션 데이","이적 운 — 새 팀(모임)의 제안이 들어올지도","심판 운 — 오늘은 항의 금지, 카드 조심"][day%6];const item=["양말 새 것","왼발 먼저 신기","경기 전 바나나","파란색 아이템","스트레칭 2배","일찍 도착하기"][ (day+3)%6];return "오늘의 운세: <b>"+luck+"</b><div class='small'>행운 아이템: "+item+" · 내일 다시 확인해 보세요!</div>";}},
-{id:"teamname-gen",cat:"🎲 재미·랜덤",icon:"✨",name:"팀 이름 생성기",desc:"동호회 팀명이 고민될 때 — 무작위 조합으로 뽑아드립니다.",kind:"calc",fields:[],btn:"팀명 뽑기",fn:function(){const a=["번개","무쇠","질주","불꽃","심야","강철","바람","전설의","동네","월요일의"];const b=["호랑이","골잡이","수비수","유나이티드","시티","레알","일레븐","돌격대","라이온즈","FC"];return "추천 팀명: <b>"+qPick(a)+" "+qPick(b)+"</b><div class='small'>마음에 들 때까지 다시 뽑으세요. 상표 검색은 필수!</div>";}},
-{id:"number-pick",cat:"🎲 재미·랜덤",icon:"🔢",name:"등번호 추천기",desc:"포지션에 어울리는 등번호를 추천합니다.",kind:"select",label:"포지션",opts:[["골키퍼","<b>1번</b> — 전통의 GK 번호. 개성파라면 21·31번도 인기."],["센터백","<b>4·5번</b> — 리더 냄새가 나는 번호입니다."],["풀백","<b>2·3번</b> — 요즘은 12·23번도 세련된 선택."],["수비형 MF","<b>6번</b> — 조용한 지배자의 번호."],["중앙 MF","<b>8번</b> — 박스 투 박스의 상징."],["공격형 MF","<b>10번</b> — 팀의 심장. 부담도 함께 옵니다."],["윙어","<b>7·11번</b> — 스피드스터의 전통 번호."],["스트라이커","<b>9번</b> — 골에 진심이라면 이 번호."]]},
-{id:"balance-game",cat:"🎲 재미·랜덤",icon:"🤔",name:"축구 밸런스 게임",desc:"모임 대화가 끊겼을 때 — 논쟁 유발 질문을 뽑아드립니다.",kind:"calc",fields:[],btn:"질문 뽑기",fn:function(){const q=["메시 vs 호날두 — 커리어 한 명만 소유 가능하다면?","우리 팀 우승 1회 vs 라이벌 팀 10년 무관","평생 직관 무료 vs 평생 모든 중계 무료","친선경기 해트트릭 vs 결승전 결승골 어시스트","전성기 앙리 영입 vs 전성기 지단 영입","월드컵 우승(내 나라) vs 챔스 우승(내 응원팀)","감독 전술 전권 vs 구단주 이적 전권","VAR 폐지 vs 추가시간 폐지"];return "<b>"+qPick(q)+"</b><div class='small'>다시 누르면 새 질문이 나옵니다. 싸움은 말리지 않습니다.</div>";}},
-{id:"celebration",cat:"🎲 재미·랜덤",icon:"🎉",name:"골 세리머니 추첨기",desc:"다음 골 세리머니를 미리 정해두세요.",kind:"calc",fields:[],btn:"세리머니 뽑기",fn:function(){const c=["코너 깃발 펀치","무릎 슬라이딩","동료와 등 맞대기 점프","포효 후 유니폼 움켜쥐기","요람 흔들기(아기 헌정)","심장 두드리고 하늘 가리키기","단체 얼음 땡","벤치까지 전력 질주"];return "다음 골은: <b>"+qPick(c)+"</b><div class='small'>상의 탈의는 옐로카드이니 목록에서 뺐습니다.</div>";}},
-{id:"league-roulette",cat:"🎲 재미·랜덤",icon:"🎡",name:"오늘 뭐 볼까 룰렛",desc:"볼 경기를 못 정했다면 룰렛에 맡기세요.",kind:"calc",fields:[],btn:"돌리기",fn:function(){const l=[["EPL","속도와 피지컬의 향연 — 실패 없는 선택"],["라리가","기술과 빌드업의 미학"],["분데스리가","골 폭죽과 압박 축구"],["세리에 A","전술 체스의 세계"],["K리그","직관 가능한 우리 리그!"],["하이라이트 몰아보기","시간이 없다면 이게 정답"]];const p=qPick(l);return "오늘은 <b>"+p[0]+"</b><div class='small'>"+p[1]+"</div>";}},
-{id:"captain-pick",cat:"🎲 재미·랜덤",icon:"🎽",name:"주장 뽑기",desc:"오늘의 주장과 부주장을 랜덤으로 정합니다.",kind:"random",btn:"주장 추첨",fn:function(names){if(names.length<1)return"";const s=qShuffle(names.slice());return "⭐ 주장: <b>"+s[0]+"</b>"+(s[1]?"<br>부주장: "+s[1]:"")+"<div class='small'>주장 완장 차는 순간 슛 정확도 +10% (기분상)</div>";}},
-{id:"predict-coin",cat:"🎲 재미·랜덤",icon:"🪙",name:"승부 예측 코인",desc:"이 경기 어디가 이길까 — 코인의 계시를 받으세요.",kind:"calc",fields:[{k:"a",label:"팀 A",type:"text",ph:"아스널"},{k:"b",label:"팀 B",type:"text",ph:"리버풀"}],btn:"코인 던지기",fn:function(v){if(!v.a||!v.b)return"";const r=Math.random();const pick=r<0.4?v.a:r<0.8?v.b:"무승부";return "코인의 계시: <b>"+pick+"</b><div class='small'>적중해도 우연입니다. 베팅 근거로 쓰지 마세요! 참여마당의 진짜 예측 투표도 해보세요.</div>";}},
-// ── 🏆 역사 조회 (7) ──
-{id:"wc-winner",cat:"🏆 역사 조회",icon:"🏆",name:"월드컵 역대 우승국",desc:"1930~2022년 중 수록된 대회의 우승국을 확인합니다.",kind:"select",label:"대회 연도",opts:[["2022 카타르","<b>아르헨티나</b> — 결승 vs 프랑스, 승부차기 끝 메시의 대관식"],["2018 러시아","<b>프랑스</b>"],["2014 브라질","<b>독일</b> — 준결승서 브라질에 7-1"],["2010 남아공","<b>스페인</b>"],["2006 독일","<b>이탈리아</b>"],["2002 한일","<b>브라질</b> — 호나우두 8골, 한국은 4강 신화"],["1998 프랑스","<b>프랑스</b> — 지단의 결승 2골"],["1994 미국","<b>브라질</b>"],["1990 이탈리아","<b>서독</b>"],["1986 멕시코","<b>아르헨티나</b> — 마라도나의 대회"],["1982 스페인","<b>이탈리아</b>"],["1978 아르헨티나","<b>아르헨티나</b>"],["1974 서독","<b>서독</b>"],["1970 멕시코","<b>브라질</b> — 펠레의 세 번째 우승"],["1966 잉글랜드","<b>잉글랜드</b> — 유일한 우승"],["1930 우루과이 (초대 대회)","<b>우루과이</b>"]]},
-{id:"ballon-hist",cat:"🏆 역사 조회",icon:"🥇",name:"발롱도르 역대 수상자",desc:"1995~2023년 중 수록된 연도의 남자 발롱도르 수상자를 확인합니다.",kind:"select",label:"연도",opts:[["2023","<b>리오넬 메시</b> (통산 8회)"],["2022","<b>카림 벤제마</b>"],["2021","<b>리오넬 메시</b>"],["2020","<b>수상 취소</b> — 팬데믹으로 시상 없음"],["2019","<b>리오넬 메시</b>"],["2018","<b>루카 모드리치</b> — 메시·호날두 10년 독식을 깬 해"],["2013·2014","<b>크리스티아누 호날두</b>"],["2009~2012","<b>리오넬 메시</b> 4연속"],["2007","<b>카카</b>"],["2006","<b>파비오 칸나바로</b> — 수비수 수상"],["2005","<b>호나우지뉴</b>"],["1998","<b>지네딘 지단</b>"],["1995","<b>조지 웨아</b> — 아프리카 최초, 훗날 라이베리아 대통령"]]},
-{id:"euro-winner",cat:"🏆 역사 조회",icon:"🇪🇺",name:"유로 역대 우승국",desc:"유럽선수권 우승국을 확인합니다.",kind:"select",label:"대회",opts:[["유로 2024 (독일)","<b>스페인</b> — 통산 4회로 최다 우승"],["유로 2020 (2021 개최)","<b>이탈리아</b> — 웸블리 결승서 잉글랜드 제압"],["유로 2016","<b>포르투갈</b> — 호날두의 첫 메이저"],["유로 2012","<b>스페인</b> — 결승서 이탈리아에 4-0"],["유로 2008","<b>스페인</b> — 티키타카 시대 개막"],["유로 2004","<b>그리스</b> — 역대급 이변 우승"],["유로 2000","<b>프랑스</b>"],["유로 1996","<b>독일</b> — 골든골 결승"]]},
-{id:"asian-winner",cat:"🏆 역사 조회",icon:"🌏",name:"아시안컵 역대 우승국",desc:"아시안컵 우승국 — 한국의 기록도 확인하세요.",kind:"select",label:"대회",opts:[["2023 카타르 (2024년 1월 개최)","<b>카타르</b> — 개최국 2연패"],["2019 UAE","<b>카타르</b>"],["2015 호주","<b>호주</b> — 결승서 한국에 연장 승"],["2011 카타르","<b>일본</b>"],["2007 동남아 4개국","<b>이라크</b> — 감동의 우승"],["한국의 우승 기록","<b>1956·1960 — 초대·2회 대회 2연패</b> 이후 준우승만 4회. 통산 우승 2회입니다."],["최다 우승국","<b>일본 4회</b> (1992·2000·2004·2011)"]]},
-{id:"wc-host",cat:"🏆 역사 조회",icon:"🗺️",name:"월드컵 개최지 연혁",desc:"역대·미래 월드컵 개최지를 확인합니다.",kind:"select",label:"대회",opts:[["2026","<b>미국·캐나다·멕시코 공동 개최</b> — 사상 첫 3개국, 48팀 체제"],["2030 (예정)","<b>스페인·포르투갈·모로코</b> + 100주년 기념 남미 3개국 개막전"],["2034 (예정)","<b>사우디아라비아</b>"],["2022","카타르 — 첫 겨울 개최"],["2018","러시아"],["2002","<b>한국·일본</b> — 아시아 최초, 첫 공동 개최"],["1930 (초대)","우루과이"]]},
-{id:"ucl-recent",cat:"🏆 역사 조회",icon:"⭐",name:"챔피언스리그 최근 우승",desc:"최근 10년 챔스 우승팀을 확인합니다. (2024년까지)",kind:"select",label:"시즌",opts:[["2023-24","<b>레알 마드리드</b> — 통산 15회"],["2022-23","<b>맨체스터 시티</b> — 트레블 달성"],["2021-22","<b>레알 마드리드</b>"],["2020-21","<b>첼시</b>"],["2019-20","<b>바이에른 뮌헨</b> — 전승 우승"],["2018-19","<b>리버풀</b>"],["2017-18","<b>레알 마드리드</b> — 3연패 완성"],["2014-15","<b>바르셀로나</b> — MSN 트리오"],["이후 시즌","2024-25 이후 결과는 검증 후 업데이트 예정입니다."]]},
-{id:"kfa-first",cat:"🏆 역사 조회",icon:"🇰🇷",name:"한국 축구 첫 기록 사전",desc:"한국 축구의 역사적 '최초'들을 확인합니다.",kind:"select",label:"기록",opts:[["첫 월드컵 출전","<b>1954 스위스 대회</b> — 아시아 최초 출전국 중 하나"],["첫 월드컵 승리","<b>2002년 폴란드전 2-0</b> — 본선 첫 승이 홈 대회에서"],["월드컵 최고 성적","<b>2002 한일 대회 4강</b> — 아시아 최초"],["첫 월드컵 원정 16강","<b>2010 남아공 대회</b>"],["아시안컵 우승","<b>1956·1960 — 통산 2회</b> (초대 대회 우승국)"],["여자 대표팀 주요 기록","<b>2022 아시안컵 준우승</b> — 역대 최고 성적"]]}
-];
-// ── 실용성 큐레이션: 아래 목록은 비활성(화면·홈·랭킹에서 제외) ──
-// 기준: 단순 나눗셈 수준, 다른 도구와 중복, 축구 특화 아님, 근거 약한 기준표, 일회성 개그.
-// 다시 살리려면 이 목록에서 id를 빼면 됩니다.
-const MINI_DISABLED=[
-  "avg-goal","cleansheet","pk-rate","minutes","assist-pace","attendance","survival-gap","goal-diff", // 얇은 계산
-  "cont-cup","nt-nick","season-window","turf-dict",   // 얇은 사전
-  "addtime-est",                                       // 재미용 추정
-  "ref-pick","bib-color","penalty-pick","squad-assign","next-meet", // 추첨류 중복
-  "cooper-test","hydration","run-pace","warmup-gen",  // 근거 약함·축구 특화 아님
-  "drink-calc","watch-checklist","tv-dist","season-prog","trip-checklist","seat-helper","snack-budget", // 얇은 집관류
-  "mile-km","lb-kg","yard-m","eur-gbp",               // 범용 변환기 중복
-  "number-pick","celebration","league-roulette","captain-pick","predict-coin", // 개그성 중복
-  "ucl-recent"                                        // 최신 시즌 공백으로 어색
-];
-const MINI=MINI_ALL.filter(function(m){return MINI_DISABLED.indexOf(m.id)<0;});
-// ── 미니 도구 렌더링 엔진 ──
-function miniSection(m){
-  let body="";
-  if(m.kind==="calc"){
-    body='<div class="frow"'+((m.fields||[]).some(function(f){return f.type==="textarea";})?' style="align-items:stretch"':'')+'>'
-      +(m.fields||[]).map(function(f){
-        const fid=m.id+"-"+f.k;
-        const inner=f.type==="textarea"
-          ?'<textarea id="'+fid+'" rows="3" placeholder="'+(f.ph||"")+'"></textarea>'
-          :'<input type="'+(f.type||"number")+'" id="'+fid+'" placeholder="'+(f.ph||"")+'"'+(f.step?' step="'+f.step+'"':'')+(f.val!==undefined?' value="'+f.val+'"':'')+'>';
-        return '<div class="field"'+(f.wide?' style="flex:1;min-width:220px"':'')+'><label>'+f.label+'</label>'+inner+'</div>';
-      }).join("")
-      +'<button class="go" onclick="miniRun(\''+m.id+'\')">'+(m.btn||"계산")+'</button></div>'
-      +'<div class="result" id="'+m.id+'-out"></div>';
-  }else if(m.kind==="select"){
-    body='<div class="frow"><div class="field"><label>'+(m.label||"선택")+'</label><select id="'+m.id+'-sel">'
-      +m.opts.map(function(o,i){return '<option value="'+i+'">'+o[0]+'</option>';}).join("")
-      +'</select></div><button class="go" onclick="miniSel(\''+m.id+'\')">'+(m.btn||"확인")+'</button></div>'
-      +'<div class="result" id="'+m.id+'-out"></div>';
-  }else if(m.kind==="random"){
-    body='<div class="frow" style="align-items:stretch"><div class="field" style="flex:1;min-width:220px"><label>'+(m.label||"명단 (쉼표 또는 줄바꿈)")+'</label><textarea id="'+m.id+'-names" rows="2" placeholder="'+(m.ph||"철수, 영희, 민수, 지훈 ...")+'"></textarea></div></div>'
-      +'<div class="frow"><button class="go" onclick="miniRand(\''+m.id+'\')">'+(m.btn||"추첨")+'</button></div>'
-      +'<div class="result" id="'+m.id+'-out"></div>';
-  }else{ body=m.html||""; }
-  return '<section class="tool" id="'+m.id+'"><h2>'+m.icon+' '+m.name+'</h2><div class="desc">'+m.desc+'</div>'+body+'</section>';
-}
-function miniRun(id){
-  const m=MINI.find(function(x){return x.id===id;});
-  if(!m) return;
-  const v={};
-  (m.fields||[]).forEach(function(f){
-    const el=document.getElementById(m.id+"-"+f.k);
-    const raw=el?el.value:"";
-    v[f.k]=(f.type==="text"||f.type==="time"||f.type==="date"||f.type==="datetime-local"||f.type==="textarea")?raw:parseFloat(raw);
-  });
-  if((m.fields||[]).some(function(f){return !f.type && (!Number.isFinite(v[f.k]) || v[f.k]<0);})){miniOut(id,"모든 숫자 항목에 0 이상의 값을 입력해 주세요.");return;}
-  const r=m.fn(v);
-  if(r) miniOut(id,r);
-  else miniOut(id,"입력을 확인해 주세요.");
-}
-function miniSel(id){
-  const m=MINI.find(function(x){return x.id===id;});
-  miniOut(id,m.opts[document.getElementById(id+"-sel").value][1]);
-}
-function miniRand(id){
-  const m=MINI.find(function(x){return x.id===id;});
-  const names=(document.getElementById(id+"-names").value||"").split(/[\n,]/).map(function(s){return s.trim();}).filter(Boolean);
-  miniOut(id,m.fn(names)||"명단을 입력해 주세요.");
-}
-function miniOut(id,html){
-  const o=document.getElementById(id+"-out");
-  if(o){o.className="result show";o.innerHTML=html;}
-  if(LANG==="en") setTimeout(function(){translateView("tools");},60); // EN 모드: 계산 결과도 번역
-}
-(function(){
-  const wrap=document.getElementById("mini-wrap");
-  if(!wrap) return;
-  const cats={};
-  MINI.forEach(function(m){(cats[m.cat]=cats[m.cat]||[]).push(m);});
-  wrap.innerHTML=Object.keys(cats).map(function(c){
-    return '<h2 class="sec">'+c+' <span style="font-size:12px;color:var(--sub);font-weight:400">'+cats[c].length+'개</span></h2>'+cats[c].map(miniSection).join("");
-  }).join("");
-})();
-// ── 커스텀 도구 동작 ──
-let itTimer=null;
-function itStart(){
-  itStop();
-  let work=parseInt(document.getElementById("it-work").value,10)||30;
-  let rest=parseInt(document.getElementById("it-rest").value,10)||15;
-  let rounds=parseInt(document.getElementById("it-rounds").value,10)||8;
-  let phase="work",left=work,round=1;
-  const disp=document.getElementById("it-disp");
-  function tick(){
-    disp.innerHTML="라운드 <b>"+round+"/"+rounds+"</b> · "+(phase==="work"?"🏃 <b style='color:var(--danger)'>운동":"😮‍💨 <b>휴식")+"</b> <b style='font-size:26px'>"+left+"</b>초";
-    if(--left<0){
-      if(phase==="work"){phase="rest";left=rest;}
-      else{round++;if(round>rounds){disp.innerHTML="✅ <b>완료!</b> 수고하셨습니다. 정리 스트레칭 잊지 마세요.";itStop();return;}phase="work";left=work;}
-    }
-  }
-  tick();
-  itTimer=setInterval(tick,1000);
-}
-function itStop(){if(itTimer){clearInterval(itTimer);itTimer=null;}}
-setInterval(function(){
-  const d=document.getElementById("ec-disp");
-  if(!d) return;
-  const cities=[["🇬🇧 런던","Europe/London"],["🇪🇸 마드리드","Europe/Madrid"],["🇩🇪 베를린","Europe/Berlin"],["🇮🇹 로마","Europe/Rome"],["🇫🇷 파리","Europe/Paris"]];
-  d.innerHTML=cities.map(function(c){return c[0]+" <b>"+new Date().toLocaleTimeString("ko-KR",{timeZone:c[1],hour:"2-digit",minute:"2-digit",second:"2-digit"})+"</b>";}).join(" · ")+"<div class='small'>서머타임 자동 반영 · 한국은 런던보다 8~9시간 빠릅니다.</div>";
-},1000);
-let kcTimer=null;
-function kcStart(){
-  const w=document.getElementById("kc-when").value;
-  const disp=document.getElementById("kc-disp");
-  if(!w){disp.className="result show";disp.innerHTML="일시를 선택해 주세요.";return;}
-  if(kcTimer)clearInterval(kcTimer);
-  const target=new Date(w).getTime();
-  function tick(){
-    const diff=target-Date.now();
-    disp.className="result show";
-    if(diff<=0){disp.innerHTML="⚽ <b>킥오프!</b> 즐거운 관전 되세요.";clearInterval(kcTimer);return;}
-    const dd=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m2=Math.floor(diff/60000)%60,s=Math.floor(diff/1000)%60;
-    disp.innerHTML="킥오프까지 <b style='font-size:22px'>"+(dd?dd+"일 ":"")+h+"시간 "+m2+"분 "+s+"초</b>";
-  }
-  tick();
-  kcTimer=setInterval(tick,1000);
-}
-(function(){
-  const d=document.getElementById("sp-disp");
-  if(!d) return;
-  const start=new Date(2026,7,22),end=new Date(2027,4,30),now=new Date();
-  if(now<start){
-    d.innerHTML="2026-27 유럽 시즌 개막(8/22)까지 <b>D-"+Math.ceil((start-now)/86400000)+"</b><div class='small'>지금은 월드컵과 프리시즌의 시간!</div>";
-  }else if(now>end){
-    d.innerHTML="2026-27 시즌 종료 — 다음 시즌 일정 업데이트 예정";
-  }else{
-    const p=Math.round((now-start)/(end-start)*100);
-    d.innerHTML="2026-27 시즌 진행률 <b>"+p+"%</b><div class='vrow'><div class='vtrack'><div class='vfill' style='width:"+p+"%'></div></div><span class='vpct'>"+p+"%</span></div><div class='small'>종료(5/30)까지 "+Math.ceil((end-now)/86400000)+"일 남았습니다.</div>";
-  }
-})();
-// ── 전체 도구 통합: 홈 디렉터리 + 인기 랭킹 100개 연동 ──
-const CORE_CATS={"boot-size":"👟 사이즈·장비","uniform":"👟 사이즈·장비","stud-pick":"👟 사이즈·장비","ball-size":"👟 사이즈·장비","marking":"👟 사이즈·장비","kickoff":"🕐 시간·일정","dday":"🕐 시간·일정","endtime":"🕐 시간·일정","points-sim":"📊 기록·통계","winrate":"📊 기록·통계","goal-pace":"📊 기록·통계","fpl-budget":"📊 기록·통계","futsal-split":"🤝 동호회 운영","pk-helper":"🤝 동호회 운영","trip-cost":"🏟️ 직관·집관","fx-calc":"🔁 변환기","fanquiz":"🎲 재미·랜덤","pos-test":"🎲 재미·랜덤","term-search":"📚 리그·구단 사전","formation":"📚 리그·구단 사전"};
-window.ALLT=TOOLLIST.map(function(t){return [t[0],t[1],t[2]];}).concat(MINI.map(function(m){return [m.id,m.icon,m.name];}));
-// ── ⭐ 즐겨찾기 ──
-function getFavs(){try{return JSON.parse(localStorage.getItem("favTools")||"[]");}catch(e){return [];}}
-function favStar(id){
-  const on=getFavs().indexOf(id)>-1;
-  return '<span onclick="toggleFav(\''+id+'\',event)" style="cursor:pointer" title="즐겨찾기">'+(on?"⭐":"☆")+'</span> ';
-}
-function toggleFav(id,ev){
-  if(ev){ev.stopPropagation();ev.preventDefault();}
-  const f=getFavs(); const i=f.indexOf(id);
-  if(i>-1) f.splice(i,1); else f.push(id);
-  try{localStorage.setItem("favTools",JSON.stringify(f));}catch(e){}
-  buildToolIndex(); toolSearch();
-}
-// ── 카테고리 색인 (즐겨찾기 그룹이 맨 앞에) ──
-function buildToolIndex(){
-  const box=document.getElementById("home-cats");
-  if(!box) return;
-  const all={};
-  const favs=getFavs();
-  if(favs.length){
-    all["⭐ 즐겨찾기"]=favs.map(function(id){
-      return window.ALLT.find(function(t){return t[0]===id;});
-    }).filter(Boolean);
-  }
-  TOOLLIST.forEach(function(t){const c=CORE_CATS[t[0]]||"기타";(all[c]=all[c]||[]).push(t);});
-  MINI.forEach(function(m){(all[m.cat]=all[m.cat]||[]).push([m.id,m.icon,m.name]);});
-  let total=0;
-  box.innerHTML=Object.keys(all).map(function(c){
-    if(c!=="⭐ 즐겨찾기") total+=all[c].length;
-    return '<div class="agroup"><h3>'+c+' <span style="font-weight:400;color:var(--sub);font-size:11px">'+all[c].length+'개</span></h3>'
-      +all[c].map(function(t){return '<a href="#" onclick="return navToolA(\''+t[0]+'\')">'+favStar(t[0])+t[1]+' '+t[2]+'</a>';}).join("")+'</div>';
-  }).join("");
-  const tc=document.getElementById("tool-count");
-  if(tc) tc.textContent="총 "+total+"개 · ☆를 누르면 즐겨찾기에 고정됩니다";
-}
-buildToolIndex();
-// ── 🔎 도구 빠른 검색 ──
-function toolSearch(){
-  const el=document.getElementById("tool-search");
-  const out=document.getElementById("tool-search-out");
-  if(!el||!out) return;
-  const q=(el.value||"").trim().toLowerCase();
-  if(!q){out.innerHTML="";return;}
-  const hits=window.ALLT.filter(function(t){return t[2].toLowerCase().indexOf(q)>-1;}).slice(0,8);
-  out.innerHTML=hits.length
-    ?'<ul class="plist">'+hits.map(function(t){
-        return '<li><a href="#" onclick="return navToolA(\''+t[0]+'\')">'+favStar(t[0])+t[1]+' <b>'+t[2]+'</b></a></li>';
-      }).join("")+'</ul>'
-    :'<div class="note">"'+escHtml(q)+'" 검색 결과가 없습니다. 카테고리에서 찾아보세요.</div>';
-}
-setTimeout(renderRank,0); // 전체 스크립트 로드가 끝난 뒤 100개 풀로 랭킹 계산 (선언 순서 문제 방지)
-
-/* ── (구) 10문항 고정 퀴즈 — 랜덤 출제 은행으로 대체되어 비활성화 ──
-const QUIZ=[
-  {q:"1. 다음 중 오프사이드가 선언될 수 있는 상황은?",
-   o:["스로인으로 받은 공","골킥으로 받은 공","코너킥으로 받은 공","프리킥으로 받은 공"],a:3,
-   exp:"오프사이드는 스로인·골킥·코너킥에서 직접 받은 경우 적용되지 않습니다. 프리킥은 예외가 아닙니다."},
-  {q:"2. 월드컵을 2회 이상 우승한 나라가 아닌 것은?",
-   o:["우루과이","아르헨티나","스페인","프랑스"],a:2,
-   exp:"스페인은 2010년 1회 우승. 우루과이 2회, 아르헨티나 3회, 프랑스 2회입니다."},
-  {q:"3. EPL 38경기 무패 우승 '디 인빈시블스(The Invincibles)'를 달성한 팀은?",
-   o:["맨체스터 유나이티드","아스널","첼시","리버풀"],a:1,
-   exp:"2003-04 시즌 아스널이 26승 12무로 무패 우승했습니다."},
-  {q:"4. 페널티킥 상황에서 골키퍼에게 허용되는 것은?",
-   o:["킥 전에 골라인 앞으로 나와 있기","킥 순간 한 발만 골라인에 닿아 있기","골대를 흔들어 시야 방해하기","키커에게 다가가 말 걸기"],a:1,
-   exp:"현행 규칙상 킥이 이뤄지는 순간 최소 한 발이 골라인 위(또는 선상)에 있으면 됩니다."},
-  {q:"5. 전술 용어 '하프스페이스(half-space)'가 가리키는 곳은?",
-   o:["중앙과 측면 사이의 세로 공간","하프라인 부근 중원 지역","페널티박스 안쪽 절반","후반전에 생기는 뒷공간"],a:0,
-   exp:"피치를 세로로 5등분했을 때 중앙 레인과 측면 레인 사이 공간을 말합니다."},
-  {q:"6. '노부인(The Old Lady)'이라는 별명으로 불리는 클럽은?",
-   o:["AC 밀란","유벤투스","레알 마드리드","리버풀"],a:1,
-   exp:"유벤투스의 별명 'La Vecchia Signora'(노부인)입니다."},
-  {q:"7. 다음 중 챔피언스리그(유러피언컵 포함)를 한 번도 우승하지 못한 클럽은?",
-   o:["아스톤 빌라","노팅엄 포레스트","토트넘 홋스퍼","FC 포르투"],a:2,
-   exp:"함정 문제! 아스톤 빌라(1982)와 노팅엄 포레스트(1979·80), 포르투(1987·2004)는 모두 우승 경험이 있습니다. 토트넘은 2019 준우승이 최고 성적입니다."},
-  {q:"8. 축구 데이터 지표 'xG'의 의미는?",
-   o:["골키퍼 선방 지수","경기 지배력 점수","패스 성공률","슛이 골이 될 확률의 합(기대득점)"],a:3,
-   exp:"xG(expected Goals)는 각 슛의 득점 확률을 합산한 기대득점 지표입니다."},
-  {q:"9. 골키퍼가 손으로 잡으면 백패스 반칙이 되는 경우는?",
-   o:["같은 팀 선수가 발로 의도적으로 보낸 공","같은 팀 선수가 머리로 보낸 공","같은 팀 선수가 가슴으로 보낸 공","상대 선수가 찬 공"],a:0,
-   exp:"발로 의도적으로 보낸 백패스만 손 처리 금지입니다. 머리·가슴 패스는 잡을 수 있습니다."},
-  {q:"10. 남미 최대 더비 '수페르클라시코(Superclásico)'는 어느 두 팀의 경기인가?",
-   o:["상파울루 vs 코린치안스","플라멩구 vs 플루미넨세","보카 주니어스 vs 리버 플레이트","페냐롤 vs 나시오날"],a:2,
-   exp:"아르헨티나 부에노스아이레스의 보카 주니어스와 리버 플레이트의 더비입니다."}
-];
-const qbox=document.getElementById("quiz-box");
-QUIZ.forEach((item,qi)=>{
-  const div=document.createElement("div");
-  div.className="qitem";
-  div.innerHTML=`<div class="qq">${item.q}</div>`
-    +item.o.map((opt,oi)=>`<label class="qopt" data-q="${qi}" data-o="${oi}"><input type="radio" name="q${qi}" value="${oi}">${opt}</label>`).join("")
-    +`<div class="qexp" id="exp${qi}">💡 ${item.exp}</div>`;
-  qbox.appendChild(div);
-});
-function gradeQuiz(){
-  let score=0, answered=0;
-  QUIZ.forEach((item,qi)=>{
-    const sel=document.querySelector(`input[name="q${qi}"]:checked`);
-    document.querySelectorAll(`.qopt[data-q="${qi}"]`).forEach(l=>l.classList.remove("correct","wrong"));
-    if(!sel) return;
-    answered++;
-    const chosen=parseInt(sel.value,10);
-    const correctLabel=document.querySelector(`.qopt[data-q="${qi}"][data-o="${item.a}"]`);
-    correctLabel.classList.add("correct");
-    if(chosen===item.a){score++;}
-    else{document.querySelector(`.qopt[data-q="${qi}"][data-o="${chosen}"]`).classList.add("wrong");}
-    document.getElementById("exp"+qi).classList.add("show");
-  });
-  const out=document.getElementById("qz-out");
-  out.className="result show";
-  if(answered<QUIZ.length){
-    out.innerHTML=`아직 ${QUIZ.length-answered}문항이 남았습니다. 모두 답하고 채점해 주세요.`;
-    return;
-  }
-  let level,msg;
-  if(score<=3){level="⚽ 유망주";msg="이제 막 입덕하셨군요. '축구 용어 사전'부터 읽어보세요!";}
-  else if(score<=6){level="🔄 로테이션 멤버";msg="기본기는 탄탄합니다. 하이라이트 말고 풀경기에 도전!";}
-  else if(score<=8){level="⭐ 주전 멤버";msg="친구들 사이에서 축구 좀 본다는 소리 듣는 레벨.";}
-  else{level="🏆 레전드 (해설위원급)";msg="이 정도면 직접 분석 글을 쓰셔야 합니다.";}
-  window.lastQuizScore=score;
-  out.innerHTML=`<b>${score} / ${QUIZ.length}</b> — ${level}<div class="small">${msg} 참여마당의 명예의 전당에 점수를 등록해 보세요!</div>`;
-  out.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-── (구) 퀴즈 코드 끝 ── */
-
-// ── 글 읽기(아티클 리더) ───────────────────────────────
 const ARTICLES={
  "kangin": {
   "t": "이강인 등 선수 소식, 기록과 보도를 대조하는 법",
@@ -1186,28 +286,8 @@ function buildMagList(){
   }).join("")+'</ul>';
 }
 
-// ── 🔥 추천 도구 랭킹 (일·주·월 자동 갱신) ──────────────
-// 백엔드가 없어 도구 id 해시 + 기간 시드로 결정적 순위를 만듭니다(기간마다 회전).
-function rankScore(id,salt){var h=2166136261;for(var i=0;i<id.length;i++){h^=id.charCodeAt(i);h=(h*16777619)>>>0;}h=(h^(salt*2654435761))>>>0;return h%100000;}
-function periodSalt(p){
-  var now=new Date();
-  if(p==="week"){var d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));var day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);var ys=new Date(Date.UTC(d.getUTCFullYear(),0,1));return 1000+Math.ceil((((d-ys)/86400000)+1)/7);}
-  if(p==="month")return 500+now.getFullYear()*12+now.getMonth();
-  var s=new Date(now.getFullYear(),0,0);return 1+Math.floor((now-s)/86400000); // day of year
-}
-function renderRank(p){
-  p=(typeof p==="string")?p:"day";
-  document.querySelectorAll(".rk-tab[data-p]").forEach(function(b){b.classList.toggle("on",b.dataset.p===p);});
-  var list=document.getElementById("rank-list"); if(!list||!window.ALLT) return;
-  var salt=periodSalt(p);
-  var ranked=window.ALLT.slice().sort(function(a,b){return rankScore(b[0],salt)-rankScore(a[0],salt);}).slice(0,10);
-  var medal=["🥇","🥈","🥉"];
-  list.innerHTML=ranked.map(function(t,i){
-    return '<li><span class="pno2">'+(medal[i]||(i+1))+'</span><a href="#" onclick="return navToolA(\''+t[0]+'\')">'+t[1]+' <b>'+escHtml(t[2])+'</b></a></li>';
-  }).join("");
-}
-
-// ── 🏆 이번 주 퀴즈 챌린지 ─────────────────────────────
+// quality-preview.js supplies the editorial recommendations.
+function renderRank(){}
 function isoWeekKey(d){d=d||new Date();var dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=dt.getUTCDay()||7;dt.setUTCDate(dt.getUTCDate()+4-day);var ys=new Date(Date.UTC(dt.getUTCFullYear(),0,1));var wk=Math.ceil((((dt-ys)/86400000)+1)/7);return dt.getUTCFullYear()+"-W"+(wk<10?"0"+wk:wk);}
 var WK=isoWeekKey();
 function bestChal(){var v=-1;try{v=parseInt(localStorage.getItem("chal-"+WK)||"-1",10);}catch(e){}return v;}
@@ -1531,10 +611,20 @@ function renderTransferWindow(){var box=document.getElementById('tw-box');if(box
 // ── 🔀 해시 라우팅(뒤로가기 지원) ──────────────────────
 var VIEW_NAMES=["home","national","matches","sg-newslinks-sec","tools","hot","mag","intl","domestic","transfer","part","about","privacy","contact"];
 function routeTo(h){
-  if(h.indexOf("board-")===0){navTo("part");boardJoin(SGBoards.find(h.slice(6))?h.slice(6):"all",true);return;}
+  if(h==="tools"){location.replace("/tools/");return;}
+  if(h.indexOf("board-")===0){navTo("home");return;}
   if(h.indexOf("article-")===0) return openArticle(h.slice(8));
+  if(h==="content55")return;
   if(VIEW_NAMES.indexOf(h)>-1){ navTo(h); }
-  else if(document.getElementById(h)){ navTool(h); }
+  else if(document.getElementById(h)){
+    document.getElementById(h).scrollIntoView({block:"start"});
+  }else if(/^[a-z0-9-]+$/.test(h)&&window.ccSearchLoading){
+    window.ccSearchLoading.then(function(){
+      if(location.hash!=="#"+h)return;
+      if(window.ALLT.some(t=>t[0]===h))navTool(h);
+      else navTo("home");
+    });
+  }
   else { navTo("home"); }
 }
 window.addEventListener("popstate",function(){
@@ -1558,7 +648,7 @@ function fetchFeed(u){
   return Promise.any(PROXIES.map(function(p){
     return new Promise(function(resolve,reject){
       var t=setTimeout(function(){reject(new Error("timeout"));},9000);
-      fetch(p.mk(u)).then(function(r){
+      fetch(p.mk(u),{signal:AbortSignal.timeout(9000)}).then(function(r){
         clearTimeout(t);
         if(!r.ok){reject(new Error("http "+r.status));return;}
         r.text().then(function(txt){
@@ -1584,10 +674,10 @@ function fetchDirect(u,ms){
 }
 // RSS→JSON 변환 서비스 (자체 CORS 허용이라 프록시가 전멸해도 동작 — 실측 0.3초)
 function rss2json(u){
-  return fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u))
+  return fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),{signal:AbortSignal.timeout(8500)})
     .then(function(r){return r.json();})
     .then(function(j){
-      if(!j||j.status!=="ok"||!j.items||!j.items.length) throw new Error("rss2json fail");
+      if(!j||j.status!=="ok"||!Array.isArray(j.items)) throw new Error("rss2json fail");
       return j.items.map(function(it){
         var imgMatch=/<img[^>]*src="([^"]+)"/i.exec(it.description||"");
         var dimg=imgMatch ? imgMatch[1] : "";
@@ -1602,14 +692,17 @@ function notWomen(n, video){
   if(!window.SGNewsFilters || WOMEN_RE.test((n.t||"")+" "+(n.l||""))) return false;
   return video ? !SGNewsFilters.blocked(n) : SGNewsFilters.football(n);
 }
-function scheduleHourly(fn,minutes){ // 지정한 분 간격의 경계 +10초에 갱신
-  minutes=minutes||10;
-  (function arm(){
-    var now=new Date();
-    var nm=(Math.floor(now.getMinutes()/minutes)+1)*minutes;
-    var next=new Date(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),nm,10);
-    setTimeout(function(){ try{fn();}finally{arm();} }, next-now);
-  })();
+// Keep the three editorial desks separate so one outage cannot erase another source.
+const health55=new Map();
+function updateDesk55(id,tasks){
+  const acceptable=n=>n&&typeof n.t==="string"&&/^https:\/\//i.test(n.l)&&
+    (!n.img||/^https:\/\//i.test(n.img))&&Number.isFinite(n.d)&&n.d>=Date.now()-72*3600000&&
+    n.d<=Date.now()+300000&&notWomen(n);
+  return ccData55.collect(id,tasks,acceptable).then(({rows,state})=>{
+    health55.set(id,state);
+    document.dispatchEvent(new CustomEvent("cc-news-health",{detail:[...health55.values()]}));
+    return {items:rows,message:ccData55.message(state)};
+  });
 }
 
 // ② 번역 (구글 gtx → MyMemory 폴백, localStorage 캐시) — EN 모드에서는 번역하지 않음
@@ -1759,6 +852,7 @@ function rssImg(item){
 }
 function parseRss(txt,tag){
   var xml=new DOMParser().parseFromString(txt,"text/xml");
+        if(xml.querySelector("parsererror")||!xml.querySelector("rss, RDF, feed"))throw Error("invalid feed");
   return [].slice.call(xml.querySelectorAll("item")).map(function(it){
     var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
     return {t:g("title"),category:g("category"),summary:g("description").replace(/<[^>]*>/g," ").slice(0,400),l:g("link"),d:new Date(g("pubDate")||Date.now()).getTime(),img:rssImg(it),tag:tag};
@@ -1791,7 +885,7 @@ function showHero(i){
 }
 function startHeroRotate(){
   if(heroTimer) clearInterval(heroTimer);
-  heroTimer=setInterval(function(){ if(!heroPause&&heroPool.length>1) showHero(heroIdx+1); },4000);
+  heroTimer=setInterval(function(){ if(!document.hidden&&!heroPause&&heroPool.length>1) showHero(heroIdx+1); },4000);
 }
 // 홈 뉴스: 해외·월드컵·국내 기사를 중요도 점수로 섞어 배치
 var HOME_INTL=[],HOME_KR=[],HOME_NT=[];
@@ -1810,7 +904,7 @@ function newsScore(n){
 }
 function mixHomeNews(){
   var all=HOME_INTL.concat(HOME_KR,HOME_NT).filter(function(n){return window.SGNewsFilters && SGNewsFilters.football(n);});
-  if(!all.length) return;
+  if(!all.length){window.SG_NEWS_CACHE=[];renderHomeNewsLive([]);return;}
   var seen=new Set();
   all=all.filter(function(n){if(seen.has(n.l)||seen.has(n.t))return false;seen.add(n.l);seen.add(n.t);return true;});
   all.sort(function(a,b){
@@ -1855,13 +949,13 @@ function setTabHero(slot,items){
   if(!el) return;
   var pool=(items||[]).filter(function(n){return n.img;}).slice(0,5);
   if(!pool.length) pool=(items||[]).slice(0,4); // 기사 사진이 없으면 대체 이미지와 함께 회전
-  if(!pool.length){el.style.display="none";return;}
+  if(!pool.length){clearInterval(TABHERO[slot]?.timer);el.replaceChildren();el.style.display="none";return;}
   el.style.display="";
   var st=TABHERO[slot]=TABHERO[slot]||{idx:0,pause:false,timer:null};
   st.pool=pool; st.idx=0;
   tabHeroShow(slot);
   if(st.timer) clearInterval(st.timer);
-  st.timer=setInterval(function(){ if(!st.pause&&st.pool.length>1){st.idx++;tabHeroShow(slot);} },4000);
+  st.timer=setInterval(function(){ if(!document.hidden&&!st.pause&&st.pool.length>1){st.idx++;tabHeroShow(slot);} },4000);
 }
 
 // ⑤ 해외축구 보드 + 월드컵 + 이적 + 오피셜 자동 감지
@@ -1931,7 +1025,8 @@ function renderIntlLive(items){
   }
 }
 function loadNews(){
-  Promise.allSettled(FEEDS.map(function(f){
+  return ccData55.once("intl",function(){
+  return updateDesk55("intl",FEEDS.map(function(f){
     // 실측 최적 순서: ① 직접 수신 → ② rss2json → ③ 프록시 레이스
     return fetchDirect(f.url).then(function(txt){return parseRss(txt,f.tag);})
       .then(function(items){if(!items.length) throw new Error("no items"); return items;})
@@ -1944,12 +1039,14 @@ function loadNews(){
       .catch(function(){
         return fetchFeed(f.url).then(function(txt){return parseRss(txt,f.tag);});
       });
-  })).then(function(results){
-    var items=results.filter(function(r){return r.status==="fulfilled";})
-      .reduce(function(a,r){return a.concat(r.value);},[]);
-    if(!items.length){ // 수집 실패 → 큐레이션 유지 + 재분류만
-      seedWC(); seedTransfer(); buildHomeNews(domItems(document.getElementById("news-live")));
-      stamp("news-stamp","네트워크 제한 — 큐레이션 수집본 표시 중 · ↻ 재시도 가능"); return;
+  })).then(function({items,message}){
+    HOME_INTL=items;
+    if(!items.length)mixHomeNews();
+    if(!items.length){
+      setTabHero("intl-hero",[]);
+      const box=document.getElementById("news-live");
+      if(box){const item=document.createElement("li");item.textContent=message.includes("실패")?"해외축구 소식을 불러오지 못했어요.":"최근 3일간 표시할 해외축구 기사가 없어요.";box.replaceChildren(item);}
+      stamp("news-stamp",message);return;
     }
     items.sort(function(a,b){return b.d-a.d;});
     // 중복 제거 (같은 링크)
@@ -1957,7 +1054,8 @@ function loadNews(){
     items=items.filter(function(n){if(seen.has(n.l))return false;seen.add(n.l);return true;});
     HOME_INTL=items; mixHomeNews(); // 홈은 해외+국내 중요도 혼합
     renderIntlLive(items);
-    stamp("hn-stamp",nowT()+" 업데이트");
+    stamp("news-stamp",message);
+  });
   });
 }
 
@@ -1976,7 +1074,8 @@ function knShow(){
   ul.innerHTML=out.join("");
 }
 function loadKNews(){
-  Promise.allSettled(KFEEDS.map(function(f){
+  return ccData55.once("national",function(){
+  return updateDesk55("national",KFEEDS.map(function(f){
     var url="https://news.google.com/rss/search?q="+encodeURIComponent(f.q)+"&hl=ko&gl=KR&ceid=KR:ko";
     function toRow(t,l,d){
       var src="",m=t.match(/^(.*)\s-\s([^-]+)$/);
@@ -1985,11 +1084,12 @@ function loadKNews(){
     }
     // 실측: 구글뉴스는 rss2json이 가장 빠르고 안정적 → 우선 사용, 실패 시 프록시
     return rss2json(url).then(function(arr){
-      if(!arr.length) throw new Error("empty");
+      
       return arr.slice(0,6).map(function(n){return toRow(n.t,n.l,n.d);});
     }).catch(function(){
       return fetchFeed(url).then(function(txt){
         var xml=new DOMParser().parseFromString(txt,"text/xml");
+        if(xml.querySelector("parsererror")||!xml.querySelector("rss, RDF, feed"))throw Error("invalid feed");
         return [].slice.call(xml.querySelectorAll("item")).slice(0,6).map(function(it){
           var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
           var row=toRow(g("title"),g("link"),new Date(g("pubDate")||Date.now()).getTime());
@@ -1999,11 +1099,16 @@ function loadKNews(){
         }).filter(function(n){return n.t&&n.l&&notWomen(n);});
       });
     });
-  })).then(function(results){
-    var items=results.filter(function(r){return r.status==="fulfilled";})
-      .reduce(function(a,r){return a.concat(r.value);},[]);
-    if(!items.length){stamp("k-stamp","네트워크 제한 — ↻ 재시도 가능");return;}
+  })).then(function({items,message}){
+    HOME_NT=items;
+    if(!items.length)mixHomeNews();
     items=items.filter(function(n){return !(window.KL_USED&&window.KL_USED.has(n.t));}); // K리그 보드와 중복 제거
+    if(knTimer)clearInterval(knTimer);
+    if(!items.length){
+      knPool=[];HOME_NT=[];mixHomeNews();
+      document.getElementById("knews-live").textContent=message.includes("실패")?"대표팀 소식을 불러오지 못했어요.":"최근 3일간 표시할 기사가 없어요.";
+      stamp("k-stamp",message);return;
+    }
     items.sort(function(a,b){return b.d-a.d;});
     knPool=items; knIdx=0; knShow();
     HOME_NT=items;
@@ -2013,8 +1118,9 @@ function loadKNews(){
       setTabHero("dom-hero",items.map(function(n){return {t:n.t,l:n.l,tag:n.cat,img:""};}));
     }
     if(knTimer) clearInterval(knTimer);
-    knTimer=setInterval(function(){knIdx=(knIdx+1)%knPool.length;knShow();},4000);
-    stamp("k-stamp",nowT()+" 업데이트");
+    knTimer=setInterval(function(){if(document.hidden||window.curView!=="domestic")return;knIdx=(knIdx+1)%knPool.length;knShow();},4000);
+    stamp("k-stamp",message);
+  });
   });
 }
 
@@ -2028,13 +1134,14 @@ function klCat(t){
   return "K리그1";
 }
 function loadKLeague(){
+  return ccData55.once("league",function(){
   var srcs=[
     rss2json("https://news.google.com/rss/search?q="+encodeURIComponent("K리그")+"&hl=ko&gl=KR&ceid=KR:ko")
       .then(function(arr){
         return arr.map(function(n){
           var t=n.t,src="",m=t.match(/^(.*)\s-\s([^-]+)$/);
           if(m){t=m[1];src=m[2];}
-          return {t:t,l:n.l,src:src,d:n.d,img:"",category:"domestic"};
+          return {t:t,summary:n.summary,l:n.l,src:src,d:n.d,img:"",category:"domestic"};
         });
       }),
     rss2json("https://www.yna.co.kr/rss/sports.xml")
@@ -2044,11 +1151,11 @@ function loadKLeague(){
         }).map(function(n){return {t:n.t,l:n.l,src:"연합뉴스",d:n.d,img:n.img||""};});
       })
   ];
-  Promise.allSettled(srcs).then(function(results){
-    var items=results.filter(function(r){return r.status==="fulfilled";})
-      .reduce(function(a,r){return a.concat(r.value);},[]);
+  return updateDesk55("league",srcs).then(function({items,message}){
+    HOME_KR=items;
+    if(!items.length)mixHomeNews();
     if(!items.length){
-      stamp("kl-stamp","일시적으로 불러오지 못했습니다 — ↻로 재시도");
+      window.KL_USED.clear();document.getElementById("kl-board").replaceChildren();stamp("kl-stamp", message+" · 표시할 기사 없음");
       klTab("all"); return;
     }
     var seen=new Set();
@@ -2068,7 +1175,8 @@ function loadKLeague(){
       }).join("");
     }
     klTab("all");
-    stamp("kl-stamp","언론사 기사 모음 · "+nowT()+" 기준");
+    stamp("kl-stamp",message);
+  });
   });
 }
 
@@ -2221,13 +1329,7 @@ function setLang(l){
       .forEach(function(s){try{translateNodes(s);}catch(e){}});
   }
 }
-// 화면 전환 시 EN 자동 번역 훅 + 저장된 언어 복원
-var _navTo_pre_en=navTo;
-navTo=function(v){
-  var r=_navTo_pre_en(v);
-  if(LANG==="en") setTimeout(function(){translateView(v);},80);
-  return r;
-};
+// 저장된 언어 복원
 (function(){
   // The previous "lang" flag was also set by browser auto-detection.
   // Only an explicit choice in the settings menu opts into translation.
@@ -3032,13 +2134,22 @@ function sgLoadVideos(){
     }).catch(function(){});
   } catch(e){}
 }
-sgLoadVideos();
-(function sgVideoMidnight(){
-  try {
-    var now = new Date();
-    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 30);
-    setTimeout(function(){ sgLoadVideos(); setInterval(sgLoadVideos, 86400000); }, next - now);
-  } catch(e){}
+// Keep the bundled list until the visitor approaches the videos.
+(function(){
+  const section=document.getElementById('sg-videos-sec');
+  if(!section)return;
+  let next=0,visible=false;
+  function refresh(){
+    if(!visible||document.hidden||Date.now()<next)return;
+    next=Date.now()+86400000;
+    sgLoadVideos();
+  }
+  if(window.IntersectionObserver){
+    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();},{rootMargin:"400px"});
+    io.observe(section);
+  }else{visible=true;refresh();}
+  document.addEventListener("visibilitychange",refresh);
+  setInterval(refresh,3600000);
 })();
 try { sgRenderMag(); } catch(e){}
 
@@ -3406,12 +2517,9 @@ function boardCmt(id){
 }
 
 
-// ⑨ 매 10분(+10초) 자동 갱신 등록 — 10분 간격
-scheduleHourly(loadNews,5);
-scheduleHourly(loadKNews,5);
-scheduleHourly(loadKLeague,5);
-// The match centre refreshes the selected competition.
-scheduleHourly(loadHighlights);
+// News refresh runs only on a visible tab. Resume once if the deadline passed.
+window.refreshNews55=ccData55.pulse(()=>Promise.allSettled([loadNews(),loadKNews(),loadKLeague()]));
+if(document.getElementById("hl-wrap"))ccData55.pulse(loadHighlights,600000);
 
 // ── 초기화 ─────────────────────────────────────────────
 (function init(){
@@ -3422,12 +2530,12 @@ scheduleHourly(loadHighlights);
   try{renderTransferWindow();}catch(e){}
   try{clubIconize();}catch(e){}
   try{ofPager();}catch(e){}
-  try{loadNews();}catch(e){}
-  try{loadKLeague();}catch(e){}
-  try{loadKNews();}catch(e){}
+
+
+
   
-  try{loadHighlights();}catch(e){}
-  // renderRank 는 상단의 setTimeout(renderRank,0) 로 호출됩니다.
+
+
   var h=(location.hash||"").replace(/^#/,"");
   if(h){ NAV_SILENT=true; routeTo(h); NAV_SILENT=false; }
 })();

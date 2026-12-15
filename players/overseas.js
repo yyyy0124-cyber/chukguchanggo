@@ -215,13 +215,14 @@ function render(players,id,sort='ga',pos='all',season='all'){
    for(const type of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(type,cancel,{once:true,passive:true})
  }
  async function refresh(){
- if(Date.now()-at<900000||(data&&document.hidden))return
+ if(Date.now()-at<900000||document.hidden)return
  at=Date.now()
  try{
  const other=window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))
- const r=await fetch('/players/overseas.json',{cache:'no-cache'})
- if(!r.ok)throw Error()
- let value=await r.text();const json=JSON.parse(value),ps=json.players
+ const stored=window.ccData55?await ccData55.roster():null
+ const r=stored?null:await fetch('/players/overseas.json',{cache:'no-cache'})
+ if(!stored&&!r.ok)throw Error()
+ let value=stored?.raw||await r.text();const json=JSON.parse(value),ps=json.players
  if(!Array.isArray(ps)||!ps.length||new Set(ps.map(p=>p.id)).size!==ps.length||!ps.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.news)&&p.news.length&&[p.starts,p.subs,p.goals,p.assists,p.minutes??0].every(n=>Number.isInteger(n)&&n>=0))||(id!=='korean'&&!ps.some(p=>p.id===id)))throw Error()
  let expanded=ps.slice()
  try{
@@ -250,7 +251,9 @@ function render(players,id,sort='ga',pos='all',season='all'){
    })
  }
  }
- document.getElementById('notice').hidden=true
+ const notice=document.getElementById('notice')
+ notice.hidden=!stored?.cached
+ if(stored?.cached)notice.textContent='선수 기록 갱신 지연 · '+ccData55.clock(stored.at)+' 저장본'
  }catch(e){at=0;document.getElementById('notice').hidden=false}
  }
  refresh()

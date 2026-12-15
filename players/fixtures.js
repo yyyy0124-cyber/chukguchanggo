@@ -240,15 +240,21 @@ function participants(g,personal=false){
  })
  if(root){document.addEventListener('cc-players',e=>{ps=e.detail;paint()})}
  async function tick(){
- if(document.hidden&&ps.length)return
+ if(document.hidden)return
  paint()
  if(root||Date.now()-loaded<900000)return
  loaded=Date.now()
  try{
  const more=board?(window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))):null
- const res=await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
- if(!res.ok)throw Error()
- const raw=await res.text()
+ const stored=home&&window.ccData55 ? await ccData55.roster() : null
+ const res=stored?null:await fetch('/players/overseas.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
+ if(!stored&&!res.ok)throw Error()
+ const raw=stored?.raw||await res.text()
+ const warning=document.getElementById('roster-warning55')
+ if(warning){
+   warning.hidden=!stored?.cached
+   if(stored?.cached)warning.textContent='선수 기록 갱신 지연 · '+ccData55.clock(stored.at)+' 저장본'
+ }
  const extra=(await more)||[]
  const revision=raw+JSON.stringify(extra)
  if(revision!==last){
@@ -274,6 +280,8 @@ function participants(g,personal=false){
  if(notice)notice.hidden=true
  }catch{
  loaded=0
+ const offline=document.getElementById('roster-warning55')
+ if(offline){offline.hidden=false;offline.textContent=ps.length?'선수 기록 갱신 지연 · 이전 자료 표시 중':'선수 기록에 연결하지 못했어요. 잠시 후 다시 시도합니다.'}
  if(notice)notice.hidden=false
  if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
  if(home&&!ps.length&&!home.childElementCount)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'

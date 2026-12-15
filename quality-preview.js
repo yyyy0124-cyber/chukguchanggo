@@ -17,7 +17,7 @@
  const newsView=document.querySelector('[data-view=intl]');newsView.querySelectorAll(':scope>.note').forEach(n=>n.remove());
  const original=window.renderIntlLive;let hasLive=false;
  function emptyNews(){document.querySelector('#news-live').innerHTML='<li>최근 해외축구 소식을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</li>';}
- window.renderIntlLive=function(items){const now=Date.now(),fresh=(items||[]).filter(n=>Number(n.d)>=now-3*86400000&&Number(n.d)<=now+300000);hasLive=fresh.length>0;original(fresh);if(!hasLive)emptyNews();};emptyNews(); document.addEventListener('sg-news-archive',e=>{if(hasLive)return;const rows=(e.detail||[]).filter(n=>window.SGNewsFilters.classify(n).intl);window.renderIntlLive(rows);});
+ window.renderIntlLive=function(items){const now=Date.now(),fresh=(items||[]).filter(n=>Number(n.d)>=now-3*86400000&&Number(n.d)<=now+300000);hasLive=fresh.length>0;original(fresh);if(!hasLive)emptyNews();};document.querySelector('#news-live').innerHTML='<li>해외축구 소식을 확인하고 있어요.</li>'; document.addEventListener('sg-news-archive',e=>{if(hasLive)return;const rows=(e.detail||[]).filter(n=>window.SGNewsFilters.classify(n).intl);window.renderIntlLive(rows);});
  const home=document.querySelector('#sg-home');const tools=document.querySelector('#sg-tools-sec');
  document.querySelector('#sg-transfer-sec').hidden=true;
  const dateLabel=document.querySelector('#hr-transfer-status');if(dateLabel)dateLabel.textContent='';

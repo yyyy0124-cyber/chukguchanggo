@@ -1,0 +1,60 @@
+"""Check the public entry pages from a complete checkout before publication."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit, unquote
+import sys, json, subprocess
+
+root=Path(__file__).resolve().parents[1]
+pages=['/','/news/','/players/korean/','/live/','/tools/','/my/','/status/','/404.html']
+def path_for(url):
+    return (root/unquote(url).lstrip('/')).resolve()
+
+class Links(HTMLParser):
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='link' and a.get('rel')!='stylesheet':return
+        if tag not in ('a','script','link'):return
+        link=a.get('src' if tag=='script' else 'href','').strip()
+        if not link or link.startswith(('#','mailto:','tel:')):return
+        target=urlsplit(urljoin('https://chukguchanggo.com'+self.page,link))
+        if target.netloc!='chukguchanggo.com':return
+        path=path_for(target.path)
+        if not path.is_relative_to(root):raise ValueError(link)
+        if path.is_dir():path=path/'index.html'
+        if not path.is_file() and not (not path.suffix and path.with_suffix('.html').is_file()):
+            self.broken.add((self.page,target.path))
+
+def check_links():
+    html=Links()
+    html.broken=set()
+    for url in pages:
+        html.page=url
+        path=path_for(url)
+        html.feed((path/'index.html' if path.is_dir() else path).read_text(encoding='utf8'))
+        html.close()
+        html.reset()
+    return sorted(html.broken)
+
+def check_data():
+    def read(key):return json.loads((root/(key+'.json')).read_text(encoding='utf8'))
+    roster=read('players/overseas')['players']+[p for p in read('players/atlas/pool')['players'] if p.get('kr')]
+    assert len(roster)>=32 and len({p['id'] for p in roster})==len(roster)
+    assert all(p['name'] and p['checked'] for p in roster)
+    calendar=read('teams/data41/season47/calendar')
+    assert all(calendar[k]['games'] and calendar[k]['day'] for k in '47 87 54 55 53 9080 9116 42 73 130 223'.split())
+    data=read('pulse/lineups')
+    games=[g for k,g in data.items() if k.isdigit()]
+    assert data['_meta']['form'] and games and all(g['state'] in ('pre','in','post') and g['t'] and isinstance(g['score'],list) for g in games)
+    articles=read('news/feed34')
+    assert articles and all(row[2] and row[3] for row in articles)
+    assert any(a['kind']=='brief' and a['url'] for a in read('discovery-index') if a.get('kind')=='brief')
+    print(len(roster),'players,',len(calendar),'competitions,',len(games),'games')
+
+if __name__=='__main__':
+    check_data()
+    errors=check_links()
+    if errors:sys.exit('Missing links: '+str(errors))
+    for file in 'data55 quality-preview home-runtime-0 home-proposal homepage insights/desk news/feed34 players/fixtures players/overseas pulse/lineups status/check55 sw'.split():
+        subprocess.run(['node','--check',file+'.js'],cwd=root,check=True)
+    subprocess.run(['node','--test',*sorted(root.glob('tests/*.test.cjs'))],cwd=root,check=True)
+    subprocess.run([sys.executable,'tests/mobile55.py'],cwd=root,check=True)

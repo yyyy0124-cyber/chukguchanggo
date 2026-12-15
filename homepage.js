@@ -99,8 +99,8 @@
       }))
     } else teamFeed.textContent=settled?'최근 3일 내 확인된 대표팀 기사가 없습니다.':'대표팀 소식을 확인하고 있어요.'
     const label = {all:'주요 소식',korean:'해외파 소식',intl:'해외축구 소식',domestic:'국내축구 · 최신순',national:'한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
-    status.textContent = rows.length ? '최근 3일 · '+label+' · 한국시간' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
-    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
+    status.textContent = rows.length ? '최근 3일 · '+label+' · 한국시간' : failed ? '뉴스 연결이 원활하지 않아요.' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
+    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(n.title)+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc(n.source)+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : failed ? '새 소식을 불러오지 못했어요. ' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
   }
   home.querySelectorAll('[data-news-filter]').forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.newsFilter;
@@ -112,18 +112,25 @@
     if(a && typeof window.gtag==='function' && a.origin===location.origin)
       window.gtag('event','home_content_click',{link_url:a.pathname});
   });
+  const health=document.getElementById('health55'),retry=document.getElementById('retry55');
+  let failed=false;
+  document.addEventListener('cc-news-health',({detail})=>{
+    const totals=detail.reduce((a,s)=>({failed:a.failed+s.failed,total:a.total+s.total,restored:a.restored+s.restored,
+      oldest:Math.min(a.oldest||Infinity,s.oldest||Infinity)}),{failed:0,total:0,restored:0});
+    if(!Number.isFinite(totals.oldest))totals.oldest=null;
+    failed=totals.failed>0;
+    health.textContent=ccData55.message(totals);
+    retry.hidden=!failed;
+    if(detail.length===3)settled=true;
+    renderNews();
+  });
+  retry.onclick=async()=>{retry.disabled=true;try{await window.refreshNews55();}finally{retry.disabled=false;}};
   const previousNewsRender = window.renderHomeNewsLive;
   window.renderHomeNewsLive = function(items) {
     const accepted = (items || []).filter(n=>filters?.football(n));
     try { previousNewsRender(accepted); } finally { live = accepted; settled = true; renderNews(); }
   };
   live = window.SG_NEWS_CACHE || [];
-  async function getText(path) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
-    try { const response = await fetch(path, {signal:controller.signal}); if (!response.ok) throw new Error('Unavailable'); return await response.text(); }
-    finally { clearTimeout(timeout); }
-  }
   // The player feed has publication dates only. Never display an invented kickoff or news time.
   document.addEventListener('cc-home-players', ({detail})=>{
     if (!Array.isArray(detail)) return;
@@ -134,7 +141,7 @@
   });
   renderNews();
   setTimeout(()=>{settled=true;renderNews();},12000);
-  scheduleHourly(renderNews,5);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderNews();});
 
   // Extend the existing tool/article search without changing its navigation behavior.
   const previousSearch = window.gSearch;
@@ -149,19 +156,4 @@
     if (extra) { if (!out.querySelector('a')) out.innerHTML=''; out.insertAdjacentHTML('afterbegin',extra); }
   };
 
-  // Use the existing daily transfer dataset; do not label collection time as transfer date.
-  const major = /토트넘|맨체스터|맨유|아스널|리버풀|첼시|레알|바르셀로나|뮌헨|파리|리옹|아틀레티코|유벤투스|밀란|tottenham|arsenal|chelsea|liverpool|manchester|madrid|barcelona|bayern|paris|lyon/i;
-  async function renderTransfers() {
-    const box = document.getElementById('sg-transfer-list');
-    try {
-      const data = JSON.parse(await getText('/transfer/tm.json'));
-      const rows = (data.items || []).filter(r=>r.name && safeURL(r.url)).sort((a,b)=>(Number(!!b.kr)*2+Number(major.test(b.from+' '+b.to)))-(Number(!!a.kr)*2+Number(major.test(a.from+' '+a.to)))).slice(0,4);
-      document.getElementById('hr-transfer-status').textContent = (data.updated ? data.updated+' 수집 · ' : '')+'Transfermarkt';
-      box.innerHTML = rows.length ? rows.map(r=>'<div class="sg-tr"><span class="sg-badge" style="background:var(--hr-soft);color:var(--hr-brand);padding:5px 8px;border-radius:6px;font-size:12px">이적</span><a href="'+esc(safeURL(r.url))+'" target="_blank" rel="noopener noreferrer"><b>'+esc(r.name)+'</b><small>'+esc(sgKoClub(r.from)||r.from)+' → '+esc(sgKoClub(r.to)||r.to)+'</small></a></div>').join('') : '<p class="hr-empty">새 이적 소식이 아직 없습니다.</p>';
-    } catch (_) { box.innerHTML='<p class="hr-empty">이적 소식을 불러오지 못했습니다. <a href="/transfer/">이적시장 보기 →</a></p>'; }
-  }
-  // Existing asynchronous collectors call this renderer as their data arrives.
-  let transferRequest;
-  window.sgRenderTransfers = function() { if (!transferRequest) transferRequest=renderTransfers().finally(()=>{transferRequest=null;}); return transferRequest; };
-  window.sgRenderTransfers();
 })();

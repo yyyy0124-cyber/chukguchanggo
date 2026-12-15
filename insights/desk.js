@@ -20,6 +20,7 @@
  const button=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b}
  const data=new Map()
  const load=url=>{
+  if(url==='discovery-index'&&window.ccIndex55)return window.ccIndex55()
   if(!data.has(url))data.set(url,fetch('/'+url+'.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error();return r.json()}))
   return data.get(url)
  }

@@ -3,7 +3,8 @@
  const root=document.getElementById('feed34'),nav=root.querySelector('nav'),list=root.querySelector('ul'),state=root.querySelector('[role=status]'),more=root.querySelector('.action34')
  const topics={all:'전체',intl:'해외축구',domestic:'국내축구',korean:'해외파',transfer:'이적시장',national:'대표팀'}
  const source=new Map()
- let tab='all',count=6,busy=false
+ let tab='all',count=6,busy=false,health
+ const retry=document.getElementById('retry55')
  const node=(s,t)=>{const el=document.createElement(s);el.textContent=t;return el}
  function add(type,date,title,url,from){
   if(!window.SGNewsFilters?.football({title,url,source:from}))return
@@ -34,38 +35,60 @@
    item.append(a);list.append(item)
   }
   more.hidden=count>=all.length
-  state.textContent=rows.length?topics[tab]+' · '+all.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':'현재 표시할 기사가 없습니다.'
+  retry.hidden=!health?.failed
+  retry.disabled=busy
+  list.setAttribute('aria-busy',String(busy))
+  state.textContent=rows.length?topics[tab]+' · '+all.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
+  if(health&&!busy)state.textContent+=' · '+ccData55.message(health)
  }
  for(const [id,name] of Object.entries(topics)){
   const b=node('button',name);b.type='button';b.dataset.type=id;b.onclick=()=>{tab=id;count=6;render()};nav.append(b)
  }
  more.onclick=()=>{count+=8;render()}
- const load=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(8500)});if(!r.ok)throw Error();return r.json()}
+ const load=async path=>{
+  const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(8500)})
+  if(!r.ok||r.headers.has('X-CC-Saved'))throw Error('feed')
+  return r.json()
+ }
+ const valid=row=>Array.isArray(row)&&Object.hasOwn(topics,row[0])&&typeof row[1]==='string'&&
+   typeof row[2]==='string'&&typeof row[3]==='string'&&Number.isFinite(Date.parse(row[1]))&&
+   (!row[3].startsWith('https://news.google.com/')||Date.parse(row[1])>=Date.now()-72*3600000)&&
+   !!window.SGNewsFilters?.football({title:row[2],url:row[3],source:row[4]})
  async function update(){
-  if(busy||document.hidden)return
-  busy=true
-  for(const [key,x] of source)if(x.url.startsWith('https://news.google.com/')&&Date.now()-x.ms>72*3600000)source.delete(key)
-  render()
+  busy=true;render()
   const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:'한국 축구 국가대표팀'}
-  await Promise.allSettled([
-   load('/news/feed34.json').then(rows=>rows.forEach(row=>add(...row))),
-   load('/players/overseas.json').then(d=>{for(const p of d.players)for(const x of p.news||[])if(window.SGNewsFilters?.football(x))add('korean',x.date,x.title,x.url,x.source)}),
+  try{
+   const result=await ccData55.collect('centre',[
+   load('/news/feed34.json').then(rows=>{
+    if(!Array.isArray(rows)||!rows.length||!rows.every(r=>Array.isArray(r)&&r.length>=4))throw Error('archive')
+    return rows
+   }),
+   load('/players/overseas.json').then(d=>{
+    if(!d?.players?.length)throw Error('players')
+    return d.players.flatMap(p=>p.news.filter(n=>window.SGNewsFilters?.football(n)).map(n=>['korean',n.date,n.title,n.url,n.source]))
+   }),
    ...([...Object.entries(queries),['intl','축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'],['intl','축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)']]).map(async([id,q])=>{
     const feed='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=ko&gl=KR&ceid=KR:ko'
     const data=await load('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed))
-    for(const x of data.items||[]){
+    if(data.status!=='ok'||!Array.isArray(data.items))throw Error('rss')
+    const rows=[]
+    for(const x of data.items){
      if(!x.title||!/^https:\/\/news\.google\.com\//.test(x.link))continue
      let t=String(x.pubDate).replace(' ','T')
      if(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(t))t+='Z'
      if(Date.parse(t)<Date.now()-72*3600000)continue
      const parts=x.title.split(' - '),from=parts.length>1?parts.pop():'Google 뉴스'
      const title=parts.join(' - '),summary=String(x.description||'').replace(/<[^>]*>/g,' ').slice(0,400)
-     if(window.SGNewsFilters?.football({title,summary,url:x.link,categories:x.categories,source:from}))add(id,t,title,x.link,from)
+     if(window.SGNewsFilters?.football({title,summary,url:x.link,categories:x.categories,source:from}))rows.push([id,t,title,x.link,from])
     }
+    return rows
    })
-  ])
-  busy=false;render()
+  ],valid)
+  source.clear()
+  for(const row of result.rows)add(...row)
+  health=result.state
+  }finally{busy=false;render()}
  }
- document.addEventListener('visibilitychange',()=>{if(!source.size)update()})
- setInterval(update,1800000);update()
+ const refresh=ccData55.pulse(update)
+ retry.onclick=refresh
 })()

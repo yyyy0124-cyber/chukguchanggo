@@ -1,4 +1,4 @@
-const CACHE='chukgu-v40'
+const CACHE='chukgu-v55'
 const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
@@ -25,7 +25,12 @@ self.addEventListener('fetch',e=>{
    return res
   }catch{
    const cached=await caches.match(key,{cacheName:CACHE})
-   if(cached)return cached
+   if(cached){
+    if(!u.pathname.endsWith('.json'))return cached
+    const headers=new Headers(cached.headers)
+    headers.set('X-CC-Saved','1')
+    return new Response(cached.body,{status:cached.status,headers})
+   }
    if(!page)return Response.error()
    return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>축구창고</title><body style="margin:12vh 8%;background:#0b1918;color:#fff;font:17px system-ui"><h1>축구창고</h1><p>이 페이지를 불러오려면 인터넷 연결이 필요합니다.</p><a href="/" style="color:#ccff54">홈으로</a></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8'},status:503})
   }

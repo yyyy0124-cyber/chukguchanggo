@@ -127,12 +127,15 @@
   const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
   if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
   busy=true
+  const notice=document.getElementById('match-warning55')
+  let fresh=false
   try{
    const bucket=Math.floor(Date.now()/60000)
    // Reuse the current minute across pages. Active games never use an older bucket.
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
-    if(saved?.bucket===bucket&&saved.data?._meta?.form){
+    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form){
+     fresh=true;
      records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
    }catch{}
@@ -150,14 +153,15 @@
     if(url===mirror)try{sessionStorage.setItem('cc.mirror46',String(Date.now()))}catch{}
     try{
      const res=await fetch(url,{headers:url===mirror?{Accept:'application/vnd.github.raw+json'}:{},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
-     if(!res.ok)continue
+     if(!res.ok||res.headers.has("X-CC-Saved"))continue
      const data=await res.json()
      if(url===mirror&&(!data?._meta?.form||data.type==='file'))continue
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
      const snapshot=combine(data)
      if(Object.keys(snapshot).some(k=>/^\d+$/.test(k)&&(!snapshot[k]?.t||!['pre','in','post'].includes(snapshot[k].state)||!Array.isArray(snapshot[k].score))))continue
+     fresh=!urgent||!stale(snapshot)
      records=snapshot
-     if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,data:records}))}catch{}
+     if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
@@ -166,7 +170,16 @@
     }catch{}
    }
    update()
-  }finally{busy=false}
+  }finally{
+   busy=false
+   if(notice){
+    notice.hidden=fresh
+    if(!fresh){
+     const when=Object.values(records).map(v=>Date.parse(v?.checked)).filter(Number.isFinite).sort((a,b)=>b-a)[0]
+     notice.textContent=when?'경기 정보 갱신 지연 · 최근 확인 '+new Date(when).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'실시간 경기 정보에 연결하지 못했어요. 잠시 후 자동으로 다시 확인합니다.'
+    }
+   }
+  }
  }
  window.ccLineups={withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
