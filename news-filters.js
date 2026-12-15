@@ -30,11 +30,12 @@
     const transfer = deal.test(title) && !commercial.test(title) && (!staff.test(title) || /선수.*(?:영입|이적|임대)/.test(title)) && (!retrospective.test(title) || activeDeal.test(title));
     const national = /(?:대한민국|한국|韓|여자|남자|올림픽|연령별|축구)\s*(?:여자|남자)?\s*(?:축구)?\s*(?:국가)?대표팀|태극(?:전사|낭자)|축구\s*국가대표|KFA\b|월드컵.*한국|한국.*월드컵|모레노호|신상우호/i.test(title) &&
       !/(?:일본|영국|프랑스|독일|브라질|아르헨티나|포르투갈|스페인|잉글랜드|중국|미국)\s*(?:여자|남자)?\s*축구\s*(?:국가)?대표팀/.test(title.replace(/(?:한국|대한민국).*?대표팀/g,''))
-    return {korean, domestic:domestic&&!national, intl:intl&&!national, transfer, national};
+    // Korean national-team news has a domestic origin and a separate menu.
+    return {korean, domestic, intl:intl&&!national, transfer, national};
   }
   function select(articles, filter, limit = 4) {
     const rows = articles.map(article => ({...article, topics:classify(article)}));
-    return rows.filter(n => filter === 'all' || n.topics[filter] === true).sort((a,b) =>
+    return rows.filter(n => filter === 'all' || (n.topics[filter] === true && !(filter === 'domestic' && n.topics.national))).sort((a,b) =>
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || a.title.localeCompare(b.title,'ko')
     ).slice(0,limit);
   }

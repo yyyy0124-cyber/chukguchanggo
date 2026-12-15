@@ -235,9 +235,9 @@
     for(const r of results)r[0]=r[0].slice(5).replace('-','.')
     return {next,results}
   }
-  async function refresh(l){
+  async function refresh(l,section=false){
     const m=models.get(l.id)
-    if(document.hidden||home.hidden||Date.now()-m.checked<600000)return
+    if(document.hidden||(!section&&home.hidden)||Date.now()-m.checked<600000)return
     m.checked=Date.now()
     const dayID=delta=>stamp(Date.now()+delta*day).slice(0,10).replaceAll('-','')
     const path='v2/sports/soccer/'+l.id+'/'
@@ -258,6 +258,18 @@
       })
     ])
     if(league===l)render()
+    document.dispatchEvent(new CustomEvent('cc-league-update',{detail:l.id}))
+  }
+  // The league tabs share the match centre cache without changing its selected league.
+  window.ccLeaguePanel=(id,update=false)=>{
+    const l=data.leagues.find(x=>x.id===id)
+    if(!l)return
+    if(update)refresh(l,true)
+    const m=models.get(id)
+    const fresh=m.table&&Date.now()-m.tableAt<1800000
+    const recent=m.games?.results.length&&Date.now()-m.gameAt<1800000
+    return {...l,...games(l),table:fresh?m.table:l.table,
+      checked:fresh?stamp(m.tableAt).slice(0,10):data.checked,liveTable:!!fresh,liveResults:!!recent,liveNext:!!m.games?.next.length&&Date.now()-m.gameAt<1800000}
   }
   function tick(){
     if(document.hidden||home.hidden)return

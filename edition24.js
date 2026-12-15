@@ -108,18 +108,24 @@
     rail.replaceChildren(...cards)
     markPage()
   }
+  let storyFilter=null
   function international(){
     const target=document.getElementById('intl25')
     if(!target)return
     const matches=briefs.filter(b=>!/(국내축구|K리그|코리아컵|승강|국가대표|대표팀)/i.test(b.category+' '+b.match))
     matches.push({url:'/mag/palace-united-2026/',category:'프리미어리그',short:'맨유와 팰리스, 승점 차가 사라진 90분'})
-    const cards=matches.slice(0,3).map(item=>{
+    const visible=storyFilter?matches.filter(item=>storyFilter(item.category||'')).slice(0,1):matches.slice(0,3)
+    const cards=visible.map(item=>{
       const a=link(item.url,'intl-story')
       a.append(elem('small','',item.category),elem('b','',item.short||item.title))
       return a
     })
     target.replaceChildren(...cards)
   }
+  document.addEventListener('cc-international-filter',e=>{
+    storyFilter=e.detail
+    international()
+  })
   document.addEventListener('cc-home-briefs',e=>{briefs=e.detail;scores();international()})
   international()
   scores()
