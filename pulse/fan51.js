@@ -262,9 +262,21 @@
  async function agenda(){
   const clubData=window.ccClubs30||{}
   const controls=nav(link('/?favorites=1&select=choose','☆ 선수'),link('/?favorites=1&select=teams','☆ 구단'),link('/?favorites=1&select=leagues','☆ 대회'),link('/live/?mine=1','관심 라이브'))
-  const comps=selected(),clubs=read('cc.favoriteClubs.v1').filter(k=>Object.hasOwn(clubData,k)),players=read('cc.favoritePlayers.v1').concat(read('cc.favoriteAtlas.v1'))
+  const choices=()=>({
+   comps:selected(),clubs:read('cc.favoriteClubs.v1').filter(k=>Object.hasOwn(clubData,k)),
+   players:read('cc.favoritePlayers.v1').concat(read('cc.favoriteAtlas.v1'))
+  })
+  const initial=choices(),{comps,clubs,players}=initial
+  const pref='cc.scheduleView61'
+  // Also listen on the empty screen so the first selection in another tab appears.
+  function syncChoices(){
+   if(JSON.stringify(initial)!==JSON.stringify(choices()))location.reload()
+  }
+  addEventListener('pageshow',e=>{if(e.persisted)syncChoices()})
+  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))syncChoices()})
   stage.replaceChildren(controls)
   if(!comps.length&&!clubs.length&&!players.length){
+   try{localStorage.removeItem(pref)}catch{}
    stage.append(el('h2','첫 관심 경기를 골라 보세요'),note('위에서 선수, 구단 또는 대회를 선택하면 이 브라우저에서 일정을 모아 볼 수 있어요.'))
    return
   }
@@ -313,16 +325,48 @@
    }
   }
   const items=[...entries.values()].sort((a,b)=>a.t.localeCompare(b.t))
-  const filter=select('내 경기 범위',[['','모든 관심 경기'],['only','선수·구단만'],...leagues.filter(([k])=>comps.includes(k)||items.some(x=>x.code===k))],q.get('league'))
+  const options=[['','모든 관심 경기']]
+  if(clubs.length||players.length)options.push(['only','선수·구단만'])
+  options.push(...leagues.filter(([k])=>comps.includes(k)||items.some(x=>x.code===k)))
   const sections=['예정','오늘','결과'],buttons=nav(),out=el('div'),info=note('')
-  let tab=0,count=12
-  sections.forEach((title,i)=>buttons.append(btn(title,()=>{tab=i;count=12;render()})))
-  stage.append(filter,buttons,info,out)
+  let saved
+  try{saved=JSON.parse(localStorage.getItem(pref))}catch{}
+  const direct=options.find(([k])=>k&&k===q.get('league'))
+  const filter=select('내 경기 범위',options,direct?.[0]||saved?.scope)
+  let tab=!direct&&[1,2].includes(saved?.tab)?saved.tab:0,count=12
+  const reset=btn('보기 초기화',()=>{
+   filter.value=''
+   tab=0
+   update()
+  })
+  const view=el('div',null,'view61'),hint=el('small','')
+  view.append(hint,reset)
+  let message=direct?'대회 링크로 열었어요.':'이 브라우저에 저장된 보기예요.'
+  hint.setAttribute('role','status')
+  function update(){
+   count=12
+   try{
+    if(tab||filter.value)localStorage.setItem(pref,JSON.stringify({scope:filter.value,tab}))
+    else localStorage.removeItem(pref)
+    message='이 브라우저에 저장했어요.'
+   }catch{message='이번 화면에서만 적용돼요.'}
+   // An explicit choice supersedes a link filter, including on refresh.
+   if(q.has('league')){
+    const address=new URL(location.href)
+    address.searchParams.delete('league')
+    history.replaceState(history.state,'',address)
+   }
+   render()
+  }
+  sections.forEach((title,i)=>buttons.append(btn(title,()=>{tab=i;update()})))
+  stage.append(filter,buttons,view,info,out)
   function render(){
    const base=items.filter(x=>!filter.value||(filter.value==='only'?x.personal:x.code===filter.value))
    const views=[base.filter(x=>!x.s&&stamp(x.t)>Date.now()),base.filter(x=>x.t.startsWith(day())),base.filter(x=>isScore(x.s)).reverse()]
    const list=views[tab]
    ;[...buttons.children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(tab===i));b.textContent=sections[i]+' '+views[i].length})
+   view.hidden=!tab&&!filter.value
+   if(hint.textContent!==message)hint.textContent=message
    info.textContent='한국시간 · 소속팀 일정이며 선수의 출전이 확정된 것은 아니에요.'
    out.replaceChildren()
    if(!list.length)out.append(note('이 조건에 맞는 등록 경기가 없어요.'))
@@ -342,10 +386,9 @@
    }
    if(count<list.length)out.append(btn('12경기 더 보기',()=>{count+=12;render()}))
   }
-  filter.onchange=()=>{count=12;render()};render()
+  filter.onchange=update;render()
   setInterval(()=>{if(!document.hidden)render()},60000)
-  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))location.reload()})
+
  }
  if(mode==='table-lab')lab().catch(fail)
  if(mode==='my')agenda().catch(fail)

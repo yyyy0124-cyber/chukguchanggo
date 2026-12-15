@@ -47,24 +47,48 @@
   root.append(bar,panel,status,games,news)
   root.hidden = false
 
+  // Search stays in this panel. Only the existing favorite buttons write selections.
+  let refine=()=>{}
+  function finder(group,hint){
+    const tools=el('div',null,'finder61'),query=el('input',null,'finder33')
+    query.type='search'
+    query.placeholder=hint
+    query.setAttribute('aria-label',hint)
+    const only=button('선택만 보기','selected61')
+    only.setAttribute('aria-pressed','false')
+    const count=el('span',null,'count61')
+    count.setAttribute('role','status')
+    const empty=el('p',null,'empty61')
+    tools.append(query,only)
+    group.before(tools,count)
+    group.after(empty)
+    const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s.-]/g,'')
+    refine=()=>{
+      const term=clean(query.value),saved=only.getAttribute('aria-pressed')==='true'
+      let shown=0,total=0
+      for(const b of group.children){
+        const selected=b.getAttribute('aria-pressed')==='true'
+        if(selected)total++
+        b.hidden=(saved&&!selected)||!clean(b.dataset.key).includes(term)
+        if(!b.hidden)shown++
+      }
+      count.textContent='선택 '+total+'개 · '+(term||saved?'검색 결과 ':'전체 ')+shown+'개'
+      empty.hidden=shown>0
+      empty.textContent=saved&&!total?'선택한 항목이 없어요. 선택만 보기를 해제해 주세요.':'검색 결과가 없어요. 다른 이름으로 찾아보세요.'
+      if(group.contains(document.activeElement)&&document.activeElement.hidden)only.focus({preventScroll:true})
+    }
+    query.oninput=()=>{group.scrollTop=0;refine()}
+    only.onclick=()=>{
+      only.setAttribute('aria-pressed',String(only.getAttribute('aria-pressed')!=='true'))
+      group.scrollTop=0
+      refine()
+    }
+  }
   function chooseTeams(){
     const head=el('div',null,'my-heading'),group=el('div',null,'my-grid club-grid30')
     head.append(el('h2','관심 구단 선택'),button('완료','close'))
     panel.replaceChildren(head,el('p','구단을 누르면 이 브라우저에 저장돼요. 다시 누르면 해제됩니다.'),group)
-    const query=el('input',null,'finder33')
-    query.type='search';query.placeholder='구단명 또는 리그 검색';query.setAttribute('aria-label',query.placeholder)
-    const empty=el('p','일치하는 구단이 없어요.')
-    empty.hidden=true
-    panel.insertBefore(query,group);panel.append(empty)
-    query.oninput=()=>{
-     const clean=s=>s.toLowerCase().replace(/\s/g,'')
-     let n=0
-     for(const b of group.children){
-      b.hidden=!clean(b.dataset.key).includes(clean(query.value))
-      if(!b.hidden)n++
-     }
-     empty.hidden=n>0
-    }
+    finder(group,'구단명 또는 리그 검색')
     for(const [id,c] of Object.entries(clubs).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))){
       const b=button('','club-star')
       b.dataset.teamId=id
@@ -165,19 +189,31 @@
     const intro = el('div',null,'my-heading')
     intro.append(el('h2','관심 선수 선택'),button('완료','close'))
     const group = el('div',null,'my-grid')
-    panel.replaceChildren(intro,el('p','선수를 누르면 이 브라우저에 바로 저장돼요. 한 번 더 누르면 해제됩니다.'),group)
-    if (!players.length || !window.ccFavorites?.toggle) {
+    const previous=panel.querySelector('.finder33')
+    if(!previous)panel.replaceChildren(intro,el('p','선수를 누르면 이 브라우저에 저장돼요. 다시 누르면 해제됩니다.'),group)
+    if ((!players.length&&!extra.length) || !window.ccFavorites?.toggle) {
       group.append(link('/players/korean/?edit=1','선수 페이지에서 선택하기 →'))
       return
     }
+    // A late player feed should not reset a query or replace a focused option.
+    const grid=previous?panel.querySelector('.my-grid'):group
+    if(!previous)finder(grid,'선수명 또는 소속팀 검색')
+    const existing=new Map([...grid.children].map(b=>[b.dataset.id,b]))
+    let last=null
     for (const p of [...players,...extra].sort((a,b) => a.name.localeCompare(b.name,'ko'))) {
-      const b = button('','star')
+      const old=existing.get(p.id)
+      const b=old||button('','star')
+      b.dataset.key=[p.name,p.club,p.id,p.league].join(' ')
+      if(old){existing.delete(p.id);last=b;continue}
       b.dataset.id = p.id
       const icon = el('i')
       icon.setAttribute('aria-hidden','true')
       b.append(icon,el('span',p.name))
-      group.append(b)
+      if(last)last.after(b)
+      else grid.prepend(b)
+      last=b
     }
+    for(const b of existing.values())b.remove()
   }
   const choice=el('div',null,'choice41'),toggle=button('맞춤 홈 우선','personal41'),caps=el('div',null,'caps41')
   const home=root.parentNode,original=root.nextElementSibling
@@ -187,7 +223,7 @@
   toggle.onclick=()=>{
     personal=!personal
     try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
-    favorites();track('personal_home')
+    favorites();toggle.focus();track('personal_home')
   }
   const agenda=el('section',null,'agenda46')
   agenda.hidden=true;choice.after(agenda)
@@ -300,6 +336,8 @@
         a.append(el('b',c.short||c.name),el('small',c.rank?.length?c.rank[0]+'위 · 승점 '+c.rank[2]:c.league));caps.append(a)
       }
     }
+    // Reordering the parent while selecting detaches the focused control.
+    if(active)return
     const anchor=on?(home.querySelector('#lead42')||home.querySelector('.press')):original
     if(anchor&&anchor.parentNode===home&&root.nextElementSibling!==anchor)anchor.before(root)
     home.classList.toggle('personal41',!!on)
@@ -328,6 +366,7 @@
       const on=teams.includes(b.dataset.teamId)
       b.setAttribute('aria-pressed',String(on));b.firstChild.textContent=on?'★':'☆'
     }
+    refine()
     promote(saved,teams)
     scheduleForMe()
     matches(saved,teams)
@@ -367,7 +406,9 @@
     if (!items.length && state.enabled) list.append(el('p','아직 본 콘텐츠가 없어요. 선수, 구단, 도구, 기사 페이지를 열면 여기에 표시돼요.'))
   }
   function open(next) {
+    const closing=active&&(active===next||!next)
     active = active === next ? '' : next
+    refine=()=>{}
     pending = ''
     status.textContent = ''
     panel.hidden = !active
@@ -388,6 +429,12 @@
     }
     if (active==='teams') chooseTeams()
     if (active==='choose') { choose(); favorites() }
+    if(closing){
+      const top=bar.getBoundingClientRect().top
+      promote(picked(),follow?.chosen()||[])
+      const shift=bar.getBoundingClientRect().top-top
+      if(shift)window.scrollBy({top:shift,behavior:'instant'})
+    }
     history()
     if (active) track('open_'+active)
   }
@@ -399,8 +446,10 @@
       return
     }
     const action = b.dataset.action
+    if(['selected61','personal41','agenda46'].includes(action))return
     if(action==='league-star'){
-      if(!fan.toggle(b.dataset.competition))status.textContent='저장 공간을 확인해 주세요.'
+      const id=b.dataset.competition
+      status.textContent=fan.toggle(id)?fan.names[id]+(selectedLeagues().includes(id)?' 저장 완료':' 해제 완료'):'저장 공간을 확인해 주세요.'
       return
     }
     if (action==='leagues'||action==='choose' || action==='history' || action==='teams') return open(action)
@@ -427,6 +476,7 @@
       panel.querySelector('.my-actions button')?.focus()
       return
     }
+    if(!['confirm','remove','toggle'].includes(action))return
     const command = action==='confirm'?pending:action
     pending = ''
     const ok = window.ccHistory.change(command,b.dataset.path)

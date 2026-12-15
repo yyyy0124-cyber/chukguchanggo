@@ -70,3 +70,11 @@ html[data-theme=dark] #play49 .fan51 tr.down51 td:last-child{color:#ffb59e}
 #my-home .my-panel .my-grid button{touch-action:manipulation}
 .fan51 button,.fan51 a,.quick48 button{touch-action:manipulation}
 @media(max-width:600px){#play49 .fan51 .jump51 a,#detail33 .jump51 a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}}
+
+/* The legacy magazine header wraps below 600px and obscures the menu. */
+body.my61 #cc-head .topbar{flex-wrap:nowrap}
+body.my61 #cc-head .settings{flex:none}
+#play49[data-tool=my] .jump51 button{transition:none}
+#play49[data-tool=my] .view61{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#play49[data-tool=my] .view61 small{color:var(--cc-sub);font-size:13px;line-height:1.5}
+#play49[data-tool=my] .view61 button{background:var(--cc-soft);color:var(--cc-key);padding:6px 10px;font-size:13px;border:none}

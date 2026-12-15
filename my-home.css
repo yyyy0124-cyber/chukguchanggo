@@ -132,3 +132,19 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
  #continue57 b{justify-self:end}
 }
 @media(max-width:355px){#continue57 .ring57{display:none}#continue57 a{grid-template-columns:0 minmax(0,1fr);column-gap:0}}
+
+/* Keep a long roster scrollable below the search field. */
+#my-home .finder61{display:flex;align-items:stretch;gap:8px}
+#my-home .finder61 .finder33{min-width:0;flex:1;width:auto;margin:0;min-height:44px}
+#my-home .finder61 button{flex:none;min-height:44px;font-size:13px;border:1px solid var(--cc-line)}
+#my-home .finder61 button[aria-pressed=true]{background:var(--cc-key);color:var(--cc-card)}
+#my-home .count61{display:block;padding:8px 2px;color:var(--cc-sub);font-size:13px}
+#my-home .count61+.my-grid{max-height:min(42vh,380px);overflow-y:auto;scroll-padding:5px;padding:4px}
+#my-home .my-grid button{overflow-wrap:anywhere}
+#my-home .my-heading button{min-height:44px}
+@media(max-width:420px){
+ #my-home .finder61 .finder33{padding:8px}
+ #my-home .finder61 .finder33::placeholder{font-size:13px}
+ #my-home .finder61 button{padding:6px 8px;font-size:12px}
+ #my-home .count61+.my-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
