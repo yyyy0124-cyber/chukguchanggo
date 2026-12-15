@@ -58,6 +58,7 @@
    kst.setAttribute('role','status')
    hub.replaceChildren(picker,bar,kst,content)
    const recent=window.ccDay?.shortlist(),updated=new Map(recent?[...recent.on,...recent.recent,...recent.next,...recent.waiting]:[])
+   const shown=new Set()
    let count=0,upcoming=''
    for(const [id,title] of leagues){
      if(!data[id]||league&&league!==id)continue
@@ -68,17 +69,19 @@
        const cup=cupRecords.get(mid)
        const start=r?.t||pulse?.[0]||cup?.[0]||t,date=start.slice(0,10)
        if(date>day&&(!upcoming||date<upcoming))upcoming=date
-       if(day!==date)continue
+       if(day!==date||shown.has(mid))continue
+       shown.add(mid)
        const row=el('a',null,'match47'),live=r&&window.ccDay.live(r)
-       const result=r?.score?.length?r.score.join('–'):pulse?.[3]?.length?pulse[3].join('–'):(cup?.[3]||score).replace(/\s*-\s*/,'–')
+       const final=pulse?.[3]?.length?pulse[3].join('–'):(cup?.[3]||score).replace(/\s*-\s*/,'–')
+       const result=r?.state==='post'?r.score.join('–'):final||(live?r.score.join('–'):'')
        if(r&&pulse)row.href=ccDay.href(mid,r)
        else if(pulse||cup)row.href='/match/?game='+mid+(cup?'&cup='+id:'')
        else if(r)row.href='/match/?day='+mid
        else row.href='/match/?fixture='+mid
        const when=el('small',start.slice(11,16)+(row.target?' ↗':''))
        const center=el('b',result||'VS')
-       if(live){when.textContent='진행 중';center.className='hot47'}
-       else if(!result&&Date.parse(start+':00+09:00')<Date.now())center.textContent='확인 중'
+       if(live&&!final){when.textContent='진행 중';center.className='hot47'}
+       else if(!result&&Date.parse(start+':00+09:00')<=Date.now())center.textContent='확인 중'
        const home=el('span',ko(teams[a])),away=el('span',ko(teams[b]))
        home.append(mark(teams[a]));away.prepend(mark(teams[b]))
        row.append(when,home,center,away);group.append(row);count++
@@ -138,7 +141,7 @@
    if(mode!=='calendar'||document.hidden||!cache['teams/data41/season47/calendar'])return
    const data=window.ccDay?.shortlist()
    if(!data)return
-   const id=JSON.stringify([...data.on,...data.recent,...data.waiting,...data.next].map(([k,r])=>[k,r.t,r.state,r.score]))
+   const id=JSON.stringify([...data.on,...data.recent,...data.waiting,...data.next].map(([k,r])=>[k,r.t,window.ccDay.status(r),r.score]))
    if(scores!==id&&!hub.contains(document.activeElement)){scores=id;draw()}
  }
  for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,sync)

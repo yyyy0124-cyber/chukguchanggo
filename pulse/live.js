@@ -73,6 +73,8 @@
  async function update(key,g,ev){
   const x=parse(ev,g)
   if(!x||window.ccLineups?.records()?.[key]?.state==='post'||active.get(key)?.state==='in'&&x.state==='pre')return
+  const elapsed=Date.now()-kst(g[0])
+  if(x.state==='in'&&(elapsed<0||elapsed>=300*60000))return
   const interested=detail?.key===key||alerts()[key]
   const previous=active.get(key)
   if(previous?.lineup&&previous.state==='pre'&&x.state==='pre')x.lineup=previous.lineup
@@ -131,9 +133,11 @@
  }
  let busy=false,retryCups=false,detail
  function paint(key,x){
-  if(detail?.key!==key)return
+  if(detail?.key!==key||window.ccLineups?.records()?.[key]?.state==='post')return
   const {box,game:g}=detail
   const live=x.state==='in',ended=x.state==='post'
+  const waiting=x.state==='pre'&&Date.now()>=kst(g[0])
+  const label=waiting?(window.ccDay?.pending(g[0])||'확인 중'):x.lineup?'선발 확정':'예정'
   if(live||ended){
    document.querySelector('.local46')?.remove()
    document.querySelector('#alarm34 a')?.remove()
@@ -142,15 +146,15 @@
   }
   const badge=document.getElementById('state44')
   if(badge){
-   badge.textContent=live?'LIVE '+x.time:ended?'종료':x.lineup?'선발 확정':'예정'
-   badge.dataset.kind=x.state
+   badge.textContent=live?'LIVE '+x.time:ended?'종료':label
+   badge.dataset.kind=waiting?'wait':x.state
   }
   const h=document.querySelector('.duo33>b')
   if(h&&(live||ended))h.textContent=x.score
   box.hidden=false
   const events=x.log.map(([minute,type,who,i,off])=>'<p data-event="'+(type==='교체'?'sub':type==='퇴장'?'red':'goal')+'">'+esc(minute)+' · '+type+'　'+esc(off?ko(off)+' → '+ko(who):ko(who)||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
   const rows=(x.stats||[]).map(([label,a,b])=>'<div class="compare33"><b>'+esc(a)+'</b>'+label+'<b>'+esc(b)+'</b></div>').join('')
-  box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':'경기 예정')+'</b> ESPN · '+new Date(x.stamp).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' 확인</div>'+events+rows
+  box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':label)+'</b> ESPN · '+(window.ccLineups?.stamp?.(x.stamp)||'확인 시각 미상')+'</div>'+events+rows
   if(x.lineup&&(!window.ccLineups||Date.now()-kst(g[0])>180*60000)){
    const el=detail.lineup
    if(el)el.innerHTML='<h2>선발 명단</h2><div class="squad33">'+x.lineup.map(([formation,squad],i)=>'<div><h3>'+esc(name(g[i+1]))+'</h3>'+esc(formation)+squad.map(([n,v])=>'<div><b>'+esc(n)+'</b>'+esc(ko(v))+'</div>').join('')+'</div>').join('')+'</div>'
@@ -186,7 +190,11 @@
     const x=active.get(detail.key),delta=Date.now()-kst(detail.game[0])
     if(!window.ccDay?.hasScore(detail.key)&&delta>0&&!detail.game[3].length&&(!x||(x.state!=='post'&&Date.now()-x.stamp>100000))){
      const badge=document.getElementById('state44')
-     if(badge){badge.textContent='갱신 대기';badge.dataset.kind='wait'}
+     const prev=window.ccLineups?.records()?.[detail.key]
+     if(badge){
+      badge.textContent=prev?.state==='in'||x?.state==='in'?'갱신 대기':window.ccDay?.pending(detail.game[0])||'확인 중'
+      badge.dataset.kind='wait'
+     }
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'
     }
    }

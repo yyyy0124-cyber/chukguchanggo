@@ -1,6 +1,14 @@
 (()=>{
  'use strict'
  const fixtures=new Map(Object.entries(window.ccPulse?.games||{})),local=new Map()
+ const cups=new Map()
+ // Match time is local to Korea. Check times carry a timezone or an epoch.
+ function stamp(value){
+  const ms=typeof value==='number'?value:typeof value==='string'&&/(?:Z|[+-]\d\d:\d\d)$/.test(value)?Date.parse(value):NaN
+  if(!Number.isFinite(ms)||ms>Date.now()+60000||ms<=0)return '확인 시각 미상'
+  const kst=new Date(ms+32400000).toISOString()
+  return kst.slice(5,10).replace('-','.')+' '+kst.slice(11,16)+' 확인 (한국시간)'
+ }
  const origin='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/lineups.json'
  const node=(tag,text,cls)=>{
   const n=document.createElement(tag)
@@ -21,11 +29,13 @@
   if(alt&&Date.now()-Date.parse(alt.at)<120000)return alt
  }
  function registerCup(code,d){
+  cups.set(code,d.teams)
   for(const [t,a,b,y,r,u] of d.games){
    const key=u.split('#').pop()
    if(/^\d+$/.test(key))fixtures.set(key,[t,a,b,y,code,r,u])
   }
   window.ccLive?.registerCup?.(code,d)
+  document.dispatchEvent(new Event('cc-fixtures67'))
   tick()
  }
  function paint(row){
@@ -73,9 +83,9 @@
    }
    list.append(col)
   }
-  const time=new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'})
+  const time=stamp(r.at)
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
-  panel.replaceChildren(node('h2','선발 명단'),node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · '+r.source+' · '+time+' 확인 (한국시간)','stamp37'),list)
+  panel.replaceChildren(node('h2','선발 명단'),node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · '+r.source+' · '+time,'stamp37'),list)
   window.ccField36?.(panel,r.l,names)
   if(tab==='1')panel.querySelector('.switch36 [data-side="1"]')?.click()
   if(!document.querySelector('.link37')){
@@ -102,18 +112,27 @@
   display()
  }
  // Do not let a missing live fixture, incomplete XI or an older mirror erase verified data.
+ function usable(r){
+  return r&&['pre','in','post'].includes(r.state)&&Number.isFinite(delta([r.t]))&&
+   Array.isArray(r.score)&&r.score.length===(r.state==='pre'?0:2)&&r.score.every(n=>Number.isInteger(n)&&n>=0&&n<100)&&
+   Array.isArray(r.names)&&r.names.length===2&&r.names.every(n=>typeof n==='string'&&n.trim())&&
+   [r.events,r.stats,r.out,r.kr].every(Array.isArray)&&r.kr.every(p=>Array.isArray(p)&&typeof p[4]==='string')&&
+   r.events.every(e=>Array.isArray(e)&&typeof e[3]==='string')&&r.stats.every(Array.isArray)
+ }
  function combine(data){
   const result={...data}
+  for(const [key,r] of Object.entries(data))if(/^\d+$/.test(key)&&!usable(r))delete result[key]
   for(const [key,prev] of Object.entries(records)){
    if(!/^\d+$/.test(key))continue
-   const next=data[key]
+   const next=result[key]
    if(!next){
-    if(delta([prev.t])>=-120&&delta([prev.t])<=300)result[key]=prev
+    const age=delta([prev.t])
+    if((prev.state==='post'&&age<7200)||(age>=-120&&age<=300))result[key]=prev
     continue
    }
    if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
-   const newer=Date.parse(next.checked)
-   if(!Number.isFinite(newer)||newer>Date.now()+60000||Date.parse(prev.checked)>newer||
+   const newer=Date.parse(next.checked),before=Date.parse(prev.checked),limit=Date.now()+60000
+   if(!Number.isFinite(newer)||newer>limit||(before<=limit&&before>newer)||
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
     result[key]=prev;continue
    }
@@ -159,7 +178,7 @@
      if(url===mirror&&(!data?._meta?.form||data.type==='file'))continue
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
      const snapshot=combine(data)
-     if(Object.keys(snapshot).some(k=>/^\d+$/.test(k)&&(!snapshot[k]?.t||!['pre','in','post'].includes(snapshot[k].state)||!Array.isArray(snapshot[k].score))))continue
+     if(!Object.keys(snapshot).some(k=>/^\d+$/.test(k)))continue
      fresh=!(health(snapshot)?.problem??(urgent&&stale(snapshot)))
      records=snapshot
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
@@ -179,15 +198,32 @@
      const state=health(records)
      const at=state?.oldest
      const detail=state?.missing.length?'일정과 경기 자료를 대조하고 있어요.':state?.overdue.length?'경기 시작·종료를 확인하고 있어요.':'경기 정보 갱신이 늦어지고 있어요.'
-     const stamp=Number.isFinite(at)&&at<=Date.now()+60000?' · 실시간 대상 중 가장 이른 확인 '+new Date(at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):''
-     notice.textContent=detail+stamp+' '
+     const oldest=Number.isFinite(at)&&at<=Date.now()+60000?' · 실시간 대상 중 가장 이른 기록 '+stamp(at):''
+     notice.textContent=detail+oldest+' '
      const link=document.createElement('a')
      link.href='/status/';link.textContent='데이터 상태 보기';notice.append(link)
     }
    }
   }
  }
- window.ccLineups={withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ // Use a registered schedule only when the match has its own working detail route.
+ function scheduled(){
+  const rows=[]
+  for(const [key,g] of fixtures){
+   const age=delta(g)
+   if(!(age>=-120&&age<=300)&&!(records[key]&&g[3]?.length&&age>=0&&age<7200))continue
+   const [t,a,b,result,c]=g,teams=cups.get(c),clubs=window.ccClubs30
+   if(!teams&&!window.ccPulse?.games?.[key])continue
+   const names=[a,b].map(id=>teams?.[id]?.[0]||clubs?.[id]?.short||clubs?.[id]?.name)
+   if(!names.every(Boolean))continue
+   const league=({'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'})[c]||clubs?.[a]?.league
+   const score=Array.isArray(result)?result:String(result).match(/^([0-9]{1,2})\s*[-–]\s*([0-9]{1,2})$/)?.slice(1).map(Number)||[]
+   if(!league||score.length&&(score.length!==2||!score.every(n=>Number.isInteger(n)&&n>=0&&n<100)))continue
+   rows.push([key,{t,a,b,c,score,names,league,kr:[],stats:[],events:[],scheduled:true,state:score.length?'post':'pre'}])
+  }
+  return rows
+ }
+ window.ccLineups={stamp,scheduled,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,30000)

@@ -265,7 +265,7 @@
    }
    const done=data.recent.filter(([,r])=>api.favorite(r))
    const pairs=(mode?done:upcoming).slice(0,3)
-   const sig=JSON.stringify([mode,selectedLeagues(),selected.map(p=>p.id),teams,upcoming.length,done.length,pairs.map(([k,r])=>[k,r.state,r.t,r.score,r.clock,r.kr,!!r.l,r.late])])
+   const sig=JSON.stringify([mode,selectedLeagues(),selected.map(p=>p.id),teams,upcoming.length,done.length,pairs.map(([k,r])=>[k,r.state,r.t,r.score,r.clock,r.kr,!!r.l,r.late,api.status(r)])])
    if(stamp===sig)return
    stamp=sig
    controls.forEach((b,i)=>{
@@ -286,7 +286,7 @@
    }
    for(const [k,r] of pairs){
     const a=link(r.calendar?'/match/?'+(window.ccPulse?.games?.[k]?'game=':'fixture=')+k:r.personal?'/players/schedule/?player='+encodeURIComponent(r.personal):api.href(k,r),null,'pick46')
-    const when=api.live(r)?'LIVE '+r.clock:r.state==='in'||r.state==='pre'&&Date.parse(r.t+':00+09:00')+600000<=Date.now()?'갱신 대기':r.t.slice(5,10).replace('-','.')
+    const when=api.live(r)?'LIVE '+r.clock:api.waiting(r)?api.status(r):r.t.slice(5,10).replace('-','.')
     const side=el('span')
     side.append(el('strong',r.names.join(' vs ')))
     const who=r.kr.filter(p=>selected.some(s=>s.id===p[4].replace('atlas/',''))).map(p=>p[2]+' '+p[5])

@@ -21,6 +21,15 @@
  const layout=(l,t,x,y,score,venue,matchId)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
   main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(window.ccKo44?.(venue)||venue):'')+'</small></article>'
+  if(score==='VS'&&t.length>=16){
+   const badge=main.querySelector('#state44')
+   badge.dataset.start67=t.slice(0,16)
+   badge.dataset.kind='pre'
+   if(Date.parse(badge.dataset.start67+':00+09:00')<=Date.now()){
+    badge.textContent=window.ccDay?.pending(badge.dataset.start67)||'결과 확인 중'
+    badge.dataset.kind='wait'
+   }
+  }
   if(score!=='VS'&&matchId)window.ccStories?.matchStory?.(main,{matchId,t,home:x[1],away:y[1],score})?.catch(()=>{})
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'

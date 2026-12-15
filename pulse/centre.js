@@ -69,7 +69,7 @@
      box.append(line)
     }
    }
-   if(day.live(r)&&r.checked)box.append(node('small','한국시간 '+new Date(r.checked).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false,hour:'2-digit',minute:'2-digit'})+' 확인'))
+   if(!a.querySelector('.stale44')&&r.checked)box.append(node('small',day.stamp(r)))
    group.append(box)
   }
   list.append(group)
@@ -87,7 +87,7 @@
     for(const p of r.kr){
      const stats=r.stats.find(v=>v[1]===p[1]),opp=r.names[1-p[0]]
      const status=p[5]||'명단 대기'
-     const state=day.live(r)?'진행 중':r.state==='in'?'갱신 대기':r.state==='post'?'종료':Date.parse(r.t+':00+09:00')+600000<=Date.now()?'확인 중':r.t.slice(11,16)
+     const state=day.live(r)?'진행 중':day.waiting(r)?'확인 중':r.state==='post'?'종료':r.t.slice(11,16)
      const statsLine=[status,stats?.[4]!=null?stats[4]+'분':'',stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean)
      const line=node('a',null,'drow46');line.href=day.href(k,r)
      const main=node('span');main.append(node('b',p[2]),node('small',opp+'전'))
@@ -140,9 +140,9 @@
   const sets=[records.filter(([,r])=>day.live(r)),records.filter(([,r])=>r.t.startsWith(today)).sort((a,b)=>a[1].t.localeCompare(b[1].t)),records.filter(([,r])=>r.state==='pre'&&Date.parse(r.t+':00+09:00')>Date.now()),records.filter(([,r])=>r.state==='post')]
   const delayed=active===0?records.filter(pair=>feed.waiting.includes(pair)):[]
   const show=sets[active],suggest=active===0&&!show.length&&!delayed.length?sets[2].slice(0,3):[]
-  const stamp=kr?JSON.stringify([today,records.map(([key,r])=>[key,r.t,r.checked,r.state,r.kr,r.score])]):''
+  const stamp=kr?JSON.stringify([today,records.map(([key,r])=>[key,r.t,r.checked,day.status(r),r.kr,r.score])]):''
   if(kr&&brief._stamp!==stamp){digest(records,today);brief._stamp=stamp}
-  const signature=JSON.stringify([today,loaded,active,filter.value,only,limit,sets.map(v=>v.length),show,suggest,delayed])
+  const signature=JSON.stringify([today,loaded,active,filter.value,only,limit,sets.map(v=>v.length),show,suggest,delayed,records.map(([,r])=>day.status(r))])
   if(prev===signature&&!force)return
   prev=signature
   el('day39').textContent=today.replaceAll('-','.')+'　한국시간'
@@ -178,7 +178,7 @@
   try{await Promise.allSettled([api.refresh(),window.ccLive?.tick(true)]);render(true)}
   finally{reload.disabled=false;reload.textContent='새로고침'}
  }
- for(const e of ['cc-day','cc-live-tick','cc-clubs','cc-favorites'])document.addEventListener(e,()=>render())
+ for(const e of ['cc-day','cc-live-tick','cc-fixtures67','cc-clubs','cc-favorites'])document.addEventListener(e,()=>render())
  api.ready.then(()=>{loaded=true;render()})
  setInterval(()=>{if(!document.hidden)render()},60000)
  render()
