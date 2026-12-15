@@ -14,9 +14,9 @@
  let records={},bound,busy=false,loaded=0
  function read(key){
   const g=fixtures.get(key)
-  if(!near(g))return
   const r=records[key]
-  if(r&&r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]&&r.source==='FotMob'&&Number.isFinite(Date.parse(r.at))&&valid(r.l))return r
+  if(!near(g)&&!(g&&r?.state==='post'&&bound?.key===key))return
+  if(r&&Date.parse(r.at)<=Date.now()+60000&&r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]&&r.source==='FotMob'&&Number.isFinite(Date.parse(r.at))&&valid(r.l))return r
   return local.get(key)
  }
  function registerCup(code,d){
@@ -73,11 +73,11 @@
   }
   const time=new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Seoul'})
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
-  panel.replaceChildren(node('h2','선발 명단'),node('small','선발 확정 · '+r.source+' · '+time+' 확인 (한국시간)','stamp37'),list)
+  panel.replaceChildren(node('h2','선발 명단'),node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · '+r.source+' · '+time+' 확인 (한국시간)','stamp37'),list)
   window.ccField36?.(panel,r.l,names)
   if(tab==='1')panel.querySelector('.switch36 [data-side="1"]')?.click()
   if(!document.querySelector('.link37')){
-   const link=node('a','선발 확정 · 22명 보기 ↓','link37')
+   const link=node('a',(r.state==='post'?'선발 명단':'선발 확정')+' · 22명 보기 ↓','link37')
    if(!panel.id)panel.id='lineup37'
    link.href='#'+panel.id
    document.querySelector('.hero33')?.append(link)
@@ -85,7 +85,7 @@
  }
  function bind(key,g,names){
   const panel=[...document.querySelectorAll('#detail33 section')].find(n=>n.querySelector('h2')?.textContent==='선발 명단')
-  if(!panel||g[3].length)return
+  if(!panel||g[3].length&&panel.querySelector('.squad33'))return
   fixtures.set(key,g)
   bound={key,panel,names}
   display();tick()
@@ -102,7 +102,8 @@
  async function tick(){
   if(busy||document.hidden)return
   update()
-  if(![...fixtures.values()].some(near)||Date.now()-loaded<30000)return
+  const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
+  if(loaded&&Date.now()-loaded<(urgent?30000:280000))return
   busy=true
   try{
    // The scheduled writer updates main independently of the Pages build.
@@ -116,15 +117,16 @@
       for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.at)>Date.parse(records[k].at))records[k]=r
      }else records=data
      loaded=Date.now()
+     document.dispatchEvent(new Event('cc-day'))
      break
     }catch{}
    }
    update()
   }finally{busy=false}
  }
- window.ccLineups={mark,bind,registerCup,live,tick}
+ window.ccLineups={mark,bind,registerCup,live,tick,records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)
- tick()
+ window.ccLineups.ready=tick()
 })()

@@ -20,6 +20,17 @@
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
+  async function watchExtra(key,r){
+   layout(r.league,r.t,[null,r.names[0]],[null,r.names[1]],r.score.join(' – ')||'VS','')
+   main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
+   window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
+   window.ccDay?.bind(key)
+  }
+  if(params.has('day')){
+   const k=params.get('day'),r=await window.ccDay?.lookup(k,true)
+   if(!r)throw Error()
+   return watchExtra(k,r)
+  }
   if(params.has('cup')){
    const code=params.get('cup'),key=params.get('game')
    const title={'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}[code]
@@ -28,7 +39,8 @@
    const [t,a,b,y,r,u]=d.games.find(g=>g[5].split('#').pop()===key)
    const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
    layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'')
-   main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'종료된 경기의 기록은 풋몹에서 확인하세요.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
+   main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
+   window.ccDay?.bind(key,[t,a,b,y,code])
    window.ccLineups?.registerCup(code,d)
    window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
    return
@@ -40,9 +52,18 @@
    player=ps.find(p=>p.id===params.get('player'))
    const when=params.get('date')
    record=player.form?.games?.find(g=>g.date===when)||(player.latest?.date===when?player.latest:player.fixtures.find(g=>g.kickoff.slice(0,10)===when))
-   if(!record)throw Error()
-   const id=team(player.club)
-   key=Object.keys(games).find(k=>{
+   key=null
+   if(when){
+    const item=await window.ccDay?.byPlayer(player.id,when)
+    if(item){
+     if(games[item[0]])key=item[0]
+     else return watchExtra(...item)
+    }
+   }
+   if(!record&&!key)throw Error()
+   if(!record)player=null
+   const id=team(player?.club)
+   key=key||Object.keys(games).find(k=>{
     const [t,a,b]=games[k]
     return t.startsWith(when)&&id&&[a,b].includes(id)&&((record.kickoff&&t===record.kickoff.slice(0,16))||team(record.opponent)===(id===a?b:a))
    })
@@ -95,6 +116,7 @@
   window.ccReport36?.(detail,home.name,away.name)
   window.ccLive?.watch(key,games[key])
   window.ccGameExtras?.(key,games[key],detail,games,records)
+  window.ccDay?.bind(key,games[key])
   if(!detail.l)window.ccLineups?.bind(key,games[key],[home.name,away.name])
  }catch{
   main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)

@@ -1,11 +1,9 @@
 """Collect confirmed starting XIs for the published fixtures. All times KST."""
-import concurrent.futures as cf
-from datetime import datetime, timedelta
+from datetime import datetime
 import json
 from pathlib import Path
 import re
-import sys
-from update_leagues import CODES, KST, MAP, compact, page, stamp
+from update_leagues import CODES, KST, MAP, page, stamp
 
 TARGET = Path('pulse/lineups.json')
 TEAM_IDS = {v: k for k, v in MAP.items()}
@@ -47,7 +45,7 @@ def extract(key, fixture, data):
         return 'withdraw'
     if str(meta['matchId']) != key or stamp(meta['matchTimeUTCDate']) != t:
         return None
-    if str(CODES.get(code,code)) not in {str(meta.get(k)) for k in ('leagueId','parentLeagueId')}:
+    if str(CODES.get(code,code.removeprefix('x'))) not in {str(meta.get(k)) for k in ('leagueId','parentLeagueId')}:
         return None
     line = data['content'].get('lineup') or {}
     # Fixtures can include both predicted squads and the last starting eleven.
@@ -59,7 +57,7 @@ def extract(key, fixture, data):
     seen = set()
     for side,club in [('homeTeam',a),('awayTeam',b)]:
         team = line.get(side) or {}
-        expected = str(club if code in CUPS else TEAM_IDS.get(club,''))
+        expected = str(club if code in CUPS or code.startswith('x') else TEAM_IDS.get(club,''))
         if not expected or str(team.get('id')) != expected or str(meta[side]['id']) != expected:
             return None
         starters = team.get('starters') or []
@@ -91,38 +89,6 @@ def collect(key,game):
     return extract(key,game,data)
 
 
-def refresh(now=None):
-    now = now or datetime.now(KST)
-    old = json.loads(TARGET.read_text()) if TARGET.exists() else {}
-    games = fixtures()
-    result = {k:v for k,v in old.items() if k in games and tuple(v[x] for x in ('t','a','b','c')) == games[k][:4] and now-moment(v['t']) < timedelta(days=4)}
-    due = {}
-    for key,game in games.items():
-        delta = (now-moment(game[0])).total_seconds()/60
-        if -120<=delta<=180 and not (key in result and (game[5] or delta>25)):
-            due[key] = game
-    errors = 0
-    with cf.ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = {k:pool.submit(collect,k,g) for k,g in due.items()}
-        for key,job in jobs.items():
-            try:
-                record = job.result()
-                if record=='withdraw':
-                    result.pop(key,None)
-                elif record and result.get(key,{}).get('l')!=record['l']:
-                    result[key] = dict(record,at=now.isoformat(timespec='minutes'))
-            except Exception as err:
-                errors += 1
-                print('Fetch failed',key,str(err)[:100],file=sys.stderr)
-    if due and errors==len(due):
-        raise RuntimeError('All lineup requests failed')
-    if result!=old or not TARGET.exists():
-        temp = TARGET.with_suffix('.tmp')
-        temp.write_text(compact(result)+'\n')
-        temp.replace(TARGET)
-    print('Checked',len(due),'stored',len(result),'errors',errors)
-    return result
-
-
 if __name__ == '__main__':
-    refresh()
+    from matchday import run
+    run()

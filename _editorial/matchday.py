@@ -1,0 +1,280 @@
+"""Collect the match centre and Korean players. Run from the repository root."""
+import concurrent.futures as cf
+from datetime import datetime, timedelta
+from pathlib import Path
+import json, math, re, sys, time
+from lineups import CUPS, TEAM_IDS, TARGET, fixtures, extract, moment
+from update_leagues import CODES, KST, compact, page, stamp
+
+SIDES = ('homeTeam','awayTeam')
+def read(path):
+    return json.loads(Path(path).read_text())
+
+def roster():
+    ids = read('_editorial/korean_ids.json')
+    players = {}
+    for p in read('players/overseas.json')['players']:
+        link = ids.get(p['id'])
+        if not link or link[1]!=p['club']:
+            print('::warning::Review player club mapping',p['id'])
+            continue
+        players[link[0]] = [p['name'],link[2],p['club'],p['id']]
+    for p in read('players/atlas/pool.json')['players']:
+        if p['kr'] and p['id'].isdigit() and p.get('profile',{}).get('team'):
+            players[p['id']] = [p['name'],str(p['profile']['team']),p.get('clubKo') or p['club'],'atlas/'+p['id']]
+    if not players: raise ValueError('No player registry')
+    return players
+
+def discover(pid, person, now):
+    data=page('/players/'+pid,'p'+pid)['data']
+    if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=person[1]:
+        raise ValueError('Player or team mismatch')
+    extra={}
+    def add(k,t,a,b,code,path,names,league):
+        if (not k.isdigit() or not code.isdigit() or person[1] not in [a,b] or
+            not re.fullmatch(r'/matches/[\w/-]+#'+k,path or '',re.ASCII)):return
+        if -96 < (moment(t)-now).total_seconds()/3600 <= 21*24:
+            extra[k]=[t,a,b,'x'+code,path,[],names,league]
+    n=data.get('nextMatch') or {}
+    s=n.get('status') or {}
+    if s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd')):
+        add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),str(n.get('parentLeagueId') or n['leagueId']),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
+    for m in data.get('recentMatches') or []:
+        if str(m['teamId'])!=person[1]:continue
+        teams=[person[1],str(m['opponentTeamId'])]
+        names=[m['teamName'],m['opponentTeamName']]
+        if not m['isHomeTeam']:teams.reverse();names.reverse()
+        add(str(m['id']),stamp(m['matchDate']['utcTime']),*teams,str(m['leagueId']),m.get('matchPageUrl'),names,m['leagueName'])
+    return extra
+
+def clubids(g):
+    return list(g[1:3]) if g[3] in CUPS or g[3].startswith('x') else [str(TEAM_IDS.get(k,'')) for k in g[1:3]]
+
+def number(v,hi=999):
+    return v if type(v) in (int,float) and math.isfinite(v) and 0<=v<=hi else None
+
+def text(v):
+    return ' '.join(str(v or '').split())[:85]
+
+def timeline(c,score):
+    events=[]; total=[0,0]; used=set()
+    for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or []):
+        if e.get('isPenaltyShootoutEvent') or type(e.get('isHome'))!=bool:continue
+        side=int(not e['isHome']); minute=number(e.get('time'),150)
+        if minute is None:continue
+        added=number(e.get('overloadTime'),40) or 0
+        kind=e.get('type'); name=text((e.get('player') or {}).get('name')); other=''
+        if kind=='Goal':
+            label='자책골' if e.get('ownGoal') else 'PK 득점' if e.get('goalDescription')=='Penalty' else '득점'
+            if not e.get('ownGoal'):other=text(e.get('assistInput'))
+        elif kind=='Card':
+            label={'Yellow':'경고','Red':'퇴장','YellowRed':'경고 누적 퇴장'}.get(e.get('card'))
+        elif kind=='Substitution' and len(e.get('swap') or [])==2:
+            label='교체'; name,other=[text(x.get('name')) for x in e['swap']]
+        else:continue
+        if not label or not name:continue
+        token=(minute,added,side,label,name,other)
+        if token in used:continue
+        used.add(token)
+        if kind=='Goal':total[side]+=1
+        events.append(list(token))
+    events.sort(key=lambda v:v[:2])
+    if total!=score:
+        events=[e for e in events if e[3] not in ('득점','PK 득점','자책골')]
+    return events, total==score
+
+def player_rows(c,ids):
+    rows=[]; seen=set()
+    for p in (c.get('playerStats') or {}).values():
+        tid=str(p.get('teamId'));pid=str(p.get('id'))
+        if tid not in ids or not pid.isdigit() or pid in seen or not text(p.get('name')):continue
+        stats={v.get('key'):v.get('stat') or {} for group in p.get('stats') or [] for v in (group.get('stats') or {}).values() if isinstance(v,dict)}
+        def val(key,hi=999):return number(stats.get(key,{}).get('value'),hi)
+        minutes=val('minutes_played',160)
+        rating=val('rating_title',10)
+        passes=val('accurate_passes'); attempts=number(stats.get('accurate_passes',{}).get('total'))
+        pct=round(100*passes/attempts) if attempts and passes!=None and passes<=attempts else None
+        if minutes is None and not rating:continue
+        seen.add(pid)
+        rows.append([ids.index(tid),pid,text(p['name']),round(rating,1) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40)])
+    return sorted(rows,key=lambda row:(row[0],-(row[3] or 0),row[2]))
+
+def participation(c,ids,players,confirmed,rows,state):
+    lineup=c.get('lineup') or {}
+    result=[];absent=[]
+    swaps={str(e['swap'][0].get('id')) for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or []) if e.get('type')=='Substitution' and len(e.get('swap') or [])==2}
+    for i,side in enumerate(SIDES):
+        team=lineup.get(side) or {}
+        if str(team.get('id'))!=ids[i]:team={}
+        def members(group):
+            return {str(p['id']) for p in team.get(group) or [] if str(p.get('id','')).isdigit()} if confirmed else set()
+        starts=members('starters'); bench=members('subs')
+        if starts & bench:raise ValueError('Overlapping squads')
+        for p in team.get('unavailable') or []:
+            info=p.get('unavailability') or {};pid=str(p.get('id'))
+            kind={'injury':'부상','suspension':'징계','internationalDuty':'대표팀 차출'}.get(info.get('type'))
+            if kind and pid not in starts|bench and pid.isdigit() and text(p.get('name')):
+                absent.append([i,pid,text(p['name']),kind,text(info.get('expectedReturn')),text(info.get('lastUpdated'))[:10]])
+        for pid,(name,tid,club,slug) in players.items():
+            if tid!=ids[i]:continue
+            stat=next((r for r in rows if r[1]==pid and r[0]==i),None)
+            reason=next((x[3] for x in absent if x[1]==pid),None)
+            if pid in starts:label='선발'
+            elif pid in swaps or stat and stat[4]:label='교체 출전' if pid in bench or pid in swaps else '출전'
+            elif pid in bench:label='벤치' if state!='post' else '교체 미출전'
+            elif confirmed and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
+            elif reason:label=reason
+            else:label='명단 대기' if state=='pre' else '출전 미확인'
+            result.append([i,pid,name,club,slug,label])
+    return result,absent
+
+def parse(k,g,d,players):
+    t,a,b,code,path,score=g[:6]; ids=clubids(g)
+    meta=d['general']; status=d['header']['status']; c=d['content']
+    if str(meta['matchId'])!=k or [str(meta[s]['id']) for s in SIDES]!=ids or ids[0]==ids[1]:raise ValueError('Fixture identity')
+    if any(status.get(i) or meta.get(i) for i in ('cancelled','postponed','abandoned','matchDateTbd')):return None
+    if stamp(meta['matchTimeUTCDate'])!=t or str(CODES.get(code,code.removeprefix('x'))) not in {str(meta.get(i)) for i in ('leagueId','parentLeagueId')}:raise ValueError('Kickoff or league changed')
+    state='post' if status.get('finished') else 'in' if status.get('started') else 'pre'
+    live=status.get('liveTime') or {}
+    clock=text(live.get('short') if isinstance(live,dict) else '') if state=='in' else ''
+    goals=[];events=[];rows=[];ok=True
+    if state!='pre':
+        found=re.match(r'^(\d{1,2})\s*[-–:]\s*(\d{1,2})(?:\s|$)',str(status.get('scoreStr') or ''))
+        if not found:raise ValueError('Missing score')
+        goals=list(map(int,found.groups()))
+        if score and goals!=list(map(int,re.findall(r'\d+',str(score))[:2])):raise ValueError('Score mismatch')
+        events,ok=timeline(c,goals)
+        rows=player_rows(c,ids)
+    elif score:raise ValueError('Result regressed')
+    xi=extract(k,g[:6],d)
+    kr,absent=participation(c,ids,players,isinstance(xi,dict),rows,state)
+    rec=dict(t=t,a=a,b=b,c=code,u=path,source='FotMob',state=state,score=goals,clock=clock,events=events,complete=ok,stats=rows,kr=kr,out=absent)
+    if xi:rec['l']=xi['l']
+    if len(g)>6:rec.update(names=g[6],league=g[7])
+    return rec
+
+def fetch(k,g,players,previous):
+    if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
+        raise ValueError('Unexpected match URL')
+    rec=parse(k,g,page(g[4],'m'+k),players)
+    if not rec:return None
+    if previous:
+        if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
+            raise ValueError('Regressed match state')
+        if 'l' in previous and not rec.get('l'):
+            rec['l']=previous['l']
+            rec['kr']=previous.get('kr',rec['kr'])
+        if previous.get('score')==rec['score'] and rec['state']!='pre':
+            for field in ('stats','events'):
+                if previous.get(field) and not rec[field]:rec[field]=previous[field]
+    return rec
+
+def age(now,iso):
+    return (now-datetime.fromisoformat(iso)).total_seconds()/60 if iso else 999999
+
+def run(now=None):
+    now=now or datetime.now(KST)
+    at=now.isoformat(timespec='minutes')
+    games=fixtures()
+    players=roster()
+    old=read(TARGET)
+    meta=old.get('_meta',{})
+    extra=meta.get('extra',{})
+    retry=meta.get('retry',{})
+    errors=[]
+    discovered=meta.get('discovered')
+    if age(now,discovered)>=720:
+        add={}
+        with cf.ThreadPoolExecutor(3) as pool:
+            tasks={pid:pool.submit(discover,pid,p,now) for pid,p in players.items()}
+            for pid,task in tasks.items():
+                try:add.update(task.result())
+                except Exception as exc:
+                    print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
+        extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or errors)}
+        extra.update({k:v for k,v in add.items() if k not in games})
+        discovered=at if not errors else (now-timedelta(hours=11)).isoformat(timespec='minutes')
+    for k,v in extra.items():games.setdefault(k,v)
+    cups=read('pulse/cups.json')
+    teams=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
+    known={p[1]:p[2] for p in players.values()}
+    kor=read('players/overseas.json')['players']
+    words={(p['club'],f.get('kickoff','')[:16]):(f.get('opponent'),f.get('competition')) for p in kor for f in p.get('fixtures',[])}
+    def label(g,r):
+        code=g[3]
+        if code in CUPS:
+            r['names']=[cups[code]['teams'][s][0] for s in g[1:3]]
+            r['league']={'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}[code]
+        elif code in CODES:
+            r['names']=[teams[s].get('short') or teams[s]['name'] for s in g[1:3]]
+            r['league']=teams[g[1]]['league']
+        else:
+            r['names']=[known.get(tid,n) for tid,n in zip(g[1:3],g[6])]
+            for i,n in enumerate(r['names']):
+                if (n,g[0]) in words:
+                    opp,league=words[n,g[0]]
+                    if opp and g[2-i] not in known:r['names'][1-i]=opp
+                    if league:r['league']=league
+    result={k:v for k,v in old.items() if k.isdigit() and k not in games and v.get('state')=='post' and (now-moment(v['t'])).total_seconds()<=5*86400}
+    due={};fail={}
+    for k,g in games.items():
+        delta=(now-moment(g[0])).total_seconds()/60
+        if delta>5*1440:continue
+        prev=old.get(k)
+        if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
+        else:prev=None
+        if not -4320<=delta<=5760:continue
+        if not prev and delta>4320:continue
+        elapsed=age(now,(prev or {}).get('checked') or (prev or {}).get('at'))
+        if prev and prev.get('state')=='post':
+            if delta>1440 or elapsed<180:continue
+        elif delta < -120 and elapsed<360:continue
+        elif delta>300 and elapsed<120:continue
+        if k in retry and age(now,retry[k])<(5 if -120<=delta<=300 else 90):
+            fail[k]=retry[k];continue
+        due[k]=g
+    def load(k,g):
+        for attempt in range(2):
+            try:return fetch(k,g,players,result.get(k))
+            except Exception:
+                if attempt:raise
+                time.sleep(1)
+    with cf.ThreadPoolExecutor(4) as pool:
+        tasks={k:pool.submit(load,k,g) for k,g in due.items()}
+        for k,task in tasks.items():
+            try:
+                r=task.result()
+                if not r:
+                    result.pop(k,None);continue
+                g=due[k];label(g,r)
+                previous=result.get(k,{})
+                delta=(now-moment(g[0])).total_seconds()/60
+                if r['state']=='pre' and delta>20:raise ValueError('Waiting for kickoff update')
+                if r['state']=='in' and delta>300:raise ValueError('Stale live status')
+                if not r['complete']:print('::warning::Unconfirmed goal log',k)
+                if previous.get('l')==r.get('l') and previous.get('at'):r['at']=previous['at']
+                else:r['at']=at
+                if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<30:
+                    continue
+                result[k]=dict(r,checked=at)
+            except Exception as exc:
+                print('::warning::Match',k,str(exc)[:105]);fail[k]=at
+    # Preserve finished records outside the small rolling feed.
+    for k,r in old.items():
+        if k.isdigit() and k not in result and r.get('state')=='post' and (now-moment(r['t'])).total_seconds()>5*86400:
+            archive=TARGET.parent/'history'/(k+'.json')
+            archive.parent.mkdir(exist_ok=True)
+            if not archive.exists():archive.write_text(compact(r)+'\n')
+    result['_meta']=dict(extra=extra,discovered=discovered,retry=fail)
+    if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
+        raise ValueError('Partial schedule')
+    if old!=result:
+        temp=TARGET.with_suffix('.tmp')
+        temp.write_text(compact(result)+'\n')
+        temp.replace(TARGET)
+    print('Players',len(players),'fixtures',len(games),'checked',len(due),'saved',len(result)-1,'retry',len(fail))
+    if (due and all(k in fail for k in due)) or len(errors)==len(players):
+        raise RuntimeError('Provider unavailable, retained verified data')
+    return result
+
+if __name__=='__main__':run()

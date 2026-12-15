@@ -124,9 +124,10 @@
     }))
    }))
    notices()
+   document.dispatchEvent(new Event("cc-live-tick"))
    if(detail){
     const x=active.get(detail.key),delta=Date.now()-kst(detail.game[0])
-    if(delta>0&&!detail.game[3].length&&(!x||(x.state!=='post'&&Date.now()-x.stamp>100000))){
+    if(!window.ccDay?.hasScore(detail.key)&&delta>0&&!detail.game[3].length&&(!x||(x.state!=='post'&&Date.now()-x.stamp>100000))){
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'
     }
    }
