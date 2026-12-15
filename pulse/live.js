@@ -51,17 +51,25 @@
     document.dispatchEvent(new Event('cc-live-final'))
    }
   }
-  if(interested){
+  const pre=board&&x.state==='pre'&&Math.abs(Date.now()-kst(g[0]))<=90*60000
+  if(interested||pre){
    paint(key,x)
    try{
     const d=await request(g[4]+'/summary?event='+x.id)
     if(String(d.header?.id)!==x.id||active.get(key)!==x)return
+    const ids=new Set()
     const squads=['home','away'].map((side,i)=>{
      const r=d.rosters?.find(t=>t.homeAway===side&&t.team?.id===clubs[g[1+i]].uid)
-     const names=r?.roster?.filter(p=>p.starter&&p.athlete?.displayName).map(p=>[p.jersey||'',p.athlete.displayName])
+     const names=r?.roster?.filter(p=>p.starter===true).map(p=>{
+      if(/^[1-9]\d*$/.test(p.athlete?.id)&&p.athlete.displayName?.trim())ids.add(String(p.athlete.id))
+      return [String(p.jersey||''),p.athlete?.displayName]
+     })
      return names?.length===11?[r.formation||'',names]:null
     })
-    if(squads.every(Boolean))x.lineup=squads
+    if(squads.every(Boolean)&&ids.size===22&&Date.parse(ev.date)===kst(g[0])){
+     x.lineup=squads
+     window.ccLineups?.live(key,squads)
+    }
     if(x.state!=='pre'){
      const stats=['home','away'].map((side,i)=>d.boxscore?.teams?.find(t=>t.team?.id===clubs[g[i+1]].uid)?.statistics)
      const fields={possessionPct:'점유율',totalShots:'슈팅',shotsOnTarget:'유효 슈팅',wonCorners:'코너킥'}
@@ -88,7 +96,7 @@
   const events=x.log.map(([minute,type,who,i])=>'<p>'+esc(minute)+' · '+type+'　'+esc(who||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
   const rows=(x.stats||[]).map(([label,a,b])=>'<div class="compare33"><b>'+esc(a)+'</b>'+label+'<b>'+esc(b)+'</b></div>').join('')
   box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':'경기 예정')+'</b> ESPN · '+new Date(x.stamp).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' 확인</div>'+events+rows
-  if(x.lineup){
+  if(x.lineup&&(!window.ccLineups||Date.now()-kst(g[0])>180*60000)){
    const el=detail.lineup
    if(el)el.innerHTML='<h2>선발 명단</h2><div class="squad33">'+x.lineup.map(([formation,squad],i)=>'<div><h3>'+esc(name(g[i+1]))+'</h3>'+esc(formation)+squad.map(([n,v])=>'<div><b>'+esc(n)+'</b>'+esc(v)+'</div>').join('')+'</div>').join('')+'</div>'
    window.ccField36?.(el,x.lineup,[name(g[1]),name(g[2])])

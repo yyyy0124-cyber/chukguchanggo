@@ -20,6 +20,19 @@
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
+  if(params.has('cup')){
+   const code=params.get('cup'),key=params.get('game')
+   const title={'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}[code]
+   if(!/^\d+$/.test(key)||!/^([0-9]+)$/.test(code)||!title)throw Error()
+   const d=(await fetchData('/pulse/cups.json'))[code]
+   const [t,a,b,y,r,u]=d.games.find(g=>g[5].split('#').pop()===key)
+   const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
+   layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'')
+   main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'종료된 경기의 기록은 풋몹에서 확인하세요.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
+   window.ccLineups?.registerCup(code,d)
+   window.ccLineups?.bind(key,[t,a,b,y,code,r,u],[d.teams[a][0],d.teams[b][0]])
+   return
+  }
   const games={...await fetchData('/match/games.json?v=33'),...window.ccPulse?.games}
   let key=params.get('game'),player,record
   if(params.has('player')){
@@ -82,6 +95,7 @@
   window.ccReport36?.(detail,home.name,away.name)
   window.ccLive?.watch(key,games[key])
   window.ccGameExtras?.(key,games[key],detail,games,records)
+  if(!detail.l)window.ccLineups?.bind(key,games[key],[home.name,away.name])
  }catch{
   main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)
  }

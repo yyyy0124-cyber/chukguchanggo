@@ -99,7 +99,7 @@
       info.append(time,el('strong',g.name+' vs '+g.opp))
       const badge=el('span')
       if(window.ccMark)badge.innerHTML=(window.ccMark.match||window.ccMark)(g.name)
-      row.append(badge,info);list.append(row)
+      row.append(badge,info);if(g.mid)window.ccLineups?.mark(row,g.mid);list.append(row)
       if(seen.size===3)break
     }
     if(!seen.size)list.append(link('/teams/','다음 일정이 등록되면 여기에 표시돼요. 구단 보기 →'))

@@ -137,6 +137,7 @@
      const d=(await pending)[id]
      if(ticket!==epoch)return
      if(!d?.games?.length)throw Error()
+     window.ccLineups?.registerCup(id,d)
      cup.data=d;groupIndex=0;expanded=false
      mode=d.games.some(g=>!g[3]&&Date.parse(g[0]+':00+09:00')>Date.now())?'next':'results'
      render()
@@ -166,6 +167,7 @@
     const date=el('span',when.slice(5,10).replace('-','.'))
     date.append(el('small',future?when.slice(11):'종료'))
     row.append(date,cell('b',h),el('strong',future?'VS':y.replace(' - ',' – ')),cell('b',a))
+    if(future)window.ccLineups?.mark(row,u.split('#').pop(),id)
     if(r==='final')row.prepend(el('small','결승','final36'))
     rows.append(row)
    }
@@ -243,6 +245,7 @@
         return b
       }
       row.append(d,teamCell(h),el('strong',future?'vs':hs+' – '+as),teamCell(a))
+      if(future&&id)window.ccLineups?.mark(row,id)
       rows.append(row)
     }
     if(!list.length)rows.append(el('p',future?'확인된 예정 경기가 없습니다. 아래 일정에서 다음 경기를 확인하세요.':'확인된 경기 결과가 없습니다.'))

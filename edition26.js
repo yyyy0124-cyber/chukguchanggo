@@ -119,6 +119,7 @@
         const day=el('small','',next?date.slice(5,10).replace('-','.'):date)
         if(tag)day.append(el('span','',tag))
         row.append(day,el('span','',h),el('b','',next?date.slice(11,16):x+' : '+y),el('span','',a))
+        if(next&&id)window.ccLineups?.mark(row,id)
         fixtures.append(row)
       }
       if(!list.length)fixtures.append(el('div','empty26',next?'표시할 예정 경기가 없습니다.':'표시할 결과가 없습니다.'))
