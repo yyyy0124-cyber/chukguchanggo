@@ -28,6 +28,14 @@ with sync_playwright() as playwright:
             page.wait_for_selector('#retry55:visible')
             assert requests.count('/discovery-index.json')==1
             assert page.locator('#rank-list li').count()>0
+        if url in ('/status/','/404.html'):
+            page.wait_for_selector('#main-navigation')
+            page.wait_for_selector('#cc-head #gsearch')
+            page.click('#settings-toggle')
+            page.click('[data-theme-choice=dark]')
+            assert page.locator('html').get_attribute('data-theme')=='dark'
+            page.click('#settings-toggle')
+            page.click('[data-theme-choice=light]')
         if url=='/status/':
             page.wait_for_selector('#checks[aria-busy=false]')
             assert page.locator('#checks [data-tone]').count()==5
