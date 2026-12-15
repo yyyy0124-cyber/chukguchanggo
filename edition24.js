@@ -13,7 +13,7 @@
     n.href=href
     return n
   }
-  // Original shirt symbols. No third-party badges or remote image requests.
+  // Local crests with the original shirt symbols as a fallback.
   const teams={
     '가지안테프':['GFK','#d72533','#191a21'],'베식타시':['BJK','#16181c','#fff'],
     '아틀레티코':['ATM','#d6213e','#fff'],'발렌시아':['VAL','#ffa426','#141719'],
@@ -33,6 +33,11 @@
   function team(name){
     const [short,primary,secondary]=teams[name]||[name.slice(0,2),'#107f66','#ebfff5']
     const box=elem('span','club24')
+    if(window.ccMark?.match){
+      box.innerHTML=window.ccMark.match(name)
+      box.append(elem('span','',name))
+      return box
+    }
     const badge=elem('span','kit25')
     badge.setAttribute('aria-hidden','true')
     const striped=['GFK','BJK','ATM','BRE','NEW','HUL','CRY','BHA','BOU','SUN'].includes(short)

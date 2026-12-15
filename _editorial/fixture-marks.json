@@ -1,7 +1,7 @@
 {
   "reviewed": "2026-12-15",
-  "scope": "Fixture and standings identifiers next to team names only. No sponsorship, advertising, club profiles, search, merchandise or promotional artwork. Keep originals unchanged.",
-  "rights": "Rights in club marks remain with their owners. No individual trademark licences claimed. Commons design classifications are not rights-holder approvals. Re-check when a club changes its mark or before extending the scope.",
+  "scope": "Team identification in fixture listings, results, standings, search suggestions, club pages and match score lines. No sponsor or promotional uses.",
+  "rights": "Marks belong to the respective clubs or rights holders. Availability from a data feed is not a licence. No individual approvals are claimed. To withdraw a mark, block its file key in club-mark.js, remove its file, and redeploy.",
   "files": [
     {
       "file": "/assets/fixtures/schalke.svg",
@@ -45,7 +45,7 @@
     },
     {
       "file": "/assets/fixtures/werder.svg",
-      "name": "브레멘",
+      "name": "베르더 브레멘",
       "sha256": "dcdcd84a9af8aa78ea7ec96fe65cb13d1f9cabf3c3f20704fef9741a5d475762",
       "basis": "Commons PD-textlogo classification, simple geometry or type",
       "reference": "https://commons.wikimedia.org/wiki/File:SV-Werder-Bremen-Logo.svg",
@@ -114,6 +114,1105 @@
       "basis": "Club press resources for editorial identification",
       "reference": "https://www.fcm.dk/presse/",
       "source": "https://www.fcm.dk/ — full colour SVG #Badge"
+    },
+    {
+      "file": "/assets/fixtures/espn-359.svg",
+      "name": "아스널",
+      "sha256": "81b1341264287c48fae6ada81ebeeea3891e02209018541090d96c683f3e2a60",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-382.svg",
+      "name": "맨체스터시티",
+      "sha256": "85331637aadcd0466e0e0df28f63365ac804a6ba41b5ba5e9f5c80b8bf716995",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-331.svg",
+      "name": "브라이턴",
+      "sha256": "11e18aeb5b990e9b8fb06389f67b7178684eac073291243aa483c1b786d1fbd9",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-364.svg",
+      "name": "리버풀",
+      "sha256": "b2c19d9cbedee7f6bb6c3b6dbed2610634e15d2fd932e0ea53504505d75d469e",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-337.svg",
+      "name": "브렌트퍼드",
+      "sha256": "8892887e88088c68bdf57691ef8fe2008c8d4ba5f719afed5ee88370735abffd",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-306.svg",
+      "name": "헐시티",
+      "sha256": "ea039d0bc74b786c1a9ee5e607c02e595583064f347e69cd8c3d45b6bd34fcfd",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-357.svg",
+      "name": "리즈",
+      "sha256": "d8a183a0139f019e623511cbda991a3d786fd393c9b8a2deb65f9c214670d0b0",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-363.svg",
+      "name": "첼시",
+      "sha256": "a66e84c1ad8dde331bad8f4f14170094a0f7dd5df978b082ff0b316b746ca7d0",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-362.svg",
+      "name": "애스턴 빌라",
+      "sha256": "ce8aefb23acff326a13039a14d8379fe22c3fcc5e78a72ee506570f9a00f7d41",
+      "source": "https://images.gc.avfcservices.co.uk/fit-in/350x350/95f571e0-9729-11f1-abe3-bbb7535ab5e7.png",
+      "basis": "Club identifier from Aston Villa FC / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-361.svg",
+      "name": "뉴캐슬",
+      "sha256": "61039db301875510b3a8310032dba8cb971e8a5d416fe5236b19dd6e92da2699",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-349.svg",
+      "name": "본머스",
+      "sha256": "5b1d68ff5f0a67116e49a3e34c61bbb4d07e1ffa80ce81b2f412251035a87710",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-367.svg",
+      "name": "토트넘",
+      "sha256": "1fd1bf381a405a0f707f379b206252778b0e1225e0a34b96d198e9fdb5415064",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-368.svg",
+      "name": "에버턴",
+      "sha256": "38c7ad4c3f7ed65bf8e92fc1b0eb26e2efaf88291ff7183f8a8f49f943995f0f",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-393.svg",
+      "name": "노팅엄 포리스트",
+      "sha256": "90f3ce6a74091022591a5a6859e47565b23aa14eee0a28915bb43d75df142ce5",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-388.svg",
+      "name": "코번트리",
+      "sha256": "fabb8401b43960337a1849b1aa497ce7b2185bbea485af365f4678737dfbec57",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-370.svg",
+      "name": "풀럼",
+      "sha256": "53f84f8b464cf8bb3a456022d53f304ff396cc106869483fd7f349d1b329c2b7",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-366.svg",
+      "name": "선덜랜드",
+      "sha256": "ac15cd579d9aca61db55d65359d80ef29d4c22a03e5b1ae007bec975b70276f8",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-373.svg",
+      "name": "입스위치",
+      "sha256": "979e59c0c24406b35e464a2918b2cbcd176979813439aff827d58c69b459482f",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-360.svg",
+      "name": "맨유",
+      "sha256": "1fe1872b6109c1e92bdd31e1dc2506b33ef296bc4761ef6dec3a54204ef48f5b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-384.svg",
+      "name": "크리스털 팰리스",
+      "sha256": "c7a38c917c383d92e82800bbf792c87cb030a4993d4df619f7cc27e93aa1c95d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-83.svg",
+      "name": "바르셀로나",
+      "sha256": "10091a1c1838212eab883eae047d62bb9f4ecf3f2aa55664929cd291608fb66b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-86.svg",
+      "name": "레알 마드리드",
+      "sha256": "3da1a4bf59f9e46d9ea4a8a626d74714cacf5499dea75c83c126dfec2de1eec6",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-1068.svg",
+      "name": "아틀레티코",
+      "sha256": "280f6d15dc25a801a0c966d1543f55cdf61ac05e1b2146701135e0a64f7301db",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-244.svg",
+      "name": "레알 베티스",
+      "sha256": "49bfb6cecd7a878f411fdc1f34f8abb23fa62dc4ef532c556ee9c133f2a1a890",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-243.svg",
+      "name": "세비야",
+      "sha256": "51042c8983add53852566b5f7a0cfcb64d7515fa2abdda0401cebf9a7ea0c46d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-89.svg",
+      "name": "레알 소시에다드",
+      "sha256": "b8cd0510ef8f008a27c7be0676e2a3ee8d77334c0e701b28ff0fe7ca876feac8",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-93.svg",
+      "name": "아틀레틱 빌바오",
+      "sha256": "51e10a61e30054887f52aacee12f0ac2ec17c4dd14e7c609cc0bf0e0895516f9",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-102.svg",
+      "name": "비야레알",
+      "sha256": "f11b745620c752e458a6c381f48e1163c331b982e8060ee4af06975bd2602873",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-96.svg",
+      "name": "알라베스",
+      "sha256": "886f5623cf46ab173fdd53872158997c8fbb04a506957b19f0a0cf29fc249e02",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-87.svg",
+      "name": "라싱 산탄데르",
+      "sha256": "3223ba26ea40eaba927e04a02b6f18edbaaf68fd4a10ccc4287959c3381467ec",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-90.svg",
+      "name": "데포르티보",
+      "sha256": "c35ec3107af5eab5323e0469d7f2eb909b9d45f8cdfc2a0772426571d658d5c9",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-97.svg",
+      "name": "오사수나",
+      "sha256": "376d25d6727f8690e02071703a50cd12d7a066842324f45b811aa21367e2ff94",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-88.svg",
+      "name": "에스파뇰",
+      "sha256": "701039b7f9984212bde4b2635635ebe9d414917d565d9d6917bee37a62ceb900",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-101.svg",
+      "name": "라요 바예카노",
+      "sha256": "eab62747216ca584beb1a351c23fcee2f8da854597576ea1ed008e04de06badf",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-94.svg",
+      "name": "발렌시아",
+      "sha256": "77b1359231a80e3db1d8ebfb353ec4012b3374ccd7b09c7ac30d4828e9a72eb1",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-85.svg",
+      "name": "셀타 비고",
+      "sha256": "10175e7949307046aba3ab11dc673304c44e26836ab59480b0bbb8d8b7df3c1f",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-1538.svg",
+      "name": "레반테",
+      "sha256": "b3a8bd17e0f2742c1384a9201d2a36a27707db941bba270a3375355a34f3b854",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-2922.svg",
+      "name": "헤타페",
+      "sha256": "b36f09ba1901a7fd823217bed366fcf123c5c11d873d8791baf3cb2699cdcbe1",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3751.svg",
+      "name": "엘체",
+      "sha256": "12f1ab1791b24b126cb66b1f4c5552798ee0a7ffe5dac4c471e69f09329530ec",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-99.svg",
+      "name": "말라가",
+      "sha256": "220393efa0da80d292e9ae79972a358563c4a9e5508d0b456ce7b9ab1bcbf68c",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/99.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-131.svg",
+      "name": "레버쿠젠",
+      "sha256": "49894bb8a08f6b9e55a40651a209cd2416775e0aae5cfaed3b4de7f1cf4a4dbe",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-126.svg",
+      "name": "프라이부르크",
+      "sha256": "2b1f2250fb11495117caafd5fa570cb2358133b45db0b8811673ed1d1565a35b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/126.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-11420.svg",
+      "name": "라이프치히",
+      "sha256": "069c0baa5cda0b73d4d5b97f077811a74644f7896f99cd8aeb037bdb9dc93db3",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-125.svg",
+      "name": "프랑크푸르트",
+      "sha256": "9bb5ae67bdce0cc77172be56d65c45433af9a140f08b584bf746c25d41645014",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-10388.svg",
+      "name": "엘버스베르크",
+      "sha256": "eda1002024978c5587d23d57585779cab32d627aa29b6a036fe1d0426a940eb2",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/10388.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3841.svg",
+      "name": "아우크스부르크",
+      "sha256": "00e0802c1d0048e5b487cbefe6adb2b1925c71fcce6f4c548b4af55a1577ea73",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3841.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-134.svg",
+      "name": "슈투트가르트",
+      "sha256": "27b8fd50f8ae15fc0c7c3398121ed12a53db35b18c9b003cd0be9ca3d595327c",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-122.svg",
+      "name": "쾰른",
+      "sha256": "cb184823b45bbd6cd9ac3b7e787bc32ce05f1a744283eaa5179012c69790785e",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/122.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3307.svg",
+      "name": "파더보른",
+      "sha256": "1f4f3b95e7061c4476ce97783de050988f704f87dfa969eda0b7b7dc6eebec80",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3307.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-598.svg",
+      "name": "우니온 베를린",
+      "sha256": "633c14f940253ed332715145b40750b0b7743905fb87b57d266f0a0bbfd5bd15",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/598.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-112.svg",
+      "name": "라치오",
+      "sha256": "a3ee1e31ea15bb77b9f27c0c957cd664baec6965108e2eb4b59ae300090b6a43",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-103.svg",
+      "name": "AC밀란",
+      "sha256": "56141ea8fb8c2d1139b3718b71c7770d19fdbd58a80d8ec1cd6bca24411652c9",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-104.svg",
+      "name": "AS로마",
+      "sha256": "7c1c4e41e2b33ab045df88139b1f7849c92ee76548a8faf9d9b346eec6523dcb",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-2572.svg",
+      "name": "코모",
+      "sha256": "06460252b9441c969b122bc18c79a60ea2de5377891f1aa7022fc2ac25fdbb9b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-4057.svg",
+      "name": "프로시노네",
+      "sha256": "2223f42843aeb742135cbacbc52a859207f88832b838ac68c7aace7c6bd49266",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-107.svg",
+      "name": "볼로냐",
+      "sha256": "899fae16b1fb118c12df44c1bd3f3bc7b8658c016f6765b11f74c5c53bc37e40",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/107.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-105.svg",
+      "name": "아탈란타",
+      "sha256": "23944f0c4d5a8a3ed74674c5ea598edca9165a818fff0611adc95f190d53f4ab",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/105.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3263.svg",
+      "name": "제노아",
+      "sha256": "b5ea99e2857b5a22750cdcab14eeeafc186af43ec91a16cfc6e45fdc5cb33690",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3263.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-2925.svg",
+      "name": "칼리아리",
+      "sha256": "70037c5cd8c6c8c8dc9b5490819060d693e6de0d87a120ae2b07799e67da21bc",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2925.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-239.svg",
+      "name": "토리노",
+      "sha256": "63e329304367d769b93a66e1a143c1ca9c985fcbfb02338a4ddd5746025dc723",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-4007.svg",
+      "name": "몬차",
+      "sha256": "0e6b2d4300b55aeba164873daab5474d269300bdbb5e0580dbd0859765c0d895",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/4007.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-113.svg",
+      "name": "레체",
+      "sha256": "f093618e16588bfc8ebb10152918701b959d67def399aa5feed51eae5a9413f8",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/113.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-109.svg",
+      "name": "피오렌티나",
+      "sha256": "036471662bd286b17dffbc6c79703f54b489112f93231cf202e59317cbc8b5ef",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/109.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3997.svg",
+      "name": "사수올로",
+      "sha256": "b4a7561b915e8d0677f331f14d53ebaf46c062e339b5e9a7f225b17d1c28fd51",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3997.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-115.svg",
+      "name": "파르마",
+      "sha256": "0c0eadc7e783c4638e82668340d86dc69e052b556517c70779212b5fa95f6418",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/115.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-17530.svg",
+      "name": "베네치아",
+      "sha256": "b910ef7ec0aa79b5a71299404c5df9c15a3b6f811a140adc926a092de2d81cee",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/17530.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-118.svg",
+      "name": "우디네세",
+      "sha256": "f25fb3c604545654bbcddcd008c8147a6fea3a96973ac07b8b015593455ce411",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/118.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-160.svg",
+      "name": "PSG",
+      "sha256": "951614e355977694a2320b6b2a9faffaa55ab7cce6437640bb694ce153c9c93d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-6851.svg",
+      "name": "파리FC",
+      "sha256": "befd75d8ad0e5c0c94e351f3298b63ff5d1fd7fc8f22c413e71a0b856416f134",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-167.svg",
+      "name": "리옹",
+      "sha256": "527a116467fa71d713e781d67f33c603778ddafba85810a2f421e6fba3d4046a",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/167.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-174.svg",
+      "name": "모나코",
+      "sha256": "1f3776a5e0b01af22bf4ed8cc2cc9e3c18c2d4eb6d94b2ac59c2616f9feffa19",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-169.svg",
+      "name": "렌",
+      "sha256": "dc513e028c70737da75ef46cdd16e62edc4a7ee2cb5c6696dfa05c09a5490789",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/169.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-166.svg",
+      "name": "릴",
+      "sha256": "b599bfdd38357565ae92f2cdaf5cd185a9f805e1a6506e2f7e2ad0847506609d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-273.svg",
+      "name": "로리앙",
+      "sha256": "b6cdd5fc573157a4bd3a0a9d8cad12906720037d2bf5711560b8cf75f8aa51e2",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-6997.svg",
+      "name": "브레스트",
+      "sha256": "42084fc5b76e538828dae9396c58a23e53cd75ff0aa07d4766938552a8cba990",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/6997.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-175.svg",
+      "name": "랑스",
+      "sha256": "736253c0885392fb700523cc3c81904f518ba554fa9b8f8851ba60da35d63679",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/175.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-2502.svg",
+      "name": "니스",
+      "sha256": "c7f66aae09a0d0d7cd1bb212387cbe2a169496aad8a780788e94ec5061ba561b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2502.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-179.svg",
+      "name": "툴루즈",
+      "sha256": "949386fae5ed71d166417460c1def8ca82b8739aa01ff678c90c845ceb3c6ab6",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/179.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-2697.svg",
+      "name": "르망",
+      "sha256": "91843b07650a2188a7e3c4ffb3fb5de521737ad4837d8a7d5d80c92a64ef98c0",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/2697.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-170.svg",
+      "name": "트루아",
+      "sha256": "83e61388151ad2be171ca8aab9b530443ebc066ed959dfac34290f0d1c5c8812",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/170.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-180.svg",
+      "name": "스트라스부르",
+      "sha256": "a04a1f2d5c5dbbda9edf81f1411e86077cb04aa669a52934f0bd82fe27518b9a",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/180.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-172.svg",
+      "name": "오세르",
+      "sha256": "ece4c8eb9c914e39a150bb381b5686cb6db3988e586bdbd4cf2116138a9ff950",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/172.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-7868.svg",
+      "name": "앙제",
+      "sha256": "d523bd04ab7f07d060069638df78645e9fe4e16e4a68e8c191752c7c206aacec",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/7868.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3236.svg",
+      "name": "르아브르",
+      "sha256": "e0fe14c4aeaea736a341e4078f6750fcbefc5154451fb046c5b0a7dd8e6202e7",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3236.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k09.svg",
+      "name": "FC서울",
+      "sha256": "e273d0f83d02d37794db08ac0826449bceaa3c094893a3c09fcba9ed16f17917",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K09@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k10.svg",
+      "name": "대전하나",
+      "sha256": "f7bbcfb1836d00ac25e42f7eb87d0002c3e2155de3d0257ef1c14923782587c7",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K10@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k01.svg",
+      "name": "울산HD",
+      "sha256": "91019d864ec6fa52e4812e4c1473edf230d48dff3e6e4925f9b105d6f1ff5510",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K01@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k21.svg",
+      "name": "강원FC",
+      "sha256": "0a754cebbf3dfb29afbe8824c84f2945d617649ea6022ceb2e22d02bb450cc70",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K21@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k05.svg",
+      "name": "전북현대",
+      "sha256": "4e4886327f355f8ef1672f503f50f2dbd4a0e388a27725a6278bea6ae4a6ae26",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K05@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k18.svg",
+      "name": "인천",
+      "sha256": "05e4fb2c4def55f975b087ca532b04c88f935a720e12245cfb88d7a1ea816a59",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K18@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k04.svg",
+      "name": "제주SK",
+      "sha256": "84a224ee625e6440c761af962bd0d6c670b781a4b8453da7b1a99716f8c1828c",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K04@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k27.svg",
+      "name": "FC안양",
+      "sha256": "8626c6055f971fc67d8d163bccd8a0149ad9b5bf8c702f3fa9b4e912e7740699",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K27@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k03.svg",
+      "name": "포항",
+      "sha256": "13b42062fe7e9600b7e22269f7f4c04c295bc95e1fd04535e0eb792d49f0e182",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K03@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k35.svg",
+      "name": "김천상무",
+      "sha256": "8519202e2895e86767898a745c4ca2b6d16a951d376dd6db43e598520b6d088d",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K35@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k26.svg",
+      "name": "부천FC",
+      "sha256": "a196d42c7b0cf66dc145897569942409cb8723894744c185d77d86810a55b6fa",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K26@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k22.svg",
+      "name": "광주FC",
+      "sha256": "98dceea263b9b135a7abb2c3027bdb4db998430b0447f4dfbcd4d3d57e64611a",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K22@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k02.svg",
+      "name": "수원 삼성",
+      "sha256": "9dabaaf4e4c55853746117c238d3c21979d52beefd32633d7a44122628ce47ce",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K02@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k29.svg",
+      "name": "수원FC",
+      "sha256": "dd0d9e725fcdfb64945ad7ceaf88165f908283708224e8cbaaa79535434da07c",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K29@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k31.svg",
+      "name": "서울 이랜드",
+      "sha256": "511f1362734a0085873ebc35e9b1f32d1d368b8988a9f0fca7bf9633f28b778e",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K31@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k17.svg",
+      "name": "대구FC",
+      "sha256": "a3233d3180f2a5aa542fa40ef1de2429a2f22bbbcf36ecd3c55942d0ffc432c9",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K17@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k39.svg",
+      "name": "화성FC",
+      "sha256": "cf22c66dd52124ff414d0d0d2ba23016d857910bb771805e0c047394cee15446",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K39@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k06.svg",
+      "name": "부산",
+      "sha256": "2732b7670be2bd87225f7ddc9bedf76361016f78ce2020096a85fcf5eed080e9",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K06@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k34.svg",
+      "name": "충남아산",
+      "sha256": "7a27881ea6fd2712b549066e6955c603fb0fa3f7c6106489cf0120e368a91c0e",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K34@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k36.svg",
+      "name": "김포",
+      "sha256": "1be73ef618c09474277eb9f70417dd2961be01fa4ac8d77464f71eda533756f7",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K36@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k08.svg",
+      "name": "성남",
+      "sha256": "2d175f691318ebbe2b651593ab61fc7b6d672ffe64da5aa0e0525ad19def0ddf",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K08@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k20.svg",
+      "name": "경남",
+      "sha256": "6252343a9d0896ff8536df0dd18ebd2f60441416c7a4ca13071e6e7239053dcd",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K20@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k40.svg",
+      "name": "파주",
+      "sha256": "abe4786d9c9caecd53a38b5e12d73400986dcb2908a8cfe3ece0d05ab67b33d1",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K40@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k38.svg",
+      "name": "천안",
+      "sha256": "80028f506443f504433349d6bc8c8cba4558e6fae989ecf2b35b6e9739747702",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K38@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k37.svg",
+      "name": "충북청주",
+      "sha256": "26d3d7f3c45d77354dd3ecbcdc7157804d433d6eab1ed4923e0a0bac80980303",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K37@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k42.svg",
+      "name": "용인",
+      "sha256": "8f404b3421ec9bcb174fa5268a7d009c37be70959f313afe07bc635b26969ec4",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K42@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k32.svg",
+      "name": "안산",
+      "sha256": "74a5f27692598bae520ce538bdf1916b72044f59c3ada411f282e0aad2c5eac2",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K32@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k07.svg",
+      "name": "전남",
+      "sha256": "d165045c592232158d9487e12a4cbfaed3a19f5e4c56c2ecdcda36ca661ddcf4",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K07@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/k41.svg",
+      "name": "김해",
+      "sha256": "27d2dd978e05b60829e51c85320812950406db1bfd529d237fe2123c7b031efe",
+      "source": "https://www.kleague.com/assets/images/emblem/emblem_K41@3x.png",
+      "basis": "Club identifier from K League / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-21812.svg",
+      "name": "세인트루이스 시티",
+      "sha256": "5719595d8d4cab16724b272e0393ba13cb31e5c8844bef99f8d67169bd2d0c9a",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21812.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-21610.svg",
+      "name": "이스트렐라 아마도라",
+      "sha256": "bbaf9fa1298985897e2566f309142dabef087f4377bfd518117a67092eda5838",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21610.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-20070.svg",
+      "name": "가지안테프",
+      "sha256": "87059654f1c6df6b4446c83091eeddcd936a3c85b64c1e79d8a5f973a6ea7bcf",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/20070.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-383.svg",
+      "name": "웨스트 브로미치",
+      "sha256": "08c36e8615b2c8e4e66d0ec5c6bb6cef7fd7cdcbd4a4d4da9b47ef9c8fcd9119",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/383.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-372.svg",
+      "name": "찰턴 애슬레틱",
+      "sha256": "ff6f748a4826b63508494e90c8c37e74e7ffe6ca0d0279c462d8cc22402a8aa7",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/372.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-258.svg",
+      "name": "하이버니언",
+      "sha256": "4d26fcc1bc4e2dc13842071478536770c6c610c5bb2aa40da48b345ef1b7b33f",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/258.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-385.svg",
+      "name": "포츠머스",
+      "sha256": "4dd84c0cc52cc55e5cb20a8e88bf896291f5b858ccfc84b0d4c3c438e38ee73d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/385.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-21581.svg",
+      "name": "카사 피아",
+      "sha256": "1b9032ad7d37aeb25153f64b05eaa1b77a8d5d82aeb9219ba8bc4eeb5a55835c",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21581.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-18966.svg",
+      "name": "LAFC",
+      "sha256": "b7b649af7ad0d0295eaeb688a028338aee602eff4b9550e9c31b39c1793f2271",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/18966.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-21300.svg",
+      "name": "샬럿 FC",
+      "sha256": "583899caec0376416b6ba6f772c555e3664eff12c963b1be33d56397dc8f315a",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/21300.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-17606.svg",
+      "name": "뉴욕 시티 FC",
+      "sha256": "44e8a63d6f0c176fb772d435a3cdc396aee08e80458f6b113705842e30965002",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/17606.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-182.svg",
+      "name": "시카고 파이어",
+      "sha256": "a3c83b7845313b505ba11422a13e430d07ee786b8945c3f9db4386a4b8cdeb03",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/182.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-22529.svg",
+      "name": "샌디에이고 FC",
+      "sha256": "fd1e3a6267301ec49b7689939c39315bb31e2a7a4b5ca5157f6e7d461fd0ac83",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/22529.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-437.svg",
+      "name": "FC 포르투",
+      "sha256": "94a6263d342eecaca12d2c393f8034213ace833e939d59c94605ead01e69bdfd",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-12698.svg",
+      "name": "파말리캉",
+      "sha256": "ea5857c2025d636f53daff4b8f057e5920897aafb0de97f70664554a22f78d8c",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/12698.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3472.svg",
+      "name": "CD 나시오날",
+      "sha256": "414d0b5a735252153444d210f762b78ed5637ea28f92e4ee45d1b5983edfbfac",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-606.svg",
+      "name": "베스테를로",
+      "sha256": "2850e609f5d3ba03999ae87e8f180f66d92bdfbb1c8082c3d5c29f76630e1f7e",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/606.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3611.svg",
+      "name": "헨트",
+      "sha256": "3719a4aa3a30e4151a2e8889999eee75d9d5c570922757c9df9250ee9da89a43",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3611.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-1895.svg",
+      "name": "베식타시",
+      "sha256": "f15b582992a52169e590e69ec6eac77b1b895ba61069b440266f970faef004f8",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/1895.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-7656.svg",
+      "name": "리제스포르",
+      "sha256": "c49a64daaf1ffed906dfc1a9874161347112d389860826c3bf7d4a778aea352d",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/7656.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-336.svg",
+      "name": "스토크 시티",
+      "sha256": "14e0582ab9ffe374ae157cccc69dda1b27c5a87e230822ef214aa840a5dee4b9",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-379.svg",
+      "name": "번리",
+      "sha256": "f154d5f3711bc7c1c0676602f2e9759bb07ca52480aae04d615c4b4f8ea41139",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-570.svg",
+      "name": "클럽 브뤼헤",
+      "sha256": "e4b8b30102860325234eaf41a3fb931f428dec9ed275285706e140727481c8f3",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/570.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-5807.svg",
+      "name": "위니옹 생질루아즈",
+      "sha256": "c9851705f76053caee4d5c4b3cb14035c3912bae115f530984841ffdc6af46f2",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/5807.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-318.svg",
+      "name": "스완지 시티",
+      "sha256": "2ee7bfcde578ad0bc6c735ce6c92359261ac345b01b7d60d585d5d2729707060",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/318.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-394.svg",
+      "name": "프레스턴 노스 엔드",
+      "sha256": "c5c4f633e027153436a99226c9c96b431ee76c3d4fd724a2f760998dc1d7a380",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/394.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-257.svg",
+      "name": "레인저스",
+      "sha256": "48d8ac0a85c3f640570240ebc1c552ae622c43a23646b528d9c77b8b9303c9a0",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/257.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-262.svg",
+      "name": "하츠",
+      "sha256": "a8d36ab3a4d5d04113c12ca6a37a723ed21540b772fb7b3ddce14f87b5bfb2d6",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/262.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-256.svg",
+      "name": "셀틱",
+      "sha256": "073065cb8ce9e4672002869e4511d1f7914d455e2379f0604bc8c8a77322847e",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-263.svg",
+      "name": "애버딘",
+      "sha256": "fb5b3fbec88f5f921f4ab3e6c79440dade66f65cf356a4c5e4f775b7d3a37447",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/263.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-392.svg",
+      "name": "버밍엄 시티",
+      "sha256": "2e2b97b5b0605ffd2b6869e4f6bd8798ea447b5aefb0d695e767b559cc9b9161",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-371.svg",
+      "name": "웨스트햄 유나이티드",
+      "sha256": "fddf43ad93abf56bd08ed6c612a2953699f4bfa20405ebcff98cafff06fbb22b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-997.svg",
+      "name": "트라브존스포르",
+      "sha256": "7501597a578bbffbf75a016c5cc110a052bcd570e630525596276295bf03e9aa",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/997.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-3696.svg",
+      "name": "모레이렌스",
+      "sha256": "001aaa5177e5947f5c29368d7c91a73adb5bf2f7488aa0ba827a3f80b0d99e95",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10243.svg",
+      "name": "FC 취리히",
+      "sha256": "2e2bc92374c65900829ea127ee866dd94345a02b86af2ee2f7f6c7477d6e1605",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10243.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8044.svg",
+      "name": "오모니아 니코시아",
+      "sha256": "a8715c1b70f4ddfb3f18b448aec1791550d4ad67b466580198bbb3044cf73738",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8044.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm480291.svg",
+      "name": "이베리아 1999",
+      "sha256": "7fd6656696ab42857882392e56dfae60708b5b1a69fe59bc59b37f61ab2a9034",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/480291.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8391.svg",
+      "name": "코펜하겐",
+      "sha256": "8a59c302def49ac4f2dbecc24d6275b4e0d3b5127da2959d3a9644945429ff0c",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8391.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm474525.svg",
+      "name": "아로사 SC",
+      "sha256": "95b87560d3d2b0bf0f7d43372a90d7a18ad15e8939a43e049045d16757dcfde0",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/474525.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9771.svg",
+      "name": "우니앙 레이리아",
+      "sha256": "e8e9c755e26dba020f7429a47e72387f6bfd82516854795cf939208c18d5f0cb",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9771.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm7966.svg",
+      "name": "에스키셰히르스포르",
+      "sha256": "fab9c0e8694853e69b1466ae6597b59802c2a7b0571deeef2923fe88658abe2a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/7966.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10199.svg",
+      "name": "루체른",
+      "sha256": "5a8312813099313760822624a8ffc422b51538e3fa28c1f830f9587d3ce0f9a6",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10199.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8687.svg",
+      "name": "츠르베나 즈베즈다",
+      "sha256": "37c044e65f61ea0c6861d18b999c95c2ccb1e1db844cca687e63593714ccd647",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8687.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10154.svg",
+      "name": "하이두크 스플리트",
+      "sha256": "2e52dc385b7390e23cc324aab24783bf1468f4edf9ddd7bce762c13e801eae27",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10154.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
     }
   ]
 }

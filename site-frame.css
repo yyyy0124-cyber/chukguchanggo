@@ -185,3 +185,7 @@ html body.cc-site #cc-head #gs-out .finder-recent30 button:last-child{font-size:
 html body.cc-site #cc-head #gs-out .finder-recent30 button:hover{background:var(--cc-soft)}
 html body.cc-site #cc-head #gs-out .discovery-result{background:transparent}
 html[data-theme=dark] body.cc-site.cc-tools footer .shell p{color:var(--cc-sub)}
+
+html body.cc-site #cc-head #gs-out .search-crest32{display:grid;place-items:center;width:42px;height:42px;flex:none}
+html body.cc-site #cc-head #gs-out .search-crest32 img{display:block;position:static!important;width:26px!important;height:26px!important;object-fit:contain!important;border-radius:0!important;transform:none!important;margin:0}
+html[data-theme=dark] body.cc-site #cc-head #gs-out .search-crest32 img:is([src$="/espn-367.svg"],[src$="/espn-318.svg"],[src$="/espn-392.svg"],[src$="/midtjylland.svg"]){outline:2px solid #fff;border-radius:4px!important;background:white}

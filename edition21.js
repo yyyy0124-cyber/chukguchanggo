@@ -168,7 +168,7 @@
       d.append(el('small',future?when.slice(11,16):tag||'종료'))
       const teamCell=team=>{
         const b=el('b')
-        if(future&&window.ccMark?.match)b.innerHTML=window.ccMark.match(team)
+        if(window.ccMark?.match)b.innerHTML=window.ccMark.match(team)
         b.append(document.createTextNode(team))
         return b
       }

@@ -53,7 +53,7 @@ function participants(g,personal=false){
  const clock=(g,now)=>`<time datetime="${h(g.kickoff)}">${day(g.date,now)} <b>${g.time}</b></time>`
  const versus=g=>h(g.p.club)+' <span>vs</span> '+h(g.opponent)
  function matchup(home,away,score){
-  const badge=score?window.ccMark:(window.ccMark?.match||window.ccMark)
+  const badge=window.ccMark?.match||window.ccMark
   const side=t=>`<div>${badge?.(t)||''}<strong>${h(t)}</strong></div>`
   return `<div class="duel28">${side(home)}<b>${h(score||'VS')}</b>${side(away)}</div>`
  }

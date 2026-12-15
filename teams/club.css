@@ -92,3 +92,15 @@ body.cc-site main .club-story30{display:block;border-top:1px solid var(--cc-line
 body.cc-site main :is(.club-story30,.profile30):hover{color:var(--cc-key)}
 html body.cc-site main[data-team] .intro.cc-title .club-record30 span{color:#c5dfd9!important;font-size:13px!important}
 html body.cc-site main[data-team] .intro.cc-title>.club-head30 a.club-source30{font-size:12px!important;color:#d9f0e8!important}
+
+html body.cc-site main[data-team] .intro.cc-title:has(.club-record30)>:is(h1,p,span){max-width:100%}
+html body.cc-site main[data-team] .intro.cc-title h1:has(.shield30){display:flex!important;gap:10px;align-items:center;line-height:1.35}
+html body.cc-site main[data-team] .shield30{display:inline-flex;align-items:center;flex:none;line-height:1}
+html body.cc-site main[data-team] .intro .shield30 :is(.fixture-mark31,.club-mark){--slot:28px;--size:26px}
+html body.cc-site .directory .club-tile30 b{display:flex;align-items:center;gap:8px;padding-right:33px;min-height:38px}
+html body.cc-site .directory .club-tile30 a .shield30{height:auto;margin:0}
+html body.cc-site .directory .club-tile30 b .fixture-mark31{--slot:24px}
+@media(max-width:540px){
+ html body.cc-site .directory .club-tile30 b{flex-direction:column;align-items:flex-start;gap:9px;padding-right:0}
+ html body.cc-site .directory .club-tile30 a .shield30{height:31px}
+}

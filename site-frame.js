@@ -115,7 +115,29 @@
     }
     window.addEventListener('resize',()=>{if(!out.hidden)open(true)})
     const marks={"arsenal":["ARS","#c3243a","#fff"],"atletico":["ATM","#c3243a","#fff"],"augsburg":["FCA","#c3243a","#fff"],"barcelona":["BAR","#152e57","#e4354c"],"bayern-munich":["FCB","#c3243a","#fff"],"besiktas":["BJK","#212935","#fff"],"birmingham-city":["BIR","#1653ad","#fff"],"celtic":["CEL","#078653","#fff"],"chelsea":["CHE","#1653ad","#fff"],"club-brugge":["CLU","#1957a1","#ffd643"],"gladbach":["BMG","#078653","#fff"],"grasshopper":["GCA","#1653ad","#fff"],"lafc":["LAFC","#212935","#fff"],"liverpool":["LIV","#c3243a","#fff"],"mainz-05":["M05","#c3243a","#fff"],"man-city":["MCI","#1979ad","#c1f0ff"],"man-utd":["MUN","#c3243a","#fff"],"midtjylland":["FCM","#23262f","#e02e47"],"nacional":["NAC","#f3f6f8","#1c3452"],"porto":["FCP","#1653ad","#fff"],"rangers":["RAN","#1653ad","#fff"],"real-madrid":["RMA","#f3f6f8","#1c3452"],"red-star-belgrade":["CZV","#c3243a","#fff"],"schalke-04":["S04","#1653ad","#fff"],"stoke-city":["STK","#c3243a","#fff"],"swansea-city":["SWA","#212935","#fff"],"tottenham":["TOT","#f3f6f8","#1c3452"],"westerlo":["WES","#ffd046","#1e252e"]}
-    let pending=false, catalog
+    let pending=false, catalog, clubScript
+    function clubImage(face,id){
+      // The shared search also runs on pages without a fixture list.
+      if(!window.ccMark?.searchURL&&!clubScript){
+        clubScript=new Promise(resolve=>{
+          const script=document.createElement('script')
+          script.src='/club-mark.js?v=32'
+          script.onload=script.onerror=()=>resolve()
+          document.head.append(script)
+        })
+      }
+      Promise.resolve(clubScript).then(()=>{
+        const src=window.ccMark?.searchURL?.(id)
+        if(!src||!face.isConnected)return
+        const img=make('img')
+        img.alt='';img.decoding='async';img.width=26;img.height=26
+        img.onload=()=>{
+          face.className='search-crest32'
+          face.replaceChildren(img)
+        }
+        img.src=src
+      })
+    }
     function icon(item){
       const id=item.id.replace(/^(player|club)-/,'')
       const face=make('span','','finder30')
@@ -126,6 +148,7 @@
         face.style.setProperty('--team',color)
         face.style.setProperty('--accent',trim)
         face.append(make('i',name))
+        clubImage(face,id)
       }else if(item.kind==='player'&&/^player-[a-z-]+$/.test(item.id)&&['해외파','경기 일정'].includes(item.category)&&id!=='korean'){
         face.textContent=item.title.slice(0,2)
         catalog??=window.ccPhotoCatalog||fetch('/player-photos/catalog.json').then(r=>r.json()).catch(()=>({}))

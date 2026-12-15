@@ -29,3 +29,13 @@ html body.story28 main article .goal{grid-template-columns:1fr 62px 1fr;gap:8px;
 }
 html body.cc-detail.cc-reader.story28 main>article header section[aria-label]>small{color:#c8f3e4}
 html body.story28 article figure[data-art=palace] figcaption{top:auto;bottom:8px;left:8px;right:auto}
+
+html body.story28 main article :is(.final>b,.score>div>span):has(.fixture-mark31){display:flex;align-items:center;align-self:center;justify-content:center;gap:7px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+html body.story28 main article :is(.final>b,.score>div>span) .fixture-mark31{--slot:25px}
+@media(max-width:540px){
+ html body.story28 main article :is(.final>b,.score>div>span) .fixture-mark31{--slot:21px}
+ html body.story28 main article :is(.final>b,.score>div>span):has(.fixture-mark31){gap:5px}
+}
+@media(max-width:359px){
+ html body.story28 main article :is(.final>b,.score>div>span):has(.fixture-mark31){flex-direction:column;font-size:13px}
+}

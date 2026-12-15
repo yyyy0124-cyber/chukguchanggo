@@ -3,7 +3,7 @@
  if(!article)return
  const score=article.querySelector('.final')
  for(const club of article.querySelectorAll('.final>b,.score>div>span')){
-  if(window.ccMark)club.insertAdjacentHTML('afterbegin',ccMark(club.textContent))
+  if(window.ccMark)club.insertAdjacentHTML('afterbegin',(ccMark.match||ccMark)(club.textContent.trim()))
  }
  if(score){
   const panel=score.parentElement

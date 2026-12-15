@@ -14,7 +14,7 @@
  }
  const mark=name=>{
   const wrap=node('span','shield30')
-  if(window.ccMark)wrap.innerHTML=ccMark(name)
+  if(window.ccMark)wrap.innerHTML=(ccMark.match||ccMark)(name)
   return wrap
  }
  const id=main.dataset.team,hero=main.querySelector('.intro')
@@ -24,7 +24,7 @@
    const key=card.pathname.split('/')[2],c=clubs[key]
    if(!c)continue
    const wrap=node('div','club-tile30')
-   card.before(wrap);wrap.append(card,follow.star(key,true));card.prepend(mark(c.name))
+   card.before(wrap);wrap.append(card,follow.star(key,true));card.querySelector('b')?.prepend(mark(c.name))
   }
   const list=node('div','saved30')
   const render=()=>{
@@ -38,7 +38,7 @@
  const c=clubs[id]
  if(!c||!hero)return
  const sign=mark(c.name)
- hero.prepend(sign)
+ hero.querySelector('h1')?.prepend(sign)
  const line=node('div','club-head30'),record=node('div','club-record30')
  hero.append(record,line)
  const source=link(c.source,'','club-source30')
