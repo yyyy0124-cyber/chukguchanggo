@@ -31,17 +31,55 @@
       /(?:충격|경악|발칵|난리|초대박|소름|대반전|입이쩍|믿기지않는|실화냐).{0,65}(?:그이유[는가]?|누구[일까]*|이것|무슨일[이가]?|알고보니|결국|이럴수가)[…?!！.]*$/.test(t) ||
       /(?:충격|경악|초대박|발칵|대반전)[?!！]{3,}/.test(t)
   }
-  function blocked(article) {
-    if(bait(article.title||article.t))return true;
-    const text = [article.title||article.t,article.category,article.tag,article.summary]
-      .join(' ').normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff·‐‑–—-]/g,'');
-    return /토토티비|비치발리볼|한국배구연맹|정관장레드|우리카드한성정|프로야구|메이저리그야구|MLB리그|메이저리거|홈런|선발투수|마운드|3점슛|덩크슛|NBA리그|프로당구|배드민턴|아이스하키|핸드볼리그|테니스대회|격투기|UFC대회|배구|브이리그|V리그|KOVO|FIVB|volleyball|VNL대회|세트스코어|세트포인트|서브에이스|블로킹|아웃사이드히터|아포짓|미들블로커|풀세트|김연경|허수봉|모마바소코|빅스톰|우리카드우리WON|도로공사하이패스|스파이크서브|세터진|서브득점|흥국생명|현대캐피탈|페퍼저축은행|OK저축은행|OK금융그룹|KB손해보험|대한항공점보스|한국전력빅스톰|정관장레드스파크스|GS칼텍스|IBK기업은행|현대건설힐스테이트|핑크스파이더스|야구|농구|골프|프로농구|KBO리그|WKBL|프로테니스/i.test(text)
-      || /\/(?:volley(?:ball)?|baseball|basketball|kovo|v-league)(?:[/?#.]|$)/i.test(article.url||article.l||article.href||article.link||'');
+  // A feed label, a publisher or a match result alone is not evidence of football.
+  const otherSport = /족구|족볼|풋살|비치사커|비치축구|플래그풋볼|미식풋볼|가상축구|e축구|축구게임|FC온라인|FC모바일|세팍타크로|풋발리|풋볼테니스|미식축구|호주식축구|럭비|테니스|탁구|스쿼시|피클볼|배드민턴|당구|볼링|게이트볼|소프트볼|크리켓|라크로스|플로어볼|하키|수구대회|수구대표팀|수구리그|수구선수|카바디|피구대회|배구|야구|농구|골프|복싱|권투|킥복싱|격투기|태권도|유도대회|유도대표팀|레슬링|주짓수|펜싱|씨름|양궁|역도대회|사격대회|사이클대회|경륜|경마|쇼트트랙|스피드스케이팅|피겨스케이팅|스키점프|알파인스키|스노보드|컬링|봅슬레이|스켈레톤|육상대회|육상선수|마라톤|철인3종|수영대회|수영선수|다이빙대회|리그오브레전드|e스포츠|스타크래프트|발로란트|카트라이더|롤드컵|모터스포츠|포뮬러원|바둑대회|올해의스포츠선수|스포츠스타[0-9]+위|스포츠선수[0-9]+위|스포츠인[0-9]+위/i;
+  const otherNames = /\b(?:jo[kc][ -]?gu|jokgoo|foot[ -]?volley|futnet|sepak[ -]?takraw|baseball|basketball|softball|volleyball|badminton|tennis|ping[ -]?pong|golf|hockey|handball league|cricket|rugby|american football|college football|australian rules|gridiron|super bowl|boxing|wrestling|mma|ufc|formula[ -]?1|e[ -]?sports?|mlb|kbo|nba|wnba|kbl|wkbl|nfl|nhl|pga|lpga|pba|lpba|kovo|fivb|lck|lpl|vnl)\b/i;
+  function clean(value) {
+    return String(value||'').normalize('NFKC').replace(/<[^>]*>/g,' ')
+      .replace(/&(?:nbsp|thinsp|shy|zwnj|zwj);/gi,' ')
+      .replace(/&#(x[\da-f]+|\d+);/gi,(_,v)=>{
+        const code = /^x/i.test(v) ? parseInt(v.slice(1),16) : Number(v);
+        return code<=0x10ffff ? String.fromCodePoint(code) : ' ';
+      }).replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g,'');
   }
+  function articleURL(article){
+    const raw = article.url||article.l||article.href||article.link||'';
+    try { return decodeURIComponent(raw); } catch (_) { return String(raw); }
+  }
+  function blocked(article) {
+    if(!article || bait(clean(article.title||article.t)))return true;
+    if(/\/(?:volley|v-league|vleague|other-sports|general-sports|esports|football-american)(?:[/?#.]|$)/i.test(articleURL(article)))return true;
+    const fields = [article.title,article.t,article.category,article.categories,article.tag,article.cat,
+      article.summary,article.description,article.sport,article.source,article.src,article.from,articleURL(article)];
+    return fields.some(value=>{
+      if(!value)return false;
+      const words=clean(value).replace(/[_/·‐‑–—-]/g,' ');
+      const text=words.replace(/[\s\p{P}\p{S}]+/gu,'');
+      if(otherSport.test(text)||otherNames.test(words)||/(?:^|[^가-힣])이스포츠/.test(words))return true;
+      if(/\b(?:v league|afl|major league baseball|table tennis|water polo|ice hockey|futsal|australian football|gaelic football|flag football|football tennis)\b/i.test(words))return true;
+      if(/^(?:volley|handball|vleague|jokgu|footvolley)$/i.test(text))return true;
+      // Keep football handball decisions and penalty reports.
+      if(/핸드볼/i.test(text)||/\bhandball\b/i.test(words)){
+        if(!/핸드볼(?:로|반칙|파울|판정|논란|페널티|여부|규정|PK|VAR)|(?:페널티킥|PK|VAR).*핸드볼|handball (?:penalty|decision|appeal|offence)/i.test(text+' '+words))return true;
+      }
+      return /토토티비|비치발리볼|한국배구연맹|정관장레드|우리카드한성정|메이저리거|홈런|선발투수|마운드|3점슛|덩크슛|핸드볼리그|브이리그|V리그|세트스코어|세트포인트|서브에이스|블로킹|아웃사이드히터|아포짓|미들블로커|풀세트|김연경|허수봉|모마바소코|빅스톰|우리카드우리WON|도로공사하이패스|스파이크서브|세터진|서브득점|흥국생명|현대캐피탈|페퍼저축은행|OK저축은행|OK금융그룹|KB손해보험|대한항공점보스|한국전력빅스톰|정관장레드스파크스|GS칼텍스|IBK기업은행|현대건설힐스테이트|핑크스파이더스/i.test(text);
+    });
+  }
+  const competitions = /축구|(?:K[1-7]?|WK|J[123]?)\s*리그|K[ -]?League|프리미어\s*리그|라리가|프리메라리가|분데스리가|세리에\s*A|프랑스\s*리그\s*1|챔스|유로파리그|발롱도르|코파\s*아메리카|대한축구협회|한국프로축구연맹|\b(?:FIFA|UEFA|KFA|EPL|MLS|UCL|UEL|soccer|football|premier league|bundesliga|la ?liga|serie a|ligue 1)\b/i;
+  const sides = /전북\s?현대|울산\s?HD|FC\s?서울|서울\s?이랜드|수원\s?(?:삼성|FC)|포항\s?스틸러스|대전\s?하나|강원\s?FC|대구\s?FC|인천\s?유나이티드|제주\s?SK|광주\s?FC|김천\s?상무|부천\s?FC|용인\s?FC|성남\s?FC|(?:안양\s?FC|FC\s?안양)|부산\s?아이파크|김포\s?FC|천안\s?시티|충남\s?아산|충북\s?청주|경남\s?FC|전남\s?드래곤즈|화성\s?FC|안산\s?그리너스|토트넘|맨유|맨시티|맨체스터\s?(?:시티|유나이티드)|아스널|아스날|첼시|아틀레티코|바이에른|도르트문트|인터\s?밀란|유벤투스|AC\s?밀란|레알\s?마드리드|파리\s?생제르맹|레인저스|셀타\s?비고|아탈란타|베식타시|\b(?:LAFC|PSG|tottenham|arsenal|chelsea|manchester (?:city|united)|real madrid|bayern|juventus)\b/i;
+  const play = /골키퍼|골대|골문|자책골|멀티골|결승골|동점골|선제골|프리킥|페널티킥|승부차기|오프사이드|해트트릭|골든부트|클린시트|스트라이커|미드필더|센터백|풀백|윙백|살라흐|벨링엄|비니시우스|해리\s?케인|음바페|호날두|홀란드|리오넬\s?메시|모레노호|홍명보|손흥민|이강인|황희찬|오현규|\b(?:hat.trick|offside|goalkeeper|midfielder|striker|messi|ronaldo|mbapp[eé]|haaland)\b/i;
+  const context = /\b(?:debut|scores?|training|transfers?|signs?|contract|loan|goals?|match|starts?|manager|season)\b|감독|우승|경기|무승부|역전|승리|패배|선발|교체|출전|결장|합류|훈련|부상|명단|이적|영입|계약|임대|리그|득점|도움|골|시즌|공격|수비|그라운드|승격|강등|풀타임|벤치|대표팀|유니폼|은퇴|더비|리그컵|구단|[0-9]\s*[-:–]\s*[0-9]/i;
   function football(article) {
-    if (blocked(article)) return false;
-    const title = String(article.title||article.t||'').normalize('NFKC').replace(/ - [^-]+$/,'');
-    return foreignTopic.test(title.replace(/월드컵|world cup|메시지|허리케인/gi,"")) || /축구|K\s?리그|J\s?리그|프리메라리가|챔스|유로파리그|FC서울|울산HD|득점왕.*골|골키퍼|멀티골|해트트릭|프리킥|페널티킥|결승골|동점골|선제골|이적료.*유로|손흥민|이강인|오현규|황희찬|음바페|홀란드|비니시우스|벨링엄|살라흐|해리\s?케인|아스널|맨체스터|리버풀|바이에른|도르트문트|인터밀란|유벤투스|AC밀란|나폴리|아틀레티코|브라이턴|뉴캐슬|프리미어리그|soccer|football|premier league|bundesliga|laliga/i.test(title);
+    if(blocked(article))return false;
+    const title=clean(article.title||article.t).replace(/^(?:\s*\[(?:해외축구|국내축구|축구|스포츠)\])+\s*/g,'').replace(/\s+[-|｜]\s+[^|]{1,24}$/,'').trim();
+    if(!title)return false;
+    if(/\d+\s*(?:득점|점슛|리바운드|세트|블록슛)/.test(title)&&!competitions.test(title))return false;
+    if(competitions.test(title)||sides.test(title)||play.test(title))return true;
+    const subject=title.replace(/메시지|허리케인|리그\s*1|월드컵|world cup|챔피언스\s*리그|champions league/gi,'');
+    if(context.test(title)&&(players.test(subject.replace(/한국\s?선수/g,''))||foreignTopic.test(subject)))return true;
+    // Only an explicit football section can disambiguate a generic match headline.
+    const url=articleURL(article).split(/[?#]/)[0];
+    return context.test(title)&&/\/(?:football|soccer|futbol|calcio|kfootball|wfootball)\//i.test(url);
   }
   function classify(article) {
     if (blocked(article)) return {korean:false, domestic:false, intl:false, transfer:false, national:false};
@@ -66,9 +104,9 @@
   }
   function select(articles, filter, limit = 4) {
     const seen=new Set();
-    const rows = articles.filter(n=>!blocked(n)).map(article => ({...article, topics:classify(article)}));
+    const rows = articles.filter(football).map(article => ({...article, topics:classify(article)}));
     return rows.filter(n => filter === 'all' || (n.topics[filter] === true && !(filter === 'domestic' && n.topics.national))).sort((a,b) =>
-      (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || a.title.localeCompare(b.title,'ko')
+      (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || String(a.title||a.t).localeCompare(b.title||b.t,'ko')
     ).filter(n=>!duplicate(seen,n.title||n.t)).slice(0,limit);
   }
   return {classify,select,blocked,football,headline,duplicate};

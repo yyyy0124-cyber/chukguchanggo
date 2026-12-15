@@ -1591,14 +1591,17 @@ function rss2json(u){
       return j.items.map(function(it){
         var imgMatch=/<img[^>]*src="([^"]+)"/i.exec(it.description||"");
         var dimg=imgMatch ? imgMatch[1] : "";
-        return {t:it.title||"",summary:String(it.description||"").replace(/<[^>]*>/g," ").slice(0,400),l:it.link||"",d:Date.parse(String(it.pubDate||"").replace(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)$/,"$1T$2Z")),
+        return {t:it.title||"",categories:it.categories,summary:String(it.description||"").replace(/<[^>]*>/g," ").slice(0,400),l:it.link||"",d:Date.parse(String(it.pubDate||"").replace(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)$/,"$1T$2Z")),
           img:(it.thumbnail||(it.enclosure&&it.enclosure.link)||dimg||""),tag:""};
-      }).filter(function(n){return n.t&&n.l&&notWomen(n);});
+      }).filter(function(n){return n.t&&n.l&&notWomen(n, u.indexOf("https://www.youtube.com/feeds/")===0);});
     });
 }
 // 🚫 여자축구 전면 제외 — 모든 수집 경로(rss2json·직접 XML·언론 발췌) 공통 적용
 var WOMEN_RE=/women|wsl\b|nwsl|female|ladies|\bgirls?\b|f[ée]?men[ií]|feminin|frauen|femenil|lioness|matildas|uswnt|w-league|\bshe\b|\bher\b|여자|위민|우먼|putellas|bonmat[ií]|batlle|aitana|caldentey|parall?uelo|\bpajor\b|miedema|hegerberg|katoto|oberdorf|\bgwinn\b|earps|\bhampton\b|\brusso\b|toone|\bhemp\b|stanway|wiegman|bompastor|chawinga|\bgirma\b|rodman|macario|\bdiani\b|graham hansen|le sommer|wubben|shemanina|바틀레|푸테야스|본마티|아이타나|wk리그|여성\s?축구|여자부|여심|위민스|지소연|이금민|케이시 페어|추효주|문미라|손화연/i;
-function notWomen(n){return !!window.SGNewsFilters && !SGNewsFilters.blocked(n) && (!/^https?:\/\/news\.google\.com\//i.test(n.l)||SGNewsFilters.football(n)) && !WOMEN_RE.test((n.t||"")+" "+(n.l||""));}
+function notWomen(n, video){
+  if(!window.SGNewsFilters || WOMEN_RE.test((n.t||"")+" "+(n.l||""))) return false;
+  return video ? !SGNewsFilters.blocked(n) : SGNewsFilters.football(n);
+}
 function scheduleHourly(fn,minutes){ // 지정한 분 간격의 경계 +10초에 갱신
   minutes=minutes||10;
   (function arm(){
@@ -1758,7 +1761,7 @@ function parseRss(txt,tag){
   var xml=new DOMParser().parseFromString(txt,"text/xml");
   return [].slice.call(xml.querySelectorAll("item")).map(function(it){
     var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
-    return {t:g("title"),summary:g("description").replace(/<[^>]*>/g," ").slice(0,400),l:g("link"),d:new Date(g("pubDate")||Date.now()).getTime(),img:rssImg(it),tag:tag};
+    return {t:g("title"),category:g("category"),summary:g("description").replace(/<[^>]*>/g," ").slice(0,400),l:g("link"),d:new Date(g("pubDate")||Date.now()).getTime(),img:rssImg(it),tag:tag};
   }).filter(function(n){return n.t&&n.l&&(/football|soccer/i.test(n.l)||/[가-힣]/.test(n.t))&&notWomen(n);});
 }
 
@@ -1806,7 +1809,7 @@ function newsScore(n){
   return s;
 }
 function mixHomeNews(){
-  var all=HOME_INTL.concat(HOME_KR,HOME_NT);
+  var all=HOME_INTL.concat(HOME_KR,HOME_NT).filter(function(n){return window.SGNewsFilters && SGNewsFilters.football(n);});
   if(!all.length) return;
   var seen=new Set();
   all=all.filter(function(n){if(seen.has(n.l)||seen.has(n.t))return false;seen.add(n.l);seen.add(n.t);return true;});
@@ -1989,7 +1992,10 @@ function loadKNews(){
         var xml=new DOMParser().parseFromString(txt,"text/xml");
         return [].slice.call(xml.querySelectorAll("item")).slice(0,6).map(function(it){
           var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
-          return toRow(g("title"),g("link"),new Date(g("pubDate")||Date.now()).getTime());
+          var row=toRow(g("title"),g("link"),new Date(g("pubDate")||Date.now()).getTime());
+          row.category=g("category");
+          row.summary=g("description").replace(/<[^>]*>/g," ").slice(0,400);
+          return row;
         }).filter(function(n){return n.t&&n.l&&notWomen(n);});
       });
     });

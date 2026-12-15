@@ -32,7 +32,12 @@
   });
 
   const roundup = document.getElementById('world-roundup');
-  const stories = roundup ? [...roundup.querySelectorAll('a[data-source]')].map(a => ({
+  const stories = roundup ? [...roundup.querySelectorAll('a[data-source]')].filter(a=>{
+    const keep=filters?.football({title:a.querySelector('b')?.textContent,href:a.href,
+      summary:a.querySelector('span')?.textContent,source:a.dataset.source});
+    if(!keep)a.remove();
+    return keep;
+  }).map(a => ({
     t:a.querySelector('b').textContent, l:a.href, src:a.dataset.source, category:'intl', world:true,
     d:Date.parse(roundup.dataset.date+'T00:00:00+09:00'), dayOnly:roundup.dataset.date
   })) : [];
@@ -47,7 +52,7 @@
   function currentNews() {
     const seen = new Set();
     return stories.concat(archive,live).map(normalise).filter(n => {
-      if (filters.blocked(n) || (!n.archive && !n.world && !filters.football(n))) return false;
+      if (!filters?.football(n)) return false;
       if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
       const key = filters.headline(n.title);
       if (seen.has(n.href) || seen.has(key)) return false;
@@ -109,7 +114,8 @@
   });
   const previousNewsRender = window.renderHomeNewsLive;
   window.renderHomeNewsLive = function(items) {
-    try { previousNewsRender(items); } finally { live = items || []; settled = true; renderNews(); }
+    const accepted = (items || []).filter(n=>filters?.football(n));
+    try { previousNewsRender(accepted); } finally { live = accepted; settled = true; renderNews(); }
   };
   live = window.SG_NEWS_CACHE || [];
   async function getText(path) {
@@ -122,7 +128,7 @@
   document.addEventListener('cc-home-players', ({detail})=>{
     if (!Array.isArray(detail)) return;
     archive=detail.flatMap(p=>Array.isArray(p.news)?p.news:[])
-      .filter(n=>n?.source && /^https:\/\//i.test(n.url) && /^\d{4}-\d{2}-\d{2}$/.test(n.date))
+      .filter(n=>n?.source && filters?.football(n) && /^https:\/\//i.test(n.url) && /^\d{4}-\d{2}-\d{2}$/.test(n.date))
       .map(n=>({t:n.title,l:n.url,d:Date.parse(n.date+'T00:00:00+09:00'),dayOnly:n.date,src:n.source,category:'intl',archive:true}));
     renderNews();
   });

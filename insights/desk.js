@@ -157,7 +157,7 @@
    const news=el('div',null,'suggest52'),used=new Set()
    for(const v of articles(index||[]).filter(v=>v.date===date).slice(0,2))news.append(story(v,'축구창고 해설'))
    for(const [,when,title,url,source] of feed||[]){
-    if(when!==date||news.childElementCount>=5||!/^https:\/\/[\w.-]+\//i.test(url)||used.has(url)||!window.SGNewsFilters||SGNewsFilters.blocked({title,url})||SGNewsFilters.duplicate(used,title))continue
+    if(when!==date||news.childElementCount>=5||!/^https:\/\/[\w.-]+\//i.test(url)||used.has(url)||!window.SGNewsFilters?.football({title,url,source})||SGNewsFilters.duplicate(used,title))continue
     used.add(url);const n=story({title,url},source+' ↗');n.target='_blank';n.rel='noopener noreferrer';news.append(n)
    }
    if(!news.childElementCount)news.append(small('해당 날짜의 새 소식이 아직 없어요.'))
