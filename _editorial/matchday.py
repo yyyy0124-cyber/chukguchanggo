@@ -2,7 +2,7 @@
 import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
-import json, math, re, sys, time
+import json, math, os, re, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures, extract, moment
 from update_leagues import CODES, KST, compact, page, stamp
 
@@ -172,6 +172,28 @@ def fetch(k,g,players,previous):
 def age(now,iso):
     return (now-datetime.fromisoformat(iso)).total_seconds()/60 if iso else 999999
 
+def audit(now,games,result,fail,players,due,errors):
+    missing=[]; late=[]; incomplete=[]; overdue=[]
+    for k,g in games.items():
+        mins=(now-moment(g[0])).total_seconds()/60
+        rec=result.get(k)
+        if not -120<=mins<=300:continue
+        if not rec:missing.append(k);continue
+        if rec.get('state')=='post':continue
+        if age(now,rec.get('checked'))>20:late.append(k)
+        if mins>=20 and rec.get('state')=='pre':overdue.append(k)
+        if -20<=mins<=150 and not rec.get('l'):incomplete.append(k)
+    report={'경기 누락':missing,'20분 초과':late,'시작 확인 대기':overdue,'명단 미제공':incomplete,'재시도':list(fail),'선수 조회 오류':errors}
+    lines=['## 축구창고 경기 수집',now.strftime('%Y-%m-%d %H:%M KST')+' · '+os.getenv('GITHUB_EVENT_NAME','local'),
+           f'대상 선수 {len(players)}명 · 전체 일정 {len(games)}경기 · 이번 조회 {len(due)}경기','', '| 점검 | 건수 | 대상 ID |','|---|---:|---|']
+    for label,keys in report.items():
+        ids=', '.join(str(k) for k in keys[:15] if str(k).isdigit()) or '–'
+        lines.append(f'| {label} | {len(keys)} | {ids} |')
+        if keys:print('::warning::',label,ids)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
+    return report
+
 def run(now=None):
     now=now or datetime.now(KST)
     at=now.isoformat(timespec='minutes')
@@ -254,7 +276,7 @@ def run(now=None):
                 if not r['complete']:print('::warning::Unconfirmed goal log',k)
                 if previous.get('l')==r.get('l') and previous.get('at'):r['at']=previous['at']
                 else:r['at']=at
-                if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<30:
+                if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<10:
                     continue
                 result[k]=dict(r,checked=at)
             except Exception as exc:
@@ -268,6 +290,7 @@ def run(now=None):
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail)
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
+    audit(now,games,result,fail,players,due,errors)
     if old!=result:
         temp=TARGET.with_suffix('.tmp')
         temp.write_text(compact(result)+'\n')

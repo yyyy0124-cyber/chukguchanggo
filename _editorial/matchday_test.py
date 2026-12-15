@@ -2,6 +2,17 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_audit(self):
+        from matchday import audit, moment
+        from unittest.mock import patch
+        now=moment("2026-12-15T18:30")
+        games={key:["2026-12-15T18:00"] for key in ("1","2","3")}
+        data={"1":{"state":"in","checked":"2026-12-15T18:05+09:00"},"2":{"state":"post"}}
+        with patch.dict('os.environ',{'GITHUB_STEP_SUMMARY':''}), patch('builtins.print'):
+            report=audit(now,games,data,{},[],[],[])
+        self.assertEqual(report["경기 누락"],["3"])
+        self.assertEqual(report["20분 초과"],["1"])
+
     def test_events(self):
         goal=dict(type='Goal',isHome=True,time=45,overloadTime=2,player=dict(name='A'),assistInput='B')
         sub=dict(type='Substitution',isHome=False,time=50,swap=[dict(name='C',id=3),dict(name='D',id=4)])
