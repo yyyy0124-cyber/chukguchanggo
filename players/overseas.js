@@ -31,20 +31,25 @@ function formView(p,h){
   return prev==null||point(g)==null?'':`<line x1="${x(i-1)}" y1="${y(prev)}" x2="${x(i)}" y2="${y(point(g))}" vector-effect="non-scaling-stroke"/>`
  }).join('')
  const detail=g=>[date(g)+' '+h(g.opponent)+'전',role(g),played(g)?(point(g)==null?'평점 없음':rate(g)+'점'):''].filter(Boolean).join(' · ')
+ const ceiling=Math.max(90,Math.ceil(Math.max(...apps.map(g=>g.minutes||0))/30)*30)
+ const timeGrid=Array.from({length:4},(_,i)=>`<i style="top:${100*i/3}%"><span>${ceiling-i*ceiling/3}</span></i>`).join('')
  const marks=chronological.map((g,i)=>{
   const r=point(g),pos=r==null?50:y(r)
-  return `<button type="button" data-game="${g.date}" aria-pressed="${g===first}" aria-label="${detail(g)}"><span class="${r==null?'fm-gap':'fm-dot'}" style="top:${pos}%"><b>${r==null?(played(g)?'점수 없음':'미출전'):r.toFixed(1)}</b></span><time datetime="${g.date}">${date(g)}</time></button>`
+  const minutes=played(g)&&g.minutes!=null?`<span class="pf-bar" style="height:${g.minutes*100/ceiling}%"><b>${g.minutes}분</b></span>`:`<span class="fm-gap pf-missing"><b>${played(g)?'미확인':'미출전'}</b></span>`
+  return `<button type="button" data-game="${g.date}" aria-pressed="${g===first}" aria-label="${detail(g)}"><span class="pf-point ${r==null?'fm-gap':'fm-dot'}" style="top:${pos}%"><b>${r==null?(played(g)?'없음':'미출전'):r.toFixed(1)}</b></span>${minutes}<time datetime="${g.date}">${date(g)}</time></button>`
  }).join('')
- const chart=`<div class="fm-chart" role="group" aria-label="풋몹 평점 추이. 날짜를 선택해 경기 기록을 확인하세요.">${grid.join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${marks}</div>`
+ const chart=`<div class="fm-chart" role="group" aria-label="날짜별 경기 기록"><div class="pf-time-grid" aria-hidden="true">${timeGrid}</div><div class="pf-rate-grid" aria-hidden="true">${grid.join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg></div>${marks}</div>`
  const rows=games.map(g=>`<tr data-row="${g.date}"${g===first?' class="fm-current"':''}><th scope="row"><small>${date(g)} · ${h(g.competition)}</small>${validURL(g.source)?link(g.source,h(g.opponent)):h(g.opponent)}</th><td>${h(g.score)}</td><td>${role(g)}<small>${stats(g)}</small></td><td>${point(g)==null?(played(g)?'없음':'—'):rate(g)}</td></tr>`).join('')
- const metrics=[['출전',apps.length+'경기'],['시간',sum('minutes')==null?'—':sum('minutes')+'분'],['골',sum('goals')??'—'],['도움',sum('assists')??'—']]
- return `<section class="fm" id="form" aria-labelledby="fm-title"><h2 id="fm-title">최근 ${games.length}경기 기록</h2>
- <p class="fm-sub">소속팀 공식전 · 컵대회 포함 · 한국시간</p>
- <div class="box fm-box"><dl>${metrics.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
- <div class="fm-head"><strong>풋몹 평점</strong><span>${rated.length?'평균 <b>'+avg+'</b> · '+rated.length+'경기':'평점 없음'}</span></div>
- ${chart}<p class="fm-selection" role="status">${detail(first)}</p>
- <table aria-label="경기별 출전과 평점, 소속팀 점수 먼저"><thead><tr><th>날짜 · 상대</th><th>결과</th><th>출전 · 공격</th><th>평점</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="fm-foot">소속팀 점수가 먼저 나와요. 평균은 평점이 있는 경기만 계산해요. ${link(form.source,'풋몹 기록')}</p></div></section>`
+ const contributions=[sum('goals')==null?'':sum('goals')+'골',sum('assists')==null?'':sum('assists')+'도움'].filter(Boolean)
+ const metric=rated.length?'rating':'minutes'
+ return `<section class="fm" id="form" aria-labelledby="fm-title" data-metric="${metric}">
+ <div class="pf-heading"><h2 id="fm-title">최근 ${games.length}경기</h2><span>소속팀 공식전 · 한국시간</span></div>
+ <div class="box fm-box"><div class="pf-graph">
+ <div class="pf-switch" role="group" aria-label="그래프 기준"><button type="button" data-metric="rating" aria-pressed="${metric==='rating'}">풋몹 평점</button><button type="button" data-metric="minutes" aria-pressed="${metric==='minutes'}">출전 시간</button></div>
+ <div class="fm-head"><strong class="pf-rating">${rated.length?'평균 <b>'+avg+'</b>점':'평점 없음'}</strong><strong class="pf-minutes">총 <b>${sum('minutes')??'—'}</b>분</strong><span>${[apps.length+'경기 출전',...contributions].join(' · ')}</span></div>
+ ${chart}<p class="fm-selection" role="status">${detail(first)}</p></div>
+ <div class="pf-table"><table aria-label="경기별 출전과 평점, 소속팀 점수 먼저"><thead><tr><th>날짜 · 상대</th><th>결과</th><th>출전 · 공격</th><th>평점</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="fm-foot">소속팀 점수 먼저${rated.length?' · 평점 평균은 '+rated.length+'경기 기준':''}　${link(form.source,'풋몹 기록')}</p></div></div></section>`
 }
 function ranking(players,sort,pos,season,h,go,feed){
  const metrics={ga:['공격포인트',x=>x.goals+x.assists],apps:['출전',x=>x.starts+x.subs],goals:['골',x=>x.goals],assists:['도움',x=>x.assists],starts:['선발',x=>x.starts]}
@@ -79,23 +84,44 @@ function render(players,id,sort='ga',pos='all',season='all'){
  if(!p)return ranking(players,sort,pos,season,h,go,feed)
  const clubId=Object.entries({"lafc":"LAFC","atletico":"아틀레티코 마드리드","bayern-munich":"바이에른 뮌헨","schalke-04":"샬케 04","porto":"FC 포르투","westerlo":"베스테를로","besiktas":"베식타시","mainz-05":"마인츠 05","stoke-city":"스토크 시티","club-brugge":"클럽 브뤼헤","swansea-city":"스완지 시티","rangers":"레인저스","celtic":"셀틱","birmingham-city":"버밍엄 시티","midtjylland":"미트윌란","gladbach":"묀헨글라트바흐","grasshopper":"그라스호퍼","red-star-belgrade":"츠르베나 즈베즈다","augsburg":"아우크스부르크","nacional":"CD 나시오날"}).find(([,name])=>name===p.club)?.[0]
  const g=p.latest
- return `<section class="hero"><small>${h(p.league)}　/　${h(p.season)} 정규리그</small><h1>${h(p.name)} <em>${names[p.pos]}</em></h1><p>${clubId?'<a style="color:inherit;text-underline-offset:3px" href="/teams/'+clubId+'/">'+h(p.club)+' · 구단 일정 ↗</a>':h(p.club)}</p><div class="metrics">${[['출전',apps(p)],['골',p.goals],['도움',p.assists],['공격포인트',points(p)]].map(([label,value])=>`<div>${label}<strong>${value}</strong></div>`).join('')}</div><div class="split">선발 ${p.starts}경기　·　교체 출전 ${p.subs}경기${p.minutes==null?'':'　·　'+p.minutes.toLocaleString('ko-KR')+'분'}</div></section>
+ const rank=1+players.filter(x=>points(x)>points(p)).length
+ const tied=players.some(x=>x.id!==id&&points(x)===points(p))
+ const share=apps(p)?p.starts/apps(p)*100:0
+ const team=clubId?`<a href="/teams/${clubId}/">${h(p.club)} ↗</a>`:h(p.club)
+ return `<section class="hero" aria-label="선수 프로필과 시즌 기록">
+ <span class="pf-position" aria-hidden="true">${h(p.pos)}</span>
+ <div class="pf-info"><small>${h(p.league)} · ${h(p.season)}</small><h1>${h(p.name)} <em>${names[p.pos]}</em></h1><p>${team}</p></div>
+ <div class="pf-season">
+ <div class="metrics">${[['출전',apps(p)],['골',p.goals],['도움',p.assists],['공격포인트',points(p)]].map(([label,value])=>`<div>${label}<strong>${value}</strong></div>`).join('')}</div>
+ <div class="pf-track" aria-hidden="true"><i${apps(p)?"":" data-empty"} style="width:${share}%"></i></div>
+ <div class="pf-split"><span>선발 ${p.starts}경기</span><span>교체 ${p.subs}경기</span><b>정규리그${p.minutes==null?'':' '+p.minutes.toLocaleString('ko-KR')+'분'}</b></div></div>
+ </section>
+ <a class="pf-rank" href="/players/korean/?order=ga">공격포인트 <b>${tied?'공동 ':''}${rank}위</b> →</a>
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
- <a class="player-rank" href="/players/korean/?order=ga">공격포인트 ${points(p)}개 · 해외파 ${players.filter(x=>points(x)===points(p)).length>1?'공동 ':''}${1+players.filter(x=>points(x)>points(p)).length}위 <span>순위 보기 →</span></a>
- <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#last-game">직전 경기</a><a href="#form">최근 5경기</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 →</a></nav>
+ <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#fx-slot">다음 경기</a>${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
+ <div class="pf-games">
  <div id="fx-slot"></div>
- ${g?`<h2 id="last-game">최근 경기 활약과 평점</h2><div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)} · 소속팀 점수 먼저</small><div><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div>
- <a class="mr-more" href="/players/reviews/?player=${h(p.id)}">최근 5경기 활약 분석 →</a> <a class="mr-more" href="/players/schedule/?view=results">전체 결과·평점 →</a>`:''}
+ ${g?`<div id="last-game"><div class="pf-heading"><h2>직전 경기</h2><a href="/players/reviews/?player=${h(p.id)}">경기 분석 →</a></div>
+ <div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
+ </div>
  ${formView(p,h)}
- <h2 id="news">${h(p.name)} 소식</h2><div class="box">${feed(p.news)}</div>`
+ <div class="pf-heading" id="news"><h2>${h(p.name)} 소식</h2><a href="/players/schedule/?view=results">전체 결과·평점 →</a></div><div class="box pf-news">${feed(p.news)}</div>`
+
 }
 
 (function start10(){
  const root=document.getElementById('results'),id=root.dataset.id,sort=document.getElementById('order'),filter=document.getElementById('position'),season=document.getElementById('season')
  let data,at=0,previous=''
  root.addEventListener('click',e=>{
+   const toggle=e.target.closest('button[data-metric]')
+   if(toggle){
+     const section=toggle.closest('.fm')
+     section.dataset.metric=toggle.dataset.metric
+     section.querySelectorAll('button[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b===toggle)))
+     return
+   }
    const btn=e.target.closest('button[data-game]')
-   if(!btn||!data)return
+   if(!btn)return
    const card=btn.closest('.fm')
    const row=Array.from(card.querySelectorAll('tr[data-row]')).find(tr=>tr.dataset.row===btn.dataset.game)
    if(!row)return
@@ -157,7 +183,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  window.addEventListener('popstate',()=>{read();paint()})
  }
  // The dynamically rendered fixture panel changes the offset of lower sections.
- let alignHash=!sort&&['#form','#last-game','#news'].includes(location.hash)&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'
+ let alignHash=!sort&&['#form','#last-game','#news','#fx-slot'].includes(location.hash)&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'
  if(alignHash){
    const cancel=()=>{alignHash=false}
    for(const type of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(type,cancel,{once:true,passive:true})
