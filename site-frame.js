@@ -1,3 +1,72 @@
+// Each history entry owns its list state. Do not carry a search into a fresh visit.
+window.ccReturn66=(()=>{
+ const enabled=()=>{
+  try{return JSON.parse(localStorage.getItem('cc.recent.v1'))?.enabled!==false}catch{return false}
+ }
+ const route=()=>location.pathname+location.search+location.hash
+ const prev=history.state?.ccReturn66
+ const back=prev?.route===route()&&performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&enabled()?prev:null
+ let snapshot,restored=false,stopped=false
+ const find=path=>[...document.querySelectorAll('main a[href]')].filter(a=>a.getAttribute('href')===path&&a.getClientRects().length)
+ document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  const a=e.target.closest?.('a[href]')
+  if(!a||a.origin!==location.origin||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return
+  if(a.pathname===location.pathname&&a.search===location.search)return
+  const panel=a.closest('#gs-out .discovery-result')?.closest('#gs-out')
+  if(!panel&&!snapshot)return
+  try{
+   if(!enabled())return
+   const href=a.closest('main')?a.getAttribute('href'):null
+   const data={route:route(),y:scrollY,height:innerHeight,keyboard:e.detail===0,list:snapshot?.()}
+   if(href&&href.length<512){
+    data.anchor={href,index:find(href).indexOf(a),top:a.getBoundingClientRect().top}
+   }
+   if(panel){
+    data.finder={term:document.getElementById('gsearch').value.slice(0,60),
+     scope:panel.querySelector('[data-scope][aria-pressed=true]')?.dataset.scope,
+     count:panel.querySelectorAll('.discovery-result').length,top:panel.scrollTop,href:a.getAttribute('href')}
+   }
+   history.replaceState({...history.state,ccReturn66:data},'')
+  }catch{}
+ },true)
+ const abort=new AbortController()
+ const stop=()=>{stopped=true;abort.abort()}
+ if(back){
+  for(const type of ['pointerdown','keydown','touchstart','wheel','pagehide','hashchange']){
+   window.addEventListener(type,stop,{passive:true,capture:true,signal:abort.signal})
+  }
+ }
+ const active=()=>back&&!stopped&&back.route===route()
+ function ready(){
+  if(!active()||restored||back.finder)return
+  restored=true
+  function align(){
+   if(!active())return
+   const mark=back.anchor
+   const rows=mark?find(mark.href):[]
+   const a=rows[mark?.index]||rows[0]
+   const top=a?scrollY+a.getBoundingClientRect().top-mark.top*innerHeight/back.height:back.y
+   if(Number.isFinite(top))window.scrollTo({top,behavior:'instant'})
+   if(a&&back.keyboard)a.focus({preventScroll:true})
+  }
+  function settle(){
+   if(!active())return
+   requestAnimationFrame(()=>requestAnimationFrame(align))
+   const main=document.querySelector('main')
+   if(main&&window.ResizeObserver){
+    const observer=new ResizeObserver(align)
+    observer.observe(main)
+    abort.signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
+   }
+   setTimeout(stop,1600)
+  }
+  if(document.readyState==='complete')settle()
+  else window.addEventListener('pageshow',settle,{once:true,signal:abort.signal})
+ }
+ return {get list(){return active()?back.list:null},get finder(){return active()?back.finder:null},
+  bind(fn){snapshot=fn},ready}
+})()
 ;(()=>{
  const names={"sontjehansen":"손체 한센","emiratesstadium":"에미레이츠 스타디움","gtechcommunitystadium":"지테크 커뮤니티 스타디움","oldtrafford":"올드 트래퍼드","anfield":"안필드","tottenhamhotspurstadium":"토트넘 홋스퍼 스타디움","etihadstadium":"에티하드 스타디움","stamfordbridge":"스탬퍼드 브리지","berndleno":"베른트 레노","kennytete":"케니 테테","davidaffengruber":"다비트 아펜그루버","jorgecuenca":"호르헤 쿠엔카","antoneerobinson":"앤토니 로빈슨","sanderberge":"산데르 베르게","sheacharles":"셰이 찰스","alexiwobi":"알렉스 이워비","cesarpalacios":"세사르 팔라시오스","kevin":"케빈","rodrigomuniz":"호드리구 무니스","caoimhinkelleher":"퀴빈 켈러허","michaelkayode":"마이클 카요데","seppvandenberg":"세프 판덴베르흐","vitalyjanelt":"비탈리 야넬트","keanelewispotter":"킨 루이스포터","yehoryarmoliuk":"예호르 야르몰류크","mamadousangare":"마마두 상가레","dangoouattara":"당고 와타라","mikkeldamsgaard":"미켈 담스고르","jaidonanthony":"제이든 앤서니","igorthiago":"이고르 치아구","alissonbecker":"알리송 베케르","josephgomez":"조 고메스","ronaldaraujo":"로날드 아라우호","jeremyjacquet":"제레미 자케","miloskerkez":"밀로시 케르케즈","dominikszoboszlai":"도미니크 소보슬러이","treynyoni":"트레이 니오니","victormunoz":"빅토르 무뇨스","florianwirtz":"플로리안 비르츠","codygakpo":"코디 학포","alexanderisak":"알렉산데르 이사크","jamestrafford":"제임스 트래퍼드","jamesjustin":"제임스 저스틴","nicoelvedi":"니코 엘베디","tarikmuharemovic":"타리크 무하레모비치","jaydenbogle":"제이든 보글","ethanampadu":"이선 암파두","aotanaka":"다나카 아오","gabrielgudmundsson":"가브리엘 구드문드손","seanlongstaff":"션 롱스태프","harrywilson":"해리 윌슨","dominiccalvertlewin":"도미닉 칼버트루인","gianluigidonnarumma":"잔루이지 돈나룸마","abdukodirkhusanov":"압두코디르 후사노프","rubendias":"후벵 디아스","marcguehi":"마크 게히","joskogvardiol":"요슈코 그바르디올","ayyoubbouaddi":"아유브 부아디","elliotanderson":"엘리엇 앤더슨","antoinesemenyo":"앙투안 세메뇨","enzofernandez":"엔소 페르난데스","jeremydoku":"제레미 도쿠","erlinghaaland":"엘링 홀란","emilianomartinez":"에밀리아노 마르티네스","marcopalestra":"마르코 팔레스트라","joshacheampong":"조시 아체암퐁","levicolwill":"리바이 콜윌","pepchavarria":"펩 차바리아","romeolavia":"로메오 라비아","moisescaicedo":"모이세스 카이세도","colepalmer":"콜 파머","morganrogers":"모건 로저스","pedroneto":"페드루 네투","emanuelemegha":"에마뉘엘 에메가","davidraya":"다비드 라야","benwhite":"벤 화이트","williamsaliba":"윌리엄 살리바","gabriel":"가브리엘","riccardocalafiori":"리카르도 칼라피오리","declanrice":"데클란 라이스","brunoguimaraes":"브루누 기마랑이스","nonimadueke":"노니 마두에케","martinodegaard":"마르틴 외데고르","christostzolis":"흐리스토스 촐리스","kaihavertz":"카이 하베르츠","djordjepetrovic":"조르제 페트로비치","adamsmith":"애덤 스미스","jameshill":"제임스 힐","antoniosilva":"안토니우 실바","adrientruffert":"아드리앵 트뤼페르","tyleradams":"타일러 애덤스","alexscott":"알렉스 스콧","rayan":"하얀","justinkluivert":"저스틴 클라위베르트","marcustavernier":"마커스 태버니어","evanilson":"에바니우송","deanhenderson":"딘 헨더슨","chrisrichards":"크리스 리처즈","axeldisasi":"악셀 디사시","jaydeecanvot":"제이디 캉보","oscarmingueza":"오스카르 밍게사","adamwharton":"애덤 워튼","daichikamada":"가마다 다이치","benchilwell":"벤 칠웰","darioosorio":"다리오 오소리오","yeremipino":"예레미 피노","jeanphilippemateta":"장필리프 마테타","sennelammens":"센네 라먼스","diogodalot":"디오구 달로","harrymaguire":"해리 매과이어","aydenheaven":"에이든 헤븐","lukeshaw":"루크 쇼","youritielemans":"유리 틸레만스","andreysantos":"안드레이 산투스","bryanmbeumo":"브라이언 음뵈모","brunofernandes":"브루누 페르난데스","masonmount":"메이슨 마운트","joshuazirkzee":"조슈아 지르크지","konstantinostzolakis":"콘스탄티노스 촐라키스","semiajayi":"세미 아자이","johnegan":"존 이건","nobelmendy":"노벨 멘디","lewiecoyle":"루이 코일","ryangiles":"라이언 자일스","mattcrooks":"맷 크룩스","lucasgournadouath":"뤼카 구르나두아트","reganslater":"리건 슬레이터","olimcburnie":"올리 맥버니","sorbathomas":"소르바 토머스","antoninkinsky":"안토닌 킨스키","pedroporro":"페드로 포로","tosinadarabioyo":"토신 아다라비오요","mickyvandeven":"미키 판더펜","andrewrobertson":"앤드루 로버트슨","archiegray":"아치 그레이","rodrigobentancur":"로드리고 벤탕쿠르","mohammedkudus":"모하메드 쿠두스","jamesmaddison":"제임스 매디슨","lucawilliamsbarnett":"루카 윌리엄스바넷","dominicsolanke":"도미닉 솔란케","ataberkdadakdeniz":"아타베르크 다다크데니즈","sabahattindestici":"사바하틴 데스티지","ardakizildag":"아르다 크즐다으","myentyabena":"미엔티 아베나","efesarikaya":"에페 사르카야","ulrichmeleke":"울리히 멜레케","deiansorescu":"데이안 소레스쿠","ogunozcicek":"오귄 외즈치체크","alexandrumaxim":"알렉산드루 막심","halildervisoglu":"할릴 데르비숄루","serdardursun":"세르다르 두르순","alexandernubel":"알렉산더 뉘벨","amirmurillo":"아미르 무리요","tiagodjalo":"티아구 잘로","yasinozcan":"야신 외즈잔","kassoumouattara":"카숨 와타라","salihozcan":"살리흐 외즈잔","vaclavcerny":"바츨라프 체르니","juniorolaitan":"주니오르 올라예탄","orkunkokcu":"오르쿤 쾨크취","ilhanfakili":"일한 파클르","dusanvlahovic":"두샨 블라호비치","joangarcia":"조안 가르시아","juleskounde":"쥘 쿤데","paucubarsi":"파우 쿠바르시","ericgarcia":"에릭 가르시아","gerardmartin":"제라르 마르틴","rodri":"로드리","ferminlopez":"페르민 로페스","daniolmo":"다니 올모","karimadeyemi":"카림 아데예미","raphinha":"하피냐","anthonygordon":"앤서니 고든","thibautcourtois":"티보 쿠르투아","federicovalverde":"페데리코 발베르데","antoniorudiger":"안토니오 뤼디거","deanhuijsen":"딘 하위선","alvarocarreras":"알바로 카레라스","bernardosilva":"베르나르두 실바","eduardocamavinga":"에두아르도 카마빙가","ardaguler":"아르다 귈레르","judebellingham":"주드 벨링엄","viniciusjunior":"비니시우스 주니오르","kylianmbappe":"킬리안 음바페","svenulreich":"스벤 울라이히","josipstanisic":"요시프 스타니시치","dayotupamecano":"다요 우파메카노","jonathantah":"요나탄 타","hirokiito":"이토 히로키","tombischof":"톰 비쇼프","aleksandarpavlovic":"알렉산다르 파블로비치","lennartkarl":"레나르트 카를","nathanielbrown":"너새니얼 브라운","luisdiaz":"루이스 디아스","noahcodjoevora":"노아 코조에보라","mathiasjensen":"마티아스 옌센","harrykane":"해리 케인","bukayosaka":"부카요 사카","lamineyamal":"라민 야말","lionelmessi":"리오넬 메시","cristianoronaldo":"크리스티아누 호날두","michaelolise":"마이클 올리세","jamalmusiala":"자말 무시알라","manuelneuer":"마누엘 노이어","pedri":"페드리","gavi":"가비","robertlewandowski":"로베르트 레반도프스키","mohamedsalah":"모하메드 살라","virgilvandijk":"버질 판데이크","federicochiesa":"페데리코 키에사","antoinegriezmann":"앙투안 그리즈만","julianalvarez":"훌리안 알바레스","philfoden":"필 포든","kevindebruyne":"케빈 더브라위너","jenscastrop":"옌스 카스트로프","hojaelee":"이호재","leehojae":"이호재","hyunjulee":"이현주","leehyunju":"이현주","hwanguijo":"황의조","uijohwang":"황의조","leeseungjoon":"이승준","seungjoonlee":"이승준","leetaeseok":"이태석","taeseoklee":"이태석","leekanghee":"이강희","kangheelee":"이강희","sangbinjeong":"정상빈","jeongsangbin":"정상빈","keeheekim":"김기희","kimkeehee":"김기희","jeongwooyeong":"정우영","wooyeongjeong":"정우영","kimjisoo":"김지수","jisookim":"김지수","hyeokkyukwon":"권혁규","kwonhyeokkyu":"권혁규","sonheungmin":"손흥민","heungminson":"손흥민","leekangin":"이강인","kanginlee":"이강인","kimminjae":"김민재","minjaekim":"김민재","hwangheechan":"황희찬","heechanhwang":"황희찬","hwanginbeom":"황인범","inbeomhwang":"황인범","yangminhyeok":"양민혁","minhyeokyang":"양민혁","ohhyeongyu":"오현규","hyeongyuoh":"오현규","leejaesung":"이재성","jaesunglee":"이재성","baejunho":"배준호","junhobae":"배준호","leehanbeom":"이한범","hanbeomlee":"이한범","eomjisung":"엄지성","jisungeom":"엄지성","kimminsu":"김민수","minsukim":"김민수","yanghyunjun":"양현준","hyunjunyang":"양현준","paikseungho":"백승호","seunghopaik":"백승호","choguesung":"조규성","guesungcho":"조규성","honghyunseok":"홍현석","hyunseokhong":"홍현석","castropjens":"옌스 카스트로프","leeyoungjun":"이영준","youngjunlee":"이영준","kimyegeon":"김예건","yegeonkim":"김예건","seolyoungwoo":"설영우","youngwooseol":"설영우","songminkyu":"송민규","minkyusong":"송민규","gaziantepfk":"가지안테프","fczurich":"취리히","lask":"라스크","eintrachtbraunschweig":"브라운슈바이크","herthabsc":"헤르타 베를린","casapiaac":"카사 피아","estreladaamadora":"에스트렐라 아마도라","samsunspor":"삼순스포르","wurzburgerkickers":"뷔르츠부르크","fckobenhavn":"코펜하겐","westbromwichalbion":"웨스트브로미치","charltonathletic":"찰턴 애슬레틱","hibernian":"히버니언","portsmouth":"포츠머스","stokecity":"스토크 시티","academicoviseu":"아카데미쿠 비제우","alemanniaaachen":"알레마니아 아헨","altach":"알타흐","amedsportif":"아메드","bochum":"보훔","borussiamonchengladbach":"묀헨글라트바흐","braga":"브라가","darmstadt":"다름슈타트","fcdallas":"댈러스","fcheidenheim":"하이덴하임","famalicao":"파말리캉","freiburg":"프라이부르크","fulhamu21":"풀럼 U21","grazerak":"그라처 AK","hamburgersv":"함부르크","hoffenheimii":"호펜하임 2군","houstondynamofc":"휴스턴 다이너모","isparta32spor":"으스파르타 32","kasimpasa":"카슴파샤","konyaspor":"코니아스포르","lagalaxy":"로스앤젤레스 갤럭시","losangelesfc":"로스앤젤레스 FC","mafra":"마프라","mainz05":"마인츠","paderborn":"파더보른","rbleipzig":"라이프치히","realsaltlake":"레알 솔트레이크","ried":"리트","rioave":"히우 아브","salzburg":"잘츠부르크","stokecityu21":"스토크 시티 U21","sturmgraz":"슈투름 그라츠","sunderlandu21":"선덜랜드 U21","vancouverwhitecaps":"밴쿠버 화이트캡스","vfbstuttgart":"슈투트가르트","viktoriakoln1904":"빅토리아 쾰른","wsgtirol":"티롤","wehenwiesbaden":"베헨 비스바덴","wolfsbergerac":"볼프스베르크"}
  window.ccKo44=value=>{
@@ -198,7 +267,7 @@
     let timer40,closed=false
     const groups={player:'선수',club:'구단',story:'기사',tools:'도구',page:'메뉴'}
     const groupOf=item=>['mag','brief'].includes(item.kind)?'story':item.kind
-    function draw(){
+    function draw(resume){
       clearTimeout(timer40)
       const q=input.value.trim(),index=window.ccSearchIndex
       out.replaceChildren()
@@ -207,7 +276,7 @@
       if(!q){history();return}
       const found=index?(window.ccStories.searchAll||window.ccStories.search)(q,index):[]
       const term=q.toLowerCase().replace(/\s/g,'')
-      if(index&&term.length>=2){
+      if(!resume&&index&&term.length>=2){
         const hit=found.find(x=>x.category==='경기 일정'&&x.url.includes('?player=')&&/^\/players\/schedule\//.test(x.url))||found.find(x=>['player','club','tools'].includes(x.kind)&&x.title.replace(/\s/g,'').toLowerCase().startsWith(term))
         const safe=hit?hit.title.split(' 경기')[0].replace(' 소속팀 일정·중계',' 일정').slice(0,38):['해외파','일정','순위','경기','이적시장','분석','칼럼','실시간'].includes(term)?term:'기타'
         timer40=setTimeout(()=>{
@@ -250,7 +319,7 @@
       }
       out.append(filters,list)
       if(filters.childElementCount===6)filters.classList.add('wide62')
-      function render(id){
+      function render(id,limit=8){
         const rows=id==='all'?found:found.filter(x=>groupOf(x)===id)
         for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.scope===id))
         list.replaceChildren()
@@ -258,7 +327,7 @@
         let shown=0
         function appendPage(focus){
           const start=shown
-          shown=Math.min(rows.length,start+8)
+          shown=Math.min(rows.length,start+(start?8:limit))
           for(let i=start;i<shown;i++)list.append(result(rows[i],i))
           if(shown<rows.length){
             const more=make('button','결과 더보기 · '+shown+' / '+rows.length,'more62')
@@ -273,7 +342,7 @@
         }
         appendPage(false)
       }
-      render('all')
+      render(counts.has(resume?.scope)?resume.scope:'all',Number.isInteger(resume?.count)?Math.max(8,resume.count):8)
       open(true)
       out.style.scrollPaddingTop=filters.offsetHeight+'px'
       function result(item,i){
@@ -308,6 +377,17 @@
           if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
       }catch{}finally{pending=false;if(!closed&&input===document.activeElement)draw()}
+    }
+    const saved=window.ccReturn66.finder
+    if(saved?.term&&enabled()){
+      input.value=saved.term
+      load().then(()=>{
+        if(!window.ccReturn66.finder||!window.ccSearchIndex||input.value!==saved.term)return
+        draw(saved)
+        out.scrollTop=saved.top
+        const row=[...out.querySelectorAll('.discovery-result a')].find(a=>a.getAttribute('href')===saved.href)
+        row?.focus({preventScroll:true})
+      })
     }
     input.addEventListener('focus',e=>{closed=false;if(out.contains(e.relatedTarget)&&!out.hidden)return;load();draw()})
     input.addEventListener('input',()=>{closed=false;load();draw()})

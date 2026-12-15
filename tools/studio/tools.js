@@ -38,6 +38,10 @@
   const rows=[...main.querySelectorAll('.catalog-row')],sections=[...main.querySelectorAll('.mag-section')]
   const clean=s=>s.replace(/\s+/g,'').toLowerCase()
   let mode=['games','saved'].includes(location.hash.slice(1))?location.hash.slice(1):'tools',category=''
+  const resume=window.ccReturn66?.list
+  if(typeof resume?.term==='string')search.value=resume.term
+  if(buttons.some(b=>b.dataset.category===resume?.category))category=resume.category
+  window.ccReturn66?.bind(()=>({term:search.value.slice(0,120),category}))
   for(const a of rows){
    const k=a.pathname.split('/')[2],unit=a.closest('.unit50')
    if(!unit)continue
@@ -78,7 +82,7 @@
   for(const b of buttons)b.onclick=()=>change('tools',b.dataset.category)
   search.oninput=update
   $('#reset-filters').onclick=()=>change('tools')
-  update();return
+  update();window.ccReturn66?.ready();return
  }
  if(main.dataset.tool==='table-lab'){pin(id,main.querySelector('h1').textContent,$('#pin50'));sync();return}
  if(main.dataset.old){

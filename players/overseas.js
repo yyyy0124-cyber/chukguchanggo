@@ -157,6 +157,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
    if(typeof window.gtag==='function')window.gtag('event','player_form_select',{player_id:id,match_date:btn.dataset.game})
  })
  const controls=[sort,filter,season]
+ if(sort)window.ccReturn66?.bind(()=>({}))
  const chosen=()=>window.ccFavorites?.chosen(data.players)||[]
  function paint(){
    if(!data)return
@@ -243,6 +244,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  controls.forEach(el=>el.disabled=false)
  }
  data={players:expanded};paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:sort?expanded:ps}))
+ if(sort)window.ccReturn66?.ready()
  if(alignHash){
    const target=document.getElementById(location.hash.slice(1))
    requestAnimationFrame(()=>{

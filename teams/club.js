@@ -69,8 +69,11 @@ function startClubs(){
   const cards=Array.from(document.querySelectorAll('a[data-terms]'))
   const normal=s=>s.toLowerCase().replace(/[\s.-]/g,'')
   const menu=document.getElementById('league33')
+  const resume=window.ccReturn66?.list
+  if(typeof resume?.term==='string')search.value=resume.term
+  window.ccReturn66?.bind(()=>({term:search.value.slice(0,120),league:menu?.value}))
   if(menu){
-   menu.value=new URLSearchParams(location.search).get('league')||''
+   menu.value=resume?.league??new URLSearchParams(location.search).get('league')??''
    if(!menu.value)menu.value=''
    menu.addEventListener('change',filter)
   }
@@ -84,6 +87,7 @@ function startClubs(){
   search.addEventListener('input',filter)
   window.addEventListener('pageshow',filter)
   filter()
+  window.ccReturn66?.ready()
  }
  const form=document.querySelector('.convert')
  if(form){

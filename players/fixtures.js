@@ -158,6 +158,7 @@ function participants(g,personal=false){
 (function initFixtures(){
  const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
+ if(board)window.ccReturn66?.bind(()=>({}))
  let ps=[],loaded=0,last='',sig='',view='all',player='',order='recent'
  const rail=document.getElementById('fx-dates')
  let dateFilter='',railHTML=''
@@ -276,6 +277,7 @@ function participants(g,personal=false){
  picker.value=player=target==='saved'||items.some(p=>p.id===target)?target:''
  }
  ps=items;paint();last=revision
+ if(board)window.ccReturn66?.ready()
  if(home)document.dispatchEvent(new CustomEvent('cc-home-players',{detail:items}))
  }
  if(notice)notice.hidden=true

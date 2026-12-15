@@ -3,7 +3,12 @@
  const root=document.getElementById('feed34'),nav=root.querySelector('nav'),list=root.querySelector('ul'),state=root.querySelector('[role=status]'),more=root.querySelector('.action34')
  const topics={all:'전체',intl:'해외축구',domestic:'국내축구',korean:'해외파',transfer:'이적시장',national:'대표팀'}
  const source=new Map()
- let tab='all',count=6,busy=false,health
+ const resume=window.ccReturn66?.list
+ let tab=Object.hasOwn(topics,resume?.tab)?resume.tab:'all'
+ let count=Number.isInteger(resume?.count)?Math.max(6,resume.count):6,busy=false,health
+ const earlier=document.getElementById('more')
+ if(resume?.expanded&&earlier&&!earlier.hidden&&earlier.getAttribute('aria-expanded')!=='true')earlier.click()
+ window.ccReturn66?.bind(()=>({tab,count,expanded:earlier?.getAttribute('aria-expanded')==='true'}))
  const retry=document.getElementById('retry55')
  const node=(s,t)=>{const el=document.createElement(s);el.textContent=t;return el}
  function add(type,date,title,url,from){
@@ -87,7 +92,7 @@
   source.clear()
   for(const row of result.rows)add(...row)
   health=result.state
-  }finally{busy=false;render()}
+  }finally{busy=false;render();window.ccReturn66?.ready()}
  }
  const refresh=ccData55.pulse(update)
  retry.onclick=refresh

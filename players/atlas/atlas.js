@@ -2,7 +2,10 @@
  const root=document.querySelector('#atlas34'),input=root.querySelector('input'),buttons=[...root.querySelectorAll('button')],list=root.querySelector('#list34'),status=root.querySelector('[role=status]')
  const esc=x=>String(x??'–').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[- .]/g,'')
- let tab=0
+ const resume=window.ccReturn66?.list
+ let tab=Number.isInteger(resume?.tab)&&buttons[resume.tab]?resume.tab:0
+ if(typeof resume?.term==='string')input.value=resume.term
+ window.ccReturn66?.bind(()=>({term:input.value.slice(0,120),tab,open:[...list.querySelectorAll('details[open]')].map(el=>el.id)}))
  const load=async p=>(await fetch('/players/'+p+'.json',{cache:'no-cache'})).json()
  const [k,d]=await Promise.all([load('overseas'),load('atlas/pool')].map(p=>p.catch(()=>null)))
  const rows=[...(k?.players||[]).map(p=>({...p,kr:true,own:true,stats:[Number.isFinite(p.starts+p.subs)?p.starts+p.subs:null,p.goals,p.assists,p.minutes]})),...(d?.players||[])]
@@ -28,5 +31,11 @@
   if(el?.tagName==='A'){location.replace(el.href);return}if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
  }
  input.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{tab=i;draw()})
- draw();jump();addEventListener('hashchange',jump)
+ draw()
+ if(resume){
+  const open=new Set(Array.isArray(resume.open)?resume.open:[])
+  for(const row of list.querySelectorAll('details'))if(open.has(row.id))row.open=true
+ }else jump()
+ addEventListener('hashchange',jump)
+ window.ccReturn66?.ready()
 })()
