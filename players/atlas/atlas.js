@@ -6,16 +6,31 @@
  let tab=Number.isInteger(resume?.tab)&&buttons[resume.tab]?resume.tab:0
  if(typeof resume?.term==='string')input.value=resume.term
  window.ccReturn66?.bind(()=>({term:input.value.slice(0,120),tab,open:[...list.querySelectorAll('details[open]')].map(el=>el.id)}))
- const load=async p=>(await fetch('/players/'+p+'.json',{cache:'no-cache'})).json()
- const [k,d]=await Promise.all([load('overseas'),load('atlas/pool')].map(p=>p.catch(()=>null)))
- const rows=[...(k?.players||[]).map(p=>({...p,kr:true,own:true,stats:[Number.isFinite(p.starts+p.subs)?p.starts+p.subs:null,p.goals,p.assists,p.minutes]})),...(d?.players||[])]
+ // Keep the static Korean player links available while either data source is slow.
+ const initial=[...list.querySelectorAll('a[href]')]
+ const retry=document.createElement('button')
+ retry.type='button';retry.className='retry68';retry.hidden=true;retry.textContent='다시 시도'
+ status.after(retry)
+ let k,d,rows=[],busy=false,initialLoad=true,changed=false
+ const load=async path=>{
+  if(window.ccPlayers44)return ccPlayers44(path)
+  const r=await fetch('/players/'+path+'.json',{cache:'no-cache',signal:AbortSignal.timeout(7000)})
+  if(!r.ok)throw Error('players')
+  return (await r.json()).players
+ }
  const club=p=>p.clubKo||window.ccClubs30?.[p.slug]?.name||p.club
  const summary=p=>'<span><b>'+esc(p.name)+'</b><small>'+esc(club(p))+'</small></span><span class="r34">'+(p.stats[0]!=null?esc(p.stats[0])+'경기　'+(p.profile?.pos==='GK'?esc(p.profile.shut)+' 무실점':esc(p.stats[1])+'골　'+esc(p.stats[2])+'도움'):'기록 보기')+'</span>'
  function draw(){
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
   const q=clean(input.value)
+  list.setAttribute('aria-busy',String(busy))
+  if(!rows.length){
+   for(const a of initial)a.hidden=tab===2||!clean(a.textContent).includes(q)
+   status.textContent=busy?'선수 기록을 불러오는 중입니다.':tab===2?'세계 선수 기록을 불러오지 못했어요.':'선수 기록을 불러오지 못해 해외파 이름만 표시해요.'
+   return
+  }
   const filtered=rows.filter(p=>(tab===0||p.kr===(tab===1))&&clean([p.name,p.alias,p.id==='737066'?'홀란드':'',p.club,club(p),p.league].join(' ')).includes(q))
-  status.textContent=rows.length?filtered.length+'명'+(!d||!k?' · 일부 데이터 연결 실패':''):'기록을 불러오지 못했습니다.'
+  status.textContent=filtered.length+'명'+(busy?' · 나머지 기록을 불러오는 중…':!d||!k?' · 일부 선수 기록을 불러오지 못했어요.':'')
   list.innerHTML=filtered.map(p=>{
    if(p.kr&&!p.own)return '<a id="'+esc(p.id)+'" href="/players/atlas/'+esc(p.id)+'/">'+summary(p)+'</a>'
    if(p.own)return '<a href="/players/'+encodeURIComponent(p.id)+'/">'+summary(p)+'</a>'
@@ -30,12 +45,37 @@
   const el=document.getElementById(id)
   if(el?.tagName==='A'){location.replace(el.href);return}if(el){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
  }
- input.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{tab=i;draw()})
- draw()
- if(resume){
-  const open=new Set(Array.isArray(resume.open)?resume.open:[])
+ function refreshRows(){
+  const open=new Set([...list.querySelectorAll('details[open]')].map(el=>el.id))
+  if(initialLoad&&Array.isArray(resume?.open))for(const id of resume.open)open.add(id)
+  rows=[...(k||[]).map(p=>({...p,kr:true,own:true,stats:[Number.isFinite(p.starts+p.subs)?p.starts+p.subs:null,p.goals,p.assists,p.minutes]})),...(d||[])]
+  draw()
   for(const row of list.querySelectorAll('details'))if(open.has(row.id))row.open=true
- }else jump()
+ }
+ async function refresh(){
+  if(busy||k&&d)return
+  busy=true;retry.hidden=true;refreshRows()
+  await Promise.all(['overseas','atlas/pool'].map(async path=>{
+   const primary=path==='overseas'
+   if(primary?k:d)return
+   try{
+    const data=await load(path)
+    if(!Array.isArray(data)||!data.length)return
+    if(primary)k=data
+    else d=data
+    refreshRows()
+   }catch{}
+  }))
+  busy=false;retry.hidden=!!(k&&d)
+  refreshRows()
+  if(!resume&&!changed&&d&&initialLoad)jump()
+  if(initialLoad&&(!resume||k&&d))window.ccReturn66?.ready()
+  if(k&&d)initialLoad=false
+ }
+ input.oninput=()=>{changed=true;draw()}
+ buttons.forEach((b,i)=>b.onclick=()=>{changed=true;tab=i;draw()})
+ retry.onclick=refresh
  addEventListener('hashchange',jump)
- window.ccReturn66?.ready()
+ addEventListener('online',refresh)
+ refresh()
 })()

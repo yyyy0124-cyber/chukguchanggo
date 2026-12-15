@@ -1,3 +1,14 @@
+// Some embedded browsers implement AbortController without the static timeout method.
+;(()=>{
+ if(typeof AbortSignal==='undefined'||typeof AbortController==='undefined'||typeof AbortSignal.timeout==='function')return
+ try{
+  Object.defineProperty(AbortSignal,'timeout',{configurable:true,writable:true,value(ms){
+   const controller=new AbortController()
+   setTimeout(()=>controller.abort(),ms)
+   return controller.signal
+  }})
+ }catch{}
+})()
 // Each history entry owns its list state. Do not carry a search into a fresh visit.
 window.ccReturn66=(()=>{
  const enabled=()=>{
@@ -184,15 +195,49 @@ window.ccReturn66=(()=>{
       if(tag==='button')n.type='button'
       return n
     }
+    const viewport=window.visualViewport
+    let frame=0,focusWidth=0,focusHeight=0
+    const inset=side=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe68-'+side))||0
+    const fit=()=>{
+      frame=0
+      const edit=document.activeElement?.matches('input:not([type=button],[type=checkbox],[type=radio]),textarea,[contenteditable=true]')
+      const viewHeight=viewport?.height||innerHeight
+      const sameWidth=Math.abs(innerWidth-focusWidth)<35
+      const keyboard=edit&&(viewport?.scale||1)<=1.05&&Math.max(innerHeight,sameWidth?focusHeight:0)-viewHeight>105
+      document.documentElement.classList.toggle('typing68',!!keyboard)
+      if(out.hidden)return
+      out.style.removeProperty('right')
+      const rect=out.getBoundingClientRect()
+      const left=inset('left')+6,right=document.documentElement.clientWidth-inset('right')-6
+      const shift=Math.max(left-rect.left,Math.min(0,right-rect.right))
+      if(shift)out.style.setProperty('right',((parseFloat(getComputedStyle(out).right)||0)-shift)+'px','important')
+      const bar=document.getElementById('sg-bottomnav')
+      const bottom=bar?.offsetHeight?bar.getBoundingClientRect().top:innerHeight-inset('bottom')
+      const room=Math.floor(Math.min(bottom,viewHeight+(viewport?.offsetTop||0))-rect.top-8)
+      const height=Math.max(68,Math.min(580,Math.floor(innerHeight*.62),room))
+      out.style.setProperty('max-height',height+'px','important')
+      out.classList.toggle('compact68',height<245)
+      const filters=out.querySelector('.filters62')
+      if(filters)out.style.scrollPaddingTop=filters.offsetHeight+'px'
+    }
+    const scheduleFit=()=>{if(!frame)frame=requestAnimationFrame(fit)}
     const open=flag=>{
       out.hidden=!flag;input.setAttribute('aria-expanded',String(flag))
-      if(!flag)return
-      out.style.removeProperty('right')
-      const r=out.getBoundingClientRect(),vw=document.documentElement.clientWidth
-      const shift=Math.max(6-r.left,Math.min(0,vw-r.right-6))
-      if(shift)out.style.setProperty('right',((parseFloat(getComputedStyle(out).right)||0)-shift)+'px','important')
+      if(flag)fit()
     }
-    window.addEventListener('resize',()=>{if(!out.hidden)open(true)})
+    document.addEventListener('focusin',()=>{
+      focusHeight=innerHeight;focusWidth=innerWidth;scheduleFit()
+    })
+    document.addEventListener('focusout',scheduleFit)
+    for(const event of ['resize','orientationchange','pageshow'])window.addEventListener(event,scheduleFit)
+    viewport?.addEventListener('resize',scheduleFit)
+    viewport?.addEventListener('scroll',scheduleFit)
+    window.addEventListener('online',()=>{
+      if(!closed&&!out.hidden&&input.value.trim()&&!window.ccSearchIndex&&!pending){
+        input.focus({preventScroll:true})
+        load();draw()
+      }
+    })
     const marks={"arsenal":["ARS","#c3243a","#fff"],"atletico":["ATM","#c3243a","#fff"],"augsburg":["FCA","#c3243a","#fff"],"barcelona":["BAR","#152e57","#e4354c"],"bayern-munich":["FCB","#c3243a","#fff"],"besiktas":["BJK","#212935","#fff"],"birmingham-city":["BIR","#1653ad","#fff"],"celtic":["CEL","#078653","#fff"],"chelsea":["CHE","#1653ad","#fff"],"club-brugge":["CLU","#1957a1","#ffd643"],"gladbach":["BMG","#078653","#fff"],"grasshopper":["GCA","#1653ad","#fff"],"lafc":["LAFC","#212935","#fff"],"liverpool":["LIV","#c3243a","#fff"],"mainz-05":["M05","#c3243a","#fff"],"man-city":["MCI","#1979ad","#c1f0ff"],"man-utd":["MUN","#c3243a","#fff"],"midtjylland":["FCM","#23262f","#e02e47"],"nacional":["NAC","#f3f6f8","#1c3452"],"porto":["FCP","#1653ad","#fff"],"rangers":["RAN","#1653ad","#fff"],"real-madrid":["RMA","#f3f6f8","#1c3452"],"red-star-belgrade":["CZV","#c3243a","#fff"],"schalke-04":["S04","#1653ad","#fff"],"stoke-city":["STK","#c3243a","#fff"],"swansea-city":["SWA","#212935","#fff"],"tottenham":["TOT","#f3f6f8","#1c3452"],"westerlo":["WES","#ffd046","#1e252e"],"brighton":["BHA","#095546","#e6f4d3"],"brentford":["BRE","#095546","#e6f4d3"],"hull-city":["HUL","#095546","#e6f4d3"],"leeds":["LEE","#095546","#e6f4d3"],"aston-villa":["AVL","#095546","#e6f4d3"],"newcastle":["NEW","#095546","#e6f4d3"],"bournemouth":["BOU","#095546","#e6f4d3"],"everton":["EVE","#095546","#e6f4d3"],"nottingham-forest":["NFO","#095546","#e6f4d3"],"coventry":["COV","#095546","#e6f4d3"],"fulham":["FUL","#095546","#e6f4d3"],"sunderland":["SUN","#095546","#e6f4d3"],"ipswich":["IPS","#095546","#e6f4d3"],"crystal-palace":["CRY","#095546","#e6f4d3"],"real-betis":["BET","#095546","#e6f4d3"],"sevilla":["SEV","#095546","#e6f4d3"],"real-sociedad":["RSO","#095546","#e6f4d3"],"athletic-club":["ATH","#095546","#e6f4d3"],"villarreal":["VIL","#095546","#e6f4d3"],"alaves":["ALA","#095546","#e6f4d3"],"racing-santander":["RAC","#095546","#e6f4d3"],"deportivo":["DEP","#095546","#e6f4d3"],"osasuna":["OSA","#095546","#e6f4d3"],"espanyol":["ESP","#095546","#e6f4d3"],"rayo-vallecano":["RAY","#095546","#e6f4d3"],"valencia":["VAL","#095546","#e6f4d3"],"celta-vigo":["CEL","#095546","#e6f4d3"],"levante":["LEV","#095546","#e6f4d3"],"getafe":["GET","#095546","#e6f4d3"],"elche":["ELC","#095546","#e6f4d3"],"malaga":["MCF","#095546","#e6f4d3"],"dortmund":["DOR","#095546","#e6f4d3"],"leverkusen":["B04","#095546","#e6f4d3"],"freiburg":["SCF","#095546","#e6f4d3"],"leipzig":["RBL","#095546","#e6f4d3"],"frankfurt":["SGE","#095546","#e6f4d3"],"werder-bremen":["SVW","#095546","#e6f4d3"],"elversberg":["ELV","#095546","#e6f4d3"],"stuttgart":["VFB","#095546","#e6f4d3"],"koln":["KOE","#095546","#e6f4d3"],"hoffenheim":["TSG","#095546","#e6f4d3"],"hamburg":["HSV","#095546","#e6f4d3"],"paderborn":["SCP","#095546","#e6f4d3"],"union-berlin":["FCU","#095546","#e6f4d3"],"lazio":["LAZ","#095546","#e6f4d3"],"inter":["INT","#095546","#e6f4d3"],"ac-milan":["MIL","#095546","#e6f4d3"],"roma":["ROMA","#095546","#e6f4d3"],"como":["COMO","#095546","#e6f4d3"],"frosinone":["FRO","#095546","#e6f4d3"],"juventus":["JUV","#095546","#e6f4d3"],"bologna":["BOL","#095546","#e6f4d3"],"atalanta":["ATA","#095546","#e6f4d3"],"napoli":["NAP","#095546","#e6f4d3"],"genoa":["GEN","#095546","#e6f4d3"],"cagliari":["CAG","#095546","#e6f4d3"],"torino":["TOR","#095546","#e6f4d3"],"monza":["MON","#095546","#e6f4d3"],"lecce":["LEC","#095546","#e6f4d3"],"fiorentina":["FIO","#095546","#e6f4d3"],"sassuolo":["SAS","#095546","#e6f4d3"],"parma":["PAR","#095546","#e6f4d3"],"venezia":["VEN","#095546","#e6f4d3"],"udinese":["UDI","#095546","#e6f4d3"],"psg":["PSG","#095546","#e6f4d3"],"marseille":["OLM","#095546","#e6f4d3"],"paris-fc":["PAR","#095546","#e6f4d3"],"lyon":["LYON","#095546","#e6f4d3"],"monaco":["MON","#095546","#e6f4d3"],"rennes":["REN","#095546","#e6f4d3"],"lille":["LILL","#095546","#e6f4d3"],"lorient":["LOR","#095546","#e6f4d3"],"brest":["BRE","#095546","#e6f4d3"],"lens":["RCL","#095546","#e6f4d3"],"nice":["NICE","#095546","#e6f4d3"],"toulouse":["TOU","#095546","#e6f4d3"],"le-mans":["MNS","#095546","#e6f4d3"],"troyes":["TRY","#095546","#e6f4d3"],"strasbourg":["STR","#095546","#e6f4d3"],"auxerre":["AUX","#095546","#e6f4d3"],"angers":["ANG","#095546","#e6f4d3"],"le-havre":["HAC","#095546","#e6f4d3"],"fc-seoul":["SEO","#095546","#e6f4d3"],"daejeon":["DJU","#095546","#e6f4d3"],"ulsan":["ULS","#095546","#e6f4d3"],"gangwon":["GWN","#095546","#e6f4d3"],"jeonbuk":["JEO","#095546","#e6f4d3"],"incheon":["INC","#095546","#e6f4d3"],"jeju":["JEJ","#095546","#e6f4d3"],"anyang":["ANY","#095546","#e6f4d3"],"pohang":["POH","#095546","#e6f4d3"],"gimcheon":["GIM","#095546","#e6f4d3"],"bucheon":["BUC","#095546","#e6f4d3"],"gwangju":["GFC","#095546","#e6f4d3"],"suwon-samsung":["SSB","#095546","#e6f4d3"],"suwon-fc":["SUF","#095546","#e6f4d3"],"seoul-eland":["SEL","#095546","#e6f4d3"],"daegu":["DAE","#095546","#e6f4d3"],"hwaseong":["HWA","#095546","#e6f4d3"],"busan":["BUS","#095546","#e6f4d3"],"asan":["ASA","#095546","#e6f4d3"],"gimpo":["GMP","#095546","#e6f4d3"],"seongnam":["SEO","#095546","#e6f4d3"],"gyeongnam":["GYE","#095546","#e6f4d3"],"paju":["PAJ","#095546","#e6f4d3"],"cheonan":["CHE","#095546","#e6f4d3"],"cheongju":["CHJ","#095546","#e6f4d3"],"yongin":["YON","#095546","#e6f4d3"],"ansan":["ANS","#095546","#e6f4d3"],"jeonnam":["JEO","#095546","#e6f4d3"],"gimhae":["GHA","#095546","#e6f4d3"]}
     let pending=false, catalog, clubScript
     function clubImage(face,id){
@@ -370,13 +415,14 @@ window.ccReturn66=(()=>{
     async function load(){
       if(window.ccSearchIndex||pending||!window.ccStories)return
       pending=true
+      out.setAttribute('aria-busy','true')
       try{
         if(window.ccSearchLoading)await window.ccSearchLoading
         if(!window.ccSearchIndex){
           const rows=window.ccIndex55?await window.ccIndex55():await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null)
           if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
-      }catch{}finally{pending=false;if(!closed&&input===document.activeElement)draw()}
+      }catch{}finally{pending=false;out.setAttribute('aria-busy','false');if(!closed&&input===document.activeElement)draw()}
     }
     const saved=window.ccReturn66.finder
     if(saved?.term&&enabled()){
@@ -592,7 +638,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
    schedule()
   }
   new MutationObserver(schedule).observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']})
-  mobile.addEventListener('change',watch)
+  if(mobile.addEventListener)mobile.addEventListener('change',watch)
+  else mobile.addListener?.(watch)
   addEventListener('resize',schedule)
   addEventListener('pageshow',schedule)
   watch()
@@ -644,7 +691,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
     a.prepend(icon(name,18))
     a.onclick=e=>{
      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-     box.close()
+     dismiss()
      if(source){e.preventDefault();source.click()}
     }
     rows.push({a,source})
@@ -653,7 +700,30 @@ window.ccExtraPlayers40=async(raw=false)=>{
    section.append(make('div',label,'caption65'),links)
    grid.append(section)
   }
-  top.append(title,close);box.append(top,grid);document.body.append(box)
+  const native=typeof box.showModal==='function'&&typeof box.close==='function'
+  const veil=native?null:make('div',null,'veil68')
+  top.append(title,close);box.append(top,grid)
+  if(native)document.body.append(box)
+  else{
+   box.setAttribute('role','dialog')
+   box.setAttribute('aria-modal','true')
+   veil.hidden=true;veil.append(box);document.body.append(veil)
+   veil.onclick=e=>{if(e.target===veil)dismiss()}
+   box.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();dismiss()}
+    if(e.key!=='Tab')return
+    const last=rows[rows.length-1]?.a
+    if(e.shiftKey&&e.target===close){e.preventDefault();last?.focus()}
+    else if(!e.shiftKey&&e.target===last){e.preventDefault();close.focus()}
+   })
+  }
+  function dismiss(){
+   if(native){box.close();return}
+   veil.hidden=true
+   box.removeAttribute('open')
+   document.documentElement.classList.remove('menuOpen68')
+   more.focus({preventScroll:true})
+  }
   more.onclick=()=>{
    const here=new URL(location.href)
    const active=rows.find(({source})=>source?.getAttribute('aria-current')==='page')
@@ -665,10 +735,16 @@ window.ccExtraPlayers40=async(raw=false)=>{
     if(row===current)row.a.setAttribute('aria-current',exact||here.pathname==='/'?'page':'location')
     else row.a.removeAttribute('aria-current')
    }
-   box.showModal();box.scrollTop=0;close.focus({preventScroll:true})
+   if(native)box.showModal()
+   else{
+    box.setAttribute('open','')
+    veil.hidden=false
+    document.documentElement.classList.add('menuOpen68')
+   }
+   box.scrollTop=0;close.focus({preventScroll:true})
   }
-  close.onclick=()=>box.close()
-  box.onclick=e=>{if(e.target===box)box.close()}
+  close.onclick=dismiss
+  box.onclick=e=>{if(e.target===box)dismiss()}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init)
  else init()

@@ -96,4 +96,5 @@
  }
  const refresh=ccData55.pulse(update)
  retry.onclick=refresh
+ window.addEventListener('online',()=>{if(!busy&&health?.failed)refresh()})
 })()
