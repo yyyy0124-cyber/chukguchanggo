@@ -19,11 +19,11 @@
    const d=await get('https://raw.githubusercontent.com/'+repo+'/main/'+path+'?v='+Math.floor(Date.now()/60000)).catch(()=>get('/'+path))
    if(!Array.isArray(d.flags)||!Number.isFinite(Date.parse(d.at)))throw Error()
    $('time').textContent=time(d.at)+' 점검 · 한국시간'
-   const stale=Date.now()-Date.parse(d.at)>7*36e5
+   const stale=Date.now()-Date.parse(d.at)>8*36e5
    metrics('checks',[['선수',d.players],['등록 일정',d.fixtures],['최근 경기 자료',d.matches],['확인 필요',d.flags.length]])
    const notes=d.flags.map(([title,id])=>make('p',title+' · '+id,'warn'))
    $('audit').replaceChildren(...notes)
-   if(stale)$('audit').prepend(make('p','점검 결과가 7시간 이상 갱신되지 않았습니다.','warn'))
+   if(stale)$('audit').prepend(make('p','점검 결과가 8시간 넘게 갱신되지 않았습니다.','warn'))
    if(!notes.length)$('audit').append(make('p','마지막 점검에서 발견된 불일치가 없습니다.',stale?'':'ok'))
    $('audit').append(make('p','선수 일정 수집 · '+time(d.checked)))
   }catch{$('audit').textContent='점검 자료를 불러오지 못했습니다.';$('checks').replaceChildren();$('time').textContent='점검 시각 미확인'}
@@ -117,6 +117,7 @@
   $('traffic').hidden=false
  }
  function parseCSV(raw){
+  raw=raw.replace(/^\uFEFF/,'')
   const rows=[]
   let fields=[],cell='',quoted=false
   const sep=raw.split(/\r?\n/).find(s=>s&&!s.startsWith('#'))?.includes('\t')?'\t':','
@@ -131,17 +132,109 @@
    }else cell+=v
   }
   const find=(row,re)=>row.findIndex(x=>re.test(x.replace(/\s/g,'')))
+  if(quoted)throw Error('unfinished CSV')
+  const eventKey=/^(이벤트이름|이벤트명|eventName)$/i,eventCount=/^(이벤트수|이벤트횟수|eventCount)$/i
+  const count=s=>/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s||'')&&Number.isSafeInteger(Number(s.replaceAll(',','')))?Number(s.replaceAll(',','')):null
+  const at=rows.findIndex(x=>find(x,eventKey)>=0&&find(x,eventCount)>=0)
+  if(at>=0){
+    const k=find(rows[at],eventKey),v=find(rows[at],eventCount)
+    const events=rows.slice(at+1).filter(row=>row[k]&&!/^(총계|합계|Total|Grand total)$/i.test(row[k])&&count(row[v])!=null).map(row=>[row[k],count(row[v])])
+    if(!events.length)throw Error('empty')
+    return {events}
+  }
   const header=rows.findIndex(x=>find(x,/^(조회수|Views|screenPageViews)$/i)>=0)
   if(header<0)throw Error()
   const keys=rows[header],k=find(keys,/^(페이지경로|페이지제목|Pagepath|Pagetitle|pagePath|pageTitle)/i)
   if(k<0)throw Error()
   const v=find(keys,/^(조회수|Views|screenPageViews)$/i),u=find(keys,/^(활성사용자(수)?|Activeusers)$/i)
-  const count=s=>/^[\d,]+$/.test(s||'')?Number(s.replaceAll(',','')):null
   return rows.slice(header+1).filter(r=>r[k]&&!/^(총계|합계|Total)$/i.test(r[k])&&count(r[v])!=null).map(r=>({path:r[k].split('?')[0],views:count(r[v]),users:count(r[u])}))
+ }
+ const categories57={home:'홈',intl:'해외축구',domestic:'국내축구',national:'국가대표',transfer:'이적시장',matches:'일정·순위·경기',players:'해외파·선수',news:'뉴스·해설',tools:'게임·도구',teams:'구단',mag:'매거진',my:'내 일정',other:'기타'}
+ const percent=(v,total)=>total?(100*v/total).toFixed(1)+'%':'—'
+ let flows=[]
+ function draw57(){
+   const sort=$('sort57').value
+   const root=$('flow57')
+   root.replaceChildren()
+   if(!flows.length){root.append(make('p','선택한 기간에 화면별 기록이 없습니다.'));return}
+   const head=make('div','','columns57')
+   for(const name of ['화면','메뉴 선택','화면 열람','종료 기록','내부 이동','짧은 방문'])head.append(make('span',name))
+   root.append(head)
+   for(const r of [...flows].sort((a,b)=>b[sort]-a[sort]||b.open-a.open)){
+     const line=make('div','','row57')
+     line.append(make('strong',r.name))
+     for(const [label,key] of [['메뉴 선택','menu'],['화면 열람','open'],['종료 기록','end'],['내부 이동','next'],['짧은 방문','brief']]){
+       const cell=make('div','','cell57')
+       cell.append(make('small',label),make('b',fmt(r[key])+'회'))
+       if(['next','brief'].includes(key))cell.append(make('span',percent(r[key],r.end),key==='brief'?'warn':'ok'))
+       line.append(cell)
+     }
+     const bar=make('div','','bar57')
+     bar.setAttribute('aria-hidden','true')
+     for(const key of ['next','other','brief']){
+       const segment=make('i','',key)
+       segment.style.width=(r.end?100*r[key]/r.end:0)+'%'
+       bar.append(segment)
+     }
+     line.append(bar);root.append(line)
+   }
+ }
+ $('sort57').onchange=draw57
+ function reset57(message){
+   flows=[]
+   for(const k of ['totals57','flow57','returns57','read57','source57'])$(k).replaceChildren()
+   $('state57').textContent=message
+   $('out57').hidden=true
+ }
+ function report57(entries,source){
+   reset57('')
+   $('source57').textContent=source
+   const counts=new Map()
+   for(const [name,n] of entries){
+     if(!/^cc57_/.test(name)||!Number.isSafeInteger(n)||n<0)continue
+     counts.set(name,(counts.get(name)||0)+n)
+   }
+   const value=k=>counts.get('cc57_'+k)||0
+   for(const [key,name] of Object.entries(categories57)){
+     const r={name}
+     for(const kind of ['open','menu','next','brief','other'])r[kind]=value(kind+'_'+key)
+     r.end=r.next+r.brief+r.other
+     if(r.open||r.menu||r.end)flows.push(r)
+   }
+   const sum=k=>flows.reduce((n,x)=>n+x[k],0)
+   const periods=[['첫 기록','first'],['다음 날','next_day'],['2~7일 뒤','within_week'],['8일 이상 뒤','later']]
+   const total=periods.reduce((n,[,k])=>n+value('visit_'+k),0)
+   const seen=value('resume_show'),clicked=value('resume_open')
+   if(!flows.length&&!total&&!seen&&!clicked){
+     $('state57').textContent='선택한 자료에서 새 이용 기록을 찾지 못했어요. cc57_ 이벤트가 포함된 기간과 보고서를 확인해 주세요.'
+     return
+   }
+   $('out57').hidden=false
+   $('state57').replaceChildren()
+   for(const [kind,label] of [['next','내부 이동'],['other','그 외 종료'],['brief','짧은 방문']]){
+     const legend=make('span',label,'legend57')
+     legend.prepend(make('i','',kind))
+     $('state57').append(legend)
+   }
+   $('state57').append(make('small','기준 건수가 없으면 비율은 —로 표시합니다.'))
+   metrics('totals57',[['메뉴 선택',fmt(sum('menu'))+'회'],['내부 이동 비중',percent(sum('next'),sum('end'))],['짧은 방문 비중',percent(sum('brief'),sum('end'))],['재방문 비중',percent(total-value('visit_first'),total)]])
+   draw57()
+   function item(id,label,amount){
+     const line=make('div','','item')
+     line.append(make('span',label),make('b',amount))
+     $(id).append(line)
+   }
+   if(total)for(const [label,key] of periods)item('returns57',label,fmt(value('visit_'+key))+'건')
+   else $('returns57').append(make('p','방문일 기록이 없습니다.'))
+   if(seen||clicked){
+     item('read57','안내 노출',fmt(seen)+'회')
+     item('read57','이어 읽기 선택',fmt(clicked)+'회')
+   }else $('read57').append(make('p','이어 읽기 기록이 없습니다.'))
  }
  let revision=0,googleReady
  function clear(){
   revision++
+  reset57('GA4 이벤트 보고서를 연결하거나 CSV를 불러오세요.')
   $('traffic').hidden=true
   for(const id of ['popular','people','totals'])$(id).replaceChildren()
   $('notice').textContent='방문 통계 연결 대기'
@@ -156,11 +249,17 @@
   try{
    if(file.size>10000000)throw Error()
    const rows=parseCSV(await file.text())
+   if(current!==revision)return
+   if(rows.events){
+     report57(rows.events,'이벤트 CSV · 파일에 포함된 기간')
+     $('notice').textContent='이벤트 보고서를 이 기기에서 읽었습니다.'
+     return
+   }
    if(!rows.length)throw Error()
    await index
    if(current!==revision)return
    render(rows,[['파일에 포함된 조회수',rows.reduce((n,r)=>n+r.views,0)],['페이지 항목',rows.length]],'CSV 집계 · 중복 방문을 피하기 위해 페이지별 사용자 수는 합산하지 않습니다.')
-  }catch{$('notice').textContent='10MB 이하의 GA4 페이지 보고서 CSV와 열 이름을 확인하세요.'}
+  }catch{if(current===revision)$('notice').textContent='10MB 이하의 GA4 이벤트 또는 페이지 보고서 CSV와 열 이름을 확인하세요.'}
  }
  function prepare(){
   if(!googleReady)googleReady=new Promise((resolve,reject)=>{
@@ -172,7 +271,7 @@
  }
  $('client').addEventListener('focus',()=>prepare().catch(()=>{}))
  $('connect').onclick=async()=>{
-  clear();const current=revision
+  clear();$('csv').value='';const current=revision
   const prop=$('property').value.trim(),client=$('client').value.trim(),days=Number($('range').value)
   if(!/^\d{5,18}$/.test(prop)||!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client)){
    $('notice').textContent='숫자 속성 ID와 웹 클라이언트 ID를 확인하세요.';return
@@ -196,11 +295,13 @@
        if(!res.ok)throw Error()
        return (await res.json()).rows||[]
       }
-      const [total,items]=await Promise.all([fetchReport(['activeUsers','newUsers','sessions','screenPageViews']),fetchReport(['screenPageViews','activeUsers'],['pagePath']),index])
+      const [total,items,events]=await Promise.all([fetchReport(['activeUsers','newUsers','sessions','screenPageViews']),fetchReport(['screenPageViews','activeUsers'],['pagePath']),fetchReport(['eventCount'],['eventName']).catch(()=>null),index])
       if(current!==revision)return
       const counts=total[0]?.metricValues.map(x=>Number(x.value))||[0,0,0,0]
       const rows=items.map(x=>({path:x.dimensionValues[0].value,views:Number(x.metricValues[0].value),users:Number(x.metricValues[1].value)}))
       render(rows,['활성 사용자','신규 사용자','세션','조회수'].map((label,i)=>[label,counts[i]]),'GA4 · 어제까지 '+days+'일 · 속성 시간대 기준')
+      if(events)report57(events.map(r=>[r.dimensionValues[0].value,Number(r.metricValues[0].value)]),'GA4 · 어제까지 '+days+'일')
+      else reset57('방문 통계는 연결됐지만 이벤트를 불러오지 못했습니다. 이벤트 보고서 CSV로 다시 확인할 수 있어요.')
       $('connect').disabled=false
      }catch{fail()}
     }

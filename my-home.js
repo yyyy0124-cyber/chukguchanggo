@@ -465,3 +465,47 @@
     focus()
   }
 })()
+
+// Reuse the existing six-item history. Dismissing a suggestion never deletes a saved position.
+;(()=>{
+  const home=document.getElementById('sg-home')
+  if(!home||!window.ccHistory)return
+  const card=document.createElement('aside')
+  card.id='continue57'
+  card.setAttribute('aria-label','읽던 글 이어보기')
+  card.hidden=true
+  card.innerHTML='<a><span class="ring57" aria-hidden="true"></span><span class="copy57"><small></small><strong></strong></span><b>이어 읽기 <span aria-hidden="true">→</span></b></a><button type="button" aria-label="이번 화면에서 이어 읽기 숨기기" title="이번 화면에서 숨기기">×</button>'
+  const a=card.querySelector('a'),close=card.querySelector('button')
+  let dismissed='',current=''
+  function render(){
+    const item=window.ccHistory.read().items.find(x=>/^\/(mag|news)\/[a-z0-9-]+\/$/.test(x.path)&&x.title&&x.progress>=5&&x.progress<98)
+    current=item?item.path+'@'+item.time:''
+    card.hidden=!current||current===dismissed
+    if(card.hidden){
+      a.removeAttribute('href')
+      card.querySelector('strong').textContent=''
+      return
+    }
+    a.href=item.path+'#continue-reading'
+    card.querySelector('small').textContent=(item.path.startsWith('/mag/')?'매거진':'경기 해설')+' · '+item.progress+'% 읽음'
+    card.querySelector('strong').textContent=item.title
+    card.style.setProperty('--read57',item.progress+'%')
+  }
+  close.onclick=()=>{
+    dismissed=current;render()
+    const next=document.querySelector('#quick42 a, #quick42 button')||document.querySelector('#my-home [data-action=history]')
+    next?.focus({preventScroll:true})
+  }
+  function mount(){
+    const lead=home.querySelector('#lead42')
+    if(lead?.parentElement===home)lead.after(card)
+    else home.prepend(card)
+    render()
+  }
+  home.append(card)
+  document.addEventListener('DOMContentLoaded',mount,{once:true})
+  document.addEventListener('cc-history',render)
+  window.addEventListener('pageshow',render)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
+  window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.recent.v1')render()})
+})()

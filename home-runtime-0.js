@@ -120,7 +120,7 @@ var NAV_SILENT=false; // true면 해시를 기록하지 않음 (뒤로가기로 
 function setHash(h){
   if(NAV_SILENT) return;
   if("#"+h===location.hash) return;
-  try{history.pushState(null,"","#"+h);}
+  try{history.pushState(null,"","#"+h);document.dispatchEvent(new Event("cc-route57"));}
   catch(e){NAV_SILENT=true;location.hash=h;setTimeout(function(){NAV_SILENT=false;},0);}
 }
 function navTo(v){

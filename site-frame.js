@@ -314,14 +314,29 @@
   const path=location.pathname
   const player=path.match(/^\/players\/(atlas\/\d+|[a-z-]+)\/$/)
   if(player&&(document.querySelector('#career36')||document.querySelector('#results[data-id]')&&player[1]!=='korean'))event('player_view',{player_slug:player[1]})
-  try{
-   const day=new Date(Date.now()+32400000).toISOString().slice(0,10),key='cc.visitDay40',prev=localStorage.getItem(key)
-   if(!prev||prev<day){
+  function visit(){
+   if(document.hidden||document.prerendering)return
+   try{
+    const key='cc.visitDay40'
+    if(JSON.parse(localStorage.getItem('cc.recent.v1'))?.enabled===false){
+      localStorage.removeItem(key)
+      return
+    }
+    if(typeof window.gtag!=='function'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window['ga-disable-G-TKC505GRGB'])return
+    const day=new Date(Date.now()+32400000).toISOString().slice(0,10),prev=localStorage.getItem(key)
+    if(prev===day)return
     const days=(Date.parse(day)-Date.parse(prev))/86400000
-    event('daily_visit',{visit_type:!prev?'first':days<=1?'next_day':days<=7?'within_week':'later'})
+    const type=!Number.isFinite(days)||days<1?'first':days<=1?'next_day':days<=7?'within_week':'later'
     localStorage.setItem(key,day)
-   }
-  }catch{}
+    event('daily_visit',{visit_type:type})
+    document.dispatchEvent(new CustomEvent('cc-visit57',{detail:type}))
+   }catch{}
+  }
+  if(document.hidden||document.prerendering){
+    const visible=()=>{if(!document.hidden&&!document.prerendering){document.removeEventListener('visibilitychange',visible);visit()}}
+    document.addEventListener('visibilitychange',visible)
+    document.addEventListener('prerenderingchange',visible,{once:true})
+  }else visit()
   const seen=new Set()
   document.querySelectorAll('#main-navigation a[data-nav],#sg-bottomnav a[data-nav]').forEach(a=>seen.add(a.dataset.nav))
   if(seen.size)event('menu_view',{menu_name:document.querySelector('[data-nav][aria-current=page]')?.dataset.nav||'home'})
@@ -480,4 +495,93 @@ window.ccExtraPlayers40=async(raw=false)=>{
  const init=()=>show().catch(()=>{})
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
  else init()
+})()
+
+// 57. Only fixed groups go into the new event names. No browser or account ID.
+;(()=>{
+  const groups=new Set(['home','intl','domestic','national','transfer','matches','players','news','tools','teams','mag','my','other'])
+  const page=()=>{
+    const path=location.pathname.replace(/index\.html$/,'')
+    const name=path.split('/')[1]
+    if(name==='live'||name==='match')return 'matches'
+    if(name)return groups.has(name)?name:'other'
+    const hash=location.hash.slice(1)
+    return hash==='sg-newslinks-sec'?'news':groups.has(hash)?hash:'home'
+  }
+  if(/^\/(ops|status)(\/|$)/.test(location.pathname))return
+  function send(event){
+    try{
+      if(typeof window.gtag!=='function'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window['ga-disable-G-TKC505GRGB'])return
+      window.gtag('event','cc57_'+event,{
+        page_location:location.origin+location.pathname,
+        page_referrer:document.referrer?new URL(document.referrer).origin:''
+      })
+    }catch{}
+  }
+  let active=null,ready=false,frozen=false
+  const clock=()=>performance.now()
+  function pause(){
+    if(active&&active.start!=null){
+      active.ms+=Math.max(0,clock()-active.start)
+      active.start=null
+    }
+  }
+  function finish(internal){
+    if(!active)return
+    pause()
+    const kind=internal?'next':active.ms<10000&&!active.action?'brief':'other'
+    send(kind+'_'+active.name)
+    active=null
+  }
+  function sync(){
+    if(!ready||frozen||document.hidden||document.prerendering)return
+    const name=page()
+    if(active&&active.name!==name)finish(true)
+    if(!active){
+      active={name,start:clock(),ms:0,action:false,linkAt:-Infinity}
+      send('open_'+name)
+    }else if(active.start==null)active.start=clock()
+  }
+  document.addEventListener('click',e=>{
+    if(!active)return
+    const a=e.target.closest?.('a[href]')
+    if(e.target.closest?.('a,button,input,select,textarea,[role=button]'))active.action=true
+    if(!a)return
+    if(a.matches('#main-navigation [data-nav],#sg-bottomnav [data-nav]')&&groups.has(a.dataset.nav))send('menu_'+a.dataset.nav)
+    if(a.matches('#continue57 a'))send('resume_open')
+    if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&a.origin===location.origin&&
+       (!a.target||a.target==='_self')&&!a.hasAttribute('download')&&a.pathname!==location.pathname)active.linkAt=clock()
+    queueMicrotask(sync)
+  },true)
+  document.addEventListener('input',()=>{if(active)active.action=true},true)
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():sync())
+  document.addEventListener('prerenderingchange',sync)
+  document.addEventListener('cc-route57',sync)
+  window.addEventListener('popstate',sync)
+  window.addEventListener('hashchange',sync)
+  window.addEventListener('pagehide',()=>{
+    frozen=true
+    if(active)finish(clock()-active.linkAt<3000)
+  })
+  window.addEventListener('pageshow',()=>{frozen=false;sync()})
+  function start(){
+    ready=true
+    sync()
+    const card=document.getElementById('continue57')
+    if(!card||!window.IntersectionObserver)return
+    let seen=false
+    const io=new IntersectionObserver(entries=>{
+      if(!seen&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.5)&&!document.hidden&&!card.hidden){
+        seen=true;send('resume_show');io.disconnect()
+      }
+    },{threshold:.5})
+    io.observe(card)
+    document.addEventListener('visibilitychange',()=>{
+      if(!seen&&!document.hidden){io.unobserve(card);io.observe(card)}
+    })
+  }
+  document.addEventListener('DOMContentLoaded',()=>queueMicrotask(start),{once:true})
+  document.addEventListener('cc-visit57',e=>{
+    if(['first','next_day','within_week','later'].includes(e.detail))send('visit_'+e.detail)
+  })
 })()

@@ -39,7 +39,7 @@
         else return false
         if (!save(state)) return false
         if (action === 'clear' || !state.enabled) {
-          try { localStorage.removeItem('cc.social.v1');localStorage.removeItem('cc.searchRecent.v1') } catch {}
+          try { localStorage.removeItem('cc.social.v1');localStorage.removeItem('cc.searchRecent.v1');localStorage.removeItem('cc.visitDay40') } catch {}
         }
         refresh()
         return true
