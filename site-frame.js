@@ -79,7 +79,7 @@
   })
   function bindSearch(input,out,wrap){
     if(!input||!out||!wrap)return
-    input.placeholder='선수·구단·도구 검색'
+    input.placeholder=innerWidth<=370?'축구 검색':'선수·구단·도구 검색'
     input.setAttribute('aria-label','선수, 구단, 경기 해설과 도구 검색')
     input.setAttribute('aria-controls',out.id)
     const key='cc.searchRecent.v1'
@@ -339,3 +339,74 @@ window.ccExtraPlayers40=async(raw=false)=>{
   return {...p,news:news.slice(0,5),fixtures,club:raw?p.club:(p.clubKo||p.club)}
  })
 }
+
+;(()=>{
+ 'use strict'
+ const icons={
+  home:'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1Z',
+  matches:'M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2ZM7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',
+  players:'M8 3l-6 3 2 6 3-1v10h10V11l3 1 2-6-6-3c-.7 4.1-7.3 4.1-8 0ZM10 10h4l-2 6',
+  news:'M5 4h16v15a2 2 0 01-2 2H5a2 2 0 01-2-2V8h3v10M9 8h8m-8 4h8m-8 4h4m-7-8V4',
+  tools:'M8 6h8q4 0 5 6l1 5q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-5q1-6 5-6ZM6 11h4m-2-2v4m8-3h.1M18 12h.1',
+  star:'M12 2.7l3 6 6.4.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6L9 8.7Z',
+  live:'M5 5a10 10 0 000 14m14-14a10 10 0 010 14M8 8a6 6 0 000 8m8-8a6 6 0 010 8M10 12a2 2 0 104 0 2 2 0 10-4 0',
+  menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M19 5 5 19',
+  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',go:'M4 12h16m-6-6 6 6-6 6',
+  compare:'M4 4h6v16H4ZM14 4h6v16h-6ZM4 10h6m4 4h6',
+  transfer:'M3 7h17l-4-4M21 17H4l4 4',
+  teams:'M12 2 3.5 5v6Q4 18 12 22q8-4 8.5-11V5ZM8 8h8m-4 0v7',
+  rank:'M3 11h5v10H3ZM10 4h5v17h-5ZM17 14h4v7h-4Z',
+  ball:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM12 7l5 4-2 5H9l-2-5ZM12 2v5m5 4 4-2m-6 7 3 4m-9-4-3 4m1-9-4-2',
+  intl:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM2 12h20M12 2q-10 10 0 20 10-10 0-20',
+  domestic:'M3 20V8l4-4h10l4 4v12H3ZM3 9h18M8 20v-6h8v6',
+  national:'M5 21V4q3-3 7 0t8 0v10q-4 3-8 0t-7 0'
+ }
+ function icon(name,size=20){
+  const box=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  const path=document.createElementNS(box.namespaceURI,'path')
+  const attrs={viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor','stroke-linecap':'round','stroke-linejoin':'round','stroke-width':1.8,'aria-hidden':'true',class:'glyph42'}
+  for(const [k,v] of Object.entries(attrs))box.setAttribute(k,v)
+  path.setAttribute('d',icons[name]||icons.ball);box.append(path)
+  return box
+ }
+ window.ccIcon42=icon
+ function init(){
+  const menu=document.getElementById('main-navigation'),head=document.querySelector('#cc-head .topbar')
+  if(!menu||!head)return
+  const make=(tag,label,cls)=>{const n=document.createElement(tag);n.className=cls||'';if(label)n.textContent=label;return n}
+  for(const a of document.querySelectorAll('#sg-bottomnav a[data-nav]'))a.prepend(icon(a.dataset.nav,21))
+  const star=make('a','관심 목록','saved42')
+  star.href='/?favorites=1';star.prepend(icon('star',17))
+  document.getElementById('gs-wrap')?.before(star)
+  if(innerWidth<=370&&document.getElementById('gsearch'))document.getElementById('gsearch').placeholder='축구 검색'
+  const more=make('button',null,'more42')
+  more.type='button';more.setAttribute('aria-label','전체 메뉴');more.setAttribute('aria-haspopup','dialog')
+  more.append(icon('menu',21));menu.append(more)
+  const box=make('dialog',null,'menu42'),top=make('div'),title=make('strong','전체 메뉴'),close=make('button')
+  box.setAttribute('aria-label','전체 메뉴')
+  close.type='button';close.setAttribute('aria-label','메뉴 닫기');close.append(icon('close'))
+  const links=make('div',null,'short42')
+  for(const link of menu.querySelectorAll('a[data-nav]')){
+   const a=make('a',link.textContent.trim())
+   a.href=link.href;a.prepend(icon(link.dataset.nav))
+   if(link.getAttribute('aria-current')==='page')a.setAttribute('aria-current','page')
+   a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();box.close();link.click()}}
+   links.append(a)
+  }
+  for(const [url,label,name] of [['/live/','실시간 경기','live'],['/?favorites=1','관심 목록','star'],['/players/today/','오늘의 해외파','players'],['/players/compare/','선수 비교','compare'],['/transfer/','이적 검색','transfer'],['/mag/','매거진','news']]){
+   const a=make('a',label);a.href=url;a.prepend(icon(name));links.append(a)
+  }
+  top.append(title,close);box.append(top,links);document.body.append(box)
+  more.onclick=()=>{
+   for(const [i,a] of [...menu.querySelectorAll('a[data-nav]')].entries()){
+    if(a.getAttribute('aria-current')==='page')links.children[i].setAttribute('aria-current','page')
+    else links.children[i].removeAttribute('aria-current')
+   }
+   box.showModal();close.focus()
+  }
+  close.onclick=()=>box.close()
+  box.onclick=e=>{if(e.target===box)box.close()}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init)
+ else init()
+})()

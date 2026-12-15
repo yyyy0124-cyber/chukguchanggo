@@ -202,7 +202,7 @@
         a.append(el('b',c.short||c.name),el('small',c.rank?.length?c.rank[0]+'위 · 승점 '+c.rank[2]:c.league));caps.append(a)
       }
     }
-    const anchor=on?home.querySelector('.press'):original
+    const anchor=on?(home.querySelector('#lead42')||home.querySelector('.press')):original
     if(anchor&&anchor.parentNode===home&&root.nextElementSibling!==anchor)anchor.before(root)
     home.classList.toggle('personal41',!!on)
   }

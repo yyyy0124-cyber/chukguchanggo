@@ -338,6 +338,7 @@
     top._key=stamp
     const heading=node('div','head38'),go=node('a','jump38','실시간 경기 →')
     go.href='/live/'
+    if(!on.length&&!pinned.length&&window.ccIcon42)heading.append(window.ccIcon42('live'))
     heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':'주요 경기 · 해외파'),go)
     const strip=node('div','rail38')
     strip.append(...picks.filter(Boolean).map(card))
@@ -345,16 +346,16 @@
     picks.forEach((_,i)=>{
      const b=node('button');b.type='button';b.setAttribute('aria-label',(i+1)+'번째 경기 보기')
      b.setAttribute('aria-pressed',String(i===0))
-     b.onclick=()=>strip.scrollTo({left:i*(strip.clientWidth+9),behavior:'instant'})
+     b.onclick=()=>strip.scrollTo({left:strip.children[i].offsetLeft-strip.firstElementChild.offsetLeft,behavior:'instant'})
      pager.append(b)
     })
-    strip.onscroll=()=>Array.from(pager.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(strip.scrollLeft/(strip.clientWidth+9)))))
+    strip.onscroll=()=>Array.from(pager.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.round(strip.scrollLeft*(picks.length-1)/Math.max(1,strip.scrollWidth-strip.clientWidth)))))
     top.replaceChildren(heading,strip,pager)
    }
    let board=$('#board38')
    if(!board){
     board=node('div','day38');board.id='board38'
-    match.querySelector('.head21')?.after(board)
+    ;(match.querySelector('#games42')||match.querySelector('.head21'))?.after(board)
    }
    feed(board,[[...on,...waiting,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
   }

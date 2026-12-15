@@ -71,22 +71,30 @@
   }
   // Reuse the fixture loader so this list, the schedule and favorites share one roster.
   const roster=byId('roster21')
-  document.addEventListener('cc-home-players',({detail})=>{
+  document.addEventListener('cc-home-players',async({detail})=>{
     if(!roster||!Array.isArray(detail))return
     const ps=detail.filter(p=>p?.name&&/^[a-z0-9-]+$/.test(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
     if(!ps.length)return
     updateMinutes(ps)
+    const pool=await window.ccExtraPlayers40?.().catch(()=>[])||[]
+    for(const p of pool){
+      if(!Array.isArray(p.stats)||ps.some(x=>x.id===p.id))continue
+      const [apps,goals,assists]=p.stats
+      ps.push({...p,apps,goals,assists})
+    }
+    ps.sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+    document.dispatchEvent(new CustomEvent('cc-roster42',{detail:ps}))
     const table=roster.querySelector('tbody')
     const count=n=>Number.isInteger(n)&&n>=0
     const cell=n=>count(n)?n:'–'
     const rows=ps.map(p=>{
       const tr=el('tr')
-      const a=link('/players/'+p.id+'/','')
+      const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','')
       a.append(el('strong',p.name),el('small',p.club))
       const th=el('th')
       th.scope='row'
       th.append(a)
-      const apps=count(p.starts)&&count(p.subs)?p.starts+p.subs:null
+      const apps=count(p.apps)?p.apps:count(p.starts)&&count(p.subs)?p.starts+p.subs:null
       const ga=count(p.goals)&&count(p.assists)?p.goals+p.assists:null
       tr.append(th,...[apps,p.goals,p.assists,ga].map(n=>el('td',cell(n))))
       return tr

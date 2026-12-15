@@ -137,42 +137,43 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scores()})
   let players,photos
   const panel=document.getElementById('focus24')
+  let season=false
   function focus(){
     if(!players||!photos)return
-    const star=players.find(p=>p.id==='son-heung-min')
-    const photo=star&&photos.portrait(star.id,true)
-    if(!photo){panel.hidden=true;return}
     const heading=elem('div','focus-title')
-    heading.append(elem('h2','','해외파 포커스'),link('/players/korean/','','전체 보기   ›'))
-    const grid=elem('div','focus-grid')
-    const main=link('/players/'+star.id+'/','star24')
-    const metrics=elem('span','stat24')
-    for(const [label,value] of [['출전',star.starts+star.subs],['득점',star.goals],['도움',star.assists]]){
-      const pair=elem('span','')
-      pair.append(elem('small','',label),elem('b','',value??'–'))
-      metrics.append(pair)
+    const modes=elem('div','switch42')
+    const track=elem('div','faces42')
+    function render(){
+      for(const [i,b] of [...modes.children].entries())b.setAttribute('aria-pressed',String(i===Number(season)))
+      const rows=players.map(p=>{
+        const g=p.latest||p.form?.games?.[0]
+        const rating=p.latest?window.ccMatchReview(p.latest).rating:g?.rating
+        const value=season?(Number.isInteger(p.goals)&&Number.isInteger(p.assists)?p.goals+p.assists:null):rating
+        return {p,g,value}
+      }).filter(x=>Number.isFinite(x.value)&& (season||x.g?.date))
+      rows.sort((a,b)=>(season?0:b.g.date.localeCompare(a.g.date))||b.value-a.value||b.p.goals-a.p.goals)
+      track.replaceChildren()
+      for(const {p,g,value} of rows.slice(0,5)){
+        const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','person42')
+        const face=photos.portrait(p.id)||elem('span','initial42',p.name.slice(-2))
+        const line=elem('div','name42')
+        const badge=elem('b','number42',season?value+'P':value.toFixed(1))
+        badge.setAttribute('aria-label',season?'공격포인트 '+value:'풋몹 평점 '+value.toFixed(1))
+        line.append(elem('strong','',p.name),badge)
+        a.append(face,line,elem('small','',season?p.club+' · '+p.goals+'골 '+p.assists+'도움':g.date.slice(5).replace('-','.')+' · '+g.opponent+'전'))
+        track.append(a)
+      }
+      track.scrollLeft=0
     }
-    main.append(photo,elem('span','season24',star.season+' '+star.league),elem('strong','',star.name),elem('span','team24',star.club),metrics)
-    const list=elem('div','ratings24')
-    const rated=players.filter(p=>p.id!==star.id&&p.latest).map(p=>({p,r:window.ccMatchReview(p.latest).rating}))
-      .filter(x=>x.r!==null).sort((a,b)=>b.p.latest.date.localeCompare(a.p.latest.date)||b.r-a.r)
-    for(const {p,r} of rated){
-      const face=photos.portrait(p.id)
-      if(!face)continue
-      const item=link('/players/'+p.id+'/','rating24')
-      const names=elem('span','')
-      names.append(elem('strong','',p.name),elem('small','',p.latest.date.slice(5).replace('-','.')+' · '+p.latest.opponent+'전'))
-      const value=elem('b','',r.toFixed(1))
-      value.setAttribute('aria-label','풋몹 평점 '+r.toFixed(1))
-      item.append(face,names,value)
-      list.append(item)
-      if(list.childElementCount===3)break
+    for(const [i,label] of ['최근 평점','리그 공격포인트'].entries()){
+      const b=elem('button','',label)
+      b.type='button';b.onclick=()=>{season=!!i;render()};modes.append(b)
     }
-    grid.append(main)
-    if(list.childElementCount)grid.append(list)
-    panel.replaceChildren(heading,grid)
+    heading.append(elem('h2','','해외파 포커스'),modes,link('/players/korean/','','전체 보기 ›'))
+    render()
+    panel.replaceChildren(heading,track)
     panel.hidden=false
   }
   document.addEventListener('cc-home-photos',e=>{photos=e.detail;focus()})
-  document.addEventListener('cc-home-players',e=>{players=e.detail;focus()})
+  document.addEventListener('cc-roster42',e=>{players=e.detail;focus()})
 })()
