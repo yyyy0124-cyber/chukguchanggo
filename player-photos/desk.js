@@ -46,6 +46,22 @@
     a.prepend(frame)
     return true
   }
+  // Discover the current article while parsing. Use the same mapping after daily updates.
+  const early=document.currentScript?.hasAttribute('data-home59')
+  if(early){
+    function discover(){
+      const a=document.querySelector('#sg-home .press a.feature')
+      if(!a)return false
+      illustrate(a)
+      return true
+    }
+    if(!discover()&&document.readyState==='loading'){
+      const parser=new MutationObserver(()=>{if(discover())parser.disconnect()})
+      parser.observe(document.documentElement,{childList:true,subtree:true})
+      document.addEventListener('DOMContentLoaded',()=>parser.disconnect(),{once:true})
+    }
+  }
+  function start(){
   // Start the main stories independently of the portrait catalogue.
   for(const a of document.querySelectorAll('.press a.feature,.press-list a[id]'))illustrate(a)
   function init(catalog) {
@@ -87,7 +103,9 @@
       if(large&&type==='pd-face'&&p.file!==p.small){
         img.srcset=base+p.small+' 1x, '+base+p.file+' 2x'
       }
-      img.src=base+(large||p.id==='seol-young-woo'?p.file:p.small)
+      const path=base+(large||p.id==='seol-young-woo'?p.file:p.small)
+      if(!large&&type==='pd-face'&&window.ccNear59)window.ccNear59(img,path)
+      else img.src=path
       frame.prepend(img)
       if(zoom)box.prepend(frame)
       return box
@@ -140,12 +158,14 @@
     }
     const footer=document.querySelector('footer .links')||document.querySelector('footer')
     if(footer && !footer.querySelector('a[href="/player-photos/"]'))credits(footer)
-    document.dispatchEvent(new CustomEvent('cc-home-photos',{detail:{
+    const photos={
       portrait(id,large=false){
         const p=byId.get(String(id).split("/").at(-1))
         return p?visual(p,large?'pd-cover':'pd-face',large):null
       }
-    }}))
+    }
+    if(early)window.ccHomePhotos59=photos
+    document.dispatchEvent(new CustomEvent('cc-home-photos',{detail:photos}))
     // Observe only named feed containers. Disconnect while decorating so inserting images never loops.
     function watch(selector,paint) {
       const nodes=document.querySelectorAll(selector)
@@ -163,9 +183,13 @@
     watch('#fx-home',homeStats)
     watch('#results',roster)
   }
-  window.ccPhotoCatalog=fetch(base+'catalog.json',{cache:'no-cache'}).then(r=>{
+  window.ccPhotoCatalog??=fetch(base+'catalog.json',{cache:'no-cache'}).then(r=>{
     if(!r.ok)throw Error('photo catalog')
     return r.json()
   }).catch(()=>({}))
   window.ccPhotoCatalog.then(init) // Existing text, links and stats remain usable if the catalog is offline.
+  }
+  if(early&&document.readyState!=='complete'&&!performance.getEntriesByType('navigation')[0]?.domContentLoadedEventStart)
+    document.addEventListener('DOMContentLoaded',start,{once:true})
+  else start()
 })()

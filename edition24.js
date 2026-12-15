@@ -138,6 +138,9 @@
   let players,photos
   const panel=document.getElementById('focus24')
   let season=false
+  if(panel?.getAttribute('aria-busy')==='true'){
+    setTimeout(()=>panel.removeAttribute('aria-busy'),11000)
+  }
   function focus(){
     if(!players||!photos)return
     const heading=elem('div','focus-title')
@@ -171,6 +174,7 @@
     }
     heading.append(elem('h2','','해외파 포커스'),modes,link('/players/korean/','','전체 보기 ›'))
     render()
+    panel.removeAttribute('aria-busy')
     panel.replaceChildren(heading,track)
     panel.hidden=false
   }

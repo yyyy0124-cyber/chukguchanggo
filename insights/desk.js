@@ -99,7 +99,10 @@
   panel.append(bar(['기록·분석','일정·선수·구단'],initial,show),insights,quick)
   show(initial)
  }
- if(document.querySelector('.home52'))addEventListener('DOMContentLoaded',()=>requestAnimationFrame(shortcuts),{once:true})
+ if(document.querySelector('.home52')){
+  if(document.querySelector('#quick42'))shortcuts()
+  else addEventListener('DOMContentLoaded',shortcuts,{once:true})
+ }
  if(rec)initSuggestions()
  if(!root||!view)return
  const season='teams/data41/season47/'

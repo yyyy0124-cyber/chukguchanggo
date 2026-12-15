@@ -59,7 +59,7 @@
     fn()
   }
   // Only photographs with a reviewed catalogue entry can replace the name fallback.
-  let photos
+  let photos=window.ccHomePhotos59
   function faces(){
     if(!photos)return
     for(const slot of document.querySelectorAll('.edition26 [data-face]')){
@@ -350,7 +350,10 @@
     mount.append(groupBox,ref,reports)
     faces()
   }
-  document.addEventListener('DOMContentLoaded',()=>{
+  function mountSections(){
     for(const init of [intl,domestic,national,transfer])init()
-  })
+    faces()
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountSections,{once:true})
+  else mountSections()
 })()

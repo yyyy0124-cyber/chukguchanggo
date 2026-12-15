@@ -29,6 +29,7 @@
  async function read(file){
    if(file==='pulse/cups'&&window.ccCups48)return cache[file]=await window.ccCups48()
    if(cache[file])return cache[file]
+   if(file==='teams/data41/season47/calendar'&&window.ccFan51?.calendar)return cache[file]=await window.ccFan51.calendar()
    const res=await fetch('/'+file+'.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
    if(!res.ok)throw Error()
    return cache[file]=await res.json()

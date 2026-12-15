@@ -97,3 +97,13 @@ html[data-theme=light] :is(.bar57,.legend57) .brief{background:#b25012}
 .row58 a{grid-column:1/-1;font-size:12px;text-decoration:underline}
 .links58{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px}
 .links58 a{padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+#speed59{scroll-margin-top:18px;margin-top:22px}
+#speed59 .top{margin:0 0 10px}
+#speed59 h2{margin:0}
+#speed59 .run59{padding:11px 16px;background:#cefa7b;color:#0b271c;border-radius:10px;font-weight:700}
+#speed59 summary{font-size:14px}
+#speed59 details{padding-bottom:0}
+#speed59 .metrics b{font-size:clamp(17px,4vw,24px)}
+#speed59 .metrics>div{min-width:0;padding:12px}
+#speed59 .item{flex-wrap:wrap}
+#erase59{font-size:12px}

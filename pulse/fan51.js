@@ -25,7 +25,7 @@
   return cache.get(url)
  }
  const stamp=t=>Date.parse(t+':00+09:00')
- const calendar=()=>load('/teams/data41/season47/calendar.json'),cups=()=>load('/pulse/cups.json')
+ const calendar=()=>load('/teams/data41/season47/calendar.json'),cups=()=>window.ccCups48?window.ccCups48():load('/pulse/cups.json')
  const state=code=>window.ccSeason34?.[Object.keys(codes).find(k=>codes[k]===code)]
  const isScore=v=>/^\d{1,2}-\d{1,2}$/.test(v)
  const q=new URLSearchParams(location.search)
@@ -150,7 +150,7 @@
    return d.games.filter(g=>!g[3]&&stamp(g[0])>Date.now()).map(g=>[String(g[4]),{t:g[0],names:[d.teams[g[1]],d.teams[g[2]]],score:[],kr:[],state:'pre',league:name,c:code,calendar:true}])
   }).sort((a,b)=>a[1].t.localeCompare(b[1].t))
  }
- window.ccFan51={names,codes,selected,toggle,find,preview,upcoming}
+ window.ccFan51={names,codes,selected,toggle,find,preview,upcoming,calendar}
  const stage=document.querySelector('main[data-tool] #stage49')
  if(!stage)return
  const mode=stage.closest('main').dataset.tool

@@ -343,3 +343,27 @@
   }catch{fail()}
  }
 })()
+
+;(()=>{
+ const key='cc.homeSpeed59'
+ const $=id=>document.getElementById(id)
+ function draw(){
+  $('sample59').hidden=true
+  let m
+  try{m=JSON.parse(sessionStorage.getItem(key))}catch{return}
+  if(!m||![m.at,m.width,m.requests,m.bytes,m.js,m.css,m.repeats].every(n=>Number.isFinite(n)&&n>=0))return
+  const seconds=n=>Number.isFinite(n)?(n/1000).toFixed(2)+'초':'미지원'
+  const data=[['첫 콘텐츠 표시',seconds(m.fcp)],['주요 콘텐츠 표시',seconds(m.lcp)],['화면 밀림',Number.isFinite(m.cls)?m.cls.toFixed(3):'미지원'],['전송량',Math.round(m.bytes/1024)+' KiB']]
+  $('timing59').replaceChildren(...data.map(([label,value])=>{
+    const item=document.createElement('div'),title=document.createElement('span'),number=document.createElement('b')
+    title.textContent=label;number.textContent=value;item.append(title,number)
+    return item
+  }))
+  $('when59').textContent=new Date(m.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · 한국시간 · 폭 '+m.width+'px'
+  $('counts59').textContent='홈 요청 '+m.requests+'건 · JS '+m.js+'개 · CSS '+m.css+'개 · 같은 JSON 주소 재요청 '+m.repeats+'건'
+  $('sample59').hidden=false
+ }
+ $('erase59').onclick=()=>{try{sessionStorage.removeItem(key)}catch{}draw()}
+ addEventListener('pageshow',draw)
+ draw()
+})()

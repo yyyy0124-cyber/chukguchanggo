@@ -32,10 +32,8 @@
  function cover(){
    const press=find('.press'),rail=find('#scores24')
    if(!press||!rail||!window.ccIcon42)return
-   const lead=make('div','lead42'),scores=make('div','matchrail42')
-   press.before(lead)
-   for(const n of [find('#top38'),rail,find('#pages25')])if(n)scores.append(n)
-   lead.append(press,scores)
+   const lead=find('#lead42')
+   if(!lead)return
    const items=[...press.querySelectorAll('a.feature,.press-list a[id]')]
    let current=0,touch
    const bar=make('div','slide42'),dots=make('div','ticks42'),count=make('span')

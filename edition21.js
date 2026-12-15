@@ -123,7 +123,8 @@
    const img=el('img')
    img.alt='';img.width=22;img.height=22;img.decoding='async';img.loading='lazy'
    img.onerror=()=>img.remove()
-   img.src='/assets/competitions/'+icons[id]+'.png'
+   const url='/assets/competitions/'+icons[id]+'.png'
+   if(window.ccNear59)window.ccNear59(img,url);else img.src=url
    btn.prepend(img)
   }
   for(const l of data.leagues){

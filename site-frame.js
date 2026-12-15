@@ -160,7 +160,7 @@
         clubImage(face,id)
       }else if(item.kind==='player'&&/^player-[a-z0-9-]+$/.test(item.id)&&['해외파','경기 일정'].includes(item.category)&&id!=='korean'){
         face.textContent=item.title.slice(0,2)
-        catalog??=window.ccPhotoCatalog||fetch('/player-photos/catalog.json').then(r=>r.json()).catch(()=>({}))
+        catalog??=(window.ccPhotoCatalog??=fetch('/player-photos/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})))
         catalog.then(data=>{
           const p=data?.[id]?.photo
           if(!face.isConnected||!p?.credit||!['CC0','CC BY 3.0','CC BY 4.0','CC BY-SA 4.0'].includes(p.license)||
@@ -249,8 +249,8 @@
       try{
         if(window.ccSearchLoading)await window.ccSearchLoading
         if(!window.ccSearchIndex){
-          const response=await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
-          if(response.ok)window.ccSearchIndex=window.ccStories.select(await response.json()).index
+          const rows=window.ccIndex55?await window.ccIndex55():await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null)
+          if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
       }catch{}finally{pending=false;if(input===document.activeElement)draw()}
     }
