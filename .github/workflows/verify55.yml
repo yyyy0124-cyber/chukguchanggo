@@ -4,7 +4,7 @@ on:
     branches: [main]
   push:
     branches: [main, 'preflight/**']
-    paths: ['**.html', '**.js', '**.css', 'tests/**', '_editorial/*.py', '.github/workflows/verify55.yml']
+    paths: ['**.html', '**.js', '**.css', 'tests/**', 'ads.txt', 'robots.txt', 'sitemap.xml', 'news/feed.xml', '_editorial/*.py', '.github/workflows/verify55.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check public search metadata and ad configuration
+        run: python3 -B tests/discovery58.py
       - name: Check links, data, football filters, offline recovery and responsive layouts
         run: |
           python3 -m venv "$RUNNER_TEMP/cc-checks"
