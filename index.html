@@ -630,8 +630,10 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/player-photos/desk.css?v=1">
-<script defer src="/player-photos/desk.js?v=1"></script>
+<link rel="stylesheet" href="/player-photos/desk.css?v=24">
+<link rel="stylesheet" href="/edition24.css?v=1">
+<script defer src="/edition24.js?v=1"></script>
+<script defer src="/player-photos/desk.js?v=24"></script>
 </head>
 <body class="cc-site cc-home">
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
@@ -683,20 +685,22 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
       <!-- ════════════ [뷰: 홈] 히어로 + 도구 바로가기 ════════════ -->
       <div data-view="home" id="sg-home">
+        <div id="scores24" aria-label="주요 경기" role="region"></div>
         <section class="press" aria-label="오늘의 축구">
           <h1 class="edition-name">축구창고 · 국내외 축구 뉴스와 경기 해설</h1>
-          <a class="feature" href="/news/2026-12-14/">
-            <span class="label21">라리가　/　2026.12.14</span>
-            <strong>이강인의 크로스, 왜 도움은 아닐까?</strong>
-            <span class="sub21">전반 18분, 크로스와 자책골 사이에 있었던 슈팅</span>
+          <a class="feature" href="/news/2026-12-15/">
+            <span class="label21">튀르키예 쉬페르리그<time datetime="2026-12-15">　/　2026.12.15</time></span>
+            <strong>오현규 9분 멀티골, 두 번째 공의 힘</strong>
+            <span class="sub21">교체 투입 뒤 5분과 9분, 두 번째 공을 놓치지 않은 움직임</span>
             <span class="go21">해설 읽기　→</span>
           </a>
           <div class="press-list"><div class="press-top"><h2>경기 이야기</h2><time id="press-date"></time></div>
-            <a id="press-daily" href="/mag/palace-united-2026/"><small>해외축구</small><b>맨유와 팰리스, 승점 차가 사라진 90분</b></a>
+            <a id="press-daily" href="/news/2026-12-14/"><small>라리가</small><b>이강인의 크로스, 왜 도움은 아닐까?</b></a>
             <a id="press-kl" href="/mag/gwangju-seoul-e-2026/"><small>K리그</small><b>서울 이랜드의 첫 승격을 막은 두 골</b></a>
-            <a href="#national" onclick="return navTo('national')"><small>국가대표</small><b>남녀 대표팀 경기 결과와 소식</b></a>
+            
           </div>
         </section>
+        <section id="focus24" hidden aria-label="해외파 포커스"></section>
         <section id="match-centre" aria-labelledby="match-title" tabindex="-1">
           <div class="head21"><h2 id="match-title">경기 일정·결과와 순위</h2><a href="/players/schedule/">해외파 일정·중계 →</a></div>
           <div id="league-choices" role="group" aria-label="리그 선택"></div>
@@ -1138,7 +1142,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
 <footer>
   <div class="wrap">
-    <div class="links"><a href="/about.html">소개</a><a href="/contact.html">문의·광고 제휴</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a></div>
+    <div class="links"><a href="/about.html">소개</a><a href="/contact.html">문의·광고 제휴</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/player-photos/">사진 출처</a></div>
     <div>축구창고 — 모든 콘텐츠는 무료입니다. <span style="opacity:.45;font-size:11px" data-notranslate="">v0809-N</span></div>
   </div>
 </footer>
@@ -1152,7 +1156,7 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 
 <script defer src="/media-edition.js?v=0915-structure4"></script>
 <script defer src="/transfer-news.js?v=0914-release1"></script>
-<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=1"></script><script defer src="/home-proposal.js?v=edition22"></script>
+<script defer src="/quality-preview.js?v=edition21"></script><script defer src="/content-navigation.js?v=1214-fast7"></script><script defer src="/front-stories.js?v=1"></script><script defer src="/home-proposal.js?v=edition24"></script>
 
 <script defer src="/magazine-rotation-data.js?v=1214-fast7"></script><script defer src="/home-imagery.js?v=1214-fast7"></script><script defer src="/magazine-rotation.js?v=1214-fast7"></script>
 <script>

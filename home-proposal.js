@@ -5,7 +5,10 @@ function showStories(stories){
   const lead = home.querySelector('.feature')
   if(!lead || !item || item.kind!=='brief' || !second || !third) return
   lead.href = item.url
-  lead.querySelector('.label21').textContent = (item.category || '경기 해설')+'　/　'+item.date.replaceAll('-','.')
+  const date=document.createElement('time')
+  date.dateTime=item.date
+  date.textContent='　/　'+item.date.replaceAll('-','.')
+  lead.querySelector('.label21').replaceChildren(item.category || '경기 해설',date)
   lead.querySelector('strong').textContent = item.short || item.title
   const deck = lead.querySelector('.sub21')
   deck.textContent = item.deck || item.desc || ''
@@ -31,7 +34,7 @@ box.addEventListener('click',e=>{
 })
 function close(){box.hidden=true;input.setAttribute('aria-expanded','false');}window.gSearch=function(){const q=input.value.trim().toLocaleLowerCase();if(!q){close();return;}const found=window.ccStories.search(q,data);
 box.innerHTML=found.map(x=>'<div class="discovery-result"><a href="'+x.url+'"><small>'+(x.kind==='tools'?'도구':x.kind==='brief'?'해설':x.kind==='player'?'선수':x.kind==='club'?'구단':'매거진')+' · '+esc(x.category)+'</small><strong>'+esc(x.title)+'</strong></a>'+(x.kind==='tools'?'<button data-search-save="'+esc(x.id)+'" aria-label="'+esc(x.title)+' 저장">'+(chosen.includes(x.id)?'저장됨':'저장')+'</button>':'')+'</div>').join('')||'<p>'+(ready?'검색 결과가 없습니다. 다른 검색어를 입력하세요.':'검색 목록을 불러오고 있습니다.')+'</p>';box.querySelectorAll('[data-search-save]').forEach(b=>b.addEventListener('click',()=>{toggle(b.dataset.searchSave);window.gSearch();}));box.hidden=false;input.setAttribute('aria-expanded','true');};window.gsKey=e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'&&!box.hidden){e.preventDefault();box.querySelector('a')?.focus();}if(e.key==='Enter'&&!e.isComposing&&!box.hidden){e.preventDefault();box.querySelector('a')?.click();}};box.addEventListener('keydown',e=>{const links=[...box.querySelectorAll('a,button')],i=links.indexOf(document.activeElement);if(e.key==='Escape'){close();input.focus();}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links[(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length]?.focus();}});document.addEventListener('click',e=>{if(!e.target.closest('#gs-wrap'))close();});
-fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(items=>{const feed=window.ccStories.select(items);data=feed.index;ready=true;showStories(feed.stories);saveList();if(input.value)window.gSearch();}).catch(()=>{ready=true;saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
+fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(items=>{const feed=window.ccStories.select(items);data=feed.index;ready=true;showStories(feed.stories);document.dispatchEvent(new CustomEvent("cc-home-briefs",{detail:feed.briefs}));saveList();if(input.value)window.gSearch();}).catch(()=>{ready=true;saveList();input.placeholder='검색 연결 실패 · 도구 목록을 이용하세요';});
 document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
   const channel=e.target.closest('a[data-channel]')?.dataset.channel
   if(channel && typeof window.gtag==='function')window.gtag('event','channel_click',{profile_channel:channel,placement:'home'})

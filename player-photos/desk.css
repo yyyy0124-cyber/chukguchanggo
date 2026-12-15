@@ -69,3 +69,13 @@ html body #sg-home .press a.feature:has(.pd-portrait:not([hidden])) strong{width
 .pd-tile .pd-frame{width:100%;height:100%}
 .pd-cover.pd-portrait .pd-frame{position:relative}
 #sg-home .pd-cover.pd-portrait{background:radial-gradient(circle at 52% 50%,#15866f 0%,transparent 68%)}
+.match24-art{position:relative;display:block;overflow:hidden;margin:0;background:#09362d}
+.match24-art[hidden]{display:none}
+.match24-art img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:68% 25%}
+.match24-art[data-art=oh] img{height:111%;object-position:75% 0}
+.match24-art[data-art=gwangju] img{object-position:56% 25%}
+.match24-art :is(.art-label,figcaption){position:absolute;z-index:2;top:10px;right:10px;bottom:auto;left:auto;white-space:nowrap;color:white;background:#021510bb;border-radius:5px;padding:4px 7px;margin:0;letter-spacing:0;font:550 10px/1.2 system-ui,sans-serif}
+article figure.match24-art{margin:20px 0 22px;aspect-ratio:2.22;border-radius:14px}
+.match24-art.pd-tile{margin-left:12px;border-radius:9px}
+.match24-art.pd-tile .art-label{top:auto;bottom:3px;right:3px;padding:2px 4px;font-size:10px}
+@media(max-width:520px){article figure.match24-art{aspect-ratio:1.65;margin:15px 0 18px}}

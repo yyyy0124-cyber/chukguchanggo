@@ -13,10 +13,38 @@
     a.href = base + (id ? '#'+id : '')
     return a
   }
+  const matchArt=new Map([
+    ['/news/2026-12-15/','oh'],
+    ['/news/2026-12-14/','lee'],
+    ['/mag/gwangju-seoul-e-2026/','gwangju']
+  ])
+  function illustrate(a, tile=false) {
+    const key=a && (a.origin===location.origin || a.origin==='https://chukguchanggo.com') && matchArt.get(a.pathname)
+    const prior=a?.querySelector(':scope > .match24-art')
+    if(prior && prior.dataset.art!==key)prior.remove()
+    if(!key)return false
+    if(prior?.dataset.art===key)return true
+    a.querySelector(':scope > .pd-image')?.remove()
+    const frame=el('span','match24-art'+(tile?' pd-tile':''))
+    frame.dataset.art=key
+    const img=new Image()
+    img.alt=''
+    img.decoding='async'
+    if(tile)img.loading='lazy'
+    else if(a.classList.contains('feature'))img.fetchPriority='high'
+    img.onerror=()=>{frame.hidden=true}
+    img.src='/assets/match24/'+key+'.webp'
+    frame.append(img,el('span','art-label',tile?'AI':'AI 생성 이미지'))
+    a.prepend(frame)
+    return true
+  }
+  // Start the main stories independently of the portrait catalogue.
+  for(const a of document.querySelectorAll('.press a.feature,.press-list a[id]'))illustrate(a)
   function init(catalog) {
     const players = Object.entries(catalog).filter(([id,p])=>/^[a-z-]+$/.test(id) &&
       p.name && p.photo && [p.photo.file,p.photo.small].every(f=>/^[a-z-]+\.webp$/.test(f)) &&
-      p.photo.credit && p.photo.license && p.photo.terms && p.photo.source)
+      p.photo.credit && ['CC0','CC BY 3.0','CC BY 4.0','CC BY-SA 4.0'].includes(p.photo.license) &&
+      p.photo.terms?.startsWith('https://creativecommons.org/') && p.photo.source?.startsWith('https://commons.wikimedia.org/wiki/File:'))
       .map(([id,p])=>({id,name:p.name,...p.photo}))
     const byId = new Map(players.map(p=>[p.id,p]))
     const byLink = a => a && byId.get(a.pathname.split('/')[2])
@@ -34,22 +62,21 @@
       img.decoding='async'
       if(large)img.fetchPriority='high'
       else img.loading='lazy'
-      box.title=p.name+' · '+p.year+'년 자료사진 · '+p.credit+' · '+p.license
+      box.dataset.player=p.id
       const framed=box.classList.contains('pd-portrait')
       const zoom=framed || (type==='pd-tile' && p.id==='seol-young-woo')
       const frame=zoom?el('span','pd-frame'):box
       if(type==='pd-face' || zoom) {
         const [x,y,side]=p.focus
-        img.style.height=10000/side+'%'
-        img.style.transform='translate(-'+x+'%, -'+y+'%)'
+        img.style.height=10100/side+'%'
+        // Static crop offsets must survive reduced-motion styles that remove transforms.
+        img.style.setProperty('transform','translate(-'+x+'%, -'+y+'%)','important')
       }
       if(type!=='pd-face') {
         img.style.objectPosition=p.focus[0]+'% '+Math.max(0,p.focus[1]-15)+'%'
-        const mark=el('span','pd-year',p.year+' 자료사진')
-        box.append(mark)
       }
       img.onerror=()=>{box.hidden=true}
-      img.src=base+(large?p.file:p.small)
+      img.src=base+(large||p.id==='seol-young-woo'?p.file:p.small)
       frame.prepend(img)
       if(zoom)box.prepend(frame)
       return box
@@ -61,7 +88,6 @@
       old?.remove()
       if (!p) return
       const photo=visual(p,type,large)
-      photo.dataset.player=p.id
       node.prepend(photo)
     }
     function credits(host) {
@@ -71,12 +97,13 @@
     function press() {
       const lead=document.querySelector('.press .feature')
       if(!lead)return
-      decorate(lead,byTitle(lead.querySelector('strong')?.textContent||''),'pd-cover',true)
+      if(!illustrate(lead))decorate(lead,byTitle(lead.querySelector('strong')?.textContent||''),'pd-cover',true)
       for(const a of document.querySelectorAll('.press-list a[id]'))
-        decorate(a,byTitle(a.querySelector('b')?.textContent||''),'pd-tile')
+        if(!illustrate(a))decorate(a,byTitle(a.querySelector('b')?.textContent||''),'pd-tile')
     }
     function news() {
       for(const a of document.querySelectorAll('#hr-news-list a.hr-news, #briefs li a, #recent-items li a')) {
+        if(illustrate(a,true))continue
         const title=(a.querySelector('h3')||a).textContent
         decorate(a,byTitle(title),'pd-tile')
       }
@@ -97,29 +124,16 @@
       const hero=results.querySelector('.hero')
       if(p && hero){
         decorate(hero,p,'pd-face',true)
-        if(!hero.querySelector('.pd-source')) {
-          const caption=el('div','pd-caption',p.year+'년 자료사진 · '+p.credit+' · '+p.license+'　')
-          caption.append(creditLink(p.id))
-          hero.append(caption)
-        }
       }
     }
-    const article=document.querySelector('article header h1')
-    if(article) {
-      const p=byTitle(article.textContent)
-      if(p) {
-        const line=el('div','pd-byline')
-        const info=el('div','')
-        info.append(el('strong','',p.name),el('div','',p.year+'년 자료사진 · '+p.credit+' · '+p.license),creditLink(p.id))
-        line.append(visual(p,'pd-face'),info)
-        article.after(line)
+    const footer=document.querySelector('footer .links')||document.querySelector('footer')
+    if(footer && !footer.querySelector('a[href="/player-photos/"]'))credits(footer)
+    document.dispatchEvent(new CustomEvent('cc-home-photos',{detail:{
+      portrait(id,large=false){
+        const p=byId.get(id)
+        return p?visual(p,large?'pd-cover':'pd-face',large):null
       }
-    }
-    credits(document.querySelector('.press-top'))
-    credits(document.querySelector('#sg-newslinks-sec .sg-sechead > div'))
-    credits(document.querySelector('.expats21 .player-links'))
-    credits(document.querySelector('#briefs')?.previousElementSibling)
-    if(results?.dataset.id==='korean')credits(document.querySelector('main > .hero'))
+    }}))
     // Observe only named feed containers. Disconnect while decorating so inserting images never loops.
     function watch(selector,paint) {
       const nodes=document.querySelectorAll(selector)
@@ -140,5 +154,5 @@
   fetch(base+'catalog.json',{cache:'no-cache'}).then(r=>{
     if(!r.ok)throw Error('photo catalog')
     return r.json()
-  }).then(init).catch(()=>{}) // Existing text, links and stats remain usable if the catalog is offline.
+  }).catch(()=>({})).then(init) // Existing text, links and stats remain usable if the catalog is offline.
 })()
