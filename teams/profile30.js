@@ -190,12 +190,12 @@
     const term=input.value.toLowerCase().trim()
     results.replaceChildren()
     for(const [group,title] of Object.entries(groups)){
-     const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||String(no??'')===term))
+     const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||window.ccKo44?.(name)?.includes(term)||String(no??'')===term))
      if(!squad.length)continue
      results.append(mk('h3',title+' · '+squad.length))
      for(const [,no,name,injury] of squad){
       const e=mk('div','','row41')
-      e.append(mk('small',no??'–'),mk('b',name),mk('span',injury?'부상 정보':''))
+      e.append(mk('small',no??'–'),mk('b',window.ccKo44?.(name)||name),mk('span',injury?'부상 정보':''))
       results.append(e)
      }
     }
@@ -274,7 +274,7 @@
     for(const [no,n] of players.slice(index,index+size)){
      const item=mk('span')
      const risk=!confirmed&&injury.has(n)
-     item.append(mk('b',no||'–'),mk('small',n))
+     item.append(mk('b',no||'–'),mk('small',window.ccKo44?.(n)||n))
      if(risk)item.append(mk('em','부상 정보'))
      line.append(item)
     }

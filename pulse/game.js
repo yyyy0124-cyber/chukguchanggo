@@ -2,7 +2,7 @@
  'use strict'
  const clubs=window.ccClubs30
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
- const name=i=>clubs[i].short||clubs[i].name
+ const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
  const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}}
  const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
@@ -55,7 +55,7 @@
    const total=x=>x[1].reduce((s,[,n])=>s+freq.get(n),0)
    const [shape,names]=lineups.sort((a,b)=>total(b)-total(a))[0]
    choices[teams.indexOf(id)]=[shape,names]
-   return '<div><h3>'+esc(name(id))+'</h3><b>'+esc(shape)+'</b> <small>최근 '+lineups.length+'경기</small>'+names.map(([num,n])=>'<div><b>'+esc(num)+'</b>'+esc(n)+'</div>').join('')+'</div>'
+   return '<div><h3>'+esc(name(id))+'</h3><b>'+esc(shape)+'</b> <small>최근 '+lineups.length+'경기</small>'+names.map(([num,n])=>'<div><b>'+esc(num)+'</b>'+esc(window.ccKo44?.(n)||n)+'</div>').join('')+'</div>'
   }))
   if(!prior.every(Boolean)||!el.isConnected)return
   el.hidden=false

@@ -29,14 +29,18 @@
   }catch{$('audit').textContent='점검 자료를 불러오지 못했습니다.';$('checks').replaceChildren();$('time').textContent='점검 시각 미확인'}
  }
  async function actions(){
-  const last=async event=>(await get('https://api.github.com/repos/'+repo+'/actions/workflows/lineups.yml/runs?branch=main&per_page=1&event='+event)).workflow_runs[0]
+  const last=async event=>(await get('https://api.github.com/repos/'+repo+'/actions/workflows/lineups.yml/runs?branch=main&per_page=5&event='+event)).workflow_runs
   const values=await Promise.allSettled([last('schedule'),last('push')])
   $('actions').replaceChildren(...values.map((v,i)=>{
-   const title=i?'변경 후 실행':'예약 실행',x=v.value
+   const title=i?'변경 후 실행':'예약 실행',x=v.value?.[0]
    if(v.status==='rejected')return make('p',title+' · 이력 조회 불가','warn')
    if(!x)return make('p',title+' · 실행 기록 없음','warn')
    const status=x.conclusion==='success'?'성공':x.status==='completed'?'실패 또는 중단':'진행 중'
-   return make('p',title+' · '+time(x.created_at)+' · '+status,status==='성공'?'':'warn')
+   const dates=v.value.map(r=>Date.parse(r.created_at)).sort((a,b)=>b-a)
+   const gap=Math.round((dates[0]-dates[1])/60000)
+   const late=!i&&Date.now()-dates[0]>15*60000
+   const note=(!i&&Number.isFinite(gap)?' · 직전 간격 '+gap+'분':'')+(late?' · 15분 넘게 새 실행 없음':'')
+   return make('p',title+' · '+time(x.created_at)+' · '+status+note,status==='성공'&&!late?'':'warn')
   }))
  }
  async function publishing(){

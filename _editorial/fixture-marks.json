@@ -1213,6 +1213,657 @@
       "sha256": "2e52dc385b7390e23cc324aab24783bf1468f4edf9ddd7bce762c13e801eae27",
       "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10154.png",
       "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm1957.svg",
+      "name": "야기엘로니아",
+      "sha256": "b74383a945c40ed4fbe5840c59d648e05522cf66c45360d79e4c75f992328f11",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/1957.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm2182.svg",
+      "name": "레흐 포즈난",
+      "sha256": "a5555b168f83ea4849478ecb72ae131a45b26a3e5b948dbd428f9aa009aa16ab",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/2182.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4397.svg",
+      "name": "가시마 앤틀러스",
+      "sha256": "52ce200247fca3903f88ba12adefecb387e1c4b4f0a0a1606ef93798d3f835c4",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4397.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4399.svg",
+      "name": "FC 도쿄",
+      "sha256": "3e91d0ca9782f41a0fc50bfacadc8f7b5a1cb8bb23090d9794d128f3c395c085",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4399.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4426.svg",
+      "name": "시미즈 에스펄스",
+      "sha256": "16617fe8e30048255f44ac21a928a7fdad2ff325747668218c73c19f24aa8f0b",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4426.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4622.svg",
+      "name": "첼레",
+      "sha256": "dfef81b8684a1be53ee31ddb8cb7ac12bd93c456ef6aeb831640b9a35865d988",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4622.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4678.svg",
+      "name": "알라니아스포르",
+      "sha256": "03e10a71784b71e20fb6f9d2047bb8b0ac553e657975de4bebff8437736b0413",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4678.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4688.svg",
+      "name": "비셀 고베",
+      "sha256": "52e339168f4cb9affe6470200f6d893142afaa302809272401bbf235b77a923f",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4688.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm4692.svg",
+      "name": "세레소 오사카",
+      "sha256": "7b4affe2a88e8bd7074e45447f31ffcacdd49c4fde30d6b567c84f9f89d03ce7",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/4692.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6001.svg",
+      "name": "콜럼버스",
+      "sha256": "cfc7e0f25d83c7f2f45af28602684a1d193cdee661e878f4b4c1ec894f61ca8a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6001.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6019.svg",
+      "name": "슬로반 브라티슬라바",
+      "sha256": "1d4ff000ff1b0ec85a2deabf7f0c95e2f59a193119b5af959f9bbd0f5acc8004",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6019.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6033.svg",
+      "name": "빅토리아 플젠",
+      "sha256": "1260967c52799287f4def037770f27ccc5bcd44ec836dffa25a2cf909f6b76af",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6033.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6223.svg",
+      "name": "도쿄 베르디",
+      "sha256": "507244c4f8251217c8918eef4b6c161f94fcb6db21555273cf8962db0d757372",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6223.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6224.svg",
+      "name": "산프레체 히로시마",
+      "sha256": "5932c76eaa4879669471ced1071007ce343ae94ab3548b1580210c13b1bc6a0a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6224.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6244.svg",
+      "name": "우라와 레즈",
+      "sha256": "38c33722c1740e5dfeda3637642102fb9175342ecacee9701fcfbfb0611a5d62",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6244.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6304.svg",
+      "name": "가와사키 프론탈레",
+      "sha256": "bf8ff51a1cd8dc1e9b9e0e9a10b88f60ccab2208009777371b59f30f50b39b58",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6304.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6399.svg",
+      "name": "댈러스",
+      "sha256": "c42343b6ab334beccd268113962f8bb247e65a26cbc32471379e850f910ce41e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6399.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6514.svg",
+      "name": "뉴욕 레드불스",
+      "sha256": "9c0155c584053a187b8a44904757e46785efc33a59c48e2a8daa7cbaeec9ae18",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6514.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6580.svg",
+      "name": "뉴잉글랜드",
+      "sha256": "de781c53878b82cace702a93f731f35a032073f8d9efa4fec5ed77701f1eb218",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6580.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6581.svg",
+      "name": "요코하마 F. 마리노스",
+      "sha256": "1e8f2190fdcccd4e14c39ed7ebae93cdba63d169d90449467ce49597a47c6692",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6581.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6582.svg",
+      "name": "감바 오사카",
+      "sha256": "fa286ff6150fc290ec79b6b7698f9c656bc9f6f934c8e18472968503b736e841",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6582.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6602.svg",
+      "name": "DC 유나이티드",
+      "sha256": "b95291740b09d096bedc5dfd73a2783fc126f80a92a535ea9b7600310bc4d935",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6602.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6603.svg",
+      "name": "산호세",
+      "sha256": "4276a74e782fe34405345beda342a2f9fc25d770d23c6c713cba21f901753e41",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6603.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6604.svg",
+      "name": "스포팅 캔자스시티",
+      "sha256": "33690ab9814b540e75d0ef453891e55377f91bc24c8f381187098de10d68d680",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6604.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6606.svg",
+      "name": "리얼 솔트레이크",
+      "sha256": "afb3eed2fbd6b8b85581f71251e3346a3f8e2e2947abd30c1089202610315f56",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6606.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm6637.svg",
+      "name": "LA 갤럭시",
+      "sha256": "9ee2f045f5e9736e58d9c213a08566a1094b2cdb501a386c992d7af525d7cee9",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/6637.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm7753.svg",
+      "name": "OFI 크레타",
+      "sha256": "cdd7a9147d573160ecb101d612573355640c5c184119e9a1f2ab60a850bf54d5",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/7753.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm7787.svg",
+      "name": "슬라비아 프라하",
+      "sha256": "ecc856eb2f231e5950e117132d8507b656c97f3bb0985a0f1884852b3aa99a44",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/7787.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm7978.svg",
+      "name": "위니옹 SG",
+      "sha256": "f2412567842661031364013b139ddbc70c167e2b0c75221a44601d40c831972c",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/7978.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8006.svg",
+      "name": "나고야 그램퍼스",
+      "sha256": "4b6a708ab041c7003f408718bb30219abe7248cfcaf0ec0db1757d39ff533d3a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8006.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8177.svg",
+      "name": "헤르타 베를린",
+      "sha256": "122e1411fe9b6107f69675c68bd25d53696c4cb78a996cb14aa8a9eb9c6308e1",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8177.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8222.svg",
+      "name": "페렌츠바로시",
+      "sha256": "3e85f155e7bc2131a96a9e22d119c7b58c1d9515b212ec43785f0be30b2a3081",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8222.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8259.svg",
+      "name": "휴스턴",
+      "sha256": "70d271f059e0a76154969c74c537080fbdfe46e26705f0a15498f7b8e0205a1e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8259.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8262.svg",
+      "name": "다름슈타트",
+      "sha256": "ffcb6134cc81a979c47f962247a6df583959815887b2a8b8d4abc6d75ac5dc0f",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8262.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8270.svg",
+      "name": "아비스파 후쿠오카",
+      "sha256": "1ab574e68422f0428b13d59b20a8ce92b4cf143f09ecdf578f414dd4eba50795",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8270.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8271.svg",
+      "name": "자르브뤼켄",
+      "sha256": "d615c38cbcc4b4b1712b03e323c1e1883e18f2246a0147866da73f9fbb17d6ea",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8271.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8295.svg",
+      "name": "카를스루에",
+      "sha256": "80bf3780f4b7be0e5abb2b73c53c3016645b3c0f620afbe3103110ca686f6b3f",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8295.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8314.svg",
+      "name": "콜로라도",
+      "sha256": "e482a14b97d8c1845f744ee521da7047338ed37d3948e5912472481ef4d0af26",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8314.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8402.svg",
+      "name": "보되글림트",
+      "sha256": "ed768d264852c075c72719ca1a65e1230ace04ddabe6b16c5fef63f3d406ded7",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8402.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8464.svg",
+      "name": "NEC 네이메헌",
+      "sha256": "2a7127f76a481f879fa5f6e13aff6ff17a4d1e72aaa4f782888014e6adaa2009",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8464.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8476.svg",
+      "name": "릴레스트룀",
+      "sha256": "35f3ec8c948ba454a46a0d4c0315274cf6b31354f7e076294ffbd657e38adee9",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8476.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8478.svg",
+      "name": "비킹",
+      "sha256": "a08568d41e9ea08253b10034ed14b4a307c1d6dd3d250d185ddbd26b21f6f0f6",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8478.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8542.svg",
+      "name": "교토 상가",
+      "sha256": "efd9706b621cc3986487ef1d5e34ce6261a2db4f69f9b52eaf286fdee17633a3",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8542.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8563.svg",
+      "name": "AEK 아테네",
+      "sha256": "18234d38e9de5f7ba1d712f0cbbfaa9b9e3036a4931a9f6a7b9de651292f529a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8563.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8632.svg",
+      "name": "레프스키 소피아",
+      "sha256": "d3ad30280b554e7304167e7033eeac8fe8a6e448d556f445c8a083d2e542a192",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8632.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8635.svg",
+      "name": "안데를레흐트",
+      "sha256": "9baf3d76a880a1de53107cd20fe256ec3c1c8f6027cba0417929fa09f6df87a6",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8635.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8637.svg",
+      "name": "갈라타사라이",
+      "sha256": "beba7e75ca4960914174911597e1dfa50d387631f0a218126d74f99580faf01b",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8637.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8638.svg",
+      "name": "올림피아코스",
+      "sha256": "769da98a1c03fe43fac240c2554411d32bcabc6581d50811b730a402c84784a7",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8638.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8640.svg",
+      "name": "PSV",
+      "sha256": "1c6483c29accca894923e5642a3295a9c37d92d2ee232a1df325831d63c93675",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8640.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8695.svg",
+      "name": "페네르바흐체",
+      "sha256": "0c71929ff1b2bf54de7b8d578d5a7de00b8c99915b40fa93cc20109d1a1b51b1",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8695.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm8699.svg",
+      "name": "가시와 레이솔",
+      "sha256": "38f7e5ac175b56a4ae98d3218d4c61d061720057d554f03b1714f351d711eef2",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/8699.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9728.svg",
+      "name": "샤흐타르",
+      "sha256": "ef32aae434c28060fb8a5bb40c56d608e9c9b7867a1f0649c0a90ac93b9bfb7a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9728.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9750.svg",
+      "name": "삼순스포르",
+      "sha256": "74b92cc6d57cd043e2898d1ad71839f27492e50903b80cf24398cad44bbfb26c",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9750.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9754.svg",
+      "name": "하포엘 베르셰바",
+      "sha256": "49772e25a2a8cf5671e10e5e27bb1221060c2f095d2db3a18a31f157b3eef53e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9754.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9756.svg",
+      "name": "제프 유나이티드 지바",
+      "sha256": "f95497ad5288a3e0938ca5c62afd65d86973aa10183f98ef909d033a88364127",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9756.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9768.svg",
+      "name": "스포르팅",
+      "sha256": "c32b848cf2b3745c8449a471ec1fdae3cdb99709a8163f0b9388076b63dfd00b",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9768.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9772.svg",
+      "name": "벤피카",
+      "sha256": "7ba76ab2fa560817c81e0ae4e21a8e6813d6160b58e7fbce0f368c3926f50d63",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9772.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9776.svg",
+      "name": "브라운슈바이크",
+      "sha256": "3256d84e155fa1bef8cc9945391da1bb5e7c826fb9b07f98867d86e3612d0574",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9776.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm9977.svg",
+      "name": "라스크",
+      "sha256": "215a94d568709aca57c29bf48afcca2d6b81007d54bc68a4eac30e6f6b2d5ec9",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/9977.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10011.svg",
+      "name": "아우스트리아 빈",
+      "sha256": "3fc690104ce3afd58972b05138cb6ff2854cde2ac5aa36582e870fde5f918bd9",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10011.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10013.svg",
+      "name": "잘츠부르크",
+      "sha256": "2fd5cd28732d3e77437ea4f1371851368bdad0db0953d765d9f89395a0d3735a",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10013.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10014.svg",
+      "name": "슈투름 그라츠",
+      "sha256": "e27e5e68c5e8ce590e80485527984b7b79c6a04298731512837f462192cdeff4",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10014.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10156.svg",
+      "name": "디나모 자그레브",
+      "sha256": "f7c2ff6ffb7e554826e19e59c8eca869cf78c4068425097184521b20edb09101",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10156.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10229.svg",
+      "name": "AZ 알크마르",
+      "sha256": "05e22b9f5f78271c4b44babaabc435fc175bf037abc4a460edacf9cbcb512049",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10229.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10235.svg",
+      "name": "페예노르트",
+      "sha256": "956fbfbbc2edaa46ced10027eeb191ca82c77c55b1e87da289ddcc0f8932ad09",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10235.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm10247.svg",
+      "name": "스파르타 프라하",
+      "sha256": "85d3eacf4730e7c162c57fe4125a8606fc2ff5094b212fa83a911f3b22630aaf",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/10247.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm56453.svg",
+      "name": "토론토",
+      "sha256": "497e60b9a92385a3699d91d586d8c09f1164912aa59688c321667ba39a4694df",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/56453.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm130394.svg",
+      "name": "시애틀 사운더스",
+      "sha256": "5305fe773b79b224f943f4a3d0e31f1786aad0ee55b1d429990cff069eb24e18",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/130394.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm145486.svg",
+      "name": "뷔르츠부르크",
+      "sha256": "13619b6081515841daea64c22978cc48386b21b39ea445486f16909801eebd48",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/145486.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm161195.svg",
+      "name": "CF 몽레알",
+      "sha256": "53c84a056e7fd93937af25c7f989d5b0e28fe81c1b838f19126f3670a13347a3",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/161195.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm162195.svg",
+      "name": "미토 홀리호크",
+      "sha256": "160a77b97901da0be5a05ad4ff7891e6907f8584c0ddc6cb58ef49927affa997",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/162195.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm164739.svg",
+      "name": "파지아노 오카야마",
+      "sha256": "f62e84ff4a4b23cb959c875fbae982a006ffb54bfc2ddeb2d9bea093c0eff65e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/164739.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm178475.svg",
+      "name": "RB 라이프치히",
+      "sha256": "51570792e07615283a12f0f65fa2bd61a913e5c7547f0f079d218843f8bcedb1",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/178475.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm191716.svg",
+      "name": "필라델피아",
+      "sha256": "dbda5af2d3f2eab0231dd453da15a10218eac6c689d5d368ef06d6d91355ebe8",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/191716.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm194011.svg",
+      "name": "마치다 젤비아",
+      "sha256": "16311102b0b67f5ef51dd128e2dbe4dc67923024bc030a9f2e9254a36ddd36be",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/194011.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm194016.svg",
+      "name": "V바렌 나가사키",
+      "sha256": "1edf1b43257efda341bcdf7b33f87d6fc4a3319b35ece1d3e28dfb0364a5ba8b",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/194016.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm207242.svg",
+      "name": "미네소타",
+      "sha256": "5bbd654ea46bf63bbf633b4214e12976e88d6275872d0fe193b3802cbe3b6d2e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/207242.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm212820.svg",
+      "name": "토렌스",
+      "sha256": "46a6e6eeab5f3cd8acf76e1f8144884ffd930c2c6fb3e5bc10d1fd1f9dc8f92b",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/212820.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm212821.svg",
+      "name": "카사 피아",
+      "sha256": "2ea383bbd2aae8b431581fcea13db186edf74fc87ab406dfa5f9e51329f9f4e2",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/212821.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm267810.svg",
+      "name": "올랜도 시티",
+      "sha256": "96b4f5ff614f7bdd4fcacda1c9e16b34dae5568aea397a4dfd61584569eef4c8",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/267810.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm307690.svg",
+      "name": "포틀랜드",
+      "sha256": "29690176eb3bb2ad9f30465daaf67a14024ad815fd893b245e1794b80091e642",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/307690.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm307691.svg",
+      "name": "밴쿠버",
+      "sha256": "1e36431c4de645054d73554823bbd2a68db4aebd7ca29d2b757cacc8abf647b6",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/307691.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm546238.svg",
+      "name": "뉴욕 시티",
+      "sha256": "fb5c43097ad4a33dd97b56105b180d6bab79739d1a9bad3383e82e8802b7694e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/546238.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm722265.svg",
+      "name": "신시내티",
+      "sha256": "51c19883df1cd27a038c560462ab71935b68d7bc4a6a9b6d50db783dc0635992",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/722265.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm773958.svg",
+      "name": "애틀랜타",
+      "sha256": "fd0fd6fe7c237c4cf396b97fd89a6439ba3a0bf25ba4996029a276e7bda3e96f",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/773958.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm866109.svg",
+      "name": "아라라트 아르메니아",
+      "sha256": "5b306643f1dbf0974caf6a81b9eca439ce27558bc864f2a2b7d09d7f790a8ea6",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/866109.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm915807.svg",
+      "name": "내슈빌",
+      "sha256": "d5f10244479a61d5f095b8a7bbf047ca67276d4bde54a8f162416ddb83393185",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/915807.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm951893.svg",
+      "name": "사바흐",
+      "sha256": "b3c7155ac4974bcd2d9c03b14c60b1ca62ee318e7b47d143aeb275adeeaa06fe",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/951893.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm960720.svg",
+      "name": "인터 마이애미",
+      "sha256": "7d5ff2e42011413a73d057964417d72573823ee1ced51a63612ad0dbd53fb818",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/960720.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm1074320.svg",
+      "name": "에스트렐라 아마도라",
+      "sha256": "517af5c535ff5bce5bc84d63c3498da67f4eb4ec9f0d1e156c068f7f3a09cbce",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/1074320.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm1218886.svg",
+      "name": "오스틴",
+      "sha256": "73c54c5bce064ef45cb48679ac917e1c3c5aedd09647cff824966acdce11493e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/1218886.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm1323940.svg",
+      "name": "샬럿",
+      "sha256": "bdc4c9e12c3cf0b077512e8698842268105e062bf58f5cb139cf8b5faeaed97e",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/1323940.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/fm1701119.svg",
+      "name": "샌디에이고",
+      "sha256": "8cf618796482478ec5c9120d272e0d1a9bf6aad909fe0e5cfdf0f643587032b8",
+      "source": "https://images.fotmob.com/image_resources/logo/teamlogo/1701119.png",
+      "basis": "Club identifier from FotMob / no separate permission verified"
     }
   ]
 }

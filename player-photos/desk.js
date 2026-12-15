@@ -48,13 +48,13 @@
   // Start the main stories independently of the portrait catalogue.
   for(const a of document.querySelectorAll('.press a.feature,.press-list a[id]'))illustrate(a)
   function init(catalog) {
-    const players = Object.entries(catalog).filter(([id,p])=>/^[a-z-]+$/.test(id) &&
-      p.name && p.photo && [p.photo.file,p.photo.small].every(f=>/^[a-z-]+\.webp$/.test(f)) &&
+    const players = Object.entries(catalog).filter(([id,p])=>/^[a-z0-9-]+$/.test(id) &&
+      p.name && p.photo && [p.photo.file,p.photo.small].every(f=>/^[a-z0-9-]+\.(?:webp|jpg)$/.test(f)) &&
       p.photo.credit && ['CC0','CC BY 3.0','CC BY 4.0','CC BY-SA 4.0'].includes(p.photo.license) &&
       p.photo.terms?.startsWith('https://creativecommons.org/') && p.photo.source?.startsWith('https://commons.wikimedia.org/wiki/File:'))
       .map(([id,p])=>({id,name:p.name,...p.photo}))
     const byId = new Map(players.map(p=>[p.id,p]))
-    const byLink = a => a && byId.get(a.pathname.split('/')[2])
+    const byLink = a => a && byId.get(a.pathname.split('/').filter(Boolean).at(-1))
     const byTitle = title => {
       const found = Object.keys(catalog).filter(id=>title.includes(catalog[id].name))
       // Avoid assigning a single portrait to a comparison or a namesake in another sport.
@@ -71,7 +71,7 @@
       else img.loading='lazy'
       box.dataset.player=p.id
       const framed=box.classList.contains('pd-portrait')
-      const zoom=framed || (type==='pd-tile' && p.id==='seol-young-woo')
+      const zoom=framed || (p.id==='1109166' && type==='pd-tile') || (type==='pd-tile' && p.id==='seol-young-woo')
       const frame=zoom?el('span','pd-frame'):box
       if(type==='pd-face' || zoom) {
         const [x,y,side]=p.focus
@@ -138,7 +138,7 @@
     if(footer && !footer.querySelector('a[href="/player-photos/"]'))credits(footer)
     document.dispatchEvent(new CustomEvent('cc-home-photos',{detail:{
       portrait(id,large=false){
-        const p=byId.get(id)
+        const p=byId.get(String(id).split("/").at(-1))
         return p?visual(p,large?'pd-cover':'pd-face',large):null
       }
     }}))

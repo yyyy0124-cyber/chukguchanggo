@@ -387,5 +387,125 @@
       ],
       "originalSha1": "40bbcfb1af09ad03a4a4eedbcb8f13089bd77f7c"
     }
+  },
+  "433677": {
+    "name": "황의조",
+    "photo": {
+      "file": "433677.jpg",
+      "small": "433677-sm.jpg",
+      "year": "2023",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:230624_%EC%88%98%EC%9B%90_%EC%82%BC%EC%84%B1_%EB%B8%94%EB%A3%A8%EC%9C%99%EC%A6%88_vs_FC_%EC%84%9C%EC%9A%B8_(%ED%99%A9%EC%9D%98%EC%A1%B0).jpg",
+      "title": "230624 수원 삼성 블루윙즈 vs FC 서울 (황의조)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        59,
+        22,
+        35
+      ],
+      "originalSha1": "4c11c06ff0ea24c7c67c0c6a278e74fa91f2f52f"
+    }
+  },
+  "1107251": {
+    "name": "이태석",
+    "photo": {
+      "file": "1107251.jpg",
+      "small": "1107251-sm.jpg",
+      "year": "2021",
+      "credit": "FC SEOUL",
+      "source": "https://commons.wikimedia.org/wiki/File:%EB%B0%80%EC%9B%8C%ED%82%A4_%EC%9D%B4%EB%8B%AC%EC%9D%98_%EC%84%A0%EC%88%98_5%EC%9B%94_-_%EC%9D%B4%ED%83%9C%EC%84%9D_%EC%9D%B8%ED%84%B0%EB%B7%B0_%26_%EC%A0%9C%ED%92%88_%EC%96%B8%EB%B0%95%EC%8B%B1%EA%B9%8C%EC%A7%80!_0s.jpg",
+      "title": "밀워키 이달의 선수 5월 - 이태석 인터뷰 & 제품 언박싱까지! 0s",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "medium": "사진",
+      "focus": [
+        51,
+        24,
+        47
+      ],
+      "originalSha1": "ff5904714d88e3a832c5d993368074c3a710c732"
+    }
+  },
+  "1109166": {
+    "name": "정상빈",
+    "photo": {
+      "file": "1109166.jpg",
+      "small": "1109166.jpg",
+      "year": "2025",
+      "credit": "u/reepers_hellcat",
+      "source": "https://commons.wikimedia.org/wiki/File:St._Louis_City_vs_Aston_Villa_(Jul_2025)_01.jpg",
+      "title": "St. Louis City vs Aston Villa (Jul 2025) 01",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0",
+      "medium": "사진",
+      "focus": [
+        47,
+        31,
+        17
+      ],
+      "originalSha1": "854f90c047099325e8be5cb16f9ceea24612920f"
+    }
+  },
+  "253836": {
+    "name": "김기희",
+    "photo": {
+      "file": "253836.jpg",
+      "small": "253836-sm.jpg",
+      "year": "2024",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:241110_FC_%EC%84%9C%EC%9A%B8_vs_%EC%9A%B8%EC%82%B0_(%EA%B9%80%EA%B8%B0%ED%9D%AC).jpg",
+      "title": "241110 FC 서울 vs 울산 (김기희)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        49,
+        15,
+        29
+      ],
+      "originalSha1": "239099703c7e03ac05d1ee05f093840b0a1c1390"
+    }
+  },
+  "949673": {
+    "name": "정우영",
+    "photo": {
+      "file": "949673.jpg",
+      "small": "949673-sm.jpg",
+      "year": "2021",
+      "credit": "GOAL TV",
+      "source": "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EA%B0%80_%ED%97%B7%EA%B0%88%EB%A6%AC%EB%8A%94_%EC%A0%95%EC%9A%B0%EC%98%81%EC%9D%B4_%EB%B0%9D%ED%9E%88%EB%8A%94_%EC%9D%B4%EA%B0%95%EC%9D%B8%EA%B3%BC%EC%9D%98_%ED%98%B8%ED%9D%A1.jpg",
+      "title": "인가 헷갈리는 정우영이 밝히는 이강인과의 호흡",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "medium": "사진",
+      "focus": [
+        50,
+        40,
+        79
+      ],
+      "originalSha1": "b778aaab5ed70023c2ca8d53540e84914629fbe5"
+    }
+  },
+  "1085809": {
+    "name": "권혁규",
+    "photo": {
+      "file": "1085809.jpg",
+      "small": "1085809-sm.jpg",
+      "year": "2024",
+      "credit": "Hameltion",
+      "source": "https://commons.wikimedia.org/wiki/File:Celtic-20240722-059_(cropped).jpg",
+      "title": "Celtic-20240722-059 (cropped)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        50,
+        35,
+        69
+      ],
+      "originalSha1": "c4e6b58d15bcdf4af2cbb4c64c6aecf5c900ec0f"
+    }
   }
 }

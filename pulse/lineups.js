@@ -17,7 +17,8 @@
   const r=records[key]
   if(!near(g)&&!(g&&r?.state==='post'&&bound?.key===key))return
   if(r&&Date.parse(r.at)<=Date.now()+60000&&r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]&&r.source==='FotMob'&&Number.isFinite(Date.parse(r.at))&&valid(r.l))return r
-  return local.get(key)
+  const alt=local.get(key)
+  if(alt&&Date.now()-Date.parse(alt.at)<120000)return alt
  }
  function registerCup(code,d){
   for(const [t,a,b,y,r,u] of d.games){
@@ -57,7 +58,7 @@
    }
    return
   }
-  const signature=JSON.stringify([r.l,r.source])
+  const signature=JSON.stringify([r.l,r.source,r.state])
   if(signature===bound.signature)return
   bound.signature=signature
   document.getElementById('expected34')?.remove()
@@ -67,7 +68,7 @@
    col.append(node('h3',names[i]),node('strong',shape))
    for(const [no,player] of players){
     const line=node('div')
-    line.append(node('b',no),player);col.append(line)
+    line.append(node('b',no),window.ccKo44?.(player)||player);col.append(line)
    }
    list.append(col)
   }
@@ -117,10 +118,15 @@
    // The scheduled writer updates main independently of the Pages build.
    for(const url of [origin+'?m='+Math.floor(Date.now()/60000),'/pulse/lineups.json']){
     try{
-     const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+     const res=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
      if(!res.ok)continue
      const data=await res.json()
      if(!data||typeof data!=='object'||Array.isArray(data)||data._meta&&!data._meta.form)continue
+     for(const [key,next] of Object.entries(data)){
+      const prev=records[key]
+      if(!prev||!next?.t||!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
+      if(Date.parse(prev.checked)>Date.parse(next.checked)||prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre')data[key]=prev
+     }
      if(url.startsWith('/')){
       for(const [k,r] of Object.entries(data))if(!records[k]||Date.parse(r?.checked||r?.discovered)>Date.parse(records[k].checked||records[k].discovered))records[k]=r
      }else records=data
@@ -133,7 +139,7 @@
    update()
   }finally{busy=false}
  }
- window.ccLineups={mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ window.ccLineups={withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)

@@ -16,7 +16,7 @@
  const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
  const layout=(l,t,x,y,score,venue)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
-  main.innerHTML='<article class="hero33"><div>'+esc(l)+'</div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(venue):'')+'</small></article>'
+  main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(window.ccKo44?.(venue)||venue):'')+'</small></article>'
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
@@ -81,7 +81,8 @@
    }
   }
   if(!Object.hasOwn(games,key))throw Error()
-  const [t,a,b,score,c,r,path]=games[key],home=clubs[a],away=clubs[b],done=score.length>0
+  const [t,a,b,score,c,r,path]=games[key],home={...clubs[a]},away={...clubs[b]},done=score.length>0
+  for(const side of [home,away])side.name=window.ccKo44?.(side.name)||side.name
   const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
   const records=await fetchData('/match/'+c+'.json?v=36'),detail=records[key]||{}
   if(done&&!detail.l&&/^\d+$/.test(key)){
@@ -109,7 +110,7 @@
    panels.push(['상대 전적',line(wins+'승',draw+'무',records.length-wins-draw+'승')+records.map(([d,x,y])=>line(x,date(d),y)).join('')])
   }else panels.push(['상대 전적','<p>이 경기 전 두 팀의 맞대결 기록을 확인하지 못했습니다.</p>'])
   if(detail.prior?.length)panels.push(['경기 전 최근 5경기','<div class="pairs33">'+detail.prior.map((v,j)=>'<div><h3>'+esc((j?away:home).name)+'</h3>'+form(v.slice().reverse().map(([d,i,x,y])=>[d,clubs[i].name,x,y]))+'</div>').join('')+'</div>'])
-  if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(name)+'</div>').join('')+'</div>').join('')+'</div>'])
+  if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(window.ccKo44?.(name)||name)+'</div>').join('')+'</div>').join('')+'</div>'])
   else panels.push(['선발 명단','<p>'+(done?'확인된 선발 명단이 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>'])
   content+='<nav class="near33">'+panels.map(([label],i)=>'<a href="#panel'+i+'">'+(label==='경기 전 최근 5경기'?'최근 5경기':label)+'</a>').join('')+'</nav>'
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
@@ -123,4 +124,59 @@
  }catch{
   main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+links)
  }
+})()
+
+// Match shortcuts follow the available data, including late lineup releases.
+;(()=>{
+ const root=document.getElementById('detail33')
+ if(!root)return
+ const nav=document.createElement('nav')
+ nav.className='jump44';nav.setAttribute('aria-label','경기 상세 바로가기')
+ function refresh(){
+  const hero=root.querySelector('.hero33'),report=root.querySelector('#report38')
+  if(!hero)return
+  const goals=root.querySelector('#events36')
+  if(goals&&goals.hidden!==!!report?.querySelector('.scorer38'))goals.hidden=!!report?.querySelector('.scorer38')
+  const old=root.querySelector('.near33 a[href^="#panel"]')?.parentElement
+  if(old&&old.hidden!==!!report)old.hidden=!!report
+  if(!report){nav.remove();return}
+  const items=[]
+  function add(label,el){
+   if(!el)return
+   if(!el.id)el.id='jump44-'+(el.dataset.slot||items.length)
+   items.push([label,el.id])
+  }
+  const slot=k=>report.querySelector('[data-slot="'+k+'"]')
+  add('요약',report)
+  add('주요 장면',slot('events'))
+  add('평점',slot('ratings'))
+  add('슈팅',slot('shots'))
+  add('선수 기록',slot('individual'))
+  add('결장',slot('out'))
+  for(const link of old?.querySelectorAll('a')||[]){
+   if(link.textContent==='선발 명단'&&hero.querySelector('.link37'))continue
+   add(link.textContent,document.getElementById(link.hash.slice(1)))
+  }
+  const key=JSON.stringify(items)
+  if(key!==nav.dataset.key){
+   nav.dataset.key=key
+   nav.replaceChildren(...items.map(([label,id])=>{
+    const a=document.createElement('a');a.href='#'+id;a.textContent=label
+    a.onclick=()=>{
+     const target=document.getElementById(id)
+     if(!target)return
+     if(target.tagName==='DETAILS')target.open=true
+     for(const b of nav.children)b.removeAttribute('aria-current')
+     a.setAttribute('aria-current','location')
+     requestAnimationFrame(()=>target.scrollIntoView({block:'start'}))
+    }
+    return a
+   }))
+  }
+  if(items.length<2){nav.remove();if(old)old.hidden=false}
+  else if(hero.nextElementSibling!==nav)hero.after(nav)
+ }
+ const observer=new MutationObserver(refresh)
+ observer.observe(root,{childList:true,subtree:true})
+ refresh()
 })()

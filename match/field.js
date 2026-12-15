@@ -18,6 +18,7 @@
    pitch.hidden=false;desc.textContent=label+' · '+formation+'　등번호를 눌러보세요.'
    const rows=points||shape.flatMap((n,j)=>Array.from({length:n},(_,k)=>[(k+.5)*100/n,10+78*j/(shape.length-1)]))
    players.forEach(([number,full],idx)=>{
+    full=window.ccKo44?.(full)||full
     const [x,y]=rows[idx],btn=el('button','pin36'),short=full.split(' ').at(-1)
     btn.type='button';btn.title=full;btn.setAttribute('aria-label',number+' '+full)
     btn.style.left=Math.max(9,Math.min(91,100-x))+'%';btn.style.bottom=y+'%'
@@ -42,7 +43,7 @@
    const score=[0,0]
    for(const [min,side,n,t] of d.goals){
     score[side]++
-    const row=el('div','goalrow36'),name=n+(t?' · '+t:'')
+    const row=el('div','goalrow36'),name=(window.ccKo44?.(n)||n)+(t?' · '+t:'')
     row.append(el('span','',side?'':name),el('b','',score.join(' – ')),el('span','',side?name:''));row.children[1].prepend(el('small','',min+'′'));time.append(row)
    }
    if(!d.goals.length)time.append(el('p','','득점 없이 경기가 끝났습니다.'))

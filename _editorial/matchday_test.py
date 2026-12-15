@@ -2,6 +2,30 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_starting_eleven_validation(self):
+        from copy import deepcopy
+        from lineups import extract
+        def team(i):
+            return dict(id=i, formation='4-3-3', starters=[
+                dict(id=i*100+j, name='Player '+str(j), shirtNumber=j) for j in range(1,12)])
+        game=('2026-12-15T21:00','10','20','223','',[])
+        line=dict(matchId=7, source='opta', lineupType='standard', homeTeam=team(10), awayTeam=team(20))
+        data=dict(general=dict(matchId=7,matchTimeUTCDate='2026-12-15T12:00:00Z',
+                 leagueId=223,homeTeam={'id':10},awayTeam={'id':20}),
+                 header={'status':{}},content={'lineup':line})
+        self.assertEqual([len(s[1]) for s in extract('7',game,data)['l']], [11,11])
+        for case in ('preview','incomplete','duplicate','opponent','clock','postponed'):
+            sample=deepcopy(data)
+            squad=sample['content']['lineup']
+            if case=='preview': squad['isPredicted']=True
+            if case=='incomplete': squad['awayTeam']['starters'].pop()
+            if case=='duplicate': squad['awayTeam']['starters'][0]['id']=1001
+            if case=='opponent': squad['awayTeam']['id']=30
+            if case=='clock': sample['general']['matchTimeUTCDate']='2026-12-15T13:00:00Z'
+            if case=='postponed': sample['header']['status']['postponed']=True
+            with self.subTest(case=case):
+                self.assertEqual(extract('7',game,sample),'withdraw' if case=='postponed' else None)
+
     def test_rounding_and_bench(self):
         for value,expected in [(8.45,8.5),(6.05,6.1),(6.86,6.9)]:
             p=dict(name='A',id=9,teamId=1,stats=[dict(stats={'rating':dict(key='rating_title',stat=dict(value=value))})])

@@ -47,7 +47,7 @@
    pick.disabled=!list.length
    for(const [j,[side,x,y,min,name,g,plus]] of list.entries()){
     const player=r.stats.find(p=>p[2]===name)
-    const label=min+(plus?'+'+plus:'')+'′ '+(r.kr.find(p=>p[1]===player?.[1])?.[2]||name)+' · '+r.names[side]+(g?' 득점':' 슈팅')
+    const label=min+(plus?'+'+plus:'')+'′ '+(r.kr.find(p=>p[1]===player?.[1])?.[2]||window.ccKo44?.(name)||name)+' · '+r.names[side]+(g?' 득점':' 슈팅')
     const dot=el('button','',(side?'away ':'')+(g?'goal':''))
     dot.type='button';dot.setAttribute('aria-label',label)
     dot.style.left=(side?105-x:x)/105*100+'%';dot.style.top=(side?y:68-y)/68*100+'%'
@@ -80,7 +80,7 @@
   const picker=el('select',''),view=el('div','','individual41')
   picker.setAttribute('aria-label','선수 세부 기록 선택')
   for(const p of rows){
-   const name=r.kr.find(x=>x[1]===p[1])?.[2]||p[2]
+   const name=r.kr.find(x=>x[1]===p[1])?.[2]||window.ccKo44?.(p[2])||p[2]
    picker.add(new Option(name+' · '+r.names[p[0]],p[1]))
   }
   picker.value=rows.find(p=>r.kr.some(k=>k[1]===p[1]))?.[1]||rows[0][1]

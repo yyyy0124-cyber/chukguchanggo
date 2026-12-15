@@ -14,7 +14,7 @@
    const [k,r]=pair,a=day.card(pair)
    const box=node('article',null,'game39')
    box.append(a)
-   const last=r.events?.filter(e=>r.complete||!e[3].includes('득점')&&e[3]!=='자책골').at(-1)
+   const last=r.fastLast||r.events?.filter(e=>r.complete||!e[3].includes('득점')&&e[3]!=='자책골').at(-1)
    if(last&&r.state!=='pre'){
     const line=node('div',null,'last43')
     line.append(node('b',last[0]+(last[1]?'+'+last[1]:'')+'′ '+last[3]),node('span',r.names[last[2]]+' · '+last[4]))
@@ -32,7 +32,7 @@
      box.append(line)
     }
    }
-   if(r.state==='in'&&r.checked)box.append(node('small','한국시간 '+new Date(r.checked).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false,hour:'2-digit',minute:'2-digit'})+' 확인'))
+   if(day.live(r)&&r.checked)box.append(node('small','한국시간 '+new Date(r.checked).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false,hour:'2-digit',minute:'2-digit'})+' 확인'))
    group.append(box)
   }
   list.append(group)
@@ -49,8 +49,9 @@
   }
   const records=data.filter(([,r])=>(!filter.value||filter.value===r.league)&&(!only||day.favorite(r)))
   const sets=[records.filter(([,r])=>day.live(r)),records.filter(([,r])=>r.t.startsWith(today)).sort((a,b)=>a[1].t.localeCompare(b[1].t)),records.filter(([,r])=>r.state==='pre'&&Date.parse(r.t+':00+09:00')>Date.now()),records.filter(([,r])=>r.state==='post')]
-  const show=sets[active],suggest=active===0&&!show.length?sets[2].slice(0,3):[]
-  const signature=JSON.stringify([today,loaded,active,filter.value,only,limit,sets.map(v=>v.length),show,suggest])
+  const delayed=active===0?records.filter(pair=>feed.waiting.includes(pair)):[]
+  const show=sets[active],suggest=active===0&&!show.length&&!delayed.length?sets[2].slice(0,3):[]
+  const signature=JSON.stringify([today,loaded,active,filter.value,only,limit,sets.map(v=>v.length),show,suggest,delayed])
   if(prev===signature&&!force)return
   prev=signature
   el('day39').textContent=today.replaceAll('-','.')+'　한국시간'
@@ -60,8 +61,12 @@
   const ready=api.records()._meta||data.length
   el('status39').textContent=!loaded&&!ready?'경기 기록을 확인하고 있습니다.':!ready?'데이터를 불러오지 못했어요. 새로고침해 주세요.':!show.length?(only?'조건에 맞는 관심 경기가 없습니다.':active===0?'현재 확인된 진행 중 경기가 없습니다.':'선택한 조건에 맞는 경기가 없습니다.'):(kr?'해외파 소속팀':'경기')+' '+show.length+'건 · '+(active===3?'최근 5일':'한국시간 기준')
   if(!ready)return
+  if(delayed.length){
+   if(!show.length)el('status39').textContent='최신 기록을 기다리고 있어요.'
+   section('갱신 대기 · '+delayed.length+'경기',delayed)
+  }
   if(suggest.length)section('다음 킥오프',suggest)
-  else if(!show.length&&only){
+  else if(!delayed.length&&!show.length&&only){
    const link=node('a','관심 선수·구단 선택 →');link.href='/?favorites=1';list.append(link)
   }
   let group=[],last=''
@@ -81,7 +86,7 @@
  filter.onchange=()=>{limit=12;render()}
  reload.onclick=async()=>{
   reload.disabled=true;reload.textContent='확인 중'
-  try{await Promise.allSettled([api.refresh(),window.ccLive?.tick()]);render(true)}
+  try{await Promise.allSettled([api.refresh(),window.ccLive?.tick(true)]);render(true)}
   finally{reload.disabled=false;reload.textContent='새로고침'}
  }
  for(const e of ['cc-day','cc-live-tick','cc-clubs','cc-favorites'])document.addEventListener(e,()=>render())

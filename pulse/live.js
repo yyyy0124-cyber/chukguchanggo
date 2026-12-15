@@ -5,9 +5,28 @@
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const kst=t=>Date.parse(t+':00+09:00')
  const board=document.getElementById('match-centre')
+ const browse=!!(board||document.getElementById('hub39'))
+ const ko=v=>window.ccKo44?.(v)||v
+ const clock=t=>{const m=/^(\d+)(?:\+(\d+))?/.exec(t);return m?Number(m[1])*100+Number(m[2]||0):-1}
+ function enrich(x,d,g){
+  const seen=new Set(x.log.map(([m,t,n,i])=>[clock(m),t,i,n].join()))
+  for(const e of d.keyEvents||[]){
+   const kind=e.type?.type
+   const t=kind==='substitution'?'교체':['red-card','second-yellow-card','yellow-red-card'].includes(kind)?'퇴장':''
+   const m=e.clock?.displayValue,i=g.slice(1,3).findIndex(id=>clubs[id].uid===e.team?.id)
+   if(!t||i<0||clock(m)<0||e.shootout)continue
+   const [a,b]=(e.participants||[]).map(p=>p.athlete?.displayName?.trim())
+   if(!a||t==='교체'&&(!b||a===b))continue
+   const id=[clock(m),t,i,a].join()
+   if(seen.has(id)||t==='퇴장'&&x.log.some(v=>v[1]===t&&v[2]===a&&v[3]===i))continue
+   seen.add(id)
+   x.log.push([m,t,a,i,t==='교체'?b:''])
+  }
+  x.log.sort((a,b)=>clock(a[0])-clock(b[0]))
+ }
  const area=document.createElement('div');area.id='now34';area.hidden=true
  board?.querySelector('.head21')?.after(area)
- const active=new Map(),end=new Set()
+ const active=new Map(),end=new Set(),lastRead=new Map()
  const liveURL='https://site.api.espn.com/apis/site/v2/sports/soccer/'
  const request=async p=>{
   const r=await fetch(liveURL+p,{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(9000)})
@@ -24,10 +43,10 @@
   if(!done&&state!=='in'&&!(state==='pre'&&type.name==='STATUS_SCHEDULED'))return
   const scores=teams.map(t=>String(t.score??''))
   if(state!=='pre'&&!scores.every(x=>/^\d{1,2}$/.test(x)))return
-  const log=(c.details||[]).filter(x=>x.redCard||x.scoringPlay&&!x.shootout).map(x=>[x.clock?.displayValue,x.redCard?'퇴장':x.ownGoal?'자책골':x.penaltyKick?'PK 득점':'득점',x.athletesInvolved?.[0]?.displayName,teams[0].id===x.team?.id?0:1])
+  const log=(c.details||[]).filter(x=>teams.some(t=>t.id===x.team?.id)&&(x.redCard||x.scoringPlay&&!x.shootout)).map(x=>[x.clock?.displayValue,x.redCard?'퇴장':x.ownGoal?'자책골':x.penaltyKick?'PK 득점':'득점',x.athletesInvolved?.[0]?.displayName,teams[0].id===x.team?.id?0:1])
   return {id:e.id,state:done?'post':state,score:scores.join(' – '),time:type.name==='STATUS_HALFTIME'?'하프타임':stat.displayClock||type.shortDetail||'',log,stamp:Date.now()}
  }
- const name=i=>clubs[i].short||clubs[i].name
+ const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
  function notices(){
   const list=[...active].filter(([,v])=>v.state==='in'&&Date.now()-v.stamp<100000)
   area.hidden=!list.length
@@ -38,8 +57,12 @@
  }
  async function update(key,g,ev){
   const x=parse(ev,g)
-  if(!x)return
+  if(!x||window.ccLineups?.records()?.[key]?.state==='post'||active.get(key)?.state==='in'&&x.state==='pre')return
   const interested=detail?.key===key||alerts()[key]
+  const previous=active.get(key)
+  if(previous?.state==='in'&&x.state==='in'&&x.score===previous.score&&previous.summaryAt&&Date.now()-previous.summaryAt<100000){
+   x.log=previous.log;x.stats=previous.stats;x.lineup=previous.lineup;x.summaryAt=previous.summaryAt
+  }
   active.set(key,x)
   if(x.state==='post'){
    end.add(key)
@@ -51,12 +74,14 @@
     document.dispatchEvent(new Event('cc-live-final'))
    }
   }
-  const pre=board&&x.state==='pre'&&Math.abs(Date.now()-kst(g[0]))<=90*60000
-  if(interested||pre){
+  const pre=browse&&x.state==='pre'&&Math.abs(Date.now()-kst(g[0]))<=90*60000
+  if(interested||pre||browse&&(x.state==='in'||previous?.state==='in')){
    paint(key,x)
    try{
     const d=await request(g[4]+'/summary?event='+x.id)
     if(String(d.header?.id)!==x.id||active.get(key)!==x)return
+    x.summaryAt=Date.now();delete x.lineup
+    x.log=parse(ev,g).log
     const ids=new Set()
     const squads=['home','away'].map((side,i)=>{
      const r=d.rosters?.find(t=>t.homeAway===side&&t.team?.id===clubs[g[1+i]].uid)
@@ -69,8 +94,9 @@
     if(squads.every(Boolean)&&ids.size===22&&Date.parse(ev.date)===kst(g[0])){
      x.lineup=squads
      window.ccLineups?.live(key,squads)
-    }
+    }else if(x.state==='pre')window.ccLineups?.withdraw?.(key)
     if(x.state!=='pre'){
+     if(Date.parse(ev.date)===kst(g[0]))enrich(x,d,g)
      const stats=['home','away'].map((side,i)=>d.boxscore?.teams?.find(t=>t.team?.id===clubs[g[i+1]].uid)?.statistics)
      const fields={possessionPct:'점유율',totalShots:'슈팅',shotsOnTarget:'유효 슈팅',wonCorners:'코너킥'}
      x.stats=Object.keys(fields).map(k=>[fields[k],...stats.map(t=>t?.find(v=>v.name===k)?.displayValue)]).filter(v=>v[1]!=null&&v[2]!=null)
@@ -90,26 +116,31 @@
    document.getElementById('expected34')?.remove()
    if(ended)document.getElementById('alarm34')?.remove()
   }
+  const badge=document.getElementById('state44')
+  if(badge){
+   badge.textContent=live?'LIVE '+x.time:ended?'종료':x.lineup?'선발 확정':'예정'
+   badge.dataset.kind=x.state
+  }
   const h=document.querySelector('.duo33>b')
   if(h&&(live||ended))h.textContent=x.score
   box.hidden=false
-  const events=x.log.map(([minute,type,who,i])=>'<p>'+esc(minute)+' · '+type+'　'+esc(who||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
+  const events=x.log.map(([minute,type,who,i,off])=>'<p>'+esc(minute)+' · '+type+'　'+esc(off?ko(off)+' → '+ko(who):ko(who)||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
   const rows=(x.stats||[]).map(([label,a,b])=>'<div class="compare33"><b>'+esc(a)+'</b>'+label+'<b>'+esc(b)+'</b></div>').join('')
   box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':'경기 예정')+'</b> ESPN · '+new Date(x.stamp).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' 확인</div>'+events+rows
   if(x.lineup&&(!window.ccLineups||Date.now()-kst(g[0])>180*60000)){
    const el=detail.lineup
-   if(el)el.innerHTML='<h2>선발 명단</h2><div class="squad33">'+x.lineup.map(([formation,squad],i)=>'<div><h3>'+esc(name(g[i+1]))+'</h3>'+esc(formation)+squad.map(([n,v])=>'<div><b>'+esc(n)+'</b>'+esc(v)+'</div>').join('')+'</div>').join('')+'</div>'
+   if(el)el.innerHTML='<h2>선발 명단</h2><div class="squad33">'+x.lineup.map(([formation,squad],i)=>'<div><h3>'+esc(name(g[i+1]))+'</h3>'+esc(formation)+squad.map(([n,v])=>'<div><b>'+esc(n)+'</b>'+esc(ko(v))+'</div>').join('')+'</div>').join('')+'</div>'
    window.ccField36?.(el,x.lineup,[name(g[1]),name(g[2])])
    document.getElementById('expected34')?.remove()
   }
  }
- async function tick(){
+ async function tick(force=false){
   if(busy||document.hidden)return
   busy=true
   try{
    const now=Date.now(),requests=new Map(),favorites=alerts()
    for(const [k,g] of Object.entries(pulse.games)){
-    if(g[3].length||end.has(k)||(!board&&detail?.key!==k&&!favorites[k]))continue
+    if(g[3].length||end.has(k)||(!browse&&detail?.key!==k&&!favorites[k]))continue
     const t=kst(g[0]),hrs=(now-t)/3600000
     if(hrs< -2||hrs>23||hrs>3&&active.get(k)?.state!=='in'&&now-(active.get(k)?.stamp||0)<900000)continue
     const u=g[4]+'/scoreboard?dates='+new Date(t).toISOString().slice(0,10).replaceAll('-','')
@@ -117,6 +148,8 @@
     requests.get(u).push([k,g])
    }
    await Promise.allSettled(Array.from(requests,async([u,list])=>{
+    if(force!==true&&now-(lastRead.get(u)||0)<10000)return
+    lastRead.set(u,now)
     const data=await request(u)
     await Promise.allSettled(list.map(([k,g])=>{
      const e=data.events?.find(e=>parse(e,g))
@@ -128,6 +161,8 @@
    if(detail){
     const x=active.get(detail.key),delta=Date.now()-kst(detail.game[0])
     if(!window.ccDay?.hasScore(detail.key)&&delta>0&&!detail.game[3].length&&(!x||(x.state!=='post'&&Date.now()-x.stamp>100000))){
+     const badge=document.getElementById('state44')
+     if(badge){badge.textContent='갱신 대기';badge.dataset.kind='wait'}
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'
     }
    }
@@ -137,7 +172,7 @@
   const hero=document.querySelector('.hero33')
   if(!hero)return
   const box=document.createElement('section')
-  box.className='box';box.hidden=true;hero.after(box)
+  box.id='instant44';box.className='box';box.hidden=true;hero.after(box)
   const lineup=[...document.querySelectorAll('#detail33 section')].find(n=>n.querySelector('h2')?.textContent==='선발 명단')
   detail={key,game,box,lineup}
   if(active.has(key))paint(key,active.get(key))
@@ -162,7 +197,7 @@
   if(sub.os&&window.Notification?.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?.showNotification(sub.title,{body:text.join(' · '),tag:'match-'+k,icon:'/icon-192.png',data:{url:item.href}})).catch(()=>{})
  }
  window.ccLive={watch,parse,alerts,alertKey,tick,active}
- if(board)tick()
+ if(browse)tick()
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('pageshow',tick)
  setInterval(tick,60000)

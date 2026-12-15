@@ -81,14 +81,14 @@
     const b=el('button'),track=el('span'),v=values[i],fill=el('i')
     b.type='button'
     const label=Number.isFinite(v)?metric===0?v.toFixed(1):v+['','분','P'][metric]:'–'
-    b.setAttribute('aria-label',g.date+' '+g.opponent+'전 '+labels[metric]+' '+label)
+    b.setAttribute('aria-label',g.date+' '+(window.ccKo44?.(g.opponent)||g.opponent)+'전 '+labels[metric]+' '+label)
     fill.style.height=(Number.isFinite(v)?100*v/max:0)+'%'
     track.append(fill)
     b.append(el('b',label),track,el('small',g.date.slice(5).replace('-','.')))
     b.onclick=()=>{
      index=i
      Array.from(bars.children).forEach(child=>child.setAttribute('aria-pressed',String(child===b)))
-     caption.textContent=[g.opponent+'전 '+g.score,g.status+(g.minutes?' '+g.minutes+'분':''),Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+'골 '+g.assists+'도움':'',g.rating?'평점 '+g.rating.toFixed(1):''].filter(Boolean).join(' · ')
+     caption.textContent=[(window.ccKo44?.(g.opponent)||g.opponent)+'전 '+g.score,g.status+(g.minutes?' '+g.minutes+'분':''),Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+'골 '+g.assists+'도움':'',g.rating?'평점 '+g.rating.toFixed(1):''].filter(Boolean).join(' · ')
     }
     bars.append(b)
    })
