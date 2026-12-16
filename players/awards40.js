@@ -88,6 +88,7 @@
     b.onclick=()=>{
      index=i
      Array.from(bars.children).forEach(child=>child.setAttribute('aria-pressed',String(child===b)))
+     caption.dataset.kick=g.date;caption.dataset.roster=pick.value
      caption.textContent=[(window.ccKo44?.(g.opponent)||g.opponent)+'전 '+g.score,g.status+(g.minutes?' '+g.minutes+'분':''),Number.isInteger(g.goals)&&Number.isInteger(g.assists)?g.goals+'골 '+g.assists+'도움':'',g.rating?'평점 '+g.rating.toFixed(1):''].filter(Boolean).join(' · ')
     }
     bars.append(b)

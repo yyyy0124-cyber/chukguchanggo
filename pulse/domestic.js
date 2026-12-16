@@ -66,6 +66,7 @@
  function game(g){
   const {names,score,decision:d}=g
   const card=a(link(g),null,'tile38'),line=el('div',null,'head38'),sides=el('div',null,'teams38')
+  card.dataset.kick=g.t
   const status=d.pens?'승부차기 '+d.pens.join('–'):d.shootout?'승부차기':d.extra?'연장 종료':'종료'
   line.append(el('small',[g.league,g.stage].filter(Boolean).join(' · ')),el('b',score?status:pending(g)?'결과 확인 중':clock(g)))
   sides.append(side(names[0]),el('strong',score?score.replace('-',' – '):'VS'),side(names[1]))
@@ -97,7 +98,8 @@
    if(!group.length)col.append(el('p','대진 발표 전','muted38'))
    for(const g of group){
     const card=a(link(g),null,'cupTie'),score=g.score.split('-').map(Number)
-    const next=groups[i+1]||[]
+    card.dataset.kick=g.t
+  const next=groups[i+1]||[]
     const advance=g.row.slice(1,3).map(team=>next.filter(h=>h.row.slice(1,3).includes(team)))
     const d=g.decision
     const result=d.pens||score
@@ -273,6 +275,7 @@
   const d=data[g.id]
   document.title=g.names.join(' vs ')+' · '+g.league+' | 축구창고'
   const top=el('section',null,'cupMain'),row=el('div',null,'teams38')
+  top.dataset.kick=g.t
   const local=window.ccDay?.record?.(mid)
   const verified=local&&local.t===g.t&&local.c==='x'+g.id
   const live=verified&&!g.score&&window.ccDay.live(local)
@@ -285,6 +288,7 @@
   if(verified)nav.append(a('/match/?day='+mid,'경기 센터'))
   for(const [name,slug] of g.teams)if(slug&&window.ccClubs30?.[slug])nav.append(a('/teams/'+slug+'/',name+' 일정'))
   const report=el('div')
+  report.className='cupReport'
   panel.append(nav,report)
   const past=el('section',null,'cupPaths')
   for(const [j,team] of g.row.slice(1,3).entries()){
@@ -294,6 +298,7 @@
    for(const x of items){
     const opponent=x.names[x.row[1]===team?1:0]
     const other=a(book.url(x.id,x.mid))
+    other.dataset.kick=x.t
     other.append(el('small',x.t.slice(5,10).replace('-','.')+' · '+x.stage),el('b',opponent),el('span',x.score?(x.row[1]===team?'홈 ':'원정 ')+book.scoreText(x):clock(x)))
     col.append(other)
    }

@@ -1024,3 +1024,48 @@ window.ccExtraPlayers40=async(raw=false)=>{
  }
  window.ccCupBook={ids,titles,load,request,stage,url,fixtures,scoreText,matchText}
 })()
+
+// Result protection is optional. Keep the usual home load free of additional requests.
+;(()=>{
+ const enabled=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
+ let pending=false,request=false
+ function load(open){
+  if(window.ccSpoiler){if(open)window.ccSpoiler.open();return}
+  request=request||open
+  if(pending)return
+  pending=true
+  const script=document.createElement('script')
+  script.src='/spoiler.js?v=1'
+  script.onload=()=>{pending=false;if(request)window.ccSpoiler?.open();request=false}
+  script.onerror=()=>{
+   pending=false;script.remove()
+   document.documentElement.removeAttribute('data-sp-wait')
+   const warning=document.createElement('p')
+   warning.setAttribute('role','alert')
+   warning.textContent='시청 설정을 불러오지 못했어요. 경기 결과가 보일 수 있어요. 새로고침해 주세요.'
+   document.body.prepend(warning)
+  }
+  document.head.append(script)
+ }
+ function init(){
+  const panel=document.querySelector('#cfg-panel,#settings-panel')
+  if(panel&&!document.getElementById('sp-choice')){
+   const b=document.createElement('button')
+   b.type='button';b.id='sp-choice';b.setAttribute('aria-haspopup','dialog')
+   b.textContent='스포일러 방지'+(enabled()?' · 켜짐':'')
+   b.onclick=()=>{
+    panel.hidden=true
+    const toggle=document.querySelector('#cfg-btn,#settings-toggle')
+    toggle?.setAttribute('aria-expanded','false');toggle?.focus()
+    load(true)
+   }
+   panel.append(b)
+  }
+  if(enabled()||/^\/(match|live)\//.test(location.pathname)||location.pathname==='/my/')load(false)
+  else document.documentElement.removeAttribute('data-sp-wait')
+  addEventListener('storage',e=>{if(e.key==='cc.spoiler.v1'&&enabled()&&!window.ccSpoiler)load(false)})
+  addEventListener('pageshow',()=>{if(enabled()&&!window.ccSpoiler)load(false)})
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
+ else queueMicrotask(init)
+})()

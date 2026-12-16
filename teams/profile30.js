@@ -94,6 +94,7 @@
    if(seen.has(n.url))continue
    seen.add(n.url)
    const a=link(n.url,'','club-story30')
+   a.dataset.published=n.date
    a.append(node('small','',n.date.replaceAll('-','.')+' · '+n.source),node('strong','',window.ccNewsTitle(n.title)+' ↗'))
    news.append(a)
    if(seen.size===4)break
@@ -318,7 +319,7 @@
    const win=recent.filter(x=>x.score[0]>x.score[1]).length,draw=recent.filter(x=>x.score[0]===x.score[1]).length
    slot.append(mk('h3','최근 수집 경기 · '+win+'승 '+draw+'무 '+(recent.length-win-draw)+'패'))
    for(const x of recent){
-    const a=mk('a','','form43');a.href=x.url
+    const a=mk('a','','form43');a.href=x.url;a.classList.add('spResult');a.dataset.kick=x.t
     a.append(mk('small',x.t.slice(5,10).replace('-','.')),mk('span',x.opp),mk('b',x.score.join(' – ')),mk('strong',x.score[0]===x.score[1]?'무':x.score[0]>x.score[1]?'승':'패'))
     slot.append(a)
    }
@@ -372,6 +373,7 @@
      const row=mk('a')
      row.href=g.href
      row.append(mk('small',g.t.slice(0,10).replaceAll('-','.')+' '+(g.t.slice(11)||'시간 미정')+' · '+g.league+(g.stage?' '+g.stage:'')),mk('b',book.matchText(g)))
+     row.dataset.kick=g.t;row.classList.add('spTeamRow')
      list.append(row)
     }
     if(!selected.length&&season&&cups)list.append(mk('p',completed?'등록된 결과가 없습니다.':'등록된 예정 경기가 없습니다.'))

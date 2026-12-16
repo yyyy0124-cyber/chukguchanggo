@@ -220,7 +220,7 @@
   const text=[]
   if(v.state!=='post'&&v.lineup&&!sub.lineup){sub.lineup=true;text.push('선발 명단 발표')}
   if(v.state==='in'&&!sub.start){sub.start=true;text.push('경기 시작')}
-  if(v.state==='post'&&!sub.done){sub.done=true;text.push('경기 종료 '+v.score)}
+  if(v.state==='post'&&!sub.done){sub.done=true;text.push(window.ccSpoiler?.protects(k) || (!window.ccSpoiler && document.documentElement.hasAttribute('data-sp-wait'))?'경기 종료':'경기 종료 '+v.score)}
   if(!text.length)return
   try{localStorage.setItem(alertKey,JSON.stringify(a))}catch{return}
   const item=document.createElement('a')

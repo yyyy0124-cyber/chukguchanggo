@@ -21,6 +21,10 @@
  const layout=(l,t,x,y,score,venue,matchId)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
   main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(window.ccKo44?.(venue)||venue):'')+'</small></article>'
+  const hero=main.querySelector('.hero33')
+  hero.dataset.kick=t
+  if(matchId)hero.dataset.matchId=matchId
+  if(selected)hero.dataset.roster=selected.id
   if(score==='VS'&&t.length>=16){
    const badge=main.querySelector('#state44')
    badge.dataset.start67=t.slice(0,16)
@@ -37,6 +41,7 @@
   async function watchExtra(key,r){
    const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:team(name),name]
    layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',r.state==='post'?key:null)
+   main.querySelector('.hero33').dataset.matchId=key
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
    window.ccDay?.bind(key)

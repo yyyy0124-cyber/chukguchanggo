@@ -186,6 +186,7 @@
     date.append(el('small',future?when.slice(11):'종료'))
     row.append(date,cell('b',h),el('strong',future?'VS':y.replace(' - ',' – ')),cell('b',a))
     row.dataset.dayCup=u.split('#').pop()
+    row.dataset.kick=when
     if(future)window.ccLineups?.mark(row,row.dataset.dayCup,id)
     window.ccDay?.cup(row)
     if(r==='final')row.prepend(el('small','결승','final36'))

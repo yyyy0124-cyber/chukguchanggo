@@ -82,6 +82,7 @@
        else row.href='/match/?fixture='+mid
        const when=el('small',start.slice(11,16)+(row.target?' ↗':''))
        const center=el('b',result||'VS')
+       row.dataset.kick=start;row.dataset.phase=live&&!final?'in':result?'post':'pre'
        if(live&&!final){when.textContent='진행 중';center.className='hot47'}
        else if(!result&&Date.parse(start+':00+09:00')<=Date.now())center.textContent='확인 중'
        const home=el('span',ko(teams[a])),away=el('span',ko(teams[b]))
@@ -102,6 +103,7 @@
        shown.add(mid)
        const row=el('a',null,'match47'),home=el('span',ko(d.teams[a][0])),away=el('span',ko(d.teams[b][0]))
        row.href='/live/?cup='+id+'&match='+mid
+       row.dataset.kick=t
        home.append(mark(d.teams[a][0]));away.prepend(mark(d.teams[b][0]))
        row.append(el('small',t.slice(11)||'미정'),home,el('b',score.replace('-','–')||'VS'),away)
        group.append(row);count++

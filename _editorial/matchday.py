@@ -328,6 +328,12 @@ def run(now=None):
                 else:r['at']=at
                 if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<10:
                     continue
+                # A later statistics refresh must not reset the spoiler window.
+                if r['state']=='post':
+                    if previous.get('finishedAt'):
+                        r['finishedAt']=previous['finishedAt']
+                    elif previous.get('state')!='post' and 0<=delta<=300:
+                        r['finishedAt']=at
                 result[k]=dict(r,checked=at)
             except Exception as exc:
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at

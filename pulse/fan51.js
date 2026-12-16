@@ -377,6 +377,7 @@
      out.append(el('h3',prev.replaceAll('-','.')+' ('+'일월화수목금토'[new Date(prev).getUTCDay()]+')'))
     }
     const card=el('div',null,'event51'),a=link(x.url,'')
+    card.dataset.kick=x.t
     a.append(el('small',[x.t.slice(11),names[x.code]||x.league,...x.who,x.channel].filter(Boolean).join(' · ')),el('b',x.title))
     card.append(a)
     if(x.s)card.append(el('strong',x.s))

@@ -65,7 +65,7 @@ function participants(g,personal=false){
  function stream(b){
   const info=broadcast(b)
   if(info==='국내 중계 미확인')return info
-  const target=/쿠팡플레이/.test(b.name)?'https://www.coupangplay.com/':/SPOTV NOW/i.test(b.name)?'https://www.spotvnow.co.kr/':/Apple TV/i.test(b.name)?'https://tv.apple.com/kr/sports':''
+  const target=/쿠팡플레이/.test(b.name)?'https://www.coupangplay.com/':/SPOTV NOW/i.test(b.name)?'https://www.spotvnow.co.kr/football':/Apple TV/i.test(b.name)?'https://tv.apple.com/kr/channel/mls/tvs.sbd.7000':''
   return target?info+' <a class="watch28" href="'+target+'" target="_blank" rel="noopener noreferrer">플랫폼 열기 ↗</a>':info
  }
  function days(list,now,view,date,resultSort){
@@ -117,7 +117,7 @@ function participants(g,personal=false){
  const recent=group.filter(p=>p.latest?.date).sort((a,b)=>b.latest.date.localeCompare(a.latest.date)||points(b)-points(a)||Number(/선발|교체 \d/.test(b.latest.status))-Number(/선발|교체 \d/.test(a.latest.status))).slice(0,3)
  const reviews=recent.map(p=>{
   const l=p.latest,r=l.review,verified=r&&r.date===l.date&&r.opponent===l.opponent&&/^https:\/\//.test(r.source)
-  return `<a class="cc-review" href="/players/reviews/?player=${p.id}"><div><strong>${h(p.name)}</strong><span>${h(l.status)}</span><small>${h(short(l))}</small></div><div class="cc-result">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${verified&&r.summary?`<div class="cc-blurb">${h(r.summary)}</div>`:''}</a>`
+  return `<a class="cc-review" data-kick="${h(l.date)}" data-roster="${h(p.id)}" href="/players/reviews/?player=${p.id}"><div><strong>${h(p.name)}</strong><span>${h(l.status)}</span><small>${h(short(l))}</small></div><div class="cc-result">${h(p.club)} <b>${h(l.score)}</b> ${h(l.opponent)}</div>${verified&&r.summary?`<div class="cc-blurb">${h(r.summary)}</div>`:''}</a>`
  }).join('')
  return `<div class="cc-grid"><div>${hero}</div><div class="cc-pane cc-queue">
  ${caption(fav?'관심 선수 일정':'해외파 일정',target)}
@@ -135,7 +135,7 @@ function participants(g,personal=false){
  shown.sort((a,b)=>(order==='rating'?b.review.rating-a.review.rating:0)||b.l.date.localeCompare(a.l.date)||a.p.name.localeCompare(b.p.name,'ko'))
  const hint=`<p class="fx-hint" role="status">선수별 최근 한 경기 · ${shown.length}명 · 소속팀 점수 먼저</p>`
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
- return hint+shown.map(({p,l,review})=>`<article class="fx-game"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date,l.key)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
+ return hint+shown.map(({p,l,review})=>`<article class="fx-game" data-kick="${h(l.date)}" data-roster="${h(p.id)}"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date,l.key)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
  const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''

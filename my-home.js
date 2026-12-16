@@ -118,6 +118,7 @@
     head.append(el('h2','관심 구단 컵대회'),link('/live/?cup=all&mine=1','전체 보기 →'))
     for(const g of [...next.slice(0,3),...recent.slice(0,next.length?1:2)]){
      const a=link(g.href,null,'my-next30'),info=el('div')
+     a.dataset.kick=g.t
      const badge=el('span')
      if(window.ccMark)badge.innerHTML=window.ccMark.match(g.names[ids.includes(g.teams[0][1])?0:1])
      info.append(el('time',g.t.slice(5,10).replace('-','.')+' '+(g.t.slice(11)||'시간 미정')+' · '+g.league+' '+g.stage),el('strong',book.matchText(g)))
@@ -315,6 +316,7 @@
    for(const [k,r] of pairs){
     const a=link(r.calendar?'/match/?'+(window.ccPulse?.games?.[k]?'game=':'fixture=')+k:r.personal?'/players/schedule/?player='+encodeURIComponent(r.personal):api.href(k,r),null,'pick46')
     const when=api.live(r)?'LIVE '+r.clock:api.waiting(r)?api.status(r):r.t.slice(5,10).replace('-','.')
+    a.dataset.kick=r.t;a.dataset.phase=r.state;a.dataset.roster=r.kr.map(p=>p[4]).join(' ')
     const side=el('span')
     side.append(el('strong',r.names.join(' vs ')))
     const who=r.kr.filter(p=>selected.some(s=>s.id===p[4].replace('atlas/',''))).map(p=>p[2]+' '+p[5])

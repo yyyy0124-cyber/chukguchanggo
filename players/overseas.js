@@ -128,7 +128,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <div class="pf-games">
  <div id="fx-slot"></div>
  ${g?`<div id="last-game"><div class="pf-heading"><h2>직전 경기</h2><a href="/players/reviews/?player=${h(p.id)}">경기 분석 →</a></div>
- <div class="box game"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
+ <div class="box game" data-kick="${h(g.date)}" data-roster="${h(p.id)}"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
  </div>
  ${formView(p,h)}
  <div class="pf-heading" id="news"><h2>${h(p.name)} 소식</h2><a href="/players/schedule/?view=results">전체 결과·평점 →</a></div><div class="box pf-news">${feed(p.news)}</div>`

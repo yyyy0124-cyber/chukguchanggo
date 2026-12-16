@@ -18,7 +18,7 @@
  function observe(items){
   const messages=[]
   for(const [key,r] of items){
-   if(!day.live(r))continue
+   if(!day.live(r)||window.ccSpoiler?.protects(key,r))continue
    const events=(r.fastEvents?.length?r.fastEvents:r.events||[]).filter(important)
    const old=known.get(key),keys=events.map(eventKey)
    const fresh=old?events.filter(e=>!old.has(eventKey(e))):[]
@@ -90,6 +90,7 @@
      const state=day.live(r)?'진행 중':day.waiting(r)?'확인 중':r.state==='post'?'종료':r.t.slice(11,16)
      const statsLine=[status,stats?.[4]!=null?stats[4]+'분':'',stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean)
      const line=node('a',null,'drow46');line.href=day.href(k,r)
+  line.dataset.kick=r.t;line.dataset.phase=r.state;line.dataset.roster=p[4]
      const main=node('span');main.append(node('b',p[2]),node('small',opp+'전'))
      line.append(node('time',state),main,node('span',statsLine.join(' · ')))
      if(day.live(r))line.dataset.live='yes'
