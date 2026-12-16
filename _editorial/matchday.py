@@ -210,12 +210,32 @@ def fetch(k,g,players,previous):
 def age(now,iso):
     return (now-datetime.fromisoformat(iso)).total_seconds()/60 if iso else 999999
 
+def active_game(now, game):
+    return -120 <= (now-moment(game[0])).total_seconds()/60 <= 300
+
+def collection_order(now, due):
+    # Put imminent and live fixtures ahead of backfills and post-match statistics.
+    return sorted(due, key=lambda k: not active_game(now,due[k]))
+
+def all_active_failed(now,due,fail):
+    active={k for k,g in due.items() if active_game(now,g)}
+    return bool(active) and active.issubset(fail)
+
+def retry_delay(now, game):
+    # A failed pre-match attempt must not block retries once the match window opens.
+    return 5 if active_game(now,game) else 90
+
 def audit(now,games,result,fail,players,due,errors):
     missing=[]; late=[]; incomplete=[]; overdue=[]
     for k,g in games.items():
         mins=(now-moment(g[0])).total_seconds()/60
         rec=result.get(k)
         if not -120<=mins<=300:continue
+        if k in due or k in fail:
+            row=rec or {}
+            print('Match check',k,os.getenv('GITHUB_EVENT_NAME','local'),
+                  'retained' if k in fail else 'checked' if rec else 'withdrawn',
+                  row.get('state','–'),'XI',bool(row.get('l')),'snapshot',row.get('checked','–'))
         if not rec:missing.append(k);continue
         if rec.get('state')=='post':continue
         if age(now,rec.get('checked'))>20:late.append(k)
@@ -302,7 +322,7 @@ def run(now=None):
             if delta>1440 or elapsed<180:continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
-        if k in retry and age(now,retry[k])<(5 if -120<=delta<=300 else 90):
+        if k in retry and age(now,retry[k])<retry_delay(now,g):
             fail[k]=retry[k];continue
         due[k]=g
     def load(k,g):
@@ -312,7 +332,7 @@ def run(now=None):
                 if attempt:raise
                 time.sleep(1)
     with cf.ThreadPoolExecutor(4) as pool:
-        tasks={k:pool.submit(load,k,g) for k,g in due.items()}
+        tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due)}
         for k,task in tasks.items():
             try:
                 r=task.result()
@@ -352,7 +372,9 @@ def run(now=None):
         temp.write_text(compact(result)+'\n')
         temp.replace(TARGET)
     print('Players',len(players),'fixtures',len(games),'checked',len(due),'saved',len(result)-1,'retry',len(fail))
-    if (due and all(k in fail for k in due)) or len(errors)==len(players):
+    # Do not report a successful collection if every active match failed but
+    # unrelated backfills succeeded. The workflow retries the verified snapshot.
+    if all_active_failed(now,due,fail) or (due and all(k in fail for k in due)) or len(errors)==len(players):
         raise RuntimeError('Provider unavailable, retained verified data')
     return result
 

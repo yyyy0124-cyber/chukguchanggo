@@ -2,6 +2,19 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_simultaneous_j1_kickoffs(self):
+        from matchday import collection_order, all_active_failed, retry_delay, moment
+        now=moment('2026-12-16T18:00')
+        games={'other':['2026-12-17T08:00'],
+               '5803705':['2026-12-16T19:00','6582','8699','223'],
+               '5803706':['2026-12-16T19:00','4397','194011','223']}
+        self.assertEqual(collection_order(now,games),['5803705','5803706','other'])
+        self.assertTrue(all_active_failed(now,games,{'5803705','5803706'}))
+        self.assertFalse(all_active_failed(now,games,{'5803705','other'}))
+        self.assertFalse(all_active_failed(now,{'other':games['other']},{'other'}))
+        for time,delay in [('16T16:59',90),('16T17:00',5),('17T00:00',5),('17T00:01',90)]:
+            self.assertEqual(retry_delay(moment('2026-12-'+time),games['5803705']),delay)
+
     def test_starting_eleven_validation(self):
         from copy import deepcopy
         from lineups import extract
