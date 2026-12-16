@@ -69,12 +69,17 @@
  function tabs(parent,labels,show,initial=0){
   const bar=node('div','bar38')
   bar.setAttribute('role','group')
+  // Refreshing a fixture list must not send an outside click to open menus or search.
+  function select(i){
+   Array.from(bar.children).forEach((item,j)=>item.setAttribute('aria-pressed',i===j))
+   show(i)
+  }
   labels.forEach((text,i)=>{
    const b=node('button','',text);b.type='button'
-   b.onclick=()=>{Array.from(bar.children).forEach((item,j)=>item.setAttribute('aria-pressed',i===j));show(i)}
+   b.onclick=()=>select(i)
    bar.append(b)
   })
-  parent.append(bar);bar.children[initial].click()
+  parent.append(bar);select(initial)
  }
  function periods(r,root){
   if(!r.events.length)return

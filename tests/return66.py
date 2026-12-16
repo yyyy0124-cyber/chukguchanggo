@@ -109,6 +109,11 @@ with sync_playwright() as pw:
     p.wait_for_url('**/teams/*/')
     p.go_back()
     p.wait_for_selector(result)
+    # A background fixture update must not close a restored, paginated search.
+    p.evaluate("document.dispatchEvent(new Event('cc-fixtures67'))")
+    assert p.locator(result).first.is_visible()
+    p.evaluate("document.dispatchEvent(new Event('cc-live-tick'))")
+    assert p.locator(result).first.is_visible()
     assert p.input_value('#gsearch')=='EPL'
     assert p.locator('#gs-out [data-scope=club]').get_attribute('aria-pressed')=='true'
     assert abs(p.locator('#gs-out').evaluate('el=>el.scrollTop')-scroll)<5
