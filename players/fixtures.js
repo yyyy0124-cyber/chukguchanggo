@@ -158,7 +158,15 @@ function participants(g,personal=false){
 (function initFixtures(){
  const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
- if(board)window.ccReturn66?.bind(()=>({}))
+ let retry68,refreshing=false
+ if(board){
+  window.ccReturn66?.bind(()=>({}))
+  retry68=document.createElement('button')
+  retry68.type='button';retry68.className='retry68';retry68.hidden=true;retry68.textContent='일정 다시 불러오기'
+  notice?.after(retry68)
+  retry68.onclick=()=>{if(!refreshing){loaded=0;tick()}}
+  window.addEventListener('online',()=>{if(!retry68.hidden)tick()})
+ }
  let ps=[],loaded=0,last='',sig='',view='all',player='',order='recent'
  const rail=document.getElementById('fx-dates')
  let dateFilter='',railHTML=''
@@ -244,7 +252,13 @@ function participants(g,personal=false){
  async function tick(){
  if(document.hidden)return
  paint()
- if(root||Date.now()-loaded<900000)return
+ if(root||refreshing||Date.now()-loaded<900000)return
+ refreshing=true
+ if(board){
+  board.setAttribute('aria-busy','true')
+  retry68.disabled=true
+  if(!retry68.hidden)retry68.textContent='다시 불러오는 중…'
+ }
  loaded=Date.now()
  try{
  const more=board?(window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))):null
@@ -273,6 +287,7 @@ function participants(g,personal=false){
  }
  if(picker){
  const target=player||new URLSearchParams(location.search).get('player')
+ if(board&&/^\d+$/.test(target)&&!extra.length)throw Error('player coverage')
  picker.replaceChildren(new Option('모든 선수',''),new Option('★ 관심 선수','saved'),...items.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>new Option(p.name,p.id)))
  picker.value=player=target==='saved'||items.some(p=>p.id===target)?target:''
  }
@@ -281,13 +296,24 @@ function participants(g,personal=false){
  if(home)document.dispatchEvent(new CustomEvent('cc-home-players',{detail:items}))
  }
  if(notice)notice.hidden=true
+ if(retry68)retry68.hidden=true
  }catch{
  loaded=0
  const offline=document.getElementById('roster-warning55')
  if(offline){offline.hidden=false;offline.textContent=ps.length?'선수 기록 갱신 지연 · 이전 자료 표시 중':'선수 기록에 연결하지 못했어요. 잠시 후 다시 시도합니다.'}
- if(notice)notice.hidden=false
+ if(notice){
+  notice.textContent=ps.length?'일정 갱신이 늦어 이전 자료를 표시합니다.':'일정을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.'
+  notice.hidden=false
+ }
+ if(retry68)retry68.hidden=false
  if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
  if(home&&!ps.length&&!home.childElementCount)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
+ }finally{
+  refreshing=false
+  if(board){
+   board.setAttribute('aria-busy','false')
+   retry68.disabled=false;retry68.textContent='일정 다시 불러오기'
+  }
  }
  }
  document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);setInterval(tick,30000);tick()
