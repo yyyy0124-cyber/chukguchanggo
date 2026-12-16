@@ -56,9 +56,10 @@
   }
   function currentNews() {
     const seen = new Set();
+    const denied=ccData55.unavailable(ccData55.read('wire',86400000)?.data)
     return stories.concat(archive,live).map(normalise).filter(n => {
       if (!filters?.football(n)) return false;
-      if (!n.title || !n.href || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
+      if (!n.title || !n.href || denied.has(n.href) || !filters.validLink(n.href) || !Number.isFinite(n.d) || n.d < Date.now()-3*DAY || n.d > Date.now()+300000) return false;
       const key = filters.headline(n.title);
       if (seen.has(n.href) || seen.has(key)) return false;
       seen.add(n.href); seen.add(key); return true;

@@ -46,6 +46,16 @@
     const raw = article.url||article.l||article.href||article.link||'';
     try { return decodeURIComponent(raw); } catch (_) { return String(raw); }
   }
+  function validLink(raw){
+    if(typeof raw!=='string'||raw.length>4096||/[\s\\\x00-\x1f]/.test(raw))return false
+    if(/^\/(?:mag|news)\/[a-z0-9-]+\/(?:[?#].*)?$/i.test(raw))return true
+    if(!/^https:\/\//i.test(raw))return false
+    try{
+      const u=new URL(raw)
+      return !u.username&&!u.password&&u.hostname.includes('.')&&u.pathname.length>1&&
+        (u.hostname!=='news.google.com'||/^\/(?:rss\/)?(?:articles|read)\/[a-z0-9_-]+/i.test(u.pathname))
+    }catch{return false}
+  }
   function blocked(article) {
     if(!article || bait(clean(article.title||article.t)))return true;
     if(/\/(?:volley|v-league|vleague|other-sports|general-sports|esports|football-american)(?:[/?#.]|$)/i.test(articleURL(article)))return true;
@@ -54,7 +64,9 @@
     return fields.some(value=>{
       if(!value)return false;
       const words=clean(value).replace(/[_/·‐‑–—-]/g,' ');
-      const text=words.replace(/[\s\p{P}\p{S}]+/gu,'');
+      const text=words.replace(/[\s\p{P}\p{S}\p{Cf}\u3164\u115f\u1160]+/gu,'');
+      if(/(?:족꾸|발리볼리그|코보컵|여자부챔피언결정전|プロ野球|排球|棒球|篮球|籃球)/u.test(text)||
+         /(?:jokg(?:u|oo)|footvolley|sepaktakraw|kovo컵|v리그(?:남자|여자)부|voll[eé]yball|baseballleague|basketballleague|foottennis|netballleague)/i.test(text))return true;
       if(otherSport.test(text)||otherNames.test(words)||/(?:^|[^가-힣])이스포츠/.test(words))return true;
       if(/\b(?:v league|afl|major league baseball|table tennis|water polo|ice hockey|futsal|australian football|gaelic football|flag football|football tennis)\b/i.test(words))return true;
       if(/^(?:volley|handball|vleague|jokgu|footvolley)$/i.test(text))return true;
@@ -109,5 +121,5 @@
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || String(a.title||a.t).localeCompare(b.title||b.t,'ko')
     ).filter(n=>!duplicate(seen,n.title||n.t)).slice(0,limit);
   }
-  return {classify,select,blocked,football,headline,duplicate};
+  return {classify,select,blocked,football,headline,duplicate,validLink};
 });

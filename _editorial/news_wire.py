@@ -1,0 +1,192 @@
+"""Fetch public RSS metadata. Only links from known news hosts are probed."""
+import concurrent.futures as futures
+import datetime as dt
+import email.utils
+import html
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+OUTPUT = Path('news/wire.json')
+HOUR = 3600000
+SOURCES = {
+    'world': ('intl', '해외축구', '해외축구'),
+    'league': ('domestic', 'K리그', 'K리그'),
+    'abroad': ('korean', '해외파', '축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)'),
+    'market': ('transfer', '이적시장', '축구 이적 영입'),
+    'korea': ('national', '대표팀', '한국 축구 국가대표팀'),
+    'clubs': ('intl', '유럽 구단', '축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'),
+    'players': ('intl', '해외 선수', '축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)'),
+    'yna': ('intl', '연합뉴스', 'https://www.yna.co.kr/rss/sports.xml'),
+}
+HOSTS = {'news.google.com', 'www.yna.co.kr'}
+PUBLISHERS = HOSTS | {
+    'www.theguardian.com', 'as.com', 'sport.sky.it', 'www.skysports.com',
+    'www.sportmediaset.mediaset.it', 'www.fourfourtwo.co.kr', 'mobile.newsis.com',
+    'www.footballist.co.kr', 'www.interfootball.co.kr', 'sports.khan.co.kr'
+}
+HEADERS = {'User-Agent': 'ChukguchanggoNews/1.0 (+https://chukguchanggo.com/about.html)'}
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def trusted(url, hosts=HOSTS):
+    try:
+        u = urllib.parse.urlsplit(url)
+        return (u.scheme == 'https' and u.netloc in hosts and len(url) <= 2048
+                and not re.search(r'[\s\\\x00-\x1f]', url) and len(u.path) > 1
+                and (u.hostname != 'news.google.com' or u.path.startswith(('/rss/articles/', '/articles/'))))
+    except ValueError:
+        return False
+
+
+def request(url, method='GET'):
+    r = urllib.request.Request(url, headers=HEADERS, method=method)
+    return urllib.request.build_opener(NoRedirect).open(r, timeout=7 if method == 'GET' else 4)
+
+
+def probe(url):
+    if not trusted(url, PUBLISHERS):
+        return 0
+    try:
+        with request(url, 'HEAD') as res:
+            return res.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except (OSError, ValueError):
+        return 0
+
+
+def parse(data, key, now):
+    if len(data) > 2500000 or re.search(br'<!ENTITY|<!DOCTYPE', data, re.I):
+        raise ValueError('unsafe or oversized XML')
+    channel = ET.fromstring(data).find('channel')
+    if channel is None:
+        raise ValueError('invalid RSS')
+    rows = []
+    for item in channel.findall('item')[:100]:
+        def field(tag):
+            return html.unescape((item.findtext(tag) or '').strip())
+        try:
+            pub = email.utils.parsedate_to_datetime(field('pubDate'))
+            if not pub.tzinfo:
+                continue
+            ms = int(pub.timestamp()*1000)
+        except (ValueError, TypeError, OverflowError):
+            continue
+        title, url = field('title'), field('link')
+        if not trusted(url) or not title or len(title) > 500 or not now-72*HOUR <= ms <= now+300000:
+            continue
+        source = field('source') or SOURCES[key][1]
+        if title.endswith(' - '+source):
+            title = title[:-len(source)-3].strip()
+        rows.append(dict(title=title, url=url, ms=ms, source=source[:90], key=key,
+                         category=field('category')[:100], summary=re.sub('<[^>]*>', ' ', field('description'))[:400]))
+    return rows
+
+
+def fetch(key, now):
+    q = SOURCES[key][2]
+    url = q if q.startswith('https://') else 'https://news.google.com/rss/search?' + urllib.parse.urlencode(
+        dict(q=q+' when:3d', hl='ko', gl='KR', ceid='KR:ko'))
+    with request(url) as res:
+        return parse(res.read(2500001), key, now)
+
+
+def filtered(rows):
+    # The collector and both browser entry points share the same exclusion rules.
+    js = """
+    const f=require('./news-filters.js'),rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
+    process.stdout.write(JSON.stringify(rows.filter(x=>f.football(x)).map(x=>{
+      const tags=f.classify(x)
+      return [Object.keys(tags).find(t=>tags[t]&&['national','korean','domestic','transfer','intl'].includes(t)),x]
+    })))
+    """
+    value = subprocess.run(['node','-e',js],input=json.dumps(rows),capture_output=True,text=True,check=True,timeout=30)
+    return json.loads(value.stdout)
+
+
+def published():
+    desk = json.loads(Path('news/feed34.json').read_text())
+    players = json.loads(Path('players/overseas.json').read_text())['players']
+    links = [row[3] for row in desk] + [n['url'] for p in players for n in p['news']]
+    return list(dict.fromkeys(u for u in links if trusted(u, PUBLISHERS)))
+
+
+def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
+    results, errors = {}, {}
+    with futures.ThreadPoolExecutor(max_workers=4) as pool:
+        for attempt in range(2):
+            pending = {pool.submit(getter,k,now):k for k in SOURCES if k not in results}
+            if not pending:
+                break
+            for job in futures.as_completed(pending):
+                k = pending[job]
+                try:
+                    results[k] = job.result()
+                except Exception as exc:
+                    errors[k] = str(getattr(exc,'code',type(exc).__name__))
+            if attempt == 0 and len(results) < len(SOURCES):
+                pause(3)
+    counts = {key:0 for key in SOURCES}
+    unique = {}
+    for tag, x in filtered([x for k in SOURCES for x in results.get(k,[])]):
+        k, url = x['key'], x['url']
+        counts[k] += 1
+        kind = (tag or 'intl') if k in ('yna','sbs') else SOURCES[k][0]
+        date = dt.datetime.fromtimestamp(x['ms']/1000,dt.timezone.utc).isoformat()
+        unique.setdefault(url,[kind,date,x['title'],url,x['source'],k,x['ms']])
+    sources = {}
+    for k, (_, name, _) in SOURCES.items():
+        prev = old.get('sources',{}).get(k,{})
+        ok = k in results
+        samples = (prev.get('samples',[])+[int(ok)])[-48:]
+        sources[k] = dict(name=name, ok=ok, lastOK=now if ok else prev.get('lastOK'),
+                          samples=samples, count=counts[k], retries=int(k in errors),
+                          error=None if ok else errors.get(k))
+        print(k, 'OK' if ok else errors.get(k), counts[k], 'retry' if k in errors else '')
+    for row in old.get('rows',[]):
+        if len(row)>=7 and trusted(row[3]) and now-14*24*HOUR <= row[6] <= now+300000:
+            unique.setdefault(row[3],row[:7])
+    rows = sorted(unique.values(),key=lambda r:-r[6])[:600]
+    # A redirect, timeout or denial does not prove a story was deleted.
+    links = {row[3]:row[7] for row in old.get('rows',[]) if len(row)>7}
+    checks = {r[3]:links[r[3]] for r in rows if r[3] in links}
+    direct = [u for u in direct if u not in unique and trusted(u, PUBLISHERS)]
+    checks.update({u:old['direct'][u] for u in direct if u in old.get('direct',{})})
+    candidates = [r[3] for r in rows if now-checks.get(r[3],{}).get('at',0) >= 6*HOUR]
+    candidates.sort(key=lambda u:(checks.get(u,{}).get('miss')!=1,checks.get(u,{}).get('at',0)))
+    with futures.ThreadPoolExecutor(max_workers=3) as pool:
+        extra = [u for u in direct if now-checks.get(u,{}).get('at',0)>=6*HOUR]
+        extra.sort(key=lambda u:checks.get(u,{}).get('at',0))
+        urls = candidates[:18]+extra[:6]
+        for url, code in zip(urls, pool.map(checker,urls)):
+            miss = checks.get(url,{}).get('miss',0)
+            if code in (404,410):
+                miss = min(2,miss+1)
+            elif 200 <= code < 400:
+                miss = 0
+            checks[url] = dict(at=now,code=code,miss=miss)
+    # Do not duplicate long publisher URLs in the serialized link history.
+    return dict(version=1, at=now, trigger=os.getenv('GITHUB_EVENT_NAME','local'), sources=sources,
+                direct={u:checks[u] for u in direct if u in checks},
+                rows=[r+[checks[r[3]]] if r[3] in checks else r for r in rows])
+
+
+if __name__ == '__main__':
+    before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
+    wire = collect(before,int(time.time()*1000),direct=published())
+    print('Stories',len(wire['rows']),'Links checked',sum(len(r)>7 for r in wire['rows'])+len(wire['direct']))
+    if not any(v['ok'] for v in wire['sources'].values()):
+        print('::warning::No sources available. Keeping earlier stories.')
+    OUTPUT.write_text(json.dumps(wire,ensure_ascii=False,separators=(',',':'))+'\n')

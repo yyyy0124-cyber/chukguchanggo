@@ -50,3 +50,10 @@ body.cc-news #briefs li a.nr-story{padding-right:52px}
  #saved-news{padding:12px}
 }
 #feed34 .nr-tools .filters34 button{min-height:44px}
+
+#feed34 .nr-range{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:-8px}
+#feed34 .nr-range :is(a,button){color:var(--cc-key);min-height:44px;font-weight:700;line-height:1.5}
+#feed34 .nr-range a{display:inline-flex;align-items:center}
+#feed34 .nr-range button{font:inherit;font-weight:700;background:transparent;border:1px solid var(--cc-line);border-radius:10px;padding:6px 12px;cursor:pointer}
+#feed34 .nr-range button[aria-pressed=true]{background:var(--cc-soft);border-color:var(--cc-key)}
+#feed34 #recent-items .nr-divider{font-size:15px;margin:12px 0 0;padding:10px 12px;background:var(--cc-bg);color:var(--cc-sub);border-radius:8px}

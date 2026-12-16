@@ -27,28 +27,60 @@ window.ccData55 = (() => {
     return active.get(id);
   }
   // Preserve each source separately. A successful empty response clears that source.
-  async function collect(id, tasks, valid) {
-    const result=await Promise.allSettled(tasks);
-    const rows=[], failed=[], times=[];
-    let restored=0;
-    result.forEach((r,i)=>{
-      const name=id+'.'+i;
-      let source;
-      if(r.status==='fulfilled' && Array.isArray(r.value)) {
-        source=save(name,r.value.filter(valid).slice(0,100));
-      } else {
-        failed.push(i);
-        source=read(name);
-        if(Array.isArray(source?.data)&&source.data.length)restored++;
+  async function collect(id,tasks,valid,progress) {
+    const parts=tasks.map((_,i)=>read(id+'.'+i)),failed=[]
+    const rows=()=>parts.flatMap(s=>Array.isArray(s?.data)?s.data.filter(valid):[])
+    if(progress&&parts.some(s=>s?.data?.length))progress(rows())
+    await Promise.all(tasks.map(async(task,i)=>{
+      try{
+        const data=await task
+        if(!Array.isArray(data))throw Error('format')
+        parts[i]=save(id+'.'+i,data.filter(valid).slice(0,100))
+      }catch{
+        failed.push(i)
+        return
       }
-      if(Array.isArray(source?.data)) {
-        rows.push(...source.data.filter(valid));
-        times.push(source.at);
-      }
-    });
-    const state={failed:failed.length,total:tasks.length,restored,oldest:times.length?Math.min(...times):null};
-    save('health.'+id,state);
-    return {rows,state};
+      if(progress)progress(rows())
+    }))
+    const times=parts.filter(Boolean).map(s=>s.at)
+    const state={failed:failed.length,total:tasks.length,restored:failed.filter(i=>parts[i]?.data?.some(valid)).length,
+      oldest:times.length?Math.min(...times):null}
+    save('health.'+id,state)
+    return {rows:rows(),state}
+  }
+  // Bot commits need not trigger a Pages build. Read the published snapshot directly.
+  function wire(){
+    return once('wire',async()=>{
+      const cached=read('wire',24*hour)?.data
+      try{
+        const u='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/news/wire.json?m='+Math.floor(Date.now()/(5*minute))
+        const r=await fetch(u,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3500)})
+        if(!r.ok)throw Error('wire')
+        const v=await r.json()
+        if(v?.version!==1||!Number.isFinite(v.at)||v.at>Date.now()+5*minute||!Array.isArray(v.rows)||!v.sources)throw Error('format')
+        if(!v.rows.every(r=>Array.isArray(r)&&r.length>=7&&r.slice(0,6).every(s=>typeof s==='string')&&Number.isFinite(r[6])))throw Error('rows')
+        if(cached?.at>v.at)return cached
+        save('wire',v)
+        return v
+      }catch{return cached||null}
+    })
+  }
+  function unavailable(w){
+    const denied=new Set()
+    for(const r of w?.rows||[])if(r[7]?.miss>=2)denied.add(r[3])
+    for(const [url,status] of Object.entries(w?.direct||{}))if(status.miss>=2)denied.add(url)
+    return denied
+  }
+  function current(w,key){
+    return !!(w&&Date.now()-w.at<90*minute&&w.sources?.[key]?.ok)
+  }
+  async function retry(task){
+    try{return await task()}catch(error){
+      if(document.hidden||error?.name==='AbortError'||error?.name==='TimeoutError')throw error
+      await new Promise(resolve=>setTimeout(resolve,650))
+      if(document.hidden)throw error
+      return task()
+    }
   }
   function message(s) {
     if(!s)return '소식 확인 중';
@@ -96,7 +128,7 @@ window.ccData55 = (() => {
       }
     });
   }
-  return {pulse,once,collect,save,read,message,clock,roster};
+  return {pulse,once,collect,wire,current,unavailable,retry,save,read,message,clock,roster};
 })();
 // The front page, recommendations and search use one immutable catalog per page load.
 let catalog55;

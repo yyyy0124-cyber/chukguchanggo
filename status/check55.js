@@ -79,11 +79,32 @@
     try{return await read('https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/')}
     catch{return read('/')}
   }
+  async function showWire(){
+    const list=$('wire-status'),label=$('wire-time')
+    const wire=await ccData55.wire()
+    if(!wire){
+      label.textContent='수집 기록을 불러오지 못했어요. 아래에서 이 브라우저의 연결 상태를 확인하세요.'
+      list.replaceChildren()
+      return
+    }
+    const codes={push:'변경 후 실행',schedule:'예약 실행',workflow_dispatch:'수동 실행'}
+    const late=Date.now()-wire.at>90*60000
+    const checks=wire.rows.filter(r=>r[7]).length+Object.keys(wire.direct||{}).length
+    label.textContent=clock(wire.at)+' 한국시간 · '+(codes[wire.trigger]||'수집')+(late?' · 갱신 지연':'')+
+      ' · 보관 '+wire.rows.length+'건 · 링크 점검 '+checks+'건 · 일시 숨김 '+ccData55.unavailable(wire).size+'건'
+    list.replaceChildren(...Object.values(wire.sources).map(s=>{
+      const total=s.samples.length,n=s.samples.filter(Boolean).length
+      const detail='마지막 성공 '+(s.lastOK?clock(s.lastOK):'기록 없음')+' · '+n+'/'+total+'회'+
+        (total?' ('+Math.round(100*n/total)+'%)':'')+(s.ok?' · '+s.count+'건':'')+(s.retries?' · 재시도':'')
+      const state=late?'지연':!s.ok?'실패':s.count?'정상':'0건'
+      return row(s.name,'/news/',[detail,state,late||!s.ok?'warn':s.count?'ok':'idle'])
+    }))
+  }
   let last=0;
   async function run(){
     if($('refresh').disabled)return;
     $('refresh').disabled=true;$('checks').setAttribute('aria-busy','true');
-    $('summary').textContent='공개 자료를 확인하고 있어요.';local();
+    $('summary').textContent='공개 자료를 확인하고 있어요.';local();showWire().catch(()=>{$('wire-time').textContent='수집 기록을 확인할 수 없어요.'});
     const requests=new Map(),matches=pair();
     function get(file){
       if(file==='pulse/quality41')return matches.then(v=>v[0]);
