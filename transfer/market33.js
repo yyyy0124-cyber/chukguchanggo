@@ -296,6 +296,16 @@ function windowStatus(w,now=Date.now()){
  if(date===w.end)return '오늘 마감'
  return '마감 D−'+Math.round((Date.parse(w.end)-Date.parse(date))/86400000)
 }
+function windowHeadline(now=Date.now()){
+ const open=winter.find(w=>windowStatus(w,now).startsWith('개장'))
+ const deadline=winter.filter(w=>w.until&&Date.parse(w.until)>now)
+  .sort((a,b)=>Date.parse(a.until)-Date.parse(b.until))[0]
+ const w=deadline&&Date.parse(deadline.until)-now<=86400000?deadline:open||deadline
+ if(!w)return '리그별 현황'
+ const left=Date.parse(w.until)-now
+ if(left<=86400000)return leagues[w.code]+' 마감 '+(left<60000?'1분 미만':Math.floor(left/3600000)+'시간 '+Math.floor(left/60000)%60+'분 전')
+ return leagues[w.code]+' '+windowStatus(w,now)
+}
 const winter=[
  {code:'ita.1',start:'2026-12-28',offset:1,end:'2027-02-01',until:'2027-02-01T20:00:00+01:00',url:'https://files.figc.it/version/c%3AZDgzMWRlMGUtNGQ0Ny00%3AYjYzYTliZDYtMTU3My00/24%20-%20Modifica%20termini%20tesseramento%20Comunicati%20Ufficiali%20235-A%20e%20236-A%20del%2027%20maggio%202026.pdf#page=5'},
  {code:'eng.1',start:'2027-01-01',offset:0,end:'2027-02-01',until:'2027-02-01T23:00:00Z',url:'https://www.premierleague.com/en/news/4664145/when-does-summer-2026-premier-league-transfer-window-open-and-close/'},
@@ -304,7 +314,7 @@ const winter=[
  {code:'esp.1',start:'2027-01-02',offset:1,url:'https://www.laliga.com/fichajes/laliga-easports?page=2'},
  {code:'kor'}
 ]
-if(typeof module==='object'&&module.exports){module.exports={sourceHref,liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus,winter};return}
+if(typeof module==='object'&&module.exports){module.exports={clubAliases,winter,windowHeadline,leagues,sourceHref,liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus};return}
 const cache='cc.transfer.register.v1'
 const archives=new Map()
 async function readRegister(file){
@@ -411,7 +421,7 @@ async function profileRegister(){
 if(!document.getElementById('market33')&&/^\/(teams|players)\//.test(location.pathname)){
  profileRegister().catch(()=>{})
 }
-function calendar(){
+function calendar(banner){
  const box=el('details',null,'calendar33')
  const title=el('summary')
  box.append(title)
@@ -432,8 +442,9 @@ function calendar(){
  })
  box.append(el('small','개장·마감일은 현지 날짜 기준입니다. 라리가는 공식 안내의 마감일이 서로 달라 확인 중입니다.'))
  const tick=()=>{
-  const next=winter.find(w=>w.start&&windowStatus(w).startsWith('개장'))
-  title.textContent='2026/27 겨울 이적시장'+(next?' · '+leagues[next.code]+' '+windowStatus(next):' · 리그별 일정')
+  const text=windowHeadline()
+  title.textContent='2026/27 겨울 이적시장 · '+text
+  banner.textContent=text+' →'
   rows.forEach((node,i)=>node.textContent=windowStatus(winter[i]))
  }
  tick()
@@ -504,7 +515,7 @@ function fillPhotos(){
 }
 document.addEventListener('cc-home-photos',fillPhotos)
 if(document.getElementById('transferDesk8')){
- window.ccTransferDesk8={currentReports,sourceHref,loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}
+ window.ccTransferDesk8={winter,windowStatus,leagues,currentReports,sourceHref,loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}
 }
 function display(root,portrait,records,cached,state={}){
  const items=records.deals.slice().sort((a,b)=>sortDate(b).localeCompare(sortDate(a)))
@@ -1185,13 +1196,16 @@ function display(root,portrait,records,cached,state={}){
  title.append(nav)
  const stamp=el('small',(cached?'저장된 기록 · ':'')+records.checked.slice(5,16).replace('T',' ').replace('-','.')+' 확인','marketStamp')
  stamp.title=records.checked.slice(0,16).replace('T',' ')+' 한국시간'
- const dates=calendar()
+ const winterLink=link('/transfer/winter/',''),nextWindow=el('span')
+ winterLink.className='winterLink11'
+ winterLink.append(el('strong','겨울 이적시장 특집'),nextWindow)
+ const dates=calendar(nextWindow)
  dates.open=!!state.calendar
  title.querySelector('h2').after(stamp)
  tools.append(dates,board)
  options.append(filters,stats)
  if(kr)koreanHub.open=true
- root.replaceChildren(title,stage,scope,options,tools,favInfo,local,koreanHub,status,help,grid,more)
+ root.replaceChildren(title,winterLink,stage,scope,options,tools,favInfo,local,koreanHub,status,help,grid,more)
  if(!host)root.prepend(dock)
  if(Object.keys(directory).length&&location.pathname.startsWith('/transfer/')){
   const details=el('details',null,'moves43'),choose=el('select'),bar=el('div',null,'dir43'),result=el('div'),summary=el('summary','구단별 영입·방출 기록')

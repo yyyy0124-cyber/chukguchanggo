@@ -1,0 +1,53 @@
+#transferDesk8[data-mode=winter]{font-variant-numeric:tabular-nums}
+#transferDesk8 .focus11{display:grid;gap:3px;border-left:1px solid #ffffff50;padding:0 10px 0 30px;min-width:300px}
+#transferDesk8 .focus11 small{color:#def4e9;font-size:14px}
+#transferDesk8 .focus11 strong{color:#dcff96;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.03em;line-height:1.25;font-weight:820}
+#transferDesk8 .focus11 span{font-size:14px;color:#f0f9f6}
+#transferDesk8 :is(.title11,.top11,.info11,.controls11,.tabs11){display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+#transferDesk8 .title11{margin:22px 0 12px}
+#transferDesk8 .title11 button{min-height:38px;font-size:14px;padding:7px 12px}
+#transferDesk8 .windows11{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#transferDesk8 .window11{border-radius:15px;padding:14px 16px;background:var(--cc-card);border:1px solid var(--cc-line);min-width:0}
+#transferDesk8 .window11.selected11{border-color:var(--cc-key)}
+#transferDesk8 .window11 button{min-height:34px;border:none;padding:0;background:none;font-size:18px;font-weight:800;text-align:left}
+#transferDesk8 .window11 button:after{content:' ›';color:var(--cc-key)}
+#transferDesk8 .window11 button:hover{text-decoration:underline}
+#transferDesk8 .top11 strong{font-size:13px;color:var(--cc-key);background:var(--cc-soft);border-radius:7px;padding:4px 8px}
+#transferDesk8 .urgent11 .top11 strong{color:#812e0a;background:#ffecd7}
+#transferDesk8 .window11 p{font-size:14px;margin:8px 0 2px;color:var(--cc-sub)}
+#transferDesk8 .info11{font-size:14px;font-weight:650}
+#transferDesk8 .info11 a{font-size:13px}
+#transferDesk8 :is(.guide11,.fresh11,.help11 p){color:var(--cc-sub);font-size:14px;margin:12px 0;max-width:82ch}
+#transferDesk8 .help11 summary{color:var(--cc-key)}
+#transferDesk8 .controls11{gap:10px;margin-top:14px}
+#transferDesk8 .tabs11{gap:6px}
+#transferDesk8 .controls11 select{font-size:16px;min-width:210px}
+#transferDesk8 :is(.tabs11,.title11) button[aria-pressed=true]{color:#dcff92;background:#114c40;border-color:#498274}
+#transferDesk8 .route11{font-size:15px;color:var(--cc-key)}
+#transferDesk8 .feed11{scroll-margin-top:125px}
+#transferDesk8 .feed11 .title11{padding-top:18px;border-top:1px solid var(--cc-line)}
+#transferDesk8 .feed11 .empty8{margin:0}
+#transferDesk8 .feed11 .more11{margin-top:14px;width:100%}
+#transferDesk8 .feed11 .more11[hidden]{display:none}
+@media(max-width:955px){
+ #transferDesk8 .windows11{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #transferDesk8[data-mode=winter] .hero8{align-items:stretch;flex-direction:column}
+ #transferDesk8 .focus11{border:0;border-top:1px solid #ffffff4d;padding:12px 0 0;min-width:0}
+ #transferDesk8 .focus11 strong{font-size:28px}
+ #transferDesk8 .controls11 select{width:100%}
+ #transferDesk8 .tabs11{width:100%;display:grid;grid-template-columns:1fr 1.25fr .9fr;gap:5px}
+ #transferDesk8 .tabs11 button{font-size:13px;padding:7px 1px}
+}
+@media(max-width:570px){
+ #transferDesk8 .windows11{grid-template-columns:1fr;gap:8px}
+ #transferDesk8 .window11{padding:10px 14px}
+ #transferDesk8 .window11 p{font-size:13px;margin:2px 0}
+ #transferDesk8 .window11 button{font-size:17px}
+ #transferDesk8 .title11 h2{font-size:18px}
+ #transferDesk8 .title11 button{font-size:13px}
+}
+#transferDesk8 button.jump11{margin-top:12px;background:#ffffff12;border:1px solid #ffffff55;border-radius:9px;color:#dcff96;min-height:36px;font-size:14px;padding:7px 12px}
+#transferDesk8 button.jump11:hover{background:#ffffff26}
+#transferDesk8 button.jump11:focus-visible{outline-color:#dcff96}

@@ -398,3 +398,10 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #market33 .mtitle33 .pages9{display:grid;grid-template-columns:1fr 1.26fr 1fr;gap:4px}
  #market33 .mtitle33 .pages9 a{font-size:clamp(11px,3.35vw,13px);padding:10px 0}
 }
+html body #market33 .winterLink11{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;margin:8px 0 10px;padding:12px 16px;border-radius:12px;background:linear-gradient(105deg,#0e2927,#0e5344);color:white;font:750 15px/1.5 var(--cc-font);text-decoration:none}
+#market33 .winterLink11 span{color:#dcff96;font-size:14px}
+#market33 .winterLink11:hover strong{text-decoration:underline}
+@media(max-width:540px){
+ html body #market33 .winterLink11{font-size:14px;padding:11px 12px}
+ #market33 .winterLink11 span{font-size:12px}
+}
