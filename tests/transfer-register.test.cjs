@@ -154,3 +154,23 @@ test('Priority affects fresh followed headlines only and keeps both groups chron
  assert.deepEqual(feed.prioritize(headlines,t=>t==='포항',now),[headlines[1],headlines[0],headlines[2]])
  assert.equal(feed.prioritize(headlines,null,now),headlines)
 })
+
+test('Transfer alerts only announce new reports after the initial load',()=>{
+ const item=(id,t,d=now)=>({l:'https://example.org/'+id,t,d})
+ const old=item('a','첼시 영입 협상 시작',now-120000)
+ const next=item('b','리버풀 미드필더 이적 협상 중')
+ const rows=[next,old,item('c','첼시 영입 협상 시작'),item('a?utm_medium=news','첼시 공격수 영입 협상 시작'),item('d','맨유 이적설',now-180000),item('e','아스널 영입설',now+1000)]
+ assert.deepEqual(feed.arrivals(null,rows,now),[])
+ assert.deepEqual(feed.arrivals([old],rows,now),[next])
+ assert.deepEqual(feed.arrivals([old,next],rows,now),[])
+ assert.deepEqual(feed.arrivals([old],[{...next,day:'2026-12-16'}],now),[])
+ assert.deepEqual(feed.arrivals([old],[next],now+86400000),[])
+ assert.deepEqual(feed.arrivals([old],[{...next,d:old.d}],now).map(x=>x.l),[next.l])
+})
+test('Relative time respects timestamp precision and Korea time',()=>{
+ assert.equal(feed.age({d:now},now),'방금')
+ assert.equal(feed.age({d:now-3599999},now),'59분 전')
+ assert.equal(feed.age({d:now-3600000},now),'1시간 전')
+ assert.equal(feed.age({d:now-86400000},now),'12.15 13:00')
+ assert.equal(feed.age({d:now,day:'2026-12-16'},now),'2026.12.16')
+})

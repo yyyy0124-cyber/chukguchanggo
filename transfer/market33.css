@@ -207,3 +207,133 @@ html body.cc-site main[data-team] .intro.cc-title>.club-head30 a.clubCompare48{c
 #market33 .phases33 [data-seen=true]{background:#d9ff77;color:#143527}
 #market33 .favTag33{font-weight:700;font-size:12px;color:var(--cc-key)}
 #market33 .byline33{white-space:normal;overflow-wrap:anywhere}
+
+/* Shared layout for /transfer/ and the transfer tab. */
+html body.cc-site.cc-transfer-view main.wrap{width:min(1160px,calc(100% - 32px));max-width:none;padding:22px;box-sizing:border-box}
+html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title{min-height:100px;padding:16px 26% 16px 22px;margin-bottom:18px;gap:4px}
+html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title h1{font-size:28px}
+html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title p{display:none}
+html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title:after{background-size:auto 150%}
+#transfer-news-panel [hidden],#market33 [hidden]{display:none!important}
+html body.cc-site #transfer-news-panel{
+ margin:0;padding:0;border:1px solid var(--cc-line);border-radius:16px;
+ scroll-margin-top:130px;min-width:0;box-sizing:border-box;overflow-wrap:anywhere
+}
+#transfer-news-panel .transferHead{
+ background:linear-gradient(105deg,#0c2928,#09533e);color:white;padding:6px 12px;
+ border-radius:15px 15px 0 0;min-height:46px;box-sizing:border-box;gap:5px;flex-wrap:wrap
+}
+html body.cc-site #transfer-news-panel .transferHead h2{
+ display:flex;align-items:center;gap:9px;margin:0 auto 0 3px;padding:0;
+ font:800 17px/1.3 var(--cc-font);letter-spacing:-.04em;color:white;border:none
+}
+#transfer-news-panel .transferHead h2:before{
+ content:"";width:8px;height:8px;background:#c9fc60;border-radius:50%;box-shadow:0 0 0 4px #c9fc6024
+}
+#transfer-news-panel.delayed6 .transferHead h2:before{background:#ffc67b;box-shadow:0 0 0 4px #ffc67b30}
+#transfer-news-panel .transferHead button{background:#ffffff13;color:#fff;font-size:12px;min-height:34px;padding:5px 9px}
+#transfer-news-panel .transferHead .refresh6{font-size:21px;line-height:1;width:35px;padding:0}
+#transfer-news-panel .refresh6[aria-busy]{opacity:.58}
+#transfer-news-panel .transferTime{color:#d1e8df;font-size:12px;font-variant-numeric:tabular-nums;margin:0}
+#transfer-news-panel .wirePicks{margin:12px 12px 6px;display:grid;grid-template-columns:repeat(3,1fr) 1.35fr;gap:4px}
+#transfer-news-panel .wirePicks :is(button,select){padding:6px 2px;font-size:12px;letter-spacing:-.04em;width:100%;min-height:36px}
+#transfer-news-panel .wireNote6{padding:2px 14px 5px;font:500 12px/1.6 var(--cc-font);color:var(--cc-sub)}
+html body.cc-site #transfer-news-panel #transfer-news-list{margin:0;padding:0 15px}
+html body.cc-site #transfer-news-panel #transfer-news-list li{padding:13px 0;font:500 14px/1.5 var(--cc-font)}
+html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-.025em;font-size:15px}
+#transfer-news-panel .intl-news-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font-size:12px;margin:0 0 5px}
+#transfer-news-panel .age6{color:var(--cc-key);font-weight:800;font-variant-numeric:tabular-nums}
+#transfer-news-panel .hour6{border-bottom:2px solid #afe34f}
+#transfer-news-panel .stage6{color:var(--cc-key);background:var(--cc-soft);border-radius:5px;padding:1px 5px;font-weight:750}
+#transfer-news-panel .tier6{margin-left:auto;font-size:11px}
+#transfer-news-panel .moreNews{margin:2px 12px 12px;width:calc(100% - 24px);min-height:40px}
+#transfer-news-panel .arrivals6{
+ position:fixed;z-index:95;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+ padding:12px 18px;background:#d4ff78;color:#10291f;border:1px solid #99c83b;border-radius:24px;
+ box-shadow:0 4px 18px #04171435;font:800 14px/1.4 var(--cc-font);cursor:pointer;white-space:nowrap
+}
+#market33{min-width:0;width:100%;margin:14px 0 18px}
+#market33 .mtitle33{justify-content:flex-start;gap:6px 10px;margin-bottom:8px}
+#market33 .mtitle33 h2{margin:0;font-size:20px;letter-spacing:-.035em;line-height:1.4}
+#market33 .mtitle33 a{margin-left:auto}
+#market33 .mtitle33 .marketStamp{margin:0;font-weight:500;font-size:12px}
+#market33 .steps36{background:var(--cc-soft);padding:4px;gap:3px;margin:0 0 10px}
+#market33 .steps36 button{font-weight:750;font-size:15px;cursor:pointer;letter-spacing:-.035em}
+#market33 .steps36 b{font-variant-numeric:tabular-nums;font-size:.94em;margin-left:3px}
+#market33 .steps36 [aria-pressed=true] b{color:#d6ff8a}
+#market33 .scope33{display:grid;grid-template-columns:1fr 1.14fr .86fr 1fr;gap:6px}
+#market33 .scope33 button{min-width:0;padding:6px 2px;letter-spacing:-.04em;cursor:pointer}
+#market33 .scope33 button[aria-expanded=true]{background:var(--cc-soft);color:var(--cc-key);border-color:var(--cc-key)}
+#market33 .scope33 button[aria-expanded]:after{content:"⌄";display:inline-block;margin-left:5px;vertical-align:2px}
+#market33 .scope33 button[aria-expanded=true]:after{transform:rotate(180deg);vertical-align:-2px}
+#market33 .tools6,#market33 .options6{margin-bottom:12px;padding-bottom:2px;border-bottom:1px solid var(--cc-line)}
+#market33 .dealHead33{gap:5px 8px}
+#market33 .dealName33{font-size:18px;letter-spacing:-.04em}
+#market33 .dealHead33 .dealType33{font-size:12px}
+#market33 .route33{padding:9px 10px;margin:9px 0}
+#market33 .dealPath33{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#market33 .dealPath33 .dealClub33:last-child{justify-content:flex-end}
+#market33 .dealPath33>.clubLabel33:nth-child(3){justify-content:flex-end}
+#market33 .dealPath33>small:last-child{grid-column:1/-1}
+#market33 .dealPath33>.clubLabel33:first-child+small:last-child{grid-column:3;justify-self:end}
+#market33 .route33 .clubLabel33{font-weight:760}
+#market33 .dealPath33 .dealArrow33{font-weight:700;color:var(--cc-key);font-size:18px}
+#market33 .dealFoot33{align-items:start}
+#market33 .dealFoot33>a{justify-self:end}
+#market33 :is(button,a,summary):focus-visible,#transfer-news-panel :is(button,a):focus-visible{outline:3px solid #30aa92;outline-offset:2px}
+@media(min-width:900px){
+ html body.cc-site :is(.marketLayout6,#transfer-news-section>.hub26){
+  display:grid;grid-template-columns:minmax(285px,32%) minmax(0,1fr);gap:20px;align-items:start
+ }
+ html body.cc-site .marketLayout6>#transfer-news-section{min-width:0}
+ #transfer-news-section>.hub26>a{grid-column:2}
+ #market33{margin:0}
+ #market33 .deals33{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+ #market33 .mtitle33{margin-bottom:12px}
+ #market33 .mtitle33 .marketStamp{margin-left:auto}
+ #market33 .mtitle33 a{margin-left:6px}
+ #market33 .find39{margin-bottom:9px}
+ #market33 .dealName33{font-size:17px}
+ #market33 .route33{font-size:14px}
+ html body.cc-site #market33 article{padding:13px 14px 3px}
+ #transfer-news-panel .arrivals6{bottom:32px}
+}
+@media(max-width:899px){
+ html body.cc-site.cc-transfer-view main.wrap{padding:12px;width:calc(100% - 20px)}
+ html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title{min-height:68px;padding:12px 15px;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;margin-bottom:12px}
+ html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title h1{font-size:23px}
+ #transfer-news-panel.brief6 .intl-news-meta{margin:0;font-size:11px}
+ html body.cc-site #transfer-news-panel.brief6 #transfer-news-list li{padding:8px 0}
+ html body.cc-site #transfer-news-panel.brief6 #transfer-news-list li a{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #market33 .mtitle33{margin-bottom:6px}
+ #market33 .mtitle33 h2{font-size:18px}
+ #market33 .steps36 button{font-size:14px}
+}
+@media(max-width:520px){
+ html body.cc-site.cc-transfer-view main.wrap{width:calc(100% - 16px);padding:8px;margin-top:9px}
+ html body.cc-site.cc-transfer-view main.wrap>#marketHeading6.cc-title{min-height:56px;border-radius:12px;margin-bottom:8px}
+ #market33 .steps36 button{font-size:13px}
+ #market33 .scope33 button{font-size:13px}
+ #market33 .scope33{gap:4px}
+ #market33 .dealName33{font-size:17px}
+ #market33 .steps36{margin-bottom:7px;padding:3px}
+ #market33 .steps36 b{margin-left:0}
+ #market33 .route33{padding:7px 8px;margin:6px 0}
+ #market33 .find39 input{padding:8px}
+ #market33 .find39 button{padding:8px}
+ #market33 .find39{gap:5px}
+ #transfer-news-panel .transferHead{padding:5px 9px}
+ html body.cc-site #transfer-news-panel #transfer-news-list{padding:0 11px}
+}
+@media(max-width:369px){
+ #market33 .scope33 button,#market33 .steps36 button{font-size:11px}
+ #market33 .scope33 button[aria-expanded]:after{margin-left:1px}
+ #market33 .find39 input{font-size:14px}
+ #market33 .mtitle33 .marketStamp{font-size:11px}
+ #transfer-news-panel .transferTime{font-size:11px}
+}
+#market33 .dealPath33 .phaseLabel6{font-size:12px;border:1px dashed currentColor;padding:4px 6px;border-radius:7px}
+#market33 .dealPath33>.clubLabel33:first-child:nth-last-child(2){grid-column:1/3}
+@media(min-width:900px) and (max-width:1030px){
+ #market33 .marketFilters33{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

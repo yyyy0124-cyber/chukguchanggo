@@ -2,11 +2,12 @@
  'use strict';
  const news = typeof module==='object' && module.exports ? require('./news-filters.js') : root.SGNewsFilters;
  function topic(title){return !!news.transferStage(title)}
+ function canonical(link){const u=new URL(link);u.hash='';['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>u.searchParams.delete(k));return u.href}
  function select(items,now=Date.now()){
   const urls=new Set(),titles=new Set();
   return items.map(n=>({...n,t:String(n.t||n.title||'').trim(),l:n.l||n.link||'',d:Number(n.d)||0})).filter(n=>news?.football(n)&&topic(n.t)&&news.validLink(n.l)&&/^https:/i.test(n.l)&&n.d>=now-7*86400000&&n.d<=now+300000).sort((a,b)=>b.d-a.d).filter(n=>{
-   const u=new URL(n.l);u.hash='';['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>u.searchParams.delete(k));
-   const key=news.headline(n.t)+'|'+news.transferStage(n.t);if(urls.has(u.href)||titles.has(key))return false;urls.add(u.href);titles.add(key);return true;
+   const url=canonical(n.l)
+   const key=news.headline(n.t)+'|'+news.transferStage(n.t);if(urls.has(url)||titles.has(key))return false;urls.add(url);titles.add(key);return true;
   });
  }
  function extract(data){
@@ -33,7 +34,22 @@
   for(const x of rows)(recent(x,now)&&match(x.t)?top:rest).push(x)
   return top.concat(rest)
  }
- const api={headlineStage,prioritize,topic,select,extract,pressTier,recent}
+ // A first load, a reissued URL and late imports of older stories are not alerts.
+ function arrivals(previous,rows,now=Date.now()){
+  if(!previous?.length)return []
+  const known=new Set(previous.map(x=>news.headline(x.t)+'|'+news.transferStage(x.t)))
+  const links=new Set(previous.map(x=>canonical(x.l)))
+  const newest=Math.max(...previous.filter(x=>x.d<=now).map(x=>x.d))
+  return rows.filter(x=>recent(x,now)&&x.d>=newest&&!links.has(canonical(x.l))&&!known.has(news.headline(x.t)+'|'+news.transferStage(x.t)))
+ }
+ function age(n,now=Date.now()){
+  if(n.day)return n.day.replaceAll('-','.')
+  const mins=Math.floor((now-n.d)/60000)
+  if(mins>=0&&mins<60)return mins?mins+'분 전':'방금'
+  if(mins>=60&&mins<1440)return Math.floor(mins/60)+'시간 전'
+  return new Date(n.d+32400000).toISOString().slice(5,16).replace('-','.').replace('T',' ')
+ }
+ const api={headlineStage,prioritize,topic,select,extract,pressTier,recent,arrivals,age}
  if(typeof module==='object'&&module.exports){module.exports=api;return}
  root.SGTransferNews=api
  const view=document.querySelector('[data-view="transfer"]')
@@ -54,81 +70,129 @@
  }
  const panel=make('section','reports26')
  panel.id='transfer-news-panel'
- const head=make('div','transferHead'),heading=make('h2','','최신 이적 소식')
- const refresh=make('button','','새로고침'),more=make('button','moreNews')
- for(const b of [refresh,more])b.type='button'
- const info=make('div','transferTime','최근 7일 · 기사를 확인하고 있어요.')
+ const head=make('div','transferHead'),heading=make('h2','','이적 속보')
+ const button=(cls,text)=>{
+  const b=make('button',cls,text);b.type='button';return b
+ }
+ const refresh=button('refresh6','↻'),more=button('moreNews'),expand=button('unroll6','전체 보기')
+ refresh.setAttribute('aria-label','속보 새로고침');refresh.title='속보 새로고침'
+ const info=make('div','transferTime','확인 중')
  info.setAttribute('role','status')
  const box=make('ul','plist')
  box.id='transfer-news-list'
- more.setAttribute('aria-controls',box.id)
- head.append(heading,refresh)
- const picks=make('div','wirePicks'),all=make('button'),fresh=make('button'),publisher=make('select')
+ for(const b of [expand,more])b.setAttribute('aria-controls',box.id)
+ head.append(heading,info,refresh,expand)
+ const picks=make('div','wirePicks'),publisher=make('select')
  publisher.setAttribute('aria-label','이적 기사 출처')
  for(const text of ['전체 매체','주요 매체','일반 보도'])publisher.add(new Option(text,text))
- for(const b of [all,fresh])b.type='button'
- let onlyNew=false
- function change(on){onlyNew=on;limit=2;render()}
- fresh.onclick=()=>change(true);all.onclick=()=>change(false)
- publisher.onchange=()=>change(onlyNew)
- picks.append(all,fresh,publisher)
- panel.append(head,picks,info,box,more)
+ const periods=['7일','24시간','1시간'].map((name,i)=>{
+  const b=button('',name)
+  b.onclick=()=>{span=i;limit=10;render()}
+  picks.append(b);return b
+ })
+ picks.append(publisher)
+ const notice=make('div','newsNotice6'),reveal=button('arrivals6')
+ notice.setAttribute('aria-live','polite')
+ reveal.setAttribute('aria-controls',box.id)
+ notice.append(reveal)
+ const note=make('div','wireNote6','기사 제목 기준 분류 · 공식 발표는 이적 기록에서 확인하세요.')
+ panel.append(head,picks,note,notice,box,more)
  section.append(panel)
- let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,limit=2,saved=false
- let clubMatch=null,priority=null
- document.addEventListener('cc-market-priority',e=>{
-  priority=e.detail
+ const wide=matchMedia('(min-width: 900px)')
+ let span=0,expanded=false,limit=10
+ let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,saved=false
+ let clubMatch=null,priority=null,baseline=null,pending=new Set()
+ const focusPanel=()=>{
+  if(panel.getBoundingClientRect().top<125)panel.scrollIntoView({block:'start'})
+ }
+ expand.onclick=()=>{
+  expanded=!expanded
+  if(!expanded){span=0;publisher.selectedIndex=0}
+  limit=10
   render()
- })
- document.addEventListener('cc-market-clubs',e=>{
-  clubMatch=e.detail
-  limit=2
+  focusPanel()
+ }
+ publisher.onchange=()=>{limit=10;render()}
+ reveal.onclick=()=>{
+  pending.clear()
+  expanded=true;limit=10
   render()
- })
+  panel.scrollIntoView({block:'start'})
+  expand.focus({preventScroll:true})
+ }
+ document.addEventListener('cc-market-priority',e=>{priority=e.detail;render()})
+ document.addEventListener('cc-market-clubs',e=>{clubMatch=e.detail;limit=10;render()})
  function render(){
   const now=Date.now()
   const items=[...wire,...archive,...players,...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[])]
   const filtered=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now).filter(n=>!clubMatch||clubMatch(n.t))
   const matching=filtered.filter(n=>!publisher.selectedIndex||pressTier(n.src||n.tag)===publisher.value)
-  const latest=matching.filter(n=>recent(n,now))
-  all.textContent='7일 '+matching.length
-  fresh.textContent='24시간 '+latest.length
-  all.setAttribute('aria-pressed',!onlyNew);fresh.setAttribute('aria-pressed',onlyNew)
-  const rows=prioritize(onlyNew?latest:matching,priority,now)
-  heading.textContent=clubMatch?'관심 구단 이적 소식':'최신 이적 소식'
-  const time=lastOK?root.ccData55.clock(lastOK)+' 한국시간':''
-  const delayed=saved||!lastOK||now-lastOK>90*60000
-  info.textContent=(onlyNew?'최근 24시간':'최근 7일')+(time?' · '+(delayed?'저장본 ':'수집 ')+time:busy?' · 확인 중':' · 수집 시각 미확인')
+  const day=matching.filter(n=>recent(n,now))
+  const byTime=[matching,day,day.filter(n=>n.d>now-3600000)]
+  const opened=expanded||wide.matches
+  picks.hidden=note.hidden=!opened
+  panel.classList.toggle('brief6',!opened)
+  expand.hidden=wide.matches
+  expand.setAttribute('aria-expanded',String(opened))
+  expand.textContent=opened?'접기':'전체 보기'
+  for(const [i,b] of periods.entries()){
+   b.textContent=['7일','24시간','1시간'][i]+' '+byTime[i].length
+   b.setAttribute('aria-pressed',i===span)
+  }
+  const selected=byTime[opened?span:0]
+  const count=selected.filter(n=>pending.has(n.l)).length
+  reveal.hidden=!count
+  const msg='↑ 새 기사 '+count+'건 보기'
+  if(count&&reveal.textContent!==msg)reveal.textContent=msg
+  const rows=prioritize(selected.filter(n=>!pending.has(n.l)),priority,now)
+  heading.textContent=clubMatch?'관심 구단 속보':'이적 속보'
+  const delayed=saved||!lastOK||now-lastOK>45*60000
+  const clock=lastOK?root.ccData55.clock(lastOK):''
+  panel.classList.toggle('delayed6',delayed)
+  info.textContent=busy?'확인 중':!lastOK?'수집 미확인':delayed?'저장본 '+clock:'수집 '+clock.slice(-5)
+  info.title=clock?'마지막 수집 '+clock+' 한국시간':'수집 시각 미확인'
   const frag=document.createDocumentFragment()
-  for(const n of rows.slice(0,limit)){
+  const shown=rows.slice(0,opened?limit:2)
+  for(const n of shown){
    const li=make('li','intl-news-row')
    const stage=headlineStage(n.t)
    const label=stage==='확정 보도'?'언론의 확정 보도':stage
    const source=news.publisher(n.src||n.tag||new URL(n.l).hostname)
-   const date=n.day||root.ccData55.clock(n.d)
    const meta=make('div','intl-news-meta')
-   if(recent(n,now))meta.append(make('span','fresh33',priority?.(n.t)?'★ 관심 구단 · 새 소식':'새 소식'))
-   meta.append(pressTier(n.src||n.tag)+' · '+label+' · '+source+' · '+date)
+   const stamp=make('time','age6',age(n,now))
+   stamp.dateTime=n.day||new Date(n.d).toISOString()
+   stamp.title=n.day||root.ccData55.clock(n.d)+' 한국시간'
+   if(recent(n,now)&&now-n.d<3600000)stamp.classList.add('hour6')
+   meta.append(stamp)
+   if(recent(n,now)&&priority?.(n.t))meta.append(make('span','fresh33','★ 관심 구단'))
+   meta.append(make('span','stage6',label),make('span','source6',source))
+   if(opened)meta.append(make('span','tier6',pressTier(n.src||n.tag)))
    const a=make('a')
    a.href=n.l;a.target='_blank';a.rel='noopener noreferrer'
    a.append(make('b','',root.ccNewsTitle?.(n.t)||news.koreanTitle(n.t)))
    li.append(meta,a);frag.append(li)
   }
-  if(!rows.length)frag.append(make('li','',busy?'새 기사를 확인하고 있어요.':onlyNew?'최근 24시간에 해당하는 기사가 없습니다. 7일을 선택해 보세요.':'해당 조건의 이적 기사가 없습니다.'))
+  if(!rows.length)frag.append(make('li','',count?'새 기사가 도착했습니다.':busy?'새 기사를 확인하고 있어요.':span?'이 시간대의 기사가 없습니다. 기간을 늘려 보세요.':'해당 조건의 이적 기사가 없습니다.'))
   box.dataset.count=rows.length
+  const focus=box.contains(document.activeElement)?document.activeElement.href:null
   box.replaceChildren(frag)
-  more.hidden=rows.length<=2
-  more.textContent=limit>=rows.length?'기사 접기':'이적 소식 '+Math.min(8,rows.length-limit)+'건 더 보기'
+  if(focus)Array.from(box.querySelectorAll('a')).find(a=>a.href===focus)?.focus({preventScroll:true})
+  more.hidden=!opened||rows.length<=10
+  more.textContent=limit>=rows.length?'기사 접기':'이적 소식 '+Math.min(10,rows.length-limit)+'건 더 보기'
  }
  more.onclick=()=>{
-  limit=limit>=Number(box.dataset.count)?2:limit+8
+  limit=limit>=Number(box.dataset.count)?10:limit+10
   render()
-  if(limit===2)panel.scrollIntoView({block:'start'})
+  if(limit===10)focusPanel()
  }
+ wide.addEventListener('change',()=>{
+  if(!wide.matches&&(span||publisher.selectedIndex||limit>10))expanded=true
+  render()
+ })
  function visible(){return !document.hidden&&(!view||!view.hidden)}
  async function update(force=false){
-  if(busy||!visible()||(!force&&Date.now()-last<60000))return
-  busy=true;refresh.disabled=true;refresh.textContent='확인 중'
+  if(busy||!visible()||(!force&&Date.now()-last<55000))return
+  busy=true;refresh.disabled=true;refresh.setAttribute('aria-busy','true')
   try{
    let data=await root.ccData55.wire()
    if(!data||Date.now()-data.at>90*60000){
@@ -141,6 +205,14 @@
    if(!data)throw Error()
    const next=extract(data)
    if(data.at>=snapshot){
+    const now=Date.now(),accepted=select(next.wire,now)
+    const live=new Set(accepted.filter(n=>recent(n,now)).map(n=>n.l))
+    pending=new Set([...pending].filter(l=>live.has(l)))
+    if(force)pending.clear()
+    else if(data.at>snapshot){
+     for(const n of arrivals(baseline,accepted,now))pending.add(n.l)
+    }
+    baseline=accepted
     snapshot=data.at
     deny=next.deny;wire=next.wire
     const sources=Object.entries(data.sources||{}).filter(([key])=>key==='market'||key.startsWith('market_')).map(([,v])=>v).filter(Boolean)
@@ -150,7 +222,7 @@
    last=Date.now()
   }catch{saved=true}
   finally{
-   busy=false;refresh.disabled=false;refresh.textContent='새로고침';render()
+   busy=false;refresh.disabled=false;refresh.removeAttribute('aria-busy');render()
   }
  }
  refresh.onclick=()=>update(true)
@@ -169,7 +241,8 @@
  }
  document.addEventListener('sg-news-archive',e=>{archive=e.detail||[];if(visible())render()})
  document.addEventListener('visibilitychange',()=>update())
+ root.addEventListener('pageshow',()=>update())
  root.addEventListener('online',()=>update(true))
- setInterval(()=>{if(visible()){render();update()}},2*60000)
+ setInterval(()=>{if(visible()){render();update()}},60000)
  update()
 })(typeof globalThis!=='undefined'?globalThis:this);

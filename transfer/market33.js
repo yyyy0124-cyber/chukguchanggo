@@ -569,7 +569,21 @@ function display(root,portrait,records,cached,state={}){
  if(league.selectedIndex<0)league.selectedIndex=0
  let followed=window.ccFollowing?.chosen()||[],personal=!!state.personal
  mine.type='button'
- scope.append(korea,mine)
+ const refine=el('button','필터'),insight=el('button','일정·분석')
+ const tools=el('div',null,'tools6'),options=el('div',null,'options6')
+ const toggle=(button,area,id,initial)=>{
+  button.type='button';area.id=id
+  button.setAttribute('aria-controls',id)
+  const change=on=>{
+   area.hidden=!on
+   button.setAttribute('aria-expanded',String(on))
+  }
+  button.onclick=()=>change(area.hidden)
+  change(initial)
+ }
+ toggle(refine,options,'filters6',state.filters??!!(team.value||league.value||season.value||params.has('type')))
+ toggle(insight,tools,'insights6',state.insights??!!params.get('squad'))
+ scope.append(korea,mine,refine,insight)
  filters.append(league,season,team,type)
  const matchesSide=(x,side)=>{
   const id=idOf(x,side)
@@ -619,7 +633,7 @@ function display(root,portrait,records,cached,state={}){
  const body=el('div'),expand=el('button','전체 구단 보기','expandSpend33')
  expand.type='button';expand.onclick=()=>{showAll=!showAll;paintBudget()}
  body.append(switches,explain,table,expand);finances.append(summary,body)
- fold.append(ranking,finances);board.append(stats,fold)
+ fold.append(ranking,finances);board.append(fold)
  // The comparison uses the same filters and the same disclosed base fees as the ranking.
  const compare=el('details',null,'reader33 compare33')
  const pair=[el('select'),el('select')],matrix=el('div'),picker=el('div')
@@ -774,7 +788,8 @@ function display(root,portrait,records,cached,state={}){
   for(const b of stage.children){
    const mode=b.dataset.mode
    const total=(mode===modes[0]?items:openReports.filter(r=>r.stage===mode)).filter(byTeam).filter(hit).length
-   b.setAttribute('aria-pressed',mode===active);b.textContent=(mode===modes[0]?'공식 기록':mode)+' '+total
+   b.setAttribute('aria-pressed',mode===active)
+   b.replaceChildren(mode===modes[0]?'공식 기록 ':mode+' ',el('b',String(total)))
   }
   {
    const u=new URL('/transfer/',location.origin)
@@ -790,11 +805,14 @@ function display(root,portrait,records,cached,state={}){
    }
   }
   const official=active===modes[0]
-  type.hidden=!official;board.hidden=!official
+  type.hidden=!official;board.hidden=stats.hidden=!official
+  const applied=[team.value,season.value,league.value,official&&type.selectedIndex>0].filter(Boolean).length
+  refine.textContent=applied?'필터 '+applied:'필터'
   mine.textContent=personal?'★ 관심 구단':'☆ 관심 구단'
   mine.setAttribute('aria-pressed',personal)
   favInfo.hidden=!personal
   favInfo.textContent=personal?(followed.length?followed.map(id=>directory[id].name).join(' · '):'등록한 관심 구단이 없습니다. 위 구단 찾기에서 관심 구단을 추가하세요.') : ''
+  help.hidden=false
   help.textContent='기본 이적료와 임대료를 표시합니다. 옵션과 보너스는 계약 조건에 따로 표시합니다.'
   if(!official){
    const rows=openReports.filter(r=>r.stage===active&&hit(r)&&byTeam(r)).sort(prioritySort)
@@ -806,7 +824,7 @@ function display(root,portrait,records,cached,state={}){
     const card=el('article'),route=el('div',null,'route33')
     const stageText=level(x)
     route.classList.add('dealPath33')
-    route.append(badge(x.src,x.srcId),el('span','·','dealArrow33'),badge(x.to,x.toId),el('small',stageText))
+    route.append(badge(x.src,x.srcId),el('span',stageText,'dealArrow33 phaseLabel6'),badge(x.to,x.toId))
     if(priority(x))card.append(el('small','★ 관심 구단','favTag33'))
     card.append(heading(x,false),el('small',press(x)+' · '+creditLine(x),'byline33'),route,el('p',x.details.replaceAll('PSG','파리 생제르맹'),'dealNote33'),footer(x,false))
     grid.append(card)
@@ -835,6 +853,7 @@ function display(root,portrait,records,cached,state={}){
   else if(scoped)help.textContent='영입·방출에 임대가 포함됩니다. 선택 범위 안에서 이동하면 양쪽에 집계됩니다.'
   else if(what==='전체 유형')help.textContent='구단과 리그를 선택하면 영입·방출 건수를 볼 수 있습니다.'
   if(scoped&&fx&&list.some(x=>won(x.fee,fx)))help.textContent+=' 영입·방출은 임대를 포함합니다.'
+  help.hidden=!scoped&&!kr&&!season.value&&what==='전체 유형'&&!list.some(x=>won(x.fee,fx))
   if(!list.length)grid.append(el('p','조건에 맞는 공식 기록이 없습니다.'))
   if(kr)help.textContent='해외 진출·복귀는 국내 구단과 해외 구단 사이의 이동입니다.'+(fx&&list.some(x=>won(x.fee,fx))?' 환율 기준일 '+fx.date.replaceAll('-','.'):'')
   if(season.value)help.textContent+=season.value.includes('여름')?' 여름은 5~10월 기준입니다.':' 겨울은 11월~이듬해 4월 기준입니다.'
@@ -901,12 +920,17 @@ function display(root,portrait,records,cached,state={}){
  type.onchange=draw
 
  syncFeed()
- const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'))
+ const title=el('div',null,'mtitle33');title.append(el('h2','이적 기록'))
  if(!document.querySelector('main .cc-title a[href="/teams/"]'))title.append(link('/teams/','구단 찾기 →'))
- const stamp=el('small',(cached?'저장된 기록 · ':'')+'자료 확인 '+records.checked.slice(0,16).replace('T',' ').replaceAll('-','.')+' 한국시간','marketStamp')
+ const stamp=el('small',(cached?'저장된 기록 · ':'')+records.checked.slice(5,16).replace('T',' ').replace('-','.')+' 확인','marketStamp')
+ stamp.title=records.checked.slice(0,16).replace('T',' ')+' 한국시간'
  const dates=calendar()
  dates.open=!!state.calendar
- root.replaceChildren(title,stamp,dates,scope,favInfo,local,koreanHub,actions,manual,filters,stage,board,status,help,grid,more)
+ title.querySelector('h2').after(stamp)
+ tools.append(dates,board)
+ options.append(filters,stats)
+ if(kr)koreanHub.open=true
+ root.replaceChildren(title,stage,actions,manual,scope,options,tools,favInfo,local,koreanHub,status,help,grid,more)
  if(Object.keys(directory).length&&location.pathname.startsWith('/transfer/')){
   const details=el('details',null,'moves43'),choose=el('select'),bar=el('div',null,'dir43'),result=el('div'),summary=el('summary','구단별 영입·방출 기록')
   choose.setAttribute('aria-label','이적 내역 구단 선택')
@@ -969,13 +993,13 @@ function display(root,portrait,records,cached,state={}){
    if(details.open)loadMoves()
   })
   reset.addEventListener('click',()=>{details.open=false;choose.value='arsenal'})
-  details.append(summary,choose,bar,result);title.after(details)
+  details.append(summary,choose,bar,result);tools.prepend(details)
   details.ontoggle=()=>{if(details.open)loadMoves()}
   if(chosen&&choose.value===chosen)details.open=true
  }
 
  draw(true)
- return ()=>({active,kr,calendar:root.querySelector('.calendar33')?.open,season:season.value,team:team.value,type:type.value,league:league.value,personal,search:search.value,limit})
+ return ()=>({active,kr,filters:!options.hidden,insights:!tools.hidden,calendar:root.querySelector('.calendar33')?.open,season:season.value,team:team.value,type:type.value,league:league.value,personal,search:search.value,limit})
 }
 window.renderTransfers33=(root,portrait)=>{
  document.addEventListener('cc-clubs',()=>root.syncTransferClubs?.())
