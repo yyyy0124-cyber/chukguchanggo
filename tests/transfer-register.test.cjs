@@ -122,3 +122,35 @@ test('Countdown uses the local day and exact deadline when published',()=>{
  assert.equal(windowStatus(e,Date.parse('2027-02-02T08:00+09:00')),'마감')
  assert.equal(windowStatus({}),'일정 확인 중')
 })
+const {unpackSeasons,level}=require('../transfer/market33.js')
+const seasonFile=require('../transfer/seasons.json')
+const seasons=unpackSeasons(seasonFile)
+test('Seasonal source references resolve to reviewed official pages and merge only once',()=>{
+ assert.ok(validate(seasons))
+ const merged=mergeRegister(combined,seasons)
+ assert.ok(validate(merged)&&merged.deals.length>=1000)
+ assert.equal(mergeRegister(merged,seasons).deals.length,merged.deals.length)
+ assert.deepEqual(merged.estimates,archive.estimates)
+ for(const x of seasons.deals){
+  assert.match(new URL(x.url).hostname,/^www\.(bundesliga|laliga|liverpoolfc)\.com$/)
+  assert.match(x.name,/[가-힣]/)
+  for(const key of [x.srcId,x.toId])if(key)assert.ok(fs.existsSync('teams/'+key+'/index.html'),key)
+  if(x.player)assert.ok(fs.existsSync('players/'+x.player+'/index.html'))
+ }
+ assert.throws(()=>unpackSeasons({...seasonFile,sources:[]}))
+})
+test('Only confirmed progress steps carry an agreement marker and reports stay separate',()=>{
+ const wirtz=current.deals.find(x=>x.name==='플로리안 비르츠')
+ assert.deepEqual(priorSteps(current,wirtz).map(x=>x.stage),['관심','협상','합의'])
+ const agreement={...story,agreement:true}
+ assert.equal(level(agreement),'합의')
+ assert.ok(!validate({...example,reports:[{...agreement,stage:'이적설'}]},now))
+ assert.ok(!validate({...example,deals:[{...move,agreement:true}]},now))
+ assert.equal(feed.headlineStage('아스널, 공격수 영입 이적료 합의 완료'),'합의 보도')
+ for(const title of ['첼시 이적 합의설','첼시 이적료 합의 임박','이적료 합의 불발','토트넘 영입 개인 합의'])assert.notEqual(feed.headlineStage(title),'합의 보도')
+})
+test('Priority affects fresh followed headlines only and keeps both groups chronological',()=>{
+ const headlines=[{t:'서울',d:now-1},{t:'포항',d:now-2},{t:'포항',d:now-86400000}]
+ assert.deepEqual(feed.prioritize(headlines,t=>t==='포항',now),[headlines[1],headlines[0],headlines[2]])
+ assert.equal(feed.prioritize(headlines,null,now),headlines)
+})

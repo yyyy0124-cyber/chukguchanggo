@@ -22,6 +22,8 @@ SOURCES = {
     'abroad': ('korean', '해외파', '축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)'),
     'market': ('transfer', '이적시장', '해외축구 (이적 OR 영입 OR 임대 OR 재계약 OR 방출)'),
     'market_kr': ('transfer', '국내 이적', 'K리그 (이적 OR 영입 OR 임대 OR 재계약 OR 우선지명)'),
+    'market_reports': ('transfer', '이적 협상', '축구 (이적설 OR 영입설 OR 이적료 OR 메디컬) (협상 OR 제안 OR 합의 OR 관심)'),
+    'market_abroad': ('transfer', '해외파 이적', '해외파 축구 (이적 OR 임대 OR 이적설 OR 재계약 OR 영입)'),
     'korea': ('national', '한국 대표팀', None),
     'clubs': ('intl', '유럽 구단', '축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'),
     'players': ('intl', '해외 선수', '축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)'),
@@ -128,11 +130,13 @@ def published():
     return list(dict.fromkeys(u for u in links if trusted(u, PUBLISHERS)))
 
 
-def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
+def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=(), market_only=False):
+    # Interleave transfer-only runs without marking unrelated feeds as unavailable.
+    active = [k for k in SOURCES if not market_only or k == 'market' or k.startswith('market_')]
     results, errors = {}, {}
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
         for attempt in range(2):
-            pending = {pool.submit(getter,k,now):k for k in SOURCES if k not in results}
+            pending = {pool.submit(getter,k,now):k for k in active if k not in results}
             if not pending:
                 break
             for job in futures.as_completed(pending):
@@ -141,7 +145,7 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
                     results[k] = job.result()
                 except Exception as exc:
                     errors[k] = str(getattr(exc,'code',type(exc).__name__))
-            if attempt == 0 and len(results) < len(SOURCES):
+            if attempt == 0 and len(results) < len(active):
                 pause(3)
     counts = {key:0 for key in SOURCES}
     unique = {}
@@ -156,6 +160,10 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
     sources = {}
     for k, (_, name, _) in SOURCES.items():
         prev = old.get('sources',{}).get(k,{})
+        if k not in active:
+            if prev:
+                sources[k] = prev
+            continue
         ok = k in results
         samples = (prev.get('samples',[])+[int(ok)])[-48:]
         sources[k] = dict(name=name, ok=ok, lastOK=now if ok else prev.get('lastOK'),
@@ -207,7 +215,8 @@ def audit(rows):
 
 if __name__ == '__main__':
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    wire = collect(before,int(time.time()*1000),direct=published())
+    wire = collect(before,int(time.time()*1000),direct=published(),
+                   market_only=os.getenv('CC_SCHEDULE') == '26,56 * * * *')
     wire['quality'] = quality = audit(wire['rows'])
     print('Quality audit', quality['checked'], 'categories', quality['category'],
           'name candidates', quality['names'], 'publishers', quality['outlets'])

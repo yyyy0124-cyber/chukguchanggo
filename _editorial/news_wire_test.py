@@ -2,6 +2,17 @@ import unittest
 import news_wire as w
 
 class Collector(unittest.TestCase):
+    def test_interleaved_market_sweep(self):
+        prev = {'ok': True, 'lastOK': 100, 'samples': [1]}
+        now=1800000000000
+        seen=[]
+        old={'sources': {'world': prev},'rows': [['intl','2026-12-15','토트넘 축구 경기 일정','https://news.google.com/rss/articles/old','뉴스','world',now-1000]]}
+        data=w.collect(old,now,lambda k,t:seen.append(k) or [],lambda url:200,lambda _:None,market_only=True)
+        self.assertEqual(set(seen),{'market','market_kr','market_reports','market_abroad'})
+        self.assertEqual(data['sources']['world'],prev)
+        self.assertEqual(data['rows'][0][:7],old['rows'][0])
+        self.assertEqual(data['sources']['market_reports']['lastOK'],now)
+
     def test_addresses(self):
         for url in ['https://news.google.com@localhost/rss/articles/a','http://www.yna.co.kr/a',
                     'https://news.google.com/rss/search','https://www.yna.co.kr.evil.test/a']:

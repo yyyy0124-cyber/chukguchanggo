@@ -2,6 +2,7 @@ name: Football news collection
 on:
   schedule:
     - cron: '11,41 * * * *'
+    - cron: '26,56 * * * *'
   workflow_dispatch:
   push:
     branches: [main, preflight/site]
@@ -29,6 +30,8 @@ jobs:
           node --test tests/news-filters.test.cjs
           python3 -B _editorial/news_wire_test.py
       - name: Collect independent feeds
+        env:
+          CC_SCHEDULE: ${{ github.event.schedule }}
         run: python3 -B _editorial/news_wire.py
       - name: Publish news snapshot only
         if: github.ref == 'refs/heads/main'

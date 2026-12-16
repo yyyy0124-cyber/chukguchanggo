@@ -40,8 +40,8 @@
  if(!c||!hero)return
  {
   const sheet=document.createElement('link'),script=document.createElement('script')
-  sheet.rel='stylesheet';sheet.href='/transfer/market33.css?v=69r12'
-  script.src='/transfer/market33.js?v=69r12'
+  sheet.rel='stylesheet';sheet.href='/transfer/market33.css?v=69r13'
+  script.src='/transfer/market33.js?v=69r13'
   document.head.append(sheet,script)
  }
  const sign=mark(c.name)

@@ -22,7 +22,18 @@
   return /^(연합뉴스|연합인포맥스|로이터|reuters|bbc|bbcsport|bbc스포츠|ap통신|스카이스포츠|skysports|디애슬레틱|theathletic|가디언|theguardian)$/.test(name)?'주요 매체':'일반 보도'
  }
  const recent=(n,now=Date.now())=>!n.day&&Number.isFinite(n.d)&&n.d<=now&&n.d>now-86400000
- const api={topic,select,extract,pressTier,recent}
+ function headlineStage(title){
+  const stage=news.transferStage(title)
+  if(stage!=='협상 보도'||/합의설|합의.{0,7}(아직|임박|가능|전망|부인|실패|불발|못|앞두|직전|아니|없|않)|미합의|개인\s*합의|조건부|협상\s*중|[?？]/.test(title))return stage
+  return /구단\s*간.{0,16}합의|이적료.{0,10}합의|이적\s*합의\s*완료/.test(title)?'합의 보도':stage
+ }
+ function prioritize(rows,match,now=Date.now()){
+  if(!match)return rows
+  const top=[],rest=[]
+  for(const x of rows)(recent(x,now)&&match(x.t)?top:rest).push(x)
+  return top.concat(rest)
+ }
+ const api={headlineStage,prioritize,topic,select,extract,pressTier,recent}
  if(typeof module==='object'&&module.exports){module.exports=api;return}
  root.SGTransferNews=api
  const view=document.querySelector('[data-view="transfer"]')
@@ -64,7 +75,11 @@
  panel.append(head,picks,info,box,more)
  section.append(panel)
  let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,limit=2,saved=false
- let clubMatch=null
+ let clubMatch=null,priority=null
+ document.addEventListener('cc-market-priority',e=>{
+  priority=e.detail
+  render()
+ })
  document.addEventListener('cc-market-clubs',e=>{
   clubMatch=e.detail
   limit=2
@@ -79,7 +94,7 @@
   all.textContent='7일 '+matching.length
   fresh.textContent='24시간 '+latest.length
   all.setAttribute('aria-pressed',!onlyNew);fresh.setAttribute('aria-pressed',onlyNew)
-  const rows=onlyNew?latest:matching
+  const rows=prioritize(onlyNew?latest:matching,priority,now)
   heading.textContent=clubMatch?'관심 구단 이적 소식':'최신 이적 소식'
   const time=lastOK?root.ccData55.clock(lastOK)+' 한국시간':''
   const delayed=saved||!lastOK||now-lastOK>90*60000
@@ -87,12 +102,12 @@
   const frag=document.createDocumentFragment()
   for(const n of rows.slice(0,limit)){
    const li=make('li','intl-news-row')
-   const stage=news.transferStage(n.t)
+   const stage=headlineStage(n.t)
    const label=stage==='확정 보도'?'언론의 확정 보도':stage
    const source=news.publisher(n.src||n.tag||new URL(n.l).hostname)
    const date=n.day||root.ccData55.clock(n.d)
    const meta=make('div','intl-news-meta')
-   if(recent(n,now))meta.append(make('span','fresh33','새 소식'))
+   if(recent(n,now))meta.append(make('span','fresh33',priority?.(n.t)?'★ 관심 구단 · 새 소식':'새 소식'))
    meta.append(pressTier(n.src||n.tag)+' · '+label+' · '+source+' · '+date)
    const a=make('a')
    a.href=n.l;a.target='_blank';a.rel='noopener noreferrer'
@@ -128,7 +143,7 @@
    if(data.at>=snapshot){
     snapshot=data.at
     deny=next.deny;wire=next.wire
-    const sources=[data.sources?.market,data.sources?.market_kr].filter(Boolean)
+    const sources=Object.entries(data.sources||{}).filter(([key])=>key==='market'||key.startsWith('market_')).map(([,v])=>v).filter(Boolean)
     lastOK=Math.max(0,...sources.map(x=>x.lastOK||0))
     saved=!sources.length||sources.some(x=>!x.ok)
    }
@@ -155,6 +170,6 @@
  document.addEventListener('sg-news-archive',e=>{archive=e.detail||[];if(visible())render()})
  document.addEventListener('visibilitychange',()=>update())
  root.addEventListener('online',()=>update(true))
- setInterval(()=>{if(visible()){render();update()}},5*60000)
+ setInterval(()=>{if(visible()){render();update()}},2*60000)
  update()
 })(typeof globalThis!=='undefined'?globalThis:this);
