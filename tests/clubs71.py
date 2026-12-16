@@ -15,6 +15,10 @@ with sync_playwright() as pw:
         if u.netloc!='cc.test':return r.abort()
         f=path_for(u.path)
         if f.is_dir():f=f/'index.html'
+        if u.path=='/teams/data41/esp.1.json':
+            d=json.loads(f.read_text('utf8'))
+            d['atletico']['roster']=[['attackers',7,'이강인','','940976',[3,2,7.21,2,0],'']]
+            return r.fulfill(json=d)
         if u.path=='/teams/data41/eng.1.json':
             d=json.loads(f.read_text('utf8'))
             for i,player in enumerate(d['man-utd']['roster']):
@@ -59,6 +63,22 @@ with sync_playwright() as pw:
     p.locator('.compareLink71').first.click()
     p.wait_for_selector('#compare48[open]')
     p.wait_for_function("document.querySelector('#compare48').textContent.includes('득점 합계')")
+    # Reproduce the order when the local photo catalogue arrives before the league file.
+    p.add_init_script("""{
+      const request=window.fetch
+      window.fetch=async (...args)=>{
+        if(String(args[0]).endsWith('/teams/data41/esp.1.json')){
+          if(!window.ccClubPhotos)await new Promise(done=>document.addEventListener('cc-home-photos',done,{once:true}))
+          window.ccClubs30.atletico.players=['lee-kang-in']
+          await new Promise(done=>setTimeout(done,100))
+        }
+        return request(...args)
+      }
+    }""")
+    p.goto(url+'atletico/?tab=squad')
+    p.wait_for_selector('.players71 a[href="/players/lee-kang-in/"] img')
+    p.click('[data-view71=rank]')
+    p.wait_for_selector('.leader71 [data-player="lee-kang-in"] img')
     assert not errors,errors
     print('Club directory, saved filter, fixtures, ranks, comparison and navigation passed.')
     b.close()

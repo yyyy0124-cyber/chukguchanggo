@@ -153,7 +153,7 @@
  function profile(c){
   const shell=el('div','hub71'),nav=el('div','nav71'),panels={},buttons={}
   const home=el('div','home71')
-  let active='home',squad,photos=window.ccClubPhotos
+  let active='home',squad
   const tabs={home:'구단 홈',games:'일정·결과',squad:'선수단',rank:'개인 기록',xi:'베스트 11',absent:'결장 정보',moves:'이적시장',news:'뉴스'}
   nav.setAttribute('role','group');nav.setAttribute('aria-label','구단 메뉴')
   shell.append(nav)
@@ -309,7 +309,7 @@
    if(coach)lead.append(el('p','hint71','감독  '+name(coach[2])))
    search.type='search';search.placeholder='선수 이름 또는 등번호';search.setAttribute('aria-label',search.placeholder)
    lead.append(search,filter,roster);dataNote(lead)
-   let role='',catalog={}
+   let role='',catalog={},photos
    const label=p=>name(p[2])
    function player(p){
     const [,no,original,,pid]=p
@@ -367,7 +367,7 @@
     window.ccPhotoCatalog?.then(d=>{catalog=d;render()})
    }
    render()
-   if(photos)portraits()
+   if(window.ccClubPhotos)portraits()
    else document.addEventListener('cc-home-photos',portraits,{once:true})
   }
   async function absences({when}){
@@ -382,7 +382,7 @@
     list.replaceChildren()
     for(const [n,type,v] of out.values()){
      const row=el('div','line71')
-     const status=when(v||'Unknown')
+     const status=({'A few days':'며칠 이내','About a week':'약 1주'})[v]||when(v||'Unknown')
      row.append(el('b','',name(n)),el('span','',type+' · '+(/[a-z]/i.test(status)?'복귀 미정':status)))
      list.append(row)
     }
