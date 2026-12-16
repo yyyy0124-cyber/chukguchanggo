@@ -161,6 +161,12 @@
       },
       "news": [
         {
+          "date": "2026-12-17",
+          "title": "이강인, 코파 델 레이 32강 아로사 원정 선발 명단에 포함",
+          "source": "아틀레티코 마드리드",
+          "url": "https://www.atleticodemadrid.com/directos/arosa-atletico-de-madrid-15-12-2026-21-00"
+        },
+        {
           "date": "2026-12-14",
           "title": "이강인의 크로스가 선제골로 이어졌는데 왜 도움은 없을까?",
           "source": "축구창고",
@@ -185,9 +191,12 @@
           "opponent": "아로사 SC",
           "venue": "원정",
           "competition": "코파 델 레이",
-          "source": "https://www.atleticodemadrid.com/noticias/nos-mediremos-al-rival-en-dieciseisavos-de-final-de-la-copa-del-rey",
-          "checked": "2026-12-14",
-          "lineup": null,
+          "source": "https://www.atleticodemadrid.com/directos/arosa-atletico-de-madrid-15-12-2026-21-00",
+          "checked": "2026-12-17",
+          "lineup": {
+            "status": "선발",
+            "url": "https://pbs.twimg.com/media/HZrrDCwWcAAdK0u.jpg"
+          },
           "broadcast": null
         },
         {
