@@ -181,6 +181,7 @@
       }
     }
     if(early)window.ccHomePhotos59=photos
+    if(document.querySelector('main[data-team]'))window.ccClubPhotos=photos
     document.dispatchEvent(new CustomEvent('cc-home-photos',{detail:photos}))
     // Observe only named feed containers. Disconnect while decorating so inserting images never loops.
     function watch(selector,paint) {

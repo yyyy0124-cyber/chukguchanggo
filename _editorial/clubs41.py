@@ -15,7 +15,12 @@ def summary(tid,people):
             seen.add(pid)
             info=p.get('injury')
             status=text(info.get('expectedReturn')) or '확인 중' if info else ''
-            squad.append([g['title'],number(p.get('shirtNumber')),people.get(pid,text(p['name'])),status])
+            stats=[number(p.get(k)) for k in ('goals','assists','rating','ycards','rcards')]
+            if not stats[2] or stats[2]>10 or p.get('excludeFromRanking'):stats[2]=None
+            reason=''
+            if isinstance(info,dict):
+                reason={'suspension':'징계','internationalDuty':'대표팀 차출','injury':'부상'}.get(info.get('type'),'')
+            squad.append([g['title'],number(p.get('shirtNumber')),people.get(pid,text(p['name'])),status,pid,stats,reason])
     if len(squad)<11:raise ValueError('Incomplete squad')
     stats={}
     for row in (data.get('stats') or {}).get('teams') or []:
@@ -46,7 +51,8 @@ def run():
         for key,group in groups.items():
             path=ROOT/(key+'.json')
             old=read(path) if path.exists() else {}
-            jobs={k:pool.submit(summary,tid,people) for k,tid in group.items() if old.get(k,{}).get('day')!=TODAY}
+            jobs={k:pool.submit(summary,tid,people) for k,tid in group.items()
+                  if old.get(k,{}).get('day')!=TODAY or not all(len(p)>=7 for p in old[k]['roster'])}
             for k,job in jobs.items():
                 try:old[k]=job.result()
                 except Exception as exc:
