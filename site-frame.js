@@ -234,7 +234,6 @@ window.ccReturn66=(()=>{
     viewport?.addEventListener('scroll',scheduleFit)
     window.addEventListener('online',()=>{
       if(!closed&&!out.hidden&&input.value.trim()&&!window.ccSearchIndex&&!pending){
-        input.focus({preventScroll:true})
         load();draw()
       }
     })
@@ -422,7 +421,7 @@ window.ccReturn66=(()=>{
           const rows=window.ccIndex55?await window.ccIndex55():await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null)
           if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
-      }catch{}finally{pending=false;out.setAttribute('aria-busy','false');if(!closed&&input===document.activeElement)draw()}
+      }catch{}finally{pending=false;out.setAttribute('aria-busy','false');if(!closed&&(input===document.activeElement||!out.hidden))draw()}
     }
     const saved=window.ccReturn66.finder
     if(saved?.term&&enabled()){
@@ -533,7 +532,7 @@ window.ccPlayers44=(()=>{
   const task=fetch('/players/'+path+'.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)}).then(async r=>{
    if(!r.ok)throw Error('players')
    const data=await r.json()
-   if(!Array.isArray(data.players))throw Error('players')
+   if(!Array.isArray(data.players)||!data.players.length)throw Error('players')
    return data.players
   }).catch(()=>{if(cache.get(path)?.task===task)cache.delete(path);return []})
   cache.set(path,{at:Date.now(),task})

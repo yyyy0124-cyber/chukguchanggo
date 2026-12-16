@@ -78,11 +78,17 @@ with sync_playwright() as pw:
     korean.tap()
     held[0].abort()
     p.unroute(pool)
+    p.wait_for_selector('.retry68:enabled')
+    assert p.locator('#list34 a').all_text_contents()==['이호재']
     p.tap('.retry68')
-    p.wait_for_selector('#list34 a[href="/players/atlas/1232390/"]')
+    p.wait_for_selector('#list34 a[href="/players/atlas/1232390/"] b')
     assert p.input_value('#atlas34 input')=='이호재' and korean.get_attribute('aria-pressed')=='true'
     assert count==requests['/players/overseas.json']
     offline.add('/players/overseas.json')
+    p.goto(base+'/players/atlas/')
+    p.wait_for_selector('.retry68:enabled')
+    p.fill('#atlas34 input','이강인')
+    assert p.locator('#list34 a').all_text_contents()==['이강인']
     p.goto(base+'/players/schedule/?view=results&player=lee-kang-in')
     p.wait_for_selector('#fx-error')
     p.wait_for_selector('.retry68:enabled')
@@ -100,6 +106,14 @@ with sync_playwright() as pw:
     p.evaluate(online)
     p.wait_for_selector('#gs-out .discovery-result a[href="/teams/man-utd/"]')
     assert p.input_value('#gsearch')=='맨유'
+    offline.update(['/news/feed34.json','/players/overseas.json'])
+    p.goto(base+'/news/')
+    p.wait_for_selector('#retry55:enabled')
+    p.tap('#feed34 [data-type=korean]')
+    offline.clear()
+    p.evaluate(online)
+    p.wait_for_selector('#recent-items[aria-busy=false] li')
+    assert p.locator('#feed34 [data-type=korean]').get_attribute('aria-pressed')=='true'
     ctx.close()
     print('Partial data, retry and online recovery passed')
     android=browser.new_context(is_mobile=True,has_touch=True,viewport={'width':360,'height':740},
