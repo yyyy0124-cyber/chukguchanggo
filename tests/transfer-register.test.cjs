@@ -32,3 +32,31 @@ test('New market headlines supersede duplicates, retain reports and exclude remo
  assert.ok(deny.has('https://example.org/story/3'))
  assert.deepEqual(feed.select(wire,now).map(x=>x.l),['https://example.org/story/2'])
 })
+const {won,topFees,priorSteps,leagueOf}=require('../transfer/market33.js')
+test('Convert monetary units but rank only disclosed base fees, using one dated ECB snapshot',()=>{
+ const fx={date:'2026-12-15',KRW:1400,GBP:0.8}
+ assert.equal(won('1,400만 유로',fx),19600000000)
+ assert.equal(won('임대료 50만 파운드',fx),875000000)
+ assert.equal(won('1.2억 파운드',fx),210000000000)
+ for(const s of ['금액 미확인','옵션 100만 유로','최대 1억 유로','1,2만 유로'])assert.equal(won(s,fx),null)
+ assert.equal(won('200만 유로'),null)
+ const sale={...move,type:'완전 이적',fee:'500만 유로'}
+ const rows=[move,sale,{...move,fee:'임대료 1억 유로'},{...sale,fee:'계약 해지금 1억 유로'},{...sale,fee:'450만 파운드'}]
+ assert.deepEqual(topFees(rows,fx).map(r=>r.x.fee),['450만 파운드','500만 유로'])
+ assert.equal(topFees(Array(15).fill(sale),fx).length,10)
+ assert.ok(validate({...example,rates:fx},now))
+ for(const x of [{date:'2026-12-17'},{KRW:0},{GBP:-1}])assert.equal(validate({...example,rates:{...fx,...x}},now),false)
+})
+test('Keep historical steps attached to one transfer, separate from live reports',()=>{
+ const step={...story,stage:'협상',announced:move.day}
+ const data={...example,history:[step]}
+ assert.ok(validate(data,now))
+ assert.deepEqual(priorSteps(data,move),[step])
+ assert.deepEqual(currentReports(data,now),[])
+ for(const change of [{day:'2026-12-16'},{stage:'공식 발표'},{url:'javascript:bad'},{src:'첼시'},{announced:'2026-12-14'}]){
+  assert.equal(validate({...data,history:[{...step,...change}]},now),false)
+  if(change.src||change.announced)assert.deepEqual(priorSteps(data,{...move,src:change.src||move.src,day:change.announced||move.day}),[])
+ }
+ assert.equal(validate({...data,history:[step,step]},now),false)
+ assert.deepEqual(['kor.2','kor.1','eng.1','eng.2',undefined].map(leagueOf),['kor','kor','eng.1','other','other'])
+})

@@ -49,10 +49,17 @@
  panel.append(head,info,box,more)
  section.append(panel)
  let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,limit=2,saved=false
+ let clubMatch=null
+ document.addEventListener('cc-market-clubs',e=>{
+  clubMatch=e.detail
+  limit=2
+  render()
+ })
  function render(){
   const now=Date.now()
   const items=[...wire,...archive,...players,...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[])]
-  const rows=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now)
+  const rows=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now).filter(n=>!clubMatch||clubMatch(n.t))
+  heading.textContent=clubMatch?'관심 구단 이적 소식':'최신 이적 소식'
   const time=lastOK?root.ccData55.clock(lastOK)+' 한국시간':''
   const delayed=saved||!lastOK||now-lastOK>90*60000
   info.textContent='최근 7일 · '+rows.length+'건'+(time?' · '+(delayed?'저장본 ':'수집 ')+time:busy?' · 확인 중':' · 수집 시각 미확인')

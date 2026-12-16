@@ -76,3 +76,43 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #transfer-news-panel .intl-news-meta:before{display:none}
 #transfer-news-panel #transfer-news-list a:hover{text-decoration:underline}
 #transfer-news-panel .moreNews{padding:8px 10px;background:var(--cc-soft);border:0;font-size:13px}
+
+#market33 :is(.scope33,.stats33){display:flex;gap:8px;margin:10px 0}
+#market33 .scope33>*{flex:1;min-width:0}
+#market33 :is(.scope33,.stats33) button{font:700 14px/1.4 var(--cc-font);border:1px solid var(--cc-line);border-radius:11px;color:var(--cc-fg);background:var(--cc-card);cursor:pointer;padding:8px 2px}
+#market33 .scope33 [aria-pressed=true]{background:#d9ff77;color:#143527;border-color:transparent}
+#market33 .stats33{gap:5px}
+#market33 .stats33 button{flex:1;min-width:0;padding:7px 0;font-size:12px}
+#market33 .stats33 b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+#market33 .stats33 [aria-pressed=true]{background:#0a5944;color:white;border-color:transparent}
+#market33 .ranking33{margin:0;padding:0;border:none;background:var(--cc-soft);color:var(--cc-key);border-radius:12px;overflow:hidden}
+#market33 .ranking33 summary{padding:12px 14px;font:750 14px/1.4 var(--cc-font);cursor:pointer}
+#market33 .ranking33>div{background:var(--cc-card);border:1px solid var(--cc-line);border-radius:0 0 12px 12px;padding:0 14px 12px}
+#market33 .rankItem33{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:7px;align-items:center;padding:11px 0;color:var(--cc-fg);font:750 14px/1.45 var(--cc-font);background:linear-gradient(to right,var(--cc-key) var(--share),var(--cc-soft) var(--share)) left bottom/100% 3px no-repeat}
+#market33 .rankItem33 b{color:var(--cc-key);text-align:center;font-size:16px}
+#market33 .rankItem33 strong{font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+#market33 .rankItem33 small{display:block;margin:1px 0 0;font-size:12px;font-weight:550}
+#market33 .playerIcon33{--pd-size:36px;position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--cc-soft);color:var(--cc-key);font:800 16px/1 var(--cc-font);overflow:hidden}
+#market33 .playerIcon33>.pd-face{position:absolute;inset:0}
+#market33 .route33 .clubLabel33{display:flex;align-items:center;gap:5px;min-width:0}
+#market33 .route33 .fixture-mark31,#market33 .route33 .club-mark{--slot:24px;--size:22px;flex:none}
+#market33 .route33 small{margin:0;font-size:11px;flex:none}
+#market33 .dealClub33{flex-wrap:wrap}
+#market33 .fee33{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline}
+#market33 .fee33 span{font-size:13px;font-weight:700;color:var(--cc-key)}
+#market33 .track41{display:block;margin:8px 0 2px}
+#market33 .event33{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 8px;align-items:center;margin:0;padding:7px 0;font-size:12px;font-weight:600;line-height:1.55}
+#market33 .event33+.event33{border-top:1px solid var(--cc-line)}
+#market33 .event33 span{padding:4px 6px;background:var(--cc-soft);color:var(--cc-key)}
+#market33 .event33[data-current]{background:none;color:var(--cc-fg)}
+#market33 .event33[data-current] span{background:#d9ff77;color:#173523}
+#market33 .event33 a{text-align:right}
+#market33 .event33 p{grid-column:1/-1;margin:3px 0}
+#market33 :is(.dashboard33,.ranking33,.favInfo33)[hidden]{display:none!important}
+#market33 p[role=status]{font-weight:750;color:var(--cc-fg);margin-bottom:2px}
+#market33 p[role=status]+p{margin-top:3px;font-size:12px}
+@media(max-width:380px){
+ #market33 .route33{padding:8px;gap:5px;font-size:13px}
+ #market33 .route33 .fixture-mark31,#market33 .route33 .club-mark{--slot:21px;--size:19px}
+ #market33 .dealName33{font-size:16px}
+}

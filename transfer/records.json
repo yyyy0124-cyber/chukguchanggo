@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-12-16T14:47+09:00",
+  "checked": "2026-12-16T15:06+09:00",
   "deals": [
     {"name":"최태림","src":"상지대","to":"전남 드래곤즈","type":"우선지명","day":"2026-12-15","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=97036&viewOption=album","korean":true,"toId":"jeonnam"},
     {"name":"양태양","src":"성남FC","to":"전남 드래곤즈","type":"자유계약","day":"2026-12-15","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=97040&viewOption=album","korean":true,"srcId":"seongnam","toId":"jeonnam"},
@@ -12,7 +12,9 @@
     {"name":"다비드 마르티네스","src":"LAFC","to":"미트윌란","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-transfers-forward-david-martinez-to-danish-club-fc-midtjylland","srcId":"lafc","toId":"midtjylland","day":"2026-09-01"},
     {"name":"에단 은와네리","src":"아스널","to":"도르트문트","type":"임대","day":"2026-09-01","details":"2026/27시즌 종료까지","fee":"금액 미확인","url":"https://www.bvb.de/de/en/news/news-overview/news.html/2026/9/1/BVB-signs-Ethan-Nwaneri-on-loan.html","srcId":"arsenal","toId":"dortmund"},
     {"name":"엔소 페르난데스","src":"첼시","to":"맨체스터 시티","type":"완전 이적","day":"2026-09-01","details":"5년 계약","fee":"금액 미확인","url":"https://www.chelseafc.com/en/news/article/enzo-fernandez-leaves--chelsea-on-permanent-transfer","srcId":"chelsea","toId":"man-city"},
+    {"name":"데니즈 귈","src":"FC 포르투","to":"갈라타사라이","type":"완전 이적","day":"2026-09-01","details":"5년 계약 · 재판매 차익의 10% 지급","fee":"1,000만 유로","url":"https://www.galatasaray.org/haber/gs-sportif-a-s/deniz-gul-galatasarayda/60867","srcId":"porto"},
     {"name":"브래들리 바르콜라","src":"PSG","to":"리버풀","type":"완전 이적","day":"2026-08-31","details":"장기 계약","fee":"금액 미확인","url":"https://www.psg.fr/en/content/bradley-barcola-signs-for-liverpool-fc","srcId":"psg","toId":"liverpool"},
+    {"name":"하파엘 레앙","src":"AC 밀란","to":"갈라타사라이","type":"완전 이적","day":"2026-08-30","details":"4년 계약 · 재판매 차익의 20% 지급","fee":"3,800만 유로","url":"https://www.galatasaray.org/haber/gs-sportif-a-s/rafael-leao-galatasarayda/60848","srcId":"ac-milan"},
     {"name":"니콜라 잭슨","src":"첼시","to":"애스턴 빌라","type":"완전 이적","day":"2026-08-28","details":"","fee":"금액 미확인","url":"https://www.chelseafc.com/en/news/article/nicolas-jackson-departs-chelsea-on-permanent-transfer","srcId":"chelsea","toId":"aston-villa"},
     {"name":"김민수","src":"지로나","to":"레인저스","type":"완전 이적","day":"2026-08-27","details":"4년 계약 · 1년 연장 옵션","fee":"금액 미확인","url":"https://www.rangers.co.uk/article/rangers-confirm-signing-of-minsu-kim-from-girona/TnXd0YC1uDZzzQqTv1s2x","player":"kim-min-su","toId":"rangers"},
     {"name":"설영우","src":"츠르베나 즈베즈다","to":"아우크스부르크","type":"완전 이적","day":"2026-08-27","details":"2030.06까지","fee":"금액 미확인","url":"https://www.fcaugsburg.de/en/article/fca-sign-youngwoo-seol-23383","player":"seol-young-woo","srcId":"red-star-belgrade","toId":"augsburg"},
@@ -20,6 +22,7 @@
     {"name":"세르히오 바스케스","src":"오렌세 SC","to":"LAFC","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez","srcId":null,"toId":"lafc","day":"2026-08-25"},
     {"name":"카를로스 발레바","src":"브라이턴","to":"맨체스터 유나이티드","type":"완전 이적","day":"2026-08-25","details":"2031.06까지 · 1년 연장 옵션","fee":"금액 미확인","url":"https://www.manutd.com/en/news/carlos-baleba-joins-united","srcId":"brighton","toId":"man-utd"},
     {"name":"커티스 존스","src":"리버풀","to":"인터 밀란","type":"완전 이적","day":"2026-08-21","details":"2031.06까지","fee":"금액 미확인","url":"https://www.inter.it/en/news/curtis-jones-new-inter-player","srcId":"liverpool","toId":"inter"},
+    {"name":"알렉세이 바트라코프","src":"로코모티프 모스크바","to":"갈라타사라이","type":"완전 이적","day":"2026-08-20","details":"5년 계약 · 재판매 차익의 15% 지급","fee":"2,500만 유로","url":"https://www.galatasaray.org/haber/gs-sportif-a-s/aleksei-batrakov-galatasarayda/60792"},
     {"name":"굴리엘모 비카리오","src":"토트넘","to":"유벤투스","type":"임대","details":"매입 옵션 800만 · 추가 최대 200만 유로","fee":"무상 임대","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/zvyhbckftnojgsdwnlxr.pdf","srcId":"tottenham","toId":"juventus","day":"2026-08-18"},
     {"name":"조이 페이르만","src":"PSV 에인트호번","to":"도르트문트","type":"완전 이적","day":"2026-08-18","details":"2031.06까지","fee":"금액 미확인","url":"https://www.bvb.de/de/en/news/news-overview/news.html/2026/8/18/Joey-Veerman-Joins-BVB.html","toId":"dortmund"},
     {"name":"존 루쿠미","src":"볼로냐","to":"유벤투스","type":"완전 이적","details":"추가 보너스 최대 200만 유로","fee":"1,950만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/walx83cxjtoscfhmbmra.pdf","srcId":"bologna","toId":"juventus","day":"2026-08-17"},
@@ -31,13 +34,17 @@
     {"name":"브루누 기마랑이스","src":"뉴캐슬","to":"아스널","type":"완전 이적","day":"2026-08-08","details":"","fee":"금액 미확인","url":"https://www.newcastleunited.com/en/news/bruno-guimaraes-leaves","srcId":"newcastle","toId":"arsenal"},
     {"name":"이한범","src":"미트윌란","to":"클럽 브뤼헤","type":"완전 이적","day":"2026-08-03","details":"","fee":"금액 미확인","url":"https://www.fcm.dk/nyheder/lee-han-beom-fuldfoerer-skifte-til-de-belgiske-mestre/","player":"lee-han-beom","srcId":"midtjylland","toId":"club-brugge"},
     {"name":"콘스탄티노스 카레차스","src":"헹크","to":"도르트문트","type":"완전 이적","day":"2026-08-03","details":"2031.06까지","fee":"금액 미확인","url":"https://www.bvb.de/de/en/news/news-overview/news.html/2026/8/3/BVB-Signs-Konstantinos-Karetsas.html","toId":"dortmund"},
+    {"name":"주앙 마리우","src":"유벤투스","to":"피오렌티나","type":"임대","day":"2026-08-03","details":"2027.06까지 · 완전 이적 옵션 950만 유로","fee":"임대료 180만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/qlg0ghr9ere2tf82kaao.pdf","srcId":"juventus","toId":"fiorentina"},
+    {"name":"바실리예 아지치","src":"유벤투스","to":"사수올로","type":"임대","day":"2026-08-03","details":"2027.06까지 · 완전 이적 옵션 1,200만 유로","fee":"임대료 50만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/swovkzkwugki5gpbi1ck.pdf","srcId":"juventus","toId":"sassuolo"},
     {"name":"랑달 콜로 무아니","src":"PSG","to":"유벤투스","type":"완전 이적","details":"추가 보너스 최대 1,200만 유로","fee":"3,800만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/rmqn9frsqodxlg8wrvxf.pdf","srcId":"psg","toId":"juventus","day":"2026-08-02"},
     {"name":"케림 알라이베고비치","src":"레버쿠젠","to":"유벤투스","type":"완전 이적","details":"추가 보너스 최대 500만 유로","fee":"3,000만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/xntz3elzh1behrbmnj53.pdf","srcId":"leverkusen","toId":"juventus","day":"2026-08-02"},
     {"name":"대니 웰벡","src":"브라이턴","to":"첼시","type":"완전 이적","day":"2026-08-01","details":"2028년까지","fee":"금액 미확인","url":"https://www.chelseafc.com/en/news/article/danny-welbeck-signs-for-chelsea","srcId":"brighton","toId":"chelsea"},
+    {"name":"로이스 오펜다","src":"유벤투스","to":"리옹","type":"임대","day":"2026-07-28","details":"2027.06까지","fee":"임대료 350만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/pwcjmxqa8hcmjvshnpmi.pdf","srcId":"juventus","toId":"lyon"},
     {"name":"이강인","src":"PSG","to":"아틀레티코 마드리드","type":"완전 이적","details":"2031.06까지","fee":"금액 미확인","url":"https://www.atleticodemadrid.com/noticias/kang-in-lee-signs-with-atletico-de-madrid","player":"lee-kang-in","srcId":"psg","toId":"atletico","day":"2026-07-25"},
     {"name":"알레한드로 가르나초","src":"첼시","to":"애스턴 빌라","type":"임대","day":"2026-07-23","details":"시즌 임대 · 조건 충족 시 완전 이적 의무","fee":"금액 미확인","url":"https://www.chelseafc.com/en/news/article/alejandro-garnacho-completes-loan-move?deeplink=chelsea%3A%2F%2Farticles%2Fnews%2F3xIFl03xrY0LbCU88rPq6M&title=Alejandro+Garnacho+completes+loan+move","srcId":"chelsea","toId":"aston-villa"},
     {"name":"아민 부드리","src":"LAFC","to":"함마르뷔","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-transfers-midfielder-amin-boudri-to-hammarby-if","srcId":"lafc","toId":null,"day":"2026-07-22"},
     {"name":"황인범","src":"페예노르트","to":"FC 포르투","type":"완전 이적","day":"2026-07-20","details":"","fee":"금액 미확인","url":"https://www.feyenoord.com/en/news/inbeom-hwang-leaves-feyenoord-for-fc-porto-200726","player":"hwang-in-beom","toId":"porto"},
+    {"name":"레안드로 트로사르","src":"아스널","to":"베식타시","type":"완전 이적","day":"2026-07-15","details":"3년 계약 · 1년 연장 옵션","fee":"1,800만 유로","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=19","srcId":"arsenal","toId":"besiktas"},
     {"name":"안드레이 산투스","src":"첼시","to":"맨체스터 유나이티드","type":"완전 이적","day":"2026-07-13","details":"","fee":"금액 미확인","url":"https://www.chelseafc.com/en/news/article/andrey-santos-moves-to-manchester-united","srcId":"chelsea","toId":"man-utd"},
     {"name":"나타니엘 브라운","src":"프랑크푸르트","to":"바이에른 뮌헨","type":"완전 이적","day":"2026-07-03","details":"2031.06까지","fee":"금액 미확인","url":"https://fcbayern.com/en/news/2026/07/fc-bayern-sign-nathaniel-brown-from-eintracht-frankfurt","srcId":"frankfurt","toId":"bayern-munich"},
     {"name":"이스마엘 사이바리","src":"PSV 에인트호번","to":"바이에른 뮌헨","type":"완전 이적","day":"2026-07-01","details":"2031.06까지","fee":"금액 미확인","url":"https://fcbayern.com/en/news/2026/07/fc-bayern-sign-ismael-saibari","toId":"bayern-munich"},
@@ -49,7 +56,12 @@
     {"name":"유리 틸레만스","src":"애스턴 빌라","to":"맨체스터 유나이티드","type":"완전 이적","season":"2026 여름","details":"2031.06까지","fee":"금액 미확인","url":"https://www.manutd.com/en/news/manchester-united-announce-signing-of-youri-tielemans","srcId":"aston-villa","toId":"man-utd"},
     {"name":"라스무스 호일룬","src":"맨체스터 유나이티드","to":"나폴리","type":"완전 이적","season":"2026 여름","details":"임대 후 완전 이적","fee":"금액 미확인","url":"https://www.manutd.com/en/news/transfer-news-hojlund-signs-for-napoli-on-permanent-deal?t=y","srcId":"man-utd","toId":"napoli"},
     {"name":"엘리엇 앤더슨","src":"노팅엄 포리스트","to":"맨체스터 시티","type":"완전 이적","season":"2026 여름","details":"5년 계약","fee":"금액 미확인","url":"https://www.mancity.com/news/mens/elliot-anderson-signs-for-man-city-63920416","srcId":"nottingham-forest","toId":"man-city"},
-    {"name":"오현규","src":"헹크","to":"베식타시","type":"완전 이적","details":"3년 6개월 계약","fee":"금액 미확인","url":"https://bjk.com.tr/en/news/93547/welcome-to-besiktas-hyeon-gyu-oh.html","player":"oh-hyeon-gyu","srcId":null,"toId":"besiktas","day":"2026-02-04"}
+    {"name":"에마뉘엘 아그바두","src":"울버햄프턴","to":"베식타시","type":"완전 이적","day":"2026-02-06","details":"4년 6개월 계약","fee":"1,800만 유로","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=18","toId":"besiktas"},
+    {"name":"헤나투 냐가","src":"카사 피아","to":"갈라타사라이","type":"완전 이적","day":"2026-02-05","details":"4년 6개월 계약","fee":"650만 유로","url":"https://www.galatasaray.org/haber/gs-sportif-a-s/renato-sam-na-nhaga-galatasarayda/59531"},
+    {"name":"오현규","src":"헹크","to":"베식타시","type":"완전 이적","details":"3년 6개월 계약","fee":"1,400만 유로","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=17","player":"oh-hyeon-gyu","srcId":null,"toId":"besiktas","day":"2026-02-04"},
+    {"name":"태미 에이브러햄","src":"베식타시","to":"애스턴 빌라","type":"완전 이적","day":"2026-01-27","details":"애스턴 빌라가 계약 해지금 지급","fee":"계약 해지금 2,100만 유로","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=17","srcId":"besiktas","toId":"aston-villa"},
+    {"name":"태미 에이브러햄","src":"AS 로마","to":"베식타시","type":"완전 이적","day":"2026-01-26","details":"임대 계약의 완전 이적 조건 충족","fee":"1,300만 유로","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=17","srcId":"roma","toId":"besiktas"},
+    {"name":"케네스 테일러","src":"아약스","to":"라치오","type":"완전 이적","day":"2026-01-09","details":"","fee":"1,685만 유로","url":"https://english.ajax.nl/articles/ajax-and-lazio-reach-agreement-on-kenneth-taylor","toId":"lazio"}
   ],
   "reports": [
     {"name":"윌 랭크셔","src":"미들즈브러","to":"맨체스터 유나이티드","stage":"이적설","site":"스카이스포츠","details":"겨울 이적시장 영입 후보로 거론","url":"https://www.skysports.com/football/news/13624147/man-utd-transfer-news-middlesbrough-striker-will-lankshear-monitored-ahead-of-70m-january-move-paper-talk","day":"2026-12-16"},
@@ -57,5 +69,19 @@
     {"name":"안토니오 누사","src":"RB 라이프치히","to":"아스널","stage":"이적설","site":"스카이스포츠","details":"아스널과 PSG의 영입 관심 보도","url":"https://www.skysports.com/football/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk","day":"2026-12-15"},
     {"name":"브레누 살리스","src":"바스쿠 다 가마","to":"아스널","stage":"협상 보도","site":"코트오프사이드","details":"선수 측 접촉 및 구두 제안 보도","url":"https://www.livescore.com/en/news/football/premier-league/theyre-talking-fabrizio-romano-reveals-arsenals-verbal-offer-to-sign-brazilian-caughtoffside/","day":"2026-12-11"},
     {"name":"라민 카마라","src":"AS 모나코","to":"리버풀","stage":"협상 보도","site":"풋볼트랜스퍼스","details":"구단 간 논의 개시 보도","url":"https://www.livescore.com/en/news/football/premier-league/liverpool-open-talks-with-70m-midfielder-footballtransfers/","day":"2026-12-10"}
+  ],
+  "rates": {
+    "date": "2026-12-15",
+    "KRW": 1439.89,
+    "GBP": 0.83685
+  },
+  "history": [
+    {"name":"엔소 페르난데스","src":"첼시","to":"맨체스터 시티","announced":"2026-09-01","day":"2026-08-28","stage":"관심","site":"스카이스포츠","url":"https://www.skysports.com/football/news/13570597/enzo-fernandez-transfer-news-man-city-considering-bid-for-chelsea-midfielder","details":"맨체스터 시티가 이적시장 마감 전 영입 제안을 검토한다는 보도."},
+    {"name":"엔소 페르난데스","src":"첼시","to":"맨체스터 시티","announced":"2026-09-01","day":"2026-09-01","stage":"협상","site":"스카이스포츠","url":"https://www.skysports.com/transfer/news/13577767/enzo-fernandez-transfer-news-man-city-open-talks-with-chelsea-to-sign-argentina-midfielder","details":"맨체스터 시티와 첼시가 이적 협상에 들어갔다는 보도."},
+    {"name":"이강인","src":"PSG","to":"아틀레티코 마드리드","announced":"2026-07-25","day":"2026-01-20","stage":"관심","site":"시사포커스","url":"https://www.sisafocus.co.kr/news/articleView.html?idxno=353960","details":"아틀레티코 마드리드가 이강인 영입을 다시 검토한다는 보도."},
+    {"name":"이강인","src":"PSG","to":"아틀레티코 마드리드","announced":"2026-07-25","day":"2026-07-06","stage":"협상","site":"연합뉴스","url":"https://www.yna.co.kr/amp/view/AKR20260706157000007","details":"두 구단이 이적에 합의했다는 현지 보도를 인용."},
+    {"name":"오현규","src":"헹크","to":"베식타시","announced":"2026-02-04","day":"2026-02-04","stage":"협상","site":"베식타시 공시","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=17","details":"베식타시가 헹크 및 선수와 협상을 시작했다고 공시."},
+    {"name":"에마뉘엘 아그바두","src":"울버햄프턴","to":"베식타시","announced":"2026-02-06","day":"2026-02-06","stage":"협상","site":"베식타시 공시","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=18","details":"베식타시가 울버햄프턴 및 선수와 협상 개시를 공시."},
+    {"name":"태미 에이브러햄","src":"베식타시","to":"애스턴 빌라","announced":"2026-01-27","day":"2026-01-27","stage":"협상","site":"베식타시 공시","url":"https://images.bjk.com.tr/media/uploads/bjk_as_faaliyet_raporu_16_12_26.pdf#page=17","details":"베식타시가 애스턴 빌라와 협상 개시를 공시."}
   ]
 }
