@@ -23,5 +23,18 @@ class CupTests(unittest.TestCase):
         self.assertEqual(outcome(dict(scoreStr="1 - 1"),[]),{})
         self.assertIsNone(pair("1 - 1 (4-3)"))
 
+    def test_extra_time_and_shootout(self):
+        from cup_reports import report
+        row=['2026-12-16T03:00','1','2','2-2','33','Final','/matches/cup#33']
+        meta=dict(matchId=33,homeTeam=dict(id=1),awayTeam=dict(id=2),leagueId=132,matchTimeUTCDate='2026-12-15T18:00:00Z')
+        status=dict(reason=dict(short='Pen'),scoreStr='2 - 2',finished=True,penaltyScore='4-3',halfs=dict(firstExtraHalfStarted='yes'))
+        goals=[dict(type='Goal',time=minute,overloadTime=added,isHome=home,player=dict(name='Player')) for minute,added,home in [(12,0,True),(90,3,False),(96,0,True),(114,0,False)]]
+        d=dict(general=meta,header=dict(status=status),content=dict(matchFacts=dict(events=dict(events=goals))))
+        result=report('132',row,d)
+        self.assertEqual(result['regular'],[1,1])
+        self.assertEqual(result['pens'],[4,3])
+        self.assertTrue(result['extra'])
+        self.assertRaises(ValueError,report,'133',row,d)
+
 if __name__ == '__main__':
     unittest.main()

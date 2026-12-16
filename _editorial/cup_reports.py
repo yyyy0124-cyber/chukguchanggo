@@ -56,19 +56,12 @@ def report(key,g,d):
     facts=content.get('matchFacts') or {}
     raw=(facts.get('events') or {}).get('events') or []
     if result.get('shootout'):
-        kicks=[e for e in raw if e.get('isPenaltyShootoutEvent') and type(e.get('isHome'))==bool]
-        if mid in ('6003676','1000025099','6615124','1000017556'):
-            print('Shootout fields',mid,compact(st)[:430],compact(d['header'].get('teams'))[:500],list(facts.get('events') or {}),list(facts),compact(kicks[-1:])[:460])
-        goals=[0,0]
-        for e in kicks:
-            if e.get('type')=='Goal':goals[int(not e['isHome'])]+=1
-        if len(kicks)>=6 and goals[0]!=goals[1] and all(e.get('type') in ('Goal','MissedPenalty','PenaltyMissed') for e in kicks):
-            result.setdefault('pens',goals)
         for k in ('penaltyScore','penalties','penScore','penaltyShootout'):
             for source in (meta,st,st.get('reason') or {},facts,facts.get('events') or {}):
                 x=pair(source.get(k))
                 if x and x[0]!=x[1]:result['pens']=x
-    if any(e.get('type')=='Half' and e.get('time')==120 for e in raw) or any(e[0]>90 for e in events):
+    if (st.get('halfs') or {}).get('firstExtraHalfStarted') or any(
+            e.get('type')=='Half' and e.get('time')==120 for e in raw) or any(e[0]>90 for e in events):
         result['extra']=True
     if result.get('extra') and complete:
         ninety=[0,0]
@@ -100,7 +93,8 @@ def update(data,fetch=page):
                 queue.append((key,g))
     def priority(job):
         k,g=job
-        return (g[4] in snapshots[k],g[4] in data[k].get('decisions',{}),g[0])
+        today=g[0][:10]==day
+        return (today,g[4] in snapshots[k],g[4] in data[k].get('decisions',{}),g[0])
     queue.sort(key=priority,reverse=True)
     # Fair rotation among competitions, plus recent games. Bound extra work per collector run.
     picks=[]
@@ -124,6 +118,10 @@ def update(data,fetch=page):
             retry[g[4]]=day
     if retry or retry_file.exists():retry_file.write_text(compact(retry)+'\n')
     for key,rows in snapshots.items():
+        decisions=data[key].setdefault('decisions',{})
+        for mid,report_data in rows.items():
+            detail={k:report_data[k] for k in ('extra','regular','shootout','pens') if k in report_data}
+            if detail:decisions.setdefault(mid,{}).update(detail)
         path=ROOT/(key+'.json')
         if rows or path.exists():path.write_text(compact(rows)+'\n')
     print('Cup reports',sum(map(len,snapshots.values())),'pending at start',len(queue))
