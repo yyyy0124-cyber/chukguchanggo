@@ -7,6 +7,20 @@ class Collector(unittest.TestCase):
                     'https://news.google.com/rss/search','https://www.yna.co.kr.evil.test/a']:
             self.assertFalse(w.trusted(url))
 
+    def test_only_korea_team_is_tagged_national_in_new_and_cached_news(self):
+        now=1800000000000
+        base='https://news.google.com/rss/articles/'
+        old={'rows':[['national','2026-12-15','베트남 축구 국가대표팀 훈련',base+'cached','뉴스','korea',now-60000]]}
+        def get(k,t):
+            cases={'korea':['한국 축구대표팀, 브라질과 평가전','일본 축구대표팀 소집 명단 발표','K리그 동계 훈련'],
+                   'world':['대한민국 여자 축구대표팀 명단 공개','캐나다 축구대표팀 새 감독 선임']}
+            return [dict(key=k,title=title,url=base+k+str(i),source='뉴스',ms=t)
+                    for i,title in enumerate(cases.get(k,[]))]
+        data=w.collect(old,now,get,lambda url:200,lambda _:None)
+        self.assertEqual(data['sources']['korea']['count'],1)
+        self.assertEqual({r[3] for r in data['rows'] if r[0]=='national'},{base+'korea0',base+'world0'})
+        self.assertTrue(any(r[3]==base+'cached' and r[0]=='intl' for r in data['rows']))
+
     def test_retry_history_and_quarantine(self):
         now=1800000000000
         url='https://news.google.com/rss/articles/foo'

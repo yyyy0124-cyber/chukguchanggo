@@ -2,7 +2,7 @@
  'use strict'
  const $=id=>document.getElementById(id)
  const root=$('feed34'),nav=root.querySelector('.filters34'),list=$('recent-items'),state=$('recent-state'),more=root.querySelector('.action34')
- const topics={all:'전체',intl:'해외축구',domestic:'국내축구',korean:'해외파',transfer:'이적시장',national:'대표팀'}
+ const topics={all:'전체',intl:'해외축구',domestic:'국내축구',korean:'해외파',transfer:'이적시장',national:'한국 대표팀'}
  const source=new Map(),reader=window.ccReader
  const query=$('nr-query'),outlet=$('nr-source'),follow=$('nr-follow'),manage=$('nr-manage'),options=$('nr-options')
  const active=$('nr-active'),term=$('nr-term'),hide=$('nr-hide'),retry=$('retry55'),earlier=$('more')
@@ -28,6 +28,8 @@
   const dayOnly=date.length===10,ms=Date.parse(dayOnly?date+'T00:00:00+09:00':date)
   if(!title||!Number.isFinite(ms)||ms>Date.now()+300000||!reader.safe(url)||!SGNewsFilters.validLink(url)||unavailable.has(url))return
   const tags=window.SGNewsFilters?.classify({title})||{}
+  if(type!=='national')tags[type]=true
+  type=SGNewsFilters.section(type,tags)
   tags[type]=true
   return {type,ms,dayOnly,title,url,from:String(from||'외부 기사').trim(),tags,sig:reader.signature(title),text:reader.norm(window.ccNewsTitle(title))}
  }
@@ -37,7 +39,7 @@
   if(!x)return
   const old=source.get(url)
   if(old){
-   for(const key in x.tags)if(x.tags[key])old.tags[key]=true
+   for(const key in x.tags)if(key!=='national'&&x.tags[key])old.tags[key]=true
    if(old.dayOnly&&!x.dayOnly){old.ms=x.ms;old.dayOnly=false}
   }else source.set(url,x)
  }
@@ -179,7 +181,7 @@
    !!window.SGNewsFilters?.football({title:row[2],url:row[3],source:row[4]})
  async function update(){
   busy=true;list.setAttribute("aria-busy","true");retry.disabled=true
-  const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:'한국 축구 국가대표팀'}
+  const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:SGNewsFilters.nationalQuery}
   try{
    let current=[],scheduled=0,changed=true
    const paint=(draw=true)=>{

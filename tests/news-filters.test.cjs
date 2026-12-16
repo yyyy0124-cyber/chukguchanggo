@@ -75,3 +75,46 @@ test('news filtering keeps changed scores and removes duplicate headlines and de
  assert.equal(blocked({title:'맨유, 충격의 0-3 패배'}),false)
  assert.equal(blocked({title:'김민재 홈런 3개'}),true)
 })
+
+test('The Korea desk requires Korea team evidence, not a query hit, club or nationality',()=>{
+  const {section}=require('../news-filters.js')
+  const rejected=[
+   '손흥민 절친 케인, A매치 100경기 돌파','브라질 축구대표팀, A매치 명단 발표…손흥민과 비교',
+   '베트남 축구 국가대표팀, 새 주기·새 열망으로 출발',
+   '한국인 김상식 감독, 베트남 축구대표팀과 재계약',
+   '일본 축구대표팀 감독 선임, 한국 언론도 주목',
+   '중국 축구대표팀 명단 발표','북한 여자 축구대표팀, 월드컵 우승',
+   '미국 여자 축구 국가대표팀 소집 명단 발표','뉴질랜드 남자 축구 국가대표팀 훈련',
+   '한국계 선수의 호주 대표팀 합류','축구 국가대표팀 명단 발표',
+   '홍명보 장학 사업 25년','한국 축구 미래 김민수, 레인저스 리그컵 우승',
+   'KFA, K리그 구단 라이선스 발표','국가대표 출신 김민재 뮌헨 선발',
+   '손흥민, LAFC에서 시즌 10호골','한국 국가대표 공격수 오현규, 베식타시 이적',
+   '이게 대한민국 국가대표다…김민수 레인저스 리그컵 우승',
+   '한국 배구 국가대표팀 발탁','한국 축구 대표팀 닮은 족구 국가대표 소집',
+   '일본 여자축구 월드컵 본선 진출…한국은?','한국 축구 팬들 관심, 브라질 축구대표팀 명단 발표',
+   '한국인 감독이 이끄는 베트남 축구대표팀, 태국과 친선전'
+  ]
+  const rows=rejected.map(title=>({title,category:'national',tag:'한국 대표팀',source:'한국 축구대표팀 소식',summary:'한국 국가대표팀'}))
+  for(const x of rows){
+    const tags=classify(x)
+    assert.equal(tags.national,false,x.title)
+    assert.notEqual(section('national',tags),'national',x.title)
+  }
+  assert.equal(select(rows,'national',100).length,0)
+})
+test('Korean senior, women and youth sides, opponents and call-ups remain available',()=>{
+  const {section}=require('../news-filters.js')
+  const titles=['대한민국 남자 축구 국가대표팀, 베트남과 평가전','한국 여자 축구대표팀 명단 발표',
+    '한국 U-20 축구대표팀, 일본에 2-1 승리','대한민국 U-17 대표팀 소집 명단 발표',
+    '대한민국 축구대표팀, 미국전 전술 훈련','한국 축구, 브라질과 친선전',
+    '손흥민, A매치 59호골…전설 차범근 넘어선 신기록','이강인, 대표팀 발탁','황인범 대표팀에 합류',
+    '韓 축구대표팀, 새 사령탑 발표','모레노호, 3월 A매치 명단 공개',
+    '태극전사, 아시안컵 최종예선 출국','KFA, 여자 대표팀 소집 명단 발표',
+    'South Korea national football team squad announced']
+  for(const title of titles){
+    const row={title},tags=classify(row)
+    assert.equal(tags.national,true,title)
+    assert.equal(section('intl',tags),'national',title)
+    assert.equal(select([row],'national').length,1,title)
+  }
+})

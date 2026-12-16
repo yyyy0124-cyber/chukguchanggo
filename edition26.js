@@ -237,7 +237,7 @@
     bar.querySelector('.klmark').textContent='K리그 소식'
     const origin=link('https://www.kleague.com/news_list.do','K리그 공식 뉴스 ↗','origin26')
     note.after(origin)
-    fold(v,'대표팀·여자축구 헤드라인',[first,feed])
+    fold(v,'대한민국 대표팀 헤드라인',[first,feed])
     fold(v,'K리그1 구단과 공식 기록',[clubs,media[0]])
     fold(v,'국내축구 직관 가이드',[guides])
     fold(v,'국내축구 미디어',[media[1]])

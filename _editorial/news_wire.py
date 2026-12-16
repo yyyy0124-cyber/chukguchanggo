@@ -21,7 +21,7 @@ SOURCES = {
     'league': ('domestic', 'K리그', 'K리그'),
     'abroad': ('korean', '해외파', '축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)'),
     'market': ('transfer', '이적시장', '축구 이적 영입'),
-    'korea': ('national', '대표팀', '한국 축구 국가대표팀'),
+    'korea': ('national', '한국 대표팀', None),
     'clubs': ('intl', '유럽 구단', '축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'),
     'players': ('intl', '해외 선수', '축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)'),
     'yna': ('intl', '연합뉴스', 'https://www.yna.co.kr/rss/sports.xml'),
@@ -97,6 +97,9 @@ def parse(data, key, now):
 
 def fetch(key, now):
     q = SOURCES[key][2]
+    if key == 'korea':
+        q = subprocess.check_output(['node', '-p', "require('./news-filters.js').nationalQuery"],
+                                    text=True, timeout=5).strip()
     url = q if q.startswith('https://') else 'https://news.google.com/rss/search?' + urllib.parse.urlencode(
         dict(q=q+' when:3d', hl='ko', gl='KR', ceid='KR:ko'))
     with request(url) as res:
@@ -109,7 +112,8 @@ def filtered(rows):
     const f=require('./news-filters.js'),rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
     process.stdout.write(JSON.stringify(rows.filter(x=>f.football(x)).map(x=>{
       const tags=f.classify(x)
-      return [Object.keys(tags).find(t=>tags[t]&&['national','korean','domestic','transfer','intl'].includes(t)),x]
+      const kind=f.section('national', tags)
+      return [kind,x]
     })))
     """
     value = subprocess.run(['node','-e',js],input=json.dumps(rows),capture_output=True,text=True,check=True,timeout=30)
@@ -142,8 +146,10 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
     unique = {}
     for tag, x in filtered([x for k in SOURCES for x in results.get(k,[])]):
         k, url = x['key'], x['url']
+        if k == 'korea' and tag != 'national':
+            continue
         counts[k] += 1
-        kind = (tag or 'intl') if k in ('yna','sbs') else SOURCES[k][0]
+        kind = tag if k in ('yna','korea') or tag == 'national' else SOURCES[k][0]
         date = dt.datetime.fromtimestamp(x['ms']/1000,dt.timezone.utc).isoformat()
         unique.setdefault(url,[kind,date,x['title'],url,x['source'],k,x['ms']])
     sources = {}
@@ -155,9 +161,15 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
                           samples=samples, count=counts[k], retries=int(k in errors),
                           error=None if ok else errors.get(k))
         print(k, 'OK' if ok else errors.get(k), counts[k], 'retry' if k in errors else '')
-    for row in old.get('rows',[]):
-        if len(row)>=7 and trusted(row[3]) and now-14*24*HOUR <= row[6] <= now+300000:
-            unique.setdefault(row[3],row[:7])
+    # Reclassify cached headlines as well. A previous query label cannot grant admission.
+    retained = [dict(title=r[2],url=r[3],source=r[4],row=r[:7]) for r in old.get('rows',[])
+                if len(r)>=7 and trusted(r[3]) and r[3] not in unique and now-14*24*HOUR <= r[6] <= now+300000]
+    if retained:
+        for tag, x in filtered(retained):
+            r = x['row']
+            if r[0] == 'national' or tag == 'national':
+                r[0] = tag
+            unique.setdefault(r[3],r)
     rows = sorted(unique.values(),key=lambda r:-r[6])[:600]
     # A redirect, timeout or denial does not prove a story was deleted.
     links = {row[3]:row[7] for row in old.get('rows',[]) if len(row)>7}

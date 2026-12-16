@@ -616,7 +616,7 @@ function fetchDirect(u,ms){
   });
 }
 // RSS→JSON 변환 서비스 (자체 CORS 허용이라 프록시가 전멸해도 동작 — 실측 0.3초)
-function rss2json(u){
+function rss2json(u,koreaOnly){
   return fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(u),{signal:AbortSignal.timeout(8500)})
     .then(function(r){return r.json();})
     .then(function(j){
@@ -626,7 +626,7 @@ function rss2json(u){
         var dimg=imgMatch ? imgMatch[1] : "";
         return {t:it.title||"",categories:it.categories,summary:String(it.description||"").replace(/<[^>]*>/g," ").slice(0,400),l:it.link||"",d:Date.parse(String(it.pubDate||"").replace(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)$/,"$1T$2Z")),
           img:(it.thumbnail||(it.enclosure&&it.enclosure.link)||dimg||""),tag:""};
-      }).filter(function(n){return n.t&&n.l&&notWomen(n, u.indexOf("https://www.youtube.com/feeds/")===0);});
+      }).filter(function(n){return n.t&&n.l&&(koreaOnly?SGNewsFilters.classify(n).national:notWomen(n, u.indexOf("https://www.youtube.com/feeds/")===0));});
     });
 }
 // 🚫 여자축구 전면 제외 — 모든 수집 경로(rss2json·직접 XML·언론 발췌) 공통 적용
@@ -641,7 +641,8 @@ async function updateDesk55(id,build){
   const wire=await ccData55.wire()
   const keys={intl:['world','abroad','market','clubs','players'],league:['league','yna'],national:['korea']}[id]
   const deny=ccData55.unavailable(wire)
-  const entries=(wire?.rows||[]).filter(r=>Array.isArray(r)&&keys.includes(r[5])&&r[6]>=Date.now()-72*3600000)
+  const entries=(wire?.rows||[]).filter(r=>Array.isArray(r)&&r[6]>=Date.now()-72*3600000&&
+    (id==='national'?SGNewsFilters.classify({title:r[2],url:r[3]}).national:keys.includes(r[5])))
    .map(([type,date,t,l,src,key,d])=>({t,l,src,d,category:type,tag:src,cat:src}))
   const ready=keys.every(k=>ccData55.current(wire,k))&&entries.length
   const tasks=ready?[Promise.resolve(entries.slice(0,100))]:build()
@@ -653,7 +654,7 @@ async function updateDesk55(id,build){
   }
   const acceptable=n=>n&&typeof n.t==="string"&&SGNewsFilters.validLink(n.l)&&!deny.has(n.l)&&
     (!n.img||/^https:\/\//i.test(n.img))&&Number.isFinite(n.d)&&n.d>=Date.now()-72*3600000&&
-    n.d<=Date.now()+300000&&notWomen(n);
+    n.d<=Date.now()+300000&&(id==='national'?SGNewsFilters.classify(n).national:notWomen(n));
   const combine=rows=>{
     const seen=new Set()
     return entries.filter(acceptable).concat(rows).filter(n=>!seen.has(n.l)&&seen.add(n.l)).sort((a,b)=>b.d-a.d).slice(0,100)
@@ -1021,9 +1022,8 @@ function loadNews(){
   });
 }
 
-// ⑥ 국내축구: 구글뉴스 한국어 피드 (K리그·국가대표·여자축구) + 4초 회전
-// K리그 기사는 위의 K LEAGUE 보드가 전담 → 여기는 국가대표·여자축구 (중복 방지: KL_USED 제외)
-var KFEEDS=[{cat:"국가대표",q:"대한민국 축구 대표팀 OR 한국 축구 국가대표"},{cat:"여자축구",q:"여자축구"}];
+// 대한민국 축구대표팀 소식만 수집하고 캐시도 같은 기준으로 확인한다.
+var KFEEDS=[{cat:"한국 대표팀",q:SGNewsFilters.nationalQuery}];
 var knPool=[],knIdx=0,knTimer=null;
 function knRow(n){
   return '<li><span class="pill">'+escHtml(n.cat)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
@@ -1045,7 +1045,7 @@ function loadKNews(){
       return {t:t,l:l,cat:f.cat,src:src,d:d};
     }
     // 실측: 구글뉴스는 rss2json이 가장 빠르고 안정적 → 우선 사용, 실패 시 프록시
-    return rss2json(url).then(function(arr){
+    return rss2json(url,true).then(function(arr){
       
       return arr.slice(0,6).map(function(n){return toRow(n.t,n.l,n.d);});
     }).catch(function(){
@@ -1059,7 +1059,7 @@ function loadKNews(){
           row.category=g("category");
           row.summary=g("description").replace(/<[^>]*>/g," ").slice(0,400);
           return row;
-        }).filter(function(n){return n.t&&n.l&&notWomen(n);});
+        }).filter(function(n){return n.t&&n.l&&SGNewsFilters.classify(n).national;});
       });
     });
   })).then(function({items,message}){

@@ -81,12 +81,44 @@
   const sides = /전북\s?현대|울산\s?HD|FC\s?서울|서울\s?이랜드|수원\s?(?:삼성|FC)|포항\s?스틸러스|대전\s?하나|강원\s?FC|대구\s?FC|인천\s?유나이티드|제주\s?SK|광주\s?FC|김천\s?상무|부천\s?FC|용인\s?FC|성남\s?FC|(?:안양\s?FC|FC\s?안양)|부산\s?아이파크|김포\s?FC|천안\s?시티|충남\s?아산|충북\s?청주|경남\s?FC|전남\s?드래곤즈|화성\s?FC|안산\s?그리너스|토트넘|맨유|맨시티|맨체스터\s?(?:시티|유나이티드)|아스널|아스날|첼시|아틀레티코|바이에른|도르트문트|인터\s?밀란|유벤투스|AC\s?밀란|레알\s?마드리드|파리\s?생제르맹|레인저스|셀타\s?비고|아탈란타|베식타시|\b(?:LAFC|PSG|tottenham|arsenal|chelsea|manchester (?:city|united)|real madrid|bayern|juventus)\b/i;
   const play = /골키퍼|골대|골문|자책골|멀티골|결승골|동점골|선제골|프리킥|페널티킥|승부차기|오프사이드|해트트릭|골든부트|클린시트|스트라이커|미드필더|센터백|풀백|윙백|살라흐|벨링엄|비니시우스|해리\s?케인|음바페|호날두|홀란드|리오넬\s?메시|모레노호|홍명보|손흥민|이강인|황희찬|오현규|\b(?:hat.trick|offside|goalkeeper|midfielder|striker|messi|ronaldo|mbapp[eé]|haaland)\b/i;
   const context = /\b(?:debut|scores?|training|transfers?|signs?|contract|loan|goals?|match|starts?|manager|season)\b|감독|우승|경기|무승부|역전|승리|패배|선발|교체|출전|결장|합류|훈련|부상|명단|이적|영입|계약|임대|리그|득점|도움|골|시즌|공격|수비|그라운드|승격|강등|풀타임|벤치|대표팀|유니폼|은퇴|더비|리그컵|구단|[0-9]\s*[-:–]\s*[0-9]/i;
+  // Search hits and publisher names are never evidence of a Korean call-up.
+  const nationalQuery='"한국 축구대표팀" OR "대한민국 축구대표팀" OR "한국 여자축구" OR "모레노호" OR "태극전사" OR "한국 U-23" OR "한국 U-20" OR "한국 U-17" OR "한국 축구 국가대표팀" OR "A매치"'
+  const playerAppearance=new RegExp('(?:'+players.source+String.raw`)(?:은|는|이|가|의)?[,，:…]?(?:(?:축구)?(?:대표팀|국가대표|국대)(?:에|첫|추가|재|다시|깜짝){0,3}(?:발탁|소집|승선|합류|차출|은퇴|복귀)|A매치(?:통산|개인통산|데뷔|첫|역대|최다|최초|출전|득점|골|기록|소집|명단|\d+(?:번째|호골|경기|골|도움|회)))`,'i')
+  function koreaTeam(raw){
+    const title=clean(raw).replace(/(?:북한|北韓|조선민주주의인민공화국)/g,'북측')
+    const t=title.replace(/[\s·‐‑–—-]+/gu,'')
+    const direct=/(?:대한민국|한국|韓)(?:의)?(?:(?:남자|여자|남녀|성인|올림픽|연령별|청소년|여성|축구|U(?:1[3-9]|2[0-3])|(?:1[3-9]|2[0-3])세이하|A)){0,4}(?:국가대표(?:팀)?|대표팀|국대)/i.test(t)
+    const named=/모레노호|신상우호|홍명보호|태극(?:전사|낭자|소녀)/.test(t)
+    const international=/A매치|월드컵(?:예선|최종예선|본선|대표팀)|국가대항전|아시안컵|친선전|평가전|국제친선경기/i.test(t)
+    const action=/(?:대표팀|국가대표|국대|태극마크|모레노호|신상우호)(?:에|의|으로|다시|첫|최초|추가|최종|전격|깜짝|재|재차|정식|임시|신임){0,3}(?:발탁|소집|재소집|합류|소집해제|차출|명단|승선|복귀|선발명단|감독|사령탑|데뷔|훈련|출정|출국|은퇴|평가전|경기일정|전지훈련)|태극마크(?:를)?(?:달|단|반납)|(?:발탁|소집|차출|합류|승선|명단발표).{0,8}(?:모레노호|신상우호)/.test(t)
+    const match=/(?:한일전|한중전|남북전)|(?:대한민국|한국|韓)(?:축구|여자축구|남자축구|U(?:1[3-9]|2[0-3]))?[,，:!…]?(?:vs|[가-힣]{2,8}(?:과|와)(?:의)?(?:축구)?(?:맞대결|격돌|평가전|친선전|결승|준결승|예선))|(?:vs|상대는)(?:대한민국|한국)/i.test(t)||
+      /(?:한국|대한민국|韓)[,，:]?\s+(?:대\s+[^ ]+|[가-힣]{2,8}전(?:서|에서|\s|[,.…]|$))/.test(title)
+    const club=/K리그|WK리그|J리그|리그컵|클럽월드컵|챔피언스리그|챔스|라리가|분데스리가|프리미어리그|세리에A|EPL|MLS|LAFC|뮌헨|토트넘|레인저스|아틀레티코|베식타[시스]|소속팀|클럽팀|구단|시즌\d+호골|영입|이적설|이적료|리그\d+경기|포칼/i.test(t)
+    if(/(?:인기|지지율|한국갤럽|스포츠스타|장학금|광고모델)/.test(t))return false
+    if(/(?:복귀|발탁|합류).{0,8}잠시|(?:국가대표|국대|대표팀)출신.{0,20}(?:영입|이적|계약|구단|K리그)/.test(t))return false
+    if(club&&!action&&!/A매치(?:소집|차출)/i.test(t))return false
+    if(direct){
+      // A player's national-team credential in a club story is not a team update.
+      if(/(?:국가대표|국대)(?:출신|공격수|수비수|미드필더|골키퍼|선수|다[!…])/.test(t)&&!action&&!international)return false
+      return true
+    }
+    if(named)return true
+    if(/(?:대한민국|한국|韓)(?:축구|남자축구|여자축구|U\d{2})?[,，:…]?[가-힣]{2,8}(?:축구)?(?:국가)?대표팀과(?:의)?(?:격돌|맞대결|평가전|친선전)/.test(t))return true
+    if(/(?:대한축구협회|KFA)[,，:…]?(?:남자|여자|U\d{2}|한국|축구|대한민국|A)*(?:국가대표팀|대표팀|국대)/i.test(t)&&action)return true
+    if(match&&(/축구|대표팀|국대|월드컵|아시안컵|A매치|친선전|평가전|U(?:1[3-9]|2[0-3])/i.test(t)))return true
+    if(/(?:한국|대한민국)(?:남자|여자)?축구[,，]?(?:월드컵(?:최종)?예선|아시안컵|A매치|평가전|친선전)/i.test(t))return true
+    if(/\b(?:South Korea|Korea Republic)(?:'s)? (?:men's |women's |U-?\d{2} )?(?:national (?:football |soccer )?team|squad|World Cup qualifiers?)\b/i.test(title))return true
+    // Only accept an unlabelled player story for a specific Korea appearance or call-up.
+    if(/모레노감독|신상우감독/.test(t)&&action&&players.test(title))return true
+    return playerAppearance.test(t)
+  }
   function football(article) {
     if(blocked(article))return false;
     const title=clean(article.title||article.t).replace(/^(?:\s*\[(?:해외축구|국내축구|축구|스포츠)\])+\s*/g,'').replace(/\s+[-|｜]\s+[^|]{1,24}$/,'').trim();
     if(!title)return false;
     if(/\d+\s*(?:득점|점슛|리바운드|세트|블록슛)/.test(title)&&!competitions.test(title))return false;
     if(competitions.test(title)||sides.test(title)||play.test(title))return true;
+    if(koreaTeam(title)&&/소집|발탁|명단|차출|승선|A매치|모레노호|신상우호|태극전사|태극낭자|아시안컵|친선전|월드컵|평가전|감독|선발|골|U[- ]?\d{2}|football|soccer|world cup/i.test(title))return true;
     const subject=title.replace(/메시지|허리케인|리그\s*1|월드컵|world cup|챔피언스\s*리그|champions league/gi,'');
     if(context.test(title)&&(players.test(subject.replace(/한국\s?선수/g,''))||foreignTopic.test(subject)))return true;
     // Only an explicit football section can disambiguate a generic match headline.
@@ -109,10 +141,14 @@
     const domestic = d || (!f && (domesticTopic.test(summary) || /^(domestic|국내축구|K리그[12]?)$/.test(hint)));
     const intl = (!d && f) || (!domestic && (foreignTopic.test(summary) || /^(intl|해외축구|유럽축구|EPL)$/.test(hint)));
     const transfer = deal.test(title) && !commercial.test(title) && (!staff.test(title) || /선수.*(?:영입|이적|임대)/.test(title)) && (!retrospective.test(title) || activeDeal.test(title));
-    const national = /(?:대한민국|한국|韓|여자|남자|올림픽|연령별|축구)\s*(?:여자|남자)?\s*(?:축구)?\s*(?:국가)?대표팀|태극(?:전사|낭자)|축구\s*국가대표|KFA\b|월드컵.*한국|한국.*월드컵|모레노호|신상우호/i.test(title) &&
-      !/(?:일본|영국|프랑스|독일|브라질|아르헨티나|포르투갈|스페인|잉글랜드|중국|미국)\s*(?:여자|남자)?\s*축구\s*(?:국가)?대표팀/.test(title.replace(/(?:한국|대한민국).*?대표팀/g,''))
+    const national = koreaTeam(title)&&football(article)
     // Korean national-team news has a domestic origin and a separate menu.
     return {korean, domestic, intl:intl&&!national, transfer, national};
+  }
+  function section(type,tags){
+    if(tags.national)return 'national'
+    if(type!=='national')return type
+    return ['korean','domestic','intl','transfer'].find(k=>tags[k])||'intl'
   }
   function select(articles, filter, limit = 4) {
     const seen=new Set();
@@ -121,5 +157,5 @@
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || String(a.title||a.t).localeCompare(b.title||b.t,'ko')
     ).filter(n=>!duplicate(seen,n.title||n.t)).slice(0,limit);
   }
-  return {classify,select,blocked,football,headline,duplicate,validLink};
+  return {classify,select,blocked,football,headline,duplicate,validLink,section,nationalQuery};
 });
