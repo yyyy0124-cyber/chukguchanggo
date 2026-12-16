@@ -21,6 +21,22 @@ class Collector(unittest.TestCase):
         self.assertEqual({r[3] for r in data['rows'] if r[0]=='national'},{base+'korea0',base+'world0'})
         self.assertTrue(any(r[3]==base+'cached' and r[0]=='intl' for r in data['rows']))
 
+    def test_fresh_and_cached_sections_are_recomputed_from_title(self):
+        now = 1800000000000
+        base = 'https://news.google.com/rss/articles/'
+        old = {'rows': [
+            ['transfer','2026-12-15','말레이시아 축구 FIFA 제재',base+'1','뉴스','market',now-60000],
+            ['korean','2026-12-15','손흥민 절친, 토트넘 경기 득점',base+'2','뉴스','abroad',now-60000],
+            ['domestic','2026-12-15','K리그 무료 생중계 링크',base+'3','뉴스','league',now-60000]]}
+        def fetch(key, t):
+            title = {'world':'K리그 수원FC, 선수 영입 확정','market':'손흥민 LAFC 결승골',
+                     'abroad':'프리미어리그 첼시 경기 연기','league':'오현규 베식타시 결승골'}.get(key)
+            return [dict(key=key, title=title, url=base+key, source='뉴스', ms=t)] if title else []
+        data = w.collect(old,now,fetch,lambda url:200,lambda _:None)
+        self.assertEqual({r[3][len(base):]:r[0] for r in data['rows']},
+                         {'1':'intl','2':'intl','world':'transfer','market':'korean',
+                          'abroad':'intl','league':'korean'})
+
     def test_retry_history_and_quarantine(self):
         now=1800000000000
         url='https://news.google.com/rss/articles/foo'

@@ -28,10 +28,10 @@
   const dayOnly=date.length===10,ms=Date.parse(dayOnly?date+'T00:00:00+09:00':date)
   if(!title||!Number.isFinite(ms)||ms>Date.now()+300000||!reader.safe(url)||!SGNewsFilters.validLink(url)||unavailable.has(url))return
   const tags=window.SGNewsFilters?.classify({title})||{}
-  if(type!=='national')tags[type]=true
   type=SGNewsFilters.section(type,tags)
-  tags[type]=true
-  return {type,ms,dayOnly,title,url,from:String(from||'외부 기사').trim(),tags,sig:reader.signature(title),text:reader.norm(window.ccNewsTitle(title))}
+  if(tags.national)tags.domestic=false
+  if(tags.korean)tags.intl=false
+  return {type,ms,dayOnly,title,url,from:String(from||'외부 기사').trim(),tags,sig:reader.signature(title),text:[title,window.ccNewsTitle(title),SGNewsFilters.canonical(title)].map(reader.norm).join(' ')}
  }
  function add(type,date,title,url,from){
   if(!window.SGNewsFilters?.football({title,url,source:from}))return
@@ -39,7 +39,6 @@
   if(!x)return
   const old=source.get(url)
   if(old){
-   for(const key in x.tags)if(key!=='national'&&x.tags[key])old.tags[key]=true
    if(old.dayOnly&&!x.dayOnly){old.ms=x.ms;old.dayOnly=false}
   }else source.set(url,x)
  }
@@ -135,16 +134,17 @@
   hide.textContent=press?press+' 숨기기':'선택 매체 숨기기'
   active.hidden=!archive&&!filtered&&tab==='all'
   active.firstElementChild.textContent=[archive?'지난 기사':'',tab!=='all'?topics[tab]:'',q?'“'+q+'”':'',mine?words.join(' · '):'',press].filter(Boolean).join(' / ')
+  const label=x=>x.type==='transfer'?SGNewsFilters.transferStage(x.title):topics[x.type]||(x.type==='brief'?'해설':'축구 소식')
   const fragment=document.createDocumentFragment()
   for(const {lead,related} of rows){
    const item=reader.el('li')
    if(!archive&&isOld(lead)&&lead===groups[recent.length]?.lead)item.append(reader.el('h3','지난 기사 · 72시간 이전','nr-divider'))
-   item.append(reader.row(lead,topics[lead.type]||'해설'))
+   item.append(reader.row(lead,label(lead)))
    if(related.length){
     const d=reader.el('details','','nr-group')
     d.open=open.has(lead.url)
     d.append(reader.el('summary','관련 보도 '+related.length+'건'))
-    for(const x of related)d.append(reader.row(x,topics[x.type]||'해설'))
+    for(const x of related)d.append(reader.row(x,label(x)))
     d.ontoggle=()=>{if(d.isConnected)d.open?open.add(lead.url):open.delete(lead.url)}
     item.append(d)
    }
@@ -156,7 +156,7 @@
   retry.hidden=!health?.failed
   retry.disabled=busy
   list.setAttribute('aria-busy',String(busy))
-  state.textContent=rows.length?topics[tab]+' · '+all.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':filtered?'조건에 맞는 기사가 없어요.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
+  state.textContent=rows.length?topics[tab]+' · '+groups.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':filtered?'조건에 맞는 기사가 없어요.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
   if(unavailable.size)state.textContent+=' · 원문 확인 중 '+unavailable.size+'건'
   if(hidden.length)state.textContent+=' · 숨긴 매체 '+hidden.length+'곳'
   if(health&&!busy)state.textContent+=' · '+ccData55.message(health)
@@ -175,7 +175,7 @@
   if(!r.ok||r.headers.has('X-CC-Saved'))throw Error('feed')
   return r.json()
  }
- const valid=row=>Array.isArray(row)&&Object.hasOwn(topics,row[0])&&typeof row[1]==='string'&&
+ const valid=row=>Array.isArray(row)&&(row[0]==='general'||Object.hasOwn(topics,row[0]))&&typeof row[1]==='string'&&
    typeof row[2]==='string'&&typeof row[3]==='string'&&Number.isFinite(Date.parse(row[1]))&&
    SGNewsFilters.validLink(row[3])&&
    !!window.SGNewsFilters?.football({title:row[2],url:row[3],source:row[4]})

@@ -112,7 +112,7 @@ def filtered(rows):
     const f=require('./news-filters.js'),rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
     process.stdout.write(JSON.stringify(rows.filter(x=>f.football(x)).map(x=>{
       const tags=f.classify(x)
-      const kind=f.section('national', tags)
+      const kind=f.section(null, tags)
       return [kind,x]
     })))
     """
@@ -149,7 +149,7 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
         if k == 'korea' and tag != 'national':
             continue
         counts[k] += 1
-        kind = tag if k in ('yna','korea') or tag == 'national' else SOURCES[k][0]
+        kind = tag
         date = dt.datetime.fromtimestamp(x['ms']/1000,dt.timezone.utc).isoformat()
         unique.setdefault(url,[kind,date,x['title'],url,x['source'],k,x['ms']])
     sources = {}
@@ -167,8 +167,7 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
     if retained:
         for tag, x in filtered(retained):
             r = x['row']
-            if r[0] == 'national' or tag == 'national':
-                r[0] = tag
+            r[0] = tag
             unique.setdefault(r[3],r)
     rows = sorted(unique.values(),key=lambda r:-r[6])[:600]
     # A redirect, timeout or denial does not prove a story was deleted.

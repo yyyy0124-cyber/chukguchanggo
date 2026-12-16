@@ -641,8 +641,14 @@ async function updateDesk55(id,build){
   const wire=await ccData55.wire()
   const keys={intl:['world','abroad','market','clubs','players'],league:['league','yna'],national:['korea']}[id]
   const deny=ccData55.unavailable(wire)
+  function belongs(n){
+    const tags=SGNewsFilters.classify(n)
+    if(id==='national')return tags.national
+    if(tags.national)return false
+    return id==='league'?tags.domestic:tags.intl||tags.korean
+  }
   const entries=(wire?.rows||[]).filter(r=>Array.isArray(r)&&r[6]>=Date.now()-72*3600000&&
-    (id==='national'?SGNewsFilters.classify({title:r[2],url:r[3]}).national:keys.includes(r[5])))
+    belongs({title:r[2],url:r[3],source:r[4]}))
    .map(([type,date,t,l,src,key,d])=>({t,l,src,d,category:type,tag:src,cat:src}))
   const ready=keys.every(k=>ccData55.current(wire,k))&&entries.length
   const tasks=ready?[Promise.resolve(entries.slice(0,100))]:build()
@@ -654,10 +660,11 @@ async function updateDesk55(id,build){
   }
   const acceptable=n=>n&&typeof n.t==="string"&&SGNewsFilters.validLink(n.l)&&!deny.has(n.l)&&
     (!n.img||/^https:\/\//i.test(n.img))&&Number.isFinite(n.d)&&n.d>=Date.now()-72*3600000&&
-    n.d<=Date.now()+300000&&(id==='national'?SGNewsFilters.classify(n).national:notWomen(n));
+    n.d<=Date.now()+300000&&belongs(n)&&(id==='national'||notWomen(n));
   const combine=rows=>{
     const seen=new Set()
-    return entries.filter(acceptable).concat(rows).filter(n=>!seen.has(n.l)&&seen.add(n.l)).sort((a,b)=>b.d-a.d).slice(0,100)
+    const titles=new Set()
+    return entries.filter(acceptable).concat(rows).filter(n=>!seen.has(n.l)&&seen.add(n.l)&&!SGNewsFilters.duplicate(titles,n.t)).sort((a,b)=>b.d-a.d).slice(0,100)
   }
   if(!ready&&entries.length)publish(combine([]))
   return ccData55.collect(id+(ready?'.wire':''),tasks,acceptable,ready?null:rows=>{if(rows.length)publish(combine(rows))}).then(({rows,state})=>{

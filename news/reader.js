@@ -1,6 +1,7 @@
 // Shared by the news desk, home and MY. No preferences are sent to news providers.
 ;(()=>{
  'use strict'
+ const rules=typeof module==='object'&&module.exports?require('../news-filters.js'):window.SGNewsFilters
  const day=86400000
  const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
  const terms=s=>s.trim().split(/\s+/).map(norm).filter(Boolean)
@@ -15,15 +16,15 @@
  }
  // Compare with the lead only. Never chain unrelated matches via a third headline.
  function signature(title){
-  const plain=title.normalize('NFKC').toLowerCase().replace(/^\s*[\[【][^\]】]{1,14}[\]】]\s*/u,'')
+  const plain=(rules?.canonical(title)||title).normalize('NFKC').toLowerCase().replace(/^\s*[\[【][^\]】]{1,14}[\]】]\s*/u,'')
    .replace(/(\d)\s*[-–:]\s*(?=\d)/g,'$1대')
   const key=norm(plain), nums=(plain.match(/\d+/g)||[]).join(',')
   const words=new Set((plain.match(/[\p{L}\p{N}]+/gu)||[]).map(w=>w.replace(/^(.{2,})(은|는|을|를|이|가|의|에서|으로|와|과)$/u,'$1')).filter(w=>w.length>1))
   const pairs=new Set(Array.from({length:key.length-1},(_,i)=>key.slice(i,i+2)))
-  return {key,nums,words,pairs}
+  return {key,nums,words,pairs,stage:rules?.transferStage(title)||''}
  }
  function similar(a,b){
-  if(!a.key||!b.key||a.nums!==b.nums)return false
+  if(!a.key||!b.key||a.nums!==b.nums||a.stage!==b.stage)return false
   if(a.key===b.key)return true
   if(Math.min(a.key.length,b.key.length)<10)return false
   let common=0
