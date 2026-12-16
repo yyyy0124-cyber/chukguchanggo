@@ -90,17 +90,19 @@
    const label=r?day.status(r):started?(day?.pending(t)||'경기 확인 중'):'예정'
    const result=r?.score.length===2?r.score.join(' – '):''
    const stamp=r&&(phase==='in'||day.waiting(r))?day.stamp(r):''
-   const signature=JSON.stringify([key,phase,label,result,stamp])
+   const pens=phase==='post'&&r.decision?.pens?.join(' – ')
+   const signature=JSON.stringify([key,phase,label,result,stamp,pens])
    if(row._result===signature)continue
    row._result=signature
    row.dataset.matchId=key||id
    row.dataset.phase=phase
    row.dataset.roster=r?.kr.map(p=>p[4]).join(' ')||''
    const state=row.querySelector('.tv-phase')
-   state.textContent=label
+   state.textContent=pens?'종료':label
    state.classList.toggle('is-live',!!r&&day.live(r))
    const score=row.querySelector('.tv-score')
    score.textContent=result
+   if(pens)score.append(el('small','','승부차기'),el('small','tv-pens',pens))
    score.hidden=!result
    const info=row.querySelector('.tv-checked')
    info.textContent=stamp

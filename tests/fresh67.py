@@ -257,6 +257,15 @@ with sync_playwright() as pw:
     advance(480)
     p.evaluate("document.dispatchEvent(new Event('cc-day'))")
     assert '시작 확인 중' in hero.inner_text() and '예정' not in hero.inner_text()
+    domestic['138']['games'][1][3]='1-1'
+    domestic['138']['decisions']={upcoming:dict(shootout=True,pens=[4,5])}
+    tv['events'][upcoming]=['2030-04-04T03:00','9906','474525','138','','아틀레티코 vs 아로사','/live/?cup=138&match='+upcoming]
+    tv['teams']['474525']=['아로사','']
+    visit('/watch/?date=2030-04-04')
+    shootout=p.locator('[data-event="'+upcoming+'"]')
+    shootout.locator('.tv-pens').wait_for()
+    assert '1 – 1' in shootout.inner_text() and '4 – 5' in shootout.inner_text()
+    assert '승부차기' in shootout.inner_text()
     assert not errors,errors
     print('Upcoming domestic cup appears on home, opens the correct detail and expires at kickoff')
     browser.close()

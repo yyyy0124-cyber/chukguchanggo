@@ -37,6 +37,7 @@
    r={...r,state:'post',score:final.score,scheduled:true,clock:'',clockDelayed:false,
     ...(changed?{stats:[],events:[],complete:false}:{})}
   }
+  if(final?.decision&&same(r,final.fixture)&&r.score.join()===final.score.join())r={...r,decision:final.decision}
   return translate(r)
  }
  // A cup result can arrive before the match feed. Match the full fixture, never just a club name.
@@ -49,7 +50,7 @@
    const [,a,b]=g.row,c='x'+g.id,score=result?result.split('-').map(Number):[]
    const old=cupGames.get(mid)
    if(old?.state==='post'&&!result&&same(old,[t,a,b,null,c])){updated.set(mid,old);continue}
-   updated.set(mid,{t,a,b,c,score,names,league,fixture:[t,a,b,score,c],cupUrl:g.href,
+   updated.set(mid,{t,a,b,c,score,names,league,fixture:[t,a,b,score,c],cupUrl:g.href,decision:g.decision,
     state:result?'post':'pre',scheduled:true,kr:[],stats:[],events:[]})
   }
   cupGames.clear()
@@ -68,13 +69,14 @@
  const waiting=r=>r.state==='in'?!live(r):r.state==='pre'&&mins(r)>=0
  const pending=t=>Date.now()>=time(t)+120*60000?'결과 확인 중':'시작 확인 중'
  function status(r){
-  if(r.state==='post')return '종료'
+  if(r.state==='post')return r.decision?.shootout?'종료 · 승부차기':r.decision?.extra?'연장 종료':'종료'
   if(r.state==='in')return r.clockDelayed?'경기 시간 재확인 중':live(r)?('LIVE '+(r.clock||'')).trim():'갱신 대기'
   if(waiting(r))return pending(r.t)
   return r.l?'예정 · 선발 확정':r.partialXI?'예정 · 한 팀 선발 확인':'예정'
  }
  const stamp=r=>r.scheduled?(r.state==='post'?'대회 결과 기준':'일정 기준 · 실시간 기록 미확인'):(api.stamp?.(r.checked)||'확인 시각 미상')
  const score=r=>r.score.length?r.score.join(' – '):r.t.slice(11,16)
+ const penalties=r=>r.state==='post'&&r.decision?.pens?'승부차기 '+r.decision.pens.join(' – '):''
  const playerText=(r,p)=>{
   const stats=r.stats.find(v=>v[1]===p[1])
   return [p[2],p[5],stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean).join(' ')
@@ -473,7 +475,8 @@
   a.dataset.kick=r.t;a.dataset.phase=r.state;a.dataset.roster=r.kr.map(p=>p[4]).join(' ')
   a.href=r.personal?'/match/?player='+encodeURIComponent(r.personal)+'&date='+r.t.slice(0,10):href(k,r)
   const title=node('div','head38')
-  title.append(node('small','',r.league),node('b',live(r)?'live38':'',r.t.slice(5,10).replace('-','.')+' · '+status(r)))
+  const label=penalties(r)?'종료 · '+penalties(r):status(r)
+  title.append(node('small','',r.league),node('b',live(r)?'live38':'',r.t.slice(5,10).replace('-','.')+' · '+label))
   const teams=node('div','teams38')
   const team=name=>{
    const el=node('span','side38')
@@ -490,7 +493,7 @@
   return a
  }
  function feed(place,sets,labels){
-  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),r.kr,r.checked,r.scheduled,r.cupUrl])))
+  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),penalties(r),r.kr,r.checked,r.scheduled,r.cupUrl])))
   if(place._key===key)return
   place._key=key
   const active=place.querySelector('[aria-pressed=true]')
@@ -532,7 +535,7 @@
    const picks=[...new Map([...pinned,...unique])].slice(0,3)
    if(!picks.length){top.remove();$('#board38')?.remove();$('#korean38')?.remove();return}
    if(picks.length===3&&!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length&&!live(picks[2][1])&&!waiting.length)picks[2]=korean[0]
-   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
+   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+penalties(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
    if(signature!==top._key){
     top._key=signature
     const heading=node('div','head38'),go=node('a','jump38','실시간 경기 →')

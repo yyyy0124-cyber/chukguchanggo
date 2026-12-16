@@ -37,6 +37,7 @@
 #tv time .tv-phase{font-size:12px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
 #tv .tv-phase.is-live{color:var(--cc-key);font-weight:850}
 #tv .tv-score{display:block;font-size:18px;white-space:nowrap;letter-spacing:-.04em;margin-top:4px}
+#tv .tv-score .tv-pens{font-size:14px;margin-top:0;color:var(--cc-fg);font-weight:800}
 #tv .tv-checked{margin-bottom:5px;font-size:12px}
 #tv .tv-score[hidden],#tv .tv-checked[hidden]{display:none}
 #tv .tv-teams{display:block;font-size:18px;font-weight:780;padding:4px 0}
