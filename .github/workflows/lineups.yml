@@ -7,14 +7,16 @@ on:
     branches: [main]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/match_window.py', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
-concurrency:
-  group: starting-lineups
-  cancel-in-progress: false
 jobs:
   collect:
+    concurrency:
+      group: starting-lineups
+      cancel-in-progress: false
+    outputs:
+      watch: ${{ steps.window.outputs.watch }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -32,6 +34,9 @@ jobs:
       - name: Record trigger and collection time
         run: |
           echo "실행 유형 $GITHUB_EVENT_NAME · $(TZ=Asia/Seoul date '+%F %R') 한국시간" >> "$GITHUB_STEP_SUMMARY"
+      - name: Detect missed runs near kickoff
+        id: window
+        run: python3 -B _editorial/match_window.py
       - name: Collect matches
         id: collect
         run: |
@@ -67,3 +72,59 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh team squads, metrics and transfer records'
           git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+
+  # Independent of the normal collector: a late cron can still run during this job.
+  match-window:
+    needs: collect
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.collect.outputs.watch == 'true' }}
+    concurrency:
+      group: match-window-backup
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          sparse-checkout: |
+            _editorial
+            pulse
+            players
+            teams
+      - name: Check open matches while scheduled updates are late
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          deadline=$((SECONDS+12000))
+          failures=0
+          while (( SECONDS < deadline )); do
+            next=$((SECONDS+300))
+            git fetch --no-tags --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+            rc=0
+            GITHUB_EVENT_NAME=backup python3 -B _editorial/match_window.py || rc=$?
+            if (( rc == 3 )); then exit 0; fi
+            if (( rc != 0 )); then
+              git restore --worktree -- pulse/lineups.json
+              failures=$((failures+1))
+              echo '::warning::Backup feed unavailable. Verified data retained.'
+              if (( failures >= 3 )); then exit 1; fi
+            else
+              failures=0
+              if ! git diff --quiet -- pulse/lineups.json; then
+                GITHUB_EVENT_NAME=backup python3 -B _editorial/check41.py
+                git add -- pulse/lineups.json pulse/quality41.json
+                git commit -m 'Refresh active matches during a scheduling gap'
+                # Never rebase or force a snapshot across a newer match update.
+                if ! git push origin HEAD:main; then
+                  git fetch --no-tags --depth=1 origin main
+                  if test "$(git rev-parse HEAD^)" = "$(git rev-parse FETCH_HEAD)"; then exit 1; fi
+                  echo '::warning::Concurrent update. Recheck latest main on next pass.'
+                fi
+              fi
+            fi
+            if (( next >= deadline )); then break; fi
+            if (( next > SECONDS )); then sleep "$((next-SECONDS))"; fi
+          done

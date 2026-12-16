@@ -15,6 +15,29 @@ class MatchTests(unittest.TestCase):
         for time,delay in [('16T16:59',90),('16T17:00',5),('17T00:00',5),('17T00:01',90)]:
             self.assertEqual(retry_delay(moment('2026-12-'+time),games['5803705']),delay)
 
+    def test_backup_window(self):
+        from matchday import moment
+        from match_window import check
+        g=['2026-12-16T19:00','6582','8699','223','',[]]
+        h=[g[0],'4397','194011','223','',[]]
+        games={'1':g,'2':h}
+        rows={k:dict(t=v[0],a=v[1],b=v[2],c=v[3],state='pre',checked='2026-12-16T18:00+09:00') for k,v in games.items()}
+        def test(time,trigger='backup'):
+            return check(moment('2026-12-16T'+time),games,rows,trigger)
+        self.assertEqual(test('17:29'),'closed')
+        self.assertEqual(test('18:04'),'fresh')
+        self.assertEqual(test('18:05'),'collect')
+        self.assertEqual(test('18:05','schedule'),'fresh')
+        self.assertEqual(test('18:15','schedule'),'watch')
+        self.assertEqual(test('18:05','push'),'watch')
+        rows['1']['state']='post'
+        self.assertEqual(test('19:20'),'collect')
+        self.assertEqual(test('21:31'),'closed')
+        rows['2']['state']='in'
+        self.assertEqual(test('21:31'),'collect')
+        rows['2']['state']='post'
+        self.assertEqual(test('20:56'),'closed')
+
     def test_starting_eleven_validation(self):
         from copy import deepcopy
         from lineups import extract

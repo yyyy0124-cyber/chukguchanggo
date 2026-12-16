@@ -183,6 +183,11 @@ def parse(k,g,d,players):
     except (TypeError,KeyError,ValueError,AttributeError):
         print('::warning::Missing optional visualization',k)
     if xi:rec['l']=xi['l']
+    elif state=='pre':
+        info=c.get('lineup') or {}
+        if isinstance(info,dict):
+            counts=[len((info.get(s) or {}).get('starters') or []) for s in SIDES]
+            print('XI pending',k,'provider',text(info.get('source'))[:25],'format',text(info.get('lineupType'))[:25],'starters',counts)
     if len(g)>6:rec.update(names=g[6],league=g[7])
     return rec
 
@@ -252,7 +257,7 @@ def audit(now,games,result,fail,players,due,errors):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
 
-def run(now=None):
+def run(now=None,only=None):
     now=now or datetime.now(KST)
     at=now.isoformat(timespec='minutes')
     games=fixtures()
@@ -272,7 +277,7 @@ def run(now=None):
     retry=meta.get('retry',{})
     errors=[]
     discovered=meta.get('discovered')
-    if age(now,discovered)>=360 or not form:
+    if only is None and (age(now,discovered)>=360 or not form):
         add={}
         with cf.ThreadPoolExecutor(3) as pool:
             tasks={pid:pool.submit(discover,pid,p,now) for pid,p in players.items()}
@@ -308,13 +313,20 @@ def run(now=None):
                     if opp and g[2-i] not in known:r['names'][1-i]=opp
                     if league:r['league']=league
     result={k:v for k,v in old.items() if k.isdigit() and k not in games and v.get('state')=='post' and (now-moment(v['t'])).total_seconds()<=5*86400}
-    due={};fail={}
+    if only is not None:
+        # A fallback may never prune unrelated matches, refresh players or change
+        # the discovery timestamp. The normal scheduled run owns housekeeping.
+        old=read(TARGET)
+        result={k:r for k,r in old.items() if k.isdigit() and k not in only}
+    due={};fail={} if only is None else {k:v for k,v in retry.items() if k not in only}
     for k,g in games.items():
+        if only is not None and k not in only:continue
         delta=(now-moment(g[0])).total_seconds()/60
         if delta>5*1440:continue
         prev=old.get(k)
         if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
         else:prev=None
+        if only is not None and prev and (prev.get('state')=='post' or 0<=age(now,prev.get('checked'))<5):continue
         if not -4320<=delta<=5760:continue
         if not prev and delta>4320:continue
         elapsed=age(now,(prev or {}).get('checked') or (prev or {}).get('at'))
@@ -363,7 +375,7 @@ def run(now=None):
             archive=TARGET.parent/'history'/(k+'.json')
             archive.parent.mkdir(exist_ok=True)
             if not archive.exists():archive.write_text(compact(r)+'\n')
-    result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form)
+    result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
     audit(now,games,result,fail,players,due,errors)
