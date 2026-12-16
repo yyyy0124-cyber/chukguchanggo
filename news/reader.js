@@ -159,6 +159,11 @@
   return box
  }
  function sync(){
+  const history=get(readKey)
+  if(history.length){
+   const live=reads()
+   if(live.length<history.length)try{localStorage.setItem(readKey,JSON.stringify(live))}catch{}
+  }
   if(shelf){
    const list=shelf.querySelector('.nr-list'),items=saved()
    list.replaceChildren(...items.map(x=>row(x)))

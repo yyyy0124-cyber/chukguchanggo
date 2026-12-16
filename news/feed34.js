@@ -6,6 +6,13 @@
  const source=new Map(),reader=window.ccReader
  const query=$('nr-query'),outlet=$('nr-source'),follow=$('nr-follow'),manage=$('nr-manage'),options=$('nr-options')
  const active=$('nr-active'),term=$('nr-term'),hide=$('nr-hide'),retry=$('retry55'),earlier=$('more')
+ if(!reader){
+  root.querySelector('.nr-tools').hidden=true
+  state.textContent='뉴스 목록을 불러오지 못했어요. 아래 경기 해설은 계속 볼 수 있어요.'
+  retry.hidden=false
+  retry.onclick=()=>location.reload()
+  return
+ }
  const resume=window.ccReturn66?.list
  let tab=Object.hasOwn(topics,resume?.tab)?resume.tab:'all'
  let count=Number.isInteger(resume?.count)?Math.max(6,resume.count):6,busy=false,health
