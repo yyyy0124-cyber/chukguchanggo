@@ -96,7 +96,21 @@
  reveal.setAttribute('aria-controls',box.id)
  notice.append(reveal)
  const note=make('div','wireNote6','기사 제목 기준 분류 · 공식 발표는 이적 기록에서 확인하세요.')
- panel.append(head,picks,note,notice,box,more)
+ const results=make('div','related7'),subject=make('strong'),switchNews=button('','전체 속보')
+ results.hidden=true;results.append(subject,switchNews)
+ let query=null,unfiltered=false
+ switchNews.onclick=()=>{unfiltered=!unfiltered;limit=10;render()}
+ document.addEventListener('cc-market-query',e=>{
+  query=e.detail;unfiltered=false;limit=10
+  results.hidden=!query
+  render()
+ })
+ document.addEventListener('cc-market-related',()=>{
+  if(!query)return
+  unfiltered=false;span=0;publisher.selectedIndex=0
+  expanded=true;limit=10;render()
+ })
+ panel.append(head,results,picks,note,notice,box,more)
  section.append(panel)
  const wide=matchMedia('(min-width: 900px)')
  let span=0,expanded=false,limit=10
@@ -126,7 +140,17 @@
   const now=Date.now()
   const items=[...wire,...archive,...players,...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[])]
   const filtered=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now).filter(n=>!clubMatch||clubMatch(n.t))
-  const matching=filtered.filter(n=>!publisher.selectedIndex||pressTier(n.src||n.tag)===publisher.value)
+  const related=query?filtered.filter(n=>{
+   const source=n.src||n.tag||new URL(n.l).hostname
+   return query.match(n.t,source)||query.match(root.ccNewsTitle?.(n.t)||news.koreanTitle(n.t),news.publisher(source))
+  }):filtered
+  if(query){
+   query.count(related.length)
+   subject.textContent=query.label+' · 7일 '+related.length+'건'
+   switchNews.textContent=unfiltered?'관련 속보':'전체 속보'
+  }
+  const pool=unfiltered?filtered:related
+  const matching=pool.filter(n=>!publisher.selectedIndex||pressTier(n.src||n.tag)===publisher.value)
   const day=matching.filter(n=>recent(n,now))
   const byTime=[matching,day,day.filter(n=>n.d>now-3600000)]
   const opened=expanded||wide.matches
@@ -145,7 +169,7 @@
   const msg='↑ 새 기사 '+count+'건 보기'
   if(count&&reveal.textContent!==msg)reveal.textContent=msg
   const rows=prioritize(selected.filter(n=>!pending.has(n.l)),priority,now)
-  heading.textContent=clubMatch?'관심 구단 속보':'이적 속보'
+  heading.textContent=query&&!unfiltered?'관련 속보':clubMatch?'관심 구단 속보':'이적 속보'
   const delayed=saved||!lastOK||now-lastOK>45*60000
   const clock=lastOK?root.ccData55.clock(lastOK):''
   panel.classList.toggle('delayed6',delayed)
@@ -172,7 +196,7 @@
    a.append(make('b','',root.ccNewsTitle?.(n.t)||news.koreanTitle(n.t)))
    li.append(meta,a);frag.append(li)
   }
-  if(!rows.length)frag.append(make('li','',count?'새 기사가 도착했습니다.':busy?'새 기사를 확인하고 있어요.':span?'이 시간대의 기사가 없습니다. 기간을 늘려 보세요.':'해당 조건의 이적 기사가 없습니다.'))
+  if(!rows.length)frag.append(make('li','',count?'새 기사가 도착했습니다.':busy?'새 기사를 확인하고 있어요.':!pool.length&&query&&!unfiltered?'최근 7일간 검색어와 일치하는 속보가 없습니다.':span?'이 시간대의 기사가 없습니다. 기간을 늘려 보세요.':'해당 조건의 이적 기사가 없습니다.'))
   box.dataset.count=rows.length
   const focus=box.contains(document.activeElement)?document.activeElement.href:null
   box.replaceChildren(frag)

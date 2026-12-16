@@ -174,3 +174,35 @@ test('Relative time respects timestamp precision and Korea time',()=>{
  assert.equal(feed.age({d:now-86400000},now),'12.15 13:00')
  assert.equal(feed.age({d:now,day:'2026-12-16'},now),'2026.12.16')
 })
+
+const {marketLookup}=require('../transfer/market33.js')
+test('Shared market search resolves player and club aliases without broadening a club filter',()=>{
+ const rows=[
+  {...move,player:'kim-min-jae',name:'김민재',src:'나폴리',to:'바이에른 뮌헨',toId:'bayern-munich'},
+  {...story,reporter:'김기자',src:'맨체스터 유나이티드',srcId:'man-utd',to:'레알 마드리드',toId:'real-madrid'},
+  {...move,src:'아스널',srcId:'arsenal',to:'토트넘',toId:'tottenham'}
+ ]
+ const lookup=marketLookup(rows)
+ for(const q of ['김 민재','ㄱㅁㅈ','Kim Min-jae','Min Jae Kim','뮌헨','Bayern Munich']){
+  const find=lookup.query(q)
+  assert.ok(find.record(searchIndex(rows[0],{})),q)
+  assert.ok(find.headline('뮌헨, 김민재와 재계약 협상'),q)
+  assert.ok(!find.headline('토트넘과 임대 협상'))
+ }
+ for(const q of ['맨유','Man Utd','Manchester United','MUFC','맨체스터 유나이티드']){
+  const find=lookup.query(q)
+  assert.ok(find.headline('맨유의 영입'),q)
+  assert.ok(find.record(searchIndex(rows[1],{})))
+  assert.ok(!find.headline('맨체스터 시티의 영입'))
+ }
+ const team=lookup.query('김민재','바이에른 뮌헨')
+ assert.ok(team.headline('김민재, 뮌헨 이적'))
+ assert.ok(!team.headline('김민재의 이적설'))
+ assert.ok(!team.headline('뮌헨, 이적 협상'))
+ assert.ok(!lookup.query('','레알 마드리드').headline('레알 소시에다드의 영입 발표'))
+ assert.ok(lookup.query('아스날').headline('아스널 영입 확정'))
+ assert.ok(lookup.query('연합뉴스').headline('여름 이적시장','연합뉴스'))
+ assert.deepEqual(lookup.suggest('ㄱㅁㅈ'),[{label:'김민재',kind:'선수'}])
+ assert.equal(lookup.suggest('기자')[0].kind,'기자')
+ assert.deepEqual(lookup.suggest(''),[])
+})

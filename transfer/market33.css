@@ -33,10 +33,10 @@ html body.cc-site #market33 article{margin:0;background:var(--cc-card);border:1p
 #market33 .steps36 [aria-pressed=true]{background:#0a5944;color:#fff}
 
 
-#market33 .find39{display:flex;gap:8px;margin:0 0 10px}
-#market33 .find39 :is(input,button){border-radius:11px;background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);padding:10px 12px;font:inherit}
-#market33 .find39 input{flex:1;min-width:0;font-size:16px}
-#market33 .find39 button{font-size:13px;font-weight:700;cursor:pointer}
+#marketSearch7 .find39{display:flex;gap:8px;margin:0 0 10px}
+#marketSearch7 .find39 :is(input,button){border-radius:11px;background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);padding:10px 12px;font:inherit}
+#marketSearch7 .find39 input{flex:1;min-width:0;font-size:16px}
+#marketSearch7 .find39 button{font-size:13px;font-weight:700;cursor:pointer}
 #market33 .steps36 button{font-size:clamp(11px,3.2vw,14px)}
 #market33 .filters33[hidden]{display:none!important}
 #market33 .deals33{margin-top:12px}
@@ -143,7 +143,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #market33 :is(.country33,.expandSpend33)[hidden]{display:none!important}
 @media(max-width:760px){
  #market33 .marketFilters33{grid-template-columns:repeat(2,minmax(0,1fr))}
- #market33 .find39{margin-bottom:6px}
+ #marketSearch7 .find39{margin-bottom:6px}
  #market33 .steps36{padding:3px;margin:6px 0}
  #market33 .steps36 button{padding:9px 2px;font-size:12px}
  #market33 .deals33{gap:8px;margin-top:8px}
@@ -179,7 +179,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #market33 .calendar33>div{padding:9px 0;border-top:1px solid var(--cc-line)}
 #market33 .calendar33 small,.profileTransfers33 small,.career33 small{display:block;flex-basis:100%;font-size:12px;color:var(--cc-sub)}
 #market33 .calendar33>small{padding-bottom:12px}
-#market33 .copy33{box-sizing:border-box;background:var(--cc-card);border:1px solid var(--cc-line);width:100%;padding:9px;color:var(--cc-fg);margin-bottom:10px;font-size:16px}
+#marketSearch7 .copy33{box-sizing:border-box;background:var(--cc-card);border:1px solid var(--cc-line);width:100%;padding:9px;color:var(--cc-fg);margin-bottom:10px;font-size:16px}
 #market33 .estimate33{padding:8px 10px;background:var(--cc-soft);border-radius:9px;font-size:13px;line-height:1.6}
 #market33 .estimate33 a,#market33 .calendar33 a,.profileTransfers33 a,.career33 a{color:var(--cc-key);font-weight:700;font-size:13px;text-decoration:none}
 .profileTransfers33{padding:14px 16px}
@@ -188,7 +188,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #market33 .career33,.profileTransfers33 .career33{display:grid;gap:0;margin:8px 0 0;padding:0;list-style:none}
 #market33 .career33 li,.profileTransfers33 .career33 li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:8px 0;border-top:1px solid var(--cc-line);font-size:13px}
 .career33 li a{grid-column:2;grid-row:1/3;padding:8px 0}
-@media(max-width:400px){#market33 .find39{gap:4px}#market33 .find39 button{padding-inline:8px}}
+@media(max-width:400px){#marketSearch7 .find39{gap:4px}#marketSearch7 .find39 button{padding-inline:8px}}
 html body.cc-site main[data-team] .intro.cc-title>.club-head30 a.clubCompare48{color:var(--cc-fg)!important;background:var(--cc-soft)!important}
 
 #market33 .reader33{box-sizing:border-box;max-width:100%;min-width:0;background:var(--cc-soft);border:1px solid var(--cc-line);border-radius:12px;margin:8px 0;color:var(--cc-fg);font-size:13px}
@@ -292,7 +292,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #market33 .mtitle33{margin-bottom:12px}
  #market33 .mtitle33 .marketStamp{margin-left:auto}
  #market33 .mtitle33 a{margin-left:6px}
- #market33 .find39{margin-bottom:9px}
+ #marketSearch7 .find39{margin-bottom:9px}
  #market33 .dealName33{font-size:17px}
  #market33 .route33{font-size:14px}
  html body.cc-site #market33 article{padding:13px 14px 3px}
@@ -319,16 +319,16 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #market33 .steps36{margin-bottom:7px;padding:3px}
  #market33 .steps36 b{margin-left:0}
  #market33 .route33{padding:7px 8px;margin:6px 0}
- #market33 .find39 input{padding:8px}
- #market33 .find39 button{padding:8px}
- #market33 .find39{gap:5px}
+ #marketSearch7 .find39 input{padding:8px}
+ #marketSearch7 .find39 button{padding:8px}
+ #marketSearch7 .find39{gap:5px}
  #transfer-news-panel .transferHead{padding:5px 9px}
  html body.cc-site #transfer-news-panel #transfer-news-list{padding:0 11px}
 }
 @media(max-width:369px){
  #market33 .scope33 button,#market33 .steps36 button{font-size:11px}
  #market33 .scope33 button[aria-expanded]:after{margin-left:1px}
- #market33 .find39 input{font-size:14px}
+ #marketSearch7 .find39 input{font-size:14px}
  #market33 .mtitle33 .marketStamp{font-size:11px}
  #transfer-news-panel .transferTime{font-size:11px}
 }
@@ -336,4 +336,38 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
 #market33 .dealPath33>.clubLabel33:first-child:nth-last-child(2){grid-column:1/3}
 @media(min-width:900px) and (max-width:1030px){
  #market33 .marketFilters33{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* One search applies to both the news feed and the verified register. */
+#marketSearch7{position:relative;grid-column:1/-1;min-width:0;scroll-margin-top:130px}
+#marketSearch7 [hidden]{display:none!important}
+#marketSearch7 .find39{margin:0;align-items:stretch;position:relative}
+#marketSearch7 .find39:before{content:"";position:absolute;left:16px;top:50%;width:12px;height:12px;border:2px solid var(--cc-key);border-radius:50%;transform:translateY(-60%);pointer-events:none}
+#marketSearch7 .find39:after{content:"";position:absolute;left:29px;top:calc(50% + 4px);width:7px;height:2px;background:var(--cc-key);transform:rotate(45deg);pointer-events:none}
+#marketSearch7 .find39 input{width:0;min-height:44px;padding-left:44px;font-size:16px;box-sizing:border-box}
+#marketSearch7 .find39 input:focus{outline:2px solid var(--cc-key);outline-offset:-2px}
+#marketSearch7 .find39 button{min-height:42px;cursor:pointer}
+#marketSearch7 .find39 button:last-child{background:var(--cc-soft);color:var(--cc-key);border-color:transparent}
+#marketSearch7 .suggestions7{position:absolute;z-index:38;top:48px;left:0;width:min(100%,560px);box-sizing:border-box;padding:4px;border:1px solid var(--cc-line);border-radius:12px;background:var(--cc-card);color:var(--cc-fg);box-shadow:0 10px 24px #001c1926;max-height:36vh;overflow-y:auto;overscroll-behavior:contain}
+#marketSearch7 [role=option]{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:42px;font-size:14px;padding:2px 10px;border-radius:8px;overflow-wrap:anywhere}
+#marketSearch7 [role=option] span{color:var(--cc-key);font-size:12px;font-weight:700;flex:none}
+#marketSearch7 [role=option]:is(:hover,[aria-selected=true]){background:var(--cc-soft)}
+#marketSearch7 .outcome7{display:flex;gap:6px;margin-top:7px}
+#marketSearch7 .outcome7 button,#transfer-news-panel .related7 button{border:1px solid var(--cc-line);color:var(--cc-key);background:var(--cc-card);font:700 13px/1.4 var(--cc-font);border-radius:9px;padding:7px 12px;cursor:pointer}
+#marketSearch7 .outcome7 button{min-height:36px}
+#transfer-news-panel .related7{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:var(--cc-soft);color:var(--cc-key);font-size:13px;line-height:1.5}
+#transfer-news-panel .related7 button{flex:none;font-size:12px;padding:7px 9px}
+#market33{scroll-margin-top:130px}
+#marketSearch7 .copy33{margin:5px 0 0}
+@media(min-width:900px){
+ html body.cc-site :is(.marketLayout6,#transfer-news-section>.hub26){row-gap:14px}
+ #marketSearch7 .find39 button{min-width:82px}
+}
+@media(max-width:899px){
+ #marketSearch7{margin:0 0 10px}
+ #marketSearch7 .outcome7 button{flex:1;padding:6px 2px}
+}
+@media(max-width:369px){
+ #marketSearch7 .find39:before,#marketSearch7 .find39:after{display:none}
+ #marketSearch7 .find39 input{padding-left:8px}
 }
