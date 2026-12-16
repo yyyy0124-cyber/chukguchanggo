@@ -19,7 +19,7 @@
  const delta=g=>(Date.now()-Date.parse(g[0]+':00+09:00'))/60000
  const near=g=>g&&!g[3].length&&delta(g)>=-120&&delta(g)<=180
  const valid=l=>Array.isArray(l)&&l.length===2&&l.every(s=>Array.isArray(s)&&typeof s[0]==='string'&&s[0].length<=15&&Array.isArray(s[1])&&s[1].length===11&&s[1].every(p=>Array.isArray(p)&&/^\d{0,3}$/.test(p[0])&&typeof p[1]==='string'&&p[1].trim()&&p[1].length<=90))
- let records={},bound,busy=false,loaded=0
+ let records={},bound,loaded=0,inFlight,queued
  function read(key){
   const g=fixtures.get(key)
   const r=records[key]
@@ -148,12 +148,25 @@
   }
   return result
  }
- async function tick(force=false){
-  if(busy||document.hidden)return
+ function tick(force=false){
+  if(document.hidden)return
+  if(inFlight){
+   if(force!==true)return inFlight
+   // A reconnect or explicit refresh during a mirror lookup must not be lost.
+   // Collapse concurrent requests into one follow-up and wait for its result.
+   if(!queued){
+    const follow=()=>{queued=null;return tick(true)}
+    queued=inFlight.then(follow,follow)
+   }
+   return queued
+  }
+  inFlight=Promise.resolve().then(()=>loadSnapshot(force)).finally(()=>{inFlight=null})
+  return inFlight
+ }
+ async function loadSnapshot(force){
   update()
   const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
   if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
-  busy=true
   const notice=document.getElementById('match-warning55')
   const health=data=>window.ccMatchHealth?.inspect(data,fixtures)
   let fresh=false
@@ -201,7 +214,6 @@
    }
    update()
   }finally{
-   busy=false
    if(notice){
     notice.hidden=fresh
     if(!fresh){

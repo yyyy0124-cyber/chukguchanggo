@@ -77,8 +77,35 @@ with sync_playwright() as pw:
     assert 'LIVE' in tiles.inner_text() and '19:18' in tiles.inner_text()
     advance(130)
     final=dict(row,state='post',score=[2,1],checked='2030-04-03T21:08+09:00')
+    # Hold the previous live response while a reconnect and two manual
+    # refreshes overlap. The second load must observe the new final score.
+    p.evaluate("""async()=>{
+        await ccLineups.refresh()
+        const real=window.fetch
+        let resume
+        const gate=new Promise(resolve=>{resume=resolve})
+        window.resumeFeed=resume
+        window.feedLoads=0
+        window.fetch=async (url,options)=>{
+            if(!String(url).includes('raw.githubusercontent.com/') ||
+               !String(url).includes('/pulse/lineups.json')) return real(url,options)
+            const first=++window.feedLoads===1
+            const response=await real(url,options)
+            if(first){window.heldFeed=true;await gate}
+            return response
+        }
+        window.restoreFetch=()=>{window.fetch=real}
+        window.dispatchEvent(new Event('online'))
+    }""")
+    p.wait_for_function('window.heldFeed===true')
     feed[key]=final
-    refresh()
+    p.evaluate("""async()=>{
+        const requests=[ccLineups.refresh(),ccLineups.refresh()]
+        resumeFeed()
+        await Promise.all(requests)
+        restoreFetch()
+    }""")
+    assert p.evaluate('window.feedLoads')==2
     assert '종료' in tiles.inner_text() and '2 – 1' in tiles.inner_text()
     feed[key]=dict(row,checked='2030-04-03T21:09+09:00')
     refresh()
