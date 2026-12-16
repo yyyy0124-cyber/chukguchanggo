@@ -58,6 +58,9 @@ if __name__=='__main__':
     try:
         import domestic
         domestic.run()
+        if domestic.OUT.exists():
+            import cup_reports
+            cup_reports.update(read(domestic.OUT))
     except Exception as exc:
         print('::warning::Domestic cup snapshots retained',str(exc)[:100])
     run()

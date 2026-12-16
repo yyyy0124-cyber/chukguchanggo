@@ -4,6 +4,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
+from cup_reports import outcome
 from update_leagues import KST, MAP, CUP_NAMES, compact, page, stamp
 
 CUPS = (132, 133, 138, 209, 141, 134, 9551)
@@ -17,7 +18,8 @@ def parse(key, data, names, previous):
         raise ValueError('wrong cup or season')
     if season < previous.get('season', ''):
         raise ValueError('old season')
-    teams, games = {}, {}
+    teams, games, decisions = {}, {}, {}
+    logged=False
     for m in data['fixtures']['allMatches']:
         status = m.get('status') or {}
         if status.get('cancelled') or status.get('postponed') or not status.get('utcTime'):
@@ -43,6 +45,12 @@ def parse(key, data, names, previous):
         if not re.fullmatch(r'/matches/[a-zA-Z0-9/-]+#'+mid, url):
             url = ''
         stage = str(m.get('roundName') or m.get('round') or '')[:48]
+        if score:
+            info = outcome(status,pair)
+            if info:decisions[mid]=info
+            if score.split('-')[0]==score.split('-')[1] and not logged:
+                logged=True
+                print('Cup draw',key,mid,compact(status)[:450],compact(pair[0])[:220])
         games[mid] = [time,a,b,score,mid,stage,url]
     if not games:
         raise ValueError('no dated fixtures')
@@ -51,7 +59,9 @@ def parse(key, data, names, previous):
             mid = row[4]
             if row[3] and (mid not in games or games[mid][1:4] != row[1:4]):
                 raise ValueError('missing or changed final score '+mid)
-    return dict(season=season, teams=teams, games=sorted(games.values()))
+        for mid,decision in previous.get('decisions',{}).items():
+            decisions[mid]={**decision,**decisions.get(mid,{})}
+    return dict(season=season, teams=teams, games=sorted(games.values()),decisions=decisions)
 
 
 def run(fetch=page):
@@ -64,7 +74,7 @@ def run(fetch=page):
         data = fetch('/leagues/'+key+'/overview','l'+key)
         return parse(key, data, names, old.get(key,{}))
     with cf.ThreadPoolExecutor(3) as pool:
-        jobs = {k:pool.submit(collect,k) for k in map(str,CUPS) if old.get(k,{}).get('checked','') < now}
+        jobs = {k:pool.submit(collect,k) for k in map(str,CUPS) if old.get(k,{}).get('checked','') < now or 'decisions' not in old[k]}
         for key, job in jobs.items():
             try:
                 fresh = job.result()

@@ -16,5 +16,12 @@ class CupTests(unittest.TestCase):
         self.assertRaises(ValueError,read,snapshot)
         self.assertRaises(ValueError,parse,'133',data,{},{})
 
+    def test_knockout(self):
+        from cup_reports import outcome, pair
+        self.assertEqual(outcome(dict(reason=dict(short="AET")),[]),dict(extra=True))
+        self.assertEqual(outcome(dict(scoreStr="1 - 1"),[dict(penScore=4),dict(penScore=3)]),dict(shootout=True,pens=[4,3]))
+        self.assertEqual(outcome(dict(scoreStr="1 - 1"),[]),{})
+        self.assertIsNone(pair("1 - 1 (4-3)"))
+
 if __name__ == '__main__':
     unittest.main()
