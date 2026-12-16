@@ -43,8 +43,25 @@ MARKET = {k for k in SOURCES if k == 'market' or k.startswith('market_')}
 
 def due(wire, now):
     # A transfer sweep must never hide a missed general feed.
-    return any(now - (wire.get('sources', {}).get(k, {}).get('lastOK') or 0) >= INTERVAL
-               for k in SOURCES)
+    for key in SOURCES:
+        source = wire.get('sources', {}).get(key, {})
+        if now - (source.get('lastOK') or 0) < INTERVAL:
+            continue
+        # A single unavailable publisher should not cause a full crawl every five minutes.
+        if now - (source.get('lastAttempt') or 0) >= INTERVAL // 2:
+            return True
+    return False
+
+
+def recovery_plan(before, now, event, schedule, args):
+    backup = '--backup' in args
+    watchdog = '--watchdog' in args
+    regular = now - (before.get('lastScheduled') or 0) < INTERVAL
+    scope = mode(before, now, schedule, backup or watchdog or '--if-due' in args)
+    if regular and scope == 'skip' and backup:
+        return 'stop', False
+    watch = not backup and event != 'schedule' and (not regular or due(before, now))
+    return scope, watch
 
 
 def mode(before, now, schedule, recovery=False):
@@ -184,7 +201,7 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=(), 
             continue
         ok = k in results
         samples = (prev.get('samples',[])+[int(ok)])[-48:]
-        sources[k] = dict(name=name, ok=ok, lastOK=now if ok else prev.get('lastOK'),
+        sources[k] = dict(name=name, ok=ok, lastAttempt=now, lastOK=now if ok else prev.get('lastOK'),
                           samples=samples, count=counts[k], retries=int(k in errors),
                           error=None if ok else errors.get(k))
         print(k, 'OK' if ok else errors.get(k), counts[k], 'retry' if k in errors else '')
@@ -248,18 +265,19 @@ def main():
     now = int(time.time()*1000)
     backup = '--backup' in sys.argv
     event = 'backup' if backup else os.getenv('GITHUB_EVENT_NAME','local')
-    scope = mode(before, now, os.getenv('CC_SCHEDULE'), backup or '--if-due' in sys.argv)
-    regular = now - (before.get('lastScheduled') or 0) < INTERVAL
-    if backup and regular and scope == 'skip':
+    scope, watch = recovery_plan(before, now, event, os.getenv('CC_SCHEDULE'), sys.argv)
+    if scope == 'stop':
         print('Scheduled full collection resumed.')
         return 3
-    if not backup and event != 'schedule' and not regular and os.getenv('GITHUB_OUTPUT'):
+    if watch and os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             print('watch=true', file=f)
     if scope == 'skip':
         print('Sources updated in the last 30 minutes. No write.')
         return 0
     wire = refresh(before, now, scope, event, direct=published())
+    if '--watchdog' in sys.argv:
+        wire['recovery'] = 'watchdog'
     wire['quality'] = quality = audit(wire['rows'])
     print('Quality audit', quality['checked'], 'categories', quality['category'],
           'name candidates', quality['names'], 'publishers', quality['outlets'])

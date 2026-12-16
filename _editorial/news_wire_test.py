@@ -2,6 +2,32 @@ import unittest
 import news_wire as w
 
 class Collector(unittest.TestCase):
+    def test_watchdog_handoff_and_scheduled_recovery(self):
+        now = 1800000000000
+        wire = dict(sources={k:dict(lastOK=now) for k in w.SOURCES})
+        def plan(elapsed, flag='--watchdog'):
+            return w.recovery_plan(wire, now+elapsed, 'push', None, [flag])
+        # A fresh snapshot can still need a successor when the previous window expires.
+        self.assertEqual(plan(0), ('skip', True))
+        self.assertEqual(plan(w.INTERVAL-1, '--backup'), ('skip', False))
+        self.assertEqual(plan(w.INTERVAL), ('full', True))
+        self.assertEqual(plan(w.INTERVAL, '--backup'), ('full', False))
+        wire['lastScheduled'] = now
+        self.assertEqual(plan(0), ('skip', False))
+        self.assertEqual(plan(0, '--backup'), ('stop', False))
+        self.assertEqual(plan(w.INTERVAL), ('full', True))
+        self.assertEqual(w.recovery_plan(wire,now+w.HOUR,'schedule','11,41 * * * *',[]),
+                         ('full',False))
+
+    def test_partial_outage_backoff_does_not_delay_other_sources(self):
+        now = 1800000000000
+        wire = dict(sources={k:dict(lastOK=now) for k in w.SOURCES})
+        wire['sources']['yna'] = dict(lastOK=None, lastAttempt=now, ok=False)
+        self.assertFalse(w.due(wire, now+5*60000))
+        self.assertTrue(w.due(wire, now+15*60000))
+        wire['sources']['world']['lastOK'] = now-w.INTERVAL
+        self.assertTrue(w.due(wire, now))
+
     def test_due_uses_each_source_and_promotes_late_market_slot(self):
         now = 1800000000000
         old = dict(at=now, sources={k:dict(lastOK=now) for k in w.SOURCES})

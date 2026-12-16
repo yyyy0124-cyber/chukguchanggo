@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, preflight/site]
-    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json']
+    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json']
 permissions:
   contents: write
 jobs:
@@ -39,14 +39,17 @@ jobs:
           CC_SCHEDULE: ${{ github.event.schedule }}
           BEFORE: ${{ github.event.before }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" == "$(git rev-parse HEAD^)" ]] &&
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main &&
+                "${{ github.event.head_commit.message == 'Request football news recovery' }}" == true ]]; then
+            bash _editorial/publish_news.sh --watchdog
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" == "$(git rev-parse HEAD^)" ]] &&
              git diff --quiet HEAD^ HEAD -- .github/workflows/news.yml _editorial/news_wire*.py _editorial/publish_news.sh news-filters.js; then
             bash _editorial/publish_news.sh --if-due
           else
             bash _editorial/publish_news.sh
           fi
 
-  # Bounded bridge across missed cron runs. Never lock out the normal collector.
+  # A single pending successor can take over when cron is still absent.
   news-window:
     needs: collect
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.collect.outputs.watch == 'true' }}
@@ -71,10 +74,12 @@ jobs:
           failures=0
           while (( SECONDS < deadline )); do
             next=$((SECONDS+300))
-            git fetch --no-tags --depth=1 origin main
-            git checkout --detach FETCH_HEAD
             rc=0
-            bash _editorial/publish_news.sh --backup || rc=$?
+            if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then
+              bash _editorial/publish_news.sh --backup || rc=$?
+            else
+              rc=1
+            fi
             if (( rc == 3 )); then exit 0; fi
             if (( rc != 0 )); then
               git restore --staged --worktree -- news/wire.json
