@@ -26,7 +26,8 @@ test('each match uses its own check time, independent of report and freshest fix
  assert.equal(s.oldest,Date.parse(offset(-21)))
  assert.equal(s.late.join(','),'1')
  assert.ok(s.reasons.length)
- assert.equal(inspect({1:game(20)},[],now).problem,false)
+ assert.equal(inspect({1:game(14)},[],now).problem,false)
+ assert.equal(inspect({1:game(15)},[],now).problem,true)
 })
 test('KST kickoff window includes two hours before kickoff and five hours after',()=>{
  const fixtures=[['1',[t,0,0,'']]]

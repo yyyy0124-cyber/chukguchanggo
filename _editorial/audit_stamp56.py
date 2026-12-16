@@ -12,9 +12,10 @@ def snapshot(report, old, trigger):
     scheduled = old.get('scheduledAt')
     first_or_due = trigger == 'schedule' and elapsed(scheduled) >= 360
     changed = any(value != old.get(key) for key, value in report.items() if key != 'at')
-    if not changed and not first_or_due and elapsed(old.get('at')) < 360 and 'trigger' in old:
+    # Backup audits are only invoked for a changed live match snapshot.
+    if trigger not in ('backup','standby') and not changed and not first_or_due and elapsed(old.get('at')) < 360 and 'trigger' in old:
         return None
-    result = dict(report, trigger=trigger if trigger in ('schedule','push','workflow_dispatch') else 'other')
+    result = dict(report, trigger=trigger if trigger in ('schedule','push','workflow_dispatch','backup','standby') else 'other')
     if trigger == 'schedule':
         result['scheduledAt'] = report['at']
     elif elapsed(scheduled) != float('inf'):

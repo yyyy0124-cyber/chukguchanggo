@@ -24,4 +24,13 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(snapshot(newer,old,'schedule')['scheduledAt'],newer['at'])
         self.assertTrue(snapshot(dict(self.current,flags=[['late','1']]),old,'schedule'))
 
+    def test_live_backups_have_their_own_timestamp(self):
+        old=snapshot(self.current,{},'schedule')
+        for mode in ('backup','standby'):
+            report=dict(self.current,at='2026-12-15T19:05+09:00')
+            updated=snapshot(report,old,mode)
+            self.assertEqual(updated['at'],report['at'])
+            self.assertEqual(updated['trigger'],mode)
+            self.assertEqual(updated['scheduledAt'],old['scheduledAt'])
+
 if __name__=='__main__':unittest.main()

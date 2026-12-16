@@ -67,6 +67,8 @@ jobs:
             _editorial
             news
             players
+            pulse
+            teams
             tests
       - name: Recover overdue sources until scheduled collection resumes
         run: |
@@ -94,6 +96,12 @@ jobs:
               fi
             else
               failures=0
+              # The runner is already awake every five minutes. Only check
+              # open, overdue fixtures, with a separate timeout and commit.
+              if ! timeout 120 bash _editorial/refresh_open_matches.sh standby; then
+                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json || true
+                echo '::warning::Match standby check missed. News collection continues.'
+              fi
             fi
             if (( next >= deadline )); then break; fi
             if (( next > SECONDS )); then sleep "$((next-SECONDS))"; fi

@@ -195,7 +195,10 @@ def fetch(k,g,players,previous):
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
         raise ValueError('Unexpected match URL')
     rec=parse(k,g,page(g[4],'m'+k),players)
-    if not rec:return None
+    if not rec:
+        if previous and previous.get('state')=='post':
+            raise ValueError('Cannot withdraw a verified final result')
+        return None
     if previous:
         if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
             raise ValueError('Regressed match state')
@@ -215,7 +218,10 @@ def fetch(k,g,players,previous):
     return rec
 
 def age(now,iso):
-    return (now-datetime.fromisoformat(iso)).total_seconds()/60 if iso else 999999
+    try:
+        return (now-datetime.fromisoformat(iso)).total_seconds()/60
+    except (TypeError,ValueError):
+        return 999999
 
 def active_game(now, game):
     return -120 <= (now-moment(game[0])).total_seconds()/60 <= 300
@@ -245,10 +251,10 @@ def audit(now,games,result,fail,players,due,errors):
                   row.get('state','–'),'XI',bool(row.get('l')),'snapshot',row.get('checked','–'))
         if not rec:missing.append(k);continue
         if rec.get('state')=='post':continue
-        if age(now,rec.get('checked'))>20:late.append(k)
+        if not 0<=age(now,rec.get('checked'))<15:late.append(k)
         if mins>=20 and rec.get('state')=='pre':overdue.append(k)
         if -20<=mins<=150 and not rec.get('l'):incomplete.append(k)
-    report={'경기 누락':missing,'20분 초과':late,'시작 확인 대기':overdue,'명단 미제공':incomplete,'재시도':list(fail),'선수 조회 오류':errors}
+    report={'경기 누락':missing,'15분 이상 지연':late,'시작 확인 대기':overdue,'명단 미제공':incomplete,'재시도':list(fail),'선수 조회 오류':errors}
     lines=['## 축구창고 경기 수집',now.strftime('%Y-%m-%d %H:%M KST')+' · '+os.getenv('GITHUB_EVENT_NAME','local'),
            f'대상 선수 {len(players)}명 · 전체 일정 {len(games)}경기 · 이번 조회 {len(due)}경기','', '| 점검 | 건수 | 대상 ID |','|---|---:|---|']
     for label,keys in report.items():
@@ -328,7 +334,10 @@ def run(now=None,only=None):
         prev=old.get(k)
         if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
         else:prev=None
-        if only is not None and prev and (prev.get('state')=='post' or 0<=age(now,prev.get('checked'))<5):continue
+        if only is not None and prev:
+            checked=age(now,prev.get('checked'))
+            kickoff=prev.get('state')=='pre' and 0<=delta<checked
+            if prev.get('state')=='post' or (0<=checked<5 and not kickoff):continue
         if not -4320<=delta<=5760:continue
         if not prev and delta>4320:continue
         elapsed=age(now,(prev or {}).get('checked') or (prev or {}).get('at'))
@@ -336,7 +345,7 @@ def run(now=None,only=None):
             if delta>1440 or elapsed<180:continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
-        if k in retry and age(now,retry[k])<retry_delay(now,g):
+        if k in retry and 0<=age(now,retry[k])<retry_delay(now,g):
             fail[k]=retry[k];continue
         due[k]=g
     def load(k,g):
@@ -366,7 +375,7 @@ def run(now=None,only=None):
                 if r.get('xiChecked'):r['at']=r['xiChecked']
                 elif previous.get('l')==r.get('l') and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
                 else:r['at']=at
-                if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<10:
+                if -120<=delta<0 and r['state']=='pre' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and 0<=age(now,previous['checked'])<5:
                     continue
                 # A later statistics refresh must not reset the spoiler window.
                 if r['state']=='post':

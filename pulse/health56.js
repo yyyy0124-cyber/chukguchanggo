@@ -33,7 +33,7 @@ window.ccMatchHealth=(()=>{
       if(r.state==='post')continue;
       const at=Date.parse(r.checked);
       active.push({id,at});
-      if(!Number.isFinite(at)||at>now+minute||now-at>20*minute)late.push(id);
+      if(!Number.isFinite(at)||at>now+minute||now-at>=15*minute)late.push(id);
     }
     const oldest=active.length?Math.min(...active.map(a=>a.at)):NaN;
     return {active,oldest,late,missing,overdue,invalid,next,

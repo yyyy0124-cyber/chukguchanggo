@@ -24,7 +24,8 @@ class MatchTests(unittest.TestCase):
         rows={k:dict(t=v[0],a=v[1],b=v[2],c=v[3],state='pre',checked='2026-12-16T18:00+09:00') for k,v in games.items()}
         def test(time,trigger='backup'):
             return check(moment('2026-12-16T'+time),games,rows,trigger)
-        self.assertEqual(test('17:29'),'closed')
+        self.assertEqual(test('16:59'),'closed')
+        self.assertEqual(test('17:00'),'collect')
         self.assertEqual(test('18:04'),'fresh')
         self.assertEqual(test('18:05'),'collect')
         self.assertEqual(test('18:05','schedule'),'fresh')
@@ -37,6 +38,76 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(test('21:31'),'collect')
         rows['2']['state']='post'
         self.assertEqual(test('20:56'),'closed')
+
+    def test_overnight_standby_and_extra_time(self):
+        from matchday import moment
+        from match_window import check
+        game=['2026-12-17T05:00','474525','9906','x138','',[]]
+        row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='pre')
+        def tick(time):
+            return check(moment('2026-12-17T'+time),{'1':game},{'1':row},'standby')
+        self.assertEqual(tick('02:59'),'closed')
+        self.assertEqual(tick('03:00'),'collect')
+        row['checked']='2026-12-17T04:59+09:00'
+        self.assertEqual(tick('04:59'),'fresh')
+        self.assertEqual(tick('05:00'),'collect')
+        row['state']='in'
+        self.assertEqual(tick('05:03'),'fresh')
+        self.assertEqual(tick('05:04'),'collect')
+        for stamp in (None,'not-a-date','2026-12-17T05:20+09:00'):
+            row['checked']=stamp
+            self.assertEqual(tick('05:09'),'collect')
+        row['checked']='2026-12-17T07:52+09:00'
+        self.assertEqual(tick('08:05'),'collect')
+        game[5]=[1,2]
+        self.assertEqual(tick('08:06'),'collect')
+        row['state']='post'
+        self.assertEqual(tick('08:07'),'closed')
+        game[5]=[]
+        row['t']='2026-12-16T05:00'
+        self.assertEqual(tick('05:10'),'collect')
+        row['state']='in'
+        row['t']=game[0]
+        self.assertEqual(tick('10:01'),'closed')
+
+    def test_standby_updates_only_the_due_match_and_preserves_final(self):
+        import matchday as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        key='99988007001'
+        game=['2030-06-01T05:00','474525','9906','x138','/matches/example#'+key,[],
+              ['Arosa SC','Atletico Madrid'],'Copa del Rey']
+        meta=dict(extra={key:game},form={},retry={},discovered='2030-06-01T02:00+09:00')
+        row=dict(t=game[0],a=game[1],b=game[2],c=game[3],kr=[],complete=True,
+                 state='pre',score=[],checked='2030-06-01T04:59+09:00')
+        other=dict(row,state='post',score=[2,0])
+        def load(now):
+            return m.run(m.moment('2030-06-01T'+now),only={key})
+        with TemporaryDirectory() as folder, patch.object(m,'TARGET',m.Path(folder)/'feed.json'), \
+             patch.object(m,'fetch') as get, patch.object(m,'roster',return_value={'9':['A','9906','Team','a']}), \
+             patch('builtins.print'), patch.dict('os.environ',{'GITHUB_STEP_SUMMARY':''}):
+            m.TARGET.write_text(m.compact({key:row,'99988007002':other,'_meta':meta}))
+            get.return_value=dict(row,state='in',score=[0,0])
+            self.assertEqual(load('05:00')[key]['state'],'in')
+            get.return_value=dict(row,state='in',score=[0,1])
+            self.assertEqual(load('05:02')[key]['score'],[0,0])
+            self.assertEqual(load('05:05')[key]['score'],[0,1])
+            get.return_value=dict(row,state='post',score=[1,2])
+            self.assertEqual(load('07:50')[key]['state'],'post')
+            data=load('07:55')
+            self.assertEqual(get.call_count,3)
+            self.assertEqual(data[key]['finishedAt'],'2030-06-01T07:50+09:00')
+            self.assertEqual(data['99988007002'],other)
+            self.assertEqual(data['_meta'],meta)
+
+    def test_verified_final_is_not_erased_by_withdrawal(self):
+        from matchday import fetch
+        from unittest.mock import patch
+        g=['2026-12-15T18:00','1','2','x7','/matches/example#3',[]]
+        with patch('matchday.page',return_value={}), patch('matchday.parse',return_value=None):
+            self.assertIsNone(fetch('3',g,{},dict(state='pre')))
+            with self.assertRaisesRegex(ValueError,'verified final'):
+                fetch('3',g,{},dict(state='post',score=[2,1]))
 
     def test_j1_lineup_requires_review_and_same_match(self):
         from lineups import reviewed_j1,moment
@@ -96,7 +167,7 @@ class MatchTests(unittest.TestCase):
         with patch.dict('os.environ',{'GITHUB_STEP_SUMMARY':''}), patch('builtins.print'):
             report=audit(now,games,data,{},[],[],[])
         self.assertEqual(report["경기 누락"],["3"])
-        self.assertEqual(report["20분 초과"],["1"])
+        self.assertEqual(report["15분 이상 지연"],["1"])
 
     def test_consistency(self):
         from check41 import check,read

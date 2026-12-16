@@ -14,7 +14,7 @@
   const clock=ccData55.clock;
   function match(q,feed,days){
     const s=ccMatchHealth.report(q,feed,days);
-    const trigger={push:'변경 후 점검',schedule:'예약 점검',workflow_dispatch:'수동 점검'}[q.trigger];
+    const trigger={push:'변경 후 점검',schedule:'예약 점검',workflow_dispatch:'수동 점검',backup:'경기 보조 점검',standby:'경기 예비 점검'}[q.trigger];
     const scheduled=Date.parse(q.scheduledAt);
     const hasTime=Number.isFinite(scheduled)&&scheduled<=s.at;
     const waiting=!s.active.length&&!s.problem;

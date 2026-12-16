@@ -3,25 +3,36 @@ from datetime import datetime
 import os
 from matchday import KST, TARGET, age, fixtures, moment, read, run
 
+def same_match(row, game):
+    return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
+
 def window(now, games, data):
     for key,g in games.items():
         r=data.get(key,{})
-        if g[5] or r.get('state')=='post':continue
+        if not same_match(r,g):r={}
+        if r.get('state')=='post':continue
+        # A table can receive the final score before the live record does.
+        if g[5] and not r:continue
         elapsed=(now-moment(g[0])).total_seconds()/60
-        if -90<=elapsed<=150 or (r.get('state')=='in' and 150<elapsed<=180):
+        if -120<=elapsed<=150 or (150<elapsed<=300 and (r.get('state')=='in' or g[5])):
             yield key
+
+def needs_update(now, game, row, limit):
+    if not same_match(row,game):return True
+    mins=age(now,row.get('checked'))
+    if mins<0 or mins>=limit:return True
+    # A recent check made just before kickoff cannot confirm that play started.
+    return (row.get('state')=='pre' and now>=moment(game[0]) and
+            mins>(now-moment(game[0])).total_seconds()/60)
 
 def check(now, games, data, trigger):
     active=list(window(now,games,data))
     def stale(k,limit):
-        row=data.get(k,{})
-        if tuple(row.get(x) for x in ('t','a','b','c'))!=tuple(games[k][:4]):return True
-        mins=age(now,row.get('checked'))
-        return mins<0 or mins>=limit
+        return needs_update(now,games[k],data.get(k,{}),limit)
     if not active:return 'closed'
-    if trigger=='backup':
+    if trigger in ('backup','standby'):
         return 'collect' if any(stale(k,5) for k in active) else 'fresh'
-    # A scheduled visit normally arrives within 5 min (10 for unchanged pregame data).
+    # A scheduled visit normally arrives within five minutes.
     if trigger=='schedule' and not any(stale(k,15) for k in active):return 'fresh'
     return 'watch'
 
@@ -30,10 +41,13 @@ def main():
     data=read(TARGET)
     games=fixtures()
     for key,g in data['_meta'].get('extra',{}).items():games.setdefault(key,g)
-    action=check(now,games,data,os.getenv('GITHUB_EVENT_NAME','local'))
+    trigger=os.getenv('GITHUB_EVENT_NAME','local')
+    action=check(now,games,data,trigger)
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
-    if action=='collect':run(now,only=set(window(now,games,data)))
-    if action=='closed' and os.getenv('GITHUB_EVENT_NAME')=='backup':return 3
+    if action=='collect':
+        due={k for k in window(now,games,data) if needs_update(now,games[k],data.get(k,{}),5)}
+        run(now,only=due)
+    if action=='closed' and trigger=='backup':return 3
     if action=='watch' and os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('watch=true\n')
     return 0

@@ -1,36 +1,40 @@
 name: Match centre and starting elevens
 on:
   schedule:
-    - cron: '3-58/5 * * * *'
+    - cron: '2-57/5 * * * *'
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, preflight/site]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:
   collect:
     concurrency:
-      group: starting-lineups
+      group: starting-lineups-${{ github.ref }}
       cancel-in-progress: false
     outputs:
       watch: ${{ steps.window.outputs.watch }}
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/preflight/site'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
-          persist-credentials: true
+          ref: ${{ github.ref }}
+          persist-credentials: ${{ github.ref == 'refs/heads/main' }}
           sparse-checkout: |
             _editorial
             pulse
             players
             teams
       - run: python3 -B _editorial/matchday_test.py
+      - run: bash -n _editorial/refresh_open_matches.sh
+      - name: Exercise standby without publishing
+        if: github.ref == 'refs/heads/preflight/site'
+        run: bash _editorial/refresh_open_matches.sh standby
       - name: Record trigger and collection time
         run: |
           echo "실행 유형 $GITHUB_EVENT_NAME · $(TZ=Asia/Seoul date '+%F %R') 한국시간" >> "$GITHUB_STEP_SUMMARY"
@@ -50,7 +54,7 @@ jobs:
       - name: Audit scores, times and player registration
         run: python3 -B _editorial/check41.py
       - name: Save verified changes
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
           git add -- pulse/lineups.json pulse/quality41.json
@@ -62,7 +66,7 @@ jobs:
           git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
 
       - name: Update club records when a new day begins
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
           python3 -B _editorial/clubs41.py
@@ -81,7 +85,7 @@ jobs:
       group: match-window-backup
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 215
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -95,36 +99,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          deadline=$((SECONDS+12000))
+          deadline=$((SECONDS+20400))
           failures=0
           while (( SECONDS < deadline )); do
             next=$((SECONDS+300))
-            git fetch --no-tags --depth=1 origin main
-            git checkout --detach FETCH_HEAD
             rc=0
-            GITHUB_EVENT_NAME=backup python3 -B _editorial/match_window.py || rc=$?
+            if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then
+              timeout 210 bash _editorial/refresh_open_matches.sh backup || rc=$?
+            else
+              rc=1
+            fi
             if (( rc == 3 )); then exit 0; fi
             if (( rc != 0 )); then
-              git restore --worktree -- pulse/lineups.json
+              git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json
               failures=$((failures+1))
               echo '::warning::Backup feed unavailable. Verified data retained.'
-              if (( failures >= 3 )); then exit 1; fi
+              if (( failures >= 3 )); then echo '::warning::Multiple missed match checks. Retrying in five minutes.'; fi
             else
               failures=0
-              if ! git diff --quiet -- pulse/lineups.json; then
-                GITHUB_EVENT_NAME=backup python3 -B _editorial/check41.py
-                git add -- pulse/lineups.json pulse/quality41.json
-                git commit -m 'Refresh active matches during a scheduling gap'
-                # Never rebase or force a snapshot across a newer match update.
-                if ! git push origin HEAD:main; then
-                  git fetch --no-tags --depth=1 origin main
-                  if test "$(git rev-parse HEAD^)" = "$(git rev-parse FETCH_HEAD)"; then exit 1; fi
-                  echo '::warning::Concurrent update. Recheck latest main on next pass.'
-                fi
-              fi
             fi
             if (( next >= deadline )); then break; fi
             if (( next > SECONDS )); then sleep "$((next-SECONDS))"; fi
           done
+          if (( failures > 0 )); then exit 1; fi

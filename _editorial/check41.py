@@ -89,7 +89,7 @@ def check(now=None):
         if g[1]==g[2] or not all(clubids(g)):warn('홈·원정 매핑',k)
         if g[5] and list(map(int,re.findall(r'\d+',str(g[5]))[:2]))!=r['score']:warn('최종 점수 불일치',k)
         if r['state']!='pre' and (not r['complete'] or len(r['score'])!=2 or any(type(n)!=int or not 0<=n<100 for n in r['score'])):warn('점수·득점 기록 대조',k)
-        if r['state']!='post' and -120<=minutes<=300 and age(now,r.get('checked'))>20:warn('20분 이상 갱신 지연',k)
+        if r['state']!='post' and -120<=minutes<=300 and not 0<=age(now,r.get('checked'))<15:warn('15분 이상 갱신 지연',k)
         if minutes>20 and r['state']=='pre':warn('경기 시작 미확인',k)
         if minutes>300 and r['state']=='in':warn('종료 미확인',k)
         for row in r['stats']:

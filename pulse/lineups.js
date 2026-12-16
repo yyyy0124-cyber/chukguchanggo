@@ -171,7 +171,9 @@
    const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main'
    const stale=data=>[...fixtures].some(([id,g])=>near(g)&&!data[id])||Object.entries(data).some(([k,r])=>{
     const elapsed=delta([r?.t])
-    return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-80&&elapsed<=210&&Date.now()-Date.parse(r.checked)>600000
+    const age=Date.now()-Date.parse(r?.checked)
+    return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-120&&elapsed<=300&&
+      (!Number.isFinite(age)||age< -60000||age>=15*60000)
    })
    const sources=[origin+'?m='+bucket,'/pulse/lineups.json']
    let last=0
@@ -187,7 +189,7 @@
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
      const snapshot=combine(data)
      if(!Object.keys(snapshot).some(k=>/^\d+$/.test(k)))continue
-     fresh=!(health(snapshot)?.problem??(urgent&&stale(snapshot)))
+     fresh=!(health(snapshot)?.problem??stale(snapshot))
      records=snapshot
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
      loaded=Date.now()
@@ -233,6 +235,7 @@
  }
  window.ccLineups={stamp,scheduled,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
+ window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)
  setInterval(tick,30000)
  window.ccLineups.ready=tick()
