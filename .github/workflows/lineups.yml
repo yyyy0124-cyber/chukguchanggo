@@ -7,7 +7,7 @@ on:
     branches: [main]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/match_window.py', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:

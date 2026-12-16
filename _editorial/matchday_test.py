@@ -38,6 +38,23 @@ class MatchTests(unittest.TestCase):
         rows['2']['state']='post'
         self.assertEqual(test('20:56'),'closed')
 
+    def test_j1_lineup_requires_review_and_same_match(self):
+        from lineups import reviewed_j1,moment
+        from copy import deepcopy
+        g=['2026-12-16T19:00','6582','8699','223']
+        row=dict(kickoff=g[0],home=g[1],away=g[2],url='https://www.jleague.jp/match/j1/2026/121602/',
+                 checked='2026-12-16T18:02+09:00',starters=[[[str(i),side+str(i)] for i in range(1,12)] for side in 'AB'])
+        def check(r):return reviewed_j1('1',g,moment('2026-12-16T18:05'),{'1':r})
+        self.assertTrue(check(row))
+        for change in [dict(away='3'),dict(home='8699',away='6582'),dict(kickoff='2026-12-16T18:00'),
+                       dict(url=row['url'].replace('121602','121502')),dict(url='https://example.org/'),
+                       dict(checked='2026-12-16T18:10+09:00'),dict(checked='2026-12-15T18:01+09:00')]:
+            self.assertIsNone(check(dict(row,**change)))
+        dup=deepcopy(row);dup['starters'][1][3]=dup['starters'][1][4]
+        self.assertIsNone(check(dup))
+        dup['starters'][1].pop()
+        self.assertIsNone(check(dup))
+
     def test_starting_eleven_validation(self):
         from copy import deepcopy
         from lineups import extract

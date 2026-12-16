@@ -69,7 +69,7 @@
    }
    return
   }
-  const signature=JSON.stringify([r.l,r.source,r.state])
+  const signature=JSON.stringify([r.l,r.source,r.state,r.xiUrl,r.at])
   if(signature===bound.signature)return
   bound.signature=signature
   document.getElementById('expected34')?.remove()
@@ -85,7 +85,15 @@
   }
   const time=stamp(r.at)
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
-  panel.replaceChildren(node('h2','선발 명단'),node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · '+r.source+' · '+time,'stamp37'),list)
+  const official=r.c==='223'&&/^https:\/\/www\.jleague\.jp\/match\/j1\/\d{4}\/\d{6}\/$/.test(r.xiUrl)
+  const info=node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · ','stamp37')
+  if(official){
+   const link=node('a','J리그 공식 발표 ↗')
+   link.href=r.xiUrl;link.target='_blank';link.rel='noopener noreferrer'
+   info.append(link)
+  }else info.append(r.source)
+  info.append(' · '+time)
+  panel.replaceChildren(node('h2','선발 명단'),info,list)
   window.ccField36?.(panel,r.l,names)
   if(tab==='1')panel.querySelector('.switch36 [data-side="1"]')?.click()
   if(!document.querySelector('.link37')){
@@ -136,7 +144,7 @@
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
     result[key]=prev;continue
    }
-   if(valid(prev.l)&&!valid(next.l))result[key]={...next,l:prev.l,at:prev.at}
+   if(valid(prev.l)&&!valid(next.l))result[key]={...next,l:prev.l,at:prev.at,xiUrl:prev.xiUrl,xiChecked:prev.xiChecked}
   }
   return result
  }

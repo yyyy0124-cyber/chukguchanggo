@@ -4,7 +4,7 @@ import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
 import json, math, os, re, sys, time
-from lineups import CUPS, TEAM_IDS, TARGET, fixtures, extract, moment
+from lineups import CUPS, TEAM_IDS, TARGET, fixtures, extract, moment, reviewed_j1
 from update_leagues import CODES, KST, compact, page, stamp
 
 SIDES = ('homeTeam','awayTeam')
@@ -201,6 +201,8 @@ def fetch(k,g,players,previous):
             raise ValueError('Regressed match state')
         if 'l' in previous and not rec.get('l'):
             rec['l']=previous['l']
+            if previous.get('xiUrl'):
+                rec.update(xiUrl=previous['xiUrl'],xiChecked=previous.get('xiChecked'))
             prior={x[1]:x for x in previous.get('kr',[])}
             for x in rec['kr']:
                 if x[5] in ('출전 미확인','명단 대기') and x[1] in prior:
@@ -356,7 +358,13 @@ def run(now=None,only=None):
                 if r['state']=='pre' and delta>20:raise ValueError('Waiting for kickoff update')
                 if r['state']=='in' and delta>300:raise ValueError('Stale live status')
                 if not r['complete']:print('::warning::Unconfirmed goal log',k)
-                if previous.get('l')==r.get('l') and previous.get('at'):r['at']=previous['at']
+                if g[3]=='223' and (not r.get('l') or r.get('xiUrl')):
+                    official=reviewed_j1(k,g,now)
+                    if official:r.update(official)
+                    elif r.get('xiUrl'):
+                        for field in ('l','xiUrl','xiChecked'):r.pop(field,None)
+                if r.get('xiChecked'):r['at']=r['xiChecked']
+                elif previous.get('l')==r.get('l') and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
                 else:r['at']=at
                 if -120<=delta<=300 and previous.get('state')!='post' and r['state']!='in' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and age(now,previous['checked'])<10:
                     continue
@@ -379,7 +387,8 @@ def run(now=None,only=None):
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
     audit(now,games,result,fail,players,due,errors)
-    if original!=compact(result):
+    # Ignore ordering alone, including when a backup visits just two rows.
+    if json.loads(original)!=result:
         temp=TARGET.with_suffix('.tmp')
         temp.write_text(compact(result)+'\n')
         temp.replace(TARGET)

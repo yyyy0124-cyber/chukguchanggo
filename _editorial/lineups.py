@@ -79,6 +79,29 @@ def extract(key, fixture, data):
     return dict(t=t,a=a,b=b,c=code,l=teams,source='FotMob')
 
 
+def reviewed_j1(key, fixture, now, entries=None):
+    """Verified match-specific starters only; never interpret a last XI as today's XI."""
+    if fixture[3]!='223':return None
+    if entries is None:
+        entries=json.loads(Path('_editorial/j1_starters.json').read_text())
+    row=entries.get(key)
+    if not row or [row.get(k) for k in ('kickoff','home','away')]!=list(fixture[:3]):return None
+    t=moment(fixture[0])
+    path=t.strftime('https://www.jleague.jp/match/j1/%Y/%m%d')
+    if not re.fullmatch(re.escape(path)+r'[0-9]{2}/',str(row.get('url'))):return None
+    try:checked=datetime.fromisoformat(row['checked'])
+    except (KeyError,TypeError,ValueError):return None
+    if checked.tzinfo is None or checked>now or not 0<=(t-checked).total_seconds()<=7200:return None
+    teams=row.get('starters')
+    if not isinstance(teams,list) or len(teams)!=2:return None
+    for side in teams:
+        if not isinstance(side,list) or len(side)!=11:return None
+        if not all(isinstance(x,list) and len(x)==2 and isinstance(x[0],str) and re.fullmatch('[1-9][0-9]{0,2}',x[0])
+                   and isinstance(x[1],str) and 0<len(x[1].strip())<=90 for x in side):return None
+        if len({x[0] for x in side})!=11 or len({x[1] for x in side})!=11:return None
+    return dict(l=[['',side] for side in teams],xiUrl=row['url'],xiChecked=row['checked'])
+
+
 def collect(key,game):
     path = game[4]
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+re.escape(key),path):
