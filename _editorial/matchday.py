@@ -135,8 +135,9 @@ def participation(c,ids,players,confirmed,rows,state):
     for i,side in enumerate(SIDES):
         team=lineup.get(side) or {}
         if str(team.get('id'))!=ids[i]:team={}
+        verified=confirmed[i] if isinstance(confirmed,(list,tuple)) else confirmed
         def members(group):
-            return {str(p['id']) for p in team.get(group) or [] if str(p.get('id','')).isdigit()} if confirmed else set()
+            return {str(p['id']) for p in team.get(group) or [] if isinstance(p,dict) and re.fullmatch('[1-9][0-9]*',str(p.get('id','')))} if verified else set()
         starts=members('starters'); bench=members('subs')
         if starts & bench:raise ValueError('Overlapping squads')
         for p in team.get('unavailable') or []:
@@ -151,7 +152,7 @@ def participation(c,ids,players,confirmed,rows,state):
             if pid in starts:label='선발'
             elif pid in swaps or stat and stat[4]:label='교체 출전' if pid in bench or pid in swaps else '출전'
             elif pid in bench:label='벤치' if state!='post' else '벤치 미출전'
-            elif confirmed and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
+            elif verified and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
             elif reason:label=reason
             else:label='명단 대기' if state=='pre' else '출전 미확인'
             result.append([i,pid,name,club,slug,label])
@@ -176,13 +177,14 @@ def parse(k,g,d,players):
         rows=player_rows(c,ids)
     elif score:raise ValueError('Result regressed')
     xi=extract(k,g[:6],d)
-    kr,absent=participation(c,ids,players,isinstance(xi,dict),rows,state)
+    sides=verified_sides(xi or {})
+    kr,absent=participation(c,ids,players,sides,rows,state)
     rec=dict(t=t,a=a,b=b,c=code,u=path,source='FotMob',state=state,score=goals,clock=clock,events=events,complete=ok,stats=rows,kr=kr,out=absent)
     try:
         rec.update({k:v for k,v in visuals(c,ids,t).items() if v and (state=='pre')!=(k=='shots')})
     except (TypeError,KeyError,ValueError,AttributeError):
         print('::warning::Missing optional visualization',k)
-    if xi:rec['l']=xi['l']
+    if xi:rec['l' if all(sides) else 'partialXI']=sides
     elif state=='pre':
         info=c.get('lineup') or {}
         if isinstance(info,dict):
@@ -191,7 +193,53 @@ def parse(k,g,d,players):
     if len(g)>6:rec.update(names=g[6],league=g[7])
     return rec
 
-def fetch(k,g,players,previous):
+def verified_sides(row):
+    return row.get('l') or row.get('partialXI') or [None,None]
+
+def match_clock(value):
+    clean=re.sub(r"[\s\u200e\u200f'’′]",'',value or '')
+    m=re.fullmatch(r'(\d{1,3})(?:\+(\d{1,2}))?',clean)
+    return (int(m[1]),int(m[2] or 0)) if m else None
+
+def clock_issue(now,prev,row):
+    if row.get('state')!='in':return ''
+    cur=match_clock(row.get('clock'))
+    prior=match_clock(prev.get('clock')) if prev.get('state')=='in' else None
+    if not cur:
+        if row.get('clock')=='HT' and prior and prior[0]>45:return 'backwards'
+        return '' if row.get('clock') else 'missing'
+    if prev.get('clock')=='HT' and cur[0]<45:return 'backwards'
+    if prior and cur<prior:return 'backwards'
+    if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=5:return 'stopped'
+    return ''
+
+def refresh_clock(k,g,players,previous,rec,now):
+    reason=clock_issue(now,previous,rec)
+    if reason:
+        print('Clock recheck',k,reason,previous.get('clock'),rec.get('clock'))
+        # Request one independent snapshot. Never extrapolate the minute or infer a goal.
+        url=g[4].split('#')[0]+'?check='+str(int(now.timestamp()//60))+'#'+k
+        try:
+            updated=parse(k,g,page(url,'m'+k),players)
+        except Exception as exc:
+            print('Clock recheck unavailable',k,type(exc).__name__)
+            updated=None
+        if updated and updated['state']=='post':return updated
+        if updated and updated['state']=='in':
+            old=match_clock(rec.get('clock'))
+            new=match_clock(updated.get('clock'))
+            if not old or (new and new>=old) or updated.get('clock') in ('HT','ET','PEN'):
+                rec=updated
+        reason=clock_issue(now,previous,rec)
+        if reason in ('backwards','missing') and previous.get('state')=='in':
+            return dict(previous,clockDelayed=True,lastAttempt=now.isoformat(timespec='minutes'))
+        if reason:rec['clockDelayed']=True
+    if rec.get('state')=='in' and match_clock(rec.get('clock')):
+        same=previous.get('state')=='in' and match_clock(previous.get('clock'))==match_clock(rec['clock'])
+        rec['clockSince']=(previous.get('clockSince') or previous.get('checked')) if same else now.isoformat(timespec='minutes')
+    return rec
+
+def fetch(k,g,players,previous,now=None):
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
         raise ValueError('Unexpected match URL')
     rec=parse(k,g,page(g[4],'m'+k),players)
@@ -199,17 +247,29 @@ def fetch(k,g,players,previous):
         if previous and previous.get('state')=='post':
             raise ValueError('Cannot withdraw a verified final result')
         return None
+    if rec['state']=='in':
+        rec=refresh_clock(k,g,players,previous or {},rec,now or datetime.now(KST))
     if previous:
         if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
             raise ValueError('Regressed match state')
-        if 'l' in previous and not rec.get('l'):
-            rec['l']=previous['l']
+        if previous.get('state')=='post' and previous.get('score')!=rec['score']:
+            raise ValueError('Conflicting final score')
+        if not rec.get('l') and any(verified_sides(previous)):
+            before=verified_sides(previous)
+            current=verified_sides(rec)
+            # A full XI pair must have passed the same snapshot's cross-team checks.
+            sides=before if all(before) or not any(current) else current
+            rec.pop('partialXI',None)
+            rec['l' if all(sides) else 'partialXI']=sides
             if previous.get('xiUrl'):
                 rec.update(xiUrl=previous['xiUrl'],xiChecked=previous.get('xiChecked'))
             prior={x[1]:x for x in previous.get('kr',[])}
             for x in rec['kr']:
-                if x[5] in ('출전 미확인','명단 대기') and x[1] in prior:
-                    x[5]=prior[x[1]][5]
+                if not current[x[0]] and before[x[0]] and x[1] in prior:
+                    prior_label=prior[x[1]][5]
+                    if prior_label=='선발' or x[5] in ('출전 미확인','명단 대기'):
+                        x[5]=prior_label
+                    elif x[5]=='출전' and prior_label in ('벤치','교체 출전'):x[5]='교체 출전'
                 if rec['state']=='post' and x[5]=='벤치':x[5]='벤치 미출전'
         if previous.get('score')==rec['score'] and rec['state']!='pre':
             if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
@@ -238,8 +298,17 @@ def retry_delay(now, game):
     # A failed pre-match attempt must not block retries once the match window opens.
     return 5 if active_game(now,game) else 90
 
+def refresh_due(now,game,row,limit=5):
+    if not row:return True
+    minutes=age(now,row.get('lastAttempt') or row.get('checked'))
+    if row.get('clockDelayed'):limit=min(limit,2)
+    if minutes<0 or minutes>=limit:return True
+    since_start=(now-moment(game[0])).total_seconds()/60
+    return row.get('state')=='pre' and 0<=since_start<minutes
+
 def audit(now,games,result,fail,players,due,errors):
     missing=[]; late=[]; incomplete=[]; overdue=[]
+    stopped=[];partial=[]
     for k,g in games.items():
         mins=(now-moment(g[0])).total_seconds()/60
         rec=result.get(k)
@@ -248,13 +317,17 @@ def audit(now,games,result,fail,players,due,errors):
             row=rec or {}
             print('Match check',k,os.getenv('GITHUB_EVENT_NAME','local'),
                   'retained' if k in fail else 'checked' if rec else 'withdrawn',
-                  row.get('state','–'),'XI',bool(row.get('l')),'snapshot',row.get('checked','–'))
+                  row.get('state','–'),'XI',sum(bool(s) for s in verified_sides(row)),'clock',row.get('clock',''),
+                  'snapshot',row.get('checked','–'))
         if not rec:missing.append(k);continue
+        if rec.get('clockDelayed'):stopped.append(k)
+        if rec.get('partialXI'):partial.append(k)
         if rec.get('state')=='post':continue
         if not 0<=age(now,rec.get('checked'))<15:late.append(k)
         if mins>=20 and rec.get('state')=='pre':overdue.append(k)
-        if -20<=mins<=150 and not rec.get('l'):incomplete.append(k)
+        if -20<=mins<=150 and not any(verified_sides(rec)):incomplete.append(k)
     report={'경기 누락':missing,'15분 이상 지연':late,'시작 확인 대기':overdue,'명단 미제공':incomplete,'재시도':list(fail),'선수 조회 오류':errors}
+    report.update({'경기 시계 정체':stopped,'한 팀 선발 확인':partial})
     lines=['## 축구창고 경기 수집',now.strftime('%Y-%m-%d %H:%M KST')+' · '+os.getenv('GITHUB_EVENT_NAME','local'),
            f'대상 선수 {len(players)}명 · 전체 일정 {len(games)}경기 · 이번 조회 {len(due)}경기','', '| 점검 | 건수 | 대상 ID |','|---|---:|---|']
     for label,keys in report.items():
@@ -335,14 +408,15 @@ def run(now=None,only=None):
         if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
         else:prev=None
         if only is not None and prev:
-            checked=age(now,prev.get('checked'))
-            kickoff=prev.get('state')=='pre' and 0<=delta<checked
-            if prev.get('state')=='post' or (0<=checked<5 and not kickoff):continue
+            if prev.get('state')=='post' or not refresh_due(now,g,prev):continue
         if not -4320<=delta<=5760:continue
         if not prev and delta>4320:continue
         elapsed=age(now,(prev or {}).get('checked') or (prev or {}).get('at'))
         if prev and prev.get('state')=='post':
-            if delta>1440 or elapsed<180:continue
+            # Revisit a recent ambiguous appearance once, including records from the old validator.
+            repair=not any(verified_sides(prev)) and not prev.get('xiRechecked') and any(
+                x[5] in ('출전','출전 미확인') for x in prev.get('kr',[]))
+            if delta>1440 or (elapsed<180 and not repair):continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
         if k in retry and 0<=age(now,retry[k])<retry_delay(now,g):
@@ -350,7 +424,7 @@ def run(now=None,only=None):
         due[k]=g
     def load(k,g):
         for attempt in range(2):
-            try:return fetch(k,g,players,result.get(k))
+            try:return fetch(k,g,players,result.get(k),now)
             except Exception:
                 if attempt:raise
                 time.sleep(1)
@@ -369,21 +443,24 @@ def run(now=None,only=None):
                 if not r['complete']:print('::warning::Unconfirmed goal log',k)
                 if g[3]=='223' and (not r.get('l') or r.get('xiUrl')):
                     official=reviewed_j1(k,g,now)
-                    if official:r.update(official)
+                    if official:
+                        r.pop('partialXI',None)
+                        r.update(official)
                     elif r.get('xiUrl'):
                         for field in ('l','xiUrl','xiChecked'):r.pop(field,None)
                 if r.get('xiChecked'):r['at']=r['xiChecked']
-                elif previous.get('l')==r.get('l') and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
+                elif verified_sides(previous)==verified_sides(r) and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
                 else:r['at']=at
                 if -120<=delta<0 and r['state']=='pre' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and 0<=age(now,previous['checked'])<5:
                     continue
                 # A later statistics refresh must not reset the spoiler window.
                 if r['state']=='post':
+                    if not any(verified_sides(r)) and r.get('kr'):r['xiRechecked']=True
                     if previous.get('finishedAt'):
                         r['finishedAt']=previous['finishedAt']
                     elif previous.get('state')!='post' and 0<=delta<=300:
                         r['finishedAt']=at
-                result[k]=dict(r,checked=at)
+                result[k]=dict(r,checked=previous.get('checked',at) if r.get('lastAttempt') else at)
             except Exception as exc:
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at
     # Preserve finished records outside the small rolling feed.

@@ -37,6 +37,27 @@ def moment(t):
     return datetime.strptime(t,'%Y-%m-%dT%H:%M').replace(tzinfo=KST)
 
 
+def verified_side(team):
+    starters=team.get('starters')
+    if not isinstance(starters,list) or len(starters)!=11:return None
+    seen=set()
+    players=[]
+    for p in starters:
+        if not isinstance(p,dict) or not isinstance(p.get('name'),str):return None
+        pid=str(p.get('id',''))
+        name=' '.join(p['name'].split())
+        number=str(p.get('shirtNumber') or '')
+        if not re.fullmatch('[1-9][0-9]*',pid) or pid in seen or not 1<=len(name)<=90 or not re.fullmatch('[0-9]{0,3}',number):
+            return None
+        seen.add(pid)
+        players.append([number,name])
+    if any(isinstance(p,dict) and str(p.get('id')) in seen for p in team.get('subs') or []):return None
+    shape=team.get('formation') or ''
+    if not isinstance(shape,str) or not re.fullmatch('[1-6](?:-[1-6]){1,5}',shape) or sum(map(int,shape.split('-'))) != 10:
+        shape=''
+    return [shape,players],seen
+
+
 def extract(key, fixture, data):
     t,a,b,code,_,_ = fixture
     meta = data['general']
@@ -60,23 +81,19 @@ def extract(key, fixture, data):
         expected = str(club if code in CUPS or code.startswith('x') else TEAM_IDS.get(club,''))
         if not expected or str(team.get('id')) != expected or str(meta[side]['id']) != expected:
             return None
-        starters = team.get('starters') or []
-        if len(starters) != 11:
-            return None
-        players = []
-        for player in starters:
-            pid = str(player.get('id',''))
-            name = ' '.join((player.get('name') or '').split())
-            number = str(player.get('shirtNumber') or '')
-            if not pid.isdigit() or int(pid)<=0 or pid in seen or not 1<=len(name)<=90 or not re.fullmatch('[0-9]{0,3}',number):
-                return None
-            seen.add(pid)
-            players.append([number,name])
-        formation = team.get('formation') or ''
-        if not re.fullmatch('[1-6](?:-[1-6]){1,5}',formation) or sum(map(int,formation.split('-'))) != 10:
-            formation = ''
-        teams.append([formation,players])
-    return dict(t=t,a=a,b=b,c=code,l=teams,source='FotMob')
+        verified=verified_side(team)
+        if not verified:
+            teams.append(None)
+            continue
+        players,ids=verified
+        if seen & ids:return None
+        seen.update(ids)
+        teams.append(players)
+    if not any(teams):return None
+    # Legacy readers expect l to contain exactly 22 validated starters.
+    row=dict(t=t,a=a,b=b,c=code,source='FotMob')
+    row['l' if all(teams) else 'partialXI']=teams
+    return row
 
 
 def reviewed_j1(key, fixture, now, entries=None):

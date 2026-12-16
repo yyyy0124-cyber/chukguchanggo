@@ -1,7 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, age, fixtures, moment, read, run
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
@@ -19,11 +19,7 @@ def window(now, games, data):
 
 def needs_update(now, game, row, limit):
     if not same_match(row,game):return True
-    mins=age(now,row.get('checked'))
-    if mins<0 or mins>=limit:return True
-    # A recent check made just before kickoff cannot confirm that play started.
-    return (row.get('state')=='pre' and now>=moment(game[0]) and
-            mins>(now-moment(game[0])).total_seconds()/60)
+    return refresh_due(now,game,row,limit)
 
 def check(now, games, data, trigger):
     active=list(window(now,games,data))
@@ -48,7 +44,9 @@ def main():
         due={k for k in window(now,games,data) if needs_update(now,games[k],data.get(k,{}),5)}
         run(now,only=due)
     if action=='closed' and trigger=='backup':return 3
-    if action=='watch' and os.getenv('GITHUB_OUTPUT'):
+    # A single scheduled run is not evidence that the next one will arrive.
+    # Let the workflow's concurrency group keep one watchdog for the open window.
+    if action in ('fresh','watch') and trigger not in ('backup','standby') and os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('watch=true\n')
     return 0
 

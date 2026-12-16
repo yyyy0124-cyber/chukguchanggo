@@ -149,4 +149,25 @@ with sync_playwright() as pw:
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
     print('Missing and invalid data, live list, home cards and detail status passed')
+    clear()
+    away=['4-4-2',[[str(i),'Player '+str(i)] for i in range(1,12)]]
+    player=[1,'940976','이강인','아틀레티코','lee-kang-in','선발']
+    feed[key]=dict(row,state='in',score=[0,1],clock='5′',partialXI=[None,away],
+                   kr=[player],checked='2030-04-03T10:05:00Z',at='2030-04-03T09:40:00Z')
+    visit('/match/?day='+key)
+    p.wait_for_selector('.link37')
+    assert '11명' in p.inner_text('.link37') and '22명' not in p.inner_text('.link37')
+    assert '이강인 선발' in p.inner_text('#report38') and '선발 명단 확인 중' in p.inner_text('.squad33')
+    advance(10)
+    feed[key]=dict(feed[key],clock='3′',score=[0,0],checked='2030-04-03T10:10:00Z')
+    refresh()
+    assert '재확인' in p.inner_text('#state44')
+    assert p.evaluate('key=>ccLineups.records()[key].score',key)==[0,1]
+    feed[key]=dict(feed[key],clock='11′',score=[0,1],checked='2030-04-03T10:11:00Z',l=[away,away])
+    del feed[key]['partialXI']
+    advance(11)
+    refresh()
+    assert '22명' in p.inner_text('.link37') and 'LIVE' in p.inner_text('#state44')
+    assert not errors,errors
+    print('Partial XI, clock regression protection and complete squad recovery passed')
     browser.close()

@@ -5,7 +5,7 @@ window.ccMatchHealth=(()=>{
     return /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s)?Date.parse(s+':00+09:00'):NaN;
   }
   function inspect(feed,fixtures,now=Date.now()){
-    const expected=new Map(),active=[],late=[],missing=[],overdue=[],invalid=[];
+    const expected=new Map(),active=[],late=[],missing=[],overdue=[],invalid=[],stopped=[];
     let next=Infinity;
     function include(id,time,finished){
       const t=kickoff(time),age=(now-t)/minute;
@@ -33,11 +33,12 @@ window.ccMatchHealth=(()=>{
       if(r.state==='post')continue;
       const at=Date.parse(r.checked);
       active.push({id,at});
+      if(r.state==='in'&&r.clockDelayed)stopped.push(id);
       if(!Number.isFinite(at)||at>now+minute||now-at>=15*minute)late.push(id);
     }
     const oldest=active.length?Math.min(...active.map(a=>a.at)):NaN;
-    return {active,oldest,late,missing,overdue,invalid,next,
-      problem:!!(late.length||missing.length||overdue.length||invalid.length)};
+    return {active,oldest,late,missing,overdue,invalid,stopped,next,
+      problem:!!(late.length||missing.length||overdue.length||invalid.length||stopped.length)};
   }
   function report(q,feed,calendar,now=Date.now()){
     const at=Date.parse(q.at),count=Object.keys(feed).filter(k=>/^\d+$/.test(k)).length;
@@ -46,6 +47,7 @@ window.ccMatchHealth=(()=>{
     const s=inspect(feed,fixtures,now);
     const retry=Object.keys(feed._meta.retry||{}).length;
     const reasons=[];
+    if(s.stopped.length)reasons.push('경기 시간 재확인 중 '+s.stopped.length+'경기');
     if(s.invalid.length)reasons.push('잘못된 경기 정보 '+s.invalid.length+'건');
     if(s.missing.length)reasons.push('일정 대조 필요 '+s.missing.length+'경기');
     if(s.overdue.length)reasons.push('시작·종료 미확인 '+s.overdue.length+'경기');

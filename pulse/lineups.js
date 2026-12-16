@@ -17,16 +17,23 @@
   return n
  }
  const delta=g=>(Date.now()-Date.parse(g[0]+':00+09:00'))/60000
- const near=g=>g&&!g[3].length&&delta(g)>=-120&&delta(g)<=180
+ const near=g=>g&&!g[3].length&&delta(g)>=-120&&delta(g)<=300
  const valid=l=>Array.isArray(l)&&l.length===2&&l.every(s=>Array.isArray(s)&&typeof s[0]==='string'&&s[0].length<=15&&Array.isArray(s[1])&&s[1].length===11&&s[1].every(p=>Array.isArray(p)&&/^\d{0,3}$/.test(p[0])&&typeof p[1]==='string'&&p[1].trim()&&p[1].length<=90))
+ const partial=r=>Array.isArray(r?.partialXI)&&r.partialXI.length===2&&r.partialXI.filter(Boolean).length===1&&r.partialXI.every(x=>x===null||valid([x,x]))
+ const minute=r=>{
+  const m=String(r.clock||'').replace(/[\s\u200e\u200f'’′]/g,'').match(/^(\d{1,3})(?:\+(\d{1,2}))?$/)
+  return m?+m[1]*100+Number(m[2]||0):NaN
+ }
  let records={},bound,loaded=0,inFlight,queued
  function read(key){
   const g=fixtures.get(key)
   const r=records[key]
-  if(!near(g)&&!(g&&r?.state==='post'&&bound?.key===key))return
-  if(r&&Date.parse(r.at)<=Date.now()+60000&&r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]&&r.source==='FotMob'&&Number.isFinite(Date.parse(r.at))&&valid(r.l))return r
+  if(!near(g)&&!(g&&bound?.key===key&&(r?.state==='post'||r?.state==='in'&&delta(g)>=0&&delta(g)<=300)))return
+  const verified=r&&Date.parse(r.at)<=Date.now()+60000&&r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]&&r.source==='FotMob'
+  if(verified&&valid(r.l))return r
   const alt=local.get(key)
-  if(alt&&Date.now()-Date.parse(alt.at)<120000)return alt
+  if(r?.state!=='post'&&alt&&Date.now()-Date.parse(alt.at)<120000)return alt
+  if(verified&&partial(r))return r
  }
  function registerCup(code,d){
   cups.set(code,d.teams)
@@ -41,13 +48,15 @@
  function paint(row){
   const key=row.dataset.xiGame,r=read(key),old=row.querySelector('.xi37')
   if(r&&!old){
-   const label=node('em','선발 확정','xi37')
+   const label=node('em',valid(r.l)?'선발 확정':'한 팀 선발 확인','xi37')
    if(row.matches('.m-row,.match26'))row.append(label)
    else (row.lastElementChild||row).append(label)
    if(row.dataset.xiCup){
     row.href='/match/?game='+key+'&cup='+row.dataset.xiCup
     row.removeAttribute('target')
    }
+  }else if(r&&old){
+   old.textContent=valid(r.l)?'선발 확정':'한 팀 선발 확인'
   }else if(!r&&old){
    old.remove()
    if(row.dataset.xiCup){row.href='https://www.fotmob.com'+fixtures.get(key)[6];row.target='_blank'}
@@ -69,13 +78,19 @@
    }
    return
   }
-  const signature=JSON.stringify([r.l,r.source,r.state,r.xiUrl,r.at])
+  const full=valid(r.l),sides=full?r.l:r.partialXI
+  const signature=JSON.stringify([sides,r.source,r.state,r.xiUrl,r.at])
   if(signature===bound.signature)return
   bound.signature=signature
   document.getElementById('expected34')?.remove()
   const list=node('div',null,'squad33')
-  for(const [i,[shape,players]] of r.l.entries()){
+  for(const [i,side] of sides.entries()){
    const col=node('div')
+   if(!side){
+    col.append(node('h3',names[i]),node('p',r.state==='post'?'선발 명단을 확인하지 못했습니다.':'선발 명단 확인 중'))
+    list.append(col);continue
+   }
+   const [shape,players]=side
    col.append(node('h3',names[i]),node('strong',shape))
    for(const [no,player] of players){
     const line=node('div')
@@ -86,7 +101,8 @@
   const time=stamp(r.at)
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
   const official=r.c==='223'&&/^https:\/\/www\.jleague\.jp\/match\/j1\/\d{4}\/\d{6}\/$/.test(r.xiUrl)
-  const info=node('small',(r.state==='post'?'선발 기록':'선발 확정')+' · ','stamp37')
+  const title=full?(r.state==='post'?'선발 기록':'선발 확정'):names[sides[0]?0:1]+' 선발'
+  const info=node('small',title+' · ','stamp37')
   if(official){
    const link=node('a','J리그 공식 발표 ↗')
    link.href=r.xiUrl;link.target='_blank';link.rel='noopener noreferrer'
@@ -94,10 +110,13 @@
   }else info.append(r.source)
   info.append(' · '+time)
   panel.replaceChildren(node('h2','선발 명단'),info,list)
-  window.ccField36?.(panel,r.l,names)
+  if(full)window.ccField36?.(panel,r.l,names)
   if(tab==='1')panel.querySelector('.switch36 [data-side="1"]')?.click()
-  if(!document.querySelector('.link37')){
-   const link=node('a',(r.state==='post'?'선발 명단':'선발 확정')+' · 22명 보기 ↓','link37')
+  const label=title+(full?' · 22명 보기 ↓':' · 11명 보기 ↓')
+  const shortcut=document.querySelector('.link37')
+  if(shortcut)shortcut.textContent=label
+  else{
+   const link=node('a',label,'link37')
    if(!panel.id)panel.id='lineup37'
    link.href='#'+panel.id
    document.querySelector('.hero33')?.append(link)
@@ -144,7 +163,16 @@
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
     result[key]=prev;continue
    }
-   if(valid(prev.l)&&!valid(next.l))result[key]={...next,l:prev.l,at:prev.at,xiUrl:prev.xiUrl,xiChecked:prev.xiChecked}
+   if(prev.state==='in'&&next.state==='in'&&minute(next)<minute(prev)){
+    result[key]={...prev,clockDelayed:true};continue
+   }
+   if(!valid(next.l)&&(valid(prev.l)||partial(prev)&&!partial(next))){
+    const kr=next.kr.map(p=>{
+     const old=prev.kr.find(q=>q[0]===p[0]&&q[1]===p[1])
+     return old?.[5]==='선발'&&['출전 미확인','명단 대기','출전'].includes(p[5])?[...p.slice(0,5),'선발']:p
+    })
+    result[key]={...next,kr,l:prev.l,partialXI:prev.partialXI,at:prev.at,xiUrl:prev.xiUrl,xiChecked:prev.xiChecked}
+   }
   }
   return result
  }
@@ -219,7 +247,7 @@
     if(!fresh){
      const state=health(records)
      const at=state?.oldest
-     const detail=state?.missing.length?'일정과 경기 자료를 대조하고 있어요.':state?.overdue.length?'경기 시작·종료를 확인하고 있어요.':'경기 정보 갱신이 늦어지고 있어요.'
+     const detail=state?.stopped?.length?'경기 시간이 갱신되지 않아 다시 확인하고 있어요.':state?.missing.length?'일정과 경기 자료를 대조하고 있어요.':state?.overdue.length?'경기 시작·종료를 확인하고 있어요.':'경기 정보 갱신이 늦어지고 있어요.'
      const oldest=Number.isFinite(at)&&at<=Date.now()+60000?' · 실시간 대상 중 가장 이른 기록 '+stamp(at):''
      notice.textContent=detail+oldest+' '
      const link=document.createElement('a')
