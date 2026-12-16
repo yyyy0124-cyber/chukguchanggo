@@ -1,135 +1,334 @@
 ;(()=>{
  'use strict'
- const root=document.querySelector('#hub39[data-mode="live"]')
- const params=new URLSearchParams(location.search)
+ const root=document.querySelector('#hub39[data-mode="live"]'),params=new URLSearchParams(location.search)
  if(!root||!params.has('cup'))return
- const cups=new Map([['132','잉글랜드 FA컵'],['133','잉글랜드 리그컵'],['138','스페인 국왕컵'],['209','독일 DFB 포칼'],['141','코파 이탈리아'],['134','프랑스컵'],['9551','코리아컵']])
+ const book=window.ccCupBook
  const el=(tag,text,cls)=>{
   const n=document.createElement(tag)
   if(text!=null)n.textContent=text
   if(cls)n.className=cls
   return n
  }
- const panel=root.querySelector('#match-centre')
+ const a=(href,text,cls)=>{
+  const n=el('a',text,cls);n.href=href
+  if(n.origin!==location.origin){n.target='_blank';n.rel='noopener noreferrer'}
+  return n
+ }
+ const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b}
+ const panel=root.querySelector('#match-centre'),reload=root.querySelector('#refresh39')
+ panel.id='domesticCups'
  root.querySelector('.nav39 [aria-current]')?.removeAttribute('aria-current')
  root.querySelector('[href="/live/?cup=all"]').setAttribute('aria-current','page')
- root.querySelector('h1').textContent='컵대회 일정·결과'
- document.title='컵대회 일정·결과 | 축구창고'
+ const heading=root.querySelector('h1')
+ heading.textContent='컵대회 일정·결과'
  root.querySelector('#day39').textContent='유럽 5대 리그 · 코리아컵'
  root.querySelector('.info39')?.remove()
  root.querySelector('.guide46')?.remove()
+ if(!book){
+  panel.replaceChildren(el('p','새 컵대회 화면을 적용하려면 새로고침해 주세요.'))
+  reload.onclick=()=>location.reload()
+  return
+ }
+ const {titles,ids}=book
  const controls=el('div',null,'tools39'),select=el('select'),search=el('input')
  select.setAttribute('aria-label','컵대회 선택')
  select.add(new Option('전체 컵대회','all'))
- for(const [id,title] of cups)select.add(new Option(title,id))
- select.value=cups.has(params.get('cup'))?params.get('cup'):'all'
+ for(const id of ids)select.add(new Option(titles[id],id))
+ select.value=ids.includes(params.get('cup'))?params.get('cup'):'all'
  search.type='search';search.maxLength=60;search.placeholder='구단 검색'
  search.setAttribute('aria-label','컵대회 구단 검색')
  search.value=(params.get('club')||'').slice(0,60)
- controls.append(select,search)
+ let mine=params.get('mine')==='1'
+ const only=button('☆ 관심 구단',()=>{mine=!mine;reset()})
+ controls.append(select,search,only)
  const tabs=el('div',null,'switch39'),list=el('div'),note=el('p',null,'muted38'),source=el('div',null,'cupSources')
  note.setAttribute('role','status')
  panel.replaceChildren(controls,tabs,note,list,source)
- panel.id='domesticCups'
- const labels=['예정','결과'],buttons=labels.map(text=>el('button',text))
+ const views=['upcoming','results','bracket','history'],labels=['예정','결과','대진표','역대 우승']
+ let data={},all=[],active=Math.max(0,views.indexOf(params.get('view'))),limit=18,version=0
+ const buttons=labels.map((label,i)=>button(label,()=>{active=i;limit=18;draw()}))
  tabs.append(...buttons)
- let data={},active=params.get('view')==='results'?1:0,limit=18
- const clean=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase()
- const stage=(s,id)=>({'Preliminary Round':'예선','Final':'결승','Semi-Finals':'준결승','Quarter-Finals':'8강','Round of 16':'16강','Round of 32':'32강','Round of 64':'64강','Round of 128':'128강'}[s]||(id==='138'&&s==='16'?'32강':id==='9551'&&s==='8'?'16강':id==='134'&&s==='1'?'64강':/^\d{1,2}$/.test(s)&&+s>0?s+'라운드':''))
- function game({id,row,names}){
-  const [t,,,score,mid,round,path]=row
-  const local=window.ccDay?.record?.(mid)
-  const card=el('a',null,'tile38'),line=el('div',null,'head38'),sides=el('div',null,'teams38')
-  const internal=local&&local.t===t&&local.c.startsWith('x')
-  if(internal)card.href='/match/?day='+mid
-  else{
-   card.href='https://www.fotmob.com/ko'+(/^\/matches\/[a-zA-Z0-9/-]+#\d+$/.test(path)?path:'/leagues/'+id+'/fixtures')
-   card.target='_blank';card.rel='noopener noreferrer'
-  }
-  const time=t.slice(11)||'시간 미정'
-  const pending=!score&&t.length===16&&Date.parse(t+':00+09:00')<=Date.now()
-  line.append(el('small',[cups.get(id),stage(round,id)].filter(Boolean).join(' · ')),el('b',(score?'종료':pending?'결과 확인 중':time)+(internal?'':' ↗')))
-  const side=name=>{
-   const n=el('span',null,'side38')
-   if(window.ccMark)n.innerHTML=window.ccMark.match(name)
-   n.append(document.createTextNode(name))
-   return n
-  }
+ const clean=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase().replace('아스날','아스널')
+ const date=t=>t.slice(0,10).replaceAll('-','.')+' ('+'일월화수목금토'[new Date(t.slice(0,10)).getUTCDay()]+')'
+ const clock=g=>g.t.slice(11)||'시간 미정'
+ const pending=g=>!g.score&&g.t.length===16&&Date.parse(g.t+':00+09:00')<=Date.now()
+ function side(name){
+  const n=el('span',null,'side38')
+  if(window.ccMark)n.innerHTML=window.ccMark.match(name)
+  n.append(document.createTextNode(name))
+  return n
+ }
+ function link(g){
+  const url=new URL(location.href)
+  url.searchParams.set('match',g.mid)
+  return url.pathname+url.search
+ }
+ function game(g){
+  const {names,score,decision:d}=g
+  const card=a(link(g),null,'tile38'),line=el('div',null,'head38'),sides=el('div',null,'teams38')
+  const status=d.pens?'승부차기 '+d.pens.join('–'):d.shootout?'승부차기':d.extra?'연장 종료':'종료'
+  line.append(el('small',[g.league,g.stage].filter(Boolean).join(' · ')),el('b',score?status:pending(g)?'결과 확인 중':clock(g)))
   sides.append(side(names[0]),el('strong',score?score.replace('-',' – '):'VS'),side(names[1]))
   card.append(line,sides)
   const box=el('article',null,'game39')
   box.append(card)
   return box
  }
- function draw(auto=false){
-  const all=select.value==='all',q=clean(search.value)
-  const ids=[...cups.keys()].filter(id=>all||id===select.value)
-  const sets=[[],[]],missing=[],times=[]
-  source.replaceChildren()
-  for(const id of ids){
-   const d=data[id],a=el('a',cups.get(id)+(d?' '+d.season:'')+' ↗')
-   a.href='https://www.fotmob.com/ko/leagues/'+id+'/fixtures';a.target='_blank';a.rel='noopener noreferrer'
-   source.append(a)
-   if(!d?.games?.length){missing.push(cups.get(id));continue}
-   times.push(d.checked)
-   for(const row of d.games){
-    const teams=[d.teams[row[1]],d.teams[row[2]]]
-    const names=teams.map(([n])=>window.ccKo44?.(n)||n)
-    if(q&&!teams.some(([n,s],i)=>[n,s,names[i]].some(str=>clean(str||'').includes(q))))continue
-    sets[row[3]?1:0].push({id,row,names})
+ const stages=['64강','32강','16강','8강','준결승','결승']
+ function bracket(rows){
+  const id=select.value,board=el('div',null,'cupRounds')
+  board.setAttribute('role','region');board.setAttribute('aria-label','라운드별 대진');board.tabIndex=0
+  const stagesHere=stages.slice(rows.some(g=>g.stage==='64강')?0:1)
+  const groups=stagesHere.map(stage=>rows.filter(g=>g.stage===stage))
+  const nav=el('nav',null,'cupSteps')
+  nav.setAttribute('aria-label','라운드 이동')
+  const from=groups.findIndex(g=>g.some(x=>!x.score))
+  const focus=from>=0?from:groups.reduce((prev,g,i)=>g.length?i:prev,0)
+  list.append(el('h2',titles[id]+' · '+(data[id]?.season||'')),nav,board)
+  for(const [i,group] of groups.entries()){
+   const col=el('section',null,'cupRound')
+   col.append(el('h3',stagesHere[i]+(group.length?' · '+group.length+'경기':'')))
+   board.append(col)
+   const jump=button(stagesHere[i],()=>{
+    for(const b of nav.children)b.setAttribute('aria-pressed',String(b===jump))
+    board.scrollLeft=col.offsetLeft
+   })
+   nav.append(jump);jump.setAttribute('aria-pressed',String(i===focus))
+   if(!group.length)col.append(el('p','대진 발표 전','muted38'))
+   for(const g of group){
+    const card=a(link(g),null,'cupTie'),score=g.score.split('-').map(Number)
+    const next=groups[i+1]||[]
+    const advance=g.row.slice(1,3).map(team=>next.filter(h=>h.row.slice(1,3).includes(team)))
+    const d=g.decision
+    const result=d.pens||score
+    const winner=result.length===2&&result[0]!==result[1]?Number(result[1]>result[0]):-1
+    card.append(el('small',g.t.slice(5,10).replace('-','.')+' · '+(g.score?d.shootout?'승부차기':d.extra?'연장 종료':'종료':clock(g))))
+    g.names.forEach((name,j)=>{
+     const team=el('div',null,winner===j?'cupWon':'')
+     team.append(side(name),el('b',g.score?score[j]+(d.pens?' ('+d.pens[j]+')':''):'–'))
+     card.append(team)
+    })
+    col.append(card)
+    const found=advance.findIndex((v,j)=>v.length&&!advance[1-j].length)
+    if(found>=0)col.append(a(link(advance[found][0]),g.names[found]+' → '+stagesHere[i+1],'cupAdvance'))
    }
   }
-  if(ids.includes('9551')){
-   const kfa=el('a','대한축구협회 코리아컵 일정 ↗');kfa.href='https://www.kfa.or.kr/competition/korea_cup.php';kfa.rel='noopener noreferrer';kfa.target='_blank';source.append(kfa)
+  requestAnimationFrame(()=>{if(board.isConnected)board.scrollLeft=board.children[focus].offsetLeft})
+  list.append(el('p','가로로 넘겨 라운드를 확인하세요. 다음 대진에 같은 구단이 확인되면 화살표로 연결합니다. 괄호는 승부차기 득점입니다.','muted38'))
+ }
+ async function honours(selected,token){
+  list.append(el('p','우승 기록을 불러오고 있습니다.'))
+  try{
+   const archive=await book.request('/pulse/cup-honours.json')
+   if(token!==version)return
+   list.replaceChildren(el('p','결승 연도 기준 · 우승팀이 없는 해는 제외했습니다.','muted38'))
+   for(const id of selected){
+    const {years,source}=archive[id],counts=new Map()
+    for(const [,club] of years)counts.set(club,(counts.get(club)||0)+1)
+    const max=Math.max(...counts.values()),leaders=[...counts].filter(([,n])=>n===max).map(x=>x[0])
+    const card=el('section',null,'cupArchive'),details=el('details')
+    card.append(el('h2',titles[id]),el('small',years.at(-1)[0]+' – '+years[0][0]+' · '+years.length+'회'),el('h3',leaders.join(' · ')+'  '+max+'회'),el('p',leaders.length>1?'공동 최다 우승':'최다 우승'))
+    const annual=([year,club])=>{const line=el('div',null,'cupAnnual');line.append(el('time',year),el('b',club));return line}
+    card.append(...years.slice(0,3).map(annual))
+    details.append(el('summary','이전 우승팀 '+(years.length-3)+'건'),...years.slice(3).map(annual))
+    card.append(details,a(source,'연도별 기록 출처 ↗'))
+    list.append(card)
+   }
+  }catch{if(token===version)list.replaceChildren(el('p','우승 기록을 불러오지 못했습니다.'),button('다시 시도',()=>draw()))}
+ }
+ function draw(auto=false){
+  const token=++version
+  if(active===2&&select.value==='all')select.value='133'
+  const selected=select.value==='all'?ids:[select.value],q=clean(search.value)
+  const saved=window.ccFollowing?.chosen()||[]
+  const sets=[[],[]],missing=[],times=[]
+  search.hidden=only.hidden=active>=2
+  only.setAttribute('aria-pressed',String(mine))
+  source.replaceChildren()
+  for(const id of selected){
+   const d=data[id]
+   source.append(a('https://www.fotmob.com/ko/leagues/'+id+'/fixtures',titles[id]+(d?' '+d.season:'')+' ↗'))
+   if(!d?.games?.length){missing.push(titles[id]);continue}
+   times.push(d.checked)
   }
-  if(auto&&!sets[active].length&&sets[1-active].length)active=1-active
+  for(const g of all){
+   if(!selected.includes(g.id))continue
+   if(active<2&&mine&&!g.teams.some(t=>saved.includes(t[1])))continue
+   if(active<2&&q&&!g.teams.some(team=>team.some(str=>clean(str||'').includes(q))))continue
+   sets[g.score?1:0].push(g)
+  }
+  if(selected.includes('9551'))source.append(a('https://www.kfa.or.kr/competition/korea_cup.php','대한축구협회 코리아컵 일정 ↗'))
+  if(active<2&&auto&&!sets[active].length&&sets[1-active].length)active=1-active
   buttons.forEach((b,i)=>{
-   b.setAttribute('aria-pressed',String(active===i));b.textContent=labels[i]+' '+sets[i].length
-   b.onclick=()=>{active=i;limit=18;draw()}
+   b.setAttribute('aria-pressed',String(active===i));b.textContent=labels[i]+(i<2?' '+sets[i].length:'')
   })
   const url=new URL(location.href)
   url.searchParams.set('cup',select.value)
-  if(search.value)url.searchParams.set('club',search.value)
-  else url.searchParams.delete('club')
-  url.searchParams.set('view',active?'results':'upcoming')
+  for(const [k,v] of [['club',search.value],['mine',mine?'1':'']]){
+   if(v)url.searchParams.set(k,v)
+   else url.searchParams.delete(k)
+  }
+  url.searchParams.set('view',views[active])
   history.replaceState(history.state,'',url)
-  const rows=sets[active].sort((a,b)=>(active?-1:1)*a.row[0].localeCompare(b.row[0]))
   const checked=times.sort()[0]
-  note.textContent=(checked?'풋몹 · '+checked.slice(0,16).replace('T',' ')+' 기준 (한국시간)':'일정을 불러오지 못했어요.')+(missing.length?' · 원문에서 확인할 대회 '+missing.join(', '):'')
+  note.textContent=(checked?'풋몹 · '+checked.slice(0,16).replace('T',' ')+' 기준 (한국시간)':'일정을 불러오지 못했어요.')+(missing.length?' · 자료 확인 중 '+missing.join(', '):'')
   list.replaceChildren()
-  if(!rows.length)list.append(el('p',q?'검색 조건에 맞는 경기가 없습니다.':active?'아직 종료된 경기가 없습니다.':'등록된 예정 경기가 없습니다.'))
+  note.hidden=active===3
+  heading.textContent=active===2?'컵대회 대진표':active===3?'역대 우승팀':'컵대회 일정·결과'
+  document.title=heading.textContent+' | 축구창고'
+  if(active===2)return bracket(sets.flat().sort((a,b)=>a.t.localeCompare(b.t)))
+  if(active===3)return honours(selected,token)
+  const rows=sets[active]
+  if(active)rows.reverse()
+  if(!rows.length){
+   if(mine&&!saved.length)list.append(a('/teams/','관심 구단을 먼저 선택해 주세요 →'))
+   else list.append(el('p',q||mine?'조건에 맞는 경기가 없습니다.':active?'아직 종료된 경기가 없습니다.':'등록된 예정 경기가 없습니다.'))
+  }
   let last='',group
   for(const item of rows.slice(0,limit)){
-   const date=item.row[0].slice(0,10)
-   if(date!==last){
-    last=date;group=el('section',null,'group39')
-    const dow='일월화수목금토'[new Date(date).getUTCDay()]
-    group.append(el('h2',date.replaceAll('-','.')+' ('+dow+')'))
-    list.append(group)
+   if(item.t.slice(0,10)!==last){
+    last=item.t.slice(0,10);group=el('section',null,'group39')
+    group.append(el('h2',date(last)));list.append(group)
    }
    group.append(game(item))
   }
   if(rows.length>limit){
-   const next=el('button','경기 더 보기 · '+(rows.length-limit)+'경기 남음','more38')
-   next.onclick=()=>{const i=limit;limit+=18;draw();list.querySelectorAll('.tile38')[i]?.focus({preventScroll:true})}
-   list.append(next)
+   const next=button('경기 더 보기 · '+(rows.length-limit)+'경기 남음',()=>{
+    const i=limit;limit+=18;draw();list.querySelectorAll('.tile38')[i]?.focus({preventScroll:true})
+   })
+   next.className='more38';list.append(next)
   }
  }
- select.onchange=search.oninput=()=>{limit=18;draw(true)}
- const reload=root.querySelector('#refresh39')
- async function refresh(){
+ function reset(){limit=18;draw(true)}
+ select.onchange=()=>{if(active===2&&select.value==='all')active=0;reset()}
+ search.oninput=reset
+ function renderReport(host,g,report){
+  host.replaceChildren()
+  const d={...g.decision,...report},scores=el('div',null,'cupScores')
+  const score=(title,value)=>{
+   const row=el('div',null,'cupStat')
+   row.append(el('b',value[0]),el('span',title),el('b',value[1]))
+   scores.append(row)
+  }
+  if(g.score){
+   if(d.regular)score('정규시간',d.regular)
+   score(d.extra?'연장 종료':d.shootout?'승부차기 전':'종료',g.score.split('-'))
+   if(d.pens){
+    score('승부차기',d.pens)
+    scores.append(el('strong',g.names[Number(d.pens[1]>d.pens[0])]+' 승부차기 승리','cupDecision'))
+   }
+   else if(d.shootout)scores.append(el('p','승부차기 세부 점수 확인 중','muted38'))
+   if(d.extra&&!d.regular)scores.append(el('p','정규시간 점수는 아직 확인되지 않았습니다.','muted38'))
+   host.append(scores)
+  }
+  const name=n=>window.ccPlayerName?.(n)||n
+  if(d.events?.length){
+   const box=el('section',null,'cupFacts')
+   box.append(el('h2','주요 장면'))
+   for(const [m,add,j,type,player,other] of d.events){
+    const row=el('div',null,'cupEvent')
+    const who=type==='교체'&&other?name(other)+' → '+name(player):name(player)+(other?' · 도움 '+name(other):'')
+    const label=el('span',who)
+    label.append(el('small',g.names[j]))
+    row.append(el('time',m+(add?'+'+add:'')+'′'),el('b',type),label)
+    if(['득점','PK 득점','자책골'].includes(type))row.classList.add('cupGoal')
+    box.append(row)
+   }
+   host.append(box)
+  }
+  if(d.stats&&Object.keys(d.stats).length){
+   const box=el('section',null,'cupFacts')
+   box.append(el('h2','경기 기록'))
+   for(const [metric,values] of [['구단',g.names],...Object.entries(d.stats)]){
+    const row=el('div',null,'cupStat')
+    const unit=metric==='점유율'?'%':''
+    row.append(el('b',values[0]+unit),el('span',metric),el('b',values[1]+unit))
+    box.append(row)
+   }
+   host.append(box)
+  }
+  if(d.lineup?.length===2){
+   const line=el('section',null,'cupSquads')
+   for(const [i,[shape,players]] of d.lineup.entries()){
+    const squad=el('div')
+    squad.append(el('h3',g.names[i]),el('small',shape))
+    for(const [no,n] of players){
+     const row=el('div',name(n))
+     row.prepend(el('b',no||'–'));squad.append(row)
+    }
+    line.append(squad)
+   }
+   host.append(el('h2','선발 명단'),line)
+  }
+  if(!d.lineup&&!d.events?.length&&!d.stats)host.append(el('p',g.score?'이 경기의 세부 기록은 아직 제공되지 않았습니다.':'선발 명단과 경기 기록은 확인 후 표시됩니다.','muted38'))
+ }
+ async function detail(mid){
+  const g=all.find(x=>x.mid===mid)
+  const back=new URL(location.href);back.searchParams.delete('match')
+  if(g&&!params.has('view'))back.searchParams.set('view',g.score?'results':'upcoming')
+  const returnLink=a(back.pathname+back.search,'← 컵대회로 돌아가기','cupBack')
+  heading.textContent='컵경기 상세'
+  panel.replaceChildren(returnLink)
+  if(!g){panel.append(el('p','이 경기의 정보를 찾을 수 없습니다.'));return}
+  const d=data[g.id]
+  document.title=g.names.join(' vs ')+' · '+g.league+' | 축구창고'
+  const top=el('section',null,'cupMain'),row=el('div',null,'teams38')
+  const local=window.ccDay?.record?.(mid)
+  const verified=local&&local.t===g.t&&local.c==='x'+g.id
+  const live=verified&&!g.score&&window.ccDay.live(local)
+  const score=g.score?g.score.replace('-',' – '):live?local.score.join(' – '):'VS'
+  row.append(side(g.names[0]),el('strong',score),side(g.names[1]))
+  top.append(el('small',[g.league,g.stage,d.season].filter(Boolean).join(' · ')),row,el('span',date(g.t)+' '+clock(g)+' 한국시간 · '+(g.score?'종료':live?'진행 중':pending(g)?'결과 확인 중':'예정')))
+  panel.append(top)
+  const nav=el('nav',null,'cupNav')
+  nav.append(a('/live/?cup='+g.id+'&view=bracket','대진표'),a('/live/?cup='+g.id+'&view=history','역대 우승'))
+  if(verified)nav.append(a('/match/?day='+mid,'경기 센터'))
+  for(const [name,slug] of g.teams)if(slug&&window.ccClubs30?.[slug])nav.append(a('/teams/'+slug+'/',name+' 일정'))
+  const report=el('div')
+  panel.append(nav,report)
+  const past=el('section',null,'cupPaths')
+  for(const [j,team] of g.row.slice(1,3).entries()){
+   const items=all.filter(x=>x.id===g.id&&x.mid!==mid&&x.row.slice(1,3).includes(team))
+   const col=el('div')
+   col.append(el('h3',g.names[j]))
+   for(const x of items){
+    const opponent=x.names[x.row[1]===team?1:0]
+    const other=a(book.url(x.id,x.mid))
+    other.append(el('small',x.t.slice(5,10).replace('-','.')+' · '+x.stage),el('b',opponent),el('span',x.score?(x.row[1]===team?'홈 ':'원정 ')+book.scoreText(x):clock(x)))
+    col.append(other)
+   }
+   if(!items.length)col.append(el('p','다른 경기 없음','muted38'))
+   past.append(col)
+  }
+  panel.append(el('h2','이번 대회 일정·결과'),el('small','점수는 홈팀이 먼저 표시됩니다. 한국시간 기준입니다.','muted38'),past)
+  const foot=el('div',null,'cupSources')
+  foot.append(el('span','일정·결과 확인 '+d.checked.slice(0,16).replace('T',' ')))
+  if(/^\/matches\/[a-zA-Z0-9/-]+#\d+$/.test(g.row[6]))foot.append(a('https://www.fotmob.com/ko'+g.row[6],'풋몹 원문 ↗'))
+  panel.append(foot)
+  let rec={}
+  if(verified&&(!g.score||g.score===local.score.join('-')))rec={lineup:local.l,events:local.events}
+  if(g.score){
+   report.append(el('p','경기 기록 확인 중…','muted38'))
+   try{
+    const reports=await book.request('/teams/data41/cup-reports/'+g.id+'.json')
+    const stored=reports[mid]
+    if(stored&&stored.fixture.join('|')===g.row.slice(0,4).join('|'))rec={...rec,...stored}
+   }catch{}
+  }
+  renderReport(report,g,rec)
+ }
+ async function refresh(force=false){
   reload.disabled=true;note.textContent='컵대회 일정을 확인하고 있어요.'
   try{
-   const r=await fetch('/teams/data41/domestic.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
-   if(!r.ok)throw Error()
-   const latest=await r.json()
-   if(![...cups.keys()].some(k=>latest[k]?.games?.length))throw Error()
-   data=latest;draw(!params.has('view'))
+   data=await book.load(force)
+   all=book.fixtures(data)
+   if(params.has('match'))await detail(params.get('match'))
+   else draw(!params.has('view'))
   }catch{
-   draw()
-   if(Object.keys(data).length)note.textContent+=' · 새로고침 지연'
+   if(params.has('match'))panel.replaceChildren(el('p','경기 자료를 불러오지 못했습니다.'),a('/live/?cup=all','컵대회 목록으로'))
+   else{draw();if(all.length)note.textContent+=' · 새로고침 지연'}
   }finally{reload.disabled=false}
  }
- reload.onclick=refresh
+ reload.onclick=()=>refresh(true)
  refresh()
 })()

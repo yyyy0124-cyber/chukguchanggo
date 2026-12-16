@@ -98,6 +98,34 @@
     }
     favorites()
   }
+  const cupBlock=el('section',null,'my-games30 cupPicks')
+  games.after(cupBlock)
+  let cupVersion=0
+  async function cupMatches(ids){
+   const version=++cupVersion
+   cupBlock.hidden=true
+   cupBlock.replaceChildren()
+   if(!ids.length||!window.ccCupBook)return
+   try{
+    const book=window.ccCupBook
+    const data=await book.load()
+    if(version!==cupVersion)return
+    const rows=book.fixtures(data,teams=>teams.some(t=>ids.includes(t[1])))
+    const next=rows.filter(x=>!x.score&&x.t.slice(0,10)>=new Date(Date.now()+32400000).toISOString().slice(0,10))
+    const recent=rows.filter(x=>x.score).reverse()
+    if(!rows.length)return
+    const head=el('div',null,'my-heading'),list=el('div',null,'games30')
+    head.append(el('h2','관심 구단 컵대회'),link('/live/?cup=all&mine=1','전체 보기 →'))
+    for(const g of [...next.slice(0,3),...recent.slice(0,next.length?1:2)]){
+     const a=link(g.href,null,'my-next30'),info=el('div')
+     const badge=el('span')
+     if(window.ccMark)badge.innerHTML=window.ccMark.match(g.names[ids.includes(g.teams[0][1])?0:1])
+     info.append(el('time',g.t.slice(5,10).replace('-','.')+' '+(g.t.slice(11)||'시간 미정')+' · '+g.league+' '+g.stage),el('strong',book.matchText(g)))
+     a.append(badge,info);list.append(a)
+    }
+    if(list.childElementCount){cupBlock.append(head,list);cupBlock.hidden=false}
+   }catch{if(version===cupVersion){cupBlock.append(link('/live/?cup=all&mine=1','관심 구단 컵대회 일정 확인 →'));cupBlock.hidden=false}}
+  }
   let highlighted=new Set()
   function matches(saved,teams){
     games.replaceChildren()
@@ -368,6 +396,7 @@
     }
     refine()
     promote(saved,teams)
+    cupMatches(teams)
     scheduleForMe()
     matches(saved,teams)
     headlines(saved,teams)

@@ -328,8 +328,66 @@
     const row=mk('div','','form43');row.append(mk('small',date.slice(5)),mk('span',opp),mk('b',y));slot.append(row)
    }
   }
-  if(injuries.length)slot.append(mk('small','부상 정보 · '+injuries.map(x=>x[2]).join(', ')))
+  if(injuries.length)slot.append(mk('small','부상 정보 · '+injuries.map(x=>window.ccPlayerName?.(x[2])||x[2]).join(', ')))
  }
 
  show(0);main.querySelector('.intro').after(part)
+ if(window.ccCupBook){
+  const book=window.ccCupBook
+  const holder=mk('section','','box scheduleCup'),tools=mk('div','','scheduleTools'),list=mk('div')
+  holder.append(mk('h2','구단 통합 일정'),tools,list)
+  part.after(holder)
+  const leagues={'47':'프리미어리그','87':'라리가','54':'분데스리가','55':'세리에 A','53':'리그 1','9080':'K리그1','9116':'K리그2','42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}
+  async function load(){
+   tools.replaceChildren()
+   list.replaceChildren(mk('p','경기 일정을 확인하고 있어요.'))
+   const [season,cups]=await Promise.all([book.request('/teams/data41/season47/calendar.json').catch(()=>null),book.load().catch(()=>null)])
+   const rows=book.fixtures(cups||{},teams=>teams.some(t=>t[1]===slug))
+   for(const [id,comp] of Object.entries(season||{})){
+    for(const [t,home,away,score,mid] of comp.games){
+     if(String(home)!==d.id&&String(away)!==d.id)continue
+     const names=[home,away].map(key=>window.ccKo44(comp.teams[key]))
+     rows.push({t,mid,id,score,names,league:leagues[id],href:'/match/?'+(window.ccPulse?.games?.[mid]?'game=':'fixture=')+mid})
+    }
+   }
+   rows.sort((a,b)=>a.t.localeCompare(b.t))
+   const select=mk('select'),up=mk('button','예정'),done=mk('button','결과')
+   select.setAttribute('aria-label','통합 일정 대회 선택')
+   select.add(new Option('전체 대회',''))
+   for(const [id,league] of new Map(rows.map(x=>[x.id,x.league])))select.add(new Option(league,id))
+   tools.append(select,up,done)
+   let completed=false,limit=5
+   function draw(auto){
+    const subset=rows.filter(g=>!select.value||g.id===select.value)
+    if(auto)completed=!subset.some(g=>!g.score)
+    const selected=subset.filter(g=>!!g.score===completed)
+    if(completed)selected.reverse()
+    up.setAttribute('aria-pressed',String(!completed));done.setAttribute('aria-pressed',String(completed))
+    list.replaceChildren()
+    if(!season||!cups){
+     const retry=mk('button','일부 일정 다시 불러오기')
+     retry.onclick=load;list.append(retry)
+    }
+    for(const g of selected.slice(0,limit)){
+     const row=mk('a')
+     row.href=g.href
+     row.append(mk('small',g.t.slice(0,10).replaceAll('-','.')+' '+(g.t.slice(11)||'시간 미정')+' · '+g.league+(g.stage?' '+g.stage:'')),mk('b',book.matchText(g)))
+     list.append(row)
+    }
+    if(!selected.length&&season&&cups)list.append(mk('p',completed?'등록된 결과가 없습니다.':'등록된 예정 경기가 없습니다.'))
+    if(selected.length>limit){
+     const more=mk('button','경기 더 보기')
+     more.onclick=()=>{const old=limit;limit+=10;draw();list.querySelectorAll('a')[old]?.focus({preventScroll:true})}
+     list.append(more)
+    }
+   }
+   up.onclick=()=>{completed=false;limit=5;draw()}
+   done.onclick=()=>{completed=true;limit=5;draw()}
+   select.onchange=()=>{limit=5;draw(true)}
+   if(!rows.length&&season&&cups){holder.remove();return}
+   draw(true)
+  }
+  load()
+ }
+
 })()

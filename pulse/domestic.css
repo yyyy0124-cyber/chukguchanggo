@@ -7,3 +7,51 @@
 #domesticCups .tile38:hover{background:var(--cc-soft)}
 #domesticCups .cupSources{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line);padding:12px 0;color:var(--sub);font-size:12px}
 #domesticCups .cupSources a{padding:6px 0}
+#hub39 #domesticCups .switch39{grid-template-columns:repeat(4,minmax(0,1fr))}
+#domesticCups [hidden]{display:none!important}
+#domesticCups .tools39 button{flex:0 0 auto;width:auto}
+#domesticCups h2{font-size:17px;margin:20px 0 8px}
+#domesticCups h3{font-size:15px;margin:8px 0}
+#domesticCups .group39 h2{margin:8px 0 0}
+#domesticCups .cupNav,.cupSteps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#domesticCups .cupNav a,.cupBack{display:inline-block;background:var(--cc-soft);padding:10px 13px;border-radius:10px;font-size:13px;font-weight:720}
+#domesticCups .cupRounds{display:flex;position:relative;overflow:auto;gap:12px;scroll-snap-type:x proximity;align-items:flex-start;padding-bottom:12px;max-width:100%}
+#domesticCups .cupRound{flex:0 0 min(238px,81vw);scroll-snap-align:start}
+#domesticCups .cupRound h3{color:var(--sub);margin:0 0 10px}
+.cupTie,.cupArchive,.cupFacts,.cupSquads>div,.cupPaths>div,.cupScores{border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:13px;min-width:0;margin-bottom:10px}
+#domesticCups .cupTie{display:block}
+#domesticCups .cupTie:hover,#domesticCups .cupPaths a:hover{background:var(--cc-soft)}
+#domesticCups .cupTie>div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+#domesticCups .cupTie b{white-space:nowrap}
+#domesticCups .cupWon{font-weight:850}
+#domesticCups .cupWon b{background:#cbf77c;color:#11382b;padding:1px 7px;border-radius:6px}
+#domesticCups .cupAdvance{display:block;font-size:12px;font-weight:700;text-align:right;padding:0 8px 12px}
+#domesticCups .cupSteps button{min-height:36px;flex:1;white-space:nowrap}
+#domesticCups .cupArchive{padding:18px;margin:12px 0}
+#domesticCups .cupArchive h2{margin:0}
+#domesticCups .cupArchive h3{font-size:20px;margin:14px 0 0}
+.cupArchive p,.cupTie small,.cupArchive small,.cupArchive a,.cupEvent small,.cupPaths small,.cupSquads small{font-size:12px;color:var(--sub);margin:0 0 14px}
+.cupAnnual{display:flex;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.cupArchive summary{cursor:pointer;padding:12px 0;font-weight:720}
+.cupArchive details{margin-bottom:12px}
+.cupMain{padding:20px 12px;background:linear-gradient(132deg,#062c25,#075349);color:#fff;text-align:center;border-radius:18px;margin:14px 0}
+#domesticCups .cupMain .teams38{margin:20px 0;font-size:clamp(14px,3vw,21px);color:white}
+.cupMain small,.cupMain>span{color:#c9f7df;font-size:13px}
+.cupMain strong{white-space:nowrap}
+.cupStat,.cupEvent{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;padding:9px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.cupStat:last-child,.cupEvent:last-child{border:0}
+#domesticCups .cupFacts h2{margin-top:2px}
+.cupStat span{font-size:12px;color:var(--sub)}
+.cupEvent{grid-template-columns:46px 56px 1fr;text-align:left;font-size:13px}
+.cupEvent small,.cupPaths small{display:block;margin:2px 0}
+.cupGoal{background:var(--cc-soft);font-weight:760}
+.cupSquads,.cupPaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.cupSquads>div,.cupPaths>div{padding:10px;font-size:13px}
+.cupSquads>div>div{display:flex;align-items:center;padding:6px 0}
+.cupSquads b{min-width:23px;color:var(--sub)}
+.cupPaths a{display:grid;padding:9px 0;border-top:1px solid var(--line)}
+@media(max-width:550px){#domesticCups .tools39 select{flex-basis:100%}#hub39 #domesticCups .switch39 button{font-size:12px;padding:6px 1px}}
+#domesticCups .cupDecision{display:block;margin:10px auto 0;text-align:center;background:var(--cc-soft);padding:9px;border-radius:10px}
+#domesticCups .cupTie .side38{display:flex;align-items:center;gap:7px;min-width:0}
+#domesticCups .cupAdvance{position:relative}
+#domesticCups .cupRound:not(:last-child) .cupTie{position:relative}

@@ -28,6 +28,7 @@
    return tasks.get(file)
  }
  async function read(file){
+   if(file==='teams/data41/domestic'&&window.ccCupBook)return cache[file]=await ccCupBook.load()
    if(file==='pulse/cups'&&window.ccCups48)return cache[file]=await window.ccCups48()
    if(cache[file])return cache[file]
    if(file==='teams/data41/season47/calendar'&&window.ccFan51?.calendar)return cache[file]=await window.ccFan51.calendar()
@@ -100,7 +101,7 @@
        if(date!==day||shown.has(mid))continue
        shown.add(mid)
        const row=el('a',null,'match47'),home=el('span',ko(d.teams[a][0])),away=el('span',ko(d.teams[b][0]))
-       row.href='/live/?cup='+id+'&view='+(score?'results':'upcoming')+'&club='+encodeURIComponent(ko(d.teams[a][0]))
+       row.href='/live/?cup='+id+'&match='+mid
        home.append(mark(d.teams[a][0]));away.prepend(mark(d.teams[b][0]))
        row.append(el('small',t.slice(11)||'미정'),home,el('b',score.replace('-','–')||'VS'),away)
        group.append(row);count++
