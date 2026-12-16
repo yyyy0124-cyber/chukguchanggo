@@ -34,7 +34,7 @@
     const found=stats.filter(x=>x[0]===i&&norm(x[2])===norm(full))
     const row=found.length===1&&players.filter(x=>norm(x[1])===norm(full)).length===1?found[0]:null
     const rating=Number.isFinite(row?.[3])&&row[3]>0&&row[3]<=10?row[3]:null
-    full=window.ccKo44?.(full)||full
+    full=window.ccPlayerName?.(full)||full
     const [x,y]=rows[idx],btn=el('button','pin36'),short=full.split(' ').at(-1)
     btn.type='button';btn.title=full;btn.setAttribute('aria-label',number+' '+full)
     btn.style.left=Math.max(9,Math.min(91,100-x))+'%';btn.style.bottom=y+'%'
@@ -79,7 +79,7 @@
    const score=[0,0]
    for(const [min,side,n,t] of d.goals){
     score[side]++
-    const row=el('div','goalrow36'),name=(window.ccKo44?.(n)||n)+(t?' · '+t:'')
+    const row=el('div','goalrow36'),name=(window.ccPlayerName?.(n)||n)+(t?' · '+t:'')
     row.append(el('span','',side?'':name),el('b','',score.join(' – ')),el('span','',side?name:''));row.children[1].prepend(el('small','',min+'′'));time.append(row)
    }
    if(!d.goals.length)time.append(el('p','','득점 없이 경기가 끝났습니다.'))

@@ -149,7 +149,7 @@
    panels.push(['상대 전적',line(wins+'승',draw+'무',records.length-wins-draw+'승')+records.map(([d,x,y])=>line(x,date(d),y)).join('')])
   }else panels.push(['상대 전적','<p>이 경기 전 두 팀의 맞대결 기록을 확인하지 못했습니다.</p>'])
   if(detail.prior?.length)panels.push(['경기 전 최근 5경기','<div class="pairs33">'+detail.prior.map((v,j)=>'<div><h3>'+esc((j?away:home).name)+'</h3>'+form(v.slice().reverse().map(([d,i,x,y])=>[d,clubs[i].name,x,y]))+'</div>').join('')+'</div>'])
-  if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(window.ccKo44?.(name)||name)+'</div>').join('')+'</div>').join('')+'</div>'])
+  if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(window.ccPlayerName?.(name)||name)+'</div>').join('')+'</div>').join('')+'</div>'])
   else panels.push(['선발 명단','<p>'+(done?'확인된 선발 명단이 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>'])
   content+='<nav class="near33">'+panels.map(([label],i)=>'<a href="#panel'+i+'">'+(label==='경기 전 최근 5경기'?'최근 5경기':label)+'</a>').join('')+'</nav>'
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
@@ -157,7 +157,7 @@
   main.insertAdjacentHTML('beforeend',content+links)
   if(!done)window.ccFan51?.preview(key,main)
   if(done&&detail.goals){
-   const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccKo44?.(name)||name,kind]),detail.s?.['슈팅'])
+   const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccPlayerName?.(name)||name,kind]),detail.s?.['슈팅'])
    if(note){note.id='recap47';main.querySelector('.hero33').after(note)}
   }
   window.ccReport36?.(detail,home.name,away.name)

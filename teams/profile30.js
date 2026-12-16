@@ -166,6 +166,11 @@
  source.href='https://www.fotmob.com/teams/'+d.id+'/squad';source.target='_blank';source.rel='noopener noreferrer'
  const heading=mk('div','','header41');heading.append(mk('h2','구단 정보'),source)
  part.append(heading,tabs,body)
+ if(file!=='other'){
+  const cup=mk('a','이 구단의 컵대회 일정·결과 →')
+  cup.href='/live/?cup=all&club='+encodeURIComponent(window.ccKo44(c.name))
+  part.append(cup)
+ }
  function row(a,b,last){
   const e=mk('div','','row41')
   e.append(mk('small',a),mk('b',b),mk('span',last));body.append(e)
@@ -217,12 +222,12 @@
     results.replaceChildren()
     for(const [group,title] of Object.entries(groups)){
      if(selected&&group!==selected)continue
-     const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||window.ccKo44?.(name)?.includes(term)||String(no??'')===term))
+     const squad=d.roster.filter(([role,no,name])=>role===group&&(!term||name.toLowerCase().includes(term)||window.ccPlayerName?.(name)?.includes(term)||String(no??'')===term))
      if(!squad.length)continue
      results.append(mk('h3',title+' · '+squad.length))
      for(const [,no,name,injury] of squad){
       const e=mk('div','','row41')
-      e.append(mk('small',no??'–'),mk('b',window.ccKo44?.(name)||name),mk('span',injury?'부상 정보':''))
+      e.append(mk('small',no??'–'),mk('b',window.ccPlayerName?.(name)||name),mk('span',injury?'부상 정보':''))
       results.append(e)
      }
     }
@@ -232,10 +237,10 @@
   }else if(i===2){
    if(injuries.length)body.append(mk('p','자료 확인일 기준 예상 복귀 시점입니다. 실제 출전 여부는 경기 명단에서 확인하세요.'))
    else body.append(mk('p','등록된 부상 정보가 없습니다.'))
-   for(const [,no,name,v] of injuries)row(no??'–',name,when(v))
+   for(const [,no,name,v] of injuries)row(no??'–',window.ccPlayerName?.(name)||name,when(v))
   }else{
    if(!d.moves.length)body.append(mk('p','제공된 최근 이적 기록이 없습니다.'))
-   for(const [day,mode,name,club] of d.moves)row(mode?'방출':'영입',name,day.slice(2).replaceAll('-','.')+(club?' · '+club:''))
+   for(const [day,mode,name,club] of d.moves)row(mode?'방출':'영입',window.ccPlayerName?.(name)||name,day.slice(2).replaceAll('-','.')+(club?' · '+club:''))
    const a=mk('a','이적시장 보기 →');a.href='/transfer/?squad='+encodeURIComponent(slug);body.append(a)
   }
  }
@@ -301,7 +306,7 @@
     for(const [no,n] of players.slice(index,index+size)){
      const item=mk('span')
      const risk=!confirmed&&injury.has(n)
-     item.append(mk('b',no||'–'),mk('small',window.ccKo44?.(n)||n))
+     item.append(mk('b',no||'–'),mk('small',window.ccPlayerName?.(n)||n))
      if(risk)item.append(mk('em','부상 정보'))
      line.append(item)
     }

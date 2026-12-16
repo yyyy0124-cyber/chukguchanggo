@@ -17,10 +17,11 @@
   'Gaziantep FK':'가지안테프','Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Estrela da Amadora':'에스트렐라 아마도라','Championship':'EFL 챔피언십','West Bromwich Albion':'웨스트브로미치','First Division A':'벨기에 프로리그','Charlton Athletic':'찰턴 애슬레틱','League Cup':'리그컵','Hibernian':'히버니언','Portsmouth':'포츠머스','DBU Pokalen':'덴마크컵','FC København':'FC 코펜하겐','FC Zürich':'FC 취리히','Super League':'슈퍼리그','Casa Pia AC':'카사 피아','2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Hertha BSC':'헤르타 베를린','Samsunspor':'삼순스포르','Würzburger Kickers':'뷔르츠부르크','Bangkapi FC':'방카피 FC','Thai League':'태국 리그','Buriram United':'부리람 유나이티드','Chonburi FC':'촌부리 FC','Sisaket United':'시사껫 유나이티드','Nakhon Phanom United':'나콘파놈 유나이티드','Lamphun Warrior':'람푼 워리어','J. League 3':'J3리그','FC Osaka':'FC 오사카','Zweigen Kanazawa':'츠에겐 가나자와','Ehime FC':'에히메 FC','Thespa Gunma':'더스파 군마','Eintracht Braunschweig':'브라운슈바이크'
  }))
  const ko=v=>translations.get(v)||window.ccKo44?.(v)||v
+ const person=v=>window.ccPlayerName?.(v)||v
  const translate=r=>{
   const kr=r.kr.map(p=>p[5]==='교체 미출전'?[...p.slice(0,5),'벤치 미출전']:p)
-  const players=new Map(r.stats.map(p=>[p[2],r.kr.find(x=>x[1]===p[1])?.[2]||ko(p[2])]))
-  return {...r,kr,names:r.names.map(ko),league:r.c==='x11023'?'태국 FA컵':ko(r.league),events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||ko(e[4]),players.get(e[5])||ko(e[5])])}
+  const players=new Map(r.stats.map(p=>[p[2],r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])]))
+  return {...r,kr,names:r.names.map(ko),league:r.c==='x11023'?'태국 FA컵':ko(r.league),events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||person(e[4]),players.get(e[5])||person(e[5])])}
  }
  const record=(k,r=api.records()[k])=>{
   if(!/^\d+$/.test(k)||!r||!['in','pre','post'].includes(r.state)||!Number.isFinite(time(r.t))||r.names?.length!==2||r.source!=='FotMob'||typeof r.u!=='string'||!r.u.endsWith('#'+k)||!r.u.startsWith('/matches/'))return
@@ -31,7 +32,7 @@
  }
  const href=(k,r)=>'/match/?'+(r.c.startsWith('x')?'day='+k:'game='+k+(/^\d+$/.test(r.c)?'&cup='+r.c:''))
  const all=()=>Object.keys(api.records()).map(k=>[k,record(k)]).filter(([,r])=>r)
- const displayName=(r,p)=>r.kr.find(x=>x[1]===p[1])?.[2]||ko(p[2])
+ const displayName=(r,p)=>r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])
  const goal=e=>['득점','자책골','PK 득점'].includes(e[3])
  const minute=e=>e[0]+(e[1]?'+'+e[1]:'')+'′'
  const live=r=>r.state==='in'&&!r.late&&fresh(r)&&mins(r)>=0&&mins(r)<300&&Date.parse(r.checked)>=time(r.t)
@@ -373,7 +374,7 @@
    const fastEvents=[]
    for(const [m,type,who,side,off] of x.log||[]){
     const stamp=/^(\d+)(?:\+(\d+))?/.exec(m)
-    if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,ko(who)||'',ko(off)||''])
+    if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,person(who)||'',person(off)||''])
    }
    merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,scheduled:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
@@ -509,7 +510,7 @@
   }
   detail();lists()
  }
- window.ccDay={status,waiting,pending,stamp,review,favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
  document.addEventListener('cc-day',render)
  document.addEventListener('cc-fixtures67',lists)
  for(const event of ['cc-favorites','cc-clubs'])document.addEventListener(event,lists)

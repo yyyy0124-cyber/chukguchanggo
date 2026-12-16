@@ -21,7 +21,7 @@
  const kst=t=>Date.parse(t+':00+09:00')
  const board=document.getElementById('match-centre')
  const browse=!!(board||document.getElementById('hub39'))
- const ko=v=>window.ccKo44?.(v)||v
+ const ko=v=>window.ccPlayerName?.(v)||v
  const clock=t=>{const m=/^(\d+)(?:\+(\d+))?/.exec(t);return m?Number(m[1])*100+Number(m[2]||0):-1}
  function enrich(x,d,g){
   const seen=new Set(x.log.map(([m,t,n,i])=>[clock(m),t,i,n].join()))

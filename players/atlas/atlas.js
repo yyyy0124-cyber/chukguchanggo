@@ -33,8 +33,8 @@
   list.innerHTML=filtered.map(p=>{
    if(p.kr&&!p.own)return '<a id="'+esc(p.id)+'" href="/players/atlas/'+esc(p.id)+'/">'+summary(p)+'</a>'
    if(p.own)return '<a href="/players/'+encodeURIComponent(p.id)+'/">'+summary(p)+'</a>'
-   const recent=p.recent.map(([day,opp,s,min,g,a])=>'<li><small>'+esc(day.slice(5).replace('-','.'))+'</small><span>'+esc(opp)+'　'+s.map(esc).join('–')+'</span><b>'+esc(min)+'분'+(g?' '+esc(g)+'골':'')+(a?' '+esc(a)+'도움':'')+'</b></li>').join('')
-   return '<details id="'+esc(p.id)+'"><summary>'+summary(p)+'</summary><div><a href="/players/compare/?left='+esc(p.id)+'&amp;right=son-heung-min">선수 비교 →</a><small>'+esc(p.alias)+'</small><p>'+esc(p.season)+' '+esc(p.league)+(p.stats[3]!=null?' · '+esc(p.stats[3])+'분':'시즌 기록 확인 중')+'</p>'+(recent?'<b>최근 출전 · 소속팀 점수 먼저</b><ul>'+recent+'</ul>':'')+(p.slug?'<a href="/teams/'+esc(p.slug)+'/">'+esc(club(p))+' →</a>　':'')+'<a href="https://www.fotmob.com/players/'+esc(p.id)+'" target="_blank" rel="noopener noreferrer">FotMob ↗</a> · '+esc(p.checked)+'</div></details>'
+   const recent=p.recent.map(([day,opp,s,min,g,a])=>'<li><small>'+esc(day.slice(5).replace('-','.'))+'</small><span>'+esc(window.ccKo44?.(opp)||opp)+'　'+s.map(esc).join('–')+'</span><b>'+esc(min)+'분'+(g?' '+esc(g)+'골':'')+(a?' '+esc(a)+'도움':'')+'</b></li>').join('')
+   return '<details id="'+esc(p.id)+'"><summary>'+summary(p)+'</summary><div><a href="/players/compare/?left='+esc(p.id)+'&amp;right=son-heung-min">선수 비교 →</a><small class="sg-pc-en">'+esc(p.alias)+'</small><p>'+esc(p.season)+' '+esc(window.ccKo44?.(p.league)||p.league)+(p.stats[3]!=null?' · '+esc(p.stats[3])+'분':'시즌 기록 확인 중')+'</p>'+(recent?'<b>최근 출전 · 소속팀 점수 먼저</b><ul>'+recent+'</ul>':'')+(p.slug?'<a href="/teams/'+esc(p.slug)+'/">'+esc(club(p))+' →</a>　':'')+'<a href="https://www.fotmob.com/players/'+esc(p.id)+'" target="_blank" rel="noopener noreferrer">FotMob ↗</a> · '+esc(p.checked)+'</div></details>'
   }).join('')+names.map(a=>'<a href="'+esc(a.href)+'">'+esc(a.name)+'</a>').join('')
   if(!total&&!busy&&k&&d)list.innerHTML='<p>검색 결과가 없습니다.</p>'
  }

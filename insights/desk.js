@@ -222,7 +222,7 @@
   const data=await load(season+'weekly')
   const pool=[],taken=new Set(),team=[]
   for(const [id,g] of Object.entries(data.games)){
-   for(const [pos,pid,name,club,rate,min,goals,assists,side] of g.rows)pool.push({id,g,pos,pid,name:ko(name),club,rate,min,goals,assists,side})
+   for(const [pos,pid,name,club,rate,min,goals,assists,side] of g.rows)pool.push({id,g,pos,pid,name:window.ccPlayerName?.(name)||ko(name),club,rate,min,goals,assists,side})
   }
   pool.sort((a,b)=>b.rate-a.rate||b.min-a.min||b.g.day.localeCompare(a.g.day)||a.pid.localeCompare(b.pid))
   const field=el('div',null,'pitch52'),card=el('div',null,'pick52')
@@ -276,7 +276,7 @@
     const mark=el('span',null,'badge52')
     if(window.ccMark?.match)mark.innerHTML=ccMark.match(club)
     meter.style.setProperty('--value',value/(index===3?10:list[0][1])*100+'%')
-    who.append(el('b',ko(name)),el('small',ko(club)),meter)
+    who.append(el('b',window.ccPlayerName?.(name)||ko(name)),el('small',ko(club)),meter)
     link.append(el('b',place),mark,who,el('strong',(index===3?value.toFixed(2):value)+unit))
     out.append(link)
    }

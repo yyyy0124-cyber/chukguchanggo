@@ -79,7 +79,7 @@
    col.append(node('h3',names[i]),node('strong',shape))
    for(const [no,player] of players){
     const line=node('div')
-    line.append(node('b',no),window.ccKo44?.(player)||player);col.append(line)
+    line.append(node('b',no),window.ccPlayerName?.(player)||player);col.append(line)
    }
    list.append(col)
   }
