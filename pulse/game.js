@@ -9,15 +9,37 @@
  if(navigator.serviceWorker)navigator.serviceWorker.register('/sw.js').catch(()=>{})
  function reminders(root,key,title,t){
   const api=window.ccLive,b=root.querySelector('button'),msg=root.querySelector('[role=status]')
+  const alarms=window.ccKickoff,select=alarms?.selector(api?.alerts()[key]?.lead)
+  if(select){
+   select.style.cssText='min-height:44px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);border-radius:10px;padding:6px 10px;font-size:14px'
+   root.querySelector('.filters34').style.flexWrap='wrap'
+   b.before(select)
+   select.onchange=()=>{
+    alarms.choose(select.value)
+    const state=alarms.read()
+    if(state[key]){
+     state[key].lead=Number(select.value);state[key].kick=t;delete state[key].sent
+     if(!alarms.write(state)){msg.textContent='알림 시간을 저장하지 못했어요.';return}
+     alarms.tick()
+    }
+    label()
+   }
+  }
   const label=()=>{
    const a=api?.alerts()[key]
    b.setAttribute('aria-pressed',!!a);b.textContent=a?'알림 해제':'경기 알림 받기'
-   msg.textContent=a?'홈·경기 화면을 열어 두면 '+(a.os?'기기 알림으로 ':'화면에서 ')+'선발 발표와 시작·종료를 알려드려요.':'캘린더에는 킥오프 1시간 전과 시작 알림을 담았어요.'
+   const lead=select?.selectedOptions[0].textContent||'1시간 전'
+   msg.textContent=a?'축구창고를 열어 두면 '+(a.os?'기기 알림으로 ':'화면에서 ')+lead+'에 알려드려요. 홈·경기 화면에서는 선발 발표와 시작·종료도 알려드려요.':'캘린더 파일에 시작 '+lead+'과 킥오프 알림을 담아요.'
   }
   if(!api)b.hidden=true
   label()
   b.onclick=async()=>{
    b.disabled=true
+   if(alarms){
+    const ok=await alarms.toggle(key,title,t,'/match/?game='+key,select.value)
+    if(ok){label();api.tick()}else msg.textContent='이 기기에 알림을 저장할 수 없습니다.'
+    b.disabled=false;return
+   }
    const remove=!!api.alerts()[key]
    let os=false
    if(!remove&&window.Notification&&navigator.serviceWorker){
@@ -31,7 +53,7 @@
    b.disabled=false
   }
   root.querySelector('a').onclick=e=>{
-   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match//KO','BEGIN:VEVENT','UID:'+key+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(t),'DTEND:'+stamp(t+7200000),'SUMMARY:'+title,'URL:https://chukguchanggo.com/match/?game='+key,...['-PT60M','PT0M'].flatMap((v,i)=>['BEGIN:VALARM','TRIGGER:'+v,'ACTION:DISPLAY','DESCRIPTION:'+(i?'경기 시작':'선발 명단 확인'),'END:VALARM']),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match//KO','BEGIN:VEVENT','UID:'+key+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(t),'DTEND:'+stamp(t+7200000),'SUMMARY:'+title,'URL:https://chukguchanggo.com/match/?game='+key,...['-PT'+(select?.value||60)+'M','PT0M'].flatMap((v,i)=>['BEGIN:VALARM','TRIGGER:'+v,'ACTION:DISPLAY','DESCRIPTION:'+(i?'경기 시작':'경기 시작 전 알림'),'END:VALARM']),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
    const url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}))
    e.currentTarget.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000)
   }

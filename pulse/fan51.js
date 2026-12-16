@@ -322,12 +322,27 @@
     row.personal=true
     if(person&&!row.who.includes(p.name))row.who.push(p.name)
     if(typeof f.broadcast==='string')row.channel=f.broadcast
+    else if(f.broadcast?.name)row.channel=(f.broadcast.type==='official'?'중계':f.broadcast.type==='guide'?'예상 중계':'리그 중계사')+' · '+f.broadcast.name
    }
+  }
+  if(window.ccCupBook&&(clubs.length||players.length)){
+   try{
+    const book=window.ccCupBook
+    const tids=new Set(chosen.map(p=>String(p.team||'')))
+    for(const g of book.fixtures(await book.load())){
+     const ids=g.teams.map(a=>a[1]).filter(Boolean)
+     if(!ids.some(id=>mine.has(id))&&!g.row.slice(1,3).some(id=>tids.has(String(id))))continue
+     const key=String(g.mid),existing=entries.get(key)||ids.map(id=>times.get(id+'/'+g.t)).find(Boolean)
+     if(existing)for(const [k,v] of entries)if(v===existing)entries.delete(k)
+     entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,who:existing?.who||ids.flatMap(k=>byTeam.get(k)||[])})
+    }
+   }catch{stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
   }
   const items=[...entries.values()].sort((a,b)=>a.t.localeCompare(b.t))
   const options=[['','모든 관심 경기']]
   if(clubs.length||players.length)options.push(['only','선수·구단만'])
   options.push(...leagues.filter(([k])=>comps.includes(k)||items.some(x=>x.code===k)))
+  stage.append(el('h2','관심 경기 목록'))
   const sections=['예정','오늘','결과'],buttons=nav(),out=el('div'),info=note('')
   let saved
   try{saved=JSON.parse(localStorage.getItem(pref))}catch{}

@@ -59,6 +59,7 @@ if __name__=='__main__':
         subprocess.run(['node','--check',file+'.js'],cwd=root,check=True)
     subprocess.run(['node','--test',*sorted(root.glob('tests/*.test.cjs'))],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','_editorial/matchday_test.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','_editorial/club_calendar_test.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/audit56.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/mobile55.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/usage57.py'],cwd=root,check=True)

@@ -1069,3 +1069,17 @@ window.ccExtraPlayers40=async(raw=false)=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
  else queueMicrotask(init)
 })()
+
+// Load reminder code only for readers with saved kickoff alerts.
+;(()=>{
+ function boot(){
+  try{
+   if(window.ccKickoff||document.querySelector('script[src^="/pulse/remind.js"]'))return
+   if(!Object.values(JSON.parse(localStorage.getItem('cc.matchAlerts.v1')||'{}')).some(x=>x?.kick))return
+   const s=document.createElement('script');s.src='/pulse/remind.js?v=1';document.head.append(s)
+  }catch{}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)
+ else boot()
+ addEventListener('storage',e=>{if(e.key==='cc.matchAlerts.v1')boot()})
+})()

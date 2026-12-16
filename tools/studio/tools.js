@@ -241,7 +241,7 @@
  const leagues={47:'프리미어리그',87:'라리가',54:'분데스리가',55:'세리에 A',53:'리그 1',9080:'K리그1',9116:'K리그2',42:'챔피언스리그',73:'유로파리그',130:'MLS',223:'J1리그'}
  const time=g=>Date.parse(g[0]+':00+09:00')
  const label=(d,g)=>d.teams[g[1]]+' vs '+d.teams[g[2]]
- function calendar(games,d,league){
+ function calendar(games,d,league,lead){
   const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')
   const escape=t=>t.replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n')
   const enc=new TextEncoder()
@@ -255,20 +255,30 @@
    return text
   }
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match Calendar//KO','CALSCALE:GREGORIAN']
-  for(const g of games)lines.push('BEGIN:VEVENT','UID:match-'+g[4]+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(time(g)),'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape(league+' · 축구창고 · 경기 시간 변경 시 다시 확인해 주세요.'),'END:VEVENT')
+  for(const g of games)lines.push('BEGIN:VEVENT','UID:match-'+g[4]+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(time(g)),'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape(league+' · 축구창고 · 경기 시간 변경 시 다시 확인해 주세요.'),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT')
   lines.push('END:VCALENDAR')
   return new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'})
  }
  function agenda(d,team,league,out){
-  const pool=d.games.filter(g=>g.slice(1,3).map(String).includes(team)&&!g[3]&&time(g)>Date.now()).sort((a,b)=>time(a)-time(b))
+  const attach=()=>{
+   if(!out.isConnected||out.querySelector('.cal-subscribe')||!window.ccSubscription)return
+   out.prepend(window.ccSubscription(team,d.teams[team]))
+  }
+  if(document.readyState==='loading'||!window.ccSubscription)document.addEventListener('DOMContentLoaded',attach,{once:true})
+  else attach()
+  const pool=d.games.filter(g=>!d.tentative?.includes(String(g[4]))&&g.slice(1,3).map(String).includes(team)&&!g[3]&&time(g)>Date.now()).sort((a,b)=>time(a)-time(b))
   if(!pool.length){out.append(note('이 대회에 등록된 남은 경기가 없어요. 다른 대회나 팀을 선택해 주세요.'));return}
   const list=el('div'),checks=[]
+  const delay=select([[10,'10분 전'],[30,'30분 전'],[60,'1시간 전']])
+  delay.value=String(window.ccKickoff?.lead()||60)
+  delay.onchange=()=>window.ccKickoff?.choose(delay.value)
+  out.append(field('저장할 파일의 알림 시간',delay))
   function picked(){return pool.filter((_,i)=>checks[i].checked)}
   function count(){const n=picked().length;save.disabled=!n;save.textContent=n+'경기 달력에 저장 (.ics)'}
   const save=btn('',()=>{
    const games=picked().filter(g=>time(g)>Date.now())
    if(!games.length){out.replaceChildren(note('경기 시작 시각이 지났어요. 일정을 다시 확인해 주세요.'));return}
-   const a=el('a'),url=URL.createObjectURL(calendar(games,d,league))
+   const a=el('a'),url=URL.createObjectURL(calendar(games,d,league,delay.value))
    a.href=url;a.download=d.teams[team]+'-일정.ics';document.body.append(a);a.click();a.remove()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
   },'primary49')
@@ -281,7 +291,7 @@
   })
   count()
   const choose=n=>{checks.forEach((x,i)=>x.checked=i<n);count()}
-  out.append(box(btn('다음 3경기',()=>choose(3)),btn('전체',()=>choose(pool.length)),btn('해제',()=>choose(0))),save,note('한국시간 기준으로 표시해요. 파일을 열어 캘린더에 추가하세요. 경기당 2시간으로 저장되며 일정 변경은 자동 반영되지 않아요.'),list)
+  out.append(box(btn('다음 3경기',()=>choose(3)),btn('전체',()=>choose(pool.length)),btn('해제',()=>choose(0))),save,note('선택한 경기만 파일로 저장해요. 경기당 2시간이며 변경 사항은 위의 구단 일정 구독에 반영돼요.'),list)
  }
  function compare(d,a,b,n,out){
   const played=d.games.filter(g=>/^\d{1,2}-\d{1,2}$/.test(g[3])&&time(g)<=Date.now()).sort((a,b)=>time(b)-time(a))

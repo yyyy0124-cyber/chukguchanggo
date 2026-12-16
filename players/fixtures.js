@@ -151,7 +151,9 @@ function participants(g,personal=false){
  const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')
  const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&')
  const fold=s=>{let out='',bytes=0;for(const c of s){const n=c.codePointAt(0),length=n<128?1:n<2048?2:n<65536?3:4;if(bytes+length>74){out+='\r\n ';bytes=1}bytes+=length;out+=c}return out}
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${g.p.id}-${g.t}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${namesOf(g)} · ${g.p.club} vs ${g.opponent}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+ let lead=60
+ try{const n=Number(localStorage.getItem('cc.leadMinutes'));if([10,30,60].includes(n))lead=n}catch{}
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${g.p.id}-${g.t}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${namesOf(g)} · ${g.p.club} vs ${g.opponent}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
  }
  return {home,individual,catalogue,games,combine,calendar,days}
 }
