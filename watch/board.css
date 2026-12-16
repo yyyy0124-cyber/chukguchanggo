@@ -40,7 +40,7 @@
 #tv [data-status=official] .tv-tag{background:#c7f96e;color:#15351c}
 #tv [data-status=guide] .tv-tag{background:#ffe6ba;color:#7b410a}
 #tv [data-status=league] .tv-tag{background:var(--cc-soft);color:var(--cc-key)}
-#tv .tv-proof{padding:7px 3px;color:var(--cc-sub);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#tv .tv-proof{display:inline-block;overflow-wrap:anywhere;padding:5px 0;color:var(--cc-sub);font-size:12px;text-decoration:underline;text-underline-offset:3px}
 #tv .tv-empty,#tv .tv-info{padding:16px 20px;margin:15px 0}
 #tv .tv-empty p,#tv #tv-warn p{margin:0 0 12px}
 #tv .tv-info summary{font-weight:750;cursor:pointer}
@@ -80,3 +80,6 @@
 #tv .tv-past summary{padding:14px 4px;cursor:pointer;font-size:14px;color:var(--cc-sub)}
 #tv time small{font-size:10px;word-break:keep-all}
 @media (max-width:420px){#tv .tv-fields select{font-size:12px}}
+
+#tv .tv-empty .tv-go{margin:6px 6px 6px 0;display:inline-flex}
+#tv .tv-body{min-width:0}

@@ -71,14 +71,14 @@
   body.append(el('small','',league+players),link(url,title,'tv-teams'))
   const line=el('div','tv-line')
   line.append(el('span','tv-tag',info.withdrawn?'중계 편성 취소':api.labels[info.type]))
-  if(info.name){
-   line.append(el('b','',info.name))
-   const proof=link(info.source,'출처 ↗','tv-proof')
-   proof.setAttribute('aria-label',title+' '+api.labels[info.type]+' 출처'+(info.checked?' · '+info.checked+' 확인':''))
-   proof.title=info.checked?info.checked+' 확인':'출처 확인'
-   line.append(proof)
+  if(info.name)line.append(el('b','',info.name))
+  body.append(line)
+  if(info.source){
+   const proof=link(info.source,api.proof(info)+' ↗','tv-proof')
+   proof.setAttribute('aria-label',title+' '+api.labels[info.type]+' 출처 '+api.proof(info))
+   body.append(proof)
   }
-  body.append(line);row.append(clock,body)
+  row.append(clock,body)
   if(info.target){
    const go=link(info.target,info.id==='spotv'?'편성표 ↗':'플랫폼 열기 ↗','tv-go')
    go.setAttribute('aria-label',title+' · '+info.name+' 열기')
@@ -109,6 +109,10 @@
    if(isMine&&!f.clubs.size&&!f.leagues.length){
     empty.append(el('p','','관심 선수·구단·대회를 고르면 여기에 모아 볼 수 있어요.'),link('/?favorites=1','관심 설정 →','tv-go'))
    }else empty.append(el('p','','이 조건에 맞는 중계 일정이 없어요.'),action('7일 전체 보기',()=>reset('week')))
+   if(f.provider){
+    const [name,target]=api.providers[f.provider]
+    empty.append(link(target,name+' 공식 사이트 ↗','tv-go'))
+   }
    list.append(empty)
   }
   if(!games.some(g=>g.info.type==='official'&&g.time>=now)&&view!=='week'&&view!=='date'){

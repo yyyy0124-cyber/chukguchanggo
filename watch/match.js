@@ -139,7 +139,7 @@
    }
    box.append(top)
    const refs=node('div',null,'broadcast-row')
-   if(!warning&&info.source)refs.append(link('편성 근거'+(info.checked?' · '+info.checked.slice(5).replace('-','.')+' 확인':'')+' ↗',info.source))
+   if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.source))
    refs.append(link('이날의 중계 →','/watch/?date='+t.slice(0,10)))
    if(!warning){
     if(info.type==='league')note('대회 중계사로, 이 경기의 편성은 아직 확인되지 않았어요.')

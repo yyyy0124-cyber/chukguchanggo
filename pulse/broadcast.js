@@ -5,7 +5,8 @@
   coupang:['쿠팡플레이','https://www.coupangplay.com/',['coupang.com','coupangplay.com']],
   spotv:['SPOTV NOW','https://www.spotvnow.co.kr/football/schedule',['spotv.net','spotvnow.co.kr']],
   apple:['Apple TV','https://tv.apple.com/kr/channel/mls/tvs.sbd.7000',['apple.com','mlssoccer.com','lafc.com']],
-  tving:['티빙','https://www.tving.com/',['tving.com','cj.net']]
+  tving:['티빙','https://www.tving.com/live/schedule',['tving.com']],
+  tvn:['tvN SPORTS','https://tvnsports.cjenm.com/ko/tvnsports/schedule/',['tvnsports.cjenm.com']]
  }
  const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인'}
  const priority=['unknown','league','guide','official']
@@ -26,15 +27,24 @@
   if(/SPOTV NOW|스포티비 나우/i.test(name))return 'spotv'
   if(/Apple TV|애플 TV/i.test(name))return 'apple'
   if(/티빙|TVING/i.test(name))return 'tving'
+  if(/tvN sports/i.test(name))return 'tvn'
+ }
+ function stamp(value){
+  return typeof value==='string'&&valid(value.slice(0,10))&&(value.length===10||/^.{10}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))
+ }
+ function proof(info){
+  const domain=new URL(info.source).hostname.replace(/^www\./,'')
+  const source=({'my-team-calendar.com':'마이팀 캘린더','chukppa.com':'축빠닷컴','mlssoccer.com':'MLS','spotvnow.co.kr':'SPOTV NOW','news.coupang.com':'쿠팡 뉴스룸'})[domain]||domain
+  return source+(info.checked?' · '+info.checked.slice(5).replace('-','.').replace('T',' ')+' 확인':'')
  }
  function evidence(type,id,source,checked){
   if(!Object.hasOwn(providers,id)||!priority.slice(1).includes(type))return
   let u
   try{u=new URL(source)}catch{return}
-  if(u.protocol!=='https:'||u.username||u.password)return
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return
   const [name,target,hosts]=providers[id]
   if(type==='official'&&!hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return
-  return {type,id,name,target,source:u.href,checked:valid(checked)?checked:''}
+  return {type,id,name,target,source:u.href,checked:stamp(checked)?checked:''}
  }
  function compile(data,rules,players){
   const map=new Map(),byTeam=new Map(),byId=new Map()
@@ -49,7 +59,7 @@
     const ev=evidence(f.broadcast.type,id,f.broadcast.url,f.checked)
     if(!ev)continue
     const k=tid+'/'+Date.parse(f.kickoff)
-    byId.set(k,{ev,key:String(f.key||''),opponent:f.opponent})
+    byId.set(k,{ev,key:String(f.key||''),opponent:f.opponent,venue:f.venue})
    }
   }
   for(const [id,row] of Object.entries(data.events)){
@@ -57,17 +67,25 @@
    if(state||t.length!==16||!Number.isFinite(kick(t)))continue
    const names=[...new Set([...(byTeam.get(a)||[]),...(byTeam.get(b)||[])])]
    let best={type:'unknown'}
-   const take=v=>{if(v&&priority.indexOf(v.type)>priority.indexOf(best.type))best=v}
-   const fixture=rules.matches?.[id]
+   const take=v=>{if(v&&(priority.indexOf(v.type)>priority.indexOf(best.type)||v.type===best.type&&v.checked>best.checked))best=v}
+   const listing=rules.matches?.[id]
+   const fixture=Array.isArray(listing)&&listing[0]===t&&(listing.length<=4||
+    (listing.length===6&&listing[5]===title&&stamp(listing[4])))?listing:null
    // A withdrawn listing overrides both player feeds and league rights.
-   if(fixture?.[0]===t&&fixture[1]==='withdrawn'){
-    map.set(id,{type:'unknown',withdrawn:true,names})
-    continue
+   if(fixture?.[1]==='withdrawn'){
+    const ev=evidence('official',fixture[2],fixture[3],fixture[4])
+    if(ev||fixture.length===2){
+     map.set(id,{type:'unknown',withdrawn:true,names,source:ev?.source,checked:ev?.checked})
+     continue
+    }
    }
-   if(fixture&&fixture[0]===t)take(evidence(fixture[1],fixture[2],fixture[3],rules.checked))
+   if(fixture&&['official','guide'].includes(fixture[1]))take(evidence(fixture[1],fixture[2],fixture[3],fixture[4]||rules.checked))
    for(const tid of [a,b]){
     const rec=byId.get(tid+'/'+kick(t))
-    if(rec&&(rec.key?rec.key===id:title.split(' vs ').includes(rec.opponent)))take(rec.ev)
+    if(!rec||rec.key&&rec.key!==id)continue
+    // Single-club entries store the tracked club first even when it plays away.
+    const away=a&&b?tid===b:rec.venue==='원정'
+    if(rec.opponent?title.split(' vs ')[away?0:1]===rec.opponent:rec.key===id)take(rec.ev)
    }
    for(const [codes,platform,from,to,url] of rules.competitions||[]){
     if(codes.includes(code)&&t.slice(0,10)>=from&&t.slice(0,10)<=to)take(evidence('league',platform,url,rules.checked))
@@ -111,7 +129,7 @@
   if(hits.length===1)return hits[0]
  }
 
- const api={providers,labels,period,date,valid,compile,select,evidence,resolve,countdown,description,kick}
+ const api={providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  async function json(path){
   const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(9000)})

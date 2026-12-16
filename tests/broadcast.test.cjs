@@ -1,6 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict')
 const api=require('../pulse/broadcast.js')
-const rules=require('../watch/listings.json')
+// Keep the examples fixed as the daily listings roll forward.
+const rules={checked:'2026-12-16',competitions:[[['55'],'spotv','2026-08-01','2027-06-30','https://www.spotvnow.co.kr/football/']],matches:{}}
+for(const [key,t] of Object.entries({5749790:'20T02:00',5749791:'20T04:45',6532337:'18T05:00',6532338:'16T05:00',6532340:'17T05:00'})){
+ const source=key.startsWith('57')?['official','spotv','https://www.spotvnow.co.kr/football/']:['guide','coupang','https://www.my-team-calendar.com/league/efl-cup']
+ rules.matches[key]=['2026-12-'+t,...source,'2026-12-16T10:35','홈 vs 원정']
+}
 const at=s=>Date.parse(s+':00+09:00')
 const event=(t,code='55',state='')=>[t,'a','b',code,state,'홈 vs 원정','/live/']
 const make=events=>({events,leagues:{55:'세리에 A'},players:{x:'a',y:'a'}})
@@ -69,4 +74,59 @@ test('Countdown rolls over at kickoff without announcing a live result',()=>{
  assert.equal(api.countdown(now+86401000,now),'시작까지 1일 00:00:01')
  assert.equal(api.countdown(now+1,now),'시작까지 00:00:01')
  for(const t of [now,now-1,NaN])assert.equal(api.countdown(t,now),'')
+})
+test('Match evidence is bound to the ordered pair and its own KST check, independent of league checks',()=>{
+ const key='5749790',d=make({[key]:event('2026-12-20T02:00')})
+ const lookup=()=>api.compile(d,rules,[]).get(key)
+ assert.equal(api.proof(lookup()),'SPOTV NOW · 12.16 10:35 확인')
+ d.events[key][5]='원정 vs 홈'
+ assert.equal(lookup().type,'league')
+ assert.equal(api.proof(lookup()),'SPOTV NOW · 12.16 확인')
+ for(const t of ['2026-02-29','2026-12-16T24:30','2026-12-16T23:65','2026-12-16T12:34Z',null])assert.equal(api.stamp(t),false)
+})
+test('A more recent matching source breaks ties but a guide cannot displace an official source',()=>{
+ const key='5749790',t='2026-12-20T02:00',d=make({[key]:event(t)})
+ const f={key,opponent:'원정',checked:'2026-12-17',kickoff:t+':00+09:00',broadcast:{type:'guide',name:'티빙',url:'https://www.tving.com/live/schedule'}}
+ const lookup=()=>api.compile(d,rules,[{id:'x',fixtures:[f]}]).get(key)
+ assert.equal(lookup().id,'spotv')
+ f.broadcast.type='official'
+ assert.equal(lookup().id,'tving')
+ f.opponent='다른 팀'
+ assert.equal(lookup().id,'spotv')
+ assert.equal(api.evidence('official','tving','https://tvnsports.cjenm.com/'),undefined)
+})
+const editor=require('../_editorial/broadcast.cjs')
+test('Reject shifted times, conflicting identities, future and unofficial checks before writing',()=>{
+ const now=at('2026-12-19T23:00'),d=make({k:event('2026-12-20T02:00')})
+ const src=['k',...rules.matches['5749790']]
+ const current=editor.merge(d,{...rules,matches:{}},[src],now)
+ assert.deepEqual(JSON.parse(editor.serialize(current)),current)
+ for(const [i,value] of [[1,'2026-12-20T02:01'],[2,'guide'],[4,'https://fake.example'],[5,'2026-12-20T02:00'],[6,'원정 vs 홈']]){
+  const row=src.slice()
+  row[i]=value
+  assert.throws(()=>editor.merge(d,current,[row],now))
+ }
+ assert.throws(()=>editor.merge(d,current,[src,src],now))
+ const empty=editor.merge(d,current,[],now)
+ assert.deepEqual(empty,current)
+ d.events.k[4]='postponed'
+ assert.deepEqual(editor.merge(d,current,[],now).matches,{})
+})
+test('Upcoming overseas fixtures are first in each review window and a fresh check is skipped',()=>{
+ const now=at('2026-12-19T23:00'),d=make({a:event('2026-12-20T01:00'),b:event('2026-12-20T02:00'),c:event('2026-12-21T00:30')})
+ d.events.a[1]='c'
+ const players=[{id:'x',name:'선수'}]
+ const ids=r=>editor.queue(d,r,players,now).review.map(g=>g.id)
+ assert.deepEqual(ids(rules),['b','a','c'])
+ const row=rules.matches['5749790'].slice()
+ row[4]='2026-12-19T22:01'
+ assert.deepEqual(ids({...rules,matches:{b:row}}),['a','c'])
+})
+test('Single-club away fixtures use the declared venue and the exact home opponent',()=>{
+ const t='2026-12-19T21:30',d=make({k:[t,'a','','cup','','원정 상대 vs 소속팀','/']})
+ const f={venue:'원정',opponent:'원정 상대',kickoff:t+':00+09:00',broadcast:{type:'guide',name:'쿠팡플레이',url:'https://www.chukppa.com/game/'}}
+ const result=()=>api.compile(d,rules,[{id:'x',fixtures:[f]}]).get('k').type
+ assert.equal(result(),'guide')
+ f.venue='홈'
+ assert.equal(result(),'unknown')
 })
