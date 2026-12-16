@@ -371,3 +371,17 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #marketSearch7 .find39:before,#marketSearch7 .find39:after{display:none}
  #marketSearch7 .find39 input{padding-left:8px}
 }
+
+/* Entry points to the player histories and candidate lists. */
+#market33 .dealName33 a::after{content:'›';color:var(--cc-key);display:inline-block;font-size:.9em;margin-left:5px}
+#market33 .mtitle33 .targets8,.profileTransfers33 .linked8 a{padding:6px 9px;color:var(--cc-key);font-weight:750;background:var(--cc-soft);border-radius:9px;text-decoration:none}
+#market33 .evidence41>a{display:inline-block;margin:4px 0;font-size:13px}
+.profileTransfers33 .linked8{margin-top:9px;border-top:1px solid var(--cc-line);padding:10px 0 4px;gap:6px}
+@media(max-width:510px){
+ #market33 .mtitle33{gap:4px 7px}
+ #market33 .mtitle33 .targets8{font-size:12px;padding:6px}
+ #market33 .mtitle33 .marketStamp{font-size:11px}
+}
+@media(max-width:348px){
+ #market33 .mtitle33 .marketStamp{order:3;flex-basis:100%}
+}

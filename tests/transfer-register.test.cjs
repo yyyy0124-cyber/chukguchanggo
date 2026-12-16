@@ -206,3 +206,36 @@ test('Shared market search resolves player and club aliases without broadening a
  assert.equal(lookup.suggest('기자')[0].kind,'기자')
  assert.deepEqual(lookup.suggest(''),[])
 })
+
+const {liveRoutes,playerHref,targetsHref,playerView,clubBoard}=require('../transfer/market33.js')
+const query8=href=>Object.fromEntries(new URL(href,'https://chukguchanggo.com').searchParams)
+test('Player links recover their own record across live reports and all archive seasons',()=>{
+ const data=mergeRegister(combined,seasons),at=Date.parse(current.checked)
+ for(const row of [...data.deals,...liveRoutes(data,at)]){
+  const detail=playerView(data,query8(playerHref(row)),at)
+  assert.ok(detail?.records?.concat(detail.reports).includes(row),row.name+' '+row.src)
+ }
+ for(const path of ['player/index.html','targets/index.html','detail8.js','detail8.css'])assert.ok(fs.existsSync('transfer/'+path))
+})
+test('Different players with the same name require selection without a shared club or identifier',()=>{
+ const other={...move,src:'첼시',to:'리버풀'}
+ const data={...example,deals:[move,other],reports:[]}
+ assert.equal(playerView(data,{name:move.name},now).choices.length,2)
+ assert.deepEqual(playerView(data,query8(playerHref(other)),now).records,[other])
+ assert.equal(playerView(data,{id:'missing'},now),null)
+ const known={...move,player:'foo'}
+ assert.deepEqual(playerView({...data,deals:[known,other]},query8(playerHref(known)),now).records,[known])
+})
+test('Club board counts multiple destinations only once per player, retains latest stage and excludes closed routes',()=>{
+ const next={...story,to:'첼시',stage:'이적설'},old={...story,stage:'이적설'},renew={...story,to:story.src}
+ const data={...example,reports:[old,story,next,renew]}
+ assert.deepEqual(liveRoutes(data,now),[next])
+ const open={...data,deals:[]},routes=liveRoutes(open,now)
+ assert.deepEqual(routes,[story,next])
+ assert.equal(clubBoard(routes).people,1)
+ assert.equal(clubBoard(routes).entries.length,2)
+ assert.deepEqual(clubBoard(routes,query8(targetsHref(next.to)).club,'관심').filtered,[next])
+ assert.deepEqual(clubBoard(routes,'첼시','협상').filtered,[])
+ assert.deepEqual(playerView(open,query8(playerHref(story)),now).reports,routes)
+ assert.deepEqual(liveRoutes(open,Date.parse('2026-12-21T00:00:00+09:00')),[])
+})

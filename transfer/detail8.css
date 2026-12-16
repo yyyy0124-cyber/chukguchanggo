@@ -1,0 +1,99 @@
+html body.cc-site #transferDesk8{max-width:1140px;font:15px/1.65 var(--cc-font);padding-top:12px;min-height:66vh}
+#transferDesk8 :is(h1,h2,h3,p,ol){margin:0;padding:0;border:0}
+#transferDesk8 :is(h1,h2,h3){font-weight:820;line-height:1.35}
+#transferDesk8 h1{font-size:clamp(23px,3vw,34px)}
+#transferDesk8 h2{font-size:21px}
+#transferDesk8 h3{font-size:19px}
+#transferDesk8 a{color:var(--cc-key);font-weight:720;text-decoration:none}
+#transferDesk8 a:hover{text-decoration:underline;text-underline-offset:3px}
+#transferDesk8 :is(time,small,.stamp8,.credit8){color:var(--cc-sub);font-size:13px;font-weight:550}
+#transferDesk8 time{font-variant-numeric:tabular-nums}
+#transferDesk8 :is(button,select,input){font:700 14px var(--cc-font);cursor:pointer;border:1px solid var(--cc-line);border-radius:10px;color:var(--cc-fg);background:var(--cc-card);min-height:42px;padding:8px 15px}
+#transferDesk8 :is(button,select):hover{border-color:var(--cc-key)}
+#transferDesk8 :is(.back8,.links8,.hero8,.toolbar8,.bar8,.foot8,.clubHead8,.route8,.tabs8){display:flex;gap:10px;align-items:center;justify-content:space-between}
+#transferDesk8 :is(.back8,.links8,.foot8,.bar8,.tabs8,.toolbar8){flex-wrap:wrap}
+#transferDesk8 :is(.back8,.links8){font-size:14px;padding:5px 0 14px}
+#transferDesk8 .links8{justify-content:flex-start;gap:8px 22px;padding:14px 2px 0}
+#transferDesk8 .hero8{background:linear-gradient(115deg,#0b2625,#09513f);border-radius:20px;padding:30px 32px;gap:20px;color:white}
+#transferDesk8 .intro8{flex:1;min-width:0}
+#transferDesk8 .intro8 small{font-size:14px;color:#d4ff80;font-weight:750}
+#transferDesk8 .intro8 h1{margin:5px 0 6px;color:white}
+#transferDesk8 .intro8 p{color:#ddf3ed;font-size:15px}
+#transferDesk8 .share8{align-self:flex-start;max-width:26%}
+#transferDesk8 .share8 :is(button,input){color:white;background:#ffffff12;border-color:#ffffff66}
+#transferDesk8 .share8 button:hover{background:#ffffff28}
+#transferDesk8 .share8 button:focus-visible{outline-color:#d4ff80}
+#transferDesk8 .face8{--pd-size:82px;position:relative;width:var(--pd-size);height:var(--pd-size);flex:none;display:grid;place-items:center;border-radius:50%;background:#255b50;overflow:hidden;color:#d4ff80;box-shadow:0 0 0 2px #ffffff30;font-size:26px;font-weight:800}
+#transferDesk8 .face8>:is(img,.pd-face){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#transferDesk8 .playerGrid8{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px}
+#transferDesk8 .part8{display:flex;flex-direction:column;gap:12px;min-width:0}
+#transferDesk8 :is(.playerGrid8,.board8,.empty8,.credit8,.stamp8){margin-top:26px}
+#transferDesk8 :is(.report8,.move8,.empty8,.pick8){display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px;padding:20px;min-width:0}
+#transferDesk8 :is(.bar8,.foot8){width:100%;gap:6px}
+#transferDesk8 .foot8{margin-top:auto;border-top:1px solid var(--cc-line);padding-top:11px;font-size:14px}
+#transferDesk8 :is(.rumor8,.official8){font-size:13px;font-weight:750;border-radius:6px;padding:3px 9px}
+#transferDesk8 .rumor8{color:#854d07;background:#fff1d2}
+#transferDesk8 .official8{color:#075541;background:#def5e9}
+#transferDesk8 .route8{justify-content:flex-start;flex-wrap:wrap;width:100%;padding:13px;border-radius:12px;background:var(--cc-soft);font-size:17px}
+#transferDesk8 .arrow8{color:var(--cc-key);font-weight:850}
+#transferDesk8 .team8{display:inline-flex;align-items:center;gap:6px;color:var(--cc-fg);font-weight:750}
+#transferDesk8 .team8 .fixture-mark31{--slot:25px;--size:22px}
+#transferDesk8 .team8 .club-mark{--size:21px}
+#transferDesk8 .fee8{font-size:17px}
+#transferDesk8 :is(.fee8 span,.quoted8,.part8>p,.note8){color:var(--cc-sub);font-size:14px}
+#transferDesk8 .steps8{width:100%;list-style:none}
+#transferDesk8 .steps8 li{position:relative;display:flex;flex-wrap:wrap;gap:3px 10px;padding:8px 0 8px 18px;font-size:14px;align-items:center}
+#transferDesk8 .steps8 li:before{content:'';position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--cc-line)}
+#transferDesk8 .steps8 li:first-child:before{top:19px}
+#transferDesk8 .steps8 li:last-child:before{bottom:auto;height:19px}
+#transferDesk8 .steps8 li:after{content:'';width:10px;height:10px;position:absolute;left:0;top:15px;border-radius:50%;background:var(--cc-sub)}
+#transferDesk8 .steps8 li:last-child:after{background:var(--cc-key)}
+#transferDesk8 .steps8 p{width:100%;color:var(--cc-sub)}
+#transferDesk8 summary{cursor:pointer;font-size:14px;font-weight:700}
+#transferDesk8 details a{display:block;padding-top:5px;font-size:14px}
+#transferDesk8 .credit8{display:block}
+#transferDesk8 .note8{margin:15px 0 18px}
+#transferDesk8 .toolbar8 select{min-width:205px;font-size:16px}
+#transferDesk8 .tabs8{gap:6px;justify-content:flex-start}
+#transferDesk8 .tabs8 button[aria-pressed=true]{background:#114c40;color:#dbff90;border-color:#498274}
+#transferDesk8 .board8{display:grid;gap:32px}
+#transferDesk8 .clubHead8{padding-bottom:12px;border-bottom:2px solid var(--cc-line);margin-bottom:14px}
+#transferDesk8 .clubHead8 h2{display:flex;align-items:center;gap:9px}
+#transferDesk8 .clubHead8>a{flex:none;font-size:14px}
+#transferDesk8 .cards8{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
+#transferDesk8 .cards8 .report8{gap:9px}
+#transferDesk8 .cards8 h3 a{color:var(--cc-fg)}
+#transferDesk8 .report8>.team8{font-size:14px;color:var(--cc-sub)}
+#transferDesk8 :is(.report8,.move8)>p{max-width:75ch}
+html body.cc-site.cc-desk8 footer.ft{text-align:center;font-size:13px;padding-block:12px 40px}
+@media(max-width:800px){
+ #transferDesk8 .playerGrid8{grid-template-columns:minmax(0,1fr)}
+ #transferDesk8 .hero8{padding:20px;gap:14px}
+ #transferDesk8 .face8{--pd-size:56px}
+ #transferDesk8 .toolbar8 select{width:100%}
+ #transferDesk8 .tabs8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+ #transferDesk8 .tabs8 button{padding:6px 2px;font-size:13px}
+}
+@media(max-width:550px){
+ #transferDesk8 .hero8{padding:18px 15px;gap:10px;position:relative;border-radius:16px}
+ #transferDesk8 .intro8 :is(h1,small){display:block;padding-right:50px}
+ #transferDesk8 .intro8 p{font-size:13px}
+ #transferDesk8 .face8{--pd-size:45px}
+ #transferDesk8 .share8{position:absolute;top:12px;right:12px}
+ #transferDesk8 .share8 button{font-size:13px;padding:6px 9px;min-height:36px}
+ #transferDesk8 :is(.move8,.report8,.empty8){padding:15px;gap:10px}
+ #transferDesk8 .route8{font-size:15px;gap:6px;padding:10px}
+ #transferDesk8 .route8 .team8{flex:1 1 0;min-width:0}
+ #transferDesk8 .route8 .team8:first-child{justify-content:flex-end}
+ #transferDesk8 .route8:has(small) .team8{justify-content:flex-start}
+ #transferDesk8 h2{font-size:19px}
+ #transferDesk8 .tabs8{gap:4px}
+ #transferDesk8 .cards8{gap:10px}
+}
+@media(max-width:370px){
+ #transferDesk8 .tabs8{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #transferDesk8 .face8{display:none}
+}
+#transferDesk8 #content8>h1+.part8{margin-top:24px}
+#transferDesk8 .part8 input[type=search]{width:100%;font-size:16px;cursor:text;min-height:48px}
+#transferDesk8 .part8 .pick8{padding:13px 18px}
