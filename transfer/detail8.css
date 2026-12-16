@@ -97,3 +97,8 @@ html body.cc-site.cc-desk8 footer.ft{text-align:center;font-size:13px;padding-bl
 #transferDesk8 #content8>h1+.part8{margin-top:24px}
 #transferDesk8 .part8 input[type=search]{width:100%;font-size:16px;cursor:text;min-height:48px}
 #transferDesk8 .part8 .pick8{padding:13px 18px}
+#transferDesk8 #content8>.stamp8{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin:10px 0 16px;line-height:1.6;color:var(--cc-sub)}
+#transferDesk8 .stamp8+.links8{padding-top:0}
+#transferDesk8 .stamp8+.note8{margin-top:0}
+#transferDesk8 .stamp8+.part8{margin-top:20px}
+#transferDesk8 :is(.move8,.report8) img{max-width:100%}

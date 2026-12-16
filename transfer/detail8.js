@@ -155,7 +155,7 @@
    field.oninput=find
    find()
    list.append(field,results)
-   root.append(title('선수별 이적 상세'),list)
+   root.append(banner('이적시장 · 선수 검색','선수별 이적 이력','선수 이름이나 구단명으로 공식 기록과 최근 보도를 찾아보세요.'),list)
    return
   }
   const detail=playerView(data,{id:params.get('id'),name:params.get('name'),from:params.get('from')})
@@ -275,14 +275,20 @@
   if(loading||document.hidden||Date.now()-last<60000)return
   loading=true
   try{
-   const {data,saved,partial}=await loadRegister()
+   const {data,saved,partial,version}=await loadRegister()
    const n=liveRoutes(data).length
-   const state=[data.checked,saved,partial].join('|')
+   const state=version
    if(state===checked&&n===count&&root.querySelector('.stamp8')){last=Date.now();return}
+   const query=root.querySelector('.part8 input[type=search]')?.value
    root.replaceChildren()
    if(byClub)board(data);else player(data)
+   const input=root.querySelector('.part8 input[type=search]')
+   if(input&&query){input.value=query;input.oninput()}
    const time=data.checked.slice(0,16).replace('T',' ').replaceAll('-','.')
-   root.append(el('p',(saved?'저장된 기록 · ':'')+(partial?'과거 기록 일부 누락 · ':'')+'자료 확인 '+time+' 한국시간','stamp8'))
+   const stamp=api.registerStamp(saved,partial,time,()=>{last=0;return refresh()})
+   const lead=root.firstElementChild
+   if(lead.matches('h1'))lead.classList.add('heading12')
+   lead.after(stamp)
    checked=state;count=n;last=Date.now()
   }catch{
    if(!checked)root.replaceChildren(title('이적 자료를 불러오지 못했습니다'),button('다시 불러오기',refresh))

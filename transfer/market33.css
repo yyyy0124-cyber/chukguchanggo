@@ -405,3 +405,6 @@ html body #market33 .winterLink11{display:flex;flex-wrap:wrap;align-items:center
  html body #market33 .winterLink11{font-size:14px;padding:11px 12px}
  #market33 .winterLink11 span{font-size:12px}
 }
+
+.cc-site #market33 :is(button,a,select,input):focus-visible{outline:3px solid var(--cc-key);outline-offset:2px}
+@media (pointer:coarse){.cc-site #market33 :is(.steps36 button,.scope33 button){min-height:40px}}

@@ -49,7 +49,7 @@ const name=code=>code==='other'?'기타·미분류':leagues[code]||'전체 리�
 let league=[...winter.map(w=>w.code),'other'].includes(url.searchParams.get('league'))?url.searchParams.get('league'):''
 let mode=keys.includes(url.searchParams.get('stage'))?url.searchParams.get('stage'):'official'
 let autoStage=!keys.includes(url.searchParams.get('stage'))
-let data=null,busy=false,failed=false,last=0,limit=12,day='',cache=false,partial=false,checked=''
+let version='',data=null,busy=false,failed=false,last=0,limit=12,day='',cache=false,partial=false,checked=''
 const hero=el('section',null,'hero8')
 const heading=el('div',null,'intro8'),clockLine=el('p')
 heading.append(el('small','2026/27 · 이적시장 특집'),el('h1','겨울 이적시장'),clockLine)
@@ -95,9 +95,7 @@ controls.append(select,tabs)
 const grid=el('div',null,'cards8'),notice=el('p',null,'guide11')
 const more=button('더 보기',()=>{const prev=limit;limit+=12;draw();grid.children[prev]?.querySelector('a')?.focus()})
 more.className='more11'
-const links=el('div',null,'links8')
-links.append(link('/transfer/targets/','구단별 영입 후보 →'),link('/transfer/sources/','기자·출처 →'),link('/transfer/stats/','이적료 통계 →'))
-feed.append(header,freshness,controls,notice,grid,more,links)
+feed.append(header,freshness,controls,notice,grid,more)
 root.replaceChildren(hero,leagueHead,windows,guide,feed)
 function choose(code){
  league=code
@@ -194,7 +192,8 @@ async function refresh(force=false){
  try{
   const result=await loadRegister()
   const first=!data
-  const changed=first||result.data.checked!==data.checked||result.data.deals.length!==data.deals.length||partial!==result.partial
+  const changed=first||result.version!==version
+  version=result.version
   data=result.data;partial=result.partial;cache=result.saved
   failed=false;checked=kst(Date.now()).slice(11,19)
   if(changed||force)draw(first&&!!league&&autoStage)

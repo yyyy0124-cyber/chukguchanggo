@@ -106,7 +106,7 @@ function render({data,saved,partial}){
  picker.onchange=()=>{league='';draw()}
  toolbar.append(picker,tabs,reset)
  const output=el('div',null,'results9')
- const stamp=el('p',(saved?'저장된 기록 · ':'')+(partial?'과거 자료 일부 누락 · ':'')+'자료 확인 '+data.checked.slice(0,16).replace('T',' ').replaceAll('-','.')+' 한국시간','stamp8')
+ const stamp=api.registerStamp(saved,partial,data.checked.slice(0,16).replace('T',' ').replaceAll('-','.'),()=>{time=0;return refresh()})
  const note=box('집계 기준','영입 구단은 축구창고 구단 목록과 리그 경기 자료로 분류합니다. 과거 시즌의 소속 리그와 다를 수 있습니다. 리그 미분류 금액은 전체 합계에만 포함하며 리그 순위에서 제외합니다.','method9')
  note.append(el('p','공식 기본 이적료를 원화로 환산한 뒤 합산합니다. 이적료 미확인, 보도 금액, 임대료, 계약 해지금, 추가 옵션은 제외합니다. 평균과 중앙값도 집계 대상만 사용합니다. 동액은 공동 순위입니다.'))
  const date=data.rates?.date
@@ -171,7 +171,7 @@ async function refresh(){
  busy=true
  try{
   const res=await loadRegister()
-  const v=[res.data.checked,res.data.deals.length,res.partial,res.saved].join('|')
+  const v=res.version
   if(version!==v){render(res);version=v}
   time=Date.now()
  }catch{

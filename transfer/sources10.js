@@ -78,7 +78,7 @@ function render({data,saved,partial},watch=false){
  const hero=el('div',null,'hero8'),intro=el('div',null,'intro8')
  intro.append(el('small','이적시장 · 출처 확인'),el('h1','기자별 보도와 이적설 근거'),el('p','기사를 쓴 기자와 기사에서 인용한 출처를 구분합니다. 구단 간 합의 보도도 공식 발표 전에는 미확정입니다.'))
  hero.append(intro)
- const stamp=el('p',(saved?'저장된 기록 · ':'')+(partial?'이전 기록 일부 누락 · ':'')+'자료 확인 '+date(data.checked.slice(0,16).replace('T',' '))+' 한국시간','stamp8')
+ const stamp=api.registerStamp(saved,partial,data.checked.slice(0,16).replace('T',' ').replaceAll('-','.'),()=>{updated=0;return refresh()})
  const controls=el('section',null,'controls10'),form=el('div',null,'form10')
  const source=el('select'),search=el('input')
  search.type='search';search.maxLength=60;search.placeholder='선수·구단·기자·매체 검색'
@@ -228,7 +228,7 @@ async function refresh(){
  busy=true
  try{
   const result=await loadRegister()
-  const v=[result.data.checked,result.saved,result.partial,currentReports(result.data).length].join('|')
+  const v=[result.version,currentReports(result.data).length].join('|')
   if(v!==version){
    const wasWatching=watching()
    watching=render(result,wasWatching)
