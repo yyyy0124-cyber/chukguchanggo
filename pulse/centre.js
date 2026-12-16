@@ -1,7 +1,7 @@
 (()=>{
  'use strict'
  const el=id=>document.getElementById(id),root=el('hub39'),day=window.ccDay,api=window.ccLineups
- if(!root||!day||!api)return
+ if(!root||!day||!api||el('domesticCups'))return
  const kr=root.dataset.mode==='kr',tabs=root.querySelector('.switch39'),list=el('games39'),filter=el('league39'),mine=el('mine39'),reload=el('refresh39')
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
  const kst=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)

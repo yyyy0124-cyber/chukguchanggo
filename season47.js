@@ -1,6 +1,7 @@
 (()=>{
  'use strict'
  const leagues=[['47','프리미어리그'],['87','라리가'],['54','분데스리가'],['55','세리에 A'],['53','리그 1'],['42','챔피언스리그'],['73','유로파리그'],['130','MLS'],['9080','K리그 1'],['9116','K리그 2'],['223','J1리그']]
+ const domestic=[['132','잉글랜드 FA컵'],['133','잉글랜드 리그컵'],['138','스페인 국왕컵'],['209','독일 DFB 포칼'],['141','코파 이탈리아'],['134','프랑스컵'],['9551','코리아컵']]
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const offset=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10)
  const el=(tag,value,cls='')=>{
@@ -39,7 +40,7 @@
  function select(choice,action,all=false){
    const select=el('select');select.setAttribute('aria-label','대회 선택')
    if(all)select.add(new Option('전체 대회',''))
-   for(const [v,name] of leagues)select.add(new Option(name,v))
+   for(const [v,name] of all?leagues.concat(domestic):leagues)select.add(new Option(name,v))
    select.value=choice;select.onchange=()=>action(select.value)
    return select
  }
@@ -88,6 +89,24 @@
      }
      if(group.childElementCount)content.append(el('h3',title+' · '+group.childElementCount),group)
    }
+   for(const [id,title] of domestic){
+     if(league&&league!==id)continue
+     const d=cache['teams/data41/domestic']?.[id]
+     if(!d)continue
+     const group=el('div')
+     for(const [t,a,b,score,mid] of d.games){
+       const date=t.slice(0,10)
+       if(date>day&&(!upcoming||date<upcoming))upcoming=date
+       if(date!==day||shown.has(mid))continue
+       shown.add(mid)
+       const row=el('a',null,'match47'),home=el('span',ko(d.teams[a][0])),away=el('span',ko(d.teams[b][0]))
+       row.href='/live/?cup='+id+'&view='+(score?'results':'upcoming')+'&club='+encodeURIComponent(ko(d.teams[a][0]))
+       home.append(mark(d.teams[a][0]));away.prepend(mark(d.teams[b][0]))
+       row.append(el('small',t.slice(11)||'미정'),home,el('b',score.replace('-','–')||'VS'),away)
+       group.append(row);count++
+     }
+     if(group.childElementCount)content.append(el('h3',title+' · '+group.childElementCount),group)
+   }
    kst.textContent=Number(day.slice(5,7))+'월 '+Number(day.slice(8))+'일 '+'일월화수목금토'[new Date(day).getUTCDay()]+'요일 · 한국시간 · '+count+'경기'
    if(!count){
      content.append(el('p','이 날짜에 등록된 경기가 없어요.'))
@@ -110,7 +129,7 @@
    for(const [place,value,id,name,club] of boards[metric]){
      const row=el('li'),a=el('a'),who=el('span')
      a.href='https://www.fotmob.com/players/'+id;a.target='_blank';a.rel='noopener noreferrer'
-     who.append(el('strong',ko(name)),el('small',ko(club)))
+     who.append(el('strong',window.ccPlayerName?.(name)||ko(name)),el('small',ko(club)))
      a.append(el('span',place),mark(club),who,el('b',(metric===3?Number(value).toFixed(2):value)+['골','도움','P','점','경기'][metric]))
      row.append(a);table.append(row)
    }
@@ -133,6 +152,7 @@
  window.ccSeason47=key=>{
    if(!hub.isConnected)document.getElementById('games42').after(hub)
    mode=key;hub.hidden=!['calendar','leaders'].includes(key)
+   if(key==='calendar'&&!cache['teams/data41/domestic'])load('teams/data41/domestic').then(()=>{if(mode==='calendar')draw()}).catch(()=>{})
    if(key==='calendar'&&!cache['pulse/cups'])load('pulse/cups').then(()=>{if(mode==='calendar')draw()}).catch(()=>{})
    draw()
  }

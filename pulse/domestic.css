@@ -1,0 +1,9 @@
+#domesticCups .tools39{margin-top:16px;flex-wrap:wrap}
+#domesticCups .tools39>*{flex:1 1 140px;min-width:0;width:100%}
+#domesticCups input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+#hub39 #domesticCups .switch39{grid-template-columns:1fr 1fr;margin-top:9px}
+#domesticCups .head38 b{font-size:12px;white-space:nowrap}
+#domesticCups .tile38{display:block}
+#domesticCups .tile38:hover{background:var(--cc-soft)}
+#domesticCups .cupSources{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line);padding:12px 0;color:var(--sub);font-size:12px}
+#domesticCups .cupSources a{padding:6px 0}
