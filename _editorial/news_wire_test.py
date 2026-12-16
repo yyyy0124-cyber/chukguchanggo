@@ -4,7 +4,7 @@ import news_wire as w
 class Collector(unittest.TestCase):
     def test_addresses(self):
         for url in ['https://news.google.com@localhost/rss/articles/a','http://www.yna.co.kr/a',
-                    'https://news.google.com/rss/search','https://news.sbs.co.kr.evil.test/a']:
+                    'https://news.google.com/rss/search','https://www.yna.co.kr.evil.test/a']:
             self.assertFalse(w.trusted(url))
 
     def test_retry_history_and_quarantine(self):
@@ -22,16 +22,16 @@ class Collector(unittest.TestCase):
         first=w.collect({},now,get,lambda _:404,lambda _:None)
         self.assertEqual(len(calls),len(w.SOURCES)+1)
         self.assertEqual(len(first['rows']),1)
-        self.assertEqual(first['links'][url]['miss'],1)
+        self.assertEqual(first['rows'][0][7]['miss'],1)
         def down(*args):
             raise TimeoutError()
         second=w.collect(first,now+7*w.HOUR,down,lambda _:410,lambda _:None)
-        self.assertEqual(second['rows'],first['rows'])
+        self.assertEqual(second['rows'][0][:7],first['rows'][0][:7])
         self.assertEqual(second['sources']['world']['lastOK'],now)
         self.assertEqual(second['sources']['world']['samples'],[1,0])
-        self.assertEqual(second['links'][url]['miss'],2)
+        self.assertEqual(second['rows'][0][7]['miss'],2)
         third=w.collect(second,now+14*w.HOUR,get,lambda _:200,lambda _:None)
-        self.assertEqual(third['links'][url]['miss'],0)
+        self.assertEqual(third['rows'][0][7]['miss'],0)
 
 if __name__=='__main__':
     unittest.main()

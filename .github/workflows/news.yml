@@ -21,6 +21,7 @@ jobs:
           sparse-checkout: |
             _editorial
             news
+            players
             tests
           persist-credentials: ${{ github.ref == 'refs/heads/main' }}
       - name: Validate filtering and recovery

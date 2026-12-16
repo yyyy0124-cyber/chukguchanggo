@@ -25,9 +25,13 @@ SOURCES = {
     'clubs': ('intl', '유럽 구단', '축구 (아스널 OR 리버풀 OR 맨시티 OR 레알 마드리드 OR 바르셀로나)'),
     'players': ('intl', '해외 선수', '축구 (음바페 OR 홀란드 OR 케인 OR 비니시우스 OR 벨링엄)'),
     'yna': ('intl', '연합뉴스', 'https://www.yna.co.kr/rss/sports.xml'),
-    'sbs': ('intl', 'SBS 스포츠', 'https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07'),
 }
-HOSTS = {'news.google.com', 'www.yna.co.kr', 'news.sbs.co.kr'}
+HOSTS = {'news.google.com', 'www.yna.co.kr'}
+PUBLISHERS = HOSTS | {
+    'www.theguardian.com', 'as.com', 'sport.sky.it', 'www.skysports.com',
+    'www.sportmediaset.mediaset.it', 'www.fourfourtwo.co.kr', 'mobile.newsis.com',
+    'www.footballist.co.kr', 'www.interfootball.co.kr', 'sports.khan.co.kr'
+}
 HEADERS = {'User-Agent': 'ChukguchanggoNews/1.0 (+https://chukguchanggo.com/about.html)'}
 
 
@@ -36,10 +40,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def trusted(url):
+def trusted(url, hosts=HOSTS):
     try:
         u = urllib.parse.urlsplit(url)
-        return (u.scheme == 'https' and u.netloc in HOSTS and len(url) <= 2048
+        return (u.scheme == 'https' and u.netloc in hosts and len(url) <= 2048
                 and not re.search(r'[\s\\\x00-\x1f]', url) and len(u.path) > 1
                 and (u.hostname != 'news.google.com' or u.path.startswith(('/rss/articles/', '/articles/'))))
     except ValueError:
@@ -52,7 +56,7 @@ def request(url, method='GET'):
 
 
 def probe(url):
-    if not trusted(url):
+    if not trusted(url, PUBLISHERS):
         return 0
     try:
         with request(url, 'HEAD') as res:
@@ -112,7 +116,14 @@ def filtered(rows):
     return json.loads(value.stdout)
 
 
-def collect(old, now, getter=fetch, checker=probe, pause=time.sleep):
+def published():
+    desk = json.loads(Path('news/feed34.json').read_text())
+    players = json.loads(Path('players/overseas.json').read_text())['players']
+    links = [row[3] for row in desk] + [n['url'] for p in players for n in p['news']]
+    return list(dict.fromkeys(u for u in links if trusted(u, PUBLISHERS)))
+
+
+def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
     results, errors = {}, {}
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
         for attempt in range(2):
@@ -145,16 +156,20 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep):
                           error=None if ok else errors.get(k))
         print(k, 'OK' if ok else errors.get(k), counts[k], 'retry' if k in errors else '')
     for row in old.get('rows',[]):
-        if len(row)==7 and trusted(row[3]) and now-14*24*HOUR <= row[6] <= now+300000:
-            unique.setdefault(row[3],row)
-    rows = sorted(unique.values(),key=lambda r:-r[6])[:800]
+        if len(row)>=7 and trusted(row[3]) and now-14*24*HOUR <= row[6] <= now+300000:
+            unique.setdefault(row[3],row[:7])
+    rows = sorted(unique.values(),key=lambda r:-r[6])[:600]
     # A redirect, timeout or denial does not prove a story was deleted.
-    links = old.get('links',{})
+    links = {row[3]:row[7] for row in old.get('rows',[]) if len(row)>7}
     checks = {r[3]:links[r[3]] for r in rows if r[3] in links}
+    direct = [u for u in direct if u not in unique and trusted(u, PUBLISHERS)]
+    checks.update({u:old['direct'][u] for u in direct if u in old.get('direct',{})})
     candidates = [r[3] for r in rows if now-checks.get(r[3],{}).get('at',0) >= 6*HOUR]
-    candidates.sort(key=lambda u:(not checks.get(u,{}).get('miss'),checks.get(u,{}).get('at',0)))
+    candidates.sort(key=lambda u:(checks.get(u,{}).get('miss')!=1,checks.get(u,{}).get('at',0)))
     with futures.ThreadPoolExecutor(max_workers=3) as pool:
-        urls = candidates[:18]
+        extra = [u for u in direct if now-checks.get(u,{}).get('at',0)>=6*HOUR]
+        extra.sort(key=lambda u:checks.get(u,{}).get('at',0))
+        urls = candidates[:18]+extra[:6]
         for url, code in zip(urls, pool.map(checker,urls)):
             miss = checks.get(url,{}).get('miss',0)
             if code in (404,410):
@@ -162,14 +177,16 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep):
             elif 200 <= code < 400:
                 miss = 0
             checks[url] = dict(at=now,code=code,miss=miss)
+    # Do not duplicate long publisher URLs in the serialized link history.
     return dict(version=1, at=now, trigger=os.getenv('GITHUB_EVENT_NAME','local'), sources=sources,
-                rows=rows, links=checks)
+                direct={u:checks[u] for u in direct if u in checks},
+                rows=[r+[checks[r[3]]] if r[3] in checks else r for r in rows])
 
 
 if __name__ == '__main__':
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    wire = collect(before,int(time.time()*1000))
-    print('Stories',len(wire['rows']),'Links checked',len(wire['links']))
+    wire = collect(before,int(time.time()*1000),direct=published())
+    print('Stories',len(wire['rows']),'Links checked',sum(len(r)>7 for r in wire['rows'])+len(wire['direct']))
     if not any(v['ok'] for v in wire['sources'].values()):
         print('::warning::No sources available. Keeping earlier stories.')
     OUTPUT.write_text(json.dumps(wire,ensure_ascii=False,separators=(',',':'))+'\n')

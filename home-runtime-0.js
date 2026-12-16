@@ -637,14 +637,33 @@ function notWomen(n, video){
 }
 // Keep the three editorial desks separate so one outage cannot erase another source.
 const health55=new Map();
-function updateDesk55(id,tasks){
-  const acceptable=n=>n&&typeof n.t==="string"&&/^https:\/\//i.test(n.l)&&
+async function updateDesk55(id,build){
+  const wire=await ccData55.wire()
+  const keys={intl:['world','abroad','market','clubs','players'],league:['league','yna'],national:['korea']}[id]
+  const deny=ccData55.unavailable(wire)
+  const entries=(wire?.rows||[]).filter(r=>Array.isArray(r)&&keys.includes(r[5])&&r[6]>=Date.now()-72*3600000)
+   .map(([type,date,t,l,src,key,d])=>({t,l,src,d,category:type,tag:src,cat:src}))
+  const ready=keys.every(k=>ccData55.current(wire,k))&&entries.length
+  const tasks=ready?[Promise.resolve(entries.slice(0,100))]:build()
+  function publish(rows){
+    if(id==='intl')HOME_INTL=rows
+    if(id==='league')HOME_KR=rows
+    if(id==='national')HOME_NT=rows
+    mixHomeNews()
+  }
+  const acceptable=n=>n&&typeof n.t==="string"&&SGNewsFilters.validLink(n.l)&&!deny.has(n.l)&&
     (!n.img||/^https:\/\//i.test(n.img))&&Number.isFinite(n.d)&&n.d>=Date.now()-72*3600000&&
     n.d<=Date.now()+300000&&notWomen(n);
-  return ccData55.collect(id,tasks,acceptable).then(({rows,state})=>{
+  const combine=rows=>{
+    const seen=new Set()
+    return entries.filter(acceptable).concat(rows).filter(n=>!seen.has(n.l)&&seen.add(n.l)).sort((a,b)=>b.d-a.d).slice(0,100)
+  }
+  if(!ready&&entries.length)publish(combine([]))
+  return ccData55.collect(id+(ready?'.wire':''),tasks,acceptable,ready?null:rows=>{if(rows.length)publish(combine(rows))}).then(({rows,state})=>{
+    if(ready)ccData55.save('health.'+id,state)
     health55.set(id,state);
     document.dispatchEvent(new CustomEvent("cc-news-health",{detail:[...health55.values()]}));
-    return {items:rows,message:ccData55.message(state)};
+    return {items:combine(rows),message:ccData55.message(state)};
   });
 }
 
@@ -969,7 +988,7 @@ function renderIntlLive(items){
 }
 function loadNews(){
   return ccData55.once("intl",function(){
-  return updateDesk55("intl",FEEDS.map(function(f){
+  return updateDesk55("intl",()=>FEEDS.map(function(f){
     // 실측 최적 순서: ① 직접 수신 → ② rss2json → ③ 프록시 레이스
     return fetchDirect(f.url).then(function(txt){return parseRss(txt,f.tag);})
       .then(function(items){if(!items.length) throw new Error("no items"); return items;})
@@ -1018,7 +1037,7 @@ function knShow(){
 }
 function loadKNews(){
   return ccData55.once("national",function(){
-  return updateDesk55("national",KFEEDS.map(function(f){
+  return updateDesk55("national",()=>KFEEDS.map(function(f){
     var url="https://news.google.com/rss/search?q="+encodeURIComponent(f.q)+"&hl=ko&gl=KR&ceid=KR:ko";
     function toRow(t,l,d){
       var src="",m=t.match(/^(.*)\s-\s([^-]+)$/);
@@ -1079,7 +1098,7 @@ function klCat(t){
 }
 function loadKLeague(){
   return ccData55.once("league",function(){
-  var srcs=[
+  var srcs=()=>[
     rss2json("https://news.google.com/rss/search?q="+encodeURIComponent("K리그")+"&hl=ko&gl=KR&ceid=KR:ko")
       .then(function(arr){
         return arr.map(function(n){
