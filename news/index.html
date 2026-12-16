@@ -59,7 +59,11 @@ ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
 body.cc-news>main.wrap{background:var(--cc-card);color:var(--cc-fg);border-color:var(--cc-line)}
 body.cc-news>footer.ft{color:var(--cc-sub);border-color:var(--cc-line)}
 body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
-#briefs{list-style:none;padding:0;margin:12px 0 18px}
+#briefs{list-style:none;padding:0;margin:12px 0 18px;scroll-margin-top:145px}
+#columns-title{scroll-margin-top:150px}
+html body.cc-news main .cc-title .read72{display:flex!important;align-items:center;gap:0 14px;flex-wrap:wrap;width:100%!important;max-width:none!important;margin:4px 0 0!important}
+html body.cc-news main .cc-title .read72 a{display:inline-flex!important;align-items:center;min-height:44px;font-size:13px!important;margin:0!important;width:auto!important;max-width:none!important;white-space:nowrap}
+body.cc-news main .read72 a:first-child{color:#d1ff73!important}
 #briefs li{margin:0;border-bottom:1px solid #d9dedb}
 #briefs a{display:block;padding:14px 4px;font-weight:700;line-height:1.5;word-break:keep-all}
 #briefs time{display:block;font-size:12px;font-weight:500;color:var(--cc-sub);margin-bottom:4px}
@@ -92,7 +96,7 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <nav aria-label="주요 메뉴" id="main-navigation"><div class="cc-scroll"><ul><li><a href="/" data-nav="home">홈</a></li><li><a href="/#intl" data-nav="intl">해외축구</a></li><li><a href="/#domestic" data-nav="domestic">국내축구</a></li><li><a href="/#national" data-nav="national">국가대표</a></li><li><a href="/#transfer" data-nav="transfer">이적시장</a></li><li><a href="/#matches" data-nav="matches">일정·순위</a></li><li><a href="/players/korean/" data-nav="players">해외파</a></li><li><a href="/news/" data-nav="news" class="on" aria-current="page">뉴스</a></li><li><a href="/tools/" data-nav="tools">게임·도구</a></li><li><a href="/teams/" data-nav="teams">구단 찾기</a></li></ul></div></nav>
 <nav aria-label="모바일 메뉴" id="sg-bottomnav"><a href="/" data-nav="home"><span>홈</span></a><a href="/#matches" data-nav="matches"><span>일정·순위</span></a><a href="/players/korean/" data-nav="players"><span>해외파</span></a><a href="/news/" data-nav="news" class="on" aria-current="page"><span>뉴스</span></a><a href="/tools/" data-nav="tools"><span>게임·도구</span></a></nav>
 <main id="content55" tabindex="-1" class="wrap">
-<div class="cc-title"><h1>뉴스센터</h1><p>해외축구 · 국내축구 · 해외파 · 이적시장</p><a href="/mag/">축구 매거진 →</a></div>
+<div class="cc-title"><h1>뉴스센터</h1><p>언론사 기사는 원문으로 연결됩니다.</p><div class="read72"><a href="#columns-title">축구창고 경기 해설 ↓</a><a href="/mag/">매거진 →</a></div></div>
 <nav aria-label="축구 기록과 분석" class="nav52 "><a href="/briefing/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10H22M10 16H22M10 22H17"/></svg></i>브리핑</a><a href="/players/power/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 23L12 14L17 19L28 7M19 7H28V16M4 28H28"/></svg></i>파워랭킹</a><a href="/week-xi/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="22" height="26" rx="4"/><path d="M6 16H26M12 3V9H20V3M12 29V23H20V29"/><circle cx="16" cy="16" r="3"/></svg></i>베스트11</a><a href="/stats/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 27H28M6 22V15H10V22M14 22V5H18V22M22 22V10H26V22"/></svg></i>통계센터</a></nav><section class="rec52" hidden></section><section id="feed34" class="surface34">
 <div class="nr-tools">
 <div class="nr-search"><input type="search" id="nr-query" maxlength="64" autocomplete="off" placeholder="선수·구단·기사 제목 검색" aria-label="뉴스와 경기 해설 검색"><a href="/my/#saved-news">저장 기사 <b data-news-count>0</b></a></div>
@@ -119,7 +123,7 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <p>메일 앱에서 내용을 확인하고 전송하면 접수돼요. 메일 앱이 없으면 아래 주소로 신고 내용을 복사해 보내세요.</p>
 <span>chukguchanggo@gmail.com</span><div class="nr-send"><button type="button" id="nr-copy">내용 복사</button><a id="nr-mail">신고 메일 작성</a></div>
 <div role="status" id="nr-copied"></div></dialog>
-<ul id="recent-items"></ul><button type="button" class="action34" hidden>더 보기</button></section><h2>분석·칼럼</h2><p class="lead">스코어만으로 알기 어려운 한 장면을 골라 경기 기록과 대조합니다. 글마다 원자료와 계산 근거를 남깁니다. <a href="/about.html#editing">편집 기준 보기</a></p>
+<ul id="recent-items"></ul><button type="button" class="action34" hidden>더 보기</button></section><h2 id="columns-title" tabindex="-1">축구창고 경기 해설</h2><p class="lead">승부를 가른 장면을 경기 기록과 함께 짚어봅니다. 해설에 쓴 자료는 각 글 끝에서 확인할 수 있습니다. <a href="/about.html#editing">편집 기준 보기</a></p>
 <ul id="briefs"><!-- brief-list -->
 <li><a href="/news/2026-12-16/"><time>2026-12-16</time> CE Europa 1–0 Málaga, 3부 팀의 이변은 왜 우연한 한 번이 아니었나?</a></li>
 <li><a href="/news/2026-12-15/"><time>2026-12-15</time> 오현규의 9분 멀티골, 왜 두 골 모두 ‘두 번째 공’에서 나왔나?</a></li>
@@ -135,7 +139,7 @@ button.onclick=()=>{const expanded=list.classList.toggle('all');button.setAttrib
 </script>
 <a href="/news/feed.xml">경기 해설 RSS 구독 ↗</a>
 <section class="card" style="margin:20px 0"><h2 style="margin-top:0">축구창고가 기록을 읽는 법</h2>
-<p><a href="/players/minutes/"><strong>이강인과 이영준 모두 5경기 출전, 129분 차이가 난 이유 →</strong></a></p>
+<p><a href="/players/minutes/"><strong>똑같이 다섯 경기에 나선 두 선수, 실제로 뛴 시간은 얼마나 다를까? →</strong></a></p>
 <p>최근 다섯 경기의 출전 시간을 선발과 교체로 나눠 살펴봅니다. 선수 이름을 누르면 어떤 경기에서 차이가 났는지 확인할 수 있습니다.</p>
 <p><a href="/mag/wchistory/"><strong>역대 월드컵 결승 22경기, 몇 번이나 연장까지 갔을까? →</strong></a></p>
 <p>한 경기에서 생긴 질문을 골라 장면을 직접 세어 보세요.</p>
