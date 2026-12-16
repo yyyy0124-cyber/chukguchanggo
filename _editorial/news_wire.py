@@ -194,9 +194,24 @@ def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=()):
                 rows=[r+[checks[r[3]]] if r[3] in checks else r for r in rows])
 
 
+def audit(rows):
+    # Store indices only. Review the original story in the same snapshot.
+    js = """const f=require('./news-filters.js')
+    const rows=JSON.parse(require('fs').readFileSync(0,'utf8'))
+    process.stdout.write(JSON.stringify(f.audit(rows)))"""
+    result = subprocess.run(['node','-e',js], input=json.dumps(rows), text=True,
+                            capture_output=True, timeout=30, check=True)
+    return json.loads(result.stdout)
+
+
 if __name__ == '__main__':
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     wire = collect(before,int(time.time()*1000),direct=published())
+    wire['quality'] = quality = audit(wire['rows'])
+    print('Quality audit', quality['checked'], 'categories', quality['category'],
+          'name candidates', quality['names'], 'publishers', quality['outlets'])
+    if quality['review']:
+        print('::warning::Review headline rows (zero-based)', quality['review'][:20])
     print('Stories',len(wire['rows']),'Links checked',sum(len(r)>7 for r in wire['rows'])+len(wire['direct']))
     if not any(v['ok'] for v in wire['sources'].values()):
         print('::warning::No sources available. Keeping earlier stories.')

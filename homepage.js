@@ -102,14 +102,14 @@
         a.href=n.href; a.target='_blank'; a.rel='noopener noreferrer'
         a.textContent=window.ccNewsTitle(n.title)
         const byline=document.createElement('small')
-        byline.textContent=n.source+' · '+newsDate(n)
+        byline.textContent=window.ccNewsSource(n.source)+' · '+newsDate(n)
         a.append(byline)
         return a
       }))
     } else teamFeed.textContent=settled?'최근 3일 내 확인된 대표팀 기사가 없습니다.':'대표팀 소식을 확인하고 있어요.'
     const label = {all:'주요 소식',korean:'해외파 소식',intl:'해외축구 소식',domestic:'국내축구 · 최신순',national:'한국 대표팀 · 최신순',transfer:'선수 영입·이적·재계약 · 최신순'}[selected];
     status.textContent = rows.length ? '최근 3일 · '+label+' · 한국시간' : failed ? '뉴스 연결이 원활하지 않아요.' : settled ? '최근 3일 내 확인된 기사가 없습니다.' : '최신 소식을 확인하고 있습니다.';
-    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(window.ccNewsTitle(n.title))+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc([filters.transferStage(n.title),n.source].filter(Boolean).join(' · '))+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : failed ? '새 소식을 불러오지 못했어요. ' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
+    listBox.innerHTML = rows.length ? rows.map(n => '<a class="hr-news" href="'+esc(n.href)+'" target="_blank" rel="noopener noreferrer"><h3>'+esc(window.ccNewsTitle(n.title))+'</h3><div class="hr-news-meta"><span class="hr-source">'+esc([filters.transferStage(n.title),window.ccNewsSource(n.source)].filter(Boolean).join(' · '))+'</span><time datetime="'+new Date(n.d).toISOString()+'">'+esc(newsDate(n))+'</time><span>원문 보기 ↗</span></div></a>').join('') : '<div class="hr-empty">'+(all.length ? '이 분야의 최근 소식이 아직 없습니다.' : failed ? '새 소식을 불러오지 못했어요. ' : settled ? '축구창고 가이드 · <a href="/mag/ucl/">챔스 진출 방식</a> · <a href="/mag/xg/">기대 득점 읽는 법</a><br>' : '뉴스를 불러오는 중입니다.')+'<a href="/news/">축구창고 경기 해설 보기 →</a></div>';
     if(reader){
       listBox.querySelectorAll('a.hr-news').forEach((a,i)=>{
         const n=rows[i], x={title:n.title,from:n.source,ms:n.d,dayOnly:!!n.dayOnly,unknownTime:n.unknownTime}

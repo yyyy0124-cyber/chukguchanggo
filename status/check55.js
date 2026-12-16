@@ -92,6 +92,10 @@
     const checks=wire.rows.filter(r=>r[7]).length+Object.keys(wire.direct||{}).length
     label.textContent=clock(wire.at)+' 한국시간 · '+(codes[wire.trigger]||'수집')+(late?' · 갱신 지연':'')+
       ' · 보관 '+wire.rows.length+'건 · 링크 점검 '+checks+'건 · 일시 숨김 '+ccData55.unavailable(wire).size+'건'
+    const q=wire.quality
+    if(q&&q.checked===wire.rows.length){
+      label.textContent+=' · 기사 점검 '+q.checked+'건 · 분류 재검토 '+q.category+'건 · 이름 표기 검토 '+q.names+'건 · 매체명 검토 '+q.outlets+'건'
+    }
     list.replaceChildren(...Object.values(wire.sources).map(s=>{
       const total=s.samples.length,n=s.samples.filter(Boolean).length
       const detail='마지막 성공 '+(s.lastOK?clock(s.lastOK):'기록 없음')+' · '+n+'/'+total+'회'+

@@ -76,7 +76,7 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <meta name="theme-color" content="#0b1918">
 <link rel="stylesheet" href="/player-photos/desk.css?v=25">
 <script defer src="/player-photos/desk.js?v=36"></script>
-<link rel="stylesheet" href="/pulse/desk.css?v=36"><script defer src="/news-filters.js?v=69r5"></script><link rel="stylesheet" href="/news/reader.css?v=2"><script defer src="/news/reader.js?v=69r5"></script><script defer src="/news/feed34.js?v=69r5"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"축구 뉴스센터 · 해외축구와 K리그 소식","description":"해외축구·K리그·한국 해외파·이적시장·대표팀 최신 소식과 축구창고의 경기 해설을 확인하세요.","url":"https://chukguchanggo.com/news/","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","name":"축구창고","url":"https://chukguchanggo.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://chukguchanggo.com/"},{"@type":"ListItem","position":2,"name":"축구 뉴스센터 · 해외축구와 K리그 소식","item":"https://chukguchanggo.com/news/"}]}]</script>
+<link rel="stylesheet" href="/pulse/desk.css?v=36"><script defer src="/news-filters.js?v=69r6"></script><link rel="stylesheet" href="/news/reader.css?v=69r6"><script defer src="/news/reader.js?v=69r6"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/news/feed34.js?v=69r6"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"축구 뉴스센터 · 해외축구와 K리그 소식","description":"해외축구·K리그·한국 해외파·이적시장·대표팀 최신 소식과 축구창고의 경기 해설을 확인하세요.","url":"https://chukguchanggo.com/news/","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","name":"축구창고","url":"https://chukguchanggo.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://chukguchanggo.com/"},{"@type":"ListItem","position":2,"name":"축구 뉴스센터 · 해외축구와 K리그 소식","item":"https://chukguchanggo.com/news/"}]}]</script>
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="축구창고">
 <link rel="stylesheet" href="/insights/desk.css?v=52"><script defer src="/insights/desk.js?v=55"></script></head>
@@ -98,7 +98,10 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <div class="nr-search"><input type="search" id="nr-query" maxlength="64" autocomplete="off" placeholder="선수·구단·기사 제목 검색" aria-label="뉴스와 경기 해설 검색"><a href="/my/#saved-news">저장 기사 <b data-news-count>0</b></a></div>
 <nav class="filters34" aria-label="뉴스 분류"></nav>
 <div class="nr-filter"><button id="nr-follow" aria-pressed="false" type="button">관심 키워드</button><select id="nr-source" aria-label="언론사 선택"><option value="">전체 언론사</option></select><button id="nr-manage" type="button" aria-expanded="false" aria-controls="nr-options">설정</button></div>
+<div class="nr-personal"><select id="nr-stars" aria-label="MY 관심 선수·구단 뉴스"><option>선수·구단 필터</option></select><button type="button" id="nr-unread" aria-pressed="false">읽은 기사 숨기기</button></div>
+<div id="nr-star-help" hidden>이 브라우저에 관심 선수를 등록하거나 응원하는 구단을 선택해 보세요.<div><a href="/?favorites=1&amp;select=choose">선수 선택 →</a><a href="/?favorites=1&amp;select=teams">구단 선택 →</a></div></div>
 <div id="nr-options" hidden>
+<div class="nr-my-links"><a href="/?favorites=1&amp;select=choose">관심 선수 설정</a><a href="/?favorites=1&amp;select=teams">관심 구단 설정</a></div>
 <form id="nr-form"><input id="nr-term" maxlength="32" placeholder="관심 키워드 입력" aria-label="새 관심 키워드" autocomplete="off" required><button>추가</button></form>
 <div id="nr-keywords" class="nr-chips"></div>
 <p>등록한 키워드 중 하나라도 제목에 있으면 관심 뉴스에 표시돼요.</p>
@@ -108,6 +111,14 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 </div>
 <div id="nr-active" hidden><span></span><button type="button">필터 초기화</button></div>
 </div><div class="nr-range"><button id="nr-older" type="button" hidden aria-pressed="false">지난 기사</button><a href="/news/archive/">날짜별 보관함 →</a></div><div id="line34"><small role="status" id="recent-state">뉴스를 불러오는 중입니다.</small><button id="retry55" type="button" hidden>다시 확인</button><a href="#briefs">경기 해설 ↓</a></div>
+<dialog id="nr-report" aria-labelledby="nr-report-heading">
+<form method="dialog"><header><h2 id="nr-report-heading">기사 오류 신고</h2><button type="submit" aria-label="신고 창 닫기">닫기</button></header></form>
+<label for="nr-reason">신고 사유</label>
+<select id="nr-reason"><option>기사 분류 오류</option><option>다른 종목</option><option>이적 단계 오류</option><option>이름·언론사 표기 오류</option><option>광고·낚시성 기사</option><option>중복 기사</option><option>원문 연결 오류</option></select>
+<textarea id="nr-body" rows="6" readonly aria-label="신고 내용"></textarea>
+<p>메일 앱에서 내용을 확인하고 전송하면 접수돼요. 메일 앱이 없으면 아래 주소로 신고 내용을 복사해 보내세요.</p>
+<span>chukguchanggo@gmail.com</span><div class="nr-send"><button type="button" id="nr-copy">내용 복사</button><a id="nr-mail">신고 메일 작성</a></div>
+<div role="status" id="nr-copied"></div></dialog>
 <ul id="recent-items"></ul><button type="button" class="action34" hidden>더 보기</button></section><h2>분석·칼럼</h2><p class="lead">스코어만으로 알기 어려운 한 장면을 골라 경기 기록과 대조합니다. 글마다 원자료와 계산 근거를 남깁니다. <a href="/about.html#editing">편집 기준 보기</a></p>
 <ul id="briefs"><!-- brief-list -->
 <li><a href="/news/2026-12-16/"><time>2026-12-16</time> CE Europa 1–0 Málaga, 3부 팀의 이변은 왜 우연한 한 번이 아니었나?</a></li>

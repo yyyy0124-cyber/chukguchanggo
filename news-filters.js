@@ -4,8 +4,10 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else {
     root.SGNewsFilters = api
+    const english=()=>root.document?.documentElement?.lang?.startsWith('en')
+    root.ccNewsSource=text=>english()?text:api.publisher(text)
     const display=root.ccNewsTitle
-    if(display)root.ccNewsTitle=value=>display(root.document?.documentElement?.lang?.startsWith('en')?value:api.localize(value))
+    if(display)root.ccNewsTitle=value=>english()?display(value):api.tidy(display(api.koreanTitle(value,root.ccPlayerName)))
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   'use strict';
@@ -19,6 +21,47 @@
   const staff = /감독|코치|사령탑|선임|경질/i;
   // Keep original headlines and links, normalize only recognized names for display/search.
   const names = {
+    "ho-jae lee":"이호재","hyun-ju lee":"이현주","hwang ui-jo":"황의조","lee seung-joon":"이승준",
+    "lee tae-seok":"이태석","lee kang-hee":"이강희","sang-bin jeong":"정상빈","kee-hee kim":"김기희",
+    "jeong woo-yeong":"정우영","kim ji-soo":"김지수","hyeok-kyu kwon":"권혁규","evanilson":"에바니우송",
+    "nicolas jackson":"니콜라 잭슨","oli mcburnie":"올리 맥버니","thierno barry":"티에르노 배리","bruno fernandes":"브루누 페르난데스",
+    "dominic calvert-lewin":"도미닉 칼버트루인","patrik schick":"파트리크 시크","niclas füllkrug":"니클라스 퓔크루크","antonio nusa":"안토니오 누사",
+    "michael olise":"마이클 올리세","younes ebnoutalib":"유네스 에브누탈리브","fabian rieder":"파비안 리더","raphinha":"하피냐",
+    "fermín lópez":"페르민 로페스","yassir zabiri":"야시르 자비리","arda güler":"아르다 귈러","alex berenguer":"알렉스 베렝게르",
+    "donyell malen":"도니얼 말런","gustavo varela":"구스타보 바렐라","nikola krstović":"니콜라 크르스토비치","marcus thuram":"마르쿠스 튀랑",
+    "tijjani noslin":"티자니 노슬린","adrien rabiot":"아드리앵 라비오","mattia zaccagni":"마티아 자카니","amine gouiri":"아민 구이리",
+    "florian thauvin":"플로리안 토뱅","lassine sinayoko":"라신 시나요코","estéban lepaul":"에스테반 르폴","elye wahi":"엘리 와히",
+    "casper tengstedt":"카스페르 텡스테트","ferrán torres":"페란 토레스","ousmane dembélé":"우스만 뎀벨레","cole palmer":"콜 파머",
+    "florian wirtz":"플로리안 비르츠","alexander isak":"알렉산데르 이사크","bukayo saka":"부카요 사카","jude bellingham":"주드 벨링엄",
+    "pedri":"페드리","vinícius júnior":"비니시우스 주니오르","kevin de bruyne":"케빈 더 브라위너","jamal musiala":"자말 무시알라",
+    "hwang hee chan":"황희찬","hee chan hwang":"황희찬","hwang in beom":"황인범","in-beom hwang":"황인범",
+    "in beom hwang":"황인범","yang min hyeok":"양민혁","min-hyeok yang":"양민혁","min hyeok yang":"양민혁",
+    "oh hyeon gyu":"오현규","hyeon-gyu oh":"오현규","hyeon gyu oh":"오현규","lee jae sung":"이재성",
+    "jae-sung lee":"이재성","jae sung lee":"이재성","bae jun-ho":"배준호","bae jun ho":"배준호",
+    "jun-ho bae":"배준호","jun ho bae":"배준호","lee han-beom":"이한범","lee han beom":"이한범",
+    "han-beom lee":"이한범","han beom lee":"이한범","eom ji-sung":"엄지성","eom ji sung":"엄지성",
+    "ji-sung eom":"엄지성","ji sung eom":"엄지성","kim min-su":"김민수","kim min su":"김민수",
+    "min-su kim":"김민수","min su kim":"김민수","yang hyun-jun":"양현준","yang hyun jun":"양현준",
+    "hyun-jun yang":"양현준","hyun jun yang":"양현준","paik seung-ho":"백승호","paik seung ho":"백승호",
+    "seung-ho paik":"백승호","seung ho paik":"백승호","cho gue-sung":"조규성","cho gue sung":"조규성",
+    "gue-sung cho":"조규성","gue sung cho":"조규성","hong hyun-seok":"홍현석","hong hyun seok":"홍현석",
+    "hyun-seok hong":"홍현석","hyun seok hong":"홍현석","jens castrop":"옌스 카스트로프","castrop jens":"옌스 카스트로프",
+    "lee young-jun":"이영준","lee young jun":"이영준","young-jun lee":"이영준","young jun lee":"이영준",
+    "kim ye-geon":"김예건","kim ye geon":"김예건","ye-geon kim":"김예건","ye geon kim":"김예건",
+    "seol young-woo":"설영우","seol young woo":"설영우","young-woo seol":"설영우","young woo seol":"설영우",
+    "song min-kyu":"송민규","song min kyu":"송민규","min-kyu song":"송민규","min kyu song":"송민규",
+    "birmingham city":"버밍엄 시티","club brugge":"클럽 브뤼헤","mainz 05":"마인츠 05","red star belgrade":"츠르베나 즈베즈다",
+    "schalke 04":"샬케 04","stoke city":"스토크 시티","swansea city":"스완지 시티","hull city":"헐시티",
+    "aston villa":"애스턴 빌라","nottingham forest":"노팅엄 포리스트","crystal palace":"크리스털 팰리스","real betis":"레알 베티스",
+    "real sociedad":"레알 소시에다드","athletic club":"아틀레틱 빌바오","racing santander":"라싱 산탄데르","rayo vallecano":"라요 바예카노",
+    "celta vigo":"셀타 비고","werder bremen":"베르더 브레멘","union berlin":"우니온 베를린","paris fc":"파리FC",
+    "le mans":"르망","le havre":"르아브르","fc seoul":"FC서울","suwon samsung":"수원 삼성",
+    "suwon fc":"수원FC","seoul eland":"서울 이랜드","jorge mendes":"조르제 멘데스","ruben dias":"후벵 디아스",
+    "balde":"발데","ce europa":"에우로파","málaga":"말라가","nico williams":"니코 윌리암스",
+    "marcus rashford":"마커스 래시퍼드","phil foden":"필 포든","viktor gyökeres":"빅토르 요케레스","luis díaz":"루이스 디아스",
+    "rodrygo":"호드리구","newcastle united":"뉴캐슬 유나이티드","napoli":"나폴리","as roma":"AS 로마",
+    "borussia mönchengladbach":"보루시아 묀헨글라트바흐","sevilla":"세비야","fc porto":"FC 포르투","celtic":"셀틱",
+    "besiktas":"베식타시","bayer leverkusen":"바이어 레버쿠젠","valencia":"발렌시아","rangers":"레인저스",
     'son heung-min':'손흥민','heung-min son':'손흥민','heung min son':'손흥민','son heung min':'손흥민',
     'lee kang-in':'이강인','kang-in lee':'이강인','kang in lee':'이강인','lee kang in':'이강인',
     'kim min-jae':'김민재','min-jae kim':'김민재','kim min jae':'김민재','min jae kim':'김민재',
@@ -42,6 +85,61 @@
     'inter':'인터 밀란','ac milan':'AC 밀란','juventus':'유벤투스','bayern munich':'바이에른 뮌헨',
     'bayern münchen':'바이에른 뮌헨','rb leipzig':'라이프치히','borussia dortmund':'보루시아 도르트문트',
     'los angeles fc':'로스앤젤레스 FC','lafc':'로스앤젤레스 FC'
+  }
+  const outlets=new Map(Object.entries({
+    '懂球帝':'둥추디','dongqiudi':'둥추디','شبكة تواصل الإخبارية':'타와술 뉴스',
+    'vietnam.vn':'베트남닷브이엔','laodong.vn':'라오동','allfootball':'올풋볼','all football':'올풋볼',
+    'goal.com':'골닷컴','fotmob':'풋몹','skysports':'스카이스포츠','sky sports':'스카이스포츠',
+    'espn':'이에스피엔','bbc sport':'비비씨 스포츠','the guardian':'가디언','the athletic':'디 애슬레틱',
+    'reuters':'로이터','marca':'마르카','as.com':'아스','bild':'빌트','kicker':'키커','spfl':'스코틀랜드 프로축구연맹',
+    'xportsnews.com':'엑스포츠뉴스','newsq.co.kr':'뉴스큐','chosunbiz':'조선비즈','spotv news':'스포티비뉴스',
+    'your field':'유어필드','stn sports':'에스티엔 스포츠','tsn korea':'티에스엔 코리아','koreasprint.com':'코리아스프린트',
+    'asportstv.kr':'에이스포츠티비','howl.link':'하울링크','belpostel.com':'벨포스텔','tbc.co.kr':'티비씨',
+    'google 뉴스':'구글 뉴스','note':'노트','新华社':'신화통신','新浪体育':'시나 스포츠','サッカーキング':'사커킹'
+  }))
+  const outletKey=s=>String(s||'').trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.)?/,'').replace(/\/$/,'')
+  function publisher(value){
+    const text=String(value||'').trim()
+    return outlets.get(outletKey(text))||text
+  }
+  function tidy(value){
+    const s=String(value||'').replace(/[\u200b-\u200f\ufeff\u202a-\u202e]/g,'')
+      .replace(/^[\s★☆◆◇●▶▷■□※☞→]+|[\s★☆◆◇●▶▷■□※☞]+$/g,'')
+      .replace(/(?:\.{3,}|…{2,}|·{3,})/g,'…').replace(/([!?！？])\1+/g,'$1')
+      .replace(/(?:→|⇒|➜){2,}/g,'→').replace(/\s*[|｜]\s*(?:All Football|Visca Barça)\s*$/i,'')
+      .replace(/[ \t]{2,}/g,' ').trim()
+    return s||String(value||'')
+  }
+  // Keep an unrecognized name for review unless the surrounding Korean text identifies a player.
+  const candidate=/(?<![\p{Script=Latin}])(?:[A-ZÀ-Þ][\p{Script=Latin}’'-]{1,25}\s+){1,2}[A-ZÀ-Þ][\p{Script=Latin}’'-]{1,25}(?![\p{Script=Latin}])/gu
+  const reserved=/\b(?:Cup|Champions|Conference|Europa|City|League|United|Football|Soccer|Premier|Sport|Sports|World|Transfer|News|Review|Match|Open|Final|FC|Player|Visca|Real|Madrid|Munich|Super|Team|Ballon|Championship)\b/i
+  function remaining(title){
+    return [...tidy(localize(title)).matchAll(candidate)].map(m=>m[0]).filter(x=>/[a-z]/.test(x)&&!reserved.test(x))
+  }
+  function koreanTitle(title,spell){
+    let value=tidy(localize(title))
+    if(!spell||!/[가-힣]/.test(value))return value
+    return value.replace(candidate,(part,i)=>{
+      if(reserved.test(part)||!/[a-z]/.test(part))return part
+      const before=value.slice(0,i),after=value.slice(i+part.length)
+      if(!/(?:공격수|미드필더|선수|수비수|골키퍼|윙어|유망주|센터백|감독|스트라이커)\s*$/.test(before)&&
+         !/^(?:[이가은는을를와과의도]?[,，…]?\s*)(?:영입|재계약|이적|임대|결승골|득점|선발|데뷔|멀티골|해트트릭)/.test(after))return part
+      return spell(part)
+    })
+  }
+  function audit(rows){
+    const result={checked:rows.length,category:0,names:0,outlets:0,review:[]}
+    rows.forEach(([category,,title,url,source],i)=>{
+      const x={title,url,source}
+      const flags=[]
+      if(!football(x)||section(null,classify(x))!==category)flags.push('category')
+      if(remaining(title).length||/(?:선수|공격수|골키퍼|수비수|미드필더)\s+[A-ZÀ-Þ][a-zà-ž]{2,}|\b[A-ZÀ-Þ][a-zà-ž]{2,}(?:의|가|이|와|과)?[,，]?\s*(?:영입|이적|재계약|선발|멀티골)/u.test(localize(title)))flags.push('names')
+      if(/[\p{Script=Han}\p{Script=Arabic}\p{Script=Katakana}\p{Script=Hiragana}]/u.test(publisher(source))||
+        (!/[가-힣]/.test(publisher(source))&&/[A-Za-z]{2}[a-z]/.test(publisher(source))))flags.push('outlets')
+      for(const k of flags)result[k]++
+      if(flags.length)result.review.push([i,...flags])
+    })
+    return result
   }
   const foldName=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ı/g,'i')
   const aliases=new Map(Object.entries(names).map(([name,ko])=>[foldName(name),ko]))
@@ -67,7 +165,10 @@
       out+=raw.slice(end,at)+name
       end=next;i=j
     }
-    return out+raw.slice(end)
+    let result=out+raw.slice(end)
+    if(result.includes('손흥민'))result=result.replace(/\bSON\b/g,'손흥민')
+    if(result.includes('이강인'))result=result.replace(/\bLEE\b/g,'이강인')
+    return result
   }
   function canonical(title){
     return localize(title).replace(/맨체스터\s*유나이티드/g,'맨유').replace(/맨체스터\s*시티/g,'맨시티')
@@ -249,5 +350,5 @@
       (filter === 'all' ? Number(b.topics.korean)-Number(a.topics.korean) : 0) || b.d-a.d || String(a.title||a.t).localeCompare(b.title||b.t,'ko')
     ).filter(n=>!duplicate(seen,n.title||n.t)).slice(0,limit);
   }
-  return {localize,canonical,transferStage,classify,select,blocked,football,headline,duplicate,validLink,section,nationalQuery};
+  return {publisher,tidy,koreanTitle,audit,localize,canonical,transferStage,classify,select,blocked,football,headline,duplicate,validLink,section,nationalQuery};
 });

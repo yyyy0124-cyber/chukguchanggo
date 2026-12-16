@@ -200,14 +200,14 @@
     const titles48=new Set(), urls = new Set(), feed = el('div',null,'my-feed')
     const head = el('div',null,'my-heading')
     head.append(el('h2',teams.length?'최근 결과와 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
-    news.append(head,feed)
+    news.append(head,feed,link('/news/?mine=1','MY 관심 뉴스 전체 보기 →'))
     for (const story of [...first,...more]) {
       if (urls.has(story.url.href)||window.SGNewsFilters?.duplicate(titles48,story.title)) continue
       urls.add(story.url.href)
       const a = link(story.url.href,null,'my-story')
       const external = story.url.origin !== location.origin
       if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer' }
-      a.append(el('b',story.name),el('span',window.ccNewsTitle(story.title)),el('small',story.date.slice(5).replace('-','.')+' · '+(story.source || story.url.hostname)+(external?' ↗':'')))
+      a.append(el('b',story.name),el('span',window.ccNewsTitle(story.title)),el('small',story.date.slice(5).replace('-','.')+' · '+(window.ccNewsSource?.(story.source || story.url.hostname)||story.source||story.url.hostname)+(external?' ↗':'')))
       feed.append(a)
       if (urls.size === 3) break
     }

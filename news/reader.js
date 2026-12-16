@@ -45,11 +45,57 @@
   }
   return groups
  }
+ // Match saved IDs only against our catalog. A stored value never becomes markup or a URL.
+ const players={"son-heung-min": "손흥민", "lee-kang-in": "이강인", "kim-min-jae": "김민재", "hwang-hee-chan": "황희찬", "hwang-in-beom": "황인범", "yang-min-hyeok": "양민혁", "oh-hyeon-gyu": "오현규", "lee-jae-sung": "이재성", "bae-jun-ho": "배준호", "lee-han-beom": "이한범", "eom-ji-sung": "엄지성", "kim-min-su": "김민수", "yang-hyun-jun": "양현준", "paik-seung-ho": "백승호", "cho-gue-sung": "조규성", "hong-hyun-seok": "홍현석", "jens-castrop": "옌스 카스트로프", "lee-young-jun": "이영준", "kim-ye-geon": "김예건", "seol-young-woo": "설영우", "song-min-kyu": "송민규", "1232390": "이호재", "1328820": "이현주", "433677": "황의조", "1440103": "이승준", "1107251": "이태석", "1149438": "이강희", "1109166": "정상빈", "253836": "김기희", "949673": "정우영", "1341538": "김지수", "1085809": "권혁규"}
+ const clubNames={
+  arsenal:['아스널'],tottenham:['토트넘'],psg:['파리 생제르맹'],barcelona:['바르셀로나','바르사'],
+  'man-utd':['맨유','맨체스터 유나이티드','Man United'],'man-city':['맨시티'],lafc:['LA FC','로스앤젤레스 FC'],
+  'bayern-munich':['뮌헨','바이에른'],atletico:['아틀레티코','AT 마드리드'],besiktas:['베식타스','베식타쉬'],
+  coventry:['코벤트리'],brighton:['브라이튼'],inter:['인테르','인터 밀란'],'real-betis':['베티스'],
+  'swansea-city':['스완지'],'mainz-05':['마인츠'],'fc-seoul':['서울FC'],ulsan:['울산 현대'],
+  jeonbuk:['전북 현대'],pohang:['포항 스틸러스'],roma:['AS 로마'],gladbach:['묀헨글라트바흐']
+ }
+ function interests(ids,teams,roster){
+  const result=[]
+  for(const id of new Set(ids)){
+   if(!Object.hasOwn(players,id))continue
+   result.push({id:'player/'+id,label:players[id],terms:[players[id]]})
+  }
+  for(const id of new Set(teams)){
+   if(!Object.hasOwn(roster,id))continue
+   const label=rules.localize(roster[id].name).replace(/^아스날$/,'아스널')
+   const terms=new Set([label,roster[id].name,...(clubNames[id]||[])])
+   result.push({id:'team/'+id,label,terms:[...terms].map(t=>rules.canonical(t))})
+  }
+  return result
+ }
+ function subject(title){
+  const raw=rules.canonical(title).toLowerCase()
+  const focus=raw.replace(/제\s*2의\s*[가-힣]{3}|[가-힣]{3}\s*(?:의\s*)?(?:옛\s*|전\s*)?(?:절친|동료|스승|대체자|후계자|후임|친구|은사|닮은꼴)/g,'')
+  return {player:focus.replace(/\s+/g,''),team:raw.replace(/\s+/g,''),tokens:raw.split(/[^\p{L}\p{N}]/u)}
+ }
+ function follows(star,item){
+  const {player,team,tokens}=typeof item==='string'?subject(item):item
+  const text=star.id.startsWith('player/')?player:team
+  return star.terms.some(term=>{
+   const word=term.toLowerCase().replace(/\s+/g,'')
+   if(!word)return false
+   if(word.length>2||['맨유','뮌헨'].includes(word))return text.includes(word)
+   // Very short club names such as 렌 or 릴 should never match a syllable in another name.
+   return tokens.some(t=>t===word||t.startsWith(word)&&/^(?:전|전서|전에서|과|와|에|의|이|가|은|는|을|를|에서|fc)$/.test(t.slice(word.length)))
+  })
+ }
+ function reportText(x,category,reason){
+  const field=s=>String(s||'').replace(/[\r\n\u2028\u2029]+/g,' ').trim()
+  return ['축구창고 기사 오류 신고','신고 사유    '+field(reason),'현재 분류    '+field(category),
+    '기사 제목    '+field(x.title),'언론사    '+field(x.from),'원문 주소    '+field(x.url)].join('\n')
+ }
+
  function safe(url){
   if(typeof url!=='string'||!/^https:\/\/|^\/(?:news|mag)\//i.test(url))return false
   try{const u=new URL(url,'https://chukguchanggo.com');return u.protocol==='https:'&&!u.username&&!u.password&&!url.includes('\\')}catch{return false}
  }
- if(typeof module==='object'&&module.exports){module.exports={label,group,norm,matches,signature,safe};return}
+ if(typeof module==='object'&&module.exports){module.exports={interests,subject,follows,reportText,label,group,norm,matches,signature,safe};return}
  const key='cc.news.',readKey=key+'read',savedKey=key+'saved'
  function get(k){
   try{const x=JSON.parse(localStorage.getItem(k));if(Array.isArray(x))return x}catch{}
@@ -89,6 +135,7 @@
   const list=[{url,at:Date.now()},...reads().filter(x=>x.url!==url)].slice(0,200)
   try{localStorage.setItem(readKey,JSON.stringify(list))}catch{return}
   repaint()
+  setTimeout(()=>document.dispatchEvent(new Event("cc-news-open")),0)
  }
  for(const type of ['click','auxclick'])document.addEventListener(type,mark)
  const shelf=document.getElementById('saved-news')
@@ -151,8 +198,9 @@
   const box=el('div','','nr-row'),a=el('a'),meta=el('small'),strong=el('strong')
   a.href=x.url
   if(a.origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer'}
+  if(x.from)meta.title=x.from
   if(category)meta.append(el('b',category))
-  meta.append(document.createTextNode((x.from||'외부 기사')+' · '),timestamp(x))
+  meta.append(document.createTextNode(window.ccNewsSource(x.from||'외부 기사')+' · '),timestamp(x))
   if(a.target)meta.append(' ↗')
   for(const part of window.ccNewsTitle(x.title).split(/(\d{1,2}[–-]\d{1,2})/))strong.append(/^\d{1,2}[–-]\d{1,2}$/.test(part)?el('span',part):document.createTextNode(part))
   a.append(meta,strong)
@@ -177,6 +225,6 @@
  document.addEventListener('cc-history',repaint)
  const pref=k=>get(key+k).filter(s=>typeof s==='string'&&s.trim())
  const store=(k,values)=>set(key+k,values)
- window.ccReader={el,norm,matches,group,signature,safe,bookmark,timestamp,row,repaint,pref,store,notice}
+ window.ccReader={enabled,reads,interests,subject,follows,reportText,el,norm,matches,group,signature,safe,bookmark,timestamp,row,repaint,pref,store,notice}
  sync()
 })()
