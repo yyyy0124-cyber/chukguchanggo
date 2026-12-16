@@ -1,12 +1,12 @@
 name: Football news collection
 on:
   schedule:
-    - cron: '11,41 * * * *'
-    - cron: '26,56 * * * *'
+    - cron: '8,28,48 * * * *'
+    - cron: '18,38,58 * * * *'
   workflow_dispatch:
   push:
     branches: [main, preflight/site]
-    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json']
+    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json', 'players/coverage.json', 'players/atlas/pool.json', 'pulse/state.js', 'pulse/cups.json']
 permissions:
   contents: write
 jobs:
@@ -24,6 +24,7 @@ jobs:
           ref: ${{ github.ref }}
           fetch-depth: 2
           sparse-checkout: |
+            .github/workflows
             _editorial
             news
             players
@@ -85,10 +86,16 @@ jobs:
               git restore --staged --worktree -- news/wire.json
               failures=$((failures+1))
               echo '::warning::News refresh failed. Retrying on latest main.'
-              if (( failures >= 3 )); then exit 1; fi
+              # Keep the bounded recovery window alive through an upstream
+              # outage. Failure must not discard the last published snapshot.
+              if (( failures >= 3 )); then
+                echo '::warning::Repeated collection failures. Retrying in 10 minutes.'
+                next=$((SECONDS+600))
+              fi
             else
               failures=0
             fi
             if (( next >= deadline )); then break; fi
             if (( next > SECONDS )); then sleep "$((next-SECONDS))"; fi
           done
+          if (( failures > 0 )); then exit 1; fi

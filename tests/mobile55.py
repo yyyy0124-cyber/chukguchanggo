@@ -1,8 +1,25 @@
 """Render the actual pages locally. Simulate third-party outage, retry and recovery."""
-import os, shutil
+import os, shutil, time
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from verify55 import pages,root,path_for
+
+def fresh_wire():
+    # Keep the test independent of the age and contents of the checked-in feed.
+    now = int(time.time()*1000)
+    stamp = datetime.fromtimestamp(now/1000, timezone.utc).isoformat()
+    sources = {key:dict(ok=True, lastOK=now) for key in
+               'world league abroad market market_kr market_reports market_abroad korea clubs players yna'.split()}
+    stories = [
+        ('intl', '프리미어리그 토트넘 경기 일정 발표', 'world'),
+        ('domestic', 'K리그 울산 현대 개막전 승리', 'league'),
+        ('national', '대한민국 축구대표팀 평가전 명단 발표', 'korea'),
+        ('korean', '손흥민 LAFC 리그 결승골', 'abroad'),
+    ]
+    rows = [[kind,stamp,title,'https://news.google.com/rss/articles/'+key,
+             '연합뉴스',key,now] for kind,title,key in stories]
+    return dict(version=1, at=now, sources=sources, rows=rows)
 
 with sync_playwright() as playwright:
     browser=playwright.chromium.launch(executable_path=os.getenv('BROWSER_BIN') or shutil.which('google-chrome'))
@@ -10,13 +27,16 @@ with sync_playwright() as playwright:
         page=browser.new_page(viewport={'width':375,'height':820},timezone_id='Asia/Seoul',service_workers='block')
         page.set_default_timeout(8000)
         errors=[]
-        offline=set()
+        # Block both the external feeds and the same-origin fallback on first load.
+        offline={'/news/wire.json'} if url in ('/', '/news/') else set()
         requests=[]
         page.on('pageerror',lambda error:errors.append(str(error)[:150]))
         def route(r):
             u=urlsplit(r.request.url)
             if u.netloc!='cc.test' or u.path in offline:return r.abort()
             requests.append(u.path)
+            if u.path=='/news/wire.json' and url in ('/', '/news/'):
+                return r.fulfill(json=fresh_wire())
             f=path_for(u.path)
             if f.is_dir():f=f/'index.html'
             if f.is_file() and f.is_relative_to(root):return r.fulfill(path=f)
@@ -25,7 +45,14 @@ with sync_playwright() as playwright:
         page.route('**/*',route)
         page.goto('https://cc.test'+url)
         if url=='/':
-            page.wait_for_selector('#retry55:visible')
+            page.wait_for_selector('#retry55:visible:enabled')
+            page.wait_for_function("['intl','league','national'].every(k => ccData55.read('health.'+k)?.data.failed > 0)")
+            offline.clear()
+            page.click('#retry55')
+            page.wait_for_selector('#retry55',state='hidden')
+            page.wait_for_function("['intl','league','national'].every(k => ccData55.read('health.'+k)?.data.failed === 0)")
+            assert '/news/wire.json' in requests
+            assert '실패' not in page.locator('#health55').inner_text()
             assert requests.count('/discovery-index.json')==1
             assert page.locator('#rank-list li').count()>0
         if url in ('/status/','/404.html'):
@@ -53,6 +80,7 @@ with sync_playwright() as playwright:
             page.wait_for_selector('#checks[aria-busy=false]')
             assert not page.locator('#checks [data-tone=fail]').count()
         if url=='/news/':
+            page.wait_for_selector('#retry55:visible:enabled')
             page.wait_for_selector('#feed34 li')
             page.click('#feed34 [data-type=korean]')
             offline.update(['/news/feed34.json','/players/overseas.json'])
@@ -63,6 +91,10 @@ with sync_playwright() as playwright:
             offline.clear()
             page.click('#retry55')
             page.wait_for_selector('#feed34 ul[aria-busy=false]')
+            page.wait_for_selector('#retry55',state='hidden')
+            assert page.locator('#feed34 [data-type=korean]').get_attribute('aria-pressed')=='true'
+            assert page.locator('#recent-items li').count()>0
+            assert '/news/wire.json' in requests
             assert '이전 자료' not in page.locator('#recent-state').inner_text()
         for w in [320,375,390,768,1366]:
             page.set_viewport_size({'width':w,'height':820})

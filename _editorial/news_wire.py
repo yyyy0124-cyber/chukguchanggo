@@ -37,7 +37,14 @@ PUBLISHERS = HOSTS | {
     'www.footballist.co.kr', 'www.interfootball.co.kr', 'sports.khan.co.kr'
 }
 HEADERS = {'User-Agent': 'ChukguchanggoNews/1.0 (+https://chukguchanggo.com/about.html)'}
-INTERVAL = HOUR // 2
+MINUTE = 60000
+# The UI considers a feed stale at 30 min. Leave room for the 5 min poll,
+# retries, a new runner taking over, and publication to Pages.
+INTERVAL = 20 * MINUTE
+RETRY = 15 * MINUTE
+SCHEDULE_GAP = 30 * MINUTE
+STABLE_RUNS = 3
+MARKET_SLOT = '18,38,58 * * * *'
 MARKET = {k for k in SOURCES if k == 'market' or k.startswith('market_')}
 
 
@@ -45,10 +52,10 @@ def due(wire, now):
     # A transfer sweep must never hide a missed general feed.
     for key in SOURCES:
         source = wire.get('sources', {}).get(key, {})
-        if now - (source.get('lastOK') or 0) < INTERVAL:
+        if 0 <= now - (source.get('lastOK') or 0) < INTERVAL:
             continue
         # A single unavailable publisher should not cause a full crawl every five minutes.
-        if now - (source.get('lastAttempt') or 0) >= INTERVAL // 2:
+        if not 0 <= now - (source.get('lastAttempt') or 0) < RETRY:
             return True
     return False
 
@@ -56,7 +63,8 @@ def due(wire, now):
 def recovery_plan(before, now, event, schedule, args):
     backup = '--backup' in args
     watchdog = '--watchdog' in args
-    regular = now - (before.get('lastScheduled') or 0) < INTERVAL
+    regular = (before.get('scheduledStreak', 0) >= STABLE_RUNS and
+               0 <= now - (before.get('lastScheduled') or 0) < SCHEDULE_GAP)
     scope = mode(before, now, schedule, backup or watchdog or '--if-due' in args)
     if regular and scope == 'skip' and backup:
         return 'stop', False
@@ -68,7 +76,7 @@ def mode(before, now, schedule, recovery=False):
     stale = due(before, now)
     if recovery and not stale:
         return 'skip'
-    if schedule == '26,56 * * * *' and not stale:
+    if schedule == MARKET_SLOT and not stale:
         return 'market'
     return 'full'
 
@@ -254,9 +262,14 @@ def refresh(before, now, scope, event, **kwargs):
     success = [k for k in active if wire['sources'][k]['ok']]
     if not success or (scope == 'full' and not set(success) - MARKET):
         raise RuntimeError('News collection failed for this sweep. Previous snapshot retained.')
-    wire.update(trigger=event, scope=scope, lastScheduled=before.get('lastScheduled', 0))
+    # A single delayed cron run must not shut down the backup. Neither a
+    # market-only sweep nor a manual recovery counts as a scheduled full run.
+    last = before.get('lastScheduled') or 0
+    streak = before.get('scheduledStreak', 0) if 0 <= now-last < SCHEDULE_GAP else 0
+    wire.update(trigger=event, scope=scope, lastScheduled=last, scheduledStreak=streak)
     if event == 'schedule' and scope == 'full':
         wire['lastScheduled'] = now
+        wire['scheduledStreak'] = min(STABLE_RUNS, streak+1) if len(success)==len(SOURCES) else 0
     return wire
 
 
@@ -273,7 +286,7 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             print('watch=true', file=f)
     if scope == 'skip':
-        print('Sources updated in the last 30 minutes. No write.')
+        print('No feeds due for refresh. No write.')
         return 0
     wire = refresh(before, now, scope, event, direct=published())
     if '--watchdog' in sys.argv:

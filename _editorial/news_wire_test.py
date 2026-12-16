@@ -13,11 +13,63 @@ class Collector(unittest.TestCase):
         self.assertEqual(plan(w.INTERVAL), ('full', True))
         self.assertEqual(plan(w.INTERVAL, '--backup'), ('full', False))
         wire['lastScheduled'] = now
+        wire['scheduledStreak'] = 1
+        self.assertEqual(plan(0, '--backup'), ('skip', False))
+        self.assertEqual(plan(0), ('skip', True))
+        wire['scheduledStreak'] = w.STABLE_RUNS
         self.assertEqual(plan(0), ('skip', False))
         self.assertEqual(plan(0, '--backup'), ('stop', False))
         self.assertEqual(plan(w.INTERVAL), ('full', True))
-        self.assertEqual(w.recovery_plan(wire,now+w.HOUR,'schedule','11,41 * * * *',[]),
+        self.assertEqual(w.recovery_plan(wire,now+w.HOUR,'schedule','8,28,48 * * * *',[]),
                          ('full',False))
+
+    def test_schedule_must_be_consistent_before_retiring_backup(self):
+        now = 1800000000000
+        def step(data, minutes, event='schedule', scope='full', fail=None):
+            def get(k, t):
+                if k == fail:
+                    raise TimeoutError()
+                return []
+            return w.refresh(data, now + minutes*w.MINUTE, scope, event,
+                             getter=get, pause=lambda _:None)
+        data = step({}, 0)
+        data = step(data, 10, scope='market')
+        data = step(data, 20, 'backup')
+        self.assertEqual(data['scheduledStreak'], 1)
+        data = step(data, 45)
+        self.assertEqual(data['scheduledStreak'], 1)
+        data = step(data, 65)
+        self.assertEqual(data['scheduledStreak'], 2)
+        data = step(data, 85, fail='world')
+        self.assertEqual(data['scheduledStreak'], 0)
+        for minute in (105,125,145):
+            data = step(data, minute)
+        self.assertEqual(w.recovery_plan(data,now+146*w.MINUTE,'backup',None,['--backup']),
+                         ('stop',False))
+        self.assertEqual(w.recovery_plan(data,now+180*w.MINUTE,'push',None,['--watchdog']),
+                         ('full',True))
+
+    def test_day_without_cron_with_queued_window_handoffs(self):
+        # Simulate 185-minute jobs, a queued successor and up to one missed
+        # five-minute check per handoff. No network requests or real sleeps.
+        start = 1800000000000
+        data = {}
+        writes = []
+        for minute in range(24*60):
+            now = start + minute*w.MINUTE
+            offset = minute % 185
+            if offset == 120:
+                self.assertTrue(w.recovery_plan(data,now,'push',None,['--watchdog'])[1])
+            if offset % 5 or (minute and not offset):
+                continue
+            scope, watch = w.recovery_plan(data,now,'backup',None,['--backup'])
+            self.assertFalse(watch)
+            self.assertIn(scope, ('full','skip'))
+            if scope == 'full':
+                writes.append(minute)
+                data = dict(sources={k:dict(lastOK=now, lastAttempt=now) for k in w.SOURCES})
+        self.assertEqual(writes[0],0)
+        self.assertLessEqual(max(b-a for a,b in zip(writes,writes[1:]+[1440])),25)
 
     def test_partial_outage_backoff_does_not_delay_other_sources(self):
         now = 1800000000000
@@ -31,7 +83,8 @@ class Collector(unittest.TestCase):
     def test_due_uses_each_source_and_promotes_late_market_slot(self):
         now = 1800000000000
         old = dict(at=now, sources={k:dict(lastOK=now) for k in w.SOURCES})
-        slot = '26,56 * * * *'
+        slot = w.MARKET_SLOT
+        self.assertIn("cron: '"+slot+"'", w.Path('.github/workflows/news.yml').read_text(encoding='utf8'))
         old['sources']['world']['lastOK'] = now - w.INTERVAL + 1
         self.assertEqual(w.mode(old,now,slot), 'market')
         self.assertEqual(w.mode(old,now,None,True), 'skip')
