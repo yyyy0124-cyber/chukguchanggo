@@ -90,6 +90,8 @@ test('The Korea desk requires Korea team evidence, not a query hit, club or nati
    'KFA, K리그 구단 라이선스 발표','국가대표 출신 김민재 뮌헨 선발',
    '손흥민, LAFC에서 시즌 10호골','한국 국가대표 공격수 오현규, 베식타시 이적',
    '이게 대한민국 국가대표다…김민수 레인저스 리그컵 우승',
+   'BWF 월드투어 파이널스 마치고…셔틀콕 태극전사들의 귀환',
+   '태극전사들 세계선수권 출국','태극낭자 올림픽 대표팀 명단 발표','한국 대표팀, 셔틀콕 월드컵 우승',
    '한국 배구 국가대표팀 발탁','한국 축구 대표팀 닮은 족구 국가대표 소집',
    '일본 여자축구 월드컵 본선 진출…한국은?','한국 축구 팬들 관심, 브라질 축구대표팀 명단 발표',
    '한국인 감독이 이끄는 베트남 축구대표팀, 태국과 친선전'
@@ -109,7 +111,7 @@ test('Korean senior, women and youth sides, opponents and call-ups remain availa
     '대한민국 축구대표팀, 미국전 전술 훈련','한국 축구, 브라질과 친선전',
     '손흥민, A매치 59호골…전설 차범근 넘어선 신기록','이강인, 대표팀 발탁','황인범 대표팀에 합류',
     '韓 축구대표팀, 새 사령탑 발표','모레노호, 3월 A매치 명단 공개',
-    '태극전사, 아시안컵 최종예선 출국','KFA, 여자 대표팀 소집 명단 발표',
+    '태극전사, 아시안컵 최종예선 출국','태극낭자, 여자축구 월드컵 본선 진출','KFA, 여자 대표팀 소집 명단 발표',
     'South Korea national football team squad announced']
   for(const title of titles){
     const row={title},tags=classify(row)

@@ -32,8 +32,8 @@
       /(?:충격|경악|초대박|발칵|대반전)[?!！]{3,}/.test(t)
   }
   // A feed label, a publisher or a match result alone is not evidence of football.
-  const otherSport = /족구|족볼|풋살|비치사커|비치축구|플래그풋볼|미식풋볼|가상축구|e축구|축구게임|FC온라인|FC모바일|세팍타크로|풋발리|풋볼테니스|미식축구|호주식축구|럭비|테니스|탁구|스쿼시|피클볼|배드민턴|당구|볼링|게이트볼|소프트볼|크리켓|라크로스|플로어볼|하키|수구대회|수구대표팀|수구리그|수구선수|카바디|피구대회|배구|야구|농구|골프|복싱|권투|킥복싱|격투기|태권도|유도대회|유도대표팀|레슬링|주짓수|펜싱|씨름|양궁|역도대회|사격대회|사이클대회|경륜|경마|쇼트트랙|스피드스케이팅|피겨스케이팅|스키점프|알파인스키|스노보드|컬링|봅슬레이|스켈레톤|육상대회|육상선수|마라톤|철인3종|수영대회|수영선수|다이빙대회|리그오브레전드|e스포츠|스타크래프트|발로란트|카트라이더|롤드컵|모터스포츠|포뮬러원|바둑대회|올해의스포츠선수|스포츠스타[0-9]+위|스포츠선수[0-9]+위|스포츠인[0-9]+위/i;
-  const otherNames = /\b(?:jo[kc][ -]?gu|jokgoo|foot[ -]?volley|futnet|sepak[ -]?takraw|baseball|basketball|softball|volleyball|badminton|tennis|ping[ -]?pong|golf|hockey|handball league|cricket|rugby|american football|college football|australian rules|gridiron|super bowl|boxing|wrestling|mma|ufc|formula[ -]?1|e[ -]?sports?|mlb|kbo|nba|wnba|kbl|wkbl|nfl|nhl|pga|lpga|pba|lpba|kovo|fivb|lck|lpl|vnl)\b/i;
+  const otherSport = /족구|족볼|풋살|비치사커|비치축구|플래그풋볼|미식풋볼|가상축구|e축구|축구게임|FC온라인|FC모바일|세팍타크로|풋발리|풋볼테니스|미식축구|호주식축구|럭비|테니스|탁구|스쿼시|피클볼|배드민턴|셔틀콕|당구|볼링|게이트볼|소프트볼|크리켓|라크로스|플로어볼|하키|수구대회|수구대표팀|수구리그|수구선수|카바디|피구대회|배구|야구|농구|골프|복싱|권투|킥복싱|격투기|태권도|유도대회|유도대표팀|레슬링|주짓수|펜싱|씨름|양궁|역도대회|사격대회|사이클대회|경륜|경마|쇼트트랙|스피드스케이팅|피겨스케이팅|스키점프|알파인스키|스노보드|컬링|봅슬레이|스켈레톤|육상대회|육상선수|마라톤|철인3종|수영대회|수영선수|다이빙대회|리그오브레전드|e스포츠|스타크래프트|발로란트|카트라이더|롤드컵|모터스포츠|포뮬러원|바둑대회|올해의스포츠선수|스포츠스타[0-9]+위|스포츠선수[0-9]+위|스포츠인[0-9]+위/i;
+  const otherNames = /\b(?:jo[kc][ -]?gu|jokgoo|foot[ -]?volley|futnet|sepak[ -]?takraw|baseball|basketball|softball|volleyball|badminton|bwf|tennis|ping[ -]?pong|golf|hockey|handball league|cricket|rugby|american football|college football|australian rules|gridiron|super bowl|boxing|wrestling|mma|ufc|formula[ -]?1|e[ -]?sports?|mlb|kbo|nba|wnba|kbl|wkbl|nfl|nhl|pga|lpga|pba|lpba|kovo|fivb|lck|lpl|vnl)\b/i;
   function clean(value) {
     return String(value||'').normalize('NFKC').replace(/<[^>]*>/g,' ')
       .replace(/&(?:nbsp|thinsp|shy|zwnj|zwj);/gi,' ')
@@ -82,13 +82,14 @@
   const play = /골키퍼|골대|골문|자책골|멀티골|결승골|동점골|선제골|프리킥|페널티킥|승부차기|오프사이드|해트트릭|골든부트|클린시트|스트라이커|미드필더|센터백|풀백|윙백|살라흐|벨링엄|비니시우스|해리\s?케인|음바페|호날두|홀란드|리오넬\s?메시|모레노호|홍명보|손흥민|이강인|황희찬|오현규|\b(?:hat.trick|offside|goalkeeper|midfielder|striker|messi|ronaldo|mbapp[eé]|haaland)\b/i;
   const context = /\b(?:debut|scores?|training|transfers?|signs?|contract|loan|goals?|match|starts?|manager|season)\b|감독|우승|경기|무승부|역전|승리|패배|선발|교체|출전|결장|합류|훈련|부상|명단|이적|영입|계약|임대|리그|득점|도움|골|시즌|공격|수비|그라운드|승격|강등|풀타임|벤치|대표팀|유니폼|은퇴|더비|리그컵|구단|[0-9]\s*[-:–]\s*[0-9]/i;
   // Search hits and publisher names are never evidence of a Korean call-up.
-  const nationalQuery='"한국 축구대표팀" OR "대한민국 축구대표팀" OR "한국 여자축구" OR "모레노호" OR "태극전사" OR "한국 U-23" OR "한국 U-20" OR "한국 U-17" OR "한국 축구 국가대표팀" OR "A매치"'
+  const nationalQuery='"한국 축구대표팀" OR "대한민국 축구대표팀" OR "한국 여자축구" OR "모레노호" OR "태극전사" "축구" OR "한국 U-23" OR "한국 U-20" OR "한국 U-17" OR "한국 축구 국가대표팀" OR "A매치"'
   const playerAppearance=new RegExp('(?:'+players.source+String.raw`)(?:은|는|이|가|의)?[,，:…]?(?:(?:축구)?(?:대표팀|국가대표|국대)(?:에|첫|추가|재|다시|깜짝){0,3}(?:발탁|소집|승선|합류|차출|은퇴|복귀)|A매치(?:통산|개인통산|데뷔|첫|역대|최다|최초|출전|득점|골|기록|소집|명단|\d+(?:번째|호골|경기|골|도움|회)))`,'i')
   function koreaTeam(raw){
     const title=clean(raw).replace(/(?:북한|北韓|조선민주주의인민공화국)/g,'북측')
     const t=title.replace(/[\s·‐‑–—-]+/gu,'')
     const direct=/(?:대한민국|한국|韓)(?:의)?(?:(?:남자|여자|남녀|성인|올림픽|연령별|청소년|여성|축구|U(?:1[3-9]|2[0-3])|(?:1[3-9]|2[0-3])세이하|A)){0,4}(?:국가대표(?:팀)?|대표팀|국대)/i.test(t)
-    const named=/모레노호|신상우호|홍명보호|태극(?:전사|낭자|소녀)/.test(t)
+    const named=/모레노호|신상우호|홍명보호/.test(t)||
+      (/태극(?:전사|낭자|소녀)/.test(t)&&/축구|A매치|아시안컵|FIFA|KFA|월드컵예선|월드컵최종예선|골키퍼|승부차기|오프사이드/i.test(t))
     const international=/A매치|월드컵(?:예선|최종예선|본선|대표팀)|국가대항전|아시안컵|친선전|평가전|국제친선경기/i.test(t)
     const action=/(?:대표팀|국가대표|국대|태극마크|모레노호|신상우호)(?:에|의|으로|다시|첫|최초|추가|최종|전격|깜짝|재|재차|정식|임시|신임){0,3}(?:발탁|소집|재소집|합류|소집해제|차출|명단|승선|복귀|선발명단|감독|사령탑|데뷔|훈련|출정|출국|은퇴|평가전|경기일정|전지훈련)|태극마크(?:를)?(?:달|단|반납)|(?:발탁|소집|차출|합류|승선|명단발표).{0,8}(?:모레노호|신상우호)/.test(t)
     const match=/(?:한일전|한중전|남북전)|(?:대한민국|한국|韓)(?:축구|여자축구|남자축구|U(?:1[3-9]|2[0-3]))?[,，:!…]?(?:vs|[가-힣]{2,8}(?:과|와)(?:의)?(?:축구)?(?:맞대결|격돌|평가전|친선전|결승|준결승|예선))|(?:vs|상대는)(?:대한민국|한국)/i.test(t)||
@@ -118,7 +119,7 @@
     if(!title)return false;
     if(/\d+\s*(?:득점|점슛|리바운드|세트|블록슛)/.test(title)&&!competitions.test(title))return false;
     if(competitions.test(title)||sides.test(title)||play.test(title))return true;
-    if(koreaTeam(title)&&/소집|발탁|명단|차출|승선|A매치|모레노호|신상우호|태극전사|태극낭자|아시안컵|친선전|월드컵|평가전|감독|선발|골|U[- ]?\d{2}|football|soccer|world cup/i.test(title))return true;
+    if(koreaTeam(title)&&/소집|발탁|명단|차출|승선|A매치|모레노호|신상우호|아시안컵|친선전|월드컵|평가전|감독|선발|골|U[- ]?\d{2}|football|soccer|world cup/i.test(title))return true;
     const subject=title.replace(/메시지|허리케인|리그\s*1|월드컵|world cup|챔피언스\s*리그|champions league/gi,'');
     if(context.test(title)&&(players.test(subject.replace(/한국\s?선수/g,''))||foreignTopic.test(subject)))return true;
     // Only an explicit football section can disambiguate a generic match headline.
