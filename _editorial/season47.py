@@ -23,9 +23,20 @@ def league(k,teams,fetch,readstats,old):
         raise ValueError('competition mismatch')
     base={'season':season,'day':TODAY}
     games={}
+    interruptions={}; tentative=[]
+    past={str(r[4]):r for r in old.get('games',[])}
     for m in data['fixtures']['allMatches']:
         status=m['status']
-        if status.get('cancelled') or status.get('postponed') or not status.get('utcTime'):continue
+        mid=str(m.get('id',''))
+        phase=next((k for k in ('cancelled','postponed') if status.get(k)),None)
+        if phase or status.get('matchDateTbd'):
+            prev=past.get(mid)
+            when=prev[0] if prev else stamp(status['utcTime']) if status.get('utcTime') else ''
+            ids=[str((m.get(side) or {}).get('id','')) for side in ('home','away')]
+            if mid.isdigit():interruptions[mid]=[phase or 'pending',when,*ids]
+            continue
+        if not status.get('utcTime'):continue
+        if status.get('matchTimeTbd'):tentative.append(mid)
         mid=m['id']
         a,b=[str(m[x]['id']) for x in ('home','away')]
         if a not in teams or b not in teams:continue
@@ -39,7 +50,7 @@ def league(k,teams,fetch,readstats,old):
         for t,a,b,score,mid in old['games']:
             if score and (str(mid) not in games or games[str(mid)][1:4]!=[a,b,score]):
                 raise ValueError('completed game changed')
-    calendar=dict(base,games=sorted(games.values()),teams=teams)
+    calendar=dict(base,games=sorted(games.values()),teams=teams,interruptions=interruptions,tentative=tentative)
     try:
         boards=[]
         for i,name in enumerate(METRICS):

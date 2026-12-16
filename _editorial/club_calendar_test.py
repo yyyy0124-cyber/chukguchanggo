@@ -1,0 +1,50 @@
+import datetime as dt
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import unittest, json
+from club_calendar import reconcile, calendar, KST, run
+
+class Fixtures(unittest.TestCase):
+    def setUp(self):
+        self.now=dt.datetime(2026,12,16,11,tzinfo=KST)
+        self.row=['2026-12-20T01:00','1','2','47','','가 vs 나','/match/?fixture=123']
+    def test_change(self):
+        old,h=reconcile({'123':self.row},{},self.now)
+        for i,(t,flag) in enumerate([('2026-12-20T04:30',''),('2026-12-20T04:30','postponed'),('2026-12-26T01:00',''),('2026-12-26T01:00','cancelled')],1):
+            row=self.row.copy();row[0]=t;row[4]=flag
+            old,h=reconcile({'123':row},{'events':old,'history':h},self.now)
+            self.assertEqual(old['123'][7],i)
+            self.assertEqual(len(h),i)
+            data=calendar('아스널',old.items())
+            self.assertEqual(b'STATUS:CANCELLED' in data,bool(flag))
+            self.assertIn(b'UID:match-123@chukguchanggo.com',data)
+    def test_absence(self):
+        old,h=reconcile({'123':self.row},{},self.now)
+        after,h=reconcile({},{'events':old},self.now)
+        self.assertEqual(after['123'][4],'pending')
+        self.assertEqual(h[0][2],'')
+    def test_output(self):
+        old,h=reconcile({'123':self.row},{},self.now)
+        data=calendar('축구창고'*20,old.items())
+        self.assertIn(b'DTSTART:20261219T160000Z',data)
+        self.assertTrue(all(len(s)<=75 for s in data.split(b'\r\n')))
+        self.assertNotIn(b'\n',data.replace(b'\r\n',b''))
+        self.assertEqual(reconcile({'123':self.row},{'events':old},self.now+dt.timedelta(hours=1))[0],old)
+    def test_stable_feeds(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            run(root)
+            doc=json.loads((root/'index.json').read_text())
+            self.assertEqual(len(doc['players']),32)
+            self.assertGreater(len(doc['teams']),150)
+            self.assertEqual(len(doc['leagues']),18)
+            before={f.name:f.read_bytes() for f in root.iterdir()}
+            run(root)
+            self.assertEqual(before,{f.name:f.read_bytes() for f in root.iterdir()})
+            for tid in doc['teams']:
+                blob=before[tid+'.ics']
+                self.assertTrue(blob.startswith(b'BEGIN:VCALENDAR\r\n'))
+                self.assertIn(b'END:VCALENDAR\r\n',blob)
+                uids=[line for line in blob.splitlines() if line.startswith(b'UID:')]
+                self.assertEqual(len(uids),len(set(uids)))
+if __name__=='__main__':unittest.main()

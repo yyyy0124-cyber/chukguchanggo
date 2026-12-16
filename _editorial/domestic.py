@@ -19,10 +19,20 @@ def parse(key, data, names, previous):
     if season < previous.get('season', ''):
         raise ValueError('old season')
     teams, games, decisions = {}, {}, {}
+    interruptions={}; tentative=[]
+    past={str(r[4]):r for r in previous.get('games',[])}
     for m in data['fixtures']['allMatches']:
         status = m.get('status') or {}
-        if status.get('cancelled') or status.get('postponed') or not status.get('utcTime'):
+        mid=str(m.get('id',''))
+        phase=next((k for k in ('cancelled','postponed') if status.get(k)),None)
+        if phase or status.get('matchDateTbd'):
+            prev=past.get(mid)
+            when=prev[0] if prev else stamp(status['utcTime']) if status.get('utcTime') else ''
+            ids=[str((m.get(side) or {}).get('id','')) for side in ('home','away')]
+            if mid.isdigit():interruptions[mid]=[phase or 'pending',when,*ids]
             continue
+        if not status.get('utcTime'):continue
+        if status.get('matchTimeTbd'):tentative.append(mid)
         mid = str(m.get('id', ''))
         pair = [m.get(s) or {} for s in ('home', 'away')]
         a, b = [str(s.get('id', '')) for s in pair]
@@ -57,7 +67,7 @@ def parse(key, data, names, previous):
                 raise ValueError('missing or changed final score '+mid)
         for mid,decision in previous.get('decisions',{}).items():
             decisions[mid]={**decision,**decisions.get(mid,{})}
-    return dict(season=season, teams=teams, games=sorted(games.values()),decisions=decisions)
+    return dict(season=season, teams=teams, games=sorted(games.values()),decisions=decisions,interruptions=interruptions)
 
 
 def run(fetch=page):

@@ -72,3 +72,7 @@ if __name__=='__main__':
         season47.run()
     except Exception as exc:
         print('::warning::Season snapshots retained',str(exc)[:100])
+
+    # Publish subscriptions in the same commit as the verified schedules.
+    import club_calendar
+    club_calendar.run()
