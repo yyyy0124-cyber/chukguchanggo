@@ -1,0 +1,21 @@
+{
+  "checked": "2026-12-16",
+  "competitions": [
+    [["47"], "coupang", "2026-08-01", "2027-06-30", "https://news.coupang.com/archives/51789/"],
+    [["87"], "coupang", "2026-08-01", "2027-06-30", "https://news.coupang.com/archives/66784/"],
+    [["54"], "coupang", "2026-08-01", "2027-06-30", "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"],
+    [["9080","9116"], "coupang", "2026-01-01", "2027-12-31", "https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=94411&viewOption=list"],
+    [["55","141","UEFA 콘퍼런스리그","스코틀랜드 프리미어십"], "spotv", "2026-08-01", "2027-06-30", "https://www.spotvnow.co.kr/football/"],
+    [["42"], "spotv", "2026-07-01", "2027-06-30", "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"],
+    [["73"], "spotv", "2026-07-01", "2027-06-30", "https://www.uefa.com/uefaeuropaleague/news/028d-1ae6d62165d6-69b17b354deb-1000--where-to-watch-the-europa-league-final-tv-broadcast-partne/"],
+    [["130","MLS"], "apple", "2026-01-01", "2027-06-30", "https://www.mlssoccer.com/how-to-watch/"]
+  ],
+  "matches": {
+    "6532337": ["2026-12-18T05:00","guide","coupang","https://www.my-team-calendar.com/league/efl-cup?from=2026-12-16"],
+    "6532338": ["2026-12-16T05:00","guide","coupang","https://www.my-team-calendar.com/league/efl-cup?from=2026-12-16"],
+    "6532339": ["2026-12-17T04:30","guide","coupang","https://www.my-team-calendar.com/league/efl-cup?from=2026-12-16"],
+    "6532340": ["2026-12-17T05:00","guide","coupang","https://www.my-team-calendar.com/league/efl-cup?from=2026-12-16"],
+    "5749790": ["2026-12-20T02:00","official","spotv","https://www.spotv.net/news/news_detail.asp?idx=9448"],
+    "5749791": ["2026-12-20T04:45","official","spotv","https://www.spotv.net/news/news_detail.asp?idx=9448"]
+  }
+}

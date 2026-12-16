@@ -6,7 +6,7 @@ import os,shutil
 import xml.etree.ElementTree as ET
 latest=urlsplit(ET.parse(root/'news/feed.xml').findtext('channel/item/link')).path
 routes=[latest,'/news/2026-12-14/','/mag/xg/','/players/son-heung-min/','/players/atlas/1232390/',
-        '/players/compare/','/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/status/','/404.html']
+        '/players/compare/','/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/watch/','/status/','/404.html']
 def serve(r):
     u=urlsplit(r.request.url)
     if u.netloc!='cc.test':return r.abort()
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         p.set_viewport_size(dict(width=375,height=812))
         p.tap('.more42')
         p.wait_for_selector('#directory65[open]')
-        assert p.locator('#directory65 a').count()==20,path
+        assert p.locator('#directory65 a').count()==21,path
         p.keyboard.press('Escape')
         p.tap('#settings-toggle')
         p.tap('[data-theme-choice=dark]')

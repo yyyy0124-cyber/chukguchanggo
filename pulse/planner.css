@@ -73,3 +73,5 @@ html[data-theme=dark] :is(#plan,.cal-subscribe){--cal-green:#b8f888;--cal-wash:#
  #plan .cal-tabs button{padding:4px 7px}
  #plan .cal-board{padding:10px}
 }
+#plan .cal-match a.cal-tv{font-size:12px;min-height:32px;color:var(--cal-green);padding:6px 0 4px;text-decoration:underline;text-underline-offset:3px}
+#plan .cal-links a.cal-watch{background:var(--cal-wash);color:var(--cal-green);border-radius:10px;padding:8px 10px}

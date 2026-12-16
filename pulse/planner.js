@@ -46,7 +46,7 @@
   return {subscribed,rows:rows.sort((a,b)=>a.t.localeCompare(b.t))}
  }
  if(typeof module!=='undefined'&&module.exports){module.exports={collect,overlaps,move,span,dateOf};return}
- const root=document.getElementById('plan'),alarms=window.ccKickoff
+ const root=document.getElementById('plan'),alarms=window.ccKickoff,tv=window.ccBroadcast
  function el(tag,cls='',text=''){
   const n=document.createElement(tag)
   if(cls)n.className=cls
@@ -94,8 +94,11 @@
  let cursor=valid(url.get('date'))?url.get('date'):today(),data,rows=[],mine=new Set(),changes=[],conflicts=new Set(),initialized=false
  const board=el('section','cal-board'),bottom=el('div','cal-bottom'),note=el('p','cal-muted'),history=el('details','cal-changes'),subscribe=el('details','cal-clubs')
  const title=el('h2','','내 경기 달력'),top=el('header','cal-top'),tabs=el('div','cal-tabs')
+ let broadcasts=new Map(),savedTV=false
+ const watch=link('오늘의 중계 →','/watch/')
+ watch.className='cal-watch'
  const manage=el('div','cal-links')
- manage.append(link('＋ 선수','/?favorites=1&select=choose'),link('＋ 구단','/?favorites=1&select=teams'),link('＋ 대회','/?favorites=1&select=leagues'))
+ manage.append(watch,link('＋ 선수','/?favorites=1&select=choose'),link('＋ 구단','/?favorites=1&select=teams'),link('＋ 대회','/?favorites=1&select=leagues'))
  for(const [id,name] of [['month','월간'],['week','주간'],['day','일간']]){
   const b=btn(name,()=>{view=id;store('cc.calendarView',id);draw()})
   b.dataset.view=id;tabs.append(b)
@@ -121,22 +124,31 @@
  function item(row){
   const box=el('article','cal-match'),clock=el('strong','cal-time',row.t.slice(11)||'미정'),info=el('div')
   const status=flag(row.state)|| (changes.some(h=>h[0]===row.id)?'변경':'')
-  const a=link(row.title,row.url)
+  const title=tv?.title(row.title)||row.title,a=link(title,row.url)
   info.append(el('small','',row.league))
-  if(row.state&&row.state!=='tbd')info.append(el('b','',row.title))
+  if(row.state&&row.state!=='tbd')info.append(el('b','',title))
   else info.append(a)
   if(status)info.append(el('span','cal-badge',status))
   if(conflicts.has(row.id))info.append(el('span','cal-badge','시간 겹침'))
+  if(!row.state&&tv){
+   const channel=broadcasts.get(row.id)
+   if(channel?.target){
+    const btn=link(tv.labels[channel.type]+' · '+channel.name+' ↗',channel.target,true)
+    btn.className='cal-tv'
+    info.append(btn)
+    if(savedTV)info.append(el('small','','저장된 중계 정보'))
+   }else if(channel)info.append(el('small','','중계 미확인'))
+  }
   box.append(clock,info)
   const prior=alarms.read()[row.id]
   if((!row.state&&row.ms>Date.now())||prior&&row.state){
    const toggle=btn(prior?'해제':'알림',async()=>{
     toggle.disabled=true
-    const ok=await alarms.toggle(row.id,row.title,row.ms,row.url,remind.value)
+    const ok=await alarms.toggle(row.id,title,row.ms,row.url,remind.value)
     draw()
-    toast.textContent=!ok?'알림 설정을 저장할 수 없어요.':prior?'알림을 해제했어요.':row.title+' · 시작 '+remind.selectedOptions[0].textContent+' 알림을 설정했어요.'
+    toast.textContent=!ok?'알림 설정을 저장할 수 없어요.':prior?'알림을 해제했어요.':title+' · 시작 '+remind.selectedOptions[0].textContent+' 알림을 설정했어요.'
    },'cal-alarm')
-   toggle.setAttribute('aria-label',row.title+(prior?' 알림 해제':' 경기 알림 설정'))
+   toggle.setAttribute('aria-label',title+(prior?' 알림 해제':' 경기 알림 설정'))
    toggle.setAttribute('aria-pressed',String(!!prior))
    if(prior)info.append(el('small','',row.state?'알림 중지':(prior.lead||60)+'분 전 알림'))
    box.append(toggle)
@@ -144,6 +156,8 @@
   return box
  }
  function draw(){
+  watch.href='/watch/?date='+cursor
+  watch.textContent=cursor===today()?'오늘의 중계 →':'이날의 중계 →'
   toast.textContent=''
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(view===b.dataset.view))
   month.textContent=cursor.slice(0,4)+'년 '+Number(cursor.slice(5,7))+'월'
@@ -180,7 +194,7 @@
   if(!changes.length)history.append(el('p','cal-muted','기록을 시작한 뒤 확인된 변경이 없어요.'))
   for(const [id,t,state,after,now,at] of changes){
    const b=btn('',()=>{pick(after.slice(0,10));board.scrollIntoView({block:'center'})},'cal-change')
-   b.append(el('b','',data.events[id][5]),el('span','',when(t,state)+' → '+when(after,now)),el('small','',at.slice(0,16).replace('T',' ')+' 확인'))
+   b.append(el('b','',tv?.title(data.events[id][5])||data.events[id][5]),el('span','',when(t,state)+' → '+when(after,now)),el('small','',at.slice(0,16).replace('T',' ')+' 확인'))
    history.append(b)
   }
  }
@@ -207,6 +221,14 @@
    const res=await fetch(base+'index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)})
    if(!res.ok)throw Error()
    const next=await res.json(),result=collect(next,fav)
+   if(tv&&result.rows.length)tv.load(next).then(({guide,saved})=>{
+    if(data===next){
+     savedTV=saved||res.headers.get('X-CC-Saved')==='1'
+     broadcasts=guide
+     draw()
+    }
+   }).catch(()=>{})
+   broadcasts=new Map()
    data=next;alarms.apply(data)
    rows=result.rows;mine=result.subscribed
    const ids=new Set(rows.map(x=>x.id))

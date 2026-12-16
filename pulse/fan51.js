@@ -21,6 +21,9 @@
  const nav=(...a)=>{const n=el('nav',null,'jump51');n.append(...a);return n}
  const cache=new Map()
  function load(url){
+  if(window.ccBroadcast&&window.ccPlayers44&&/^\/players\/(?:overseas|coverage)\.json$/.test(url)){
+   return window.ccPlayers44(url.slice(9,-5)).then(players=>players.length?{players}:null)
+  }
   if(!cache.has(url))cache.set(url,fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{cache.delete(url);throw e}))
   return cache.get(url)
  }
@@ -334,7 +337,7 @@
      if(!ids.some(id=>mine.has(id))&&!g.row.slice(1,3).some(id=>tids.has(String(id))))continue
      const key=String(g.mid),existing=entries.get(key)||ids.map(id=>times.get(id+'/'+g.t)).find(Boolean)
      if(existing)for(const [k,v] of entries)if(v===existing)entries.delete(k)
-     entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,who:existing?.who||ids.flatMap(k=>byTeam.get(k)||[])})
+     entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,channel:existing?.t===g.t?existing.channel:undefined,who:existing?.who||ids.flatMap(k=>byTeam.get(k)||[])})
     }
    }catch{stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
   }
@@ -393,7 +396,7 @@
     }
     const card=el('div',null,'event51'),a=link(x.url,'')
     card.dataset.kick=x.t
-    a.append(el('small',[x.t.slice(11),names[x.code]||x.league,...x.who,x.channel].filter(Boolean).join(' · ')),el('b',x.title))
+    a.append(el('small',[x.t.slice(11),names[x.code]||x.league,...x.who,x.channel].filter(Boolean).join(' · ')),el('b',window.ccBroadcast?.title(x.title)||x.title))
     card.append(a)
     if(x.s)card.append(el('strong',x.s))
     else if(x.key&&stamp(x.t)>Date.now())card.append(link('/tools/predict/?game='+x.key,'예측'))
