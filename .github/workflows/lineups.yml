@@ -102,7 +102,8 @@ jobs:
           deadline=$((SECONDS+20400))
           failures=0
           while (( SECONDS < deadline )); do
-            next=$((SECONDS+300))
+            # Check due times each minute. Only fetch at 5 min, or 2 min for a stalled clock.
+            next=$((SECONDS+60))
             rc=0
             if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then
               timeout 210 bash _editorial/refresh_open_matches.sh backup || rc=$?
@@ -114,7 +115,7 @@ jobs:
               git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json
               failures=$((failures+1))
               echo '::warning::Backup feed unavailable. Verified data retained.'
-              if (( failures >= 3 )); then echo '::warning::Multiple missed match checks. Retrying in five minutes.'; fi
+              if (( failures >= 3 )); then echo '::warning::Multiple missed match checks. Retrying at the next window check.'; fi
             else
               failures=0
             fi

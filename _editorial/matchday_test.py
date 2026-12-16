@@ -39,6 +39,23 @@ class MatchTests(unittest.TestCase):
         rows['2']['state']='post'
         self.assertEqual(test('20:56'),'closed')
 
+    def test_one_fresh_schedule_does_not_disable_watchdog(self):
+        import match_window as w
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        game=['2026-12-17T05:00','474525','9906','x138','',[]]
+        data={'_meta':{},'7':dict(t=game[0],a=game[1],b=game[2],c=game[3],state='in',checked='2026-12-17T06:32+09:00')}
+        with tempfile.TemporaryDirectory() as folder,patch.object(w,'datetime') as clock,patch.object(w,'read',return_value=data),patch.object(w,'fixtures',return_value={'7':game}):
+            clock.now.return_value=w.moment('2026-12-17T06:36')
+            out=Path(folder)/'outputs'
+            with patch.dict(w.os.environ,{'GITHUB_EVENT_NAME':'schedule','GITHUB_OUTPUT':str(out)}):
+                w.main()
+                self.assertEqual(out.read_text().strip(),'watch=true')
+                data['7']['state']='post'
+                w.main()
+                self.assertEqual(out.read_text().strip(),'watch=true')
+
     def test_overnight_standby_and_extra_time(self):
         from matchday import moment
         from match_window import check
@@ -148,7 +165,67 @@ class MatchTests(unittest.TestCase):
             if case=='clock': sample['general']['matchTimeUTCDate']='2026-12-15T13:00:00Z'
             if case=='postponed': sample['header']['status']['postponed']=True
             with self.subTest(case=case):
-                self.assertEqual(extract('7',game,sample),'withdraw' if case=='postponed' else None)
+                if case=='incomplete':
+                    self.assertEqual(extract('7',game,sample)['partialXI'],[extract('7',game,data)['l'][0],None])
+                else:self.assertEqual(extract('7',game,sample),'withdraw' if case=='postponed' else None)
+
+    def test_arosa_starters_with_unknown_opponents(self):
+        from matchday import fetch
+        from unittest.mock import patch
+        k='1000025096'
+        game=['2026-12-17T05:00','474525','9906','x138','/matches/atletico-madrid-vs-arosa-sc/1hwje1ai#'+k,[]]
+        def team(tid,base):
+            return dict(id=tid,formation='4-4-2',starters=[dict(id=base+i,name='P'+str(i)) for i in range(11)])
+        home=team(474525,10);away=team(9906,50)
+        home['starters'][0]['id']=home['starters'][1]['id']=0
+        away['starters'][7]=dict(id=940976,name='Lee Kang-In',shirtNumber=7)
+        line=dict(matchId=k,source='optaSdapi',lineupType='standard',homeTeam=home,awayTeam=away)
+        d=dict(general=dict(matchId=k,matchTimeUTCDate='2026-12-16T20:00:00Z',leagueId=138,
+               homeTeam={'id':474525},awayTeam={'id':9906}),header={'status':{}},content={'lineup':line})
+        players={'940976':['이강인','9906','아틀레티코','lee-kang-in'],'12':['A','474525','Home','a']}
+        for state in ('pre','in','post'):
+            d['header']['status']=dict(started=state!='pre',finished=state=='post',scoreStr='0 - 0')
+            row=parse(k,game,d,players)
+            self.assertNotIn('l',row)
+            self.assertIsNone(row['partialXI'][0])
+            self.assertEqual(len(row['partialXI'][1][1]),11)
+            self.assertEqual([p[-1] for p in row['kr']],['명단 대기' if state=='pre' else '출전 미확인','선발'])
+        line['isPredicted']=True
+        self.assertNotIn('partialXI',parse(k,game,d,players))
+        with patch('matchday.page',return_value=d):
+            kept=fetch(k,game,players,row)
+            self.assertEqual(kept['kr'][1][-1],'선발')
+            self.assertEqual(kept['partialXI'],row['partialXI'])
+
+    def test_clock_recheck(self):
+        from matchday import refresh_clock,moment,refresh_due
+        from unittest.mock import patch
+        game=['2026-12-17T05:00','474525','9906','x138','/matches/example#7',[]]
+        now=moment('2026-12-17T06:36')
+        prev=dict(state='in',clock='76‎’‎',score=[0,4],checked='2026-12-17T06:32+09:00')
+        older=dict(state='in',clock='69′',score=[0,3])
+        with patch('matchday.page',return_value={}) as get,patch('matchday.parse',return_value=older):
+            kept=refresh_clock('7',game,{},prev,older,now)
+            self.assertTrue(kept['clockDelayed'])
+            self.assertEqual(kept['score'],[0,4])
+            self.assertEqual(kept['checked'],prev['checked'])
+            self.assertFalse(refresh_due(moment('2026-12-17T06:37'),game,kept))
+            self.assertTrue(refresh_due(moment('2026-12-17T06:38'),game,kept))
+            self.assertEqual(get.call_count,1)
+        prev['clockSince']='2026-12-17T06:27+09:00'
+        corrected=dict(state='in',clock='79′',score=[0,3])
+        with patch('matchday.page',return_value={}) as get,patch('matchday.parse',return_value=corrected):
+            self.assertEqual(refresh_clock('7',game,{},prev,dict(prev),now)['clock'],'79′')
+            self.assertEqual(get.call_count,1)
+            for prior,clock in [('45+1′','HT'),('HT','HT'),('HT','46′'),('90′','90+3′')]:
+                self.assertFalse(refresh_clock('7',game,{},dict(prev,clock=prior),dict(prev,clock=clock),now).get('clockDelayed'))
+            self.assertEqual(get.call_count,1)
+            self.assertEqual(refresh_clock('7',game,{},prev,dict(prev,clock='HT'),now)['clock'],'79′')
+            self.assertEqual(get.call_count,2)
+        with patch('matchday.page',side_effect=TimeoutError):
+            self.assertTrue(refresh_clock('7',game,{},prev,dict(prev),now)['clockDelayed'])
+        with patch('matchday.page',return_value={}),patch('matchday.parse',return_value=dict(state='post',score=[0,5])):
+            self.assertEqual(refresh_clock('7',game,{},prev,older,now)['state'],'post')
 
     def test_rounding_and_bench(self):
         for value,expected in [(8.45,8.5),(6.05,6.1),(6.86,6.9)]:

@@ -264,12 +264,13 @@
   const side=r=>[r.a,r.b].findIndex(k=>k===slug||k===d.id)
   const records=Object.entries(feed).filter(([key,r])=>/^\d+$/.test(key)&&r?.source==='FotMob'&&side(r)>=0&&r.u?.endsWith('#'+key)).sort((a,b)=>b[1].t.localeCompare(a[1].t))
   const now=Date.now(),time=r=>Date.parse(r.t+':00+09:00')
-  const current=records.find(([,r])=>r.state!=='post'&&r.l&&time(r)>now-3*36e5&&time(r)<now+3*36e5&&now-Date.parse(r.checked)<20*60000)
+  const starters=r=>(r.l||r.partialXI)?.[side(r)]
+  const current=records.find(([,r])=>r.state!=='post'&&starters(r)&&time(r)>now-3*36e5&&time(r)<now+3*36e5&&now-Date.parse(r.checked)<20*60000)
   const teams=new Map()
   for(const [key,r] of records){
    if(r.state!=='post')continue
    const i=side(r)
-   teams.set(key,{t:r.t,xi:r.l?.[i],score:i?[...r.score].reverse():r.score,opp:r.names[1-i],url:'/match/?'+(r.c.startsWith('x')?'day='+key:'game='+key+(/^\d+$/.test(r.c)?'&cup='+r.c:''))})
+   teams.set(key,{t:r.t,xi:starters(r),score:i?[...r.score].reverse():r.score,opp:r.names[1-i],url:'/match/?'+(r.c.startsWith('x')?'day='+key:'game='+key+(/^\d+$/.test(r.c)?'&cup='+r.c:''))})
   }
   for(const [key,[t,a,b,y]] of league){
    const i=+(b===slug),prev=teams.get(key)
@@ -291,7 +292,7 @@
   const injury=new Set(injuries.map(x=>x[2]))
   const value=x=>x.xi[1].reduce((sum,[,n])=>sum+(count.get(n)||0)-(injury.has(n)?6:0),0)
   const likely=available.slice().sort((a,b)=>value(b)-value(a))[0]
-  const official=current?.[1].l[side(current[1])]
+  const official=current&&starters(current[1])
   const confirmed=valid(official)
   const xi=confirmed?official:likely?.xi
   if(xi){

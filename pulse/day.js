@@ -35,10 +35,10 @@
  const displayName=(r,p)=>r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])
  const goal=e=>['득점','자책골','PK 득점'].includes(e[3])
  const minute=e=>e[0]+(e[1]?'+'+e[1]:'')+'′'
- const live=r=>r.state==='in'&&!r.late&&fresh(r)&&mins(r)>=0&&mins(r)<300&&Date.parse(r.checked)>=time(r.t)
+ const live=r=>r.state==='in'&&!r.late&&!r.clockDelayed&&fresh(r)&&mins(r)>=0&&mins(r)<300&&Date.parse(r.checked)>=time(r.t)
  const waiting=r=>r.state==='in'?!live(r):r.state==='pre'&&mins(r)>=0
  const pending=t=>Date.now()>=time(t)+120*60000?'결과 확인 중':'시작 확인 중'
- const status=r=>r.state==='post'?'종료':r.state==='in'?(live(r)?('LIVE '+(r.clock||'')).trim():'갱신 대기'):waiting(r)?pending(r.t):r.l?'선발 확정':'예정'
+ const status=r=>r.state==='post'?'종료':r.state==='in'?(r.clockDelayed?'경기 시간 재확인 중':live(r)?('LIVE '+(r.clock||'')).trim():'갱신 대기'):waiting(r)?pending(r.t):r.l?'선발 확정':r.partialXI?'한 팀 선발 확인':'예정'
  const stamp=r=>r.scheduled?(r.state==='post'?'대회 결과 기준':'일정 기준 · 실시간 기록 미확인'):(api.stamp?.(r.checked)||'확인 시각 미상')
  const score=r=>r.score.length?r.score.join(' – '):r.t.slice(11,16)
  const playerText=(r,p)=>{
