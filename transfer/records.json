@@ -1,11 +1,14 @@
 {
   "version": 1,
-  "checked": "2026-12-16T16:04:00+09:00",
+  "checked": "2026-12-16T18:49+09:00",
   "deals": [
     {"name":"최태림","src":"상지대","to":"전남 드래곤즈","type":"우선지명","day":"2026-12-15","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=97036&viewOption=album","korean":true,"toId":"jeonnam"},
     {"name":"양태양","src":"성남FC","to":"전남 드래곤즈","type":"자유계약","day":"2026-12-15","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=97040&viewOption=album","korean":true,"srcId":"seongnam","toId":"jeonnam"},
+    {"name":"제이콥 머피","src":"뉴캐슬","to":"뉴캐슬","type":"재계약","day":"2026-12-15","details":"2028년 여름까지 1년 연장","fee":"금액 미확인","url":"https://www.newcastleunited.com/en/news/jacob-murphy-extends-newcastle-united-stay","srcId":"newcastle","toId":"newcastle"},
+    {"name":"토마스 토틀란","src":"세인트루이스 시티","to":"세인트루이스 시티","type":"재계약","day":"2026-12-15","details":"2029년 6월까지, 구단에 2029/30시즌 연장 옵션","fee":"금액 미확인","url":"https://www.stlcitysc.com/news/st-louis-city-sc-signs-defender-tomas-totland-to-new-contract"},
     {"name":"서재민","src":"수원FC","to":"수원FC","type":"재계약","day":"2026-12-14","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=97032&viewOption=album","korean":true,"srcId":"suwon-fc","toId":"suwon-fc"},
     {"name":"이재원","src":"수원FC","to":"수원FC","type":"재계약","day":"2026-12-14","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=97033&viewOption=album","korean":true,"srcId":"suwon-fc","toId":"suwon-fc"},
+    {"name":"티모 바움가르틀","src":"세인트루이스 시티","to":"세인트루이스 시티","type":"재계약","day":"2026-12-14","details":"2028년 6월까지, 구단에 2028/29시즌 연장 옵션","fee":"금액 미확인","url":"https://www.stlcitysc.com/news/st-louis-city-sc-signs-defender-timo-baumgartl-to-new-contract"},
     {"name":"홍현석","src":"마인츠 05","to":"미트윌란","type":"임대","day":"2026-09-02","details":"1년 임대","fee":"금액 미확인","url":"https://www.fcm.dk/nyheder/hong-hyun-seok-er-ny-fc-midtjylland-spiller/","player":"hong-hyun-seok","srcId":"mainz-05","toId":"midtjylland"},
     {"name":"황희찬","src":"울버햄프턴","to":"샬케 04","type":"임대","details":"2027.06까지","fee":"금액 미확인","url":"https://medien.schalke04.de/pressreleases/schalke-04-leiht-wm-teilnehmer-hee-chan-hwang-bis-saisonende-3464125","player":"hwang-hee-chan","srcId":null,"toId":"schalke-04","day":"2026-09-01"},
     {"name":"파페 마타르 사르","src":"토트넘","to":"유벤투스","type":"임대","details":"조건부 완전 이적 2,750만 유로","fee":"임대료 250만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/orm7qqdap0f4ldxbgc6z.pdf","srcId":"tottenham","toId":"juventus","day":"2026-09-01"},
@@ -295,6 +298,8 @@
     {"name":"모 미상가","src":"옥스퍼드 유나이티드","to":"아스널","toId":"arsenal","stage":"이적설","site":"스카이스포츠","details":"아스널이 옥스퍼드 유나이티드의 18세 공격수를 관찰하고 있다는 보도.","day":"2026-12-15","url":"https://www.skysports.com/transfer/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk","via":"데일리 텔레그래프"},
     {"name":"모 미상가","src":"옥스퍼드 유나이티드","to":"리즈","toId":"leeds","stage":"이적설","site":"스카이스포츠","details":"리즈이 옥스퍼드 유나이티드의 18세 공격수를 관찰하고 있다는 보도.","day":"2026-12-15","url":"https://www.skysports.com/transfer/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk","via":"데일리 텔레그래프"},
     {"name":"아민 시아하","src":"로센보르그","to":"첼시","toId":"chelsea","stage":"이적설","site":"풋볼트랜스퍼스","details":"첼시의 관심설에 선수가 현재 소속팀에 집중하고 있다고 답했다.","day":"2026-12-15","url":"https://www.footballtransfers.com/us/transfer-news/uk-premier-league/2026/12/enormous-chelsea-interest-striker-responds-after-emegha-blow","reporter":"톰 베버"},
+    {"name":"도니얼 말런","src":"AS 로마","to":"아스널","srcId":"roma","toId":"arsenal","stage":"협상 보도","site":"데일리 브리핑","details":"아스널이 말런의 대리인에게 이적 가능성을 문의했다. 정식 제안은 아직 없다.","day":"2026-12-15","url":"https://thedailybriefing.io/p/excl-man-united-and-arsenal-face","reporter":"아하드 샤우카트"},
+    {"name":"도니얼 말런","src":"AS 로마","to":"맨체스터 유나이티드","srcId":"roma","toId":"man-utd","stage":"협상 보도","site":"데일리 브리핑","details":"맨유가 말런의 대리인에게 영입 가능성을 타진했다. 로마는 매각 의사가 없는 것으로 전해졌다.","day":"2026-12-15","url":"https://thedailybriefing.io/p/excl-man-united-and-arsenal-face","reporter":"아하드 샤우카트"},
     {"name":"브레누 살리스","src":"바스쿠 다 가마","to":"아스널","stage":"협상 보도","site":"코트오프사이드","details":"선수 측 접촉 및 구두 제안 보도","url":"https://www.livescore.com/en/news/football/premier-league/theyre-talking-fabrizio-romano-reveals-arsenals-verbal-offer-to-sign-brazilian-caughtoffside/","day":"2026-12-11"},
     {"name":"라민 카마라","src":"AS 모나코","to":"리버풀","stage":"협상 보도","site":"풋볼트랜스퍼스","details":"구단 간 논의 개시 보도","url":"https://www.livescore.com/en/news/football/premier-league/liverpool-open-talks-with-70m-midfielder-footballtransfers/","day":"2026-12-10"}
   ],
