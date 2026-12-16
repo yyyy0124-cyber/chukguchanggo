@@ -54,7 +54,9 @@ window.ccData55 = (() => {
       const cached=read('wire',24*hour)?.data
       try{
         const u='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/news/wire.json?m='+Math.floor(Date.now()/(5*minute))
-        const r=await fetch(u,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3500)})
+        const load=url=>fetch(url,{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3500)})
+        let r=await load(u).catch(()=>null)
+        if(!r?.ok)r=await load('/news/wire.json')
         if(!r.ok)throw Error('wire')
         const v=await r.json()
         if(v?.version!==1||!Number.isFinite(v.at)||v.at>Date.now()+5*minute||!Array.isArray(v.rows)||!v.sources)throw Error('format')
@@ -72,7 +74,15 @@ window.ccData55 = (() => {
     return denied
   }
   function current(w,key){
-    return !!(w&&Date.now()-w.at<90*minute&&w.sources?.[key]?.ok)
+    const s=w?.sources?.[key], t=s?.lastOK??w?.at
+    return !!(s?.ok&&Number.isFinite(t)&&t<=Date.now()+5*minute&&Date.now()-t<30*minute)
+  }
+  function newsStatus(w){
+    const entries=Object.entries(w?.sources||{})
+    const times=entries.filter(([k])=>!/^market(?:_|$)/.test(k)).map(([,s])=>s.lastOK).filter(Number.isFinite)
+    if(!times.length)return '서버 수집 시각 미확인'
+    const delayed=entries.filter(([k])=>!current(w,k)).length
+    return '일반 뉴스 수집 '+clock(Math.max(...times))+(delayed?' · '+delayed+'개 출처 지연':'')
   }
   async function retry(task){
     try{return await task()}catch(error){
@@ -128,7 +138,7 @@ window.ccData55 = (() => {
       }
     });
   }
-  return {pulse,once,collect,wire,current,unavailable,retry,save,read,message,clock,roster};
+  return {pulse,once,collect,wire,current,newsStatus,unavailable,retry,save,read,message,clock,roster};
 })();
 // The front page, recommendations and search use one immutable catalog per page load.
 let catalog55;

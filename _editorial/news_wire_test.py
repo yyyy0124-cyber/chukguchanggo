@@ -2,6 +2,36 @@ import unittest
 import news_wire as w
 
 class Collector(unittest.TestCase):
+    def test_due_uses_each_source_and_promotes_late_market_slot(self):
+        now = 1800000000000
+        old = dict(at=now, sources={k:dict(lastOK=now) for k in w.SOURCES})
+        slot = '26,56 * * * *'
+        old['sources']['world']['lastOK'] = now - w.INTERVAL + 1
+        self.assertEqual(w.mode(old,now,slot), 'market')
+        self.assertEqual(w.mode(old,now,None,True), 'skip')
+        self.assertEqual(w.mode(old,now+1,slot), 'full')
+        self.assertEqual(w.mode(old,now+1,None,True), 'full')
+        self.assertEqual(w.mode({},now,slot), 'full')
+
+    def test_recovery_does_not_claim_a_schedule_or_mask_failed_sweeps(self):
+        now = 1800000000000
+        def empty(k,t):
+            return []
+        def down(k,t):
+            raise TimeoutError()
+        options = dict(getter=empty, pause=lambda _:None)
+        first = w.refresh({},now,'full','schedule',**options)
+        second = w.refresh(first,now+100,'market','schedule',**options)
+        self.assertEqual(second['sources']['league']['lastOK'],now)
+        third = w.refresh(second,now+w.INTERVAL,'full','backup',**options)
+        self.assertEqual(third['lastScheduled'],now)
+        self.assertEqual(third['trigger'],'backup')
+        self.assertFalse(w.due(third,now+w.INTERVAL))
+        for scope in ('market','full'):
+            with self.assertRaises(RuntimeError):
+                w.refresh(first,now+1,scope,'schedule',getter=down,pause=lambda _:None)
+        self.assertEqual(first['at'],now)
+
     def test_interleaved_market_sweep(self):
         prev = {'ok': True, 'lastOK': 100, 'samples': [1]}
         now=1800000000000

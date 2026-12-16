@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -36,6 +37,23 @@ PUBLISHERS = HOSTS | {
     'www.footballist.co.kr', 'www.interfootball.co.kr', 'sports.khan.co.kr'
 }
 HEADERS = {'User-Agent': 'ChukguchanggoNews/1.0 (+https://chukguchanggo.com/about.html)'}
+INTERVAL = HOUR // 2
+MARKET = {k for k in SOURCES if k == 'market' or k.startswith('market_')}
+
+
+def due(wire, now):
+    # A transfer sweep must never hide a missed general feed.
+    return any(now - (wire.get('sources', {}).get(k, {}).get('lastOK') or 0) >= INTERVAL
+               for k in SOURCES)
+
+
+def mode(before, now, schedule, recovery=False):
+    stale = due(before, now)
+    if recovery and not stale:
+        return 'skip'
+    if schedule == '26,56 * * * *' and not stale:
+        return 'market'
+    return 'full'
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -132,7 +150,7 @@ def published():
 
 def collect(old, now, getter=fetch, checker=probe, pause=time.sleep, direct=(), market_only=False):
     # Interleave transfer-only runs without marking unrelated feeds as unavailable.
-    active = [k for k in SOURCES if not market_only or k == 'market' or k.startswith('market_')]
+    active = [k for k in SOURCES if not market_only or k in MARKET]
     results, errors = {}, {}
     with futures.ThreadPoolExecutor(max_workers=4) as pool:
         for attempt in range(2):
@@ -213,16 +231,52 @@ def audit(rows):
     return json.loads(result.stdout)
 
 
-if __name__ == '__main__':
+def refresh(before, now, scope, event, **kwargs):
+    wire = collect(before, now, market_only=scope == 'market', **kwargs)
+    active = MARKET if scope == 'market' else SOURCES
+    success = [k for k in active if wire['sources'][k]['ok']]
+    if not success or (scope == 'full' and not set(success) - MARKET):
+        raise RuntimeError('News collection failed for this sweep. Previous snapshot retained.')
+    wire.update(trigger=event, scope=scope, lastScheduled=before.get('lastScheduled', 0))
+    if event == 'schedule' and scope == 'full':
+        wire['lastScheduled'] = now
+    return wire
+
+
+def main():
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    wire = collect(before,int(time.time()*1000),direct=published(),
-                   market_only=os.getenv('CC_SCHEDULE') == '26,56 * * * *')
+    now = int(time.time()*1000)
+    backup = '--backup' in sys.argv
+    event = 'backup' if backup else os.getenv('GITHUB_EVENT_NAME','local')
+    scope = mode(before, now, os.getenv('CC_SCHEDULE'), backup or '--if-due' in sys.argv)
+    regular = now - (before.get('lastScheduled') or 0) < INTERVAL
+    if backup and regular and scope == 'skip':
+        print('Scheduled full collection resumed.')
+        return 3
+    if not backup and event != 'schedule' and not regular and os.getenv('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            print('watch=true', file=f)
+    if scope == 'skip':
+        print('Sources updated in the last 30 minutes. No write.')
+        return 0
+    wire = refresh(before, now, scope, event, direct=published())
     wire['quality'] = quality = audit(wire['rows'])
     print('Quality audit', quality['checked'], 'categories', quality['category'],
           'name candidates', quality['names'], 'publishers', quality['outlets'])
     if quality['review']:
         print('::warning::Review headline rows (zero-based)', quality['review'][:20])
     print('Stories',len(wire['rows']),'Links checked',sum(len(r)>7 for r in wire['rows'])+len(wire['direct']))
-    if not any(v['ok'] for v in wire['sources'].values()):
-        print('::warning::No sources available. Keeping earlier stories.')
+    failed = [k for k,v in wire['sources'].items() if not v['ok']]
+    if failed:
+        print('::warning::Unavailable feeds:', ', '.join(failed))
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        stamp = dt.datetime.fromtimestamp(now/1000, dt.timezone(dt.timedelta(hours=9)))
+        new = len({r[3] for r in wire['rows']} - {r[3] for r in before.get('rows', [])})
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+            print(f'{stamp:%Y-%m-%d %H:%M} KST · {event} · {scope} · 신규 {new}건 · '
+                  f'수집 실패 {", ".join(failed) or "없음"}\n', file=f)
     OUTPUT.write_text(json.dumps(wire,ensure_ascii=False,separators=(',',':'))+'\n')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

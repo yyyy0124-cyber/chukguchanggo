@@ -34,6 +34,26 @@ test('Shared snapshot preserves prior data, records late feeds, and quarantines 
  assert.ok(!api.current({...wire,at:now-2*3600000},'world'))
  assert.deepEqual([...api.unavailable(wire)],['https://www.yna.co.kr/story'])
 })
+test('Use the deployed copy when raw fails without replacing a newer cache',async()=>{
+ const {api,ctx}=setup(),w={version:1,at:Date.now(),sources:{},rows:[]}
+ ctx.fetch=async url=>url==='/news/wire.json'?{ok:true,json:async()=>({...w})}:{ok:false}
+ const first=await api.wire()
+ assert.equal(first.at,w.at)
+ w.at-=3600000
+ assert.equal((await api.wire()).at,first.at)
+})
+test('A transfer refresh cannot hide a 30-minute gap in general news',()=>{
+ const {api,ctx}=setup(),now=Date.now(),lastOK=now-1800000
+ ctx.Date=class extends Date{static now(){return now}}
+ const w={at:now,sources:{world:{ok:true,lastOK},market:{ok:true,lastOK:now}}}
+ assert.equal(api.current(w,'world'),false)
+ assert.equal(api.current(w,'market'),true)
+ assert.equal(api.newsStatus(w),'일반 뉴스 수집 '+api.clock(lastOK)+' · 1개 출처 지연')
+ w.sources.world.lastOK++
+ assert.equal(api.current(w,'world'),true)
+ assert.ok(!api.newsStatus(w).includes('지연'))
+ assert.match(api.newsStatus(null),/미확인/)
+})
 test('News URLs and disguised non-football sports are filtered without suppressing football scores',()=>{
  for(const value of ['javascript:foo','http://example.org/abc','https://bad@news.google.com/rss/articles/ok','https://news.google.com/rss/search?q=football','https://www.yna.co.kr/','/news/../test'])assert.equal(filters.validLink(value),false,value)
  assert.ok(filters.validLink('https://news.google.com/rss/articles/AA_-123?oc=5'))

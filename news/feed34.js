@@ -237,7 +237,10 @@
   state.textContent=rows.length?topics[tab]+' · '+groups.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':chosen&&!saved.length?'저장한 선수나 구단이 없어요.':filtered?'조건에 맞는 기사가 없어요.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
   if(unavailable.size)state.textContent+=' · 원문 확인 중 '+unavailable.size+'건'
   if(hidden.length)state.textContent+=' · 숨긴 매체 '+hidden.length+'곳'
-  if(health&&!busy)state.textContent+=' · '+ccData55.message(health)
+  if(health&&!busy){
+   state.textContent+=' · '+ccData55.newsStatus(health.wire)
+   if(health.failed)state.textContent+=' · '+ccData55.message({...health,oldest:null})
+  }
  }
  for(const [id,name] of Object.entries(topics)){
   const b=reader.el('button',name);b.type='button';b.dataset.type=id;b.onclick=()=>{tab=id;reset()};nav.append(b)
@@ -314,7 +317,7 @@
   ],valid,queue)
   if(scheduled)cancelAnimationFrame(scheduled)
   current=result.rows;changed=true;paint(false)
-  health=result.state
+  health={...result.state,wire:await server}
   }finally{busy=false;render();window.ccReturn66?.ready()}
  }
  const refresh=ccData55.pulse(update)
