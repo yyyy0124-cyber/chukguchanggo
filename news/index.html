@@ -76,7 +76,7 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <meta name="theme-color" content="#0b1918">
 <link rel="stylesheet" href="/player-photos/desk.css?v=25">
 <script defer src="/player-photos/desk.js?v=36"></script>
-<link rel="stylesheet" href="/pulse/desk.css?v=36"><script defer src="/news-filters.js?v=54"></script><script defer src="/news/feed34.js?v=68"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"축구 뉴스센터 · 해외축구와 K리그 소식","description":"해외축구·K리그·한국 해외파·이적시장·대표팀 최신 소식과 축구창고의 경기 해설을 확인하세요.","url":"https://chukguchanggo.com/news/","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","name":"축구창고","url":"https://chukguchanggo.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://chukguchanggo.com/"},{"@type":"ListItem","position":2,"name":"축구 뉴스센터 · 해외축구와 K리그 소식","item":"https://chukguchanggo.com/news/"}]}]</script>
+<link rel="stylesheet" href="/pulse/desk.css?v=36"><script defer src="/news-filters.js?v=54"></script><link rel="stylesheet" href="/news/reader.css?v=1"><script defer src="/news/reader.js?v=1"></script><script defer src="/news/feed34.js?v=69r1"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"축구 뉴스센터 · 해외축구와 K리그 소식","description":"해외축구·K리그·한국 해외파·이적시장·대표팀 최신 소식과 축구창고의 경기 해설을 확인하세요.","url":"https://chukguchanggo.com/news/","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","name":"축구창고","url":"https://chukguchanggo.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://chukguchanggo.com/"},{"@type":"ListItem","position":2,"name":"축구 뉴스센터 · 해외축구와 K리그 소식","item":"https://chukguchanggo.com/news/"}]}]</script>
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="축구창고">
 <link rel="stylesheet" href="/insights/desk.css?v=52"><script defer src="/insights/desk.js?v=55"></script></head>
@@ -94,7 +94,20 @@ body.cc-news #briefs li:not(:first-child) a{color:var(--cc-fg)}
 <main id="content55" tabindex="-1" class="wrap">
 <div class="cc-title"><h1>뉴스센터</h1><p>해외축구 · 국내축구 · 해외파 · 이적시장</p><a href="/mag/">축구 매거진 →</a></div>
 <nav aria-label="축구 기록과 분석" class="nav52 "><a href="/briefing/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M10 10H22M10 16H22M10 22H17"/></svg></i>브리핑</a><a href="/players/power/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 23L12 14L17 19L28 7M19 7H28V16M4 28H28"/></svg></i>파워랭킹</a><a href="/week-xi/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="22" height="26" rx="4"/><path d="M6 16H26M12 3V9H20V3M12 29V23H20V29"/><circle cx="16" cy="16" r="3"/></svg></i>베스트11</a><a href="/stats/"><i aria-hidden="true" class="ink52"><svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 27H28M6 22V15H10V22M14 22V5H18V22M22 22V10H26V22"/></svg></i>통계센터</a></nav><section class="rec52" hidden></section><section id="feed34" class="surface34">
-<nav class="filters34" aria-label="뉴스 분류"></nav><div id="line34"><small role="status" id="recent-state">뉴스를 불러오는 중입니다.</small><button id="retry55" type="button" hidden>다시 확인</button><a href="#briefs">경기 해설 ↓</a></div>
+<div class="nr-tools">
+<div class="nr-search"><input type="search" id="nr-query" maxlength="64" autocomplete="off" placeholder="선수·구단·기사 제목 검색" aria-label="뉴스와 경기 해설 검색"><a href="/my/#saved-news">저장 기사 <b data-news-count>0</b></a></div>
+<nav class="filters34" aria-label="뉴스 분류"></nav>
+<div class="nr-filter"><button id="nr-follow" aria-pressed="false" type="button">관심 키워드</button><select id="nr-source" aria-label="언론사 선택"><option value="">전체 언론사</option></select><button id="nr-manage" type="button" aria-expanded="false" aria-controls="nr-options">설정</button></div>
+<div id="nr-options" hidden>
+<form id="nr-form"><input id="nr-term" maxlength="32" placeholder="관심 키워드 입력" aria-label="새 관심 키워드" autocomplete="off" required><button>추가</button></form>
+<div id="nr-keywords" class="nr-chips"></div>
+<p>등록한 키워드 중 하나라도 제목에 있으면 관심 뉴스에 표시돼요.</p>
+<div class="nr-block"><strong>숨긴 언론사</strong><button id="nr-hide" type="button">선택 매체 숨기기</button></div>
+<div id="nr-hidden" class="nr-chips"></div>
+<p>위에서 언론사를 선택해 숨기세요. ×를 누르면 다시 표시됩니다.</p>
+</div>
+<div id="nr-active" hidden><span></span><button type="button">필터 초기화</button></div>
+</div><div id="line34"><small role="status" id="recent-state">뉴스를 불러오는 중입니다.</small><button id="retry55" type="button" hidden>다시 확인</button><a href="#briefs">경기 해설 ↓</a></div>
 <ul id="recent-items"></ul><button type="button" class="action34" hidden>더 보기</button></section><h2>분석·칼럼</h2><p class="lead">스코어만으로 알기 어려운 한 장면을 골라 경기 기록과 대조합니다. 글마다 원자료와 계산 근거를 남깁니다. <a href="/about.html#editing">편집 기준 보기</a></p>
 <ul id="briefs"><!-- brief-list -->
 <li><a href="/news/2026-12-16/"><time>2026-12-16</time> CE Europa 1–0 Málaga, 3부 팀의 이변은 왜 우연한 한 번이 아니었나?</a></li>

@@ -798,7 +798,7 @@ function parseRss(txt,tag){
         if(xml.querySelector("parsererror")||!xml.querySelector("rss, RDF, feed"))throw Error("invalid feed");
   return [].slice.call(xml.querySelectorAll("item")).map(function(it){
     var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
-    return {t:g("title"),category:g("category"),summary:g("description").replace(/<[^>]*>/g," ").slice(0,400),l:g("link"),d:new Date(g("pubDate")||Date.now()).getTime(),img:rssImg(it),tag:tag};
+    return {t:g("title"),src:g("source"),unknownTime:!g("pubDate"),category:g("category"),summary:g("description").replace(/<[^>]*>/g," ").slice(0,400),l:g("link"),d:new Date(g("pubDate")||Date.now()).getTime(),img:rssImg(it),tag:tag};
   }).filter(function(n){return n.t&&n.l&&(/football|soccer/i.test(n.l)||/[가-힣]/.test(n.t))&&notWomen(n);});
 }
 
@@ -976,7 +976,7 @@ function loadNews(){
       .catch(function(){
         return rss2json(f.url).then(function(arr){
           return arr.map(function(n){n.tag=f.tag;return n;})
-            .map(function(n){ n.t = String(n.t || ""); var di = n.t.lastIndexOf(" - "); if (di > 5 && n.t.length - di < 34) n.t = n.t.slice(0, di); return n; }).filter(function(n){return /football|soccer/i.test(n.l) || /[가-힣]/.test(n.t);});
+            .map(function(n){ n.t = String(n.t || ""); var di = n.t.lastIndexOf(" - "); if (di > 5 && n.t.length - di < 34) { n.src = n.t.slice(di+3).trim(); n.t = n.t.slice(0, di); } return n; }).filter(function(n){return /football|soccer/i.test(n.l) || /[가-힣]/.test(n.t);});
         });
       })
       .catch(function(){
@@ -1036,6 +1036,7 @@ function loadKNews(){
         return [].slice.call(xml.querySelectorAll("item")).slice(0,6).map(function(it){
           var g=function(t){var n=it.querySelector(t);return n?n.textContent.trim():"";};
           var row=toRow(g("title"),g("link"),new Date(g("pubDate")||Date.now()).getTime());
+          row.unknownTime=!g("pubDate");
           row.category=g("category");
           row.summary=g("description").replace(/<[^>]*>/g," ").slice(0,400);
           return row;

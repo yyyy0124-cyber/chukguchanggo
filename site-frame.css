@@ -500,3 +500,13 @@ html:lang(ko) .sg-pc-en{display:none!important}
 .scheduleCup a{display:grid;gap:3px;border-top:1px solid var(--cc-line);padding:11px 0;text-decoration:none;color:var(--cc-fg);overflow-wrap:anywhere}
 .scheduleCup a small{color:var(--cc-sub);font-size:12px}
 .scheduleCup a b{font-size:14px}
+
+/* Shared news controls in home, news and MY */
+body.cc-site .nr-save{appearance:none;display:grid;place-items:center;align-self:start;background:transparent;border:0;color:var(--cc-sub);width:44px;height:44px;min-width:44px;padding:0;cursor:pointer;border-radius:12px;margin:6px 0}
+body.cc-site .nr-save:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--cc-soft);color:var(--cc-key)}
+body.cc-site .nr-save[aria-pressed=true] svg{fill:currentColor}
+body.cc-site .nr-story.nr-read :is(strong,h3){color:var(--cc-sub)!important}
+body.cc-site .nr-story.nr-read :is(.hr-news-meta,small,time:first-child):before{content:"읽음";color:var(--cc-key);font-weight:700;margin-right:6px}
+#sg-home #hr-news-list:has(.nr-story){display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:5px}
+#sg-home #hr-news-list .nr-story{min-width:0}
+body.cc-site .nr-notice:not(:empty){position:fixed;z-index:2100;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;color:var(--cc-card);background:var(--cc-fg);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:650;pointer-events:none}
