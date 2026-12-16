@@ -393,3 +393,8 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #market33 .mtitle33 .pages9{width:100%}
  #market33 .mtitle33 .pages9 a{flex:1;text-align:center;padding:8px 3px;font-size:13px}
 }
+#market33 .byline33 a{color:var(--cc-key);font-weight:700;text-underline-offset:3px}
+@media(max-width:540px){
+ #market33 .mtitle33 .pages9{display:grid;grid-template-columns:1fr 1.26fr 1fr;gap:4px}
+ #market33 .mtitle33 .pages9 a{font-size:clamp(11px,3.35vw,13px);padding:10px 0}
+}

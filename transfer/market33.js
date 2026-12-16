@@ -153,6 +153,12 @@ function playerHref(x){
  const params=x.player?{id:x.player}:{name:x.name,from:x.src}
  return '/transfer/player/?'+new URLSearchParams(params)
 }
+function sourceHref(x,history=false){
+ const key=x.reporter?'reporter':'site'
+ const params=new URLSearchParams({[key]:x[key]})
+ if(history)params.set('view','history')
+ return '/transfer/sources/?'+params
+}
 function targetsHref(club){
  return '/transfer/targets/'+(club?'?'+new URLSearchParams({club}):'')
 }
@@ -298,7 +304,7 @@ const winter=[
  {code:'esp.1',start:'2027-01-02',offset:1,url:'https://www.laliga.com/fichajes/laliga-easports?page=2'},
  {code:'kor'}
 ]
-if(typeof module==='object'&&module.exports){module.exports={liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus,winter};return}
+if(typeof module==='object'&&module.exports){module.exports={sourceHref,liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus,winter};return}
 const cache='cc.transfer.register.v1'
 const archives=new Map()
 async function readRegister(file){
@@ -498,7 +504,7 @@ function fillPhotos(){
 }
 document.addEventListener('cc-home-photos',fillPhotos)
 if(document.getElementById('transferDesk8')){
- window.ccTransferDesk8={loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}
+ window.ccTransferDesk8={currentReports,sourceHref,loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}
 }
 function display(root,portrait,records,cached,state={}){
  const items=records.deals.slice().sort((a,b)=>sortDate(b).localeCompare(sortDate(a)))
@@ -700,7 +706,7 @@ function display(root,portrait,records,cached,state={}){
  // Card titles must not inherit the site masthead's foreground and layout.
  const leagueSource=x=>/(^|\.)(bundesliga|laliga|premierleague|ligue1)\.com$|(^|\.)legaseriea\.it$/.test(new URL(x.url).hostname)
  const sourceLabel=x=>x.registered?'리그 등록':leagueSource(x)?'리그 공식':new URL(x.url).pathname.endsWith('.pdf')?'구단 공시':'구단 발표'
- const press=x=>window.SGTransferNews?.pressTier?.(x.site)||'일반 보도'
+ const press=x=>x.via?'인용 보도':x.reporter?'기자 명시':'기자 미기재'
  const creditLine=x=>[x.site,x.reporter,x.via&&x.via+' 인용'].filter(Boolean).join(' · ')
  const heading=(x,official)=>{
   const head=el('div',null,'dealHead33'),name=el('h3',null,'dealName33')
@@ -771,6 +777,7 @@ function display(root,portrait,records,cached,state={}){
   }
   d.append(line)
   if(official){
+   if(past.length)d.append(link('/transfer/sources/?'+new URLSearchParams({view:'history',q:x.name}),'보도와 공식 발표 대조 →'))
    const path=timeline(items,x)
    if(path.length>1)d.append(el('strong','이적 이력'),renderPath(path))
    const price=estimate(records,x)
@@ -1057,7 +1064,11 @@ function display(root,portrait,records,cached,state={}){
     route.classList.add('dealPath33')
     route.append(badge(x.src,x.srcId),el('span',stageText,'dealArrow33 phaseLabel6'),badge(x.to,x.toId))
     if(priority(x))card.append(el('small','★ 관심 구단','favTag33'))
-    card.append(heading(x,false),el('small',press(x)+' · '+creditLine(x),'byline33'),route,el('p',x.details.replaceAll('PSG','파리 생제르맹'),'dealNote33'),footer(x,false))
+    const byline=el('small',press(x)+' · ','byline33')
+    const info=link(sourceHref(x),creditLine(x)+' ›')
+    info.title=x.reporter?'기자별 보도 보기':'매체별 보도 보기'
+    byline.append(info)
+    card.append(heading(x,false),byline,route,el('p',x.details.replaceAll('PSG','파리 생제르맹'),'dealNote33'),footer(x,false))
     grid.append(card)
    }
    fillPhotos();document.dispatchEvent(new Event('cc-transfer-faces'))
@@ -1168,7 +1179,9 @@ function display(root,portrait,records,cached,state={}){
  const feeLink=link('/transfer/stats/','이적료 통계 →')
  feeLink.className='statsLink9'
  const nav=el('div',null,'pages9')
- nav.append(feeLink,targetLink)
+ const sources=link('/transfer/sources/','기자·출처 →')
+ sources.className='sourcesLink10'
+ nav.append(feeLink,targetLink,sources)
  title.append(nav)
  const stamp=el('small',(cached?'저장된 기록 · ':'')+records.checked.slice(5,16).replace('T',' ').replace('-','.')+' 확인','marketStamp')
  stamp.title=records.checked.slice(0,16).replace('T',' ')+' 한국시간'

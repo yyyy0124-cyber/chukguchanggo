@@ -103,7 +103,7 @@
    const last=el('li')
    last.append(el('time',stamp(x)),el('strong',x.registered?'등록':'공식 발표'),external(x.url,'원문'))
    list.append(last)
-   card.append(list)
+   card.append(list,link('/transfer/sources/?'+new URLSearchParams({view:'history',q:x.name}),'보도와 공식 발표 대조 →'))
   }else card.append(external(x.url,x.registered?'리그 등록 원문':'공식 원문'))
   return card
  }
@@ -126,7 +126,7 @@
    card.append(past)
   }
   const foot=el('div',null,'foot8')
-  foot.append(external(x.url,credit(x)))
+  foot.append(external(x.url,credit(x)),link(api.sourceHref(x),x.reporter?'기자별 보도 →':'매체별 보도 →'))
   if(!includePlayer)foot.append(link(targetsHref(x.to),label(x.to)+' 영입 후보 →'))
   card.append(foot)
   return card

@@ -1,0 +1,48 @@
+#transferDesk8[data-mode=sources] .stamp8{margin:12px 0 16px}
+#transferDesk8 .controls10{background:var(--cc-card);border:1px solid var(--cc-line);padding:18px;border-radius:16px;scroll-margin-block:120px}
+#transferDesk8 .form10{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;gap:9px}
+#transferDesk8 .form10 :is(input,select){font-size:16px;min-width:0;width:100%;font-weight:550}
+#transferDesk8 .form10 input{cursor:text}
+#transferDesk8 .form10 input::placeholder{color:var(--cc-sub);opacity:1}
+#transferDesk8 :is(.picks10,.saved10,.switch10,.overview10,.head10,.who10,.meta10,.path10,.official10){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#transferDesk8 .controls10 :is(.picks10,.saved10,.switch10,.notice10):not(:empty){margin-top:12px}
+#transferDesk8 .switch10{border-top:1px solid var(--cc-line);padding-top:14px}
+#transferDesk8 .switch10 button:last-child{margin-left:auto}
+#transferDesk8 :is(.picks10,.who10,.saved10) button{font-size:13px;min-height:34px;color:var(--cc-key);background:var(--cc-soft);padding:5px 10px;border-radius:8px}
+#transferDesk8 .controls10 button[aria-pressed=true]{background:#144d40;color:#d7ff89;border-color:#498274}
+#transferDesk8 .saved10{font-size:14px}
+#transferDesk8 .notice10{font-size:14px;color:var(--cc-key)}
+#transferDesk8 .overview10{justify-content:space-between;margin:26px 0 8px}
+#transferDesk8 .overview10 strong{font-size:14px;color:var(--cc-key)}
+#transferDesk8 :is(.overview10,.rules10) p{font-size:14px;color:var(--cc-sub);flex-basis:100%}
+#transferDesk8 .rules10{margin:10px 0 16px}
+#transferDesk8 .rules10 p{margin-top:9px;max-width:82ch}
+#transferDesk8 .board10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#transferDesk8 .item10{padding:20px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px;min-width:0}
+#transferDesk8 .board10>:only-child{grid-column:1/-1}
+#transferDesk8 .head10{justify-content:space-between}
+#transferDesk8 .head10 h2{font-size:20px}
+#transferDesk8 .head10 h2 a{color:var(--cc-fg)}
+#transferDesk8 .path10{margin-top:12px;color:var(--cc-key);font-weight:780;gap:5px 9px;font-size:16px}
+#transferDesk8 .official10{justify-content:space-between;background:var(--cc-soft);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+#transferDesk8 .entry10{padding-top:12px;margin-top:12px;border-top:1px solid var(--cc-line)}
+#transferDesk8 .meta10{font-size:14px}
+#transferDesk8 .meta10 small{margin-left:auto}
+#transferDesk8 .who10{margin:9px 0;gap:6px}
+#transferDesk8 .entry10>a{display:inline-block;font-size:13px;margin-top:10px}
+#transferDesk8 .entry10 p{max-width:70ch}
+@media(max-width:760px){
+ #transferDesk8 .board10{grid-template-columns:minmax(0,1fr)}
+ #transferDesk8 .form10{grid-template-columns:minmax(0,1fr) auto}
+ #transferDesk8 .form10 select{grid-column:1/-1}
+ #transferDesk8 .controls10,#transferDesk8 .item10{padding:14px}
+ #transferDesk8 .switch10{display:grid;gap:5px;grid-template-columns:1fr 1fr 1.15fr}
+ #transferDesk8 .switch10 button{font-size:13px;padding:7px 2px;width:100%}
+ #transferDesk8 .form10 input{padding-inline:10px}
+}
+@media(max-width:365px){
+ #transferDesk8 .switch10{grid-template-columns:1fr 1fr}
+ #transferDesk8 .switch10 button:last-child{grid-column:1/-1}
+ #transferDesk8 .picks10{gap:4px}
+ #transferDesk8 .picks10 button{padding-inline:6px}
+}
