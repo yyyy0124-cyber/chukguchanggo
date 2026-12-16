@@ -60,3 +60,29 @@ test('Keep historical steps attached to one transfer, separate from live reports
  assert.equal(validate({...data,history:[step,step]},now),false)
  assert.deepEqual(['kor.2','kor.1','eng.1','eng.2',undefined].map(leagueOf),['kor','kor','eng.1','other','other'])
 })
+const {budgets,period}=require('../transfer/market33.js')
+test('Transfer periods span the year boundary and distinguish roundups from dated moves',()=>{
+ assert.equal(period({day:'2026-12-16'}),'2026/27 겨울')
+ assert.equal(period({day:'2027-01-01'}),'2026/27 겨울')
+ assert.equal(period({season:'2026 겨울'}),'2025/26 겨울')
+ assert.equal(period({season:'2026 여름'}),'2026/27 여름')
+ assert.equal(period({day:'2026-07-15'}),'2026/27 여름')
+})
+test('Club sums are balanced across the register and exclude loans, conditions and unknown amounts',()=>{
+ const fx={KRW:1400,GBP:0.8}
+ const buy={...move,type:'완전 이적',fee:'100만 유로',details:'추가 옵션 150만 유로'}
+ const sell={...buy,src:buy.to,to:'리버풀',fee:'40만 파운드'}
+ const rows=[buy,sell,move,{...move,fee:'임대료 1억 유로'},{...buy,fee:'금액 미확인'},{...buy,fee:'계약 해지금 200만 유로'}]
+ assert.deepEqual(budgets(rows,fx,(x,side)=>x[side]===buy.to),[{club:buy.to,spent:1400000000,received:700000000,net:700000000,count:2}])
+ assert.equal(budgets(rows,fx).reduce((sum,r)=>sum+r.net,0),0)
+ assert.deepEqual(budgets(rows,null),[])
+})
+test('Recent news uses publication timestamps only, and a source label never verifies a transfer',()=>{
+ assert.equal(feed.recent({d:now-86400000},now),false)
+ assert.equal(feed.recent({d:now-86399999},now),true)
+ assert.equal(feed.recent({d:now+1},now),false)
+ assert.equal(feed.recent({day:'2026-12-16',d:now-1},now),false)
+ assert.equal(feed.pressTier('Sky Sports'),'주요 매체')
+ assert.equal(feed.pressTier('BBC 팬 커뮤니티'),'일반 보도')
+ assert.equal(feed.pressTier('구단 공식 발표'),'일반 보도')
+})

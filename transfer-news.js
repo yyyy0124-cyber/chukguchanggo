@@ -16,7 +16,13 @@
   const wire=data.rows.filter(r=>!deny.has(r[3])&&topic(r[2])).map(([,date,t,l,src,,d])=>({t,l,src,d}))
   return {deny,wire}
  }
- const api={topic,select,extract}
+ // Reports and headlines remain separate from the sourced register.
+ function pressTier(source){
+  const name=String(source||'').toLowerCase().replace(/\s+/g,'')
+  return /^(연합뉴스|연합인포맥스|로이터|reuters|bbc|bbcsport|bbc스포츠|ap통신|스카이스포츠|skysports|디애슬레틱|theathletic|가디언|theguardian)$/.test(name)?'주요 매체':'일반 보도'
+ }
+ const recent=(n,now=Date.now())=>!n.day&&Number.isFinite(n.d)&&n.d<=now&&n.d>now-86400000
+ const api={topic,select,extract,pressTier,recent}
  if(typeof module==='object'&&module.exports){module.exports=api;return}
  root.SGTransferNews=api
  const view=document.querySelector('[data-view="transfer"]')
@@ -46,7 +52,16 @@
  box.id='transfer-news-list'
  more.setAttribute('aria-controls',box.id)
  head.append(heading,refresh)
- panel.append(head,info,box,more)
+ const picks=make('div','wirePicks'),all=make('button'),fresh=make('button'),publisher=make('select')
+ publisher.setAttribute('aria-label','이적 기사 출처')
+ for(const text of ['전체 매체','주요 매체','일반 보도'])publisher.add(new Option(text,text))
+ for(const b of [all,fresh])b.type='button'
+ let onlyNew=false
+ function change(on){onlyNew=on;limit=2;render()}
+ fresh.onclick=()=>change(true);all.onclick=()=>change(false)
+ publisher.onchange=()=>change(onlyNew)
+ picks.append(all,fresh,publisher)
+ panel.append(head,picks,info,box,more)
  section.append(panel)
  let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,limit=2,saved=false
  let clubMatch=null
@@ -58,11 +73,17 @@
  function render(){
   const now=Date.now()
   const items=[...wire,...archive,...players,...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[])]
-  const rows=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now).filter(n=>!clubMatch||clubMatch(n.t))
+  const filtered=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now).filter(n=>!clubMatch||clubMatch(n.t))
+  const matching=filtered.filter(n=>!publisher.selectedIndex||pressTier(n.src||n.tag)===publisher.value)
+  const latest=matching.filter(n=>recent(n,now))
+  all.textContent='7일 '+matching.length
+  fresh.textContent='24시간 '+latest.length
+  all.setAttribute('aria-pressed',!onlyNew);fresh.setAttribute('aria-pressed',onlyNew)
+  const rows=onlyNew?latest:matching
   heading.textContent=clubMatch?'관심 구단 이적 소식':'최신 이적 소식'
   const time=lastOK?root.ccData55.clock(lastOK)+' 한국시간':''
   const delayed=saved||!lastOK||now-lastOK>90*60000
-  info.textContent='최근 7일 · '+rows.length+'건'+(time?' · '+(delayed?'저장본 ':'수집 ')+time:busy?' · 확인 중':' · 수집 시각 미확인')
+  info.textContent=(onlyNew?'최근 24시간':'최근 7일')+(time?' · '+(delayed?'저장본 ':'수집 ')+time:busy?' · 확인 중':' · 수집 시각 미확인')
   const frag=document.createDocumentFragment()
   for(const n of rows.slice(0,limit)){
    const li=make('li','intl-news-row')
@@ -70,13 +91,15 @@
    const label=stage==='확정 보도'?'언론의 확정 보도':stage
    const source=news.publisher(n.src||n.tag||new URL(n.l).hostname)
    const date=n.day||root.ccData55.clock(n.d)
-   const meta=make('div','intl-news-meta',label+' · '+source+' · '+date)
+   const meta=make('div','intl-news-meta')
+   if(recent(n,now))meta.append(make('span','fresh33','새 소식'))
+   meta.append(pressTier(n.src||n.tag)+' · '+label+' · '+source+' · '+date)
    const a=make('a')
    a.href=n.l;a.target='_blank';a.rel='noopener noreferrer'
    a.append(make('b','',root.ccNewsTitle?.(n.t)||news.koreanTitle(n.t)))
    li.append(meta,a);frag.append(li)
   }
-  if(!rows.length)frag.append(make('li','',busy?'새 기사를 확인하고 있어요.':'최근 7일간 확인된 이적 기사가 없습니다.'))
+  if(!rows.length)frag.append(make('li','',busy?'새 기사를 확인하고 있어요.':onlyNew?'최근 24시간에 해당하는 기사가 없습니다. 7일을 선택해 보세요.':'해당 조건의 이적 기사가 없습니다.'))
   box.dataset.count=rows.length
   box.replaceChildren(frag)
   more.hidden=rows.length<=2
@@ -132,6 +155,6 @@
  document.addEventListener('sg-news-archive',e=>{archive=e.detail||[];if(visible())render()})
  document.addEventListener('visibilitychange',()=>update())
  root.addEventListener('online',()=>update(true))
- setInterval(()=>update(),5*60000)
+ setInterval(()=>{if(visible()){render();update()}},5*60000)
  update()
 })(typeof globalThis!=='undefined'?globalThis:this);
