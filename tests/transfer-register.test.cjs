@@ -86,3 +86,39 @@ test('Recent news uses publication timestamps only, and a source label never ver
  assert.equal(feed.pressTier('BBC 팬 커뮤니티'),'일반 보도')
  assert.equal(feed.pressTier('구단 공식 발표'),'일반 보도')
 })
+
+const {mergeRegister,timeline,estimate,searchIndex,normalize,windowStatus,winter}=require('../transfer/market33.js')
+const archive=require('../transfer/archive.json')
+const combined=mergeRegister(current,archive)
+test('The official archive augments the current register without double counting or leaking estimates',()=>{
+ assert.ok(validate(archive)&&validate(combined))
+ assert.ok(combined.deals.length>=500)
+ for(const x of archive.deals){
+  for(const key of [x.srcId,x.toId])if(key)assert.ok(fs.existsSync('teams/'+key+'/index.html'),key)
+  if(x.player)assert.ok(fs.existsSync('players/'+x.player+'/index.html'),x.player)
+ }
+ const updated={...archive.deals[0],details:'갱신'}
+ const folded=mergeRegister({...current,deals:[updated]},archive)
+ assert.equal(folded.deals.length,archive.deals.length)
+ assert.equal(folded.deals[0],updated)
+ const row=combined.deals.find(x=>estimate(combined,x))
+ assert.ok(row)
+ assert.deepEqual(budgets([row],current.rates),[])
+ assert.ok(!estimate(combined,{...row,fee:'100만 유로'}))
+ assert.equal(validate({...archive,estimates:[{...archive.estimates[0],url:'javascript:alert(1)'}]}),false)
+})
+test('Player paths use profile IDs and searches include accents, initials and popular abbreviations',()=>{
+ const son=combined.deals.find(x=>x.player==='son-heung-min')
+ const rows=timeline([...combined.deals,{...son,player:'other'}],son)
+ assert.deepEqual(rows.slice(0,3).map(x=>x.toId),['leverkusen','tottenham','lafc'])
+ const idx=searchIndex({...son,toId:'man-utd',latin:'Jesús'}, {})
+ for(const term of ['ㅅㅎㅁ','손 흥민','Son','맨유','jesus'])assert.ok(idx.includes(normalize(term)),term)
+})
+test('Countdown uses the local day and exact deadline when published',()=>{
+ const e=winter.find(w=>w.code==='eng.1')
+ assert.equal(windowStatus(e,Date.parse('2027-01-01T08:59+09:00')),'개장 D−1')
+ assert.equal(windowStatus(e,Date.parse('2027-01-01T09:00+09:00')),'개장일')
+ assert.equal(windowStatus(e,Date.parse('2027-02-02T07:59+09:00')),'오늘 마감')
+ assert.equal(windowStatus(e,Date.parse('2027-02-02T08:00+09:00')),'마감')
+ assert.equal(windowStatus({}),'일정 확인 중')
+})

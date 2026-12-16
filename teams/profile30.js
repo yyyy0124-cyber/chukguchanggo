@@ -38,10 +38,11 @@
  }
  const c=clubs[id]
  if(!c||!hero)return
- const moves={"schalke-04":"샬케 04","psg":"PSG","atletico":"아틀레티코 마드리드","besiktas":"베식타시","tottenham":"토트넘","juventus":"유벤투스","lafc":"LAFC","midtjylland":"미트윌란","bologna":"볼로냐","bayern-munich":"바이에른 뮌헨","leverkusen":"레버쿠젠"}
- if(Object.hasOwn(moves,id)){
-  const panel=main.querySelector('.season33 .near33')||main.querySelector('.links')
-  panel?.append(link('/transfer/?club='+encodeURIComponent(moves[id]),'영입 · 방출 →'))
+ {
+  const sheet=document.createElement('link'),script=document.createElement('script')
+  sheet.rel='stylesheet';sheet.href='/transfer/market33.css?v=69r12'
+  script.src='/transfer/market33.js?v=69r12'
+  document.head.append(sheet,script)
  }
  const sign=mark(c.name)
  hero.querySelector('h1')?.prepend(sign)

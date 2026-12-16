@@ -137,6 +137,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
 
 (function start10(){
  const root=document.getElementById('results'),id=root.dataset.id,sort=document.getElementById('order'),filter=document.getElementById('position'),season=document.getElementById('season')
+ if(id){
+  const sheet=document.createElement('link'),script=document.createElement('script')
+  sheet.rel='stylesheet';sheet.href='/transfer/market33.css?v=69r12'
+  script.src='/transfer/market33.js?v=69r12'
+  document.head.append(sheet,script)
+ }
  let data,at=0,previous=''
  root.addEventListener('click',e=>{
    const toggle=e.target.closest('button[data-metric]')

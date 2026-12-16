@@ -13,10 +13,19 @@ function validate(data,now=Date.now()){
   if(!dayOK(fx?.date)||fx.date>data.checked.slice(0,10)||![fx.KRW,fx.GBP].every(n=>Number.isFinite(n)&&n>0))return false
  }
  if(data.history!==undefined&&!Array.isArray(data.history))return false
+ if(data.estimates!==undefined){
+  if(!Array.isArray(data.estimates))return false
+  for(const p of data.estimates){
+   if(!p||![p.name,p.src,p.to,p.period,p.site,p.fee].every(cleanText))return false
+   try{if(new URL(p.url).origin!=='https://www.skysports.com')return false}catch{return false}
+  }
+ }
  const keys=new Set()
  for(const group of [data.deals,data.reports,data.history||[]]){
   for(const x of group){
    if(!x||![x.name,x.src,x.to].every(cleanText)||typeof x.details!=='string')return false
+   if(x.latin!==undefined&&!cleanText(x.latin))return false
+   if(x.registered!==undefined&&(x.registered!==true||!x.day))return false
    if([x.player,x.srcId,x.toId].some(id=>id!=null&&!/^[a-z0-9-]+$/.test(id)))return false
    const official=group===data.deals
    if(x.day?!dayOK(x.day)||x.day>data.checked.slice(0,10):!official||!cleanText(x.season))return false
@@ -95,7 +104,193 @@ function currentReports(data,now=Date.now()){
  return data.reports.filter(x=>Date.parse(x.day+'T00:00:00+09:00')+7*86400000>now&&
   !data.deals.some(v=>v.name===x.name&&v.to===x.to&&(!v.day||v.day>=x.day)))
 }
-if(typeof module==='object'&&module.exports){module.exports={validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets};return}
+// Keep the small, frequently updated register independent of the historical archive.
+function mergeRegister(live,archive){
+ if(!archive)return live
+ const key=x=>[normalize(x.name),normalize(x.src),normalize(x.to),x.type,period(x)].join('|')
+ const known=new Set(live.deals.map(key))
+ const deals=live.deals.concat(archive.deals.filter(x=>!known.has(key(x))))
+ return {...live,deals,estimates:archive.estimates||[]}
+}
+function estimate(data,x){
+ return x.type==='완전 이적'&&x.fee==='금액 미확인'&&data.estimates?.find(p=>sameRoute(x,p)&&period(x)===p.period)
+}
+function sortDate(x){
+ return x.day||x.season.slice(0,4)+(x.season.includes('겨울')?'-01-00':'-05-00')
+}
+function timeline(rows,x){
+ // Prefer profile ids. Otherwise require a common club in addition to the name.
+ return rows.filter(y=>x.player?x.player===y.player:!y.player&&y.name===x.name&&[y.src,y.to].some(t=>t===x.src||t===x.to))
+  .sort((a,b)=>sortDate(a).localeCompare(sortDate(b)))
+}
+const nicknames={
+ 'man-utd':'맨유 맨체스터유나이티드 Manchester United MUFC','man-city':'맨시티 Manchester City MCFC',
+ tottenham:'토트넘홋스퍼 Spurs Tottenham Hotspur',arsenal:'아스널 아스날 Arsenal',
+ 'real-madrid':'레알 Real Madrid',barcelona:'바르사 Barça Barcelona',atletico:'ATM 아틀레티코마드리드 Atletico Madrid',
+ 'bayern-munich':'바이에른뮌헨 바이에른 뮌헨 Bayern München',psg:'파리생제르맹 Paris Saint Germain',
+ inter:'인테르 인터밀란 Inter Milan',dortmund:'도르트문트 BVB',jeonbuk:'전북현대모터스',ulsan:'울산현대 울산HD',
+ 'suwon-samsung':'수원삼성블루윙즈',daejeon:'대전하나시티즌','fc-seoul':'FC서울'
+}
+function normalize(text){
+ return text.normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC')
+  .toLowerCase().replace(/[\s.'’\-·]/g,'').replaceAll('아스날','아스널')
+}
+const initials=text=>Array.from(text.replace(/\s/g,''),ch=>/[가-힣]/.test(ch)?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((ch.charCodeAt(0)-44032)/588)]:ch).join('')
+function searchIndex(x,dir){
+ const terms=[x.name,x.player,x.latin,x.src,x.to,x.details]
+ if(x.player){
+  const [family,...given]=x.player.split('-')
+  terms.push(given.join('')+family)
+ }
+ if(x.src==='LAFC'||x.to==='LAFC')terms.push('로스앤젤레스 FC')
+ for(const id of [x.srcId,x.toId])if(id)terms.push(id,nicknames[id],dir[id]?.name,dir[id]?.short)
+ const values=terms.filter(v=>typeof v==='string').join('|')
+ return normalize(values)+'|'+normalize(initials(values))
+}
+function windowStatus(w,now=Date.now()){
+ if(!w.start)return '일정 확인 중'
+ // Compare local calendar days. An opening date alone does not imply an exact opening time.
+ const date=new Date(now+w.offset*3600000).toISOString().slice(0,10)
+ const days=Math.round((Date.parse(w.start)-Date.parse(date))/86400000)
+ if(days>0)return '개장 D−'+days
+ if(!days)return '개장일'
+ if(!w.end)return '마감일 확인 중'
+ if(date>w.end||w.until&&now>=Date.parse(w.until))return '마감'
+ if(date===w.end)return '오늘 마감'
+ return '마감 D−'+Math.round((Date.parse(w.end)-Date.parse(date))/86400000)
+}
+const winter=[
+ {code:'ita.1',start:'2026-12-28',offset:1,end:'2027-02-01',until:'2027-02-01T20:00:00+01:00',url:'https://files.figc.it/version/c%3AZDgzMWRlMGUtNGQ0Ny00%3AYjYzYTliZDYtMTU3My00/24%20-%20Modifica%20termini%20tesseramento%20Comunicati%20Ufficiali%20235-A%20e%20236-A%20del%2027%20maggio%202026.pdf#page=5'},
+ {code:'eng.1',start:'2027-01-01',offset:0,end:'2027-02-01',until:'2027-02-01T23:00:00Z',url:'https://www.premierleague.com/en/news/4664145/when-does-summer-2026-premier-league-transfer-window-open-and-close/'},
+ {code:'fra.1',start:'2027-01-01',offset:1,end:'2027-02-01',until:'2027-02-01T19:59:00+01:00',url:'https://www.lfp.fr/article/les-dates-du-mercato-2026-2027?wpmobileexternal=true'},
+ {code:'ger.1',start:'2027-01-01',offset:1,end:'2027-02-01',press:true,url:'https://sport.sky.de/fussball/artikel/deadlineday/11129720/34942'},
+ {code:'esp.1',start:'2027-01-02',offset:1,url:'https://www.laliga.com/fichajes/laliga-easports?page=2'},
+ {code:'kor'}
+]
+if(typeof module==='object'&&module.exports){module.exports={validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus,winter};return}
+const cache='cc.transfer.register.v1'
+let archiveRequest
+async function readRegister(file){
+ const r=await fetch('/transfer/'+file+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ if(!validate(data))throw Error()
+ return {data,saved:r.headers.get('X-CC-Saved')==='1'}
+}
+function stored(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key))
+  if(validate(data))return data
+ }catch{}
+}
+async function loadRegister(){
+ // The static part is shared between refreshes. Retry it if the first request failed.
+ const key=cache+'.archive2'
+ if(!archiveRequest)archiveRequest=readRegister('archive').then(({data,saved})=>{
+  if(!saved)try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+  else archiveRequest=null
+  return data
+ }).catch(()=>{archiveRequest=null;return stored(key)})
+ const [live,archive]=await Promise.all([readRegister('records').catch(()=>null),archiveRequest])
+ const copy=stored(cache)
+ const data=live?.data&&(!copy||copy.checked<=live.data.checked)?live.data:copy
+ if(!data)throw Error()
+ if(data===live?.data&&!live.saved)try{localStorage.setItem(cache,JSON.stringify(data))}catch{}
+ return {data:mergeRegister(data,archive),saved:data===copy||live.saved,partial:!archive}
+}
+function el(tag,txt,cls=''){
+ const n=document.createElement(tag)
+ n.className=cls
+ if(txt)n.textContent=txt
+ return n
+}
+function external(url,text){
+ const a=el('a',text+' ↗')
+ a.target='_blank';a.rel='noopener noreferrer';a.href=url
+ return a
+}
+function renderPath(rows,club){
+ const list=el('ol',null,'career33')
+ for(const x of rows){
+  const row=el('li')
+  const stamp=x.day?x.day.replaceAll('-','.')+(x.registered?' 등록':''):period(x)
+  const route=x.type==='재계약'?x.to:x.src+' → '+x.to
+  row.append(el('small',stamp+' · '+x.type),el('strong',club?x.name+' · '+route:route),external(x.url,'출처'))
+  list.append(row)
+ }
+ return list
+}
+async function profileRegister(){
+ const team=document.querySelector('main[data-team]')?.dataset.team
+ const host=document.querySelector('#results[data-id]'),player=host?.dataset.id
+ if(!team&&!player)return
+ const {data,saved,partial}=await loadRegister()
+ const rows=data.deals.filter(x=>team?(x.srcId===team||x.toId===team):x.player===player)
+ if(!rows.length)return
+ rows.sort((a,b)=>sortDate(b).localeCompare(sortDate(a)))
+ const box=el('section',null,'profileTransfers33')
+ const title=team?'구단 이적 내역':'이적 이력'
+ box.setAttribute('aria-label',title)
+ const bar=el('div'),a=el('a','이적시장 전체 보기 →')
+ a.href='/transfer/?'+new URLSearchParams(team?{club:rows[0].srcId===team?rows[0].src:rows[0].to}:{q:rows[0].name})
+ bar.append(el('h2',title),a)
+ box.append(bar)
+ if(saved||partial)box.append(el('small',partial?'일부 기록만 표시 중':'저장된 기록'))
+ if(team){
+  const incoming=rows.filter(x=>x.toId===team&&x.type!=='재계약')
+  const outgoing=rows.filter(x=>x.srcId===team&&x.type!=='재계약')
+  const renewals=rows.length-incoming.length-outgoing.length
+  const stats=el('p','영입 '+incoming.length+' · 방출 '+outgoing.length+(renewals?' · 재계약 '+renewals:''))
+  const amounts=incoming.filter(x=>x.type==='완전 이적'&&/^\d/.test(x.fee)).map(x=>won(x.fee,data.rates)).filter(Boolean)
+  stats.append(el('strong',amounts.length?'공개 영입액 '+money(amounts.reduce((a,b)=>a+b,0))+' ('+amounts.length+'건)':'공개 영입액 자료 없음'))
+  box.append(stats)
+  if(amounts.length)box.append(el('small','전체 기간 · 공식 기본 이적료만 합산 · '+data.rates.date+' 환율 기준'))
+ }else rows.reverse()
+ box.append(renderPath(team?rows.slice(0,3):rows,team))
+ if(team&&rows.length>3)a.textContent='전체 '+rows.length+'건 보기 →'
+ if(team)document.querySelector('main[data-team] .intro')?.after(box)
+ else{
+  const mount=()=>{
+   if(!box.isConnected&&host.querySelector('#news'))host.querySelector('#news').before(box)
+  }
+  mount()
+  new MutationObserver(mount).observe(host,{childList:true})
+ }
+}
+if(!document.getElementById('market33')&&/^\/(teams|players)\//.test(location.pathname)){
+ profileRegister().catch(()=>{})
+}
+function calendar(){
+ const box=el('details',null,'calendar33')
+ const title=el('summary')
+ box.append(title)
+ const rows=winter.map(w=>{
+  const line=el('div'),status=el('strong')
+  const date=s=>s.slice(5,10).replace('-','.')
+  const dates=w.start?date(w.start)+(w.end?' ~ '+date(w.end):' 개장'):''
+  let korea=''
+  if(w.until){
+   const k=new Date(Date.parse(w.until)+32400000).toISOString()
+   korea=' · 한국 '+date(k)+' '+k.slice(11,16)+' 마감'
+  }
+  const name=leagues[w.code]
+  line.append(w.url?external(w.url,name+(w.press?' (보도)':'')):el('span',name),status)
+  if(dates)line.append(el('small',dates+korea))
+  box.append(line)
+  return status
+ })
+ box.append(el('small','개장·마감일은 현지 날짜 기준입니다. 라리가는 공식 안내의 마감일이 서로 달라 확인 중입니다.'))
+ const tick=()=>{
+  const next=winter.find(w=>w.start&&windowStatus(w).startsWith('개장'))
+  title.textContent='2026/27 겨울 이적시장'+(next?' · '+leagues[next.code]+' '+windowStatus(next):' · 리그별 일정')
+  rows.forEach((node,i)=>node.textContent=windowStatus(winter[i]))
+ }
+ tick()
+ box.ontoggle=tick
+ const timer=setInterval(()=>box.isConnected?tick():clearInterval(timer),60000)
+ return box
+}
+
 // Fixed Wikimedia Commons files, credits and licences. Feed rows cannot provide image URLs.
 // The same player may appear twice in a window after a loan is converted.
 const portraits=new Map([
@@ -142,8 +337,6 @@ function fillPhotos(){
 }
 document.addEventListener('cc-home-photos',fillPhotos)
 function display(root,portrait,records,cached,state={}){
- const el=(tag,txt,cls='')=>{const n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n}
- const sortDate=x=>x.day||x.season.slice(0,4)+(x.season.includes('겨울')?'-01-00':'-05-00')
  const items=records.deals.slice().sort((a,b)=>sortDate(b).localeCompare(sortDate(a)))
  const reports=currentReports(records)
  const year=new Date(Date.now()+32400000).getUTCFullYear().toString()
@@ -158,7 +351,25 @@ function display(root,portrait,records,cached,state={}){
  reset.type='button';actions.append(search,reset)
  const clubName=n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC'})[n]||n
  const clean=x=>x.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replaceAll('아스날','아스널').replaceAll('파리생제르맹','psg').replaceAll('로스앤젤레스fc','lafc')
- const queryHit=x=>[x.name,x.src,x.to,clubName(x.src),clubName(x.to),x.details].some(v=>clean(v).includes(clean(search.value))||v.toLowerCase().includes(search.value.trim().toLowerCase()))
+ const catalog=new Map([...items,...reports].map(x=>[x,searchIndex(x,window.ccClubs30||{})]))
+ let term=''
+ const queryHit=x=>!term||catalog.get(x).includes(term)
+ const share=el('button','공유'),manual=el('input',null,'copy33')
+ share.type='button';manual.readOnly=true;manual.hidden=true
+ manual.setAttribute('aria-label','복사할 이적시장 주소')
+ actions.append(share)
+ let publicUrl
+ share.onclick=async()=>{
+  const url=publicUrl
+  if(navigator.share)try{await navigator.share({title:'축구창고 이적시장',url});return}catch(e){if(e.name==='AbortError')return}
+  try{
+   await navigator.clipboard.writeText(url)
+   share.textContent='복사됨'
+   setTimeout(()=>share.textContent='공유',1800)
+  }catch{
+   manual.hidden=false;manual.value=url;manual.focus();manual.select()
+  }
+ }
  for(const t of modes){
   const b=el('button',t);b.type='button'
   b.dataset.mode=t;b.onclick=()=>{active=t;draw()};stage.append(b)
@@ -174,7 +385,7 @@ function display(root,portrait,records,cached,state={}){
  const target=mode||[...items,...reports].find(x=>squad&&x.srcId===squad)?.src||[...items,...reports].find(x=>squad&&x.toId===squad)?.to||window.ccClubs30?.[squad]?.name
  const chooseTeam=name=>[...team.options].find(o=>name&&clean(o.value)===clean(name))?.value||''
  team.value=chooseTeam(state.team??target)
- for(const k of ['전체 유형','영입','방출',...types,'한국 선수','금액 확인','이적 과정'])type.add(new Option(k,k))
+ for(const k of ['전체 유형','영입','방출',...types,'한국 선수','금액 확인','보도 이적료','이적 과정'])type.add(new Option(k,k))
  const link=(href,text)=>{const a=el('a',text);a.href=href;return a}
  const directory=window.ccClubs30||{}
  const aliases=new Map()
@@ -195,7 +406,7 @@ function display(root,portrait,records,cached,state={}){
  const chosen=state.kr??params.get('kr')??''
  let kr=Object.hasOwn(kinds,chosen)?chosen:''
  const korean=x=>x.korean===true||!!x.player
- const domestic=(x,k)=>leagueOf(directory[idOf(x,k)]?.code)==='kor'||x[k]==='상지대'
+ const domestic=(x,k)=>leagueOf(directory[idOf(x,k)]?.code)==='kor'||['상지대','울산대','연세대','단국대'].includes(x[k])
  const pathOf=x=>domestic(x,'src')?(domestic(x,'to')?'home':'abroad'):(domestic(x,'to')?'back':'foreign')
  const inSeason=x=>!season.value||period(x)===season.value
  const hit=x=>inSeason(x)&&queryHit(x)&&(!kr||korean(x)&&(kr==='all'||kr===pathOf(x)))
@@ -216,8 +427,8 @@ function display(root,portrait,records,cached,state={}){
   return label
  }
  // Card titles must not inherit the site masthead's foreground and layout.
- const leagueSource=x=>/(^|\.)bundesliga\.com$/.test(new URL(x.url).hostname)
- const sourceLabel=x=>leagueSource(x)?'리그 공식':new URL(x.url).pathname.endsWith('.pdf')?'구단 공시':'구단 발표'
+ const leagueSource=x=>/(^|\.)(bundesliga|laliga|premierleague|ligue1)\.com$|(^|\.)legaseriea\.it$/.test(new URL(x.url).hostname)
+ const sourceLabel=x=>x.registered?'리그 등록':leagueSource(x)?'리그 공식':new URL(x.url).pathname.endsWith('.pdf')?'구단 공시':'구단 발표'
  const press=x=>window.SGTransferNews?.pressTier?.(x.site)||'일반 보도'
  const heading=(x,official)=>{
   const head=el('div',null,'dealHead33'),name=el('h3',null,'dealName33')
@@ -252,17 +463,18 @@ function display(root,portrait,records,cached,state={}){
   const past=priorSteps(records,x)
   d.append(el('summary',past.length?'이적 과정 '+(past.length+1)+'건':official?'계약·근거 보기':'보도 근거 보기'))
   if(official){
-   if(!x.day)d.append(el('p',period(x)+' 이적 명단 기준입니다. 개별 발표일은 확인되지 않았습니다.'))
+   if(x.registered)d.append(el('p','라리가 등록일 기준입니다. 구단 발표일과 다를 수 있습니다.'))
+   if(!x.day)d.append(el('p',period(x)+' 이동 기록입니다. 개별 발표일은 표시하지 않습니다.'))
    const term=/까지|개월 계약|년 계약|년 임대|시즌 임대|장기 계약/.test(x.details)
    if(!['재계약','우선지명','자유계약'].includes(x.type)){
     const missing=[]
-    if(x.fee==='금액 미확인')missing.push((x.type==='임대'?'임대료':'이적료')+' 미확인')
+    if(x.fee==='금액 미확인')missing.push((x.type==='임대'?'임대료':'공식 이적료')+' 미확인')
     if(!term)missing.push('계약 기간 미확인')
     if(missing.length)d.append(el('p',missing.join(' · ')))
    }
   }
   const line=el('div',null,'track41')
-  const current=official?'공식 발표':x.stage==='협상 보도'?'협상':'관심'
+  const current=official?(x.registered?'리그 등록':leagueSource(x)?'리그 공식':'공식 발표'):x.stage==='협상 보도'?'협상':'관심'
   for(const v of [...past,{...x,stage:current}]){
    const step=el('div',null,'event33')
    const source=link(v.url,(v.site||new URL(v.url).hostname.replace(/^www\./,''))+' ↗')
@@ -273,6 +485,12 @@ function display(root,portrait,records,cached,state={}){
    line.append(step)
   }
   d.append(line)
+  if(official){
+   const path=timeline(items,x)
+   if(path.length>1)d.append(el('strong','이적 이력'),renderPath(path))
+   const price=estimate(records,x)
+   if(price)d.append(external(price.url,price.site+' 보도 원문'),el('p','보도 금액은 공식 이적료 순위와 지출 합계에서 제외합니다.'))
+  }
   const photo=photoFor(x)
   if(photo){
    const credit=el('small',null,'photoCredit33')
@@ -342,7 +560,7 @@ function display(root,portrait,records,cached,state={}){
   for(const b of switches.children)b.setAttribute('aria-pressed',b.dataset.sort===sort)
   const sorted=totals.filter(x=>sort==='net'||x[sort]>0).sort((a,b)=>b[sort]-a[sort]||a.club.localeCompare(b.club,'ko'))
   table.replaceChildren()
-  explain.textContent='공개된 기본 이적료만 합산합니다. 순지출은 영입액에서 방출액을 뺀 값으로, 음수는 수입이 더 많다는 뜻입니다. 미공개 금액과 임대료는 제외합니다. 환율 기준일 '+records.rates.date.replaceAll('-','.')
+  explain.textContent='공개된 기본 이적료만 합산합니다. 순지출은 영입액에서 방출액을 뺀 값으로, 음수는 수입이 더 많다는 뜻입니다. 보도 금액과 미공개 금액, 임대료는 제외합니다. 환율 기준일 '+records.rates.date.replaceAll('-','.')
   const format=n=>n?'약 '+(n<0?'−':'')+money(Math.abs(n)).replace('약 ',''):'0원'
   let rank=0
   if(!sorted.length)table.append(el('p','선택한 조건에서 공개된 '+labels[sort]+'이 없습니다.'))
@@ -413,6 +631,9 @@ function display(root,portrait,records,cached,state={}){
  let limit=state.limit||12
  more.onclick=()=>{limit+=12;draw(true)}
  const draw=(extend=false)=>{
+  term=normalize(search.value)
+  manual.hidden=true
+  share.hidden=personal
   if(extend!==true)limit=12
   more.hidden=true
   const keep=extend===true?grid.childElementCount:0
@@ -432,12 +653,18 @@ function display(root,portrait,records,cached,state={}){
    const total=(mode===modes[0]?items:openReports.filter(r=>r.stage===mode)).filter(byTeam).filter(hit).length
    b.setAttribute('aria-pressed',mode===active);b.textContent=(mode===modes[0]?'공식 기록':mode)+' '+total
   }
-  if(location.pathname==='/transfer/'){
-   const u=new URL(location.href)
+  {
+   const u=new URL('/transfer/',location.origin)
    for(const [key,val] of Object.entries({season:season.value,kr,league:league.value,stage:active===modes[0]?'':codes[modes.indexOf(active)],q:search.value.trim(),club:team.value,type:active===modes[0]&&type.selectedIndex>0?type.value:''})){
     if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)
    }
-   if(u.href!==location.href)history.replaceState(null,'',u.href)
+   publicUrl=u.href
+   if(location.pathname==='/transfer/'){
+    const here=new URL(location.href)
+    for(const k of ['squad','season','kr','league','stage','q','club','type'])here.searchParams.delete(k)
+    u.searchParams.forEach((v,k)=>here.searchParams.set(k,v))
+    if(here.href!==location.href)history.replaceState(null,'',here.href)
+   }
   }
   const official=active===modes[0]
   type.hidden=!official;board.hidden=!official
@@ -467,7 +694,7 @@ function display(root,portrait,records,cached,state={}){
   const scoped=!!(club||personal||league.value)
   const renewed=filtered.filter(x=>x.type==='재계약').length
   const list=filtered.filter(x=>what==='전체 유형'||x.type===what||what==='한국 선수'&&(x.player||x.korean)||
-   what==='금액 확인'&&x.fee!=='금액 미확인'||what==='영입'&&incoming(x)||what==='방출'&&outgoing(x)||
+   what==='보도 이적료'&&estimate(records,x)||what==='금액 확인'&&x.fee!=='금액 미확인'||what==='영입'&&incoming(x)||what==='방출'&&outgoing(x)||
    what==='이적 과정'&&priorSteps(records,x).length)
   dashboard(filtered,scoped,list)
   if(!scoped&&['영입','방출'].includes(what)){
@@ -501,10 +728,16 @@ function display(root,portrait,records,cached,state={}){
    card.append(heading(x,true),route)
    const known=x.fee!=='금액 미확인'
    if(known){
-    const price=el('strong',/^\d/.test(x.fee)?'이적료 '+x.fee:x.fee,'fee33')
+    const price=el('strong',/^\d/.test(x.fee)?'공식 이적료 '+x.fee:x.fee,'fee33')
     const amount=won(x.fee,fx)
     if(amount)price.append(el('span',money(amount)))
     card.append(price)
+   }
+   const quoted=estimate(records,x)
+   if(quoted){
+    const note=el('p',null,'estimate33')
+    note.append('보도 이적료 · '+quoted.fee+' ',external(quoted.url,quoted.site))
+    card.append(note)
    }
    if(x.details&&!x.details.endsWith('발표')&&!x.fee.startsWith('계약 해지금')){
     const note=/^\d{4}\.\d{2}까지$/.test(x.details)?'계약 '+x.details:x.details
@@ -530,6 +763,7 @@ function display(root,portrait,records,cached,state={}){
  reset.onclick=()=>{kr='';season.value='';league.value='';personal=false;syncFeed();search.value='';team.value='';type.selectedIndex=0;active=modes[0];draw();search.focus()}
  search.oninput=draw
  function preferAvailable(){
+  term=normalize(search.value)
   const available=m=> (m===modes[0]?items:openReports.filter(r=>r.stage===m)).some(x=>byTeam(x)&&hit(x))
   if((team.value||personal||league.value)&&!available(active))active=modes.find(available)||modes[0]
  }
@@ -541,7 +775,9 @@ function display(root,portrait,records,cached,state={}){
  const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'))
  if(!document.querySelector('main .cc-title a[href="/teams/"]'))title.append(link('/teams/','구단 찾기 →'))
  const stamp=el('small',(cached?'저장된 기록 · ':'')+'자료 확인 '+records.checked.slice(0,16).replace('T',' ').replaceAll('-','.')+' 한국시간','marketStamp')
- root.replaceChildren(title,stamp,scope,favInfo,local,actions,filters,stage,board,status,help,grid,more)
+ const dates=calendar()
+ dates.open=!!state.calendar
+ root.replaceChildren(title,stamp,dates,scope,favInfo,local,actions,manual,filters,stage,board,status,help,grid,more)
  if(Object.keys(directory).length&&location.pathname.startsWith('/transfer/')){
   const details=el('details',null,'moves43'),choose=el('select'),bar=el('div',null,'dir43'),result=el('div'),summary=el('summary','구단별 영입·방출 기록')
   choose.setAttribute('aria-label','이적 내역 구단 선택')
@@ -592,9 +828,9 @@ function display(root,portrait,records,cached,state={}){
    }catch{if(order===sequence)result.textContent='이적 내역을 불러오지 못했습니다. 닫았다가 다시 열어 주세요.'}
   }
   choose.onchange=()=>{
-   const url=new URL(location.href);url.searchParams.set('squad',choose.value);history.replaceState(null,'',url.href)
+   const id=choose.value
    const value=[...team.options].find(o=>aliases.get(clean(o.value))===id)?.value
-   if(value){team.value=value;league.value='';type.selectedIndex=0;preferAvailable();draw()}
+   team.value=value||'';league.value='';type.selectedIndex=0;preferAvailable();draw()
    filter=0;loadMoves()
   }
   team.addEventListener('change',()=>{
@@ -610,46 +846,34 @@ function display(root,portrait,records,cached,state={}){
  }
 
  draw(true)
- return ()=>({active,kr,season:season.value,team:team.value,type:type.value,league:league.value,personal,search:search.value,limit})
+ return ()=>({active,kr,calendar:root.querySelector('.calendar33')?.open,season:season.value,team:team.value,type:type.value,league:league.value,personal,search:search.value,limit})
 }
 window.renderTransfers33=(root,portrait)=>{
  document.addEventListener('cc-clubs',()=>root.syncTransferClubs?.())
- const cache='cc.transfer.register.v1'
  let pending=false,previous,readState,last=0,stale=false
- const apply=(data,saved)=>{
+ const apply=(data,saved,partial=false)=>{
   if(previous&&previous.checked>data.checked)return
   const reports=currentReports(data).length
-  if(previous&&data.checked===previous.checked&&stale===saved&&previous.count===reports)return
+  if(previous&&data.checked===previous.checked&&stale===saved&&previous.count===reports&&previous.partial===partial)return
   const state=readState?.()
-  previous={checked:data.checked,count:reports}
+  previous={checked:data.checked,count:reports,partial}
   stale=saved
   readState=display(root,portrait,data,saved,state)
+  if(partial)root.querySelector('.marketStamp')?.prepend('과거 기록 일부 누락 · ')
  }
  async function refresh(force=false){
   if(pending||!force&&(document.hidden||root.closest('[hidden]')||Date.now()-last<60000))return
-  if(previous&&root.querySelector('input:focus,details[open]'))return
+  if(previous&&root.querySelector('input:focus,details[open]:not(.calendar33)'))return
   pending=true
   try{
-   const r=await fetch('/transfer/records.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
-   if(!r.ok)throw Error()
-   const data=await r.json()
-   if(!validate(data))throw Error()
-   const saved=r.headers.get('X-CC-Saved')==='1'
-   if(!saved&&(!previous||previous.checked<=data.checked)){
-    try{localStorage.setItem(cache,JSON.stringify(data))}catch{}
-   }
-   apply(data,saved)
+   const {data,saved,partial}=await loadRegister()
+   apply(data,saved,partial)
    last=Date.now()
   }catch{
    if(!previous){
-    let data
-    try{data=JSON.parse(localStorage.getItem(cache))}catch{}
-    if(validate(data))apply(data,true)
-    else{
      const retry=document.createElement('button')
      retry.type='button';retry.textContent='다시 불러오기';retry.onclick=()=>refresh(true)
      root.replaceChildren('이적 기록을 불러오지 못했어요. ',retry)
-    }
    }else{
     const stamp=root.querySelector('.marketStamp')
     if(stamp&&!stale)stamp.prepend('저장된 기록 · ')
