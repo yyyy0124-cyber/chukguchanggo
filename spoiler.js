@@ -195,7 +195,7 @@
   e.preventDefault();e.stopImmediatePropagation()
   visibleNews.add(a.href||a.textContent);scan()
  },true)
- const rows='#last-game .game,.game:has(>.score>time),#form tr[data-row],#trend43>p,.tile38,.m-row,.match47,.match26,.score24:not(.upcoming),.score26,.score48,.pick46,.event51,.cupTie,.cupPaths a,.my-next30[data-kick],.spTeamRow,.fx-game[data-kick],.cc-review,.drow46,#now34 a,.hero33,.cupMain,a.spResult'
+ const rows='#last-game .game,.game:has(>.score>time),#form tr[data-row],#trend43>p,.tile38,.m-row,.match47,.match26,.score24:not(.upcoming),.score26,.score48,.pick46,.event51,.cupTie,.cupPaths a,.my-next30[data-kick],.spTeamRow,.fx-game[data-kick],.cc-review,.drow46,#now34 a,.hero33,.cupMain,a.spResult,.tv-game'
  const targets='.pf-score>b,.score>b,tr[data-row]>td:first-of-type,.teams38>strong,.duo33>b,.duel28>b,.cc-result b,.score-info strong,.cupTie>div>b,.pick46>b,.match47>b,.match26>b,.m-row>strong,.event51>strong,.score26>b,.my-next30 strong,.spTeamRow>b,.drow46>span:last-child,.cupPaths a>span,#now34 a>b,.spResult>b'
  function mask(n,on){
   n.classList.toggle('sp-mask',on)
@@ -215,7 +215,7 @@
   const detail=n.matches('.hero33,.cupMain')
   const id=gameId(n),r=meta(id)
   const live=n.dataset.phase==='in'||n.matches('#now34 a,.playing46')||!!q('.live38,.hot47,#state44[data-kind=in]',n)||r.state==='in'&&detail
-  const cells=all(targets,n)
+  const cells=n.matches('.tv-game')?all('.tv-score',n):all(targets,n)
   const has=live||n.dataset.phase==='post'||n.matches('.score48,.cc-review,.fx-game[data-kick],.spResult')||
    [...cells].some(c=>score.test(c.textContent))||n.matches('.cupTie')&&[...cells].some(c=>/\d/.test(c.textContent))
   const kick=r.t||n.dataset.kick||n.dataset.row||q('time',n)?.dateTime||shortDay(n)

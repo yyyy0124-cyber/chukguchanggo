@@ -87,7 +87,7 @@
     for(const p of r.kr){
      const stats=r.stats.find(v=>v[1]===p[1]),opp=r.names[1-p[0]]
      const status=p[5]||'명단 대기'
-     const state=day.live(r)?'진행 중':day.waiting(r)?'확인 중':r.state==='post'?'종료':r.t.slice(11,16)
+     const state=r.state==='pre'&&!day.waiting(r)?r.t.slice(11,16):day.status(r)
      const statsLine=[status,stats?.[4]!=null?stats[4]+'분':'',stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean)
      const line=node('a',null,'drow46');line.href=day.href(k,r)
   line.dataset.kick=r.t;line.dataset.phase=r.state;line.dataset.roster=p[4]

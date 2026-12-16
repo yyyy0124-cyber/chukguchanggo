@@ -68,8 +68,10 @@
   const card=a(link(g),null,'tile38'),line=el('div',null,'head38'),sides=el('div',null,'teams38')
   card.dataset.kick=g.t
   const status=d.pens?'승부차기 '+d.pens.join('–'):d.shootout?'승부차기':d.extra?'연장 종료':'종료'
-  line.append(el('small',[g.league,g.stage].filter(Boolean).join(' · ')),el('b',score?status:pending(g)?'결과 확인 중':clock(g)))
-  sides.append(side(names[0]),el('strong',score?score.replace('-',' – '):'VS'),side(names[1]))
+  const label=g.local?window.ccDay.status(g.local):pending(g)?window.ccDay.pending(g.t):clock(g)
+  line.append(el('small',[g.league,g.stage].filter(Boolean).join(' · ')),el('b',score?status:label))
+  sides.append(side(names[0]),el('strong',score?score.replace('-',' – '):g.local?.score.join(' – ')||'VS'),side(names[1]))
+  card.dataset.phase=score?'post':g.local?.state||'pre'
   card.append(line,sides)
   const box=el('article',null,'game39')
   box.append(card)
@@ -284,12 +286,14 @@
   document.title=g.names.join(' vs ')+' · '+g.league+' | 축구창고'
   const top=el('section',null,'cupMain'),row=el('div',null,'teams38')
   top.dataset.kick=g.t
-  const local=window.ccDay?.record?.(mid)
-  const verified=local&&local.t===g.t&&local.c==='x'+g.id
-  const live=verified&&!g.score&&window.ccDay.live(local)
-  const score=g.score?g.score.replace('-',' – '):live?local.score.join(' – '):'VS'
+  const local=g.local
+  const verified=!!local
+  const score=g.score?g.score.replace('-',' – '):local?.score.join(' – ')||'VS'
+  top.dataset.phase=g.score?'post':local?.state||'pre'
   row.append(side(g.names[0]),el('strong',score),side(g.names[1]))
-  top.append(el('small',[g.league,g.stage,d.season].filter(Boolean).join(' · ')),row,el('span',date(g.t)+' '+clock(g)+' 한국시간 · '+(g.score?'종료':live?'진행 중':pending(g)?'결과 확인 중':'예정')))
+  const label=g.score?'종료':local?window.ccDay.status(local):pending(g)?window.ccDay.pending(g.t):'예정'
+  top.append(el('small',[g.league,g.stage,d.season].filter(Boolean).join(' · ')),row,el('span',date(g.t)+' '+clock(g)+' 한국시간 · '+label))
+  if(local&&local.state==='in')top.append(el('small',window.ccDay.stamp(local)))
   panel.append(top)
   const nav=el('nav',null,'cupNav')
   nav.append(a('/live/?cup='+g.id+'&view=bracket','대진표'),a('/live/?cup='+g.id+'&view=history','역대 우승'))
@@ -330,18 +334,42 @@
   }
   renderReport(report,g,rec)
  }
+ let signature=''
+ async function sync(force=false){
+  if(!Object.keys(data).length)return
+  const games=book.fixtures(data)
+  const changes=[]
+  for(const g of games){
+   const r=window.ccDay?.cupRecord?.(g.mid,g)
+   if(!r){
+    if(pending(g))changes.push([g.mid,window.ccDay?.pending(g.t)])
+    continue
+   }
+   g.local=r
+   if(r.state==='post')g.score=r.score.join('-')
+   changes.push([g.mid,r.checked,window.ccDay.status(r),r.score])
+  }
+  const sig=JSON.stringify(changes)
+  if(!force&&signature===sig)return
+  signature=sig
+  all=games
+  if(params.has('match'))await detail(params.get('match'))
+  else draw(force&&!params.has('view'))
+ }
  async function refresh(force=false){
   reload.disabled=true;note.textContent='컵대회 일정을 확인하고 있어요.'
   try{
    data=await book.load(force)
-   all=book.fixtures(data)
-   if(params.has('match'))await detail(params.get('match'))
-   else draw(!params.has('view'))
+   window.ccDay?.registerResults?.(data)
+   await sync(true)
   }catch{
    if(params.has('match'))panel.replaceChildren(el('p','경기 자료를 불러오지 못했습니다.'),a('/live/?cup=all','컵대회 목록으로'))
    else{draw();if(all.length)note.textContent+=' · 새로고침 지연'}
   }finally{reload.disabled=false}
  }
  reload.onclick=()=>refresh(true)
+ document.addEventListener('cc-day',()=>sync())
+ setInterval(()=>{if(!document.hidden)sync()},60000)
+ setInterval(()=>{if(!document.hidden&&!reload.disabled)refresh(true)},300000)
  refresh()
 })()

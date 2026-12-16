@@ -257,11 +257,13 @@
   }
  }
  // Use a registered schedule only when the match has its own working detail route.
- function scheduled(){
+ function scheduled(includeResults=false){
   const rows=[]
   for(const [key,g] of fixtures){
    const age=delta(g)
-   if(!(age>=-120&&age<=300)&&!(records[key]&&g[3]?.length&&age>=0&&age<7200))continue
+   const upcomingCup=cups.has(g[4])&&!g[3]?.length&&age>=-4320&&age<0
+   const final=g[3]?.length&&age>=0&&(includeResults||records[key]&&age<7200)
+   if(!upcomingCup&&!final&&!(age>=-120&&age<=300))continue
    const [t,a,b,result,c]=g,teams=cups.get(c),clubs=window.ccClubs30
    if(!teams&&!window.ccPulse?.games?.[key])continue
    const names=[a,b].map(id=>teams?.[id]?.[0]||clubs?.[id]?.short||clubs?.[id]?.name)

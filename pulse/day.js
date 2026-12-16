@@ -21,16 +21,45 @@
  const translate=r=>{
   const kr=r.kr.map(p=>p[5]==='교체 미출전'?[...p.slice(0,5),'벤치 미출전']:p)
   const players=new Map(r.stats.map(p=>[p[2],r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])]))
-  return {...r,kr,names:r.names.map(ko),league:r.c==='x11023'?'태국 FA컵':ko(r.league),events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||person(e[4]),players.get(e[5])||person(e[5])])}
+  const league=window.ccCupBook?.titles?.[String(r.c).replace(/^x/,'')]||(r.c==='x11023'?'태국 FA컵':ko(r.league))
+  return {...r,kr,names:r.names.map(ko),league,events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||person(e[4]),players.get(e[5])||person(e[5])])}
  }
+ const cupGames=new Map()
+ const same=(r,g)=>r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]
  const record=(k,r=api.records()[k])=>{
   if(!/^\d+$/.test(k)||!r||!['in','pre','post'].includes(r.state)||!Number.isFinite(time(r.t))||r.names?.length!==2||r.source!=='FotMob'||typeof r.u!=='string'||!r.u.endsWith('#'+k)||!r.u.startsWith('/matches/'))return
   if(![r.events,r.out,r.kr,r.stats,r.score].every(Array.isArray)||r.score.length!==(r.state==='pre'?0:2)||!r.score.every(x=>Number.isInteger(x)&&x>=0&&x<100))return
   const g=window.ccPulse?.games[k]
   if(g&&(r.t!==g[0]||r.a!==g[1]||r.b!==g[2]||r.c!==g[4]||g[3].length&&g[3].join()!=r.score.join()))return
+  const final=cupGames.get(k)
+  if(final?.state==='post'&&same(r,final.fixture)&&r.state!=='post'){
+   const changed=r.score.join()!==final.score.join()
+   r={...r,state:'post',score:final.score,scheduled:true,clock:'',clockDelayed:false,
+    ...(changed?{stats:[],events:[],complete:false}:{})}
+  }
   return translate(r)
  }
- const href=(k,r)=>'/match/?'+(r.c.startsWith('x')?'day='+k:'game='+k+(/^\d+$/.test(r.c)?'&cup='+r.c:''))
+ // A cup result can arrive before the match feed. Match the full fixture, never just a club name.
+ function registerResults(data){
+  const updated=new Map()
+  for(const g of window.ccCupBook.fixtures(data)){
+   const {mid,t,score:result,names,league}=g
+   if(!/^\d+$/.test(mid)||!Number.isFinite(time(t))||!names.every(Boolean))continue
+   if(result&&!/^\d{1,2}-\d{1,2}$/.test(result))continue
+   const [,a,b]=g.row,c='x'+g.id,score=result?result.split('-').map(Number):[]
+   const old=cupGames.get(mid)
+   if(old?.state==='post'&&!result&&same(old,[t,a,b,null,c])){updated.set(mid,old);continue}
+   updated.set(mid,{t,a,b,c,score,names,league,fixture:[t,a,b,score,c],cupUrl:g.href,
+    state:result?'post':'pre',scheduled:true,kr:[],stats:[],events:[]})
+  }
+  cupGames.clear()
+  for(const [key,row] of updated)cupGames.set(key,row)
+ }
+ function cupRecord(key,g){
+  const r=record(key),f=[g.t,g.row[1],g.row[2],null,'x'+g.id]
+  if(r&&same(r,f)&&(!g.score||r.state==='post'&&r.score.join('-')===g.score))return r
+ }
+ const href=(k,r)=>r.cupUrl||'/match/?'+(r.c.startsWith('x')?'day='+k:'game='+k+(/^\d+$/.test(r.c)?'&cup='+r.c:''))
  const all=()=>Object.keys(api.records()).map(k=>[k,record(k)]).filter(([,r])=>r)
  const displayName=(r,p)=>r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])
  const goal=e=>['득점','자책골','PK 득점'].includes(e[3])
@@ -38,7 +67,12 @@
  const live=r=>r.state==='in'&&!r.late&&!r.clockDelayed&&fresh(r)&&mins(r)>=0&&mins(r)<300&&Date.parse(r.checked)>=time(r.t)
  const waiting=r=>r.state==='in'?!live(r):r.state==='pre'&&mins(r)>=0
  const pending=t=>Date.now()>=time(t)+120*60000?'결과 확인 중':'시작 확인 중'
- const status=r=>r.state==='post'?'종료':r.state==='in'?(r.clockDelayed?'경기 시간 재확인 중':live(r)?('LIVE '+(r.clock||'')).trim():'갱신 대기'):waiting(r)?pending(r.t):r.l?'선발 확정':r.partialXI?'한 팀 선발 확인':'예정'
+ function status(r){
+  if(r.state==='post')return '종료'
+  if(r.state==='in')return r.clockDelayed?'경기 시간 재확인 중':live(r)?('LIVE '+(r.clock||'')).trim():'갱신 대기'
+  if(waiting(r))return pending(r.t)
+  return r.l?'예정 · 선발 확정':r.partialXI?'예정 · 한 팀 선발 확인':'예정'
+ }
  const stamp=r=>r.scheduled?(r.state==='post'?'대회 결과 기준':'일정 기준 · 실시간 기록 미확인'):(api.stamp?.(r.checked)||'확인 시각 미상')
  const score=r=>r.score.length?r.score.join(' – '):r.t.slice(11,16)
  const playerText=(r,p)=>{
@@ -266,19 +300,19 @@
    if(r.state!=='post'||final!==r.score.join('-'))return
   }
   const fast=window.ccLive?.active.get(key)
-  const newer=fast&&(fast.state==='post'||Date.now()-fast.stamp<100000)&&fast.state!=='pre'&&r.state!=='post'
+  const newer=fast&&preferFast(r,fast)&&fast.state!=='pre'&&(fast.state==='post'||Date.now()-fast.stamp<100000)
   const hero=$('.hero33'),digits=$('.duo33>b')
   if(!hero||!digits)return
-  if(!newer&&r.score.length)digits.textContent=score(r)
+  if(newer||r.score.length)digits.textContent=newer?fast.score:score(r)
   if(r.state!=='pre'){
    $('#expected34')?.remove()
    if(r.state==='post')$('#alarm34')?.remove()
    if(!newer&&hero.nextElementSibling?.textContent.includes('실시간 기록을 확인하지 못했습니다'))hero.nextElementSibling.hidden=true
   }
   const badge=$('#state44')
-  if(badge&&!newer){
-   badge.textContent=status(r)
-   badge.dataset.kind=waiting(r)?'wait':r.state
+  if(badge){
+   badge.textContent=newer?(fast.state==='post'?'종료':('LIVE '+(fast.time||'')).trim()):status(r)
+   badge.dataset.kind=newer?fast.state:waiting(r)?'wait':r.state
   }
   const instant=$('#instant44')
   if(instant&&!newer&&(r.state==='post'||live(r)))instant.hidden=true
@@ -364,15 +398,36 @@
    return [r.a,r.b].includes(id)||club&&r.names.some(s=>s===club.name||s===club.short)
   })
  }
- function shortlist(){
+ function preferFast(r,x){
+  if(!r)return true
+  if(r.state==='post')return false
+  if(x.state==='post')return true
+  if(x.state==='pre')return r.state==='pre'&&!!x.lineup
+  if(r.state!=='in')return true
+  if(x.stamp<Date.parse(r.checked)&&live(r))return false
+  const minute=v=>{
+   const s=String(v||'').replace(/[\s\u200e\u200f]/g,'')
+   if(s==='HT'||s==='하프타임')return 4599
+   const m=/^(\d{1,3})(?:\+(\d{1,2}))?/.exec(s)
+   return m?Number(m[1])*100+Number(m[2]||0):NaN
+  }
+  const a=minute(r.clock),b=minute(x.time)
+  if(b<a)return false
+  return !r.clockDelayed||b>a
+ }
+ function snapshot(includeResults=false){
   const merged=new Map(all())
-  for(const [key,row] of api.scheduled?.()||[]){
+  for(const [key,row] of cupGames){
+   const prior=merged.get(key)
+   if(!prior||!same(prior,row.fixture))merged.set(key,row)
+  }
+  for(const [key,row] of api.scheduled?.(includeResults)||[]){
    const prev=merged.get(key)
    if(!prev||row.state==='post'&&prev.state!=='post')merged.set(key,row)
   }
   for(const [k,x] of window.ccLive?.active||[]){
    const r=merged.get(k),g=window.ccLive?.games?.[k]||window.ccPulse?.games[k]
-   if(!g||r?.state==='post'||x.state==='pre'&&(!x.lineup||r&&r.state!=='pre'))continue
+   if(!g||r&&!same(r,g)||x.state==='pre'&&!x.lineup||!preferFast(r,x))continue
    const late=Date.now()-x.stamp>=100000&&x.state!=='post'
    if(late&&(x.state!=='in'||r&&live(r)))continue
    const names=x.names||g.slice(1,3).map(id=>ko(window.ccClubs30[id].short||window.ccClubs30[id].name))
@@ -381,8 +436,12 @@
     const stamp=/^(\d+)(?:\+(\d+))?/.exec(m)
     if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,person(who)||'',person(off)||''])
    }
-   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,scheduled:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
+   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,scheduled:false,clockDelayed:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
+  return merged
+ }
+ function shortlist(){
+  const merged=snapshot()
   // The same fixture may arrive under two ids. Keep home and away in order.
   const seen=new Map(),day=today()
   const weight=r=>(r.state==='post'?6:live(r)?4:r.state==='in'?2:0)+(r.scheduled?0:1)
@@ -401,7 +460,11 @@
   const recent=entries.filter(([,r])=>r.state==='post').sort((a,b)=>byTime(b,a))
   const delayed=entries.filter(([,r])=>waiting(r)).sort((a,b)=>byTime(b,a))
   const korean=[...on,...delayed,...next,...recent].filter(([,r])=>r.kr.length)
-  const focus=[...on,...delayed,...next.filter(([,r])=>r.l),...recent.filter(([,r])=>priority(r)===0),...next.filter(([,r])=>priority(r)===0),...korean,...next,...recent]
+  const nextCup=next.find(([key,r])=>cupGames.has(key)||['42','73','x10216'].includes(r.c))
+  const urgent=delayed.filter(([,r])=>mins(r)<120)
+  const latest=recent.find(([,r])=>priority(r)===0)
+  const focus=[...on,...urgent,...next.filter(([,r])=>r.l),...(nextCup?[nextCup]:[]),...(latest?[latest]:[]),
+    ...next.filter(([,r])=>priority(r)===0),...korean,...next,...delayed,...recent]
   const unique=[...new Map(focus).entries()]
   return {on,next,recent,waiting:delayed,korean,unique}
  }
@@ -420,14 +483,14 @@
   }
   teams.append(team(r.names[0]),node('strong','',score(r)),team(r.names[1]))
   a.append(title,teams)
-  if(live(r)||waiting(r)||r.scheduled){
+  if(live(r)||waiting(r)||r.scheduled&&r.state!=='pre'){
    a.append(node('small','stale44',stamp(r)))
   }
   if(r.kr.length)a.append(node('div','who38',r.kr.map(p=>playerText(r,p)).join(' · ')))
   return a
  }
  function feed(place,sets,labels){
-  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),r.kr,r.checked,r.scheduled])))
+  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),r.kr,r.checked,r.scheduled,r.cupUrl])))
   if(place._key===key)return
   place._key=key
   const active=place.querySelector('[aria-pressed=true]')
@@ -469,7 +532,7 @@
    const picks=[...new Map([...pinned,...unique])].slice(0,3)
    if(!picks.length){top.remove();$('#board38')?.remove();$('#korean38')?.remove();return}
    if(picks.length===3&&!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length&&!live(picks[2][1])&&!waiting.length)picks[2]=korean[0]
-   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+r.kr.join()+stamp(r)).join()+'-'+on.length+'-'+pinned.length
+   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
    if(signature!==top._key){
     top._key=signature
     const heading=node('div','head38'),go=node('a','jump38','실시간 경기 →')
@@ -516,7 +579,25 @@
   }
   detail();lists()
  }
- window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,snapshot,preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ let cupCheck=0
+ function checkCups(){
+  const book=window.ccCupBook
+  if(!book||document.hidden||Date.now()-cupCheck<300000||$('#domesticCups'))return
+  const needed=$('#tv,#scores24,#hub39[data-mode="live"]')||Object.values(api.records()).some(r=>r?.state&&r.state!=='post'&&book.ids.includes(r.c?.slice(1))&&mins(r)>=0&&mins(r)<7200)
+  if(!needed)return
+  const force=!!cupCheck
+  cupCheck=Date.now()
+  book.load(force).then(data=>{
+   registerResults(data)
+   document.dispatchEvent(new Event('cc-day'))
+  }).catch(()=>{})
+ }
+ document.addEventListener('cc-day',checkCups)
+ document.addEventListener('visibilitychange',checkCups)
+ document.addEventListener('DOMContentLoaded',checkCups)
+ api.ready.then(checkCups)
+ setInterval(checkCups,60000)
  document.addEventListener('cc-day',render)
  document.addEventListener('cc-fixtures67',lists)
  for(const event of ['cc-favorites','cc-clubs'])document.addEventListener(event,lists)

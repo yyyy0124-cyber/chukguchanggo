@@ -20,7 +20,7 @@
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const kst=t=>Date.parse(t+':00+09:00')
  const board=document.getElementById('match-centre')
- const browse=!!(board||document.getElementById('hub39'))
+ const browse=!!(board||document.getElementById('hub39')||document.getElementById('tv'))
  const ko=v=>window.ccPlayerName?.(v)||v
  const clock=t=>{const m=/^(\d+)(?:\+(\d+))?/.exec(t);return m?Number(m[1])*100+Number(m[2]||0):-1}
  function enrich(x,d,g){
@@ -63,7 +63,7 @@
  }
  const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
  function notices(){
-  const list=[...active].filter(([,v])=>v.state==='in'&&Date.now()-v.stamp<100000)
+  const list=[...active].filter(([k,v])=>v.state==='in'&&Date.now()-v.stamp<100000&&window.ccDay?.preferFast?.(window.ccDay.record(k),v)!==false)
   area.hidden=!list.length
   if(list.length)area.innerHTML='<div class="pulse34"><b>● LIVE</b> 진행 중인 경기</div>'+list.map(([k,v])=>{
    const [,a,b,,code]=games[k]
@@ -77,6 +77,7 @@
   if(x.state==='in'&&(elapsed<0||elapsed>=300*60000))return
   const interested=detail?.key===key||alerts()[key]
   const previous=active.get(key)
+  if(previous?.state==='in'&&x.state==='in'&&window.ccDay?.preferFast?.({state:'in',clock:previous.time},x)===false)return
   if(previous?.lineup&&previous.state==='pre'&&x.state==='pre')x.lineup=previous.lineup
   if(previous?.state==='in'&&x.state==='in'&&x.score===previous.score&&previous.summaryAt&&Date.now()-previous.summaryAt<100000){
    x.log=x.log.concat(previous.log.filter(v=>v[1]==='교체')).sort((a,b)=>clock(a[0])-clock(b[0]));x.stats=previous.stats;x.lineup=previous.lineup;x.summaryAt=previous.summaryAt
@@ -134,10 +135,11 @@
  let busy=false,retryCups=false,detail
  function paint(key,x){
   if(detail?.key!==key||window.ccLineups?.records()?.[key]?.state==='post')return
+  if(window.ccDay?.preferFast?.(window.ccDay.record(key),x)===false)return
   const {box,game:g}=detail
   const live=x.state==='in',ended=x.state==='post'
   const waiting=x.state==='pre'&&Date.now()>=kst(g[0])
-  const label=waiting?(window.ccDay?.pending(g[0])||'확인 중'):x.lineup?'선발 확정':'예정'
+  const label=waiting?(window.ccDay?.pending(g[0])||'확인 중'):x.lineup?'예정 · 선발 확정':'예정'
   if(live||ended){
    document.querySelector('.local46')?.remove()
    document.querySelector('#alarm34 a')?.remove()
@@ -192,7 +194,7 @@
      const badge=document.getElementById('state44')
      const prev=window.ccLineups?.records()?.[detail.key]
      if(badge){
-      badge.textContent=prev?.state==='in'||x?.state==='in'?'갱신 대기':window.ccDay?.pending(detail.game[0])||'확인 중'
+      badge.textContent=prev?.clockDelayed?'경기 시간 재확인 중':prev?.state==='in'||x?.state==='in'?'갱신 대기':window.ccDay?.pending(detail.game[0])||'확인 중'
       badge.dataset.kind='wait'
      }
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'

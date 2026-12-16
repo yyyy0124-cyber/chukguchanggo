@@ -170,4 +170,93 @@ with sync_playwright() as pw:
     assert '22명' in p.inner_text('.link37') and 'LIVE' in p.inner_text('#state44')
     assert not errors,errors
     print('Partial XI, clock regression protection and complete squad recovery passed')
+
+    # Use the same match, plus a simultaneous fixture with a player calendar key.
+    extra='980006705'
+    pro=dict(row,a='474525',b='9906',c='x138',names=['아로사','아틀레티코'],kr=[player],
+             u=url.replace(key,extra),state='in',score=[0,1],clock='5′',checked='2030-04-03T10:05:00Z')
+    feed[extra]=pro
+    feed[key]=dict(row,state='in',score=[1,0],clock='5′',checked=pro['checked'])
+    tv=dict(players={'lee-kang-in':'9906'},teams={'9906':['아틀레티코','atletico']},leagues={'223':'J1리그'},events={
+        key:[t,'6582','8699','223','','감바 오사카 vs 가시와 레이솔',match],
+        'pabc':[t,'9906','','국왕컵','','아로사 vs 아틀레티코','/match/?player=lee-kang-in&date=2030-04-03'],
+        'pother':[t,'9906','','국왕컵','','다른 구단 vs 아틀레티코','/match/?player=lee-kang-in&date=2030-04-03'],
+        'punknown':[t,'9906','','국왕컵','','아로사 vs 아틀레티코','/match/?player=other&date=2030-04-03']})
+    p.route('**/teams/data41/subscriptions/index.json*',lambda r:r.fulfill(json=tv))
+    clear()
+    visit('/watch/')
+    game=p.locator('[data-event="'+key+'"]')
+    game.wait_for()
+    assert 'LIVE 5′' in game.inner_text() and '1 – 0' in game.inner_text()
+    assert '0 – 1' in p.inner_text('[data-event=pabc]')
+    for event in ['pother','punknown']:
+        assert '시작 확인 중' in p.inner_text('[data-event='+event+']')
+    advance(20)
+    assert '갱신 대기' in game.inner_text() and '19:05' in game.inner_text()
+    advance(20)
+    feed[key]=dict(feed[key],clockDelayed=True,checked='2030-04-03T10:20:00Z')
+    refresh()
+    assert '재확인 중' in game.inner_text() and 'LIVE' not in game.inner_text()
+    def fast(clock):
+        p.evaluate("""([k,time])=>{
+            ccLive.active.set(k,{state:'in',time,score:'2 – 0',stamp:Date.now(),names:['감바','가시와'],league:'J1리그'})
+            document.dispatchEvent(new Event('cc-live-tick'))
+        }""",[key,clock])
+    fast('4′')
+    assert '1 – 0' in game.inner_text() and '재확인 중' in game.inner_text()
+    fast('20′')
+    assert '2 – 0' in game.inner_text() and 'LIVE 20′' in game.inner_text()
+    advance(130)
+    feed[key]=final
+    refresh()
+    fast('90′')
+    assert '종료' in game.inner_text() and '2 – 1' in game.inner_text()
+    assert '결과 확인 중' in p.inner_text('[data-event=pother]')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.evaluate("localStorage.setItem('cc.spoiler.v1',JSON.stringify({on:true,hours:0}))")
+    visit('/watch/')
+    game.locator('.tv-score.sp-mask').wait_for(state='attached')
+    assert not game.locator('.tv-score').is_visible()
+    p.evaluate("localStorage.removeItem('cc.spoiler.v1')")
+    print('Broadcast results, player calendar identity, late clocks, finality and spoiler protection passed')
+
+    domestic={'138':dict(teams={'474525':['아로사',None],'9906':['아틀레티코',None]},
+        games=[[t,'474525','9906','',extra,'16',pro['u']]],season='2030',checked=pro['checked'])}
+    p.route('**/teams/data41/domestic.json*',lambda r:r.fulfill(json=domestic))
+    clear()
+    visit('/live/?cup=138&match='+extra)
+    hero=p.locator('.cupMain')
+    hero.wait_for()
+    assert 'LIVE 5′' in hero.inner_text() and '0 – 1' in hero.inner_text()
+    advance(130)
+    feed[extra]=dict(pro,state='post',score=[0,3],checked=final['checked'])
+    refresh()
+    assert '종료' in hero.inner_text() and '0 – 3' in hero.inner_text()
+    # The cup book sometimes finishes first. Keep the same final score on all surfaces.
+    domestic['138']['games'][0][3]='0-3'
+    feed[extra]=pro
+    for path,selector in [('/players/today/','#games39 .tile38'),('/match/?day='+extra,'.hero33'),('/watch/','[data-event=pabc]'),('/','#top38 .tile38')]:
+        clear()
+        visit(path)
+        target=p.locator(selector).filter(has_text='아로사').first
+        target.get_by_text('0 – 3',exact=True).wait_for()
+        assert '종료' in target.inner_text(),path
+    assert not errors,errors
+    print('Cup detail and cross-page results stay in sync regardless of feed order')
+    upcoming='980006706'
+    domestic['138']['games'].append(['2030-04-04T03:00','9906','474525','',upcoming,'16',url.replace(key,upcoming)])
+    clear()
+    visit('/')
+    tile=p.locator('#top38 .tile38[href*="match='+upcoming+'"]')
+    tile.wait_for()
+    assert '04.04 · 예정' in tile.inner_text() and '03:00' in tile.inner_text()
+    assert '스페인 국왕컵' in tile.inner_text() and '종료' not in tile.inner_text()
+    tile.click()
+    hero.wait_for()
+    assert '03:00 한국시간 · 예정' in hero.inner_text()
+    advance(480)
+    p.evaluate("document.dispatchEvent(new Event('cc-day'))")
+    assert '시작 확인 중' in hero.inner_text() and '예정' not in hero.inner_text()
+    assert not errors,errors
+    print('Upcoming domestic cup appears on home, opens the correct detail and expires at kickoff')
     browser.close()

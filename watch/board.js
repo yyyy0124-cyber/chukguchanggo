@@ -59,16 +59,66 @@
   provider.value='';status.value=type;mine.setAttribute('aria-pressed','false');change(mode)
  }
  get('reset').onclick=()=>reset()
- function card(game,now){
+ // Some overseas fixtures have a player calendar key instead of a match ID.
+ function findRecord(id,records){
+  const [t,a,b,,,title,url]=data.events[id]
+  const team=(tid,value)=>tid===value||!!value&&data.teams[tid]?.[1]===value
+  if(/^\d+$/.test(id)){
+   const r=records.get(id)
+   if(r&&r.t===t&&team(a,r.a)&&team(b,r.b))return [id,r]
+   return []
+  }
+  const player=new URL(url,location.origin).searchParams.get('player')
+  if(!player||!a||b)return []
+  const hits=[]
+  for(const [key,r] of records){
+   if(r.t!==t)continue
+   const side=r.kr.find(p=>p[4]===player||p[4]==='atlas/'+player)?.[0]
+   if((side===0||side===1)&&team(a,side?r.b:r.a)&&
+     api.title(title).split(' vs ')[1-side]===api.title(r.names.join(' vs ')).split(' vs ')[1-side])hits.push([key,r])
+  }
+  return hits.length===1?hits[0]:[]
+ }
+ function paintResults(){
+  if(!data)return
+  const day=window.ccDay,records=day?.snapshot?.(true)||new Map()
+  for(const row of out.querySelectorAll('.tv-game')){
+   const id=row.dataset.event
+   const [key,r]=findRecord(id,records)
+   const t=row.dataset.kick,started=Date.now()>=api.kick(t)
+   const phase=r?.state||'pre'
+   const label=r?day.status(r):started?(day?.pending(t)||'경기 확인 중'):'예정'
+   const result=r?.score.length===2?r.score.join(' – '):''
+   const stamp=r&&(phase==='in'||day.waiting(r))?day.stamp(r):''
+   const signature=JSON.stringify([key,phase,label,result,stamp])
+   if(row._result===signature)continue
+   row._result=signature
+   row.dataset.matchId=key||id
+   row.dataset.phase=phase
+   row.dataset.roster=r?.kr.map(p=>p[4]).join(' ')||''
+   const state=row.querySelector('.tv-phase')
+   state.textContent=label
+   state.classList.toggle('is-live',!!r&&day.live(r))
+   const score=row.querySelector('.tv-score')
+   score.textContent=result
+   score.hidden=!result
+   const info=row.querySelector('.tv-checked')
+   info.textContent=stamp
+   info.hidden=!stamp
+  }
+ }
+ function card(game){
   const {info,t,url,league}=game,title=api.title(game.title)
   const row=el('article','tv-game')
   row.dataset.status=info.type
   const clock=el('time','',t.slice(11))
   clock.dateTime=t+':00+09:00'
-  if(game.time<=now)clock.append(el('small','','시작 시각 경과'))
+  row.dataset.event=game.id
+  row.dataset.kick=t
+  clock.append(el('small','tv-phase'),el('b','tv-score'))
   const body=el('div','tv-body')
   const players=info.names.length?' · '+info.names.join(' · '):''
-  body.append(el('small','',league+players),link(url,title,'tv-teams'))
+  body.append(el('small','',league+players),link(url,title,'tv-teams'),el('small','tv-checked'))
   const line=el('div','tv-line')
   line.append(el('span','tv-tag',info.withdrawn?'중계 편성 취소':api.labels[info.type]))
   if(info.name)line.append(el('b','',info.name))
@@ -127,7 +177,7 @@
      if(view==='week'||view==='night')parent.append(el('h3','tv-day',pretty(day)))
      group=el('div','tv-group');parent.append(group)
     }
-    group.append(card(g,now))
+    group.append(card(g))
    }
   }
   // Keep recent kickoffs accessible without guessing a live result or final whistle.
@@ -141,6 +191,7 @@
    list.append(past)
   }else appendGames(list,games)
   out.replaceChildren(list)
+  paintResults()
  }
  async function refresh(){
   if(busy)return
@@ -170,6 +221,7 @@
   if(guide)render()
   if(Date.now()-last>300000)refresh()
  }
+ for(const event of ['cc-day','cc-live-tick','cc-fixtures67'])document.addEventListener(event,paintResults)
  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))render()})
  addEventListener('online',refresh)
  addEventListener('popstate',restore)
