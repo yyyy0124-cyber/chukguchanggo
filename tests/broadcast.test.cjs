@@ -45,3 +45,28 @@ test('Cup listings are estimates and expire on a time change without inheriting 
  d.events['6532337'][0]='2026-12-18T05:30'
  assert.equal(api.compile(d,rules,[]).get('6532337').type,'unknown')
 })
+test('A second provider matches only a unique kickoff and ordered pairing',()=>{
+ const t='2026-12-18T05:00',d=make({internal:event(t)})
+ assert.equal(api.resolve(d,'other',t,'홈 vs 원정'),'internal')
+ assert.equal(api.resolve(d,'other',t,'원정 vs 홈','x'),undefined)
+ assert.equal(api.resolve(d,'other','2026-12-18T05:15','홈 vs 원정'),undefined)
+ d.events.duplicate=event(t)
+ assert.equal(api.resolve(d,null,t,'홈 vs 원정'),undefined)
+ assert.equal(api.resolve(d,'internal',t,'홈 vs 원정'),'internal')
+})
+test('Withdrawals take priority over previous player evidence and competition rights',()=>{
+ const t='2026-12-20T02:00',d=make({k:event(t)})
+ const broadcast={type:'official',name:'SPOTV NOW',url:'https://www.spotv.net/news/'}
+ const player={id:'x',name:'홍',fixtures:[{key:'k',kickoff:t+':00+09:00',broadcast}]}
+ const info=api.compile(d,{...rules,matches:{k:[t,'withdrawn']}},[player]).get('k')
+ assert.equal(api.description(info),'중계 편성 취소')
+ assert.equal(info.target,undefined)
+ d.events.k[4]='cancelled'
+ assert.equal(api.compile(d,rules,[player]).has('k'),false)
+})
+test('Countdown rolls over at kickoff without announcing a live result',()=>{
+ const now=at('2026-12-31T23:59')
+ assert.equal(api.countdown(now+86401000,now),'시작까지 1일 00:00:01')
+ assert.equal(api.countdown(now+1,now),'시작까지 00:00:01')
+ for(const t of [now,now-1,NaN])assert.equal(api.countdown(t,now),'')
+})

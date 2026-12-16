@@ -137,7 +137,7 @@
     btn.className='cal-tv'
     info.append(btn)
     if(savedTV)info.append(el('small','','저장된 중계 정보'))
-   }else if(channel)info.append(el('small','','중계 미확인'))
+   }else if(channel)info.append(el('small','',tv.description(channel)))
   }
   box.append(clock,info)
   const prior=alarms.read()[row.id]
@@ -229,7 +229,7 @@
     }
    }).catch(()=>{})
    broadcasts=new Map()
-   data=next;alarms.apply(data)
+   data=next;alarms.apply(data);alarms.tick()
    rows=result.rows;mine=result.subscribed
    const ids=new Set(rows.map(x=>x.id))
    changes=data.history.filter(h=>ids.has(h[0])).reverse()

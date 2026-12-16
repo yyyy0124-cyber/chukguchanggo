@@ -25,8 +25,8 @@ gtag('config','G-TKC505GRGB');
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "오늘의 축구 중계 | 국내 방송사와 새벽 경기 일정 · 축구창고", "description": "오늘과 내일 새벽 축구 중계를 한국시간으로 확인하세요. 해외파와 주요 리그·컵대회 경기를 플랫폼별로 찾고 공식 편성표에서 확인할 수 있어요.", "url": "https://chukguchanggo.com/watch/", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "url": "https://chukguchanggo.com/", "name": "축구창고"}}</script>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/watch/board.css?v=1">
-<script defer src="/pulse/broadcast.js?v=1"></script>
-<script defer src="/watch/board.js?v=1"></script>
+<link rel="stylesheet" href="/watch/match.css?v=1"><script defer src="/pulse/remind.js?v=1"></script><script defer src="/pulse/broadcast.js?v=2"></script><script defer src="/watch/match.js?v=1"></script>
+<script defer src="/watch/board.js?v=2"></script>
 </head><body class="cc-site cc-sub">
 <a class="skip55" href="#tv">본문으로 건너뛰기</a><header id="cc-head"><div class="topbar">
   <a href="/" class="logo" aria-label="축구창고 홈"><img src="/logo-clear.png" width="624" height="168" alt="축구창고"></a>
@@ -53,7 +53,7 @@ gtag('config','G-TKC505GRGB');
 <div class="tv-fields"><select id="tv-provider" aria-label="중계 플랫폼"><option value="">모든 플랫폼</option></select>
 <select id="tv-status" aria-label="편성 상태"><option value="">모든 상태</option><option value="official">중계 확정</option><option value="guide">중계 예상</option><option value="league">대회 중계사</option><option value="unknown">중계 미확인</option></select>
 <button type="button" id="tv-mine" aria-pressed="false">☆ 관심 경기</button></div>
-</section>
+<div id="tv-lead"></div></section>
 <section aria-label="중계 경기 목록"><div class="tv-caption"><h2 id="tv-when">오늘</h2><button type="button" id="tv-reset">초기화</button></div>
 <p role="status" id="tv-count">일정을 불러오고 있어요.</p><div id="tv-warn"></div><div id="tv-results"></div></section>
 <details class="tv-info"><summary>중계 정보는 어떻게 확인하나요?</summary>

@@ -16,13 +16,16 @@
  const profile=id=>'/players/'+(/^\d+$/.test(id)?'atlas/':'')+id+'/'
  const broadcast=r=>typeof r.broadcast==='string'?r.broadcast:r.broadcast?.name?
   ({official:'중계 확인 · ',league:'리그 중계사 · ',guide:'예상 중계 · '}[r.broadcast.type]||'중계 정보 · ')+r.broadcast.name:''
+ const recordLabel=r=>broadcast(r)?'<span class="record-tv">'+esc(broadcast(r))+'</span>':esc(r.status||'')
  let selected
  const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
  const layout=(l,t,x,y,score,venue,matchId)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
-  main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(window.ccKo44?.(venue)||venue):'')+'</small></article>'
+  main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(venue==='Stadio Giuseppe Meazza'?'주세페 메아차 스타디움':window.ccKo44?.(venue)||venue):'')+'</small></article>'
   const hero=main.querySelector('.hero33')
   hero.dataset.kick=t
+  hero.dataset.pair=x[1]+' vs '+y[1]
+  hero.dataset.phase=score==='VS'?'pre':'post'
   if(matchId)hero.dataset.matchId=matchId
   if(selected)hero.dataset.roster=selected.id
   if(score==='VS'&&t.length>=16){
@@ -93,7 +96,7 @@
    const idParam=params.get('player'),when=params.get('date')
    if(!/^(?:[a-z-]+|\d+)$/.test(idParam)||!/^\d{4}-\d{2}-\d{2}$/.test(when))throw Error()
    const atlas=/^\d+$/.test(idParam)
-   const ps=atlas?await window.ccExtraPlayers40():(await fetchData('/players/overseas.json')).players
+   const ps=atlas?await window.ccExtraPlayers40():(window.ccPlayers44?await window.ccPlayers44('overseas'):(await fetchData('/players/overseas.json')).players)
    player=ps.find(p=>p.id===idParam)
    if(!player)throw Error()
    selected=player
@@ -117,8 +120,8 @@
     if(away)sides.reverse()
     layout(record.competition||player.league,record.kickoff||when,...sides,record.score||'VS',record.score?'소속팀 점수 먼저':record.venue||'한국시간')
     const who='<a href="'+profile(player.id)+'">'+esc(player.name)+' · 선수 기록 →</a>'
-    main.insertAdjacentHTML('beforeend',block('경기 정보','<p>'+who+'</p><p>'+esc(broadcast(record)||record.status||'중계 미확인')+(record.minutes!=null?' · '+esc(record.minutes)+'분':'')+(record.rating?' · 평점 '+esc(record.rating):'')+'</p>'+url(record.source||player.form?.source,'원문 보기')))
-    const prior=(player.form?.games||[]).filter(g=>g.date<when).map(g=>[g.date,g.opponent,...g.score.split(/\s*[–:-]\s*/).map(Number)]).filter(g=>g.length===4&&g.slice(2).every(Number.isInteger))
+    main.insertAdjacentHTML('beforeend',block('경기 정보','<p>'+who+'</p><p>'+recordLabel(record)+(record.minutes!=null?' · '+esc(record.minutes)+'분':'')+(record.rating?' · 평점 '+esc(record.rating):'')+'</p>'+url(record.source||player.form?.source,'원문 보기')))
+    const prior=(player.form?.games||[]).filter(g=>g.date<when).map(g=>[g.date,window.ccKo44?.(g.opponent)||g.opponent,...g.score.split(/\s*[–:-]\s*/).map(Number)]).filter(g=>g.length===4&&g.slice(2).every(Number.isInteger))
     if(prior.length)main.insertAdjacentHTML('beforeend',block('경기 전 소속팀 기록',form(prior)))
     main.insertAdjacentHTML('beforeend',links)
     return
@@ -139,7 +142,7 @@
   layout(league,t,[a,home.name],[b,away.name],done?score.join(' – '):'VS',detail.venue,key)
   if(done)window.ccCard40?.(main.querySelector('.hero33'),{kind:'경기 결과',title:home.name,other:away.name,sub:league,big:score.join(' – '),day:t.slice(0,10),line:'경기 종료'})
   let content=''
-  if(player)content+='<div class="note33"><a href="'+profile(player.id)+'">'+esc(player.name)+' 기록 →</a>　'+esc(broadcast(record)||record.status||'')+'</div>'
+  if(player)content+='<div class="note33"><a href="'+profile(player.id)+'">'+esc(player.name)+' 기록 →</a>　'+recordLabel(record)+'</div>'
   const panels=[]
   const stats=Object.entries(detail.s||{}).map(([name,[x,y]])=>{
    const pct=(Number(x)+Number(y))?Number(x)/(Number(x)+Number(y))*100:50

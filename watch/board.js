@@ -70,7 +70,7 @@
   const players=info.names.length?' · '+info.names.join(' · '):''
   body.append(el('small','',league+players),link(url,title,'tv-teams'))
   const line=el('div','tv-line')
-  line.append(el('span','tv-tag',api.labels[info.type]))
+  line.append(el('span','tv-tag',info.withdrawn?'중계 편성 취소':api.labels[info.type]))
   if(info.name){
    line.append(el('b','',info.name))
    const proof=link(info.source,'출처 ↗','tv-proof')
@@ -84,6 +84,7 @@
    go.setAttribute('aria-label',title+' · '+info.name+' 열기')
    row.append(go)
   }
+  if(window.ccMatchTV)row.append(window.ccMatchTV.actions(game))
   return row
  }
  function render(){
@@ -143,7 +144,14 @@
   try{
    const fresh=await api.json('/teams/data41/subscriptions/index.json')
    const result=await api.load(fresh)
+   const open=document.querySelector('.broadcast-share')
+   if(open){
+    const id=open.dataset.match
+    if(data?.events[id]?.[0]!==fresh.events[id]?.[0]||JSON.stringify(guide?.get(id))!==JSON.stringify(result.guide.get(id)))open.close?.()
+   }
    data=fresh;guide=result.guide
+   window.ccKickoff?.apply(data)
+   window.ccKickoff?.tick()
    get('warn').replaceChildren()
    if(result.saved||fresh.saved)get('warn').append(el('p','','저장된 일정을 표시하고 있어요. 연결이 복구되면 편성을 다시 확인해 주세요.'),action('다시 확인',refresh))
    else if(result.partial)get('warn').append(el('p','','일부 중계 자료를 받을 수 없어 확인한 정보만 표시해요.'),action('다시 확인',refresh))
