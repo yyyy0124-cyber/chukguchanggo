@@ -4,39 +4,127 @@
  function topic(title){return !!news.transferStage(title)}
  function select(items,now=Date.now()){
   const urls=new Set(),titles=new Set();
-  return items.map(n=>({...n,t:String(n.t||n.title||'').trim(),l:n.l||n.link||'',d:Number(n.d)||0})).filter(n=>news?.football(n)&&topic(n.t)&&/^https?:\/\//i.test(n.l)&&n.d>=now-7*86400000&&n.d<=now+300000).sort((a,b)=>b.d-a.d).filter(n=>{
+  return items.map(n=>({...n,t:String(n.t||n.title||'').trim(),l:n.l||n.link||'',d:Number(n.d)||0})).filter(n=>news?.football(n)&&topic(n.t)&&news.validLink(n.l)&&/^https:/i.test(n.l)&&n.d>=now-7*86400000&&n.d<=now+300000).sort((a,b)=>b.d-a.d).filter(n=>{
    const u=new URL(n.l);u.hash='';['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>u.searchParams.delete(k));
    const key=news.headline(n.t)+'|'+news.transferStage(n.t);if(urls.has(u.href)||titles.has(key))return false;urls.add(u.href);titles.add(key);return true;
   });
  }
- const api={topic,select};if(typeof module==='object'&&module.exports){module.exports=api;return;}root.SGTransferNews=api;
- const view=document.querySelector('[data-view="transfer"]');if(!view)return;
- view.classList.add('transfer-news-only');
- const heading=view.querySelector('.edition-heading');heading.querySelector('p').textContent='선수 이적·임대·재계약 소식';
- const section=document.createElement('section');section.id='transfer-news-section';section.innerHTML='<p class="note">최근 7일 · 이적 단계는 기사 제목을 기준으로 나눴어요. 최종 결과는 구단 공식 발표를 확인하세요.</p><ul class="plist" id="transfer-news-list"></ul>';view.append(section);
- let archive=[],players=[],wire=[]
- root.ccData55?.wire().then(data=>{
-   const deny=root.ccData55.unavailable(data)
-   wire=(data?.rows||[]).filter(r=>!deny.has(r[3])&&news.validLink(r[3])&&topic(r[2]))
-     .map(([,date,t,l,src,,d])=>({t,l,src,d}))
-   render()
- }).catch(()=>{})
- // A report remains a report, regardless of the wording of its headline.
- const backup={t:'안토니오 누사 영입설, 아스널에 이어 PSG도 관심',d:Date.parse('2026-12-14T23:32:00Z'),src:'스카이스포츠',l:'https://www.skysports.com/football/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk'};
- document.addEventListener('cc-home-players',e=>{
-   players=e.detail.flatMap(p=>(p.news||[]).filter(n=>news?.football(n)).map(n=>({t:n.title,l:n.url,d:Date.parse(n.date+'T00:00:00+09:00'),day:n.date,src:n.source})))
-   render()
- })
-
- function render(){
-  const rows=select([...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[]),...wire,...archive,...players,backup]);
-  const box=document.getElementById('transfer-news-list');box.replaceChildren();
-  box.dataset.count=rows.length;
-  if(!rows.length){const li=document.createElement('li');li.textContent='현재 불러온 기사 중 조건에 맞는 최근 이적 소식이 없습니다.';box.append(li);return;}
-  rows.forEach(n=>{const li=document.createElement('li');li.className='intl-news-row';const meta=document.createElement('div');meta.className='intl-news-meta';meta.textContent=news.transferStage(n.t)+' · '+root.ccNewsSource(n.src||n.tag||new URL(n.l).hostname)+' · '+(n.day||new Date(n.d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 한국시간');const a=document.createElement('a');a.href=n.l;a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=window.ccNewsTitle(n.t);a.append(b);li.append(meta,a);box.append(li);});
+ function extract(data){
+  const deny=new Set()
+  for(const r of data.rows)if(r[7]?.miss>=2)deny.add(r[3])
+  for(const [url,status] of Object.entries(data.direct||{}))if(status.miss>=2)deny.add(url)
+  const wire=data.rows.filter(r=>!deny.has(r[3])&&topic(r[2])).map(([,date,t,l,src,,d])=>({t,l,src,d}))
+  return {deny,wire}
  }
- const previous=root.mixHomeNews;root.mixHomeNews=function(){const result=previous.apply(this,arguments);render();return result;};
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
- setInterval(render,3600000)
- document.addEventListener('sg-news-archive',e=>{archive=e.detail||[];render();});render();
+ const api={topic,select,extract}
+ if(typeof module==='object'&&module.exports){module.exports=api;return}
+ root.SGTransferNews=api
+ const view=document.querySelector('[data-view="transfer"]')
+ const standalone=document.getElementById('transfer-news-section')
+ if(!view&&!standalone)return
+ const make=(tag,cls,text)=>{
+  const n=document.createElement(tag)
+  if(cls)n.className=cls
+  if(text)n.textContent=text
+  return n
+ }
+ const section=standalone||make('section')
+ if(view){
+  view.classList.add('transfer-news-only')
+  view.querySelector('.edition-heading p').textContent='선수 이적·임대·재계약 소식'
+  section.id='transfer-news-section'
+  view.append(section)
+ }
+ const panel=make('section','reports26')
+ panel.id='transfer-news-panel'
+ const head=make('div','transferHead'),heading=make('h2','','최신 이적 소식')
+ const refresh=make('button','','새로고침'),more=make('button','moreNews')
+ for(const b of [refresh,more])b.type='button'
+ const info=make('div','transferTime','최근 7일 · 기사를 확인하고 있어요.')
+ info.setAttribute('role','status')
+ const box=make('ul','plist')
+ box.id='transfer-news-list'
+ more.setAttribute('aria-controls',box.id)
+ head.append(heading,refresh)
+ panel.append(head,info,box,more)
+ section.append(panel)
+ let archive=[],players=[],wire=[],deny=new Set(),last=0,lastOK=0,snapshot=0,busy=false,limit=2,saved=false
+ function render(){
+  const now=Date.now()
+  const items=[...wire,...archive,...players,...(root.HOME_INTL||[]),...(root.HOME_KR||[]),...(root.HOME_NT||[])]
+  const rows=select(items.filter(n=>n&&!deny.has(n.l||n.link)),now)
+  const time=lastOK?root.ccData55.clock(lastOK)+' 한국시간':''
+  const delayed=saved||!lastOK||now-lastOK>90*60000
+  info.textContent='최근 7일 · '+rows.length+'건'+(time?' · '+(delayed?'저장본 ':'수집 ')+time:busy?' · 확인 중':' · 수집 시각 미확인')
+  const frag=document.createDocumentFragment()
+  for(const n of rows.slice(0,limit)){
+   const li=make('li','intl-news-row')
+   const stage=news.transferStage(n.t)
+   const label=stage==='확정 보도'?'언론의 확정 보도':stage
+   const source=news.publisher(n.src||n.tag||new URL(n.l).hostname)
+   const date=n.day||root.ccData55.clock(n.d)
+   const meta=make('div','intl-news-meta',label+' · '+source+' · '+date)
+   const a=make('a')
+   a.href=n.l;a.target='_blank';a.rel='noopener noreferrer'
+   a.append(make('b','',root.ccNewsTitle?.(n.t)||news.koreanTitle(n.t)))
+   li.append(meta,a);frag.append(li)
+  }
+  if(!rows.length)frag.append(make('li','',busy?'새 기사를 확인하고 있어요.':'최근 7일간 확인된 이적 기사가 없습니다.'))
+  box.dataset.count=rows.length
+  box.replaceChildren(frag)
+  more.hidden=rows.length<=2
+  more.textContent=limit>=rows.length?'기사 접기':'이적 소식 '+Math.min(8,rows.length-limit)+'건 더 보기'
+ }
+ more.onclick=()=>{
+  limit=limit>=Number(box.dataset.count)?2:limit+8
+  render()
+  if(limit===2)panel.scrollIntoView({block:'start'})
+ }
+ function visible(){return !document.hidden&&(!view||!view.hidden)}
+ async function update(force=false){
+  if(busy||!visible()||(!force&&Date.now()-last<60000))return
+  busy=true;refresh.disabled=true;refresh.textContent='확인 중'
+  try{
+   let data=await root.ccData55.wire()
+   if(!data||Date.now()-data.at>90*60000){
+    try{
+     const r=await fetch('/news/wire.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})
+     const alt=r.ok&&await r.json()
+     if(alt?.version===1&&Array.isArray(alt.rows)&&Number.isFinite(alt.at)&&alt.at>Date.now()-7*86400000&&alt.at<=Date.now()+300000&&(!data||alt.at>data.at))data=alt
+    }catch{}
+   }
+   if(!data)throw Error()
+   const next=extract(data)
+   if(data.at>=snapshot){
+    snapshot=data.at
+    deny=next.deny;wire=next.wire
+    const sources=[data.sources?.market,data.sources?.market_kr].filter(Boolean)
+    lastOK=Math.max(0,...sources.map(x=>x.lastOK||0))
+    saved=!sources.length||sources.some(x=>!x.ok)
+   }
+   last=Date.now()
+  }catch{saved=true}
+  finally{
+   busy=false;refresh.disabled=false;refresh.textContent='새로고침';render()
+  }
+ }
+ refresh.onclick=()=>update(true)
+ document.addEventListener('cc-home-players',e=>{
+  players=e.detail.flatMap(p=>(p.news||[]).map(n=>({t:n.title,l:n.url,d:Date.parse(n.date+'T00:00:00+09:00'),day:n.date,src:n.source})))
+  if(visible())render()
+ })
+ if(view){
+  const previous=root.mixHomeNews
+  if(typeof previous==='function')root.mixHomeNews=function(...args){
+   const result=previous.apply(this,args)
+   if(visible())render()
+   return result
+  }
+  new MutationObserver(()=>{if(visible()){render();update()}}).observe(view,{attributes:true,attributeFilter:['hidden']})
+ }
+ document.addEventListener('sg-news-archive',e=>{archive=e.detail||[];if(visible())render()})
+ document.addEventListener('visibilitychange',()=>update())
+ root.addEventListener('online',()=>update(true))
+ setInterval(()=>update(),5*60000)
+ update()
 })(typeof globalThis!=='undefined'?globalThis:this);

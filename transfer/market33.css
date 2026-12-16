@@ -61,3 +61,18 @@ html body.cc-site #market33 article{margin:0;background:var(--cc-card);border:1p
 #market33 .dir43{display:flex;gap:5px;margin:8px 0}
 #market33 .dir43 button{flex:1;padding:10px 4px;cursor:pointer;border-radius:8px;font:650 14px var(--cc-font);border:0;color:var(--cc-fg);background:var(--cc-bg)}
 #market33 .dir43 button[aria-pressed=true]{background:var(--cc-soft);color:var(--cc-key)}
+#market33 .marketStamp{display:block;margin:0 0 12px;font-size:12px}
+#market33 .moreTransfers,#transfer-news-panel .moreNews{width:100%;margin-top:10px;padding:11px;border:1px solid var(--cc-line);border-radius:10px;background:var(--cc-card);color:var(--cc-key);font:700 14px/1.5 var(--cc-font);cursor:pointer}
+#market33 .moreTransfers[hidden],#transfer-news-panel .moreNews[hidden]{display:none}
+html body.cc-site #transfer-news-panel{background:var(--cc-card);color:var(--cc-fg);margin:12px 0 20px;padding:14px 16px;border:1px solid var(--cc-line);border-radius:16px;scroll-margin-top:90px;min-width:0;text-align:left}
+#transfer-news-panel .transferHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#transfer-news-panel h2{margin:0;padding:0;border:none;font:800 18px/1.4 var(--cc-font);color:inherit}
+#transfer-news-panel .transferHead button{cursor:pointer;color:var(--cc-key);background:var(--cc-soft);border:0;border-radius:8px;padding:8px 10px;font:700 13px var(--cc-font)}
+#transfer-news-panel .transferTime,#transfer-news-panel .intl-news-meta{font:550 12px/1.5 var(--cc-font);margin:4px 0;color:var(--cc-sub)}
+html body.cc-site #transfer-news-panel #transfer-news-list{padding:0;margin:5px 0;list-style:none}
+html body.cc-site #transfer-news-panel #transfer-news-list li{padding:8px 0;display:block;border-bottom:1px solid var(--cc-line);overflow-wrap:anywhere}
+html body.cc-site #transfer-news-panel #transfer-news-list li:last-child{border-bottom:none;padding-bottom:0}
+html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;color:var(--cc-fg);text-decoration:none;font:700 15px/1.52 var(--cc-font)}
+#transfer-news-panel .intl-news-meta:before{display:none}
+#transfer-news-panel #transfer-news-list a:hover{text-decoration:underline}
+#transfer-news-panel .moreNews{padding:8px 10px;background:var(--cc-soft);border:0;font-size:13px}

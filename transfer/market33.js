@@ -1,18 +1,52 @@
-window.ccTransfers33=[{"name":"황희찬","src":"울버햄프턴","to":"샬케 04","type":"임대","details":"2027.06까지","fee":"금액 미확인","url":"https://medien.schalke04.de/pressreleases/schalke-04-leiht-wm-teilnehmer-hee-chan-hwang-bis-saisonende-3464125","player":"hwang-hee-chan","srcId":null,"toId":"schalke-04"},{"name":"이강인","src":"PSG","to":"아틀레티코 마드리드","type":"완전 이적","details":"2031.06까지","fee":"금액 미확인","url":"https://www.atleticodemadrid.com/noticias/kang-in-lee-signs-with-atletico-de-madrid","player":"lee-kang-in","srcId":"psg","toId":"atletico"},{"name":"오현규","src":"헹크","to":"베식타시","type":"완전 이적","details":"3년 6개월 계약","fee":"금액 미확인","url":"https://bjk.com.tr/en/news/93547/welcome-to-besiktas-hyeon-gyu-oh.html","player":"oh-hyeon-gyu","srcId":null,"toId":"besiktas"},{"name":"파페 마타르 사르","src":"토트넘","to":"유벤투스","date":"09.01","type":"임대","details":"조건부 완전 이적 2,750만 유로","fee":"임대료 250만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/orm7qqdap0f4ldxbgc6z.pdf","srcId":"tottenham","toId":"juventus"},{"name":"다비드 마르티네스","src":"LAFC","to":"미트윌란","date":"09.01","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-transfers-forward-david-martinez-to-danish-club-fc-midtjylland","srcId":"lafc","toId":"midtjylland"},{"name":"카밀 그라바라","src":"볼프스부르크","to":"유벤투스","date":"08.25","type":"임대","details":"보너스 최대 30만 · 매입 옵션 1,150만 유로","fee":"임대료 50만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/mikcbqitthnc2oauvgdk.pdf","srcId":null,"toId":"juventus"},{"name":"세르히오 바스케스","src":"오렌세 SC","to":"LAFC","date":"08.25","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-signs-ecuadorian-midfielder-sergio-vasquez","srcId":null,"toId":"lafc"},{"name":"굴리엘모 비카리오","src":"토트넘","to":"유벤투스","date":"08.18","type":"임대","details":"매입 옵션 800만 · 추가 최대 200만 유로","fee":"무상 임대","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/zvyhbckftnojgsdwnlxr.pdf","srcId":"tottenham","toId":"juventus"},{"name":"존 루쿠미","src":"볼로냐","to":"유벤투스","date":"08.17","type":"완전 이적","details":"추가 보너스 최대 200만 유로","fee":"1,950만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/walx83cxjtoscfhmbmra.pdf","srcId":"bologna","toId":"juventus"},{"name":"아르민도 지프","src":"바이에른 뮌헨","to":"LAFC","date":"08.13","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-signs-german-forward-armindo-sieb-from-bayern-munich","srcId":"bayern-munich","toId":"lafc"},{"name":"랑달 콜로 무아니","src":"PSG","to":"유벤투스","date":"08.02","type":"완전 이적","details":"추가 보너스 최대 1,200만 유로","fee":"3,800만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/rmqn9frsqodxlg8wrvxf.pdf","srcId":"psg","toId":"juventus"},{"name":"케림 알라이베고비치","src":"레버쿠젠","to":"유벤투스","date":"08.02","type":"완전 이적","details":"추가 보너스 최대 500만 유로","fee":"3,000만 유로","url":"https://www.juventus.com/images/image/private/fl_attachment/dev/xntz3elzh1behrbmnj53.pdf","srcId":"leverkusen","toId":"juventus"},{"name":"아민 부드리","src":"LAFC","to":"함마르뷔","date":"07.22","type":"완전 이적","details":"LAFC 발표","fee":"금액 미확인","url":"https://www.lafc.com/news/lafc-transfers-midfielder-amin-boudri-to-hammarby-if","srcId":"lafc","toId":null}];
-window.renderTransfers33=(root,portrait)=>{
+// The curated register is separate from the live press feed. Only the former can create official cards.
+;(()=>{
+'use strict'
+const types=['완전 이적','임대','자유계약','우선지명','재계약']
+const dayOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().startsWith(x)
+const cleanText=s=>typeof s==='string'&&s.trim().length>0&&s.length<260
+function validate(data,now=Date.now()){
+ if(data?.version!==1||!Array.isArray(data.deals)||!data.deals.length||!Array.isArray(data.reports))return false
+ const checked=Date.parse(data.checked)
+ if(typeof data.checked!=='string'||!data.checked.endsWith('+09:00')||!Number.isFinite(checked)||checked>now+300000)return false
+ const keys=new Set()
+ for(const group of [data.deals,data.reports]){
+  for(const x of group){
+   if(!x||![x.name,x.src,x.to].every(cleanText)||typeof x.details!=='string')return false
+   if([x.player,x.srcId,x.toId].some(id=>id!=null&&!/^[a-z0-9-]+$/.test(id)))return false
+   const official=group===data.deals
+   if(x.day?!dayOK(x.day)||x.day>data.checked.slice(0,10):!official||!cleanText(x.season))return false
+   let url
+   try{url=new URL(x.url)}catch{return false}
+   if(url.protocol!=='https:'||url.username||url.password||url.port||url.pathname.length<=1)return false
+   if(official){
+    if(!types.includes(x.type)||!cleanText(x.fee)||(x.src===x.to)!==(x.type==='재계약'))return false
+    if(/(^|\.)(skysports.com|livescore.com|google.com|naver.com|daum.net|transfermarkt.com|fotmob.com)$/.test(url.hostname))return false
+   }else if(!cleanText(x.site)||!['협상 보도','이적설'].includes(x.stage))return false
+   const key=[official,x.name,x.src,x.to,x.type||x.stage,(x.day||x.season).slice(0,4)].join('|')
+   if(keys.has(key))return false
+   keys.add(key)
+  }
+ }
+ return true
+}
+function currentReports(data,now=Date.now()){
+ return data.reports.filter(x=>Date.parse(x.day+'T00:00:00+09:00')+7*86400000>now&&
+  !data.deals.some(v=>v.name===x.name&&v.to===x.to&&(!v.day||v.day>=x.day)))
+}
+if(typeof module==='object'&&module.exports){module.exports={validate,currentReports};return}
+function display(root,portrait,records,cached,state={}){
  const el=(tag,txt,cls='')=>{const n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n}
- const items=window.ccTransfers33
- const reports=[
-  {name:'안토니오 누사',src:'RB 라이프치히',to:'아스널',stage:'이적설',date:'2026.12.15',site:'Sky Sports',details:'아스널과 PSG의 영입 관심 보도',url:'https://www.skysports.com/football/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk'},
-  {name:'브레누 살리스',src:'바스쿠 다 가마',to:'아스널',stage:'협상 보도',date:'2026.12.11',site:'CaughtOffside',details:'선수 측 접촉 및 구두 제안 보도',url:'https://www.livescore.com/en/news/football/premier-league/theyre-talking-fabrizio-romano-reveals-arsenals-verbal-offer-to-sign-brazilian-caughtoffside/'},
-  {name:'라민 카마라',src:'AS 모나코',to:'리버풀',stage:'협상 보도',date:'2026.12.10',site:'FootballTransfers',details:'구단 간 논의 개시 보도',url:'https://www.livescore.com/en/news/football/premier-league/liverpool-open-talks-with-70m-midfielder-footballtransfers/'}
- ]
+ const items=records.deals.slice().sort((a,b)=>(b.day||'').localeCompare(a.day||''))
+ const reports=currentReports(records)
+ const year=new Date(Date.now()+32400000).getUTCFullYear().toString()
+ const dateLabel=x=>x.day?(x.day.startsWith(year)?x.day.slice(5):x.day).replaceAll('-','.'):x.season
+ window.ccTransfers33=items
  const stage=el('div',null,'steps36'),help=el('p'),modes=['구단 발표','협상 보도','이적설']
  const params=new URLSearchParams(location.search),codes=['official','talks','rumor']
- let active=modes[codes.indexOf(params.get('stage'))]||modes[0]
+ let active=state.active||modes[codes.indexOf(params.get('stage'))]||modes[0]
  const search=el('input'),reset=el('button','초기화'),actions=el('div',null,'find39')
  search.type='search';search.setAttribute('aria-label','선수 또는 구단 검색');search.placeholder='선수 또는 구단 검색';search.maxLength=60
- search.value=(params.get('q')||'').slice(0,60)
+ search.value=state.search??(params.get('q')||'').slice(0,60)
  reset.type='button';actions.append(search,reset)
  const clubName=n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC'})[n]||n
  const clean=x=>x.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replaceAll('아스날','아스널').replaceAll('파리생제르맹','psg').replaceAll('로스앤젤레스fc','lafc')
@@ -30,8 +64,8 @@ window.renderTransfers33=(root,portrait)=>{
  const mode=new URLSearchParams(location.search).get('club')
  const target=mode||window.ccClubs30?.[params.get('squad')]?.name
  const chooseTeam=name=>[...team.options].find(o=>name&&clean(o.value)===clean(name))?.value||''
- team.value=chooseTeam(target)
- for(const k of ['전체 유형','영입','방출','완전 이적','임대','한국 선수','금액 확인'])type.add(new Option(k,k))
+ team.value=chooseTeam(state.team??target)
+ for(const k of ['전체 유형','영입','방출',...types,'한국 선수','금액 확인'])type.add(new Option(k,k))
  const link=(href,text)=>{const a=el('a',text);a.href=href;return a}
  const badge=(name,id)=>id?link('/teams/'+id+'/',clubName(name)):el('span',clubName(name))
  // Card titles must not inherit the site masthead's foreground and layout.
@@ -42,7 +76,7 @@ window.renderTransfers33=(root,portrait)=>{
   const tag=el('span',official?x.type:x.stage+' · 미확정','dealType33')
   if(!official)tag.classList.add('unconfirmed33')
   head.append(name,tag)
-  if(x.date)head.append(el('small',x.date,'dealDate33'))
+  head.append(el('small',dateLabel(x),'dealDate33'))
   return head
  }
  const evidence=(x,official)=>{
@@ -50,8 +84,8 @@ window.renderTransfers33=(root,portrait)=>{
   const domain=new URL(x.url).hostname.replace(/^www\./,'')
   d.append(el('summary',official?'계약·근거 보기':'보도 근거 보기'))
   if(official){
-   const term=/까지|개월 계약|년 계약/.test(x.details)
-   d.append(el('p',(x.fee==='금액 미확인'?(x.type==='임대'?'임대료':'이적료')+' 미확인':x.fee)+' · '+(term?x.details:'계약 기간 미확인')))
+   const term=/까지|개월 계약|년 계약|년 임대|시즌 임대|장기 계약/.test(x.details)
+   if(!['재계약','우선지명','자유계약'].includes(x.type))d.append(el('p',(x.fee==='금액 미확인'?(x.type==='임대'?'임대료':'이적료')+' 미확인':x.fee)+' · '+(term?x.details:'계약 기간 미확인')))
   }
   const line=el('div',null,'track41')
   for(const [i,title] of ['관심','협상','발표'].entries()){
@@ -64,7 +98,7 @@ window.renderTransfers33=(root,portrait)=>{
   return d
  }
  const byTeam=x=>!team.value||[x.src,x.to].some(n=>clean(n)===clean(team.value))
- const openReports=reports.filter(x=>!items.some(v=>v.name===x.name&&v.to===x.to))
+ const openReports=reports
  const footer=(x,official)=>{
   const row=el('div',null,'dealFoot33')
   const label=official?(x.url.endsWith('.pdf')?'구단 공시':'구단 발표'):x.site
@@ -74,7 +108,13 @@ window.renderTransfers33=(root,portrait)=>{
   row.append(evidence(x,official),source)
   return row
  }
- const draw=()=>{
+ const more=el('button','더 보기','moreTransfers')
+ more.type='button'
+ let limit=state.limit||12
+ more.onclick=()=>{limit+=12;draw(true)}
+ const draw=(extend=false)=>{
+  if(extend!==true)limit=12
+  more.hidden=true
   grid.replaceChildren()
   for(const b of stage.children){
    const mode=b.dataset.mode
@@ -107,16 +147,20 @@ window.renderTransfers33=(root,portrait)=>{
   }
   const club=team.value,what=type.value
   const filtered=items.filter(x=>hit(x)&&byTeam(x))
-  const incoming=filtered.filter(x=>x.to===club).length
-  const list=filtered.filter(x=>what==='전체 유형'||x.type===what||what==='한국 선수'&&x.player||what==='금액 확인'&&x.fee!=='금액 미확인'||what==='영입'&&(!club||x.to===club)||what==='방출'&&(!club||x.src===club))
+  const moves=filtered.filter(x=>x.type!=='재계약')
+  const incoming=moves.filter(x=>x.to===club).length
+  const renewed=filtered.length-moves.length
+  const list=filtered.filter(x=>what==='전체 유형'||x.type===what||what==='한국 선수'&&(x.player||x.korean)||what==='금액 확인'&&x.fee!=='금액 미확인'||x.type!=='재계약'&&(what==='영입'&&(!club||x.to===club)||what==='방출'&&(!club||x.src===club)))
   if(!club&&['영입','방출'].includes(what)){
    const side=what==='영입'?'to':'src'
    list.sort((a,b)=>clubName(a[side]).localeCompare(clubName(b[side]),'ko'))
    help.textContent=what+' 구단 이름순입니다. 구단을 선택하면 해당 팀의 거래만 볼 수 있어요.'
   }
-  status.textContent=(club?clubName(club)+' · 영입 '+incoming+'건 · 방출 '+(filtered.length-incoming)+'건':'2026년 주요 이적')+'　'+list.length+'건 표시'
+  status.textContent=(club?clubName(club)+' · 영입 '+incoming+'건 · 방출 '+(moves.length-incoming)+'건'+(renewed?' · 재계약 '+renewed+'건':''):'공식 기록')+' · '+list.length+'건'
   if(!list.length)grid.append(el('p','조건에 맞는 구단 발표가 없습니다.'))
-  for(const x of list){
+  more.hidden=list.length<=limit
+  more.textContent='다음 '+Math.min(12,Math.max(0,list.length-limit))+'건 보기 · '+Math.min(limit,list.length)+' / '+list.length
+  for(const x of list.slice(0,limit)){
    const card=el('article'),route=el('div',null,'route33')
    const direction=club?(x.to===club?'영입':'방출'):what
    const side=(name,id,label)=>{
@@ -126,12 +170,13 @@ window.renderTransfers33=(root,portrait)=>{
     return part
    }
    route.classList.add('dealPath33')
-   route.append(side(x.src,x.srcId,'방출'),el('span','→','dealArrow33'),side(x.to,x.toId,'영입'))
+   if(x.type==='재계약')route.append(badge(x.to,x.toId),el('small','계약 연장'))
+   else route.append(side(x.src,x.srcId,'방출'),el('span','→','dealArrow33'),side(x.to,x.toId,'영입'))
    card.append(heading(x,true),route)
    const known=x.fee!=='금액 미확인'
    if(known)card.append(el('strong',/^\d/.test(x.fee)?'이적료 '+x.fee:x.fee,'fee33'))
    if(x.details&&!x.details.endsWith('발표')){
-    const note=/까지$/.test(x.details)?'계약 '+x.details:x.details
+    const note=/^\d{4}\.\d{2}까지$/.test(x.details)?'계약 '+x.details:x.details
     card.append(el('p',note,'dealNote33'))
    }
    card.append(footer(x,true))
@@ -139,20 +184,22 @@ window.renderTransfers33=(root,portrait)=>{
   }
   document.dispatchEvent(new Event('cc-transfer-faces'))
  }
- if([...type.options].some(o=>o.value===params.get('type')))type.value=params.get('type')
+ const chosenType=state.type??params.get('type')
+ if([...type.options].some(o=>o.value===chosenType))type.value=chosenType
  reset.onclick=()=>{search.value='';team.value='';type.selectedIndex=0;active=modes[0];draw();search.focus()}
  search.oninput=draw
  function preferAvailable(){
   const available=m=> (m===modes[0]?items:openReports.filter(r=>r.stage===m)).some(x=>byTeam(x)&&hit(x))
   if(team.value&&!available(active))active=modes.find(available)||modes[0]
  }
- if(!params.has('stage'))preferAvailable()
+ if(!state.active&&!params.has('stage'))preferAvailable()
  team.onchange=()=>{type.selectedIndex=0;preferAvailable();draw()}
  type.onchange=draw
  menu.append(team,type)
  const title=el('div',null,'mtitle33');title.append(el('h2','구단별 이적'))
  if(!document.querySelector('main .cc-title a[href="/teams/"]'))title.append(link('/teams/','구단 찾기 →'))
- root.append(title,actions,stage,menu,status,help,grid)
+ const stamp=el('small',(cached?'저장된 기록 · ':'')+'자료 확인 '+records.checked.slice(0,16).replace('T',' ').replaceAll('-','.')+' 한국시간','marketStamp')
+ root.replaceChildren(title,stamp,actions,stage,menu,status,help,grid,more)
  const directory=window.ccClubs30
  if(directory&&location.pathname.startsWith('/transfer/')){
   const details=el('details',null,'moves43'),choose=el('select'),bar=el('div',null,'dir43'),result=el('div'),summary=el('summary','구단별 영입·방출 기록')
@@ -221,6 +268,61 @@ window.renderTransfers33=(root,portrait)=>{
   if(chosen&&choose.value===chosen)details.open=true
  }
 
- draw()
+ draw(true)
+ return ()=>({active,team:team.value,type:type.value,search:search.value,limit})
+}
+window.renderTransfers33=(root,portrait)=>{
+ const cache='cc.transfer.register.v1'
+ let pending=false,previous,readState,last=0,stale=false
+ const apply=(data,saved)=>{
+  if(previous&&previous.checked>data.checked)return
+  const reports=currentReports(data).length
+  if(previous&&data.checked===previous.checked&&stale===saved&&previous.count===reports)return
+  const state=readState?.()
+  previous={checked:data.checked,count:reports}
+  stale=saved
+  readState=display(root,portrait,data,saved,state)
+ }
+ async function refresh(force=false){
+  if(pending||!force&&(document.hidden||root.closest('[hidden]')||Date.now()-last<60000))return
+  if(previous&&root.querySelector('input:focus,details[open]'))return
+  pending=true
+  try{
+   const r=await fetch('/transfer/records.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
+   if(!r.ok)throw Error()
+   const data=await r.json()
+   if(!validate(data))throw Error()
+   const saved=r.headers.get('X-CC-Saved')==='1'
+   if(!saved&&(!previous||previous.checked<=data.checked)){
+    try{localStorage.setItem(cache,JSON.stringify(data))}catch{}
+   }
+   apply(data,saved)
+   last=Date.now()
+  }catch{
+   if(!previous){
+    let data
+    try{data=JSON.parse(localStorage.getItem(cache))}catch{}
+    if(validate(data))apply(data,true)
+    else{
+     const retry=document.createElement('button')
+     retry.type='button';retry.textContent='다시 불러오기';retry.onclick=()=>refresh(true)
+     root.replaceChildren('이적 기록을 불러오지 못했어요. ',retry)
+    }
+   }else{
+    const stamp=root.querySelector('.marketStamp')
+    if(stamp&&!stale)stamp.prepend('저장된 기록 · ')
+    stale=true
+   }
+  }finally{pending=false}
+ }
+ root.textContent='이적 기록을 불러오고 있어요.'
+ refresh(true)
+ document.addEventListener('visibilitychange',()=>refresh())
+ window.addEventListener('online',()=>refresh(true))
+ window.addEventListener('hashchange',()=>refresh())
+ const page=document.querySelector('[data-view=transfer]')
+ if(page)new MutationObserver(()=>refresh()).observe(page,{attributes:true,attributeFilter:['hidden']})
+ setInterval(()=>refresh(),15*60000)
 }
 if(location.pathname.startsWith('/transfer/')&&document.getElementById('market33'))window.renderTransfers33(document.getElementById('market33'))
+})()

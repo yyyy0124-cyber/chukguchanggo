@@ -343,14 +343,10 @@
     const groupBox=el('section','deals26')
     groupBox.id='market33'
     if(window.renderTransfers33)window.renderTransfers33(groupBox,portrait)
-    const reports=el('section','reports26')
-    const title=heading('이적설·관련 보도')
-    title.append(el('small','','최근 7일'))
-    reports.append(title,by('transfer-news-list'))
-    section.querySelector('.note')?.remove()
+    const reports=by('transfer-news-panel')||by('transfer-news-list')
     const ref=el('a','','이적 단계와 계약 형태 읽기 →')
     ref.href='/transfer/#guide39'
-    mount.append(groupBox,ref,reports)
+    mount.append(reports,groupBox,ref)
     faces()
   }
   if(document.currentScript?.dataset.panel60==='sections'){
