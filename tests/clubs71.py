@@ -1,0 +1,62 @@
+"""Club search, saved clubs, deep links and player records without external requests."""
+import json,os,shutil
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+from verify55 import path_for,root
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv('BROWSER_BIN') or shutil.which('google-chrome'))
+    p=b.new_page(viewport={'width':390,'height':812},timezone_id='Asia/Seoul',service_workers='block')
+    p.set_default_timeout(7000)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    def route(r):
+        u=urlsplit(r.request.url)
+        if u.netloc!='cc.test':return r.abort()
+        f=path_for(u.path)
+        if f.is_dir():f=f/'index.html'
+        if u.path=='/teams/data41/eng.1.json':
+            d=json.loads(f.read_text('utf8'))
+            for i,player in enumerate(d['man-utd']['roster']):
+                player[4:]=[str(100000000+i),[i,1,6.5,0,0],'']
+            return r.fulfill(json=d)
+        if f.is_file() and f.is_relative_to(root):return r.fulfill(path=f)
+        return r.fulfill(status=404,body='')
+    p.route('**/*',route)
+    url='https://cc.test/teams/'
+    p.goto(url)
+    p.wait_for_selector('.extraGrid71 summary')
+    assert int(p.inner_text('#matches').split('개')[0])>=300
+    p.fill('#club-search','ㅁㅇ')
+    assert p.locator('a[data-terms][href="/teams/arsenal/"]').is_hidden()
+    p.click('[data-follow-club=man-utd]')
+    p.click('.filters71 button')
+    p.click('[data-filter=saved]')
+    assert p.locator('.directory a[data-terms]:visible').count()==1
+    p.click('[data-filter=extra]')
+    p.fill('#club-search','밀월')
+    p.click('.extraGrid71 summary')
+    p.wait_for_selector('.extraGrid71 .story71')
+    p.goto(url+'man-utd/?tab=rank')
+    p.wait_for_selector('.leader71')
+    assert p.locator('.leader71 strong').first.inner_text()!='0골'
+    p.click('[data-metric="2"]')
+    assert p.locator('.leader71>span').all_inner_texts().count('1위')>1
+    p.click('[data-view71=squad]')
+    p.click('[data-role=keepers]')
+    assert p.locator('.players71').count()==1
+    p.go_back()
+    p.wait_for_selector('.leader71')
+    p.evaluate("document.documentElement.dataset.theme='dark'")
+    for w in (320,1366):
+        p.set_viewport_size({'width':w,'height':812})
+        for key in 'games xi absent moves news home'.split():
+            p.click('[data-view71='+key+']')
+            p.wait_for_selector('#club71-'+key+':visible')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(key,w)
+    p.locator('.compareLink71').first.click()
+    p.wait_for_selector('#compare48[open]')
+    p.wait_for_function("document.querySelector('#compare48').textContent.includes('득점 합계')")
+    assert not errors,errors
+    print('Club directory, saved filter, fixtures, ranks, comparison and navigation passed.')
+    b.close()

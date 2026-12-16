@@ -96,6 +96,14 @@
    const form=row('최근순',run.map(s=>s.length?s.join(' '):null))
    form.classList.add('form48')
    body.append(make('small','달력에 등록된 11개 대회 기준 · 왼쪽부터 최근 경기'))
+   const formStats=byTeam.map(id=>{
+    const rows=played.filter(g=>g[1]===id||g[2]===id).slice(0,5)
+    if(!rows.length)return null
+    const scores=rows.map(g=>{const v=g[3].split('-').map(Number);return g[1]===id?v:v.reverse()})
+    if(scores.some(a=>a.length!==2||!a.every(Number.isInteger)))return null
+    return [0,1].map(i=>scores.reduce((s,a)=>s+a[i],0)).concat(scores.filter(a=>!a[1]).length)
+   })
+   for(const [j,name] of ['득점 합계','실점 합계','무실점 경기'].entries())row(name,formStats.map(v=>v?.[j]))
   }
   label('맞대결')
   if(!calendar||!teams.every(Boolean)){

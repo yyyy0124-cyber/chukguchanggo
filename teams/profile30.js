@@ -315,6 +315,16 @@
     field.append(line);index+=size
    }
    slot.append(field)
+    if(available.length){
+     const counts=new Map(),shapes=mk('div','','shapes71')
+     for(const {xi:[system]} of available)if(system)counts.set(system,(counts.get(system)||0)+1)
+     for(const [system,total] of [...counts].sort((a,b)=>b[1]-a[1])){
+      const row=mk('div'),meter=mk('meter')
+      meter.max=available.length;meter.value=total;meter.setAttribute('aria-label',system+' 사용 횟수')
+      row.append(mk('b',system),meter,mk('small',total+'경기'));shapes.append(row)
+     }
+     if(counts.size)slot.append(mk('h3','최근 '+available.length+'경기 선발 포메이션'),shapes)
+    }
   }else slot.append(mk('p','확인된 선발 명단이 없습니다.'))
   if(recent.length){
    const win=recent.filter(x=>x.score[0]>x.score[1]).length,draw=recent.filter(x=>x.score[0]===x.score[1]).length
@@ -334,6 +344,8 @@
  }
 
  show(0);main.querySelector('.intro').after(part)
+ part.clubData={d,show,when}
+ document.dispatchEvent(new Event('cc-team-squad'))
  if(window.ccCupBook){
   const book=window.ccCupBook
   const holder=mk('section','','box scheduleCup'),tools=mk('div','','scheduleTools'),list=mk('div')
@@ -353,6 +365,8 @@
     }
    }
    rows.sort((a,b)=>a.t.localeCompare(b.t))
+   main.nextClubGame=rows.find(g=>!g.score&&g.t.length>=16&&Date.parse(g.t.slice(0,16)+':00+09:00')>Date.now())
+   main.dispatchEvent(new Event('cc-next-game'))
    const select=mk('select'),up=mk('button','예정'),done=mk('button','결과')
    select.setAttribute('aria-label','통합 일정 대회 선택')
    select.add(new Option('전체 대회',''))

@@ -58,6 +58,12 @@ function clubView(){
  return {render,h}
 }
 function startClubs(){
+ if(document.querySelector('main[data-team]')){
+  const css=document.createElement('link'),script=document.createElement('script')
+  css.rel='stylesheet';css.href='/teams/hub71.css?v=1'
+  script.src='/teams/hub71.js?v=1'
+  document.head.append(css,script)
+ }
  const root=document.querySelector('[data-club-board]')
  const team=document.querySelector('main[data-team]')?.dataset.team||'directory'
  document.addEventListener('click',e=>{
@@ -68,6 +74,7 @@ function startClubs(){
  if(search){
   const cards=Array.from(document.querySelectorAll('a[data-terms]'))
   const normal=s=>s.toLowerCase().replace(/[\s.-]/g,'')
+  const initials=s=>s.replace(/[가-힣]/g,c=>'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((c.charCodeAt(0)-44032)/588)])
   const menu=document.getElementById('league33')
   const resume=window.ccReturn66?.list
   if(typeof resume?.term==='string')search.value=resume.term
@@ -80,11 +87,20 @@ function startClubs(){
   function filter(){
    const term=normal(search.value)
    let count=0
-   for(const a of cards){a.hidden=!!(menu?.value&&(menu.value==="players"?a.dataset.korean!=="1":a.closest("[data-group]").dataset.group!==menu.value))||!normal(a.textContent+a.dataset.terms).includes(term);if(!a.hidden)count++}
+   const saved=menu?.value==='saved'?window.ccFollowing?.chosen()||[]:null
+   for(const a of cards){
+    const slug=a.pathname.split('/')[2],team=window.ccClubs30?.[slug]
+    const names=normal([a.querySelector('b')?.textContent||'',a.dataset.terms,team?.short||'',slug].join(' '))
+    const wrong=saved?!saved.includes(slug):menu?.value&&(menu.value==="players"?a.dataset.korean!=="1":a.closest("[data-group]").dataset.group!==menu.value)
+    a.hidden=!!wrong||!(names.includes(term)||/^[ㄱ-ㅎ]+$/.test(term)&&initials(names).includes(term))
+    if(!a.hidden)count++
+   }
    for(const section of document.querySelectorAll('[data-group]'))section.hidden=!section.querySelector('a[data-terms]:not([hidden])')
    document.querySelector('#matches').textContent=count?`${count}개 구단`:'일치하는 구단이 없어요. 다른 이름으로 검색해 보세요.'
+   document.dispatchEvent(new CustomEvent('cc-team-filter',{detail:{term,count,league:menu?.value,initials}}))
   }
   search.addEventListener('input',filter)
+  document.addEventListener('cc-clubs',filter)
   window.addEventListener('pageshow',filter)
   filter()
   window.ccReturn66?.ready()
