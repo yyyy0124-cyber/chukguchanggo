@@ -6,6 +6,11 @@ function publish(d,files){
   const esc=s=>String(s).replace(/["&'<>]/g,c=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]));
   const one=(s,mark,value)=>{check(s.split(mark).length===2,'marker: '+mark);return s.replace(mark,()=>value)};
   check(/^\d{4}-\d\d-\d\d$/.test(date)&&new Date(date+'T00:00:00Z').toISOString().startsWith(date),'date');
+  // Use the release already on the news page. Never emit a partial header.
+  const news=files['news/index.html']
+  const rev=new Set([...news.matchAll(/\/(?:site-frame\.(?:css|js)|front-stories\.js)\?v=([\w-]+)"/g)].map(m=>m[1]))
+  const [frame]=rev
+  check(rev.size===1&&['site-frame.css','site-frame.js','front-stories.js'].every(name=>news.includes('/'+name+'?v='+frame+'"')),'inconsistent shared assets')
   const image=path+'cover.webp'
   check(valid(d.imageAlt,70)&&!d.imageAlt.includes('AI 생성'),'imageAlt')
   const alt=d.imageAlt+' · AI 생성 이미지'
@@ -42,7 +47,7 @@ function publish(d,files){
   }).slice(0,6).join('')
   const html=`<!doctype html>
 <html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <link rel="preload" as="image" fetchpriority="high" href="${image}">
 <title>${esc(d.title)} | 축구창고</title>
 <meta name="description" content="${esc(d.summary)}"><link rel="canonical" href="${url}">
@@ -61,20 +66,21 @@ function publish(d,files){
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/site-frame.css?v=39">
-<link rel="stylesheet" href="/detail-frame.css?v=23a">
-<link rel="preload" href="/site-frame.js?v=32" as="script">
-<script defer src="/front-stories.js?v=1"></script>
+<link rel="stylesheet" href="/site-frame.css?v=${frame}">
+<link rel="stylesheet" href="/detail-frame.css?v=${frame}">
+<link rel="preload" href="/site-frame.js?v=${frame}" as="script">
+<script defer src="/front-stories.js?v=${frame}"></script>
 <link rel="stylesheet" href="/club-mark.css?v=32"><link rel="stylesheet" href="/news/match28.css?v=43">
 <script defer src="/club-mark.js?v=32"></script><script defer src="/news/match28.js?v=43"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script>
+<script defer src="/recent.js?v=57"></script>
 </head><body class="cc-site cc-sub cc-detail cc-reader story28">
 <nav id="cc-fallback" aria-label="바로가기" data-section="news"><a href="/">축구창고 홈</a> <a href="/news/">분석·칼럼</a></nav>
-<script src="/site-frame.js?v=32"></script>
+<script src="/site-frame.js?v=${frame}"></script>
 <main>
 <article><header><small>${esc(d.category)}　·　축구창고 경기 해설　·　<time datetime="${date}">${date.replaceAll('-','.')}</time></small>
 <h1>${esc(d.title)}</h1>
-<figure class="match24-art" data-art="daily"><img src="${image}" fetchpriority="high" alt="${esc(alt)}"><figcaption>AI 생성 이미지</figcaption></figure>
+<figure class="match24-art" data-art="daily"><img src="${image}" width="1440" height="686" fetchpriority="high" alt="${esc(alt)}"><figcaption>AI 생성 이미지</figcaption></figure>
 <p>${esc(d.intro)}</p></header>
 <section aria-label="경기 결과"><small>${esc(d.match)}</small>
 <div class="final"><b>${esc(d.home)}</b><strong>${item.score}</strong><b>${esc(d.away)}</b></div>
@@ -95,6 +101,10 @@ copy.hidden=false;
 copy.onclick=async()=>{const note=document.getElementById('status');try{await navigator.clipboard.writeText(link);note.textContent='링크를 복사했어요.';gtag('event','share',{method:'clipboard',content_type:'brief'})}catch{note.textContent=link}};
 document.querySelectorAll('.next').forEach(a=>a.addEventListener('click',()=>gtag('event','brief_next',{link_url:a.pathname})));
 </script></body></html>\n`;
+  for(const required of ['viewport-fit=cover','id="cc-fallback"','/site-frame.css?v='+frame,'/site-frame.js?v='+frame,
+      '/front-stories.js?v='+frame,'/detail-frame.css?v='+frame,'BreadcrumbList','NewsArticle','adsbygoogle.js?client=ca-pub-2139001800218485','/contact.html','/privacy.html']){
+    check(html.includes(required),'missing article field: '+required)
+  }
   const feed=`<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>축구창고 경기 해설</title><link>${site}/news/</link><language>ko</language><description>스코어와 기록으로 다시 보는 축구 경기</description><atom:link href="${site}/news/feed.xml" rel="self" type="application/rss+xml"/>
 ${recent.map(i=>`<item><title>${esc(i.title)}</title><category>${esc(i.category)}</category><description>${esc(i.desc)}</description><link>${site+i.url}</link><guid>${site+i.url}</guid></item>`).join('\n')}

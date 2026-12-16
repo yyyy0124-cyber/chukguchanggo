@@ -14,17 +14,25 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET'||u.origin!==location.origin||req.headers.has('range'))return
  const page=req.mode==='navigate'
  if(!page&&!/\.(?:css|js|json|woff2)$/.test(u.pathname)&&!/^\/icon-\d+\.png$/.test(u.pathname))return
- const key=page?u.pathname:req
+ // Each shared path has one offline copy, independent of its release query.
+ const shared=/^\/(site-frame\.(js|css)|detail-frame\.css|front-stories\.js)$/.test(u.pathname)
+ const key=page||shared?u.pathname:req
  e.respondWith((async()=>{
   try{
-   const res=await fetch(req)
+   const res=page||shared?await fetch(req,{cache:'no-cache'}):await fetch(req)
    if(res.ok&&!res.redirected&&!/no-store|private/i.test(res.headers.get('Cache-Control')||'')){
     const copy=res.clone()
-    e.waitUntil(caches.open(CACHE).then(c=>c.put(key,copy)).catch(()=>{}))
+    e.waitUntil(caches.open(CACHE).then(async c=>{
+      await c.put(key,copy)
+      if(shared){
+       const entries=await c.keys(req,{ignoreSearch:true})
+       await Promise.all(entries.filter(old=>new URL(old.url).search).map(old=>c.delete(old)))
+      }
+    }).catch(()=>{}))
    }
    return res
   }catch{
-   const cached=await caches.match(key,{cacheName:CACHE})
+   const cached=await caches.match(key,{cacheName:CACHE})||(shared&&await caches.match(key,{cacheName:CACHE,ignoreSearch:true}))
    if(cached){
     if(!u.pathname.endsWith('.json'))return cached
     const headers=new Headers(cached.headers)

@@ -479,3 +479,12 @@ html body.cc-site .retry68{
  border-radius:10px;font:700 14px/1.4 var(--cc-font);cursor:pointer
 }
 html body.cc-site .retry68[hidden]{display:none}
+
+/* Keep the last controls above the home indicator on wide phones too. */
+@media (min-width:761px) and (orientation:landscape) {
+ html body.cc-site{padding-bottom:var(--safe68-bottom)!important}
+ html:has(body.cc-site){scroll-padding-bottom:calc(12px + var(--safe68-bottom))}
+}
+html[data-theme=dark] body.cc-site :is(#cc-head,#directory65) :is(button,a,input):focus-visible{
+ outline:2px solid var(--cc-lime);outline-offset:-2px
+}

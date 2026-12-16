@@ -87,3 +87,28 @@ html[data-theme=dark] .cc-detail.cc-game main :is(.badge,.note,.hint,.actions bu
 .cc-detail main section:has(>.board input) #share{background:var(--cc-lime);color:#10241b}
 .cc-detail.cc-tools-view main .cc-title + section:has(>.board input) input{min-height:44px}
 html[data-theme=dark] .cc-detail.cc-tools-view main :is(.cc-title + section:has(>.board input)~p,.cc-title + section:has(>.board input)~p a){color:var(--cc-fg)}
+
+/* Detail views share the frame palette, including controls over colored charts. */
+html[data-theme=dark] body.cc-detail main :is(table,select,input,textarea){color-scheme:dark}
+html[data-theme=dark] body.cc-detail main table :is(th,td){border-color:#38514b}
+html[data-theme=dark] body.cc-detail main table th{background:var(--cc-soft);color:var(--cc-fg)}
+html[data-theme=dark] body.cc-detail main tbody tr:focus-within>td{background:var(--cc-soft);color:var(--cc-fg)}
+html[data-theme=dark] body.cc-detail main :is(button,select,input,textarea,summary,a):focus-visible{
+ outline:3px solid var(--cc-lime);outline-offset:2px;box-shadow:0 0 0 2px #102622
+}
+html[data-theme=dark] body.cc-profile #results .fm-chart :is(.fm-dot,.pf-bar) b{
+ color:var(--cc-fg);background:var(--cc-card);font-variant-numeric:tabular-nums;
+ padding:1px 2px;border-radius:4px;text-shadow:none
+}
+@media (max-width: 760px), (max-height: 480px) and (orientation: landscape){
+ html body.cc-detail main :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range],[type=color]){
+  font-size:max(16px,1em);min-height:44px
+ }
+ html body.cc-detail main :is(.match-links,.mr-links,.links,.fm-jumps) a{
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center
+ }
+ html body.cc-detail :is(main,footer) [id]{scroll-margin-block-end:calc(70px + var(--safe68-bottom))}
+}
+@media (min-width:761px) and (orientation:landscape) {
+ html body.cc-detail>main{padding-bottom:calc(44px + var(--safe68-bottom))}
+}
