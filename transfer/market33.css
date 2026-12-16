@@ -385,3 +385,11 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
 @media(max-width:348px){
  #market33 .mtitle33 .marketStamp{order:3;flex-basis:100%}
 }
+#market33 .mtitle33 .pages9{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#market33 .mtitle33 .pages9 a{margin:0;background:var(--cc-soft);border-radius:9px;color:var(--cc-key);font-size:13px;text-decoration:none;font-weight:750;padding:7px 10px}
+#market33 .mtitle33 .pages9 a:hover{text-decoration:underline}
+@media(max-width:540px){
+ #market33 .mtitle33 .marketStamp{order:0;flex-basis:auto;margin-left:auto}
+ #market33 .mtitle33 .pages9{width:100%}
+ #market33 .mtitle33 .pages9 a{flex:1;text-align:center;padding:8px 3px;font-size:13px}
+}

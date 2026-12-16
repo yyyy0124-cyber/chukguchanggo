@@ -1165,7 +1165,11 @@ function display(root,portrait,records,cached,state={}){
  const title=el('div',null,'mtitle33');title.append(el('h2','이적 기록'))
  const targetLink=link(targetsHref(),'구단별 영입 후보 →')
  targetLink.className='targets8'
- title.append(targetLink)
+ const feeLink=link('/transfer/stats/','이적료 통계 →')
+ feeLink.className='statsLink9'
+ const nav=el('div',null,'pages9')
+ nav.append(feeLink,targetLink)
+ title.append(nav)
  const stamp=el('small',(cached?'저장된 기록 · ':'')+records.checked.slice(5,16).replace('T',' ').replace('-','.')+' 확인','marketStamp')
  stamp.title=records.checked.slice(0,16).replace('T',' ')+' 한국시간'
  const dates=calendar()
