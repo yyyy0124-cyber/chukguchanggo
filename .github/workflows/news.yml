@@ -1,0 +1,41 @@
+name: Football news collection
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, preflight/site]
+    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', 'news-filters.js']
+permissions:
+  contents: write
+concurrency:
+  group: news-wire-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            _editorial
+            news
+            tests
+          persist-credentials: ${{ github.ref == 'refs/heads/main' }}
+      - name: Validate filtering and recovery
+        run: |
+          node --test tests/news-filters.test.cjs
+          python3 -B _editorial/news_wire_test.py
+      - name: Collect independent feeds
+        run: python3 -B _editorial/news_wire.py
+      - name: Publish news snapshot only
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -eu
+          git add -- news/wire.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh football headlines and source status'
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
