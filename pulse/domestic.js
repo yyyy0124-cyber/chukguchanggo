@@ -249,11 +249,19 @@
    }
    host.append(box)
   }
-  if(d.lineup?.length===2){
+  const sides=d.lineup||d.partialXI
+  if(sides?.length===2){
    const line=el('section',null,'cupSquads')
-   for(const [i,[shape,players]] of d.lineup.entries()){
+   for(const [i,side] of sides.entries()){
     const squad=el('div')
-    squad.append(el('h3',g.names[i]),el('small',shape))
+    squad.append(el('h3',g.names[i]))
+    if(!side){
+     squad.append(el('small','선발 명단을 확인하지 못했습니다.'))
+     line.append(squad)
+     continue
+    }
+    const [shape,players]=side
+    squad.append(el('small',shape))
     for(const [no,n] of players){
      const row=el('div',name(n))
      row.prepend(el('b',no||'–'));squad.append(row)
@@ -262,7 +270,7 @@
    }
    host.append(el('h2','선발 명단'),line)
   }
-  if(!d.lineup&&!d.events?.length&&!d.stats)host.append(el('p',g.score?'이 경기의 세부 기록은 아직 제공되지 않았습니다.':'선발 명단과 경기 기록은 확인 후 표시됩니다.','muted38'))
+  if(!sides&&!d.events?.length&&!d.stats)host.append(el('p',g.score?'이 경기의 세부 기록은 아직 제공되지 않았습니다.':'선발 명단과 경기 기록은 확인 후 표시됩니다.','muted38'))
  }
  async function detail(mid){
   const g=all.find(x=>x.mid===mid)
@@ -311,7 +319,7 @@
   if(/^\/matches\/[a-zA-Z0-9/-]+#\d+$/.test(g.row[6]))foot.append(a('https://www.fotmob.com/ko'+g.row[6],'풋몹 원문 ↗'))
   panel.append(foot)
   let rec={}
-  if(verified&&(!g.score||g.score===local.score.join('-')))rec={lineup:local.l,events:local.events}
+  if(verified&&(!g.score||g.score===local.score.join('-')))rec={lineup:local.l,partialXI:local.partialXI,events:local.events}
   if(g.score){
    report.append(el('p','경기 기록 확인 중…','muted38'))
    try{

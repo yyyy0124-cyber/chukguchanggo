@@ -190,6 +190,12 @@ class MatchTests(unittest.TestCase):
             self.assertIsNone(row['partialXI'][0])
             self.assertEqual(len(row['partialXI'][1][1]),11)
             self.assertEqual([p[-1] for p in row['kr']],['명단 대기' if state=='pre' else '출전 미확인','선발'])
+        from cup_reports import report
+        fixture=game[:3]+['0-0',k,'16',game[4]]
+        cup=report('138',fixture,d)
+        self.assertEqual(cup['partialXI'],row['partialXI'])
+        self.assertEqual(cup['fixture'],fixture[:4])
+        self.assertNotIn('lineup',cup)
         line['isPredicted']=True
         self.assertNotIn('partialXI',parse(k,game,d,players))
         with patch('matchday.page',return_value=d):

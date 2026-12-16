@@ -69,7 +69,9 @@ def report(key,g,d):
             if minute<=90 and kind in ('득점','자책골','PK 득점'):ninety[side]+=1
         if ninety[0]==ninety[1]:result['regular']=ninety
     lineup=extract(mid,[t,a,b,'x'+key,path,score],d)
-    if isinstance(lineup,dict):result['lineup']=lineup['l']
+    if isinstance(lineup,dict):
+        if lineup.get('l'):result['lineup']=lineup['l']
+        elif lineup.get('partialXI'):result['partialXI']=lineup['partialXI']
     return dict(result,fixture=g[:4])
 
 def update(data,fetch=page):
