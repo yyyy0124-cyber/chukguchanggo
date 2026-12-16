@@ -102,4 +102,38 @@ with sync_playwright() as pw:
     assert not p.locator('.load60').count() and requests[market]==3
     assert not errors,errors
     print('Magazine recovery, failed stylesheet and tab re-entry passed')
+    # A generic white masthead rule once made the unlinked names white on white.
+    for path in ['/#transfer','/transfer/']:
+        p.goto(base+path)
+        p.wait_for_selector('#market33 .dealName33')
+        for theme in ['light','dark']:
+            p.evaluate('t=>document.documentElement.dataset.theme=t',theme)
+            for width in [320,390,1366]:
+                p.set_viewport_size({'width':width,'height':812})
+                for mode in ['구단 발표','협상 보도','이적설']:
+                    p.locator('#market33 [data-mode="'+mode+'"]').click()
+                    cards=p.locator('#market33 article')
+                    if mode=='구단 발표':assert cards.count()
+                    bad=cards.evaluate_all("""cards=>{
+                      function luminance(col){
+                        const [r,g,b]=col.match(/[0-9.]+/g).map(n=>n/255).map(n=>n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4)
+                        return .2126*r+.7152*g+.0722*b
+                      }
+                      return cards.filter(card=>{
+                        const name=card.querySelector('.dealName33 a,.dealName33:not(:has(a))')
+                        if(!name?.innerText.trim()||!name.getClientRects().length)return true
+                        const bg=luminance(getComputedStyle(card).backgroundColor)
+                        const fg=luminance(getComputedStyle(name).color)
+                        return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)<4.5||
+                          card.scrollWidth>card.clientWidth+1||card.getBoundingClientRect().right>innerWidth+1
+                      }).map(c=>c.innerText.slice(0,35))
+                    }""")
+                    assert not bad,(path,theme,width,mode,bad)
+        p.locator('#market33 [data-mode="구단 발표"]').click()
+        first=p.locator('#market33 article').first
+        first.locator('summary').click()
+        assert first.locator('.track41').is_visible()
+        assert first.locator('.dealFoot33>a').get_attribute('href').startswith('https://')
+    assert not errors,errors
+    print('Transfer player name contrast, responsive cards and evidence passed')
     browser.close()
