@@ -2,10 +2,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import time
+from datetime import datetime
 import json
 import re
 from matchday import extract, timeline
-from update_leagues import stamp, compact, page
+from update_leagues import KST, stamp, compact, page
 
 ROOT = Path('teams/data41/cup-reports')
 LABELS = {'BallPossesion':'점유율','expected_goals':'기대 득점','total_shots':'슈팅',
@@ -54,6 +55,19 @@ def report(key,g,d):
     if events:result['events']=events
     facts=content.get('matchFacts') or {}
     raw=(facts.get('events') or {}).get('events') or []
+    if result.get('shootout'):
+        kicks=[e for e in raw if e.get('isPenaltyShootoutEvent') and type(e.get('isHome'))==bool]
+        if mid in ('6003676','1000025099','6615124','1000017556'):
+            print('Shootout fields',mid,compact(st)[:430],compact(d['header'].get('teams'))[:500],list(facts.get('events') or {}),list(facts),compact(kicks[-1:])[:460])
+        goals=[0,0]
+        for e in kicks:
+            if e.get('type')=='Goal':goals[int(not e['isHome'])]+=1
+        if len(kicks)>=6 and goals[0]!=goals[1] and all(e.get('type') in ('Goal','MissedPenalty','PenaltyMissed') for e in kicks):
+            result.setdefault('pens',goals)
+        for k in ('penaltyScore','penalties','penScore','penaltyShootout'):
+            for source in (meta,st,st.get('reason') or {},facts,facts.get('events') or {}):
+                x=pair(source.get(k))
+                if x and x[0]!=x[1]:result['pens']=x
     if any(e.get('type')=='Half' and e.get('time')==120 for e in raw) or any(e[0]>90 for e in events):
         result['extra']=True
     if result.get('extra') and complete:
@@ -68,6 +82,10 @@ def report(key,g,d):
 def update(data,fetch=page):
     ROOT.mkdir(parents=True,exist_ok=True)
     snapshots={}
+    retry_file=ROOT/'retry.json'
+    retry=json.loads(retry_file.read_text()) if retry_file.exists() else {}
+    day=datetime.now(KST).date().isoformat()
+    retry={mid:t for mid,t in retry.items() if t==day}
     queue=[]
     for key,cup in data.items():
         path=ROOT/(key+'.json')
@@ -78,9 +96,12 @@ def update(data,fetch=page):
             if not g[3] or not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+mid,g[6]):continue
             if saved.get(mid,{}).get('fixture')==g[:4]:
                 rows[mid]=saved[mid]
-            else:
+            if mid not in retry and (mid not in rows or (rows[mid].get('shootout') and not rows[mid].get('pens'))):
                 queue.append((key,g))
-    queue.sort(key=lambda x:x[1][0],reverse=True)
+    def priority(job):
+        k,g=job
+        return (g[4] in snapshots[k],g[4] in data[k].get('decisions',{}),g[0])
+    queue.sort(key=priority,reverse=True)
     # Fair rotation among competitions, plus recent games. Bound extra work per collector run.
     picks=[]
     for key in data:
@@ -88,7 +109,7 @@ def update(data,fetch=page):
     picks.extend(x for x in queue if x not in picks)
     deadline=time.monotonic()+65
     def collect(job):
-        if time.monotonic()>deadline:return
+        if time.monotonic()>deadline:return False
         key,g=job
         try:
             return report(key,g,fetch(g[6],'m'+g[4]))
@@ -96,7 +117,12 @@ def update(data,fetch=page):
             print('Cup detail skipped',g[4],str(ex)[:90])
     with ThreadPoolExecutor(4) as pool:
         for (key,g),rec in zip(picks[:36],pool.map(collect,picks[:36])):
-            if rec:snapshots[key][g[4]]=rec
+            if rec is False:continue
+            if rec:
+                snapshots[key][g[4]]=rec
+                if rec.get('pens') or not rec.get('shootout'):continue
+            retry[g[4]]=day
+    if retry or retry_file.exists():retry_file.write_text(compact(retry)+'\n')
     for key,rows in snapshots.items():
         path=ROOT/(key+'.json')
         if rows or path.exists():path.write_text(compact(rows)+'\n')

@@ -19,7 +19,6 @@ def parse(key, data, names, previous):
     if season < previous.get('season', ''):
         raise ValueError('old season')
     teams, games, decisions = {}, {}, {}
-    logged=False
     for m in data['fixtures']['allMatches']:
         status = m.get('status') or {}
         if status.get('cancelled') or status.get('postponed') or not status.get('utcTime'):
@@ -48,9 +47,6 @@ def parse(key, data, names, previous):
         if score:
             info = outcome(status,pair)
             if info:decisions[mid]=info
-            if score.split('-')[0]==score.split('-')[1] and not logged:
-                logged=True
-                print('Cup draw',key,mid,compact(status)[:450],compact(pair[0])[:220])
         games[mid] = [time,a,b,score,mid,stage,url]
     if not games:
         raise ValueError('no dated fixtures')

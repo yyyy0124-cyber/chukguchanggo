@@ -60,6 +60,7 @@ if __name__=='__main__':
         domestic.run()
         if domestic.OUT.exists():
             import cup_reports
+            # Reuse completed matches and defer unavailable reports until the next day.
             cup_reports.update(read(domestic.OUT))
     except Exception as exc:
         print('::warning::Domestic cup snapshots retained',str(exc)[:100])
