@@ -32,7 +32,7 @@
      add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),'/match/?player='+key+'&date='+f.kickoff.slice(0,10),f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
     }
     if(more.news.length)add('최근 소식')
-    for(const n of more.news)add(n.title,n.url,n.date+' · '+n.source+' ↗')
+    for(const n of more.news)add(window.ccNewsTitle(n.title),n.url,n.date+' · '+n.source+' ↗')
     host.querySelector('.metrics36').after(section)
    }
    const nav=document.createElement('p'),a=document.createElement('a')

@@ -207,7 +207,7 @@
       const a = link(story.url.href,null,'my-story')
       const external = story.url.origin !== location.origin
       if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer' }
-      a.append(el('b',story.name),el('span',story.title),el('small',story.date.slice(5).replace('-','.')+' · '+(story.source || story.url.hostname)+(external?' ↗':'')))
+      a.append(el('b',story.name),el('span',window.ccNewsTitle(story.title)),el('small',story.date.slice(5).replace('-','.')+' · '+(story.source || story.url.hostname)+(external?' ↗':'')))
       feed.append(a)
       if (urls.size === 3) break
     }

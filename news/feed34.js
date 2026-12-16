@@ -35,7 +35,7 @@
    const meta=node('small','')
    meta.append(node('b',topics[x.type]||'축구'),document.createTextNode((x.from||'외부 기사')+' · '+date+(a.target?' ↗':'')))
    const strong=node('strong','')
-   for(const part of x.title.split(/(\d{1,2}[–-]\d{1,2})/))strong.append(/^\d{1,2}[–-]\d{1,2}$/.test(part)?node('span',part):document.createTextNode(part))
+   for(const part of window.ccNewsTitle(x.title).split(/(\d{1,2}[–-]\d{1,2})/))strong.append(/^\d{1,2}[–-]\d{1,2}$/.test(part)?node('span',part):document.createTextNode(part))
    a.append(meta,strong)
    item.append(a);list.append(item)
   }

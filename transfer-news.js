@@ -34,7 +34,7 @@
   const box=document.getElementById('transfer-news-list');box.replaceChildren();
   box.dataset.count=rows.length;
   if(!rows.length){const li=document.createElement('li');li.textContent='현재 불러온 기사 중 조건에 맞는 최근 이적 소식이 없습니다.';box.append(li);return;}
-  rows.forEach(n=>{const li=document.createElement('li');li.className='intl-news-row';const meta=document.createElement('div');meta.className='intl-news-meta';meta.textContent=(n.src||n.tag||new URL(n.l).hostname)+' · '+(n.day||new Date(n.d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 한국시간');const a=document.createElement('a');a.href=n.l;a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=n.t;a.append(b);li.append(meta,a);box.append(li);});
+  rows.forEach(n=>{const li=document.createElement('li');li.className='intl-news-row';const meta=document.createElement('div');meta.className='intl-news-meta';meta.textContent=(n.src||n.tag||new URL(n.l).hostname)+' · '+(n.day||new Date(n.d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 한국시간');const a=document.createElement('a');a.href=n.l;a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=window.ccNewsTitle(n.t);a.append(b);li.append(meta,a);box.append(li);});
  }
  const previous=root.mixHomeNews;root.mixHomeNews=function(){const result=previous.apply(this,arguments);render();return result;};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})

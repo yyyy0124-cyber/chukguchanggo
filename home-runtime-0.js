@@ -369,14 +369,14 @@ function buildHomeNews(items){
   var hero=items[0], rest=items.slice(1,6);
   var img="https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=1600&auto=format&fit=crop";
   box.innerHTML='<div class="nmain">'
-    +'<a class="nhero" href="'+hero.link+'" target="_blank" rel="noopener"><img src="'+img+'" alt="축구 뉴스 대표 이미지"><div class="nhero-t"><span class="pill">'+escHtml(hero.src||"뉴스")+'</span><b>'+escHtml(hero.title)+'</b><small>'+escHtml(hero.meta||"헤드라인")+'</small></div></a>'
-    +'<ul class="nlist">'+rest.map(function(n){return '<li><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(n.title)+'</b><small>'+escHtml((n.src?n.src+" · ":"")+(n.meta||""))+'</small></a></li>';}).join("")+'</ul></div>';
+    +'<a class="nhero" href="'+hero.link+'" target="_blank" rel="noopener"><img src="'+img+'" alt="축구 뉴스 대표 이미지"><div class="nhero-t"><span class="pill">'+escHtml(hero.src||"뉴스")+'</span><b>'+escHtml(window.ccNewsTitle(hero.title))+'</b><small>'+escHtml(hero.meta||"헤드라인")+'</small></div></a>'
+    +'<ul class="nlist">'+rest.map(function(n){return '<li><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.title))+'</b><small>'+escHtml((n.src?n.src+" · ":"")+(n.meta||""))+'</small></a></li>';}).join("")+'</ul></div>';
 }
 function seedWC(){
   var wc=document.getElementById("wc-board"); if(!wc) return;
   var items=domItems(document.getElementById("news-live")).filter(function(n){return /월드컵|World Cup|R16|16강|8강|4강/.test(n.title+" "+n.meta);});
   if(!items.length){wc.innerHTML='<li><span class="pill">정보</span><b>현재 표시할 월드컵 헤드라인이 없습니다.</b><span class="pmeta2">대회 기간에 더 많이 표시됩니다</span></li>';}
-  else wc.innerHTML=items.map(function(n){return '<li><span class="pill">'+escHtml(n.src||"뉴스")+'</span><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(n.title)+'</b></a><span class="pmeta2">'+escHtml(n.meta||"월드컵")+'</span></li>';}).join("");
+  else wc.innerHTML=items.map(function(n){return '<li><span class="pill">'+escHtml(n.src||"뉴스")+'</span><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.title))+'</b></a><span class="pmeta2">'+escHtml(n.meta||"월드컵")+'</span></li>';}).join("");
   stamp("wc-stamp",nowT());
 }
 function seedTransfer(){
@@ -384,7 +384,7 @@ function seedTransfer(){
   var wRe=/women|wsl\b|nwsl|female|ladies|f[ée]?men[ií]|feminin|lioness|matildas|uswnt|\bshe\b|\bher\b|putellas|여자|위민/i;
   var items=domItems(document.getElementById("news-live")).filter(function(n){return /이적|영입|감독|transfer|sign|deal|loan|£|€/i.test(n.title+" "+n.meta)&&!wRe.test(n.title+" "+n.link);});
   if(!items.length){tl.innerHTML='<li><span class="pill">정보</span><b>현재 표시할 이적 헤드라인이 없습니다.</b><span class="pmeta2">해외축구 탭에서 전체 헤드라인 확인</span></li>';}
-  else tl.innerHTML=items.map(function(n){return '<li><span class="pill">'+escHtml(n.src||"뉴스")+'</span><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(n.title)+'</b></a><span class="pmeta2">'+escHtml(n.meta||"이적")+'</span></li>';}).join("");
+  else tl.innerHTML=items.map(function(n){return '<li><span class="pill">'+escHtml(n.src||"뉴스")+'</span><a href="'+n.link+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.title))+'</b></a><span class="pmeta2">'+escHtml(n.meta||"이적")+'</span></li>';}).join("");
   stamp("tr-stamp",nowT());
 }
 function lgTab(c){
@@ -750,7 +750,7 @@ function translateNodes(sel){
     var nd=nodes[i], en=nd.getAttribute("data-en")||nd.textContent;
     if(/[가-힣]/.test(en)){step(i+1);return;}
     translateKo(en).then(function(ko){
-      if(LANG!=="en") nd.textContent=ko;
+      if(LANG!=="en") nd.textContent=nd.matches("b.tr-t, .nhero-t .tr-t, .nlist .tr-t, .sg-nd-title, #sg-issues-grid .sg-cc b")?window.ccNewsTitle(ko):ko;
       step(i+1);
     },function(){step(i+1);});
   })(0);
@@ -813,9 +813,9 @@ var HN_FALLBACK=[
 var heroPool=[],heroIdx=0,heroTimer=null,heroPause=false;
 function heroCard(n,i){
   var img=hiImg(n.img||HN_FALLBACK[i%HN_FALLBACK.length]);
-  return '<a class="nhero hfade" href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'">'
+  return '<a class="nhero hfade" href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'">'
     +'<img src="'+escHtml(img)+'" alt="" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'>'
-    +'<div class="nhero-t"><span class="pill">'+escHtml(n.tag)+'</span><b><span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</span></b><small>'+lgDetect(n.t)+'</small></div></a>';
+    +'<div class="nhero-t"><span class="pill">'+escHtml(n.tag)+'</span><b><span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</span></b><small>'+lgDetect(n.t)+'</small></div></a>';
 }
 function showHero(i){
   var slot=document.getElementById("nhero-slot");
@@ -865,8 +865,8 @@ function renderHomeNewsLive(items){
   var rest=items.filter(function(n){return !heroSet.has(n.l);}).slice(0,5);
   box.innerHTML='<div class="nmain"><div id="nhero-slot"></div><ul class="nlist">'
     +rest.map(function(n){
-      return '<li><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'">'
-        +'<b>'+iconFor(n.t)+'<span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</span></b><small>'+escHtml(n.tag)+' · '+lgDetect(n.t)+'</small></a></li>';
+      return '<li><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'">'
+        +'<b>'+iconFor(n.t)+'<span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</span></b><small>'+escHtml(n.tag)+' · '+lgDetect(n.t)+'</small></a></li>';
     }).join("")+'</ul></div>';
   showHero(0); startHeroRotate();
   translateNodes("#home-news .nlist .tr-t");
@@ -879,10 +879,10 @@ function tabHeroShow(slot){
   if(!st||!el||!st.pool.length) return;
   var n=st.pool[st.idx%st.pool.length];
   var img=hiImg(n.img||HN_FALLBACK[st.idx%HN_FALLBACK.length]);
-  el.innerHTML='<a class="nhero hfade" href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'">'
+  el.innerHTML='<a class="nhero hfade" href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'">'
     +'<img src="'+escHtml(img)+'" alt="" loading="lazy">'
     +'<div class="nhero-t"><span class="pill">'+escHtml(n.tag||"뉴스")+'</span>'
-    +'<b><span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</span></b></div></a>';
+    +'<b><span class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</span></b></div></a>';
   el.onmouseenter=function(){st.pause=true;};
   el.onmouseleave=function(){st.pause=false;};
   translateNodes("#"+slot+" .tr-t");
@@ -913,8 +913,8 @@ function extractFee(t){
 var OF_SEED_HTML=null;
 function liIntl(n,meta){
   return '<li class="intl-news-row"><div class="intl-news-meta"><span>'+escHtml(meta||lgDetect(n.t))+'</span><span>'+escHtml(n.tag||'')+'</span></div>'
-    +'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'">'
-    +'<b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</b></a>'
+    +'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'">'
+    +'<b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</b></a>'
     +'</li>';
 }
 var LG_GROUPS=["EPL","라리가","분데스리가","세리에A","리그1","챔스·유로파"];
@@ -934,7 +934,7 @@ function renderIntlLive(items){
   var wcItems=items.filter(function(n){return /world cup/i.test(n.t)||lgDetect(n.t)==="월드컵";}).slice(0,8);
   if(wc&&wcItems.length){
     wc.innerHTML=wcItems.map(function(n){
-      return '<li><span class="pill">'+escHtml(n.tag)+'</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</b></a><span class="pmeta2">월드컵</span></li>';
+      return '<li><span class="pill">'+escHtml(n.tag)+'</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">월드컵</span></li>';
     }).join("");
     translateNodes("#wc-board .tr-t");
     stamp("wc-stamp",nowT());
@@ -947,7 +947,7 @@ function renderIntlLive(items){
   var tl=document.getElementById("transfer-live");
   if(tl&&trItems.length){
     tl.innerHTML=trItems.map(function(n){
-      return '<li><span class="pill">'+escHtml(n.tag)+'</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</b></a><span class="pmeta2">'+(extractFee(n.t)||"이적")+'</span></li>';
+      return '<li><span class="pill">'+escHtml(n.tag)+'</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">'+(extractFee(n.t)||"이적")+'</span></li>';
     }).join("");
     translateNodes("#transfer-live .tr-t");
     stamp("tr-stamp",nowT()+" 업데이트");
@@ -959,7 +959,7 @@ function renderIntlLive(items){
     if(offs.length){
       ol.innerHTML=OF_SEED_HTML+offs.map(function(n){
         var fee=extractFee(n.t);
-        return '<li><span class="klcat" style="background:#1f7a33;color:#fff">관련 보도</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(n.t)+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(n.t)+'</b></a><span class="pmeta2">'+(fee?'<span class="feechip">'+fee+'</span> · ':'')+escHtml(n.tag)+'</span></li>';
+        return '<li><span class="klcat" style="background:#1f7a33;color:#fff">관련 보도</span>'+iconFor(n.t)+'<a href="'+escHtml(n.l)+'" target="_blank" rel="noopener" title="원문: '+escHtml(window.ccNewsTitle(n.t))+'"><b class="tr-t" data-en="'+escHtml(n.t)+'">'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">'+(fee?'<span class="feechip">'+fee+'</span> · ':'')+escHtml(n.tag)+'</span></li>';
       }).join("");
       translateNodes("#official-live .tr-t");
     }
@@ -1007,7 +1007,7 @@ function loadNews(){
 var KFEEDS=[{cat:"국가대표",q:"대한민국 축구 대표팀 OR 한국 축구 국가대표"},{cat:"여자축구",q:"여자축구"}];
 var knPool=[],knIdx=0,knTimer=null;
 function knRow(n){
-  return '<li><span class="pill">'+escHtml(n.cat)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(n.t)+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
+  return '<li><span class="pill">'+escHtml(n.cat)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
 }
 function knShow(){
   var ul=document.getElementById("knews-live");
@@ -1114,7 +1114,7 @@ function loadKLeague(){
     var ul=document.getElementById("kl-board");
     if(ul){
       ul.innerHTML=items.map(function(n){
-        return '<li><span class="klcat">'+klCat(n.t)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(n.t)+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
+        return '<li><span class="klcat">'+klCat(n.t)+'</span><a href="'+escHtml(n.l)+'" target="_blank" rel="noopener"><b>'+escHtml(window.ccNewsTitle(n.t))+'</b></a><span class="pmeta2">'+escHtml(n.src||"언론 보도")+'</span></li>';
       }).join("");
     }
     klTab("all");
@@ -1925,7 +1925,7 @@ function openNewsView(item){
   var ds = d ? sgFmtDate(d) : "";
   if (ds) chips.push('<span class="sg-nd-date">' + ds + "</span>");
   if (chips.length) html += '<div class="sg-nd-chips">' + chips.join(" ") + "</div>";
-  html += '<h2 class="sg-nd-title">' + escHtml(item.t) + "</h2>";
+  html += '<h2 class="sg-nd-title">' + escHtml(window.ccNewsTitle(item.t)) + "</h2>";
   if (img) html += '<img class="sg-nd-img" src="' + escHtml(img) + '" alt="기사 대표 이미지 (' + escHtml(src || "출처 제공") + ')" loading="lazy">';
   if (item.summary) html += '<h3 class="sec">핵심 요약</h3><p>' + escHtml(item.summary) + "</p>";
   if (item.why) html += '<h3 class="sec">왜 중요한가</h3><p>' + escHtml(item.why) + "</p>";
@@ -2022,7 +2022,7 @@ function sgRenderIssues(items){
     var t = String(it.title || it.t || "");
     var u = it.link || it.l || it.u || "";
     var src = it.source || it.src || it.tag || "";
-    return SGContentCard({ category: src || "뉴스", title: t, href: u || undefined, external: true, thumb: it.img || sgFbImg(t) });
+    return SGContentCard({ category: src || "뉴스", title: window.ccNewsTitle(t), href: u || undefined, external: true, thumb: it.img || sgFbImg(t) });
   }).join("");
   sgImgGuard(g);
   try { translateNodes("#sg-issues-grid .sg-cc b"); } catch(e){}
@@ -2103,7 +2103,7 @@ function sgLoadTM(){
         var l = String(it.l || it.link || "");
         if (!tt || !l || have[l]) return;
         var cls = RUMOUR_RE.test(tt) ? "루머 보도" : "관련 보도";
-        html += '<li><span class="klcat">' + cls + '</span><a href="' + escHtml(l) + '" target="_blank" rel="noopener"><b class="tr-t" data-en="' + escHtml(tt) + '">' + escHtml(tt) + '</b></a><span class="pmeta2">Transfermarkt</span></li>';
+        html += '<li><span class="klcat">' + cls + '</span><a href="' + escHtml(l) + '" target="_blank" rel="noopener"><b class="tr-t" data-en="' + escHtml(tt) + '">' + escHtml(window.ccNewsTitle(tt)) + '</b></a><span class="pmeta2">Transfermarkt</span></li>';
       });
       if (html) {
         ul.insertAdjacentHTML("beforeend", html);

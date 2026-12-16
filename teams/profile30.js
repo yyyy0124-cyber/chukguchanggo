@@ -94,7 +94,7 @@
    if(seen.has(n.url))continue
    seen.add(n.url)
    const a=link(n.url,'','club-story30')
-   a.append(node('small','',n.date.replaceAll('-','.')+' · '+n.source),node('strong','',n.title+' ↗'))
+   a.append(node('small','',n.date.replaceAll('-','.')+' · '+n.source),node('strong','',window.ccNewsTitle(n.title)+' ↗'))
    news.append(a)
    if(seen.size===4)break
   }

@@ -1,3 +1,25 @@
+// Apply only at render time. Topic filters and duplicate detection need the source title.
+;(()=>{
+ const han=/\p{Script=Han}/u
+ window.ccNewsTitle=value=>{
+  const title=String(value??'')
+  if(!han.test(title))return title
+  const clean=title.replace(/(["'])\s*(?:\p{Script=Han}\s*)+\1/gu,'')
+   .replace(/\p{Script=Han}[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]?/gu,'')
+   .replace(/\(\s*\)|\[\s*\]|（\s*）|【\s*】|「\s*」|“\s*”|‘\s*’/gu,'')
+   .replace(/([(\[（【「“‘])\s+|\s+([)\]）】」”’.,!?…])/gu,'$1$2')
+   .replace(/(^|\s)(["'])\s+(?=\S)/gu,'$1$2')
+   .replace(/\s{2,}/gu,' ').trim()
+  return /[\p{L}\p{N}]/u.test(clean)?clean:'기사 보기'
+ }
+ function archive(){
+  for(const heading of document.querySelectorAll('.art > h3, #world-roundup a[data-source] > b')){
+   if(han.test(heading.textContent)&&!heading.childElementCount)heading.textContent=window.ccNewsTitle(heading.textContent)
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',archive,{once:true})
+ else archive()
+})()
 // Some embedded browsers implement AbortController without the static timeout method.
 ;(()=>{
  if(typeof AbortSignal==='undefined'||typeof AbortController==='undefined'||typeof AbortSignal.timeout==='function')return

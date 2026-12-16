@@ -99,7 +99,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  const go=p=>p.extra?'/players/atlas/'+p.id+'/':'/players/'+h(p.id)+'/'
  const p=players.find(x=>x.id===id)
  const names={FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}
- const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(title)} <i>↗</i></strong></a>`).join('')
+ const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(window.ccNewsTitle(title))} <i>↗</i></strong></a>`).join('')
  if(!p)return ranking(players,sort,pos,season,h,go,feed)
  const clubId=Object.entries({"lafc":"LAFC","atletico":"아틀레티코 마드리드","bayern-munich":"바이에른 뮌헨","schalke-04":"샬케 04","porto":"FC 포르투","westerlo":"베스테를로","besiktas":"베식타시","mainz-05":"마인츠 05","stoke-city":"스토크 시티","club-brugge":"클럽 브뤼헤","swansea-city":"스완지 시티","rangers":"레인저스","celtic":"셀틱","birmingham-city":"버밍엄 시티","midtjylland":"미트윌란","gladbach":"묀헨글라트바흐","grasshopper":"그라스호퍼","red-star-belgrade":"츠르베나 즈베즈다","augsburg":"아우크스부르크","nacional":"CD 나시오날"}).find(([,name])=>name===p.club)?.[0]
  const g=p.latest
