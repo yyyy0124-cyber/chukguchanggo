@@ -6,7 +6,7 @@ import os,shutil
 import xml.etree.ElementTree as ET
 latest=urlsplit(ET.parse(root/'news/feed.xml').findtext('channel/item/link')).path
 routes=[latest,'/news/2026-12-14/','/mag/xg/','/players/son-heung-min/','/players/atlas/1232390/',
-        '/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/status/','/404.html']
+        '/players/compare/','/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/status/','/404.html']
 def serve(r):
     u=urlsplit(r.request.url)
     if u.netloc!='cc.test':return r.abort()
@@ -57,6 +57,17 @@ with sync_playwright() as pw:
         p.tap('#settings-toggle')
         p.tap('[data-theme-choice=dark]')
         assert p.locator('html').get_attribute('data-theme')=='dark',path
+        if path=='/players/compare/':
+            label=p.locator('.trendBars46 button[aria-pressed=true] small').first
+            label.wait_for()
+            assert label.evaluate("""el=>{
+                const l=c=>c.match(/[0-9.]+/g).slice(0,3).reduce((sum,n,i)=>{
+                    const x=Number(n)/255
+                    return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+                },0)
+                const bg=l(getComputedStyle(el.closest('button')).backgroundColor),fg=l(getComputedStyle(el).color)
+                return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5
+            }"""),'Selected match label has low contrast'
         p.fill('#gsearch','맨유')
         p.wait_for_selector('#gs-out a[href="/teams/man-utd/"]')
         p.keyboard.press('Escape')

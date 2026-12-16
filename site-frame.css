@@ -488,3 +488,6 @@ html body.cc-site .retry68[hidden]{display:none}
 html[data-theme=dark] body.cc-site :is(#cc-head,#directory65) :is(button,a,input):focus-visible{
  outline:2px solid var(--cc-lime);outline-offset:-2px
 }
+html[data-theme=dark] body.cc-site.cc-players main .trendBars46 button[aria-pressed=true] small{
+ color:inherit;font-weight:750
+}
