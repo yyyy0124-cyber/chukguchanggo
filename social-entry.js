@@ -154,7 +154,7 @@
       if (!found.length || seen.has(v.id)) continue
       seen.add(v.id)
       const row = el('div',null,'clip')
-      const watch = link('https://www.youtube.com/watch?v='+v.id,v.title,'video_watch')
+      const watch = link('https://www.youtube.com/'+(v.short?'shorts/':'watch?v=')+v.id,(v.label||'')+v.title,'video_watch')
       watch.target='_blank'
       watch.rel='noopener noreferrer'
       const links = el('div')
@@ -212,13 +212,11 @@
     }
     renderBrief()
   }).catch(()=>{})
-  const feed='https://www.youtube.com/feeds/videos.xml?channel_id=UCrnWcWwlBUSvYra46zPqK_w'
-  json('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed)).then(data=>{
-    videos = []
-    for(const item of data.items || []) {
-      const id = /^https:\/\/(?:www\.)?youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})(?:[?&#]|$)/.exec(item?.link)?.[1]
-      if(id && typeof item.title==='string')videos.push({title:item.title,id})
-    }
+  json('/news/youtube.json').then(data=>{
+    if(data.channel!=='UCrnWcWwlBUSvYra46zPqK_w')return
+    const row=(item,short)=>item&&/^[\w-]{11}$/.test(item.id)&&typeof item.title==='string'?
+      {id:item.id,title:item.title,short,label:short?'쇼츠 · ':'롱폼 · '}:null
+    videos=Array.from({length:12},(_,i)=>[row(data.videos?.[i],false),row(data.shorts?.[i],true)]).flat().filter(Boolean)
     if(players.length)renderClips()
   }).catch(()=>{})
 })()

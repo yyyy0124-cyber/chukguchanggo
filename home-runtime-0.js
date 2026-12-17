@@ -1450,29 +1450,74 @@ if (location.search.indexOf("sgtest=1") > -1) {
 }
 
 // ═══════ SG 3단계: 홈 상단 데이터·렌더러 (v0728-B) ═══════
-// 최신 축구창고 영상 — 관리: 아래 배열에 항목 추가/삭제 (href 없는 항목은 렌더되지 않음)
-// 전 항목 실제 채널 영상 (2026-07-28 채널에서 수집)
+// Offline picks and related player videos. The first four are the home fallback.
 var SG_VIDEOS = [
   {
+    "id": "oEol5MEG8s4",
+    "title": "맨유가 진짜 강등되던 날",
+    "duration": "12:02",
+    "format": "videos",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=oEol5MEG8s4",
+    "thumb": "https://i.ytimg.com/vi/oEol5MEG8s4/mqdefault.jpg"
+  },
+  {
+    "id": "amxpTRqbWHc",
     "title": "서울이 우승한 해, 수원삼성도 돌아왔다｜2026 K리그 총결산",
+    "duration": "13:47",
+    "format": "videos",
     "platform": "youtube",
     "href": "https://www.youtube.com/watch?v=amxpTRqbWHc",
     "thumb": "https://i.ytimg.com/vi/amxpTRqbWHc/mqdefault.jpg"
   },
   {
-    "title": "둘 다 계약이 끝났는데, 왜 음바페만 떠날 수 있었을까?",
+    "id": "_dxmuLNaSuQ",
+    "title": "토트넘 목욕 오리 vs 본머스 줄자 vs 빌라 공룡 인형 ㅣ 진짜 축구 굿즈는?",
+    "format": "shorts",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=_dxmuLNaSuQ",
+    "thumb": "https://i.ytimg.com/vi/_dxmuLNaSuQ/mqdefault.jpg"
+  },
+  {
+    "id": "w9iC4xkQZuI",
+    "title": "전반 11분 후반 11분 두 골 떠먹여 준 이강인이 놓친 한 골",
+    "format": "shorts",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=w9iC4xkQZuI",
+    "thumb": "https://i.ytimg.com/vi/w9iC4xkQZuI/mqdefault.jpg"
+  },
+  {
+    "id": "oi0tmt2Ibw4",
+    "title": "음바페의 이적료가 0원이었던 이유｜보스만이 싸운 5년",
+    "duration": "10:19",
+    "format": "videos",
     "platform": "youtube",
     "href": "https://www.youtube.com/watch?v=oi0tmt2Ibw4",
     "thumb": "https://i.ytimg.com/vi/oi0tmt2Ibw4/mqdefault.jpg"
   },
   {
+    "id": "hfJuZPAKids",
     "title": "두 번 파산한 코모가 챔스에서 맨유를 꺾기까지",
+    "duration": "10:38",
+    "format": "videos",
     "platform": "youtube",
     "href": "https://www.youtube.com/watch?v=hfJuZPAKids",
     "thumb": "https://i.ytimg.com/vi/hfJuZPAKids/mqdefault.jpg"
   },
   {
+    "id": "oxfmywscVqU",
+    "title": "우간다에 3대0, 한국은 어디까지 갈까?｜ U-17 월드컵",
+    "duration": "10:39",
+    "format": "videos",
+    "platform": "youtube",
+    "href": "https://www.youtube.com/watch?v=oxfmywscVqU",
+    "thumb": "https://i.ytimg.com/vi/oxfmywscVqU/mqdefault.jpg"
+  },
+  {
+    "id": "A6dL4qyLDN0",
     "title": "모레노 6경기 총평｜3승 1무 2패, 정식 감독 맡겨도 될까?",
+    "duration": "10:32",
+    "format": "videos",
     "platform": "youtube",
     "href": "https://www.youtube.com/watch?v=A6dL4qyLDN0",
     "thumb": "https://i.ytimg.com/vi/A6dL4qyLDN0/mqdefault.jpg"
@@ -1709,7 +1754,7 @@ function sgRenderVideos(){
       ctaLabel: "유튜브 채널 보기", external: true });
     return;
   }
-  grid.innerHTML = list.map(SGVideoCard).join("");
+  grid.innerHTML = list.slice(0,4).map(SGVideoCard).join("");
 }
 // 기존 함수 무수정 확장: 뉴스 렌더 시 핵심 이슈도 함께 갱신
 if (typeof renderHomeNewsLive === "function") {
@@ -2067,52 +2112,7 @@ function sgRenderMag(){
   }).join("");
   sgImgGuard(g);
 }
-var SG_YT_CHANNEL = "UCrnWcWwlBUSvYra46zPqK_w";
-function sgLoadVideos(){
-  try {
-    rss2json("https://www.youtube.com/feeds/videos.xml?channel_id=" + SG_YT_CHANNEL).then(function(res){
-      var items = Array.isArray(res) ? res : ((res && res.items) || []);
-      if (!items.length) return;
-      var fresh = [];
-      items.slice(0, 10).forEach(function(it){
-        var link = String(it.link || it.l || "");
-        var m = link.match(/[?&]v=([\w-]{6,})/) || link.match(/shorts\/([\w-]{6,})/);
-        if (!m) return;
-        var id = m[1];
-        fresh.push({ title: String(it.title || it.t || ""), platform: "youtube", href: "https://www.youtube.com/watch?v=" + id, thumb: "https://i.ytimg.com/vi/" + id + "/oar2.jpg", date: it.d ? new Date(it.d).toLocaleDateString("ko-KR", {timeZone:"Asia/Seoul"}) : "" });
-      });
-      if (!fresh.length) return;
-      fresh.forEach(function(v2){
-        var vid = v2.href.split("v=")[1];
-        if (!SG_VIDEOS.some(function(o){ return o.href.indexOf(vid) > -1; })) SG_VIDEOS.push(v2);
-      });
-      var g = document.getElementById("sg-videos-grid");
-      if (g) {
-        g.innerHTML = fresh.slice(0, 4).map(SGVideoCard).join("");
-        g.querySelectorAll("img").forEach(function(im){
-          im.onerror = function(){ this.onerror = null; this.src = this.src.replace("/oar2.jpg", "/hqdefault.jpg"); };
-        });
-      }
-    }).catch(function(){});
-  } catch(e){}
-}
-// Keep the bundled list until the visitor approaches the videos.
-(function(){
-  const section=document.getElementById('sg-videos-sec');
-  if(!section)return;
-  let next=0,visible=false;
-  function refresh(){
-    if(!visible||document.hidden||Date.now()<next)return;
-    next=Date.now()+86400000;
-    sgLoadVideos();
-  }
-  if(window.IntersectionObserver){
-    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();},{rootMargin:"400px"});
-    io.observe(section);
-  }else{visible=true;refresh();}
-  document.addEventListener("visibilitychange",refresh);
-  setInterval(refresh,3600000);
-})();
+// The home channel shelves are refreshed by channel78.js.
 
 
 // ═══════ SG: 트랜스퍼마르크트 이적 뉴스 (v0728-X) ═══════

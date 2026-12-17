@@ -789,7 +789,13 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
         <!-- SG: 최신 축구창고 영상 -->
         <div id="sg-videos-sec">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구창고 영상</h2><div class="sg-secdesc">해외 리그와 K리그, 국가대표 이야기를 영상으로 만나보세요.</div></div><a class="sg-more" href="https://www.youtube.com/@%EC%B6%95%EA%B5%AC%EC%B0%BD%EA%B3%A0" target="_blank" rel="noopener noreferrer">채널 전체 보기 →</a></div>
+          <div id="video-tabs78" role="group" aria-label="영상 선택">
+            <button type="button" data-tab="both" aria-pressed="true">전체</button>
+            <button type="button" data-tab="videos" aria-pressed="false">롱폼</button>
+            <button type="button" data-tab="shorts" aria-pressed="false">쇼츠</button>
+          </div>
           <div class="sg-vgrid" id="sg-videos-grid"></div>
+          <button id="video-more78" type="button" aria-controls="sg-videos-grid" hidden>영상 더 보기</button>
           <a href="/links" style="display:block;padding:13px 16px;margin:12px 0 0;border-radius:12px;background:var(--cc-soft);color:var(--cc-key);font-size:15px;font-weight:750;text-align:center">영상에서 본 경기 해설과 선수 기록 찾기 →</a>
         </div>
         <!-- SG: 인기 축구 도구 -->
@@ -1175,7 +1181,9 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
   </div>
 </footer>
 
-<script defer src="/home-runtime-0.js?v=69r6"></script>
+<link rel="stylesheet" href="/channel78.css?v=78">
+<script defer src="/home-runtime-0.js?v=78"></script>
+<script defer src="/channel78.js?v=78"></script>
 <script defer src="/home-runtime-1.js?v=0915-structure4"></script>
 
 
