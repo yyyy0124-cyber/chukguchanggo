@@ -128,7 +128,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1072,
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "sources": [
         [
           "라리가 공식 기록",
@@ -137,34 +137,30 @@
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/ko/players/940976/lee-kang"
-        ],
-        [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
         ]
       ],
       "latest": {
-        "date": "2026-12-13",
-        "opponent": "발렌시아",
-        "score": "2–2",
-        "status": "선발 90분",
-        "source": "https://www.yna.co.kr/view/AKR20261214000200007",
-        "competition": "라리가",
+        "date": "2026-12-17",
+        "opponent": "아로사 SC",
+        "score": "5–0",
+        "status": "선발 77분 · 2도움",
+        "source": "https://www.laliga.com/es-NL/partido/temporada-2026-2027-copa-del-rey-arosa-atletico-de-madrid-5",
+        "competition": "코파 델 레이",
         "review": {
-          "date": "2026-12-13",
-          "opponent": "발렌시아",
-          "summary": "이강인의 중거리 슛은 골대를 맞았고, 크로스는 상대 자책골로 이어졌다. 선제골을 만들었지만 공식 도움은 기록되지 않았다.",
-          "source": "https://www.kukinews.com/article/view/kuk202612140017",
-          "rating": 7.6,
-          "fotmob": "https://www.fotmob.com/ko/players/940976/lee-kang"
+          "date": "2026-12-17",
+          "opponent": "아로사 SC",
+          "summary": "이강인은 전반 11분 코너킥으로 로메로의 헤더 선제골을 도왔다. 후반 11분에는 수비 사이로 패스를 보내 오르티스의 네 골 중 첫 골을 도왔다.",
+          "source": "https://www.laliga.com/es-NL/partido/temporada-2026-2027-copa-del-rey-arosa-atletico-de-madrid-5",
+          "rating": 9,
+          "fotmob": "https://www.fotmob.com/matches/atletico-madrid-vs-arosa-sc/1hwje1ai"
         }
       },
       "news": [
         {
           "date": "2026-12-17",
-          "title": "이강인, 코파 델 레이 32강 아로사 원정 선발 명단에 포함",
-          "source": "아틀레티코 마드리드",
-          "url": "https://www.atleticodemadrid.com/directos/arosa-atletico-de-madrid-15-12-2026-21-00"
+          "title": "이강인의 아로사전 두 도움, 전·후반 11분에 무엇이 달랐나?",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-17/"
         },
         {
           "date": "2026-12-14",
@@ -187,19 +183,6 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-17T05:00:00+09:00",
-          "opponent": "아로사 SC",
-          "venue": "원정",
-          "competition": "코파 델 레이",
-          "source": "https://www.atleticodemadrid.com/directos/arosa-atletico-de-madrid-15-12-2026-21-00",
-          "checked": "2026-12-17",
-          "lineup": {
-            "status": "선발",
-            "url": "https://pbs.twimg.com/media/HZrrDCwWcAAdK0u.jpg"
-          },
-          "broadcast": null
-        },
-        {
           "kickoff": "2026-12-21T00:15:00+09:00",
           "opponent": "셀타 비고",
           "venue": "원정",
@@ -217,11 +200,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/940976/lee-kang",
         "games": [
+          {"date":"2026-12-17","opponent":"아로사 SC","competition":"코파 델 레이","score":"5–0","status":"선발","minutes":77,"goals":0,"assists":2,"rating":9},
           {"date":"2026-12-13","opponent":"발렌시아","competition":"라리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6},
           {"date":"2026-12-10","opponent":"PSV 에인트호번","competition":"UEFA 챔피언스리그","score":"1–1","status":"교체","minutes":58,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3},
-          {"date":"2026-12-03","opponent":"바르셀로나","competition":"라리가","score":"1–2","status":"선발","minutes":53,"goals":0,"assists":0,"rating":6.3},
-          {"date":"2026-11-29","opponent":"엘체","competition":"라리가","score":"3–2","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.6}
+          {"date":"2026-12-03","opponent":"바르셀로나","competition":"라리가","score":"1–2","status":"선발","minutes":53,"goals":0,"assists":0,"rating":6.3}
         ]
       }
     },
@@ -538,6 +521,16 @@
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-27T02:15:00+09:00",
+          "opponent": "OH 뢰번",
+          "venue": "원정",
+          "competition": "벨기에 프로리그",
+          "source": "https://ohleuven.com/banqup-academy-2/tickets/",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
@@ -794,6 +787,20 @@
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
           }
+        },
+        {
+          "kickoff": "2026-12-27T00:00:00+09:00",
+          "opponent": "렉섬",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.stokecityfc.com/matches",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
         }
       ],
       "form": {
@@ -868,6 +875,16 @@
           "competition": "벨기에 프로리그",
           "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
           "checked": "2026-12-14",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2026-12-26T21:30:00+09:00",
+          "opponent": "스포르팅 샤를루아",
+          "venue": "홈",
+          "competition": "벨기에 프로리그",
+          "source": "https://www.sporting-charleroi.be/live-match-edition/?match=25177908",
+          "checked": "2026-12-17",
           "lineup": null,
           "broadcast": null
         }
@@ -950,6 +967,20 @@
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
           }
+        },
+        {
+          "kickoff": "2026-12-27T00:00:00+09:00",
+          "opponent": "울버햄프턴",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.wolves.co.uk/tickets-hospitality/",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
         }
       ],
       "form": {
@@ -1030,6 +1061,20 @@
             "type": "official",
             "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
+        },
+        {
+          "kickoff": "2026-12-27T02:45:00+09:00",
+          "opponent": "킬마녹",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/clubs/rangers",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
         }
       ],
       "form": {
@@ -1102,6 +1147,20 @@
           "broadcast": {
             "name": "SPOTV NOW · SPOTV Prime",
             "type": "official",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
+        },
+        {
+          "kickoff": "2026-12-27T00:00:00+09:00",
+          "opponent": "마더웰",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/clubs/celtic",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
             "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
           }
         }
@@ -1177,6 +1236,20 @@
             "name": "쿠팡플레이",
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
+          }
+        },
+        {
+          "kickoff": "2026-12-27T00:00:00+09:00",
+          "opponent": "블랙번 로버스",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.rovers.co.uk/news/2026/december/08/ticket-news--rovers-v-birmingham-city/",
+          "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
           }
         }
       ],
