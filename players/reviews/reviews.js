@@ -156,7 +156,7 @@ function startReviews(){
  window.addEventListener('popstate',paint)
  document.addEventListener('cc-favorites',paint)
  async function refresh(){
-  if(busy||data&&document.hidden||Date.now()-stamp<900000)return
+  if(busy||data&&document.hidden||Date.now()-stamp<60000)return
   busy=true
   try{
    const res=await fetch('/players/overseas.json',{cache:'no-cache'})
@@ -176,7 +176,7 @@ function startReviews(){
  }
  $('retry').onclick=refresh
  document.addEventListener('visibilitychange',refresh)
- setInterval(refresh,900000)
+ setInterval(refresh,60000)
  refresh()
 }
 startReviews()

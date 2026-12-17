@@ -2,20 +2,35 @@
  const host=document.querySelector('#career36'),key=host.parentNode.dataset.player
  const text=x=>String(x??'–').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const digits=x=>/^\d+$/.test(String(x))
+ let previous='',busy=false
+ async function refresh(){
+ if(busy||previous&&document.hidden)return
+ busy=true
  try{
   const pool=window.ccPlayers44?await window.ccPlayers44('atlas/pool'):(await (await fetch('/players/atlas/pool.json',{cache:'no-cache'})).json()).players,p=pool.find(i=>i.id===key)
+  const more=p.kr?(await window.ccExtraPlayers40().catch(()=>[])).find(a=>a.id===key):null
+  const version=JSON.stringify([p,more])
+  if(version===previous)return
   const f=p.profile,[apps,g,a,m]=p.stats
   const club=p.clubKo||p.club,link=p.slug?'/teams/'+encodeURIComponent(p.slug)+'/':'https://www.fotmob.com/teams/'+Number(f.team)+'/overview'
   const metrics=[['출전',apps],['선발',f.starts],...(f.pos==='GK'?[['무실점',f.shut],['실점',f.conceded]]:[['골',g],['도움',a]])]
   const bio=[{GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'}[f.pos],f.no?'등번호 '+f.no:'',f.height?f.height+'cm':'',({left:'왼발',right:'오른발',both:'양발'})[f.foot]].filter(Boolean)
   const next=!p.kr&&f.next&&Date.parse(f.next[0]+':00+09:00')>Date.now()&&digits(f.next[3])?'<h2>다음 경기</h2><a class="next36" href="https://www.fotmob.com/match/'+f.next[3]+'"><b>'+text(f.next[1])+' vs '+text(f.next[2])+'</b><small>'+text(f.next[0].replace('T',' '))+' 한국시간 · 경기 정보 ↗</small></a>':''
-  const recent=p.recent.map(([date,r,score,min,goals,assists,id])=>{
+  const games=p.kr&&p.form?.games?.slice(0,5)
+  const recent=games?.length?games.map(game=>{
+   const [x,y]=game.score.split(/[-–:]/).map(Number)
+   const played=['선발','교체','출전'].includes(game.status)
+   const label=game.status==='벤치'?'벤치 미출전':game.status
+   const details=[game.date.slice(5).replace('-','.'),game.competition,label,
+    played&&game.minutes!=null?game.minutes+'분':'',game.goals?game.goals+'골':'',game.assists?game.assists+'도움':'']
+   const rating=played&&game.rating>0?Number(game.rating).toFixed(1):'–'
+   return '<div class="appearance36"><b data-result="'+(x>y?'W':x===y?'D':'L')+'">'+(x>y?'승':x===y?'무':'패')+'</b><span><strong>'+text(window.ccKo44?.(game.opponent)||game.opponent)+'</strong><small>'+text(details.filter(Boolean).join(' · '))+'</small></span><b>'+text(game.score)+'</b><strong>'+rating+'</strong></div>'
+  }).join(''):p.recent.map(([date,r,score,min,goals,assists,id])=>{
    const [x,y]=score,rate=Number(f.ratings[id])
    return '<div class="appearance36"><b data-result="'+(x>y?'W':x===y?'D':'L')+'">'+(x>y?'승':x===y?'무':'패')+'</b><span><strong>'+text(window.ccKo44?.(r)||r)+'</strong><small>'+text(date.slice(5).replace('-','.'))+' · '+text(min)+'분'+(goals?' · '+text(goals)+'골':'')+(assists?' · '+text(assists)+'도움':'')+'</small></span><b>'+score.map(text).join(' – ')+'</b><strong>'+(rate>0?rate.toFixed(1):'–')+'</strong></div>'
   }).join('')
-  host.innerHTML='<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+' · '+text(p.league)+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>최근 출전</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
+  host.innerHTML='<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+' · '+text(p.league)+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>'+(games?.length?'최근 '+games.length+'경기 · 소속팀 공식전':'최근 출전')+'</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
   if(p.kr){
-   const more=(await window.ccExtraPlayers40()).find(a=>a.id===key)
    if(more){
     const section=document.createElement('section')
     const add=(label,href,body)=>{
@@ -54,7 +69,15 @@
    const anchor=document.createElement('span');anchor.id='form';if(first)first.before(anchor);else host.append(anchor)
    document.dispatchEvent(new CustomEvent('cc-profile40',{detail:{name:p.name,club,season:p.season,apps,goals:g,assists:p.stats[2],minutes:m,checked:p.checked}}))
   }
- }catch{host.querySelector('p').textContent='선수 기록을 불러오지 못했습니다.'}
+  if(!previous&&p.kr){
+   setInterval(refresh,60000)
+   document.addEventListener('visibilitychange',refresh)
+  }
+  previous=version
+ }catch{if(!previous)host.querySelector('p').textContent='선수 기록을 불러오지 못했습니다.'}
+ finally{busy=false}
+ }
+ await refresh()
 })()
 
  // Local portraits with source and attribution on the credits page.

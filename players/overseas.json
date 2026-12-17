@@ -134,7 +134,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1072,
-      "checked": "2026-12-17",
+      "checked": "2026-12-18",
       "sources": [
         [
           "라리가 공식 기록",
@@ -157,7 +157,7 @@
           "opponent": "아로사 SC",
           "summary": "이강인은 전반 11분 코너킥으로 로메로의 헤더 선제골을 도왔다. 후반 11분에는 수비 사이로 패스를 보내 오르티스의 네 골 중 첫 골을 도왔다.",
           "source": "https://www.laliga.com/es-NL/partido/temporada-2026-2027-copa-del-rey-arosa-atletico-de-madrid-5",
-          "rating": 9,
+          "rating": 9.0,
           "fotmob": "https://www.fotmob.com/matches/atletico-madrid-vs-arosa-sc/1hwje1ai"
         }
       },
@@ -206,7 +206,7 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/940976/lee-kang",
         "games": [
-          {"date":"2026-12-17","opponent":"아로사 SC","competition":"코파 델 레이","score":"5–0","status":"선발","minutes":77,"goals":0,"assists":2,"rating":9},
+          {"date":"2026-12-17","opponent":"아로사 SC","competition":"코파 델 레이","score":"5–0","status":"선발","minutes":77,"goals":0,"assists":2,"rating":9.0},
           {"date":"2026-12-13","opponent":"발렌시아","competition":"라리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6},
           {"date":"2026-12-10","opponent":"PSV 에인트호번","competition":"UEFA 챔피언스리그","score":"1–1","status":"교체","minutes":58,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3},
@@ -226,7 +226,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 586,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "선발·교체 기록",
@@ -300,7 +300,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 531,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "선발·교체 기록",
@@ -470,7 +470,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 97,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -562,7 +562,7 @@
       "goals": 5,
       "assists": 2,
       "minutes": 341,
-      "checked": "2026-12-15",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 쉬페르리그 기록",
@@ -577,7 +577,7 @@
         "date": "2026-12-15",
         "opponent": "가지안테프",
         "score": "3–1",
-        "status": "교체 21분 · 2골",
+        "status": "교체 출전 21분 · 2골",
         "source": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536",
         "competition": "튀르키예 쉬페르리그",
         "review": {
@@ -666,7 +666,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 532,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -685,7 +685,7 @@
         "date": "2026-12-13",
         "opponent": "프라이부르크",
         "score": "1–4",
-        "status": "교체 9분",
+        "status": "교체 출전 9분",
         "source": "https://sports.khan.co.kr/article/202612140903003",
         "competition": "분데스리가",
         "review": {
@@ -744,7 +744,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 698,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -832,7 +832,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 637,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -918,7 +918,7 @@
       "goals": 5,
       "assists": 4,
       "minutes": 963,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1018,7 +1018,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 1083,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1033,7 +1033,7 @@
         "date": "2026-12-14",
         "opponent": "하이버니언",
         "score": "3–1",
-        "status": "선발 90분 · 1골 1도움",
+        "status": "선발 90분 · 1골 · 1도움",
         "source": "https://www.yna.co.kr/view/AKR20261214023400007",
         "competition": "스코틀랜드 리그컵 결승",
         "review": {
@@ -1118,7 +1118,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 727,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "코리안리거",
@@ -1212,7 +1212,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 494,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1300,7 +1300,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 816,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "코리안리거",
@@ -1312,19 +1312,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-14",
-        "opponent": "코펜하겐",
-        "score": "3–0",
-        "status": "선발 61분 · 1골",
-        "source": "https://www.yna.co.kr/view/AKR20261214032100007",
-        "competition": "덴마크컵 8강 2차전",
+        "date": "2026-12-18",
+        "opponent": "하이두크 스플리트",
+        "score": "0–0",
+        "competition": "UEFA 콘퍼런스리그",
+        "status": "선발 45분",
+        "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
         "review": {
-          "date": "2026-12-14",
-          "opponent": "코펜하겐",
-          "summary": "전반 21분 프리킥 이후 흐른 공을 조규성이 왼발로 밀어 넣었다. 이 골이 결승골이 되면서 미트윌란이 덴마크컵 4강에 올랐다.",
-          "source": "https://imnews.imbc.com/news/2026/sports/article/10000315_36947.html",
-          "rating": 8.1,
-          "fotmob": "https://www.fotmob.com/players/1026781/gue-sung-cho"
+          "date": "2026-12-18",
+          "opponent": "하이두크 스플리트",
+          "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
+          "summary": "",
+          "rating": 6.2,
+          "fotmob": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407"
         }
       },
       "news": [
@@ -1360,11 +1360,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1026781/gue-sung-cho",
         "games": [
+          {"date":"2026-12-18","opponent":"하이두크 스플리트","competition":"UEFA 콘퍼런스리그","score":"0–0","status":"선발","minutes":45,"goals":0,"assists":0,"rating":6.2,"key":"6112407","source":"https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407"},
           {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"선발","minutes":61,"goals":1,"assists":0,"rating":8.1},
           {"date":"2026-12-11","opponent":"링컨 레드 임프스","competition":"UEFA 콘퍼런스리그","score":"4–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/matches/fc-midtjylland-vs-lincoln-red-imps-fc/1y9wpy5s"},
           {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"선발","minutes":65,"goals":0,"assists":1,"rating":7.6},
-          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"교체","minutes":32,"goals":0,"assists":0,"rating":6.2},
-          {"date":"2026-11-30","opponent":"코펜하겐","competition":"덴마크 수페르리가","score":"0–0","status":"선발","minutes":45,"goals":0,"assists":0,"rating":5.9}
+          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"교체","minutes":32,"goals":0,"assists":0,"rating":6.2}
         ]
       }
     },
@@ -1380,7 +1380,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 79,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "코리안리거",
@@ -1392,17 +1392,17 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-14",
-        "opponent": "코펜하겐",
-        "score": "3–0",
+        "date": "2026-12-18",
+        "opponent": "하이두크 스플리트",
+        "score": "0–0",
+        "competition": "UEFA 콘퍼런스리그",
         "status": "명단 제외",
-        "source": "https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/",
-        "competition": "덴마크컵 8강 2차전",
+        "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
         "review": {
-          "date": "2026-12-14",
-          "opponent": "코펜하겐",
-          "summary": "홍현석은 코펜하겐전 최종 선발과 교체 명단에서 빠졌다. 미트윌란은 조규성의 선제골을 시작으로 세 골을 넣어 준결승에 진출했다.",
-          "source": "https://imnews.imbc.com/news/2026/sports/article/10000315_36947.html",
+          "date": "2026-12-18",
+          "opponent": "하이두크 스플리트",
+          "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
+          "summary": "",
           "rating": null,
           "fotmob": null
         }
@@ -1446,11 +1446,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/925345/hyun-seok-hong",
         "games": [
+          {"date":"2026-12-18","opponent":"하이두크 스플리트","competition":"UEFA 콘퍼런스리그","score":"0–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"key":"6112407","source":"https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407"},
           {"date":"2026-12-14","opponent":"코펜하겐","competition":"덴마크컵 8강 2차전","score":"3–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fcm.dk/nyheder/start-11eren-paa-mch-arena-4/"},
           {"date":"2026-12-11","opponent":"링컨 레드 임프스","competition":"UEFA 콘퍼런스리그","score":"4–0","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.9},
           {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/hong-hyun-seok"},
-          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-30","opponent":"코펜하겐","competition":"덴마크 수페르리가","score":"0–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
@@ -1466,7 +1466,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 351,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob",
@@ -1546,7 +1546,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 684,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "코리안리거",
@@ -1628,7 +1628,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 129,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "FotMob",
@@ -1636,19 +1636,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-11",
-        "opponent": "이베리아 1999",
-        "score": "1–0",
-        "status": "벤치 · 미출전",
-        "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
+        "date": "2026-12-18",
+        "opponent": "트라브존스포르",
+        "score": "2–1",
         "competition": "UEFA 콘퍼런스리그",
+        "status": "교체 출전 35분",
+        "source": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409",
         "review": {
-          "date": "2026-12-11",
-          "opponent": "이베리아 1999",
-          "summary": "김예건은 벤치에서 경기를 마쳤다. 즈베즈다는 교체로 들어온 아부 파니가 후반 15분 유일한 골을 넣어 원정에서 승리했다.",
-          "source": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-iberia-1999/1ix4zau2",
-          "rating": null,
-          "fotmob": null
+          "date": "2026-12-18",
+          "opponent": "트라브존스포르",
+          "source": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409",
+          "summary": "",
+          "rating": 6.6,
+          "fotmob": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409"
         }
       },
       "news": [
@@ -1684,11 +1684,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
         "games": [
+          {"date":"2026-12-18","opponent":"트라브존스포르","competition":"UEFA 콘퍼런스리그","score":"2–1","status":"교체","minutes":35,"goals":0,"assists":0,"rating":6.6,"key":"6112409","source":"https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409"},
           {"date":"2026-12-11","opponent":"이베리아 1999","competition":"UEFA 콘퍼런스리그","score":"1–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"젤레즈니차르 판체보","competition":"세르비아 수페르리가","score":"3–0","status":"교체","minutes":7,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-02","opponent":"슬로벤 루마","competition":"세르비아컵 16강","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":null,"source":"https://www.crvenazvezdafk.com/sr-latn/vesti/sloven---crvena-zvezda-2-3-0-2"},
-          {"date":"2026-11-29","opponent":"노비 파자르","competition":"세르비아 수페르리가","score":"3–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-27","opponent":"헨트","competition":"UEFA 콘퍼런스리그","score":"1–1","status":"교체","minutes":2,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-11-29","opponent":"노비 파자르","competition":"세르비아 수페르리가","score":"3–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
@@ -1704,7 +1704,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 213,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "코리안리거",
@@ -1790,7 +1790,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 605,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "리가 포르투갈 공식 기록",
