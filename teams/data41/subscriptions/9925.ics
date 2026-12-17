@@ -96,6 +96,19 @@ DESCRIPTION:스코틀랜드 프리미어십 · 축구창고
 URL:https://chukguchanggo.com/match/?player=yang-hyun-jun&date=2026-12-20
 END:VEVENT
 BEGIN:VEVENT
+UID:match-pc1dfa7fe5adb539449@chukguchanggo.com
+DTSTAMP:20261217T001224Z
+LAST-MODIFIED:20261217T001224Z
+SEQUENCE:0
+DTSTART:20261226T150000Z
+DURATION:PT2H
+SUMMARY:셀틱 vs 마더웰
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+DESCRIPTION:스코틀랜드 프리미어십 · 축구창고
+URL:https://chukguchanggo.com/match/?player=yang-hyun-jun&date=2026-12-27
+END:VEVENT
+BEGIN:VEVENT
 UID:match-6112298@chukguchanggo.com
 DTSTAMP:20261216T040420Z
 LAST-MODIFIED:20261216T040420Z

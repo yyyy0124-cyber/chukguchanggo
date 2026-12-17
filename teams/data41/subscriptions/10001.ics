@@ -17,4 +17,17 @@ TRANSP:TRANSPARENT
 DESCRIPTION:벨기에 프로리그 · 축구창고
 URL:https://chukguchanggo.com/match/?player=yang-min-hyeok&date=2026-12-21
 END:VEVENT
+BEGIN:VEVENT
+UID:match-p0174b0a5d7ca3e80eb@chukguchanggo.com
+DTSTAMP:20261217T001224Z
+LAST-MODIFIED:20261217T001224Z
+SEQUENCE:0
+DTSTART:20261226T171500Z
+DURATION:PT2H
+SUMMARY:OH 뢰번 vs 베스테를로
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+DESCRIPTION:벨기에 프로리그 · 축구창고
+URL:https://chukguchanggo.com/match/?player=yang-min-hyeok&date=2026-12-27
+END:VEVENT
 END:VCALENDAR
