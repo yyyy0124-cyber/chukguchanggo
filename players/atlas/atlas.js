@@ -174,6 +174,7 @@
   if(!box.isConnected)return
   const height=h?.height||p.height,foot={left:'왼발',right:'오른발',both:'양발'}[h?.foot||p.foot]
   $('bio75').innerHTML=join([height?height+'cm':'',foot])
+  window.ccStories?.playerStory?.(detail,p.id,p.name)?.catch(()=>{})
   const timeline=moves.map(([day,from,to,loan])=>'<li><time>'+esc(day)+'</time><span>'+esc(api.ko(from))+' → '+esc(api.ko(to))+'</span><b>'+(loan?'임대':'')+'</b></li>').join('')
   box.innerHTML=(h?.rows?.length?recordTable(h):'')+
    (timeline?'<h3>이적 이력</h3><ul>'+timeline+'</ul>':'')+

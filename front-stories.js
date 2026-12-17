@@ -6,8 +6,73 @@
     const ms = Date.parse(value+'T00:00:00Z')
     return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===value ? ms-9*3600000 : NaN
   }
+  const labels={preview:'경기 프리뷰',review:'경기 리뷰',tactics:'전술 분석',player:'선수 집중 분석',overseas:'해외파 리포트',weekly:'주간 결산'}
+  const legacy={'2026-12-17':'overseas','2026-12-16':'review','2026-12-15':'overseas','2026-12-14':'player'}
+  function briefUrl(item){
+    if(!item.type)return item.url==='/news/'+item.date+'/'
+    if(!Object.hasOwn(labels,item.type))return false
+    const slug=item.type==='weekly'?'weekly':/^[1-9]\d{1,11}$/.test(item.matchId)?item.type+'-'+item.matchId:null
+    return !!slug&&item.url==='/news/'+item.date+'-'+slug+'/'
+  }
+  const section=b=>labels[b.type||legacy[b.date]]||'경기 해설'
+  function el(tag,text){
+    const n=document.createElement(tag)
+    if(text)n.textContent=text
+    return n
+  }
+  async function specials(){
+    const area=document.getElementById('analysis21'),list=document.getElementById('briefs')
+    if(!area&&!list)return
+    const {briefs}=await published()
+    if(!briefs.length)return
+    if(area){
+      const box=el('div'),head=area.querySelector('h2')
+      if(!head||area.querySelector('#special77'))return
+      head.textContent='축구창고 스페셜'
+      area.setAttribute('aria-label',head.textContent)
+      const more=head.parentElement.querySelector('a')
+      if(more)more.href='/news/#columns-title'
+      box.id='special77'
+      for(const b of briefs.slice(0,3)){
+        const a=el('a'),time=el('time',b.date.slice(5).replace('-','.'))
+        a.href=b.url
+        time.dateTime=b.date
+        const small=el('small',section(b))
+        small.append(time)
+        a.append(small,el('strong',b.short||b.title))
+        box.append(a)
+      }
+      head.parentElement.after(box)
+    }
+    if(list){
+      const rows=[...list.children].map(li=>{
+        const href=li.querySelector('a')?.getAttribute('href')
+        return [li,briefs.find(x=>x.url===href)||(href?.startsWith('/mag/')?{type:'review'}:null)]
+      })
+      const more=document.getElementById('more')
+      const filters=el('div')
+      filters.id='filters77';filters.setAttribute('role','group');filters.setAttribute('aria-label','기사 유형')
+      for(const [li,b] of rows)if(b)li.querySelector('time')?.after(el('small',section(b)))
+      const types=['전체',...new Set(rows.filter(([,b])=>b).map(([,b])=>section(b)))]
+      if(types.length<=2)return
+      for(const type of types){
+        const n=type==='전체'?rows.length:rows.filter(([,b])=>b&&section(b)===type).length
+        const button=el('button',type+' '+n)
+        button.type='button';button.setAttribute('aria-pressed',type==='전체')
+        button.onclick=()=>{
+          const all=type==='전체'
+          for(const x of filters.children)x.setAttribute('aria-pressed',x===button)
+          for(const [li,b] of rows)li.hidden=!all&&(!b||section(b)!==type)
+          list.classList.toggle('filtered77',!all)
+          if(more)more.hidden=!all||rows.length<=4
+        }
+        filters.append(button)
+      }
+      list.before(filters)
+    }
+  }
   const usable = (item,now) => item && typeof item.title==='string' && item.title.trim() &&
-    (item.kind==='brief' ? dateMs(item.date)<=now && item.url==='/news/'+item.date+'/' :
+    (item.kind==='brief' ? dateMs(item.date)<=now && briefUrl(item) :
       ['/live/','/transfer/','/briefing/','/week-xi/','/stats/','/my/'].includes(item.url) || /^\/(?:mag|teams|players|tools)\/(?:[a-z0-9-]+\/)?$/.test(item.url) || /^\/players\/atlas\/(?:#\d+|\d+\/)$/.test(item.url))
   function select(items,now=Date.now()) {
     const index = Array.isArray(items) ? items.filter(x=>usable(x,now)) : []
@@ -76,7 +141,7 @@
     const name=entity?item.title.split(' 경기')[0]:item.title
     const short=clean(name)
     const tags=String(item.alias||'').split(/\s+/).map(clean).filter(Boolean)
-    const fields=[title,alias,...[item.desc,item.category,item.short,item.deck,item.home,item.away].map(clean)]
+    const fields=[title,alias,...[item.desc,item.category,item.short,item.deck,item.home,item.away,item.kind==='brief'?section(item):''].map(clean)]
     const keys=[initials(name),...tags.filter(x=>item.kind==='club'&&/[가-힣]/.test(x)).map(initials)]
     const record={title,alias,name,short,tags,fields,keys}
     cache.set(item,record)
@@ -147,10 +212,11 @@
   const teamKey=name=>{
     const key=clean(name)
     if(['아틀레티코마드리드','아틀레티코'].includes(key))return '아틀레티코'
+    if(['arosasc','아로사sc','아로사'].includes(key))return '아로사'
     return variants.get(key)?.[0]||key
   }
   function showStory(root,anchor,story,label){
-    if(!anchor||!story||root.querySelector('.story64')||
+    if(!anchor||!story||
         [...root.querySelectorAll('a')].some(a=>a.pathname===story.url&&a.origin===location.origin))return
     const link=document.createElement('a'),tag=document.createElement('small'),title=document.createElement('strong')
     link.className='story64'
@@ -163,14 +229,27 @@
   const scoreKey=v=>String(v).match(/^\s*(\d{1,2})\s*[-–:,]\s*(\d{1,2})\s*$/)?.slice(1).join('-')
   async function matchStory(root,game){
     const score=scoreKey(game.score)
-    if(!score||!game.home||!game.away)return
+    if(!game.home||!game.away)return
     const {briefs}=await published()
+    const hero=root.querySelector('.hero33')
+    const exact=briefs.filter(b=>b.matchId===String(game.matchId)&&b.kickoff===game.t)
+    const before=exact.filter(b=>b.type==='preview')
+    if(before.length===1)showStory(root,hero,before[0],'경기 프리뷰')
+    if(!score)return
     const matches=briefs.filter(b=>{
+      if(b.type)return b.type!=='preview'&&exact.includes(b)&&scoreKey(b.score)===score
       const age=Date.parse(b.date)-Date.parse(game.t.slice(0,10))
       return age>=0&&age<=3*86400000&&(!b.matchId||String(b.matchId)===String(game.matchId))&&
         teamKey(b.home)===teamKey(game.home)&&teamKey(b.away)===teamKey(game.away)&&scoreKey(b.score)===score
     })
-    if(matches.length===1)showStory(root,root.querySelector('.hero33'),matches[0],'이 경기 해설')
+    if(matches.length===1)showStory(root,root.querySelector('.hero33'),matches[0],matches[0].section||'이 경기 해설')
+  }
+  async function playerStory(root,id,name){
+    const {briefs}=await published()
+    const links=root.querySelector('.links75')
+    if(!links||new URLSearchParams(location.search).get('player')!==String(id))return
+    const match=briefs.find(b=>b.playerIds?.includes(String(id))||!b.type&&name?.length>=3&&b.title.includes(name))
+    if(match)showStory(root,links,match,section(match))
   }
   async function profileStory(){
     const club=document.querySelector('main[data-team]:not([data-team="directory"])')
@@ -183,11 +262,12 @@
     const name=item.title.split(/ 경기 | 순위| 일정/)[0].trim()
     const root=club||player.closest('main')
     if(!root||!name)return
-    const story=briefs.find(b=>club?[b.home,b.away].some(side=>teamKey(side)===teamKey(name)):
-      [b.title,b.short,b.deck,b.desc].some(text=>text?.includes(name)))
+    const id=player?.dataset.player||item.playerId
+    const stories=briefs.filter(b=>club?[b.home,b.away].some(side=>teamKey(side)===teamKey(name)):
+      id&&b.playerIds?.includes(String(id))||[b.title,b.short,b.deck,b.desc].some(text=>text?.includes(name)))
     const anchor=club?club.querySelector('.intro'):player.id==='atlas34'?player.querySelector('.cc-title'):player
-    showStory(root,anchor,story,'관련 경기 해설')
+    for(const b of stories.slice(0,2).reverse())showStory(root,anchor,b,section(b))
   }
-  if(typeof document!=='undefined')document.addEventListener?.('DOMContentLoaded',()=>profileStory().catch(()=>{}),{once:true})
-  window.ccStories={select,paint,search,searchAll,matchStory}
+  if(typeof document!=='undefined')document.addEventListener?.('DOMContentLoaded',()=>{profileStory().catch(()=>{});specials().catch(()=>{})},{once:true})
+  window.ccStories={select,paint,search,searchAll,matchStory,playerStory}
 })()
