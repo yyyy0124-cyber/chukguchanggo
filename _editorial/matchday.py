@@ -26,6 +26,12 @@ def roster():
     if not players: raise ValueError('No player registry')
     return players
 
+def league_id(item):
+    for field in ('parentLeagueId','leagueId'):
+        value=str(item.get(field))
+        if value.isdigit() and int(value)>0:return value
+    return ''
+
 def discover(pid, person, now):
     data=page('/players/'+pid,'p'+pid)['data']
     if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=person[1]:
@@ -39,7 +45,7 @@ def discover(pid, person, now):
     n=data.get('nextMatch') or {}
     s=n.get('status') or {}
     if s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd','matchTimeTbd')):
-        add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),str(n.get('parentLeagueId') or n['leagueId']),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
+        add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),league_id(n),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
     for m in data.get('recentMatches') or []:
         if str(m['teamId'])!=person[1]:continue
         when=stamp(m['matchDate']['utcTime'])
@@ -52,6 +58,57 @@ def discover(pid, person, now):
         if not m['isHomeTeam']:teams.reverse();names.reverse()
         add(str(m['id']),stamp(m['matchDate']['utcTime']),*teams,str(m['leagueId']),m.get('matchPageUrl'),names,m['leagueName'])
     return extra,form
+
+def club_match(tid,fixture,entries):
+    side={'홈':0,'원정':1}.get(fixture.get('venue'))
+    if side is None:return
+    candidates={}
+    for entry in entries:
+        status=entry.get('status') or {}
+        if not status.get('utcTime') or any(status.get(x) for x in
+                ('cancelled','postponed','abandoned','matchDateTbd','matchTimeTbd')):continue
+        t=stamp(status['utcTime'])
+        if t!=fixture['kickoff'][:16]:continue
+        teams=[entry.get(i) or {} for i in ('home','away')]
+        ids=[str(i.get('id')) for i in teams]
+        if ids[side]!=tid or ids[0]==ids[1] or not all(i.isdigit() and int(i)>0 for i in ids):continue
+        league=entry.get('tournament') or {}
+        code=league_id(league)
+        k=str(entry.get('id'))
+        path=entry.get('pageUrl') or ''
+        if str(fixture.get('key')).isdigit() and str(fixture['key'])!=k:continue
+        if not code or not k.isdigit() or not re.fullmatch(r'/matches/[a-zA-Z0-9/-]+#'+k,path):continue
+        candidates[k]=[t,*ids,'x'+code,path,[],[x['name'] for x in teams],league['name']]
+    if len(candidates)==1:return next(iter(candidates.items()))
+
+def missing_fixtures(now,games,players,backup=False):
+    # The player feed can skip a cup tie, especially when nextMatch rolls over.
+    covered={(g[0],tid) for g in games.values() for tid in clubids(g)}
+    clubs={person[3]:person[1] for person in players.values()}
+    lookup={}; extra={}
+    for file,prefix in [('overseas',''),('coverage','atlas/')]:
+        for p in read('players/'+file+'.json')['players']:
+            tid=clubs.get(prefix+str(p['id']))
+            if not tid or not tid.isdigit():continue
+            for f in p.get('fixtures',[]):
+                t=f.get('kickoff','')[:16]
+                if not t or (t,tid) in covered:continue
+                minutes=(now-moment(t)).total_seconds()/60
+                if not (-120<=minutes<=300 if backup else -4320<=minutes<=2160):continue
+                lookup.setdefault(tid,{})[t]=f
+    for tid,pending in lookup.items():
+        try:
+            team=page('/teams/'+tid+'/fixtures','team'+tid)['fallback']['team-'+tid]
+            if str(team['details']['id'])!=tid:raise ValueError('Team mismatch')
+            for t,f in pending.items():
+                match=club_match(tid,f,team['fixtures']['allFixtures']['fixtures'])
+                if not match or match[0] in games:
+                    print('::warning::Unmatched player fixture',tid,t)
+                    continue
+                extra[match[0]]=match[1]
+        except Exception as exc:
+            print('::warning::Club schedule unavailable',tid,type(exc).__name__)
+    return extra
 
 def visuals(c,ids,t):
     shots=[]
@@ -267,6 +324,22 @@ def refresh_clock(k,g,players,previous,rec,now):
         rec['clockSince']=(previous.get('clockSince') or previous.get('checked')) if same else now.isoformat(timespec='minutes')
     return rec
 
+def appearance(k,g,score,side,pid,data):
+    ids=clubids(g)
+    if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=ids[side]:return
+    for entry in data.get('recentMatches') or []:
+        if str(entry['id'])!=k or not entry.get('playedInMatch'):continue
+        if (str(entry['teamId'])!=ids[side] or str(entry['opponentTeamId'])!=ids[1-side]
+            or entry.get('isHomeTeam') is not (side==0)
+            or stamp(entry['matchDate']['utcTime'])!=g[0]
+            or [entry.get('homeScore'),entry.get('awayScore')]!=score):continue
+        minutes,goals,assists=[entry.get(x) for x in ('minutesPlayed','goals','assists')]
+        if not number(minutes,160) or any(number(v,score[side]) is None for v in (goals,assists)):continue
+        if goals+assists>score[side]:continue
+        # Only supplement confirmed totals. Zero is the provider's missing rating.
+        rating=number((entry.get('ratingProps') or {}).get('rating'),10) or None
+        return [side,pid,text(data['name']),rating,minutes,None,None,None,goals,assists,None,None,None,None]
+
 def fetch(k,g,players,previous,now=None):
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
         raise ValueError('Unexpected match URL')
@@ -312,6 +385,15 @@ def fetch(k,g,players,previous,now=None):
             if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
             for field in ('stats','events'):
                 if previous.get(field) and not rec[field]:rec[field]=previous[field]
+    if rec['state']=='post':
+        for side,pid,_,_,_,status in rec.get('kr',[]):
+            if status not in ('선발','교체 출전','출전') or any(x[1]==pid for x in rec['stats']):continue
+            try:
+                data=page('/players/'+pid,'p'+pid)['data']
+                row=appearance(k,g,rec['score'],side,pid,data)
+                if row:rec['stats'].append(row)
+            except Exception as exc:
+                print('::warning::Player stats unavailable',pid,k,type(exc).__name__)
     return rec
 
 def age(now,iso):
@@ -333,6 +415,7 @@ def all_active_failed(now,due,fail):
 
 def retry_delay(now, game):
     # A failed pre-match attempt must not block retries once the match window opens.
+    if 0<=(now-moment(game[0])).total_seconds()<=18000:return 1
     return 5 if active_game(now,game) else 90
 
 def refresh_due(now,game,row,limit=5):
@@ -340,8 +423,8 @@ def refresh_due(now,game,row,limit=5):
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
     since_start=(now-moment(game[0])).total_seconds()/60
     # Shorten only the active backup interval, not the schedule watchdog.
-    live=row.get('state')=='in' or (row.get('state')=='pre' and 0<=since_start<=20)
-    if row.get('clockDelayed') or (limit==5 and live):limit=min(limit,2)
+    live=row.get('state')=='in' or (row.get('state')=='pre' and 0<=since_start<=300)
+    if limit==5 and (live or row.get('clockDelayed')):limit=1
     if minutes<0 or minutes>=limit:return True
     return row.get('state')=='pre' and 0<=since_start<minutes
 
@@ -377,7 +460,7 @@ def audit(now,games,result,fail,players,due,errors):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
 
-def run(now=None,only=None):
+def run(now=None,only=None,supplement=None):
     now=now or datetime.now(KST)
     at=now.isoformat(timespec='minutes')
     games=fixtures()
@@ -411,6 +494,8 @@ def run(now=None,only=None):
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
         discovered=at if not errors else (now-timedelta(hours=5)).isoformat(timespec='minutes')
+    if only is None:extra.update(missing_fixtures(now,{**extra,**games},players))
+    elif supplement:extra.update(supplement)
     for k,v in extra.items():games.setdefault(k,v)
     cups=read('pulse/cups.json')
     teams=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
@@ -509,6 +594,8 @@ def run(now=None,only=None):
             archive.parent.mkdir(exist_ok=True)
             if not archive.exists():archive.write_text(compact(r)+'\n')
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
+    if only is not None and supplement:
+        result['_meta']['extra']={**old['_meta'].get('extra',{}),**supplement}
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
     audit(now,games,result,fail,players,due,errors)

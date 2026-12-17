@@ -26,6 +26,7 @@ def check(now=None):
         if info.get('team')!=p['profile']['team']:warn('소속팀 변경',p['name'])
         p['fixtures']=info.get('fixtures',[])
     upcoming={}
+    covered={(g[0],tid) for g in games.values() for tid in clubids(g)}
     for k,g in games.items():
         if g[5]:continue
         for tid in clubids(g):
@@ -77,7 +78,10 @@ def check(now=None):
                     game=games[str(f['key'])]
                     if actual[1] not in clubids(game) or game[0]!=at[:16]:warn('경기 ID·일정 불일치',name)
             if t in seen:warn('중복 일정',name)
-            if (now-t).total_seconds()>12*3600:warn('결과 갱신 지연',name)
+            if actual and -7200<=(now-t).total_seconds()<=18000 and (at[:16],actual[1]) not in covered:
+                warn('해외파 실시간 일정 누락',name)
+            if (now-t).total_seconds()>12*3600 and not (last and last['date']==at[:10] and last['opponent']==f.get('opponent')):
+                warn('결과 갱신 지연',name)
             seen.add(t)
     for k,g in games.items():
         minutes=(now-moment(g[0])).total_seconds()/60

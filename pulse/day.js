@@ -429,7 +429,10 @@
   const nextCup=next.find(([key,r])=>cupGames.has(key)||['42','73','x10216'].includes(r.c))
   const urgent=delayed.filter(([,r])=>mins(r)<120)
   const latest=recent.find(([,r])=>priority(r)===0)
-  const focus=[...on,...urgent,...next.filter(([,r])=>r.l),...(nextCup?[nextCup]:[]),...(latest?[latest]:[]),
+  const points=r=>r.stats.reduce((sum,p)=>r.kr.some(x=>x[1]===p[1])?sum+(p[8]||0)+(p[9]||0):sum,0)
+  const todayKR=recent.filter(([,r])=>r.kr.length&&r.t.startsWith(day))
+    .sort((a,b)=>points(b[1])-points(a[1])||byTime(b,a))
+  const focus=[...on,...urgent,...next.filter(([,r])=>r.l),...(nextCup?[nextCup]:[]),...todayKR,...(latest?[latest]:[]),
     ...next.filter(([,r])=>priority(r)===0),...korean,...next,...delayed,...recent]
   const unique=[...new Map(focus).entries()]
   return {on,next,recent,waiting:delayed,korean,unique}

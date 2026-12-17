@@ -1,7 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, missing_fixtures, roster
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
@@ -38,11 +38,15 @@ def main():
     games=fixtures()
     for key,g in data['_meta'].get('extra',{}).items():games.setdefault(key,g)
     trigger=os.getenv('GITHUB_EVENT_NAME','local')
+    supplement={}
+    if trigger in ('backup','standby'):
+        supplement=missing_fixtures(now,games,roster(),backup=True)
+        games.update(supplement)
     action=check(now,games,data,trigger)
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
     if action=='collect':
         due={k for k in window(now,games,data) if needs_update(now,games[k],data.get(k,{}),5)}
-        run(now,only=due)
+        run(now,only=due,supplement=supplement)
     if action=='closed' and trigger=='backup':return 3
     # A single scheduled run is not evidence that the next one will arrive.
     # Let the workflow's concurrency group keep one watchdog for the open window.
