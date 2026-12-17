@@ -99,7 +99,7 @@ jobs:
               # The runner is already awake every five minutes. Only check
               # open, overdue fixtures, with a separate timeout and commit.
               if ! timeout 120 bash _editorial/refresh_open_matches.sh standby; then
-                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json || true
+                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json || true
                 echo '::warning::Match standby check missed. News collection continues.'
               fi
             fi

@@ -32,8 +32,16 @@ def league_id(item):
         if value.isdigit() and int(value)>0:return value
     return ''
 
-def discover(pid, person, now):
-    data=page('/players/'+pid,'p'+pid)['data']
+def league_snapshot(data, now):
+    league=data.get('mainLeague') or {}
+    stats={s.get('localizedTitleId'):s.get('value') for s in league.get('stats') or []}
+    values=[stats.get(k) for k in ('matches_uppercase','player_started_matches','goals','assists','minutes_played')]
+    if not all(type(x) is int and x>=0 for x in values) or not league.get('season'):return
+    return dict(id=league.get('leagueId'),team=str(data['primaryTeam']['teamId']),
+                season=league['season'],totals=values,date=now.date().isoformat())
+
+def discover(pid, person, now, data=None):
+    if data is None:data=page('/players/'+pid,'p'+pid)['data']
     if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=person[1]:
         raise ValueError('Player or team mismatch')
     extra={}; form={}
@@ -58,6 +66,11 @@ def discover(pid, person, now):
         if not m['isHomeTeam']:teams.reverse();names.reverse()
         add(str(m['id']),stamp(m['matchDate']['utcTime']),*teams,str(m['leagueId']),m.get('matchPageUrl'),names,m['leagueName'])
     return extra,form
+
+def discover_profile(pid,person,now):
+    data=page('/players/'+pid,'p'+pid)['data']
+    extra,form=discover(pid,person,now,data)
+    return extra,form,league_snapshot(data,now)
 
 def club_match(tid,fixture,entries):
     side={'홈':0,'원정':1}.get(fixture.get('venue'))
@@ -337,7 +350,9 @@ def appearance(k,g,score,side,pid,data):
         if not number(minutes,160) or any(number(v,score[side]) is None for v in (goals,assists)):continue
         if goals+assists>score[side]:continue
         # Only supplement confirmed totals. Zero is the provider's missing rating.
-        rating=number((entry.get('ratingProps') or {}).get('rating'),10) or None
+        rating=(entry.get('ratingProps') or {}).get('rating')
+        if isinstance(rating,str) and re.fullmatch(r'\d{1,2}(?:\.\d+)?',rating):rating=float(rating)
+        rating=number(rating,10) or None
         return [side,pid,text(data['name']),rating,minutes,None,None,None,goals,assists,None,None,None,None]
 
 def fetch(k,g,players,previous,now=None):
@@ -387,14 +402,55 @@ def fetch(k,g,players,previous,now=None):
                 if previous.get(field) and not rec[field]:rec[field]=previous[field]
     if rec['state']=='post':
         for side,pid,_,_,_,status in rec.get('kr',[]):
-            if status not in ('선발','교체 출전','출전') or any(x[1]==pid for x in rec['stats']):continue
+            if status not in ('선발','교체 출전','출전'):continue
+            stat=next((s for s in rec['stats'] if s[:2]==[side,pid]),None)
+            final_before=(previous or {}).get('state')=='post'
+            if final_before and stat and all(stat[i] is not None for i in (3,4,8,9)):continue
             try:
                 data=page('/players/'+pid,'p'+pid)['data']
                 row=appearance(k,g,rec['score'],side,pid,data)
-                if row:rec['stats'].append(row)
+                league=league_snapshot(data,now) if row else None
+                if league and str(league['id'])==str(CODES.get(g[3],g[3].removeprefix('x'))):
+                    rec.setdefault('_leagues',{})[pid]=league
+                if row and not stat:rec['stats'].append(row)
+                elif row:
+                    for index in (3,4,8,9):
+                        if stat[index] is None:stat[index]=row[index]
             except Exception as exc:
                 print('::warning::Player stats unavailable',pid,k,type(exc).__name__)
+            if final_before and stat:
+                prior=next((s for s in previous['stats'] if s[:2]==[side,pid]),None)
+                if prior:
+                    for i in (3,4,8,9):
+                        if stat[i] is None:stat[i]=prior[i]
     return rec
+
+def final_interval(row, elapsed):
+    """Recheck the first ratings promptly, then allow for later corrections."""
+    if not row.get('kr'):return 180 if elapsed<=1440 else None
+    if elapsed<=240:return 15
+    if elapsed<=480:return 60
+    if elapsed<=1440:return 180
+    if elapsed<=4320:return 720
+
+def sync_form(records,players,only=None):
+    # Key weekly/monthly totals by match ID so repeated finals cannot add twice.
+    form=records['_meta'].get('form',{})
+    for key,r in records.items():
+        if not key.isdigit() or r.get('state')!='post' or (only is not None and key not in only):continue
+        leagues=r.pop('_leagues',{})
+        for side,pid,name,club,slug,role in r.get('kr',[]):
+            entry=form.get(pid)
+            if not entry or entry.get('slug')!=slug or entry.get('club')!=club:continue
+            if players.get(pid)!=[name,clubids([r[i] for i in ('t','a','b','c')])[side],club,slug]:continue
+            if pid in leagues:entry['league']=leagues[pid]
+            if re.search('friendl|친선',r.get('league',''),re.I):continue
+            if role in ('벤치 미출전','명단 제외'):
+                entry['rows'].pop(key,None)
+            elif role in ('선발','교체 출전','출전'):
+                row=next((s for s in r['stats'] if s[:2]==[side,pid]),None)
+                if row and all(type(row[i]) is int and 0<=row[i]<=160 for i in (4,8,9)) and row[8]+row[9]<=r['score'][side]:
+                    entry['rows'][key]=[r['t'][:10],row[4],row[8],row[9]]
 
 def age(now,iso):
     try:
@@ -483,12 +539,13 @@ def run(now=None,only=None,supplement=None):
     if only is None and (age(now,discovered)>=360 or not form):
         add={}
         with cf.ThreadPoolExecutor(3) as pool:
-            tasks={pid:pool.submit(discover,pid,p,now) for pid,p in players.items()}
+            tasks={pid:pool.submit(discover_profile,pid,p,now) for pid,p in players.items()}
             for pid,task in tasks.items():
                 try:
-                    more,rows=task.result()
+                    more,rows,league=task.result()
                     add.update(more)
                     form[pid]=dict(rows=rows,at=at,name=players[pid][0],slug=players[pid][3],club=players[pid][2])
+                    if league:form[pid]['league']=league
                 except Exception as exc:
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or errors)}
@@ -540,7 +597,8 @@ def run(now=None,only=None,supplement=None):
             # Revisit a recent ambiguous appearance once, including records from the old validator.
             repair=not any(verified_sides(prev)) and not prev.get('xiRechecked') and any(
                 x[5] in ('출전','출전 미확인') for x in prev.get('kr',[]))
-            if delta>1440 or (elapsed<180 and not repair):continue
+            interval=final_interval(prev,delta)
+            if interval is None or (elapsed<interval and not repair):continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
         if k in retry and 0<=age(now,retry[k])<retry_delay(now,g):
@@ -596,6 +654,7 @@ def run(now=None,only=None,supplement=None):
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
     if only is not None and supplement:
         result['_meta']['extra']={**old['_meta'].get('extra',{}),**supplement}
+    sync_form(result,players,only)
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
     audit(now,games,result,fail,players,due,errors)

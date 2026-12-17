@@ -14,6 +14,8 @@ def check(now=None):
     primary=read('players/overseas.json')['players']
     other=[p for p in read('players/atlas/pool.json')['players'] if p['kr']]
     reg=roster()
+    profiles={**{ids[p['id']][0]:p for p in primary if p['id'] in ids},
+              **{str(p['id']):p for p in other}}
     flags=[]
     def warn(label,key):
         row=[label,str(key)[:50]]
@@ -99,8 +101,16 @@ def check(now=None):
         for row in r['stats']:
             if len(row)>13 and row[11]!=None and row[7]!=None and row[11]>row[7]:warn('터치 수 불일치',k)
             if len(row)>13 and row[12]!=None and row[13]!=None and row[12]>row[13]:warn('패스 수 불일치',k)
-        for side,pid,name,*_ in r['kr']:
-            if pid not in reg or reg[pid][1]!=clubids(g)[side]:warn('선수·팀 불일치',name)
+        for side,pid,name,club,slug,role in r['kr']:
+            if pid not in reg or reg[pid][1]!=clubids(g)[side]:
+                warn('선수·팀 불일치',name);continue
+            if r['state']!='post' or re.search('friendl|친선',r.get('league',''),re.I):continue
+            from player_results import ROLES
+            if role not in ROLES:
+                warn('경기 종료 후 출전 미확인',name);continue
+            games5=profiles.get(pid,{}).get('form',{}).get('games',[])
+            if not any(x['date']==r['t'][:10] for x in games5) and (len(games5)<5 or r['t'][:10]>=games5[-1]['date']):
+                warn('선수 최근 경기 반영 누락',name)
     for k in meta['retry']:warn('경기 재시도',k)
     if age(now,meta.get('discovered'))>480:warn('선수 일정 수집 지연','8시간 초과')
     for key,v in meta.get('form',{}).items():

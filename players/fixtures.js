@@ -270,7 +270,7 @@ function participants(g,personal=false){
  async function tick(){
  if(document.hidden)return
  paint()
- if(root||refreshing||Date.now()-loaded<900000)return
+ if(root||refreshing||Date.now()-loaded<60000)return
  refreshing=true
  if(board){
   board.setAttribute('aria-busy','true')
@@ -299,7 +299,9 @@ function participants(g,personal=false){
   const game=a.form?.games?.[0]
   if(game){
    const key=game.source?.split('/').pop()
-   p.latest={...game,key,status:['선발','교체'].includes(game.status)?game.status+' 출전 '+game.minutes+'분 · '+game.goals+'골 '+game.assists+'도움':game.status,review:{...game,fotmob:game.source}}
+   const status=game.status==='벤치'?'벤치 · 미출전':game.status==='교체'?'교체 출전':game.status
+   const stats=[game.minutes!=null?game.minutes+'분':'',game.goals?game.goals+'골':'',game.assists?game.assists+'도움':'']
+   p.latest={...game,key:game.key||key,status:['선발','교체','출전'].includes(game.status)?[status,...stats].filter(Boolean).join(' · '):status,review:{...game,fotmob:p.form.source}}
   }
   items.push(p)
  }

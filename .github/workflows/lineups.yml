@@ -7,7 +7,7 @@ on:
     branches: [main, preflight/site]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:
@@ -31,6 +31,7 @@ jobs:
             players
             teams
       - run: python3 -B _editorial/matchday_test.py
+      - run: python3 -B _editorial/player_results_test.py
       - run: bash -n _editorial/refresh_open_matches.sh
       - name: Exercise standby without publishing
         if: github.ref == 'refs/heads/preflight/site'
@@ -51,13 +52,15 @@ jobs:
             git restore --worktree -- pulse/lineups.json pulse/quality41.json
             python3 -B _editorial/matchday.py
           fi
+      - name: Sync confirmed results and league totals to player pages
+        run: python3 -B _editorial/player_results.py
       - name: Audit scores, times and player registration
         run: python3 -B _editorial/check41.py
       - name: Save verified changes
         if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
-          git add -- pulse/lineups.json pulse/quality41.json
+          git add -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json
           if test -d pulse/history; then git add -- pulse/history; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
@@ -102,7 +105,7 @@ jobs:
           deadline=$((SECONDS+20400))
           failures=0
           while (( SECONDS < deadline )); do
-            # Check due times each minute. Only fetch at 5 min, or 2 min for a stalled clock.
+            # Check each minute during play, every five minutes before kickoff.
             next=$((SECONDS+60))
             rc=0
             if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then
@@ -112,7 +115,7 @@ jobs:
             fi
             if (( rc == 3 )); then exit 0; fi
             if (( rc != 0 )); then
-              git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json
+              git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json
               failures=$((failures+1))
               echo '::warning::Backup feed unavailable. Verified data retained.'
               if (( failures >= 3 )); then echo '::warning::Multiple missed match checks. Retrying at the next window check.'; fi

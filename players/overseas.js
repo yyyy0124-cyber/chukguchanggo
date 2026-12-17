@@ -222,7 +222,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
    for(const type of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(type,cancel,{once:true,passive:true})
  }
  async function refresh(){
- if(Date.now()-at<900000||document.hidden)return
+ if(Date.now()-at<60000||document.hidden)return
  at=Date.now()
  try{
  const other=window.ccExtraPlayers40?window.ccExtraPlayers40(true):new Promise(resolve=>document.addEventListener('DOMContentLoaded',()=>resolve(window.ccExtraPlayers40?.(true)||[]),{once:true}))
@@ -266,5 +266,5 @@ function render(players,id,sort='ga',pos='all',season='all'){
  }
  refresh()
  document.addEventListener('visibilitychange',refresh)
- setInterval(refresh,900000)
+ setInterval(refresh,60000)
 })();})();
