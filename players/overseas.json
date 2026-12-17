@@ -1329,6 +1329,12 @@
       },
       "news": [
         {
+          "date": "2026-12-17",
+          "title": "조규성, 미트윌란의 하이두크 스플리트전 소집 명단 23명에 포함",
+          "source": "미트윌란",
+          "url": "https://www.fcm.dk/nyheder/truppen-mod-hajduk-split/"
+        },
+        {
           "date": "2026-12-14",
           "title": "조규성의 결승골로 코펜하겐 꺾은 미트윌란, 덴마크컵 준결승 진출",
           "source": "연합뉴스",
@@ -1402,6 +1408,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "홍현석, 미트윌란이 발표한 하이두크 스플리트전 소집 명단에서 제외",
+          "source": "미트윌란",
+          "url": "https://www.fcm.dk/nyheder/truppen-mod-hajduk-split/"
+        },
         {
           "date": "2026-12-14",
           "title": "홍현석, 코펜하겐과의 덴마크컵 8강 2차전 최종 출전 명단에서 제외",
@@ -1720,6 +1732,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "아우크스부르크, 설영우의 파더보른전 출전이 가능할 것으로 전망",
+          "source": "아우크스부르크",
+          "url": "https://www.fcaugsburg.de/article/baum-wollen-den-jahresabschluss-erfolgreich-gestalten-23827"
+        },
         {
           "date": "2026-12-16",
           "title": "설영우, 독감 증세로 파더보른전 준비 첫 팀 훈련 불참",
