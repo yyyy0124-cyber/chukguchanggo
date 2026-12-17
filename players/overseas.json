@@ -47,6 +47,12 @@
           "url": "https://www.yna.co.kr/view/AKR20261213013200007?section=sports%2Ffootball"
         },
         {
+          "date": "2026-12-04",
+          "title": "손흥민, LAFC가 발표한 2027년 스프린트 시즌 계약 선수 26명에 포함",
+          "source": "LAFC",
+          "url": "https://www.lafc.com/news/lafc-announces-roster-moves-ahead-of-2027-mls-sprint-season"
+        },
+        {
           "date": "2026-12-03",
           "title": "손흥민의 시즌 종료, LAFC는 1라운드 3차전에서 탈락",
           "source": "연합뉴스",
@@ -261,13 +267,13 @@
           "opponent": "베르더 브레멘",
           "venue": "홈",
           "competition": "분데스리가",
-          "source": "https://fcbayern.com/de/tickets/status-ticketing",
-          "checked": "2026-12-14",
+          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
+          "checked": "2026-12-17",
           "lineup": null,
           "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+            "name": "tvN SPORTS · 쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         }
       ],
@@ -341,13 +347,13 @@
           "opponent": "묀헨글라트바흐",
           "venue": "홈",
           "competition": "분데스리가",
-          "source": "https://schalke04.de/aktuelles/trainingszeiten/",
-          "checked": "2026-12-14",
+          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
+          "checked": "2026-12-17",
           "lineup": null,
           "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+            "name": "tvN SPORTS · 쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         }
       ],
@@ -941,6 +947,12 @@
       },
       "news": [
         {
+          "date": "2026-12-15",
+          "title": "찰턴전 동점골 넣은 엄지성, EFL 이주의 팀 왼쪽 공격수로 선정",
+          "source": "EFL",
+          "url": "https://www.efl.com/news/2026/december/14/whoscored-s-efl-team-of-the-week/"
+        },
+        {
           "date": "2026-12-14",
           "title": "엄지성, 스완지 감독 교체 뒤 리그 세 경기에서 세 골",
           "source": "인터풋볼",
@@ -1034,6 +1046,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-15",
+          "title": "리그컵 결승에서 1골 1도움 올린 김민수, SPFL 이주의 팀 미드필더로 선정",
+          "source": "SPFL",
+          "url": "https://spfl.co.uk/news/team-of-the-week-51583"
+        },
         {
           "date": "2026-12-14",
           "title": "김민수, 레인저스 리그컵 우승 이끌고 결승전 최우수선수 선정",
@@ -1477,13 +1495,13 @@
           "opponent": "샬케 04",
           "venue": "원정",
           "competition": "분데스리가",
-          "source": "https://schalke04.de/aktuelles/trainingszeiten/",
-          "checked": "2026-12-14",
+          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
+          "checked": "2026-12-17",
           "lineup": null,
           "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+            "name": "tvN SPORTS · 쿠팡플레이",
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         }
       ],
