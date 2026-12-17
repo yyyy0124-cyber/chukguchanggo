@@ -68,9 +68,24 @@ function participants(g,personal=false){
   const target=/쿠팡플레이/.test(b.name)?'https://www.coupangplay.com/':/SPOTV NOW/i.test(b.name)?'https://www.spotvnow.co.kr/football':/Apple TV/i.test(b.name)?'https://tv.apple.com/kr/channel/mls/tvs.sbd.7000':''
   return target?info+' <a class="watch28" href="'+target+'" target="_blank" rel="noopener noreferrer">플랫폼 열기 ↗</a>':info
  }
+ function scheduleGames(list,now){
+   const ids=new Set(list.map(p=>String(p.id)))
+   const covered=new Set(),played=[]
+   for(const pair of window.ccDay?.shortlist?.().korean||[]){
+     const [,r]=pair
+     if(r.state==='pre'||!r.t.startsWith(kst(now)))continue
+     const members=r.kr.map(p=>p[4].replace(/^atlas\//,'')).filter(id=>ids.has(id))
+     if(!members.length)continue
+     const t=Date.parse(r.t+':00+09:00')
+     for(const id of members)covered.add(id+'|'+t)
+     played.push({t,date:r.t.slice(0,10),pair})
+   }
+   const remaining=games(list).filter(g=>!covered.has(g.p.id+'|'+g.t))
+   return [...combine(remaining),...played].sort((a,b)=>a.t-b.t)
+ }
  function days(list,now,view,date,resultSort){
    const today=kst(now),results=view==='results'
-   const dates=results?list.filter(p=>p.latest&&(resultSort==='played'?matchReview(p.latest).played:resultSort==='rating'?matchReview(p.latest).rating!=null:true)).map(p=>p.latest.date):combine(games(list)).filter(g=>g.t>now-86400000).map(g=>g.date)
+   const dates=results?list.filter(p=>p.latest&&(resultSort==='played'?matchReview(p.latest).played:resultSort==='rating'?matchReview(p.latest).rating!=null:true)).map(p=>p.latest.date):scheduleGames(list,now).filter(g=>g.t>now-86400000).map(g=>g.date)
    const counts=new Map()
    for(const d of dates)counts.set(d,(counts.get(d)||0)+1)
    const visible=new Set([...counts.keys(),...Array.from({length:8},(_,i)=>kst(now+(results?-1:1)*i*86400000))])
@@ -137,9 +152,9 @@ function participants(g,personal=false){
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
  return hint+shown.map(({p,l,review})=>`<article class="fx-game" data-kick="${h(l.date)}" data-roster="${h(p.id)}"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date,l.key)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
- const all=combine(games(list)),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
+ const all=scheduleGames(list,now),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''
- for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=card(g,now)}
+ for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=g.pair?'<div class="day38">'+window.ccDay.card(g.pair).outerHTML+'</div>':card(g,now)}
  if(!result){
  if(dateFilter)return '<p class="fx-note">'+h(dateFilter.replaceAll('-','.'))+'에 등록된 경기가 없어요.</p>'
  let next=all.find(x=>x.t>now)
@@ -216,6 +231,7 @@ function participants(g,personal=false){
  sig=html
  }
  if(home||board)document.addEventListener('cc-favorites',paint)
+ if(board)document.addEventListener('cc-day',paint)
  if(board&&picker){
  read()
  const change=()=>{const q=new URLSearchParams();if(dateFilter)q.set('date',dateFilter);if(player)q.set('player',player);if(view!=='all')q.set('view',view);if(view==='results'&&order!=='recent')q.set('sort',order)

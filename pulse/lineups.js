@@ -212,7 +212,7 @@
    // Reuse the current minute across pages. Active games never use an older bucket.
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
-    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem&&!due(saved.data,2)){
+    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem&&!due(saved.data,1)){
      fresh=true;
      records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
@@ -245,7 +245,7 @@
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
-     if(url===sources[0]&&due(snapshot,2))continue
+     if(url===sources[0]&&due(snapshot,1))continue
      if(url!==mirror&&!fresh)continue
      break
     }catch{}

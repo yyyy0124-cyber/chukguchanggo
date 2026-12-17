@@ -2,6 +2,44 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_porto_cup_missing_from_player_schedule(self):
+        import matchday as m
+        from unittest.mock import patch
+        now=m.moment('2026-12-18T04:00')
+        t='2026-12-17T19:00:00.000Z'
+        link='/matches/uniao-de-leiria-vs-fc-porto/35pv95#6739518'
+        entry=dict(id=6739518,pageUrl=link,status=dict(utcTime=t),
+                   home=dict(id=9771,name='Leiria'),away=dict(id=9773,name='Porto'),
+                   tournament=dict(name='Cup',leagueId=186,parentLeagueId=-1))
+        fixture=dict(kickoff='2026-12-18T04:00:00+09:00',venue='원정')
+        team=dict(details=dict(id=9773),fixtures=dict(allFixtures=dict(fixtures=[entry])))
+        players={'623698':['황인범','9773','FC 포르투','hwang-in-beom']}
+        profile=dict(id='hwang-in-beom',fixtures=[fixture])
+        with patch.object(m,'page',return_value={'fallback':{'team-9773':team}}) as get, patch.object(m,'read',return_value={'players':[profile]}):
+            extra=m.missing_fixtures(now,{},players,backup=True)
+            self.assertEqual(extra['6739518'][:4],['2026-12-18T04:00','9771','9773','x186'])
+            self.assertEqual(m.missing_fixtures(now,extra,players),{})
+            get.assert_called_once()
+        for bad in [dict(fixture,venue='홈'),dict(fixture,key=123),dict(fixture,kickoff='2026-12-18T05:00:00+09:00')]:
+            self.assertIsNone(m.club_match('9773',bad,[entry]))
+        self.assertIsNone(m.club_match('9773',fixture,[entry,dict(entry,id=123,pageUrl='/matches/a#123')]))
+        self.assertIsNone(m.club_match('9773',fixture,[dict(entry,status=dict(utcTime=t,postponed=True))]))
+        self.assertEqual(m.league_id(dict(parentLeagueId=-1,leagueId=61)),'61')
+        self.assertEqual(m.league_id(dict(parentLeagueId=42,leagueId=61)),'42')
+
+    def test_cup_stats_require_matching_result(self):
+        from matchday import appearance
+        g=['2026-12-18T04:00','9771','9773','x186']
+        entry=dict(id=6739518,teamId=9773,opponentTeamId=9771,isHomeTeam=False,homeScore=0,awayScore=2,
+                   playedInMatch=True,matchDate=dict(utcTime='2026-12-17T19:00:00Z'),minutesPlayed=90,
+                   goals=0,assists=2,ratingProps=dict(rating=0))
+        def load(**changes):
+            data=dict(id=623698,name='In-Beom Hwang',primaryTeam=dict(teamId=9773),recentMatches=[dict(entry,**changes)])
+            return appearance('6739518',g,[0,2],1,'623698',data)
+        self.assertEqual(load()[3:10],[None,90,None,None,None,0,2])
+        for bad in [dict(id=1),dict(awayScore=3),dict(assists=3),dict(isHomeTeam=True),dict(opponentTeamId=1),dict(playedInMatch=False)]:
+            self.assertIsNone(load(**bad))
+
     def test_simultaneous_j1_kickoffs(self):
         from matchday import collection_order, all_active_failed, retry_delay, moment
         now=moment('2026-12-16T18:00')
@@ -12,7 +50,7 @@ class MatchTests(unittest.TestCase):
         self.assertTrue(all_active_failed(now,games,{'5803705','5803706'}))
         self.assertFalse(all_active_failed(now,games,{'5803705','other'}))
         self.assertFalse(all_active_failed(now,{'other':games['other']},{'other'}))
-        for time,delay in [('16T16:59',90),('16T17:00',5),('17T00:00',5),('17T00:01',90)]:
+        for time,delay in [('16T16:59',90),('16T17:00',5),('16T19:00',1),('17T00:00',1),('17T00:01',90)]:
             self.assertEqual(retry_delay(moment('2026-12-'+time),games['5803705']),delay)
 
     def test_backup_window(self):
@@ -69,7 +107,7 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(tick('04:59'),'fresh')
         self.assertEqual(tick('05:00'),'collect')
         row['state']='in'
-        self.assertEqual(tick('05:00'),'fresh')
+        self.assertEqual(tick('05:00'),'collect')
         self.assertEqual(tick('05:01'),'collect')
         self.assertEqual(tick('05:04'),'collect')
         for stamp in (None,'not-a-date','2026-12-17T05:20+09:00'):
@@ -108,9 +146,9 @@ class MatchTests(unittest.TestCase):
             get.return_value=dict(row,state='in',score=[0,0])
             self.assertEqual(load('05:00')[key]['state'],'in')
             get.return_value=dict(row,state='in',score=[0,1])
-            self.assertEqual(load('05:01')[key]['score'],[0,0])
-            self.assertEqual(load('05:02')[key]['score'],[0,1])
-            self.assertEqual(load('05:03')[key]['score'],[0,1])
+            self.assertEqual(load('05:00')[key]['score'],[0,0])
+            self.assertEqual(load('05:01')[key]['score'],[0,1])
+            self.assertEqual(load('05:01')[key]['score'],[0,1])
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
@@ -230,7 +268,8 @@ class MatchTests(unittest.TestCase):
                     stuck=fetch(key,g,{},ht,at('06:10'))
                     self.assertTrue(stuck['clockDelayed'])
                     stuck['checked']=at('06:10').isoformat()
-                    self.assertFalse(refresh_due(at('06:11'),g,stuck))
+                    self.assertFalse(refresh_due(at('06:10'),g,stuck))
+                    self.assertTrue(refresh_due(at('06:11'),g,stuck))
                     self.assertTrue(refresh_due(at('06:12'),g,stuck))
                 with patch('matchday.page',side_effect=[snapshot('HT'),snapshot('52′')]):
                     self.assertEqual(fetch(key,g,{},stuck,at('06:12'))['clock'],'52′')
@@ -256,7 +295,8 @@ class MatchTests(unittest.TestCase):
             self.assertTrue(kept['clockDelayed'])
             self.assertEqual(kept['score'],[0,4])
             self.assertEqual(kept['checked'],prev['checked'])
-            self.assertFalse(refresh_due(moment('2026-12-17T06:37'),game,kept))
+            self.assertFalse(refresh_due(moment('2026-12-17T06:36'),game,kept))
+            self.assertTrue(refresh_due(moment('2026-12-17T06:37'),game,kept))
             self.assertTrue(refresh_due(moment('2026-12-17T06:38'),game,kept))
             self.assertEqual(get.call_count,1)
         prev['clockSince']='2026-12-17T06:27+09:00'

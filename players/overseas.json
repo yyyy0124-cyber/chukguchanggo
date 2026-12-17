@@ -380,7 +380,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 368,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "선발·교체 기록",
@@ -392,19 +392,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-14",
-        "opponent": "이스트렐라 아마도라",
-        "score": "3–2",
-        "status": "벤치 · 미출전",
-        "source": "https://www.yna.co.kr/view/AKR20261214041000007",
-        "competition": "프리메이라리가",
+        "date": "2026-12-18",
+        "opponent": "우니앙 레이리아",
+        "score": "2–0",
+        "status": "선발 90분 · 2도움",
+        "source": "https://www.fotmob.com/matches/uniao-de-leiria-vs-fc-porto/35pv95#6739518",
+        "competition": "포르투갈컵",
         "review": {
-          "date": "2026-12-14",
-          "opponent": "이스트렐라 아마도라",
-          "summary": "황인범은 교체 명단에 들었지만 출전하지 않았다. 포르투는 후반 40분 결승골로 리그 개막 14경기 무패를 이어갔다.",
-          "source": "https://m.newspim.com/news/view/20261214000659",
+          "date": "2026-12-18",
+          "opponent": "우니앙 레이리아",
+          "summary": "황인범은 후반 24분 선제골에 이어 9분 뒤 추가골까지 도왔다. 포르투는 레이리아 원정에서 2–0으로 이겼다.",
+          "source": "https://www.fotmob.com/matches/uniao-de-leiria-vs-fc-porto/35pv95#6739518",
           "rating": null,
-          "fotmob": null
+          "fotmob": "https://www.fotmob.com/players/623698/beom-hwang"
         }
       },
       "news": [
@@ -418,6 +418,7 @@
       "fixtures": [
         {
           "kickoff": "2026-12-18T04:00:00+09:00",
+          "key": 6739518,
           "opponent": "우니앙 레이리아",
           "venue": "원정",
           "competition": "포르투갈컵",
@@ -450,11 +451,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/623698/beom-hwang",
         "games": [
+          {"date":"2026-12-18","opponent":"우니앙 레이리아","competition":"포르투갈컵","score":"2–0","status":"선발","minutes":90,"goals":0,"assists":2,"rating":null},
           {"date":"2026-12-14","opponent":"이스트렐라 아마도라","competition":"프리메이라리가","score":"3–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5},
-          {"date":"2026-11-30","opponent":"스포르팅 CP","competition":"프리메이라리가","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-25","opponent":"페예노르트","competition":"UEFA 챔피언스리그","score":"1–0","status":"교체","minutes":30,"goals":0,"assists":0,"rating":6.4}
+          {"date":"2026-11-30","opponent":"스포르팅 CP","competition":"프리메이라리가","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
