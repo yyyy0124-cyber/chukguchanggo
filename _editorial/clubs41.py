@@ -82,3 +82,8 @@ if __name__=='__main__':
     # Publish subscriptions in the same commit as the verified schedules.
     import club_calendar
     club_calendar.run()
+    try:
+        import players75
+        players75.run()
+    except Exception as exc:
+        print('::warning::Player histories retained',str(exc)[:100])

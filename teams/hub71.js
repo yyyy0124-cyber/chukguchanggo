@@ -332,7 +332,7 @@
    function player(p){
     const [,no,original,,pid]=p
     const ident=c.players?.find(key=>catalog[key]?.name===label(p))
-    const card=ident?link('','/players/'+ident+'/','person71'):el('div','person71')
+    const card=ident?link('','/players/'+ident+'/','person71'):/^\d+$/.test(pid)?link('','/players/atlas/?player='+pid,'person71'):el('div','person71')
     const portrait=photos?.portrait(ident||pid)
     const info=el('div')
     info.append(el('b','',label(p)),el('small','',(portrait&&no!=null?no+'번 · ':'')+roles[p[0]]))

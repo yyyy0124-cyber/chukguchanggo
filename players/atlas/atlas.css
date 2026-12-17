@@ -1,0 +1,75 @@
+#atlas34{max-width:900px;--a-ink:var(--cc-fg);--a-tone:var(--cc-key);--a-tile:var(--cc-soft)}
+#atlas34 [hidden]{display:none!important}
+#atlas34 :is(a,button,input,select):focus-visible{outline:3px solid var(--a-tone);outline-offset:2px}
+#atlas34 :is(button,select){cursor:pointer;font-family:inherit}
+#atlas34 a{text-decoration:none;color:var(--a-tone);font-weight:700}
+#atlas34 .query75{display:flex;gap:10px;align-items:center}
+#atlas34 .query75 input{padding:13px 15px;font-size:16px;min-height:48px}
+#atlas34 #reset75{font-size:14px;white-space:nowrap;color:var(--a-tone);font-weight:700;background:transparent;border:0;padding:10px 2px}
+#atlas34 .filters34{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;background:var(--a-tile);border-radius:13px;gap:2px}
+#atlas34 .filters34 button{font-size:14px;line-height:1.2;border:0;padding:8px 2px;min-width:0;word-break:keep-all;background:transparent;color:var(--a-ink)}
+#atlas34 .filters34 [aria-pressed=true],#atlas34 .primary75,#atlas34 #pair75 a,#atlas34 .actions75 [aria-pressed=true]{background:#075342;color:#fff}
+#atlas34 .pick75{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px}
+#atlas34 .pick75 select,#atlas34 #profile75 select{font-size:14px;border:1px solid var(--cc-line);border-radius:10px;background-color:var(--cc-card);color:var(--a-ink);padding:9px 7px;width:100%;min-width:0;min-height:42px}
+#atlas34 #directory75 .filters34{box-sizing:border-box;width:100%;max-width:none;margin:12px 0}
+#atlas34 #directory75>[role=status]{margin:18px 0 5px;font-size:14px;color:var(--a-tone);font-weight:750}
+#atlas34 .row75,#atlas34 .row75>a,#atlas34 .actions75,#atlas34 .name75,#atlas34 .links75,#atlas34 #pair75{display:flex;align-items:center;gap:10px}
+#atlas34 .row75{position:relative;gap:14px;padding:10px 0;min-height:68px;border-top:1px solid var(--cc-line)}
+#atlas34 .row75>a{color:var(--a-ink);min-width:0;flex:1}
+#atlas34 .row75>a:hover b{text-decoration:underline;text-underline-offset:3px}
+#atlas34 :is(.identity75,.name75) small,#atlas34 table small{display:block;font-size:13px;line-height:1.45;font-weight:500;color:var(--cc-sub)}
+#atlas34 .identity75 b{font-size:16px;line-height:1.4}
+#atlas34 .badge75{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:var(--a-tile);color:var(--a-tone);font-size:12px}
+#atlas34 .badge75>*{width:27px;height:27px;margin:0}
+#atlas34 .stat75{color:var(--a-tone);font-size:14px;margin-left:auto;text-align:right;white-space:nowrap}
+#atlas34 .actions75{gap:5px;flex:none}
+#atlas34 .actions75>*,#atlas34 #pair75>button,#atlas34 #pair75>a,#atlas34 .links75>a,#atlas34 #career75 button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;font-size:14px;font-weight:700;color:var(--a-tone);border:1px solid var(--cc-line);border-radius:10px;background:var(--cc-card)}
+#atlas34 #pair75{position:sticky;top:var(--cc-head-h,110px);padding:10px;background:var(--a-tile);margin-top:12px;border:1px solid var(--cc-line);border-radius:12px;flex-wrap:wrap;z-index:3;font-size:13px}
+#atlas34 #pair75>a,#atlas34 .links75>a.primary75{margin-left:auto;background:#075342;color:white}
+#atlas34 #more75{display:flex;width:100%;margin-top:12px}
+#atlas34 .empty75{padding:36px 0;text-align:center;color:var(--cc-sub)}
+#atlas34 p.hint75{color:var(--cc-sub);font-size:13px;line-height:1.6;margin:12px 0}
+#atlas34 #profile75{border:1px solid var(--cc-line);border-radius:18px;background:var(--cc-card);padding:clamp(14px,4vw,29px);margin-bottom:18px;font-size:15px}
+#atlas34 .back75{display:inline-flex;align-items:center;min-height:42px;font-size:14px}
+#atlas34 .name75{gap:15px;margin:12px 0}
+#atlas34 .name75 .badge75{height:62px;width:62px}
+#atlas34 .name75 .badge75>*{width:39px;height:39px}
+#atlas34 .name75 h2,#atlas34 .name75 p{margin:0}
+#atlas34 #profile75 h2{font-size:clamp(22px,4vw,28px);line-height:1.3}
+#atlas34 #profile75 h3{font-size:18px;margin:24px 0 9px}
+#atlas34 .links75{gap:6px;flex-wrap:wrap;margin:18px 0}
+#atlas34 #profile75 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+#atlas34 #profile75 dl div{padding:12px;background:var(--a-tile);border-radius:12px;text-align:center}
+#atlas34 dt{font-size:13px;color:var(--cc-sub)}
+#atlas34 dd{font-size:20px;margin:0;font-weight:800;letter-spacing:-.03em}
+#atlas34 table{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--cc-card);color:var(--a-ink);font-size:15px}
+#atlas34 :is(th,td){text-align:center;padding:11px 5px;border-bottom:1px solid var(--cc-line)}
+#atlas34 th{background:var(--a-tile);font-size:14px}
+#atlas34 #career75 th:first-child{text-align:left;width:48%;background:none}
+#atlas34 .compare75 th:nth-child(2){width:24%}
+#atlas34 .compare75 thead th{background:none}
+#atlas34 .compare75 .badge75{margin:0 auto 5px}
+#atlas34 #profile75 ul{padding:0;margin:0 0 16px;list-style:none}
+#atlas34 #profile75 li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--cc-line);padding:11px 0;font-size:14px}
+#atlas34 #profile75 li time{color:var(--cc-sub);min-width:80px;font-size:13px}
+#atlas34 #profile75 li b{margin-left:auto;flex:none;color:var(--a-tone)}
+@media(max-width:580px){
+ #atlas34 .filters34 button{font-size:12px;letter-spacing:-.05em}
+ #atlas34 .pick75{gap:5px;grid-template-columns:1.25fr 1fr .96fr}
+ #atlas34 .pick75 select{font-size:13px;padding:9px 3px}
+ #atlas34 .row75{gap:5px}
+ #atlas34 .identity75 small{word-break:keep-all}
+ #atlas34 .identity75{min-width:0}
+ #atlas34 .row75>a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:1px 8px}
+ #atlas34 .row75 .badge75{grid-row:1/3;width:34px;height:34px}
+ #atlas34 .row75 .badge75>*{width:22px;height:22px}
+ #atlas34 .row75 .stat75{grid-column:2;text-align:left;margin:0;font-size:12px}
+ #atlas34 .identity75 small{font-size:12px}
+ #atlas34 .actions75{gap:3px}
+ #atlas34 .actions75>*,#atlas34 #pair75>button,#atlas34 #pair75>a{padding:6px;font-size:12px;min-width:39px}
+ #atlas34 #profile75 dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #atlas34 #pair75{gap:4px;padding:6px}
+ #atlas34 .links75>a{font-size:13px;padding:8px}
+ #atlas34 .links75>a.primary75{margin-left:0}
+}
+@media(max-width:365px){#atlas34 .row75 .badge75{display:none}#atlas34 .row75>a{display:block}#atlas34 .stat75{display:block}#atlas34 .filters34{grid-template-columns:1fr 1fr}}
