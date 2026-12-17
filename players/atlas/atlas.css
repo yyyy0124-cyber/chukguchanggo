@@ -72,4 +72,4 @@
  #atlas34 .links75>a{font-size:13px;padding:8px}
  #atlas34 .links75>a.primary75{margin-left:0}
 }
-@media(max-width:365px){#atlas34 .row75 .badge75{display:none}#atlas34 .row75>a{display:block}#atlas34 .stat75{display:block}#atlas34 .filters34{grid-template-columns:1fr 1fr}}
+@media(max-width:349px){#atlas34 .row75 .badge75{display:none}#atlas34 .row75>a{display:block}#atlas34 .stat75{display:block}#atlas34 .filters34{grid-template-columns:1fr 1fr}}

@@ -32,7 +32,18 @@
   'Premier League 2':'잉글랜드 2군 리그','Major League Soccer':'MLS','Liga Portugal':'프리메이라리가',
   'Saudi Pro League':'사우디 프로리그','Süper Lig':'튀르키예 쉬페르리그','Serie A':'세리에 A',LaLiga:'라리가','Ligue 1':'리그 1',
   'FC Seoul':'FC서울','Manchester City':'맨체스터 시티',Chelsea:'첼시','Tottenham Hotspur':'토트넘 홋스퍼'}
- const ko=x=>names[x]||window.ccKo44?.(x)||x
+ Object.assign(names,{
+  'Ulsan HD FC':'울산 HD','Gangwon FC':'강원 FC','Daejeon Hana Citizen':'대전 하나 시티즌','Jeonbuk Hyundai Motors FC':'전북 현대',
+  'Gimcheon Sangmu':'김천 상무','Pohang Steelers':'포항 스틸러스',"Busan I'Park":'부산 아이파크','Jeju SK':'제주 SK',
+  'Gwangju FC':'광주 FC','Incheon United':'인천 유나이티드','Bucheon FC 1995':'부천 FC 1995','Suwon FC':'수원 FC',
+  'Gyeongnam FC':'경남 FC','Daegu FC':'대구 FC','Seoul E-Land FC':'서울 이랜드','Suwon Samsung Bluewings':'수원 삼성',
+  'Chungnam Asan FC':'충남아산 FC','Gimpo FC':'김포 FC','Free agent':'자유계약','Celtic':'셀틱','NY Red Bulls':'뉴욕 레드불스',
+  'Hapoel Beer Sheva':'하포엘 베르셰바','Jagiellonia Białystok':'야기엘로니아 비아위스토크','Śląsk Wrocław':'실롱스크 브로츠와프',
+  'Sydney FC':'시드니 FC','Bayern München':'바이에른 뮌헨','Bayer Leverkusen':'레버쿠젠','Borussia Dortmund':'도르트문트',
+  'Paris Saint-Germain':'파리 생제르맹','Manchester United':'맨체스터 유나이티드','LAFC':'LAFC','RB Salzburg':'잘츠부르크',
+  'Real Madrid':'레알 마드리드',Liverpool:'리버풀',Arsenal:'아스널',Barcelona:'바르셀로나',Dortmund:'도르트문트'
+ })
+ const ko=x=>Object.hasOwn(names,x)?names[x]:window.ccKo44?.(x)||x
  const label=x=>window.ccPlayerName?.(x)||x
  function build(k,pool,initial){
   const people=new Map(),clubs=new Map(),aliases=new Map(),index=values.index||[]
