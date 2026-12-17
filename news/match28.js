@@ -67,8 +67,11 @@
    const [[a,id],other]=players
    show('/players/compare/?left='+id+(other?'&right='+other[1]:'')+'&mode=90',other?a+' · '+other[0]+' 비교':a+' 90분당 기록 비교')
   }
-  const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
-  const related=stories.find(x=>[x.home,x.away].some(n=>teams.some(t=>key(t)===key(n))))
+  const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
+  const current=data.find(x=>x.kind==='brief'&&x.url===location.pathname.replace(/index\.html$/,''))
+  const related=stories.find(x=>x.matchId&&x.matchId===current?.matchId&&x.kickoff===current.kickoff)||
+    stories.find(x=>x.playerIds?.some(id=>current?.playerIds?.includes(id)))||
+    stories.find(x=>[x.home,x.away].some(n=>n&&teams.some(t=>key(t)===key(n))))
   if(related)show(related.url,related.short||related.title)
   return links
  }).catch(()=>null)

@@ -38,7 +38,7 @@
  const img=(src,cls)=>{const i=el('img',null,cls);i.loading='lazy';i.src=src;i.alt='';i.onerror=()=>i.remove();return i}
  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
  function saved(k){const v=get('cc.favorite'+k+'.v1');return Array.isArray(v)?v:[]}
- const articles=rows=>rows.filter(v=>v.kind==='brief'&&v.date<=day()&&/^\/news\/\d{4}-\d\d-\d\d\/$/.test(v.url)||v.kind==='mag'&&/^\/mag\/[a-z0-9-]+\/$/.test(v.url))
+ const articles=rows=>rows.filter(v=>v.kind==='brief'&&v.date<=day()&&/^\/news\/\d{4}-\d\d-\d\d(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(v.url)||v.kind==='mag'&&/^\/mag\/[a-z0-9-]+\/$/.test(v.url))
  const pics={'/news/2026-12-15/':'oh','/news/2026-12-14/':'lee','/mag/palace-united-2026/':'palace','/mag/gwangju-seoul-e-2026/':'gwangju'}
  function story(v,reason){
   const link=a(v.url,null,'story52'),label=el('span')

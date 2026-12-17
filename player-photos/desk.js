@@ -24,7 +24,7 @@
     const local=a.origin===location.origin || a.origin==='https://chukguchanggo.com'
     const path=local ? a.pathname : ''
     // Daily covers are siblings of the article, with no URL supplied by news feeds.
-    const key=matchArt.get(path) || (/^\/news\/\d{4}-\d{2}-\d{2}\/$/.test(path) ? 'daily' : null)
+    const key=matchArt.get(path) || (/^\/news\/\d{4}-\d{2}-\d{2}(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(path) ? 'daily' : null)
     const src=key==='daily' ? path+'cover.webp' : key?'/assets/match24/'+key+'.webp':''
     const prior=a?.querySelector(':scope > .match24-art')
     if(prior && prior.dataset.src!==src)prior.remove()

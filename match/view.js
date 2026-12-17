@@ -37,13 +37,13 @@
     badge.dataset.kind='wait'
    }
   }
-  if(score!=='VS'&&matchId)window.ccStories?.matchStory?.(main,{matchId,t,home:x[1],away:y[1],score})?.catch(()=>{})
+  if(matchId)window.ccStories?.matchStory?.(main,{matchId,t,home:x[1],away:y[1],score})?.catch(()=>{})
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
   async function watchExtra(key,r){
    const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:team(name),name]
-   layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',r.state==='post'?key:null)
+   layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',key)
    main.querySelector('.hero33').dataset.matchId=key
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
