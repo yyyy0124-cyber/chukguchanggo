@@ -154,7 +154,7 @@ function participants(g,personal=false){
  }
  const all=scheduleGames(list,now),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''
- for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=g.pair?window.ccDay.card(g.pair).outerHTML:card(g,now)}
+ for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=g.pair?'<div class="day38">'+window.ccDay.card(g.pair).outerHTML+'</div>':card(g,now)}
  if(!result){
  if(dateFilter)return '<p class="fx-note">'+h(dateFilter.replaceAll('-','.'))+'에 등록된 경기가 없어요.</p>'
  let next=all.find(x=>x.t>now)
