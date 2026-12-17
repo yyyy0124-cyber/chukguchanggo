@@ -105,13 +105,14 @@
   const host=el('details','','insight40');host.dataset.slot='individual'
   const picker=el('select',''),view=el('div','','individual41')
   picker.setAttribute('aria-label','선수 세부 기록 선택')
+  const identity=p=>p[1]==='0'||!p[1]?JSON.stringify([p[0],p[2]]):String(p[1])
   for(const p of rows){
    const name=r.kr.find(x=>x[1]===p[1])?.[2]||window.ccPlayerName?.(p[2])||p[2]
-   picker.add(new Option(name+' · '+r.names[p[0]],p[1]))
+   picker.add(new Option(name+' · '+r.names[p[0]],identity(p)))
   }
-  picker.value=rows.find(p=>r.kr.some(k=>k[1]===p[1]))?.[1]||rows[0][1]
+  picker.value=identity(rows.find(p=>r.kr.some(k=>k[1]===p[1]))||rows[0])
   function draw(){
-   const p=rows.find(p=>p[1]===picker.value)
+   const p=rows.find(p=>identity(p)===picker.value)
    if(!p)return
    const [side,id,name,rating,min,pct,shots,total,goals,ast,xg,inside,ok,tries]=p
    const metrics=el('div','','skills41')

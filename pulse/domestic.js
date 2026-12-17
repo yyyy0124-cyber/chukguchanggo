@@ -206,6 +206,7 @@
  function reset(){limit=18;draw(true)}
  select.onchange=()=>{if(active===2&&select.value==='all')active=0;reset()}
  search.oninput=reset
+ const openSlots=new Map()
  function renderReport(host,g,report){
   host.replaceChildren()
   const d={...g.decision,...report},scores=el('div',null,'cupScores')
@@ -226,7 +227,20 @@
    host.append(scores)
   }
   const name=n=>window.ccPlayerName?.(n)||n
-  if(d.events?.length){
+  if(window.ccMatch76&&(d.events?.length||g.local?.stats?.length)){
+   const local=g.local
+   const events=(d.events||[]).map(e=>[...e.slice(0,4),name(e[4]),name(e[5])])
+   const r=ccMatch76.eventsFor({names:g.names,decision:d,events,teamStats:d.stats,stats:local?.stats||[],kr:local?.kr||[],shots:local?.shots,
+    state:g.score?'post':local?.state,score:g.score?g.score.split('-').map(Number):local?.score})
+   const box=el('section',null,'day38 cupFacts report76')
+   ccMatch76.build(r,box,g.mid)
+   for(const item of box.querySelectorAll('details')){
+    const id=item.dataset.slot
+    item.open=openSlots.has(id)?openSlots.get(id):id==='events'
+    item.ontoggle=()=>{if(item.isConnected)openSlots.set(id,item.open)}
+   }
+   host.append(box)
+  }else if(d.events?.length){
    const box=el('section',null,'cupFacts')
    box.append(el('h2','주요 장면'))
    for(const [m,add,j,type,player,other] of d.events){
@@ -347,7 +361,7 @@
    }
    g.local=r
    if(r.state==='post')g.score=r.score.join('-')
-   changes.push([g.mid,r.checked,window.ccDay.status(r),r.score])
+   changes.push([g.mid,r.checked,window.ccDay.status(r),r.score,params.get('match')===g.mid?r:null])
   }
   const sig=JSON.stringify(changes)
   if(!force&&signature===sig)return

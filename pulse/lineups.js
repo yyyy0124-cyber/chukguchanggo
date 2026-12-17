@@ -110,7 +110,7 @@
   }else info.append(r.source)
   info.append(' · '+time)
   panel.replaceChildren(node('h2','선발 명단'),info,list)
-  if(full)window.ccField36?.(panel,r.l,names)
+  window.ccField36?.(panel,sides,names)
   if(tab==='1')panel.querySelector('.switch36 [data-side="1"]')?.click()
   const label=title+(full?' · 22명 보기 ↓':' · 11명 보기 ↓')
   const shortcut=document.querySelector('.link37')

@@ -157,6 +157,9 @@ with sync_playwright() as pw:
     visit('/match/?day='+key)
     p.wait_for_selector('.link37')
     assert '11명' in p.inner_text('.link37') and '22명' not in p.inner_text('.link37')
+    assert p.locator('.pin36').count()==11 and p.locator('.switch36 button').get_attribute('data-side')=='1'
+    p.locator('.units76 button').nth(1).click()
+    assert p.locator('.pin36:not(.dim76)').count()==4
     assert '이강인 선발' in p.inner_text('#report38') and '선발 명단 확인 중' in p.inner_text('.squad33')
     advance(10)
     feed[key]=dict(feed[key],clock='3′',score=[0,0],checked='2030-04-03T10:10:00Z')
@@ -170,6 +173,45 @@ with sync_playwright() as pw:
     assert '22명' in p.inner_text('.link37') and 'LIVE' in p.inner_text('#state44')
     assert not errors,errors
     print('Partial XI, clock regression protection and complete squad recovery passed')
+
+    # A corrections-only update should keep the comparison and timeline filters.
+    stats=[[0,'0','First',6.2,11,70,0,12,0,0,None,1,7,10],
+           [0,'0','Second',6.7,11,90,0,16,0,0,None,1,9,10],
+           [1,'940976','Player 2',7.3,11,80,1,9,1,0,None,2,8,10]]
+    feed[key].update(stats=stats,complete=True,events=[[3,0,1,'득점','Player 2','']])
+    refresh()
+    events=p.locator('[data-slot=events]')
+    events.evaluate('e=>e.open=true')
+    events.locator('.bar38 button').nth(1).click()
+    events.locator('select').first.select_option('1')
+    assert events.locator('.score76').inner_text()=='0 – 1'
+    ratings=p.locator('[data-slot=ratings]')
+    ratings.locator('summary').click()
+    picks=ratings.locator('.pick76 select')
+    picks.first.select_option(index=1)
+    picks.last.select_option(index=1)
+    ratings.locator('.filters76 select').select_option('7')
+    stats[0][3]=7.9
+    refresh()
+    assert '7.9' in ratings.locator('.split76').inner_text()
+    assert ratings.locator('.filters76 select').input_value()=='7'
+    assert events.locator('select').first.input_value()=='1'
+    assert events.locator('[aria-pressed=true]').inner_text()=='득점'
+    assert p.locator('[data-slot=individual] option').evaluate_all('a=>new Set(a.map(o=>o.value)).size')==3
+    feed[key]['score']=[1,1]
+    refresh()
+    assert not p.locator('.scorer38,.score76').count() and '대조' in events.inner_text()
+    advance(130)
+    feed[key].update(state='post',checked='2030-04-03T12:10:00Z',score=[2,1],events=[
+        [45,3,1,'득점','Player 2',''],[90,4,0,'자책골','First',''],[110,0,0,'PK 득점','Second','']])
+    refresh()
+    analysis=p.locator('[data-slot=analysis]')
+    analysis.locator('summary').click()
+    assert '전반 종료 0–1' in analysis.inner_text() and '역전승' in analysis.inner_text()
+    assert '연장 득점' in analysis.inner_text() and '90+4′' in p.inner_text('.recap38')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors,errors
+    print('Timeline, partial formation, ratings corrections and extra time passed')
 
     # Use the same match, plus a simultaneous fixture with a player calendar key.
     extra='980006705'

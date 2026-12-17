@@ -167,11 +167,21 @@
   if(done&&detail.goals){
    const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccPlayerName?.(name)||name,kind]),detail.s?.['슈팅'])
    if(note){note.id='recap47';main.querySelector('.hero33').after(note)}
+   if(note&&window.ccMatch76){
+    const archive=document.createElement('section')
+    archive.className='day38 box';archive.id='archive76'
+    const events=detail.goals.map(([at,side])=>{
+     const [m,extra=0]=String(at).split('+').map(Number)
+     return [m,extra,side,'득점']
+    })
+    if(events.every(e=>Number.isFinite(e[0])))ccMatch76.analysis({state:'post',score,names:[home.name,away.name],complete:true,events,teamStats:detail.s},archive)
+    if(archive.childElementCount)note.after(archive)
+   }
   }
   window.ccReport36?.(detail,home.name,away.name)
   window.ccLive?.watch(key,games[key])
   window.ccGameExtras?.(key,games[key],detail,games,records)
-  window.ccDay?.bind(key,games[key])
+  window.ccDay?.bind(key,games[key],detail.s)
   if(!detail.l)window.ccLineups?.bind(key,games[key],[home.name,away.name])
  }catch{
   const playerLinks=selected?'<nav class="near33"><a href="'+profile(selected.id)+'">'+esc(selected.name)+' 선수 기록</a><a href="/players/schedule/?player='+selected.id+'">소속팀 일정</a></nav>':''
@@ -214,13 +224,15 @@
   }
   const slot=k=>report.querySelector('[data-slot="'+k+'"]')
   add('요약',report)
+  add('경기 분석',slot('analysis'))
   add('주요 장면',slot('events'))
+  add('전술',root.querySelector('.board36')?.parentElement)
   add('평점',slot('ratings'))
   add('슈팅',slot('shots'))
   add('선수 기록',slot('individual'))
   add('결장',slot('out'))
   for(const link of old?.querySelectorAll('a')||[]){
-   if(link.textContent==='선발 명단'&&hero.querySelector('.link37'))continue
+   if(link.textContent==='선발 명단'&&(hero.querySelector('.link37')||root.querySelector('.board36')))continue
    add(link.textContent,document.getElementById(link.hash.slice(1)))
   }
   const key=JSON.stringify(items)
