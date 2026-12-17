@@ -180,6 +180,18 @@ def parse(k,g,d,players):
     sides=verified_sides(xi or {})
     kr,absent=participation(c,ids,players,sides,rows,state)
     rec=dict(t=t,a=a,b=b,c=code,u=path,source='FotMob',state=state,score=goals,clock=clock,events=events,complete=ok,stats=rows,kr=kr,out=absent)
+    # Only use differences between provider-local timestamps, never their timezone.
+    # This is a recheck hint. No score or displayed minute is extrapolated.
+    halves=status.get('halfs')
+    if state=='in' and isinstance(halves,dict) and not halves.get('secondHalfEnded'):
+        try:
+            start=lambda key:datetime.strptime(halves[key],'%d.%m.%Y %H:%M:%S')
+            if halves.get('secondHalfStarted'):
+                gap=(start('secondHalfStarted')-start('firstHalfStarted')).total_seconds()/60
+                if 45<=gap<=150:rec['_periodOffset']=gap-45
+            elif halves.get('firstHalfStarted') and not halves.get('firstHalfEnded'):
+                rec['_periodOffset']=0
+        except (KeyError,TypeError,ValueError):pass
     try:
         rec.update({k:v for k,v in visuals(c,ids,t).items() if v and (state=='pre')!=(k=='shots')})
     except (TypeError,KeyError,ValueError,AttributeError):
@@ -202,15 +214,23 @@ def match_clock(value):
     return (int(m[1]),int(m[2] or 0)) if m else None
 
 def clock_issue(now,prev,row):
+    if row.get('state')=='pre' and row.get('t') and 2<=(now-moment(row['t'])).total_seconds()/60<=20:
+        return 'kickoff'
     if row.get('state')!='in':return ''
     cur=match_clock(row.get('clock'))
     prior=match_clock(prev.get('clock')) if prev.get('state')=='in' else None
     if not cur:
         if row.get('clock')=='HT' and prior and prior[0]>45:return 'backwards'
+        if row.get('clock')=='HT' and prev.get('clock')=='HT':
+            since=prev.get('htSince') or prev.get('checked')
+            if since and age(now,since)>=15:return 'break'
         return '' if row.get('clock') else 'missing'
-    if prev.get('clock')=='HT' and cur[0]<45:return 'backwards'
+    if prev.get('clock')=='HT' and cur[0]<=45:return 'backwards'
     if prior and cur<prior:return 'backwards'
-    if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=5:return 'stopped'
+    if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=2:return 'stopped'
+    if '_periodOffset' in row and cur[0]<90 and not cur[1]:
+        elapsed=(now-moment(row['t'])).total_seconds()/60
+        if elapsed-row['_periodOffset']-cur[0]>=4:return 'lag'
     return ''
 
 def refresh_clock(k,g,players,previous,rec,now):
@@ -228,12 +248,20 @@ def refresh_clock(k,g,players,previous,rec,now):
         if updated and updated['state']=='in':
             old=match_clock(rec.get('clock'))
             new=match_clock(updated.get('clock'))
-            if not old or (new and new>=old) or updated.get('clock') in ('HT','ET','PEN'):
+            # Compare the retry with both the stored clock and the first response.
+            phase=updated.get('clock')
+            if phase=='HT' and old and old[0]>45:pass
+            elif rec.get('clock')=='HT' and new and new[0]<=45:pass
+            elif not old or (new and new>=old) or phase in ('HT','ET','PEN'):
                 rec=updated
         reason=clock_issue(now,previous,rec)
         if reason in ('backwards','missing') and previous.get('state')=='in':
             return dict(previous,clockDelayed=True,lastAttempt=now.isoformat(timespec='minutes'))
         if reason:rec['clockDelayed']=True
+    rec.pop('_periodOffset',None)
+    if rec.get('clock')=='HT':
+        since=(previous.get('htSince') or previous.get('checked')) if previous.get('clock')=='HT' else None
+        rec['htSince']=since or now.isoformat(timespec='minutes')
     if rec.get('state')=='in' and match_clock(rec.get('clock')):
         same=previous.get('state')=='in' and match_clock(previous.get('clock'))==match_clock(rec['clock'])
         rec['clockSince']=(previous.get('clockSince') or previous.get('checked')) if same else now.isoformat(timespec='minutes')
@@ -242,13 +270,22 @@ def refresh_clock(k,g,players,previous,rec,now):
 def fetch(k,g,players,previous,now=None):
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
         raise ValueError('Unexpected match URL')
-    rec=parse(k,g,page(g[4],'m'+k),players)
+    now=now or datetime.now(KST)
+    url=g[4]
+    if 0<=(now-moment(g[0])).total_seconds()<=18000 and (previous or {}).get('state')!='post':
+        url=url.split('#')[0]+'?live='+str(int(now.timestamp()//60))+'#'+k
+    try:
+        data=page(url,'m'+k)
+    except Exception:
+        if url==g[4]:raise
+        data=page(g[4],'m'+k)
+    rec=parse(k,g,data,players)
     if not rec:
         if previous and previous.get('state')=='post':
             raise ValueError('Cannot withdraw a verified final result')
         return None
-    if rec['state']=='in':
-        rec=refresh_clock(k,g,players,previous or {},rec,now or datetime.now(KST))
+    if rec['state'] in ('pre','in'):
+        rec=refresh_clock(k,g,players,previous or {},rec,now)
     if previous:
         if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
             raise ValueError('Regressed match state')
@@ -301,9 +338,11 @@ def retry_delay(now, game):
 def refresh_due(now,game,row,limit=5):
     if not row:return True
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
-    if row.get('clockDelayed'):limit=min(limit,2)
-    if minutes<0 or minutes>=limit:return True
     since_start=(now-moment(game[0])).total_seconds()/60
+    # Shorten only the active backup interval, not the schedule watchdog.
+    live=row.get('state')=='in' or (row.get('state')=='pre' and 0<=since_start<=20)
+    if row.get('clockDelayed') or (limit==5 and live):limit=min(limit,2)
+    if minutes<0 or minutes>=limit:return True
     return row.get('state')=='pre' and 0<=since_start<minutes
 
 def audit(now,games,result,fail,players,due,errors):

@@ -21,6 +21,7 @@
  const valid=l=>Array.isArray(l)&&l.length===2&&l.every(s=>Array.isArray(s)&&typeof s[0]==='string'&&s[0].length<=15&&Array.isArray(s[1])&&s[1].length===11&&s[1].every(p=>Array.isArray(p)&&/^\d{0,3}$/.test(p[0])&&typeof p[1]==='string'&&p[1].trim()&&p[1].length<=90))
  const partial=r=>Array.isArray(r?.partialXI)&&r.partialXI.length===2&&r.partialXI.filter(Boolean).length===1&&r.partialXI.every(x=>x===null||valid([x,x]))
  const minute=r=>{
+  if(r.clock==='HT')return 4599
   const m=String(r.clock||'').replace(/[\s\u200e\u200f'’′]/g,'').match(/^(\d{1,3})(?:\+(\d{1,2}))?$/)
   return m?+m[1]*100+Number(m[2]||0):NaN
  }
@@ -160,6 +161,7 @@
    if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
    const newer=Date.parse(next.checked),before=Date.parse(prev.checked),limit=Date.now()+60000
    if(!Number.isFinite(newer)||newer>limit||(before<=limit&&before>newer)||
+      (before===newer&&prev.clockDelayed&&next.state==='in'&&minute(next)<=minute(prev))||
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
     result[key]=prev;continue
    }
@@ -197,13 +199,20 @@
   if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
   const notice=document.getElementById('match-warning55')
   const health=data=>window.ccMatchHealth?.inspect(data,fixtures)
+  // Raw can trail Pages for several minutes. Compare again when a live check is due.
+  const due=(data,minutes)=>Object.entries(data).some(([key,r])=>{
+   if(!/^\d+$/.test(key)||!r)return false
+   const elapsed=delta([r.t])
+   return elapsed>=0&&elapsed<=300&&(
+    (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&Date.now()-Date.parse(r.checked)>=minutes*60000))
+  })
   let fresh=false
   try{
    const bucket=Math.floor(Date.now()/60000)
    // Reuse the current minute across pages. Active games never use an older bucket.
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
-    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem){
+    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem&&!due(saved.data,2)){
      fresh=true;
      records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
@@ -230,12 +239,13 @@
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
      const snapshot=combine(data)
      if(!Object.keys(snapshot).some(k=>/^\d+$/.test(k)))continue
-     fresh=!(health(snapshot)?.problem??stale(snapshot))
+     fresh=!(health(snapshot)?.problem??stale(snapshot))&&!due(snapshot,5)
      records=snapshot
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
+     if(url===sources[0]&&due(snapshot,2))continue
      if(url!==mirror&&!fresh)continue
      break
     }catch{}

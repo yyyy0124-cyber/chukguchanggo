@@ -69,7 +69,8 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(tick('04:59'),'fresh')
         self.assertEqual(tick('05:00'),'collect')
         row['state']='in'
-        self.assertEqual(tick('05:03'),'fresh')
+        self.assertEqual(tick('05:00'),'fresh')
+        self.assertEqual(tick('05:01'),'collect')
         self.assertEqual(tick('05:04'),'collect')
         for stamp in (None,'not-a-date','2026-12-17T05:20+09:00'):
             row['checked']=stamp
@@ -107,8 +108,9 @@ class MatchTests(unittest.TestCase):
             get.return_value=dict(row,state='in',score=[0,0])
             self.assertEqual(load('05:00')[key]['state'],'in')
             get.return_value=dict(row,state='in',score=[0,1])
-            self.assertEqual(load('05:02')[key]['score'],[0,0])
-            self.assertEqual(load('05:05')[key]['score'],[0,1])
+            self.assertEqual(load('05:01')[key]['score'],[0,0])
+            self.assertEqual(load('05:02')[key]['score'],[0,1])
+            self.assertEqual(load('05:03')[key]['score'],[0,1])
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
@@ -202,6 +204,45 @@ class MatchTests(unittest.TestCase):
             kept=fetch(k,game,players,row)
             self.assertEqual(kept['kr'][1][-1],'선발')
             self.assertEqual(kept['partialXI'],row['partialXI'])
+
+    def test_conference_replay(self):
+        from matchday import fetch, moment, refresh_due
+        from unittest.mock import patch
+        def at(hm):return moment('2026-12-18T'+hm)
+        for key,a,b,slug,score in [
+            ('6112407','8113','10154','fc-midtjylland-vs-hajduk-split/2rcd57','0 - 0'),
+            ('6112409','8687','9752','fk-crvena-zvezda-vs-trabzonspor/2t827o','0 - 1')]:
+            g=['2026-12-18T05:00',a,b,'x10216','/matches/'+slug+'#'+key,[]]
+            def snapshot(clock,goals=score):
+                halves=dict(firstHalfStarted='17.12.2026 21:00:47',
+                            secondHalfStarted='17.12.2026 22:05:50' if clock and clock!='HT' else '')
+                status=dict(started=bool(clock),scoreStr=goals,liveTime=dict(short=clock),halfs=halves)
+                return dict(general=dict(matchId=key,leagueId=10216,homeTeam=dict(id=a),
+                            awayTeam=dict(id=b),matchTimeUTCDate='2026-12-17T20:00:00Z'),
+                            header=dict(status=status),content={})
+            if key=='6112407':
+                with patch('matchday.page',side_effect=[snapshot(''),snapshot('5′')]) as read:
+                    self.assertEqual(fetch(key,g,{},None,at('05:05'))['clock'],'5′')
+                    self.assertNotEqual(read.call_args_list[0].args[0],read.call_args_list[1].args[0])
+                ht=dict(state='in',clock='HT',checked=at('06:08').isoformat(),
+                        htSince=at('05:50').isoformat(),score=[0,0])
+                with patch('matchday.page',side_effect=[snapshot('HT'),snapshot('HT')]):
+                    stuck=fetch(key,g,{},ht,at('06:10'))
+                    self.assertTrue(stuck['clockDelayed'])
+                    stuck['checked']=at('06:10').isoformat()
+                    self.assertFalse(refresh_due(at('06:11'),g,stuck))
+                    self.assertTrue(refresh_due(at('06:12'),g,stuck))
+                with patch('matchday.page',side_effect=[snapshot('HT'),snapshot('52′')]):
+                    self.assertEqual(fetch(key,g,{},stuck,at('06:12'))['clock'],'52′')
+                with patch('matchday.page',side_effect=[snapshot('55′'),snapshot('60′')]):
+                    self.assertEqual(fetch(key,g,{},ht,at('06:20'))['clock'],'60′')
+            else:
+                prev=dict(state='in',clock='61′',checked=at('06:20').isoformat(),score=[0,1])
+                self.assertTrue(refresh_due(at('06:22'),g,prev))
+                with patch('matchday.page',side_effect=[snapshot('56′'),snapshot('66′','1 - 1')]):
+                    new=fetch(key,g,{},prev,at('06:25'))
+                    self.assertEqual((new['clock'],new['score']),('66′',[1,1]))
+                    self.assertFalse(new.get('clockDelayed'))
 
     def test_clock_recheck(self):
         from matchday import refresh_clock,moment,refresh_due

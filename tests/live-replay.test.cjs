@@ -1,0 +1,41 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+
+test('Dec 18: compare live feeds per match, keep the equalizer and protect HT transitions',async()=>{
+ const at=hm=>'2026-12-18T'+hm+':00+09:00'
+ const row=(checked,clock,score)=>({t:'2026-12-18T05:00',a:'1',b:'2',c:'x10216',names:['Home','Away'],
+   state:'in',events:[],stats:[],out:[],kr:[],checked:at(checked),clock,score})
+ const meta={form:{}}
+ let raw={_meta:meta,6112407:row('06:15','HT',[0,0]),6112409:row('06:20','61′',[0,1])}
+ let pages={_meta:meta,6112407:row('06:20','55′',[0,0]),6112409:row('06:25','66′',[1,1])}
+ const noop=()=>{}
+ let now='06:26'
+ const box={window:{addEventListener:noop},document:{querySelector:()=>null,querySelectorAll:()=>[],
+   addEventListener:noop,dispatchEvent:noop,getElementById:()=>null},setInterval:noop,Event,AbortSignal,
+   Date:class extends Date{static now(){return Date.parse(at(now))}},
+   fetch:async url=>({ok:true,headers:{has:()=>false},json:async()=>url.startsWith('/')?pages:raw})}
+ const run=name=>vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
+ run('health56')
+ run('lineups')
+ const api=box.window.ccLineups
+ await api.ready
+ assert.equal(api.records()[6112407].clock,'55′')
+ assert.equal(api.records()[6112409].score.join('-'),'1-1')
+ raw={...raw,6112407:row('06:25','65′',[0,0])}
+ await api.refresh()
+ assert.equal(api.records()[6112407].clock,'65′')
+ assert.equal(api.records()[6112409].clock,'66′')
+ now='06:27'
+ pages={...pages,6112407:row('06:26','HT',[0,0])}
+ await api.refresh()
+ assert.equal(api.records()[6112407].clock,'65′')
+ assert.equal(api.records()[6112407].clockDelayed,true)
+ run('day')
+ const status=box.window.ccDay.status
+ assert.equal(status(row('06:20','55′',[0,0])),'갱신 대기')
+ assert.equal(status(row('06:25','HT',[0,0])),'하프타임')
+ assert.match(status(row('06:25','45+3′',[0,0])),/45\+3/)
+ assert.equal(status(api.records()[6112407]),'경기 시간 재확인 중')
+})
