@@ -108,13 +108,19 @@
   }
   if(shots.length)row('박스 안 슈팅*',...[0,1].map(i=>pair(shots,i).filter(s=>s[1]>=88.5&&Math.abs(s[2]-34)<=20.16).length))
   d.append(grid)
-  if(r.complete&&goals.length){
+  if(r.complete&&(goals.length||r.decision?.shootout)){
    const ht=[0,1].map(i=>goals.filter(e=>e[2]===i&&e[0]<=45).length)
    const final=r.score,delta=ht[0]-ht[1],end=final[0]-final[1]
-   let note='전반 종료 '+ht.join('–')+'  ·  '+(extra?'연장 종료 ':'경기 종료 ')+final.join('–')
+   const finish=r.decision?.shootout?'승부차기 전 ':extra?'연장 종료 ':'경기 종료 '
+   let note='전반 종료 '+ht.join('–')+'  ·  '+finish+final.join('–')
    if(delta*end<0)note+='  ·  '+r.names[Number(end<0)]+' 역전승'
    else if(delta&&!end)note+='  ·  '+r.names[Number(delta>0)]+' 동점'
    d.append(el('p','note76',note))
+  }
+  const pens=r.decision?.pens
+  if(validPair(pens)&&pens[0]!==pens[1]){
+   row('승부차기',...pens)
+   d.append(el('p','note76',r.names[Number(pens[1]>pens[0])]+' 승부차기 승리 · '+pens.join('–')))
   }
   if(validPair(totals['슈팅'])&&validPair(totals['유효 슈팅'])){
    const tries=totals['슈팅'],target=totals['유효 슈팅']

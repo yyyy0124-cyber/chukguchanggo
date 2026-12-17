@@ -12,7 +12,7 @@
 .match76 .split76>div.bar76{display:flex;padding:0;gap:0;height:4px;border:0}
 .match76 .split76>div.names76{grid-template-columns:1fr 1fr}
 .match76 .names76 small{display:block;font-weight:500;color:var(--sub)}
-.match76 .bar76 i{background:#20ae8b}
+.match76 .bar76 i{height:100%;background:#20ae8b}
 .match76 .bar76 i+i{background:#ec9342}
 .match76 .lead76{background:#cdf6db;color:#0e4738;justify-self:center;min-width:50px;border-radius:6px}
 .match76 .note76{margin:7px 0;font-size:13px;font-weight:650}

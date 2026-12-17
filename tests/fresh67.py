@@ -209,6 +209,13 @@ with sync_playwright() as pw:
     analysis.locator('summary').click()
     assert '전반 종료 0–1' in analysis.inner_text() and '역전승' in analysis.inner_text()
     assert '연장 득점' in analysis.inner_text() and '90+4′' in p.inner_text('.recap38')
+    shootout_review=p.evaluate("""()=>{
+        const host=document.createElement('section')
+        ccMatch76.analysis({state:'post',events:[],complete:true,score:[0,0],names:['홈팀','원정팀'],
+            decision:{shootout:true,pens:[4,5]}},host)
+        return host.textContent
+    }""")
+    assert '원정팀 승부차기 승리 · 4–5' in shootout_review and '승부차기 전 0–0' in shootout_review
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
     print('Timeline, partial formation, ratings corrections and extra time passed')

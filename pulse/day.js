@@ -217,7 +217,7 @@
   const head=node('div','head38')
   head.append(node('b',live(r)?'live38':'',r.state==='post'?'경기 요약':status(r)),node('small','', 'FotMob · '+stamp(r)))
   top.append(head)
-  if(r.state==='post'&&r.complete){
+  if(r.state==='post'&&(r.complete||r.decision?.shootout)){
    const shots=r.teamStats?.['슈팅']
    const note=review(r.names,r.score,r.events.filter(goal).map(e=>[minute(e),e[2],e[4],e[3]]),shots)
    if(r.decision?.shootout){
