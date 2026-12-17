@@ -55,7 +55,7 @@
   const [map,rss,seller,robots,script]=await Promise.all(['/sitemap.xml','/news/feed.xml','/ads.txt','/robots.txt','/news/match28.js'].map(read))
   const list=xml(map,'urlset>url>loc'), links=xml(rss,'channel>item>link')
   const unique=a=>a.length>0&&a.length===new Set(a).size
-  const stories=links.filter(u=>/^https:\/\/chukguchanggo\.com\/news\/\d{4}-\d\d-\d\d\/$/.test(u)).slice(0,5).map(u=>new URL(u).pathname)
+  const stories=links.filter(u=>/^https:\/\/chukguchanggo\.com\/news\/\d{4}-\d\d-\d\d(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(u)).slice(0,5).map(u=>new URL(u).pathname)
   const features=['/mag/gwangju-seoul-e-2026/','/mag/palace-united-2026/']
   const utilities=['/live/','/players/today/','/players/compare/']
   const publishers=['/',...features,...stories]
