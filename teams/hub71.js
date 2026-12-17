@@ -76,11 +76,14 @@
   }
   board.append(extras)
   let list=[],index=null,failed=false,loading=true
+  let target=new URLSearchParams(location.search).get('club')
+  search.addEventListener('input',e=>{if(e.isTrusted)target=null},true)
   function showExtras({detail:{term,count,league,initials}}){
    for(const b of shortcuts.children)b.setAttribute('aria-pressed',String(b.dataset.filter===league))
    extras.replaceChildren()
+   if(target&&list.length&&(league!=='extra'||search.value!==list.find(t=>t.key===target)?.name))target=null
    const more=!league||league==='extra'
-   const found=more?list.filter(t=>!term||t.words.includes(term)||/^[ㄱ-ㅎ]+$/.test(term)&&[t.name,ko(t.name),...t.leagues].some(s=>initials(s.replace(/\s/g,'')).startsWith(term))):[]
+   const found=more?list.filter(t=>target?t.key===target:!term||t.words.includes(term)||/^[ㄱ-ㅎ]+$/.test(term)&&[t.name,ko(t.name),...t.leagues].some(s=>initials(s.replace(/\s/g,'')).startsWith(term))):[]
    const total=count+found.length
    group.firstChild.textContent=total?total+'개 구단':league==='saved'?'별표를 눌러 관심 구단을 추가하세요.':loading&&more?'추가 구단 확인 중…':'검색 결과가 없습니다.'
    if(!more)return
@@ -117,6 +120,10 @@
       if(calendar)box.dataset.done='1'
      }
      grid.append(d);limit++
+     if(t.key===target){
+      d.open=true
+      requestAnimationFrame(()=>h.focus())
+     }
     }
     next.remove()
     if(limit<found.length)extras.append(next)
@@ -128,7 +135,7 @@
    index=await load('/teams/data41/subscriptions/index.json')
    loading=false;failed=!index?.teams
    if(!failed){
-    const byId=new Map(Object.entries(index.teams).filter(([,t])=>!t[1]).map(([key,t])=>[key,{name:t[0],events:[],leagues:[]}]))
+    const byId=new Map(Object.entries(index.teams).filter(([,t])=>!t[1]).map(([key,t])=>[key,{key,name:t[0],events:[],leagues:[]}]))
     for(const [mid,g] of Object.entries(index.events)){
      for(const key of [g[1],g[2]]){
       const team=index.teams[key]
@@ -139,6 +146,9 @@
      }
     }
     list=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+    const selected=list.find(t=>t.key===target)
+    if(selected){search.value=selected.name;select.value='extra'}
+    else target=null
     for(const t of list)t.words=[t.name,ko(t.name),...t.leagues].join('').toLowerCase().replace(/[\s.-]/g,'')
    }
    apply()
@@ -311,6 +321,14 @@
    lead.append(search,filter,roster);dataNote(lead)
    let role='',catalog={},photos
    const label=p=>name(p[2])
+   const wanted=new URLSearchParams(location.search).get('member')
+   let chosen=wanted&&players.find(p=>p[4]&&String(p[4])===wanted)
+   if(chosen){
+    search.value=label(chosen)
+    requestAnimationFrame(()=>{
+     if(active==='squad'&&chosen)search.scrollIntoView({block:'center'})
+    })
+   }else if(wanted)lead.prepend(el('p','hint71','현재 선수단에서 이 선수를 찾을 수 없어 전체 명단을 표시합니다.'))
    function player(p){
     const [,no,original,,pid]=p
     const ident=c.players?.find(key=>catalog[key]?.name===label(p))
@@ -324,7 +342,7 @@
    function draw(){
     roster.replaceChildren()
     const term=search.value.trim().toLowerCase().replace(/\s/g,'')
-    const matches=players.filter(p=>!term||[p[2],label(p)].some(s=>s.toLowerCase().replace(/\s/g,'').includes(term))||String(p[1])===term)
+    const matches=chosen?[chosen]:players.filter(p=>!term||[p[2],label(p)].some(s=>s.toLowerCase().replace(/\s/g,'').includes(term))||String(p[1])===term)
     for(const b of filter.children)b.setAttribute('aria-pressed',String(b.dataset.role===role))
     for(const [k,s] of Object.entries(roles)){
      const group=matches.filter(p=>p[0]===k)
@@ -335,9 +353,9 @@
     }
     if(!roster.children.length)roster.append(el('p','hint71','조건에 맞는 선수가 없습니다.'))
    }
-   search.oninput=draw
+   search.oninput=()=>{chosen=null;draw()}
    for(const [k,s] of Object.entries({'':'전체',...roles})){
-    const b=button(s,()=>{role=k;draw()});b.dataset.role=k;filter.append(b)
+    const b=button(s,()=>{if(chosen){chosen=null;search.value=''}role=k;draw()});b.dataset.role=k;filter.append(b)
    }
    const metrics=['득점','도움','평점','경고','퇴장']
    const options=el('div','quick71'),rows=el('div','leaders71')

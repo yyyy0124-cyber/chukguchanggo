@@ -61,7 +61,7 @@ function startClubs(){
  if(document.querySelector('main[data-team]')){
   const css=document.createElement('link'),script=document.createElement('script')
   css.rel='stylesheet';css.href='/teams/hub71.css?v=1'
-  script.src='/teams/hub71.js?v=2'
+  script.src='/teams/hub71.js?v=3'
   document.head.append(css,script)
  }
  const root=document.querySelector('[data-club-board]')

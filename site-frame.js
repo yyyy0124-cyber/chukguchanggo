@@ -313,7 +313,8 @@ window.ccReturn66=(()=>{
     viewport?.addEventListener('resize',scheduleFit)
     viewport?.addEventListener('scroll',scheduleFit)
     window.addEventListener('online',()=>{
-      if(!closed&&!out.hidden&&input.value.trim()&&!window.ccSearchIndex&&!pending){
+      if(!closed&&!out.hidden&&input.value.trim()&&(!window.ccSearchIndex||partial70)&&!pending){
+        ready70=0
         load();draw()
       }
     })
@@ -370,7 +371,7 @@ window.ccReturn66=(()=>{
           img.onload=()=>face.replaceChildren(img)
           img.src='/player-photos/'+file
         })
-      }else face.textContent=({tools:'도구',brief:'해설',club:'구단',player:'선수',page:'메뉴'})[item.kind]||'읽기'
+      }else face.textContent=({match:'경기',story:'기사',tools:'도구',brief:'해설',club:'구단',player:'선수',page:'메뉴'})[item.kind]||'읽기'
       return face
     }
     function history(){
@@ -389,8 +390,48 @@ window.ccReturn66=(()=>{
       open(true)
     }
     let timer40,closed=false
-    const groups={player:'선수',club:'구단',story:'기사',tools:'도구',page:'메뉴'}
-    const groupOf=item=>['mag','brief'].includes(item.kind)?'story':item.kind
+    let partial70=false,busy70=false,ready70=0,script70
+    function extend(){
+      if(!input.value.trim()||!window.ccSearchIndex||busy70||Date.now()-ready70<300000)return
+      busy70=true;partial70=false
+      out.setAttribute('aria-busy','true')
+      const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
+        script70=document.createElement('script')
+        script70.src='/finder70.js?v=1'
+        script70.onload=resolve;script70.onerror=reject
+        document.head.append(script70)
+      })
+      return module.then(()=>window.ccFinder70.load(window.ccSearchIndex)).then(n=>{
+        partial70=n>0
+        ready70=Date.now()
+      }).catch(()=>{partial70=true;ready70=Date.now();script70?.remove()}).finally(()=>{
+        busy70=false;out.setAttribute('aria-busy','false')
+        if(closed||out.hidden||!input.value.trim())return
+        const active=document.activeElement
+        const scope=out.querySelector('[data-scope][aria-pressed=true]')?.dataset.scope
+        const count=out.querySelectorAll('.discovery-result').length,top=out.scrollTop
+        const href=active?.getAttribute('href')
+        const inside=out.contains(active)
+        draw({scope,count})
+        if(inside){
+          const target=href?[...out.querySelectorAll('a')].find(a=>a.getAttribute('href')===href):out.querySelector('[data-scope][aria-pressed=true]')
+          ;(target||input).focus({preventScroll:true})
+          out.scrollTop=top
+        }
+      })
+    }
+    function notice(){
+      if(!partial70&&!busy70)return
+      const p=make('p',busy70?'선수단과 관련 경기를 찾고 있어요.':'일부 검색 자료를 불러오지 못했어요.')
+      p.setAttribute('role','status');out.append(p)
+      if(partial70){
+        const retry=make('button','추가 자료 다시 시도','retry62')
+        retry.onclick=()=>{ready70=0;input.focus();load();draw()}
+        out.append(retry)
+      }
+    }
+    const groups={player:'선수',club:'구단',match:'경기',story:'기사',tools:'도구',page:'메뉴'}
+    const groupOf=item=>['mag','brief'].includes(item.kind)?'story':item.category==='경기 일정'?'match':item.kind
     function draw(resume){
       clearTimeout(timer40)
       const q=input.value.trim(),index=window.ccSearchIndex
@@ -398,7 +439,8 @@ window.ccReturn66=(()=>{
       out.scrollTop=0
       if(index)input.placeholder=placeholder
       if(!q){history();return}
-      const found=index?(window.ccStories.searchAll||window.ccStories.search)(q,index):[]
+      const base=index?(window.ccStories.searchAll||window.ccStories.search)(q,index):[]
+      const found=index&&window.ccFinder70?window.ccFinder70.search(q,base):base
       const term=q.toLowerCase().replace(/\s/g,'')
       if(!resume&&index&&term.length>=2){
         const hit=found.find(x=>x.category==='경기 일정'&&x.url.includes('?player=')&&/^\/players\/schedule\//.test(x.url))||found.find(x=>['player','club','tools'].includes(x.kind)&&x.title.replace(/\s/g,'').toLowerCase().startsWith(term))
@@ -407,7 +449,9 @@ window.ccReturn66=(()=>{
           if(typeof window.gtag==='function')window.gtag('event','search_summary',{search_term:safe,result_group:found.length?'hits':'empty'})
         },750)
       }
+      if(index)notice()
       if(!found.length){
+        if(index&&(busy70||partial70)){open(true);return}
         const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'일치하는 결과가 없어요. 선수 이름이나 구단명, 초성 두 글자 이상으로 검색해 보세요.':'검색 목록을 불러오지 못했어요.')
         msg.setAttribute('role','status');out.append(msg)
         const name=q.replace(/\s+(기사|뉴스|해설|매거진)$/,'').trim()
@@ -442,7 +486,7 @@ window.ccReturn66=(()=>{
         filters.append(b)
       }
       out.append(filters,list)
-      if(filters.childElementCount===6)filters.classList.add('wide62')
+      if(filters.childElementCount>=6)filters.classList.add('wide62')
       function render(id,limit=8){
         const rows=id==='all'?found:found.filter(x=>groupOf(x)===id)
         for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.scope===id))
@@ -472,7 +516,8 @@ window.ccReturn66=(()=>{
       function result(item,i){
         const row=make('div','','discovery-result'),a=make('a'),copy=make('span','','finder-text30')
         a.href=item.url
-        const kind={player:'선수',club:'구단',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
+        if(item.kind==='story'){a.target='_blank';a.rel='noopener noreferrer'}
+        const kind={player:'선수',club:'구단',match:'경기',story:'기사',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
         const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
         copy.append(make('small',kind+' · '+(item.category||'축구창고')+(item.kind==='brief'?' · '+item.date.replaceAll('-','.'):'')),make('strong',shortTitle))
         a.append(icon(item),copy)
@@ -492,7 +537,8 @@ window.ccReturn66=(()=>{
       }
     }
     async function load(){
-      if(window.ccSearchIndex||pending||!window.ccStories)return
+      if(pending||!window.ccStories)return
+      if(window.ccSearchIndex)return extend()
       pending=true
       out.setAttribute('aria-busy','true')
       try{
@@ -501,7 +547,12 @@ window.ccReturn66=(()=>{
           const rows=window.ccIndex55?await window.ccIndex55():await fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null)
           if(rows)window.ccSearchIndex=window.ccStories.select(rows).index
         }
-      }catch{}finally{pending=false;out.setAttribute('aria-busy','false');if(!closed&&(input===document.activeElement||!out.hidden))draw()}
+      }catch{}finally{
+        pending=false;out.setAttribute('aria-busy','false')
+        const job=extend()
+        if(!closed&&(input===document.activeElement||!out.hidden))draw()
+        await job
+      }
     }
     const saved=window.ccReturn66.finder
     if(saved?.term&&enabled()){

@@ -1,5 +1,5 @@
 """Test shared search against local pages, including recovery and keyboard use."""
-import os,shutil
+import os,shutil,json
 from collections import Counter
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -35,13 +35,26 @@ with sync_playwright() as pw:
         box.fill(q)
         links.first.wait_for()
         return links.evaluate_all('aa=>aa.map(a=>a.getAttribute("href"))')
+    assert requests['/finder70.js']==0
+    assert requests['/teams/data41/kor.1.json']==0
+    def settled():
+        p.wait_for_function("window.ccFinder70 && document.querySelector('#gs-out').getAttribute('aria-busy')==='false'")
+    def check_stories(urls):
+        published={row[3] for row in json.loads((root/'news/wire.json').read_text())['rows']}
+        assert any(x.startswith(('/mag/','/news/')) for x in urls)
+        assert all(x.startswith(('/mag/','/news/')) or (x.startswith('https://') and x in published) for x in urls)
+    box.fill('밀월')
+    settled()
+    size=p.evaluate('ccFinder70.counts()')
+    print('Searchable clubs and individual players:',size,flush=True)
+    assert size['clubs']>=300 and size['players']>3000
     for term,url in [
         ('ㅅㅎㅁ','/players/son-heung-min/'),('ㅇㄱㅇ','/players/lee-kang-in/'),
         ('ㅁㅇ','/teams/man-utd/'),('아스널','/teams/arsenal/'),
         ('맨시티','/teams/man-city/'),('Heung-Min Son','/players/son-heung-min/'),
         ('손 흥민 중계','/players/schedule/?player=son-heung-min')]:
         assert query(term)[0]==url,term
-    assert all(x.startswith(('/mag/','/news/')) for x in query('이강인 기사'))
+    check_stories(query('이강인 기사'))
     assert all(x.startswith('/tools/') for x in query('계산기'))
     tool=out.locator('[data-search-save]').first
     tool.click()
@@ -50,7 +63,7 @@ with sync_playwright() as pw:
     assert tool.get_attribute('aria-pressed')=='false'
     query('이강인')
     out.locator('[data-scope=story]').click()
-    assert all(u.startswith(('/mag/','/news/')) for u in links.evaluate_all('aa=>aa.map(a=>a.pathname)'))
+    check_stories(links.evaluate_all('aa=>aa.map(a=>a.getAttribute("href"))'))
     query('EPL')
     out.locator('[data-scope=club]').click()
     assert links.count()==8
@@ -91,6 +104,53 @@ with sync_playwright() as pw:
     p.evaluate("document.addEventListener('click',e=>e.preventDefault(),{once:true})")
     box.press('Enter')
     assert p.evaluate("localStorage.getItem('cc.searchRecent.v1')") is None
+    settled()
+    assert not errors,errors
+    squad='/teams/fc-seoul/?tab=squad&member=796751'
+    extra='/teams/?club=10004'
+    for w,path in [(375,'/'),(1366,'/my/')]:
+        p.set_viewport_size({'width':w,'height':820})
+        p.goto(base+path)
+        box.fill('밀월')
+        settled()
+        for name in ['밀월','Millwall','밀 월']:
+            assert query(name)[0]==extra,name
+        for name in ['클리말라','FC서울 클리말라','FC 서울클리말라','FC Seoul Klimala','ㅋㄹㅁㄹ','Patryk Klimala']:
+            urls=query(name)
+            assert urls[0]==squad and len(urls)==len(set(urls)),(name,urls)
+            assert 'FC서울' in links.first.inner_text()
+            assert out.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        assert query('맨시티 홀란드')[0]=='/players/atlas/#737066'
+        assert query('FC서울')[0]=='/teams/fc-seoul/'
+        query('클리말라')
+        box.press('Enter')
+        p.wait_for_url(base+squad)
+        p.wait_for_selector('#club71-squad .roster71 .person71')
+        assert p.locator('.roster71 .person71').count()==1
+        assert '클리말라' in p.inner_text('.roster71 .person71')
+        box.fill('밀월')
+        settled()
+        links.first.click()
+        p.wait_for_url(base+extra)
+        p.wait_for_selector('.extraGrid71 details[open] .story71')
+        assert '밀월' in p.inner_text('.extraGrid71 details[open] summary')
+        box.fill('밀월')
+        settled()
+        out.locator('[data-scope=match]').click()
+        links.first.click()
+        p.wait_for_selector('.cupMain')
+        assert '밀월' in p.inner_text('.cupMain')
+        print(w,'Club, squad and fixture destinations passed',flush=True)
+    path='/teams/data41/kor.1.json'
+    offline.add(path)
+    p.goto(base+'/my/')
+    box.fill('클리말라')
+    out.locator('.retry62').wait_for()
+    assert query('맨유')[0]=='/teams/man-utd/'
+    box.fill('클리말라')
+    offline.clear()
+    out.locator('.retry62').click()
+    p.wait_for_selector('#gs-out a[href="'+squad+'"]')
     assert not errors,errors
     print('Responsive results, keyboard, disabled history and failed index recovery passed')
     browser.close()
