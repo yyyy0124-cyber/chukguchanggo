@@ -72,9 +72,13 @@ with sync_playwright() as pw:
       const game={home:'아틀레티코',away:'발렌시아',t:'2026-12-13',score:'2–2',matchId:'5868161'}
       const related=async changes=>{
         const root=document.createElement('main')
-        root.innerHTML='<article class="hero33"></article>'
+        root.innerHTML='<article class="hero33"></article><aside hidden><a href="/news/2026-12-14/">임시 추천</a></aside>'
         await ccStories.matchStory(root,{...game,...changes})
-        return !!root.querySelector('.story64')
+        root.querySelector('aside').remove()
+        const shown=root.querySelectorAll('.story64').length
+        await ccStories.matchStory(root,{...game,...changes})
+        if(root.querySelectorAll('.story64').length!==shown)throw Error('Duplicate article')
+        return shown===1
       }
       if(!await related({}))return false
       for(const changes of [{home:game.away,away:game.home},{score:'2-1'},{t:'2026-12-10'},{t:'2026-12-15'}])

@@ -216,8 +216,9 @@
     return variants.get(key)?.[0]||key
   }
   function showStory(root,anchor,story,label){
+    // Other panels may contain the URL briefly before replacing their content.
     if(!anchor||!story||
-        [...root.querySelectorAll('a')].some(a=>a.pathname===story.url&&a.origin===location.origin))return
+        [...root.querySelectorAll('a.story64')].some(a=>a.pathname===story.url&&a.origin===location.origin))return
     const link=document.createElement('a'),tag=document.createElement('small'),title=document.createElement('strong')
     link.className='story64'
     link.href=story.url
