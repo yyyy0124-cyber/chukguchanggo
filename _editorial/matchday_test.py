@@ -332,6 +332,28 @@ class MatchTests(unittest.TestCase):
                     self.assertEqual((new['clock'],new['score']),('66′',[1,1]))
                     self.assertFalse(new.get('clockDelayed'))
 
+    def test_nimes_corrected_kickoff_goal(self):
+        from matchday import refresh_clock,moment
+        from unittest.mock import patch
+        game=['2026-12-19T02:00','6394','7826','x134','/matches/nimes-vs-cannes/1o7c0w#6839084',[]]
+        now=moment('2026-12-19T02:06')
+        prev=dict(state='in',clock='5′',score=[0,0],checked='2026-12-19T02:04+09:00',
+                  lastAttempt='2026-12-19T02:05+09:00',clockDelayed=True,events=[])
+        first=dict(state='in',clock='2′',score=[1,0],complete=True,events=[[1,0,0,'득점','<TBD>','']])
+        second=dict(first,events=[[1,0,0,'득점','Najib Bennour','']])
+        def replay(retry):
+            with patch('matchday.page',return_value={}) as get,patch('matchday.parse',return_value=retry):
+                row=refresh_clock('6839084',game,{},prev,first,now)
+                get.assert_called_once()
+                return row
+        row=replay(second)
+        self.assertEqual((row['clock'],row['score'],row['events']),('5′',[1,0],second['events']))
+        self.assertTrue(row['clockDelayed'])
+        self.assertNotIn('lastAttempt',row)
+        for retry in (None,dict(second,complete=False),dict(second,score=[0,0],events=[]),
+                      dict(second,events=[[2,0,0,'득점','Other','']])):
+            self.assertEqual(replay(retry)['score'],[0,0])
+
     def test_clock_recheck(self):
         from matchday import refresh_clock,moment,refresh_due
         from unittest.mock import patch

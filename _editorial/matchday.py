@@ -350,6 +350,21 @@ def clock_issue(now,prev,row):
         if elapsed-row['_periodOffset']-cur[0]>=4:return 'lag'
     return ''
 
+def confirmed_opening_goal(previous,first,recheck):
+    # A corrected kickoff can put both live reads behind the stored clock.
+    # Require a matching goal timeline, not a score inferred from the clock.
+    prior=match_clock(previous.get('clock'))
+    if not prior or prior[0]>45 or previous.get('score')!=[0,0]:return False
+    if first.get('score') not in ([1,0],[0,1]) or first['score']!=recheck.get('score'):return False
+    def goal(row):
+        clock=match_clock(row.get('clock'))
+        if not row.get('complete') or not clock or clock>=prior:return
+        goals=[e[:4] for e in row.get('events',[]) if e[3] in ('득점','PK 득점','자책골')]
+        if len(goals)==1 and goals[0][2]==row['score'].index(1) and tuple(goals[0][:2])<=clock:
+            return goals[0]
+    event=goal(first)
+    return bool(event and event==goal(recheck))
+
 def refresh_clock(k,g,players,previous,rec,now):
     reason=clock_issue(now,previous,rec)
     if reason:
@@ -363,6 +378,14 @@ def refresh_clock(k,g,players,previous,rec,now):
             updated=None
         if updated and updated['state']=='post':return updated
         if updated and updated['state']=='in':
+            if reason=='backwards' and confirmed_opening_goal(previous,rec,updated):
+                # Keep the last verified minute and retain the delay warning.
+                # Do not roll back cards, substitutions, or player statistics.
+                kept=dict(previous,clockDelayed=True,score=updated['score'])
+                kept.pop('lastAttempt',None)
+                kept['events']=sorted(previous.get('events',[])+[
+                    e for e in updated['events'] if e[3] in ('득점','PK 득점','자책골')],key=lambda e:e[:2])
+                return kept
             old=match_clock(rec.get('clock'))
             new=match_clock(updated.get('clock'))
             # Compare the retry with both the stored clock and the first response.

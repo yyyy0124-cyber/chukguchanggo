@@ -25,7 +25,7 @@
   const m=String(r.clock||'').replace(/[\s\u200e\u200f'’′]/g,'').match(/^(\d{1,3})(?:\+(\d{1,2}))?$/)
   return m?+m[1]*100+Number(m[2]||0):NaN
  }
- let records={},bound,loaded=0,inFlight,queued
+ let records={},bound,loaded=0,inFlight,queued,lastMirror=0
  function read(key){
   const g=fixtures.get(key)
   const r=records[key]
@@ -241,11 +241,20 @@
       (!Number.isFinite(age)||age< -60000||age>=15*60000)
    })
    const sources=[origin+'?m='+bucket,'/pulse/lineups.json']
-   let last=0
-   try{last=Number(sessionStorage.getItem('cc.mirror46')||0)}catch{}
-   if(urgent&&Date.now()-last>300000)sources.push(mirror)
+   // During frequent commits Pages can skip multiple builds. Share the API
+   // cooldown across tabs and keep the memory guard if storage is disabled.
+   if(urgent)sources.push(mirror)
    for(const url of sources){
-    if(url===mirror)try{sessionStorage.setItem('cc.mirror46',String(Date.now()))}catch{}
+    if(url===mirror){
+     const now=Date.now()
+     try{
+      const last=Number(localStorage.getItem('cc.mirror46'))
+      if(last>lastMirror&&last<=now)lastMirror=last
+     }catch{}
+     if(now-lastMirror<120000)continue
+     lastMirror=now
+     try{localStorage.setItem('cc.mirror46',String(now))}catch{}
+    }
     try{
      const res=await fetch(url,{headers:url===mirror?{Accept:'application/vnd.github.raw+json'}:{},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
      if(!res.ok||res.headers.has("X-CC-Saved"))continue
@@ -261,7 +270,7 @@
      document.dispatchEvent(new Event('cc-day'))
      update()
      if(url===sources[0]&&(due(snapshot,1)||missing(snapshot)))continue
-     if(url!==mirror&&!fresh)continue
+     if(url!==mirror&&(!fresh||due(snapshot,2)))continue
      break
     }catch{}
    }
