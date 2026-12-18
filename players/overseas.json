@@ -265,7 +265,7 @@
           "opponent": "베르더 브레멘",
           "source": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262",
           "summary": "",
-          "rating": 8.2,
+          "rating": 8.5,
           "fotmob": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262"
         }
       },
@@ -302,7 +302,7 @@
       "form": {
         "source": "https://www.fotmob.com/players/828159/kim-min-jae",
         "games": [
-          {"date":"2026-12-19","opponent":"베르더 브레멘","competition":"분데스리가","score":"2–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":8.2,"key":"5881262","source":"https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262"},
+          {"date":"2026-12-19","opponent":"베르더 브레멘","competition":"분데스리가","score":"2–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":8.5,"key":"5881262","source":"https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262"},
           {"date":"2026-12-14","opponent":"호펜하임","competition":"분데스리가","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-09","opponent":"슬라비아 프라하","competition":"UEFA 챔피언스리그","score":"3–5","status":"선발","minutes":90,"goals":0,"assists":0,"rating":4.7},
           {"date":"2026-12-05","opponent":"파더보른","competition":"분데스리가","score":"1–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7},
