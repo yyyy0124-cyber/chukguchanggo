@@ -12,7 +12,7 @@
       "goals": 7,
       "assists": 15,
       "minutes": 2552,
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "sources": [
         [
           "MLS 골·도움",
@@ -21,6 +21,10 @@
         [
           "MLS 정규리그 선발·출전 시간",
           "https://manualoz.com/ko/k-weekly-2026-11-09-ko/"
+        ],
+        [
+          "연합뉴스 MLS 정규리그 출전·골·도움",
+          "https://www.yna.co.kr/view/AKR20261214111100007?input=1215m"
         ]
       ],
       "latest": {
@@ -40,6 +44,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-14",
+          "title": "손흥민, 한국갤럽 올해의 스포츠선수 조사에서 10년 연속 1위",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261214111100007?input=1215m"
+        },
         {
           "date": "2026-12-13",
           "title": "손흥민, 토트넘과 LAFC에서 함께한 요리스의 은퇴에 작별 인사",
@@ -163,6 +173,12 @@
       },
       "news": [
         {
+          "date": "2026-12-18",
+          "title": "이강인, 아로사전에서 기회 5차례 만들고 패스 43개 중 40개 성공",
+          "source": "국민일보",
+          "url": "https://www.kmib.co.kr/article/20261217502040"
+        },
+        {
           "date": "2026-12-17",
           "title": "이강인의 아로사전 두 도움, 전·후반 11분에 무엇이 달랐나?",
           "source": "축구창고",
@@ -255,6 +271,12 @@
       },
       "news": [
         {
+          "date": "2026-12-18",
+          "title": "뮌헨의 브레멘전, 김민재 선발 여부와 함께 볼 상대 왼쪽 측면",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-18-preview-5881262/"
+        },
+        {
           "date": "2026-12-14",
           "title": "김민재는 벤치에서 대기, 뮌헨은 호펜하임전에서 리그 첫 패배",
           "source": "연합뉴스",
@@ -328,6 +350,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-15",
+          "title": "샬케 첫 골 넣은 황희찬, 승점 4점 차 묀헨글라트바흐와 홈경기 앞둬",
+          "source": "스포츠조선",
+          "url": "https://www.sportschosun.com/football/2026-12-15/202612150100090280006995"
+        },
         {
           "date": "2026-12-12",
           "title": "샬케 첫 골을 기록한 황희찬, 고젠스와 함께 전한 함부르크전 소감",
@@ -408,6 +436,18 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-18",
+          "title": "포르투 감독, 레이리아전 풀타임 뛴 황인범의 재능과 적극성 호평",
+          "source": "볼라 나 헤드",
+          "url": "https://bolanarede.pt/nacional/porto/francesco-farioli-comenta-regresso-de-francisco-moura-e-elogia-jogador-numeros-absurdos/"
+        },
+        {
+          "date": "2026-12-18",
+          "title": "레이리아전 두 골 넣은 사무, 두 차례 도움을 건넨 황인범에 찬사",
+          "source": "SPORT TV",
+          "url": "https://www.sporttv.pt/noticias/915097/samu-sinto-me-cada-vez-melhor"
+        },
         {
           "date": "2026-12-18",
           "title": "황인범, 헤더와 수비 뒷공간 패스로 사무의 두 골 모두 도와",
@@ -494,6 +534,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "양민혁, 베스테를로에서 리그 6경기 모두 교체로 97분 소화",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612171638003"
+        },
         {
           "date": "2026-12-14",
           "title": "양민혁, 클럽 브뤼헤전 출전 명단에서 제외",
@@ -624,9 +670,13 @@
           "venue": "홈",
           "competition": "튀르키예 쉬페르리그",
           "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552",
-          "checked": "2026-12-14",
+          "checked": "2026-12-18",
           "lineup": null,
-          "broadcast": null
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://news.coupang.com/archives/66316/?print=print"
+          }
         },
         {
           "kickoff": "2026-12-25T02:30:00+09:00",
@@ -708,12 +758,12 @@
           "venue": "홈",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-14",
+          "checked": "2026-12-18",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=wlWlLqop0Vs"
           }
         }
       ],
@@ -857,6 +907,12 @@
       },
       "news": [
         {
+          "date": "2026-12-16",
+          "title": "벨기에 매체가 짚은 이한범의 선발 복귀 과정과 대표팀 일정의 영향",
+          "source": "인터풋볼",
+          "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=700839"
+        },
+        {
           "date": "2026-12-14",
           "title": "이한범, 베스테를로전 교체 명단에 들었지만 출전 기회는 없어",
           "source": "FotMob",
@@ -942,6 +998,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "엄지성, 리그 5골 4도움으로 스완지 입단 후 한 시즌 최다 공격포인트",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612171638003"
+        },
         {
           "date": "2026-12-15",
           "title": "찰턴전 동점골 넣은 엄지성, EFL 이주의 팀 왼쪽 공격수로 선정",
@@ -1148,6 +1210,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "9월 애버딘전에서 시즌 첫 골 넣은 양현준, 20일 원정에서 다시 맞대결",
+          "source": "아시아뉴스통신",
+          "url": "https://www.m.anewsa.com/article_sub3.php?number=3229411"
+        },
         {
           "date": "2026-12-11",
           "title": "양현준이 돌아본 오모니아전 동점골, 티어니의 크로스에 맞춘 침투",
@@ -1535,6 +1603,12 @@
       },
       "news": [
         {
+          "date": "2026-12-15",
+          "title": "리그 두 경기 연속 풀타임 뛴 카스트로프, 겨울 휴식기 전 샬케 원정",
+          "source": "스포츠조선",
+          "url": "https://www.sportschosun.com/football/2026-12-15/202612150100090280006995"
+        },
+        {
           "date": "2026-12-13",
           "title": "카스트로프가 직접 돌아본 프랑크푸르트전 무승부",
           "source": "보루시아 묀헨글라트바흐 TV",
@@ -1694,9 +1768,9 @@
       "news": [
         {
           "date": "2026-12-18",
-          "title": "김예건, 트라브존스포르전 교체로 35분 소화…즈베즈다 2–1 역전승",
-          "source": "FotMob",
-          "url": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409"
+          "title": "김예건, 트라브존스포르전 교체 투입 7분 만에 디엥의 슈팅 기회 만들어",
+          "source": "STN뉴스",
+          "url": "https://www.stnsports.co.kr/news/articleView.html?idxno=326781"
         },
         {
           "date": "2026-12-11",
