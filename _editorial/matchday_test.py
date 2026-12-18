@@ -206,6 +206,32 @@ class MatchTests(unittest.TestCase):
         dup['starters'][1].pop()
         self.assertIsNone(check(dup))
 
+    def test_french_cup_legacy_opta(self):
+        from lineups import extract
+        for key,home,away,unknown in [('6839081',9831,9941,None),
+                                      ('6839084',6394,7826,'homeTeam'),
+                                      ('6839099',9837,8582,'awayTeam')]:
+            def team(tid):
+                return dict(id=tid, starters=[dict(id=tid*100+i, name='Player '+str(i),
+                                                   shirtNumber=i) for i in range(1,12)])
+            game=('2026-12-19T02:00',str(home),str(away),'x134','',[])
+            line=dict(matchId=int(key), source='optaSdapiLegacyIntegration',
+                      lineupType='standard', homeTeam=team(home), awayTeam=team(away))
+            data=dict(general=dict(matchId=key,matchTimeUTCDate='2026-12-18T17:00:00Z',
+                      leagueId=134,homeTeam={'id':home},awayTeam={'id':away}),
+                      header={'status':{}},content={'lineup':line})
+            if unknown:
+                line[unknown]['starters'][0]['id']=0
+                sides=extract(key,game,data)['partialXI']
+                self.assertIsNone(sides[int(unknown=='awayTeam')])
+                self.assertEqual(len(sides[int(unknown=='homeTeam')][1]),11)
+            else:
+                self.assertEqual([len(s[1]) for s in extract(key,game,data)['l']],[11,11])
+            line['lineupType']='predicted'
+            self.assertIsNone(extract(key,game,data))
+            line.update(lineupType='standard', source='unverified')
+            self.assertIsNone(extract(key,game,data))
+
     def test_starting_eleven_validation(self):
         from copy import deepcopy
         from lineups import extract
