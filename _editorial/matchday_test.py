@@ -292,6 +292,29 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(kept['kr'][1][-1],'선발')
             self.assertEqual(kept['partialXI'],row['partialXI'])
 
+    def test_nice_first_half_stoppage(self):
+        from matchday import fetch,moment
+        from unittest.mock import patch
+        g=['2026-12-19T02:00','9831','9941','x134','/matches/nice-vs-toulouse/38dxtn#6839081',[]]
+        halves=dict(firstHalfStarted='18.12.2026 18:00:42',firstHalfEnded='',secondHalfStarted='')
+        def read(clock,prev,hm,period=45):
+            status=dict(started=True,scoreStr='1 - 0',liveTime=dict(short=clock,basePeriod=period),halfs=halves)
+            data=dict(general=dict(matchId=6839081,leagueId=134,homeTeam=dict(id=9831),awayTeam=dict(id=9941),
+                      matchTimeUTCDate='2026-12-18T17:00:00Z'),header=dict(status=status),content={})
+            with patch('matchday.page',return_value=data):
+                return fetch('6839081',g,{},prev,moment('2026-12-19T'+hm))
+        first=read('47′',{},'02:46')
+        self.assertEqual(first['clock'],'45+2′')
+        halves['firstHalfEnded']='18.12.2026 18:47:09'
+        self.assertEqual(read('HT',first,'02:48')['clock'],'HT')
+        old=dict(first,clock='47′',clockDelayed=True,checked='2026-12-19T02:46+09:00')
+        pause=read('HT',old,'02:54')
+        self.assertEqual(pause['clock'],'HT')
+        self.assertEqual(read('HT',dict(old,period=2),'02:54')['clock'],'47′')
+        halves['secondHalfStarted']='18.12.2026 19:03:15'
+        self.assertEqual(read('46′',pause,'03:04',90)['clock'],'46′')
+        self.assertEqual(read('92′',{},'03:49',90)['clock'],'90+2′')
+
     def test_conference_replay(self):
         from matchday import fetch, moment, refresh_due
         from unittest.mock import patch

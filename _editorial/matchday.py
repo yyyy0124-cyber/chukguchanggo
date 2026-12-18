@@ -303,11 +303,22 @@ def parse(k,g,d,players):
     if state=='in' and isinstance(halves,dict) and not halves.get('secondHalfEnded'):
         try:
             start=lambda key:datetime.strptime(halves[key],'%d.%m.%Y %H:%M:%S')
+            phase=match_clock(clock)
+            # FotMob can encode first-half stoppage as a plain 47th minute.
+            period=live.get('basePeriod') if isinstance(live,dict) else None
             if halves.get('secondHalfStarted'):
+                rec['period']=2
+                if period==90 and phase and 90<phase[0]<=115 and not phase[1] and not halves.get('firstExtraHalfStarted'):
+                    rec['clock']=f'90+{phase[0]-90}′'
                 gap=(start('secondHalfStarted')-start('firstHalfStarted')).total_seconds()/60
                 if 45<=gap<=150:rec['_periodOffset']=gap-45
             elif halves.get('firstHalfStarted') and not halves.get('firstHalfEnded'):
                 rec['_periodOffset']=0
+                if period==45 and phase and 45<phase[0]<=75 and not phase[1]:
+                    rec['clock']=f'45+{phase[0]-45}′'
+            elif clock=='HT' and period==45 and halves.get('firstHalfEnded'):
+                duration=(start('firstHalfEnded')-start('firstHalfStarted')).total_seconds()
+                if 2700<=duration<=4500:rec['firstHalfEndMinute']=math.ceil(duration/60)
             if '_periodOffset' in rec and isinstance(live,dict):
                 precise=re.fullmatch(r'(\d{1,2}):([0-5]\d)',str(live.get('long')))
                 second=bool(halves.get('secondHalfStarted'))
@@ -343,7 +354,14 @@ def clock_issue(now,prev,row):
     cur=match_clock(row.get('clock'))
     prior=match_clock(prev.get('clock')) if prev.get('state')=='in' else None
     if not cur:
-        if row.get('clock')=='HT' and prior and prior[0]>45:return 'backwards'
+        if row.get('clock')=='HT' and prior and prior[0]>45:
+            end=row.get('firstHalfEndMinute',0)
+            # Recover an already blocked legacy row only with a verified break.
+            if not (prev.get('clockDelayed') and prev.get('period')!=2 and not prior[1]
+                    and prior[0]<=end<=75 and prev.get('score')==row.get('score')
+                    and prev.get('checked') and prev.get('t')
+                    and 0<=(datetime.fromisoformat(prev['checked'])-moment(prev['t'])).total_seconds()<=60*(end+1)):
+                return 'backwards'
         if row.get('clock')=='HT' and prev.get('clock')=='HT':
             since=prev.get('htSince') or prev.get('checked')
             if since and age(now,since)>=15:return 'break'

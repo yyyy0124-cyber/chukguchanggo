@@ -173,7 +173,11 @@
     result[key]=prev;continue
    }
    if(prev.state==='in'&&next.state==='in'&&minute(next)<minute(prev)){
-    result[key]={...prev,clockDelayed:true};continue
+    const end=next.firstHalfEndMinute,elapsed=before-Date.parse(prev.t+':00+09:00')
+    const verifiedBreak=next.clock==='HT'&&prev.clockDelayed&&prev.period!==2&&
+     Number.isInteger(end)&&end>=45&&end<=75&&minute(prev)%100===0&&minute(prev)<=end*100&&
+     elapsed>=0&&elapsed<=(end+1)*60000&&String(prev.score)===String(next.score)
+    if(!verifiedBreak){result[key]={...prev,clockDelayed:true};continue}
    }
    if(!valid(next.l)&&(valid(prev.l)||partial(prev)&&!partial(next))){
     const kr=next.kr.map(p=>{
