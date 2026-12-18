@@ -360,7 +360,10 @@
     continue
    }
    g.local=r
-   if(r.state==='post')g.score=r.score.join('-')
+   if(r.state==='post'){
+    g.score=r.score.join('-')
+    if(r.decision)g.decision={...g.decision,...r.decision}
+   }
    changes.push([g.mid,r.checked,window.ccDay.status(r),r.score,params.get('match')===g.mid?r:null])
   }
   const sig=JSON.stringify(changes)

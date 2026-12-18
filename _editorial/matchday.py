@@ -297,6 +297,14 @@ def parse(k,g,d,players):
     sides=verified_sides(xi or {})
     kr,absent=participation(c,ids,players,sides,rows,state)
     rec=dict(t=t,a=a,b=b,c=code,u=path,source='FotMob',state=state,score=goals,clock=clock,events=events,complete=ok,stats=rows,kr=kr,out=absent)
+    # The shootout is not part of the match score or goals timeline.
+    if state=='post' and (status.get('reason') or {}).get('short','').upper() in ('PEN','PENS','AP','PEN.','AET','ET'):
+        from cup_reports import outcome
+        rec['decision']=outcome(status,d['header'].get('teams') or [])
+    elif state=='in' and clock.upper() in ('PEN','PENS','PEN.'):
+        pair=live.get('penalties')
+        if isinstance(pair,list) and len(pair)==2 and all(type(n)==int and 0<=n<100 for n in pair):
+            rec['livePens']=pair
     # Only use differences between provider-local timestamps, never their timezone.
     # This is a recheck hint. No score or displayed minute is extrapolated.
     halves=status.get('halfs')
@@ -495,6 +503,8 @@ def fetch(k,g,players,previous,now=None):
             raise ValueError('Regressed match state')
         if previous.get('state')=='post' and previous.get('score')!=rec['score']:
             raise ValueError('Conflicting final score')
+        if previous.get('state')=='post' and previous.get('decision',{}).get('pens') and not rec.get('decision',{}).get('pens'):
+            rec['decision']=previous['decision']
         if not rec.get('l') and any(verified_sides(previous)):
             before=verified_sides(previous)
             current=verified_sides(rec)

@@ -24,7 +24,7 @@ def outcome(st,sides):
     info={}
     if code in ('AET','ET'):info['extra']=True
     if code in ('PEN','PENS','AP','PEN.'):info['shootout']=True
-    for raw in [st.get('penalties'),st.get('penaltyScoreStr'),st.get('penScoreStr')]+[
+    for raw in [(st.get('reason') or {}).get('penalties'),st.get('penalties'),st.get('penaltyScoreStr'),st.get('penScoreStr')]+[
             [s.get(field) for s in sides] for field in ('penScore','penalties','penaltyScore')]:
         score=pair(raw)
         if score and score[0]!=score[1] and pair(st.get('scoreStr')):
