@@ -189,6 +189,26 @@
   }
   return result
  }
+ // The API throttle covers the whole origin. Share its result for the same
+ // two minutes, without replacing fixture identities, metadata or newer rows.
+ const sharedKey='cc.mirrorMatches'
+ function receiveMirror(value){
+  try{
+   const saved=JSON.parse(value),age=Date.now()-saved.at
+   if(!(age>=0&&age<120000)||!records._meta?.form)return
+   const data={...records}
+   let changed=false
+   for(const [id,r] of Object.entries(saved.rows)){
+    const prev=records[id]
+    if(!/^\d+$/.test(id)||!prev||!usable(r)||!['a','b','c','t'].every(f=>prev[f]===r[f]))continue
+    const time=Date.parse(r.checked)
+    if(!(time>Date.parse(prev.checked)&&time<=Date.now()+60000&&time>=saved.at-120000))continue
+    data[id]=r;changed=true
+   }
+   if(changed){records=combine(data);document.dispatchEvent(new Event('cc-day'));update()}
+  }catch{}
+ }
+ window.addEventListener('storage',e=>{if(e.key===sharedKey&&e.newValue)receiveMirror(e.newValue)})
  function tick(force=false){
   if(document.hidden)return
   if(inFlight){
@@ -255,7 +275,11 @@
       const last=Number(localStorage.getItem('cc.mirror46'))
       if(last>lastMirror&&last<=now)lastMirror=last
      }catch{}
-     if(now-lastMirror<120000)continue
+     if(now-lastMirror<120000){
+      try{receiveMirror(localStorage.getItem(sharedKey))}catch{}
+      if(records._meta?.form)fresh=!(health(records)?.problem??stale(records))&&!due(records,5)
+      continue
+     }
      lastMirror=now
      try{localStorage.setItem('cc.mirror46',String(now))}catch{}
     }
@@ -269,6 +293,13 @@
      if(!Object.keys(snapshot).some(k=>/^\d+$/.test(k)))continue
      fresh=!(health(snapshot)?.problem??stale(snapshot))&&!due(snapshot,5)
      records=snapshot
+     if(url===mirror)try{
+      const at=Date.now(),rows={}
+      for(const [id,r] of Object.entries(records)){
+       if(/^\d+$/.test(id)&&usable(r)&&Date.parse(r.checked)>=at-120000&&delta([r.t])>=-120&&delta([r.t])<=300)rows[id]=r
+      }
+      localStorage.setItem(sharedKey,JSON.stringify({at,rows}))
+     }catch{}
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
