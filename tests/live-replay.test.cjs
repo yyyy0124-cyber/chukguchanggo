@@ -54,3 +54,29 @@ test('Nice vs Toulouse: compare Pages when pre-match raw data misses the latest 
  await box.window.ccLineups.ready
  assert.equal(box.window.ccLineups.records()[6839081].l?.length,2)
 })
+
+test('Reims: compare main after two delayed minutes even if Pages is not five minutes old',async()=>{
+ const noop=()=>{}, at=hm=>'2026-12-19T'+hm+':00+09:00'
+ const row={t:'2026-12-19T02:00',a:'1',b:'2',c:'x134',names:['Reims','Rouen'],
+  state:'in',events:[],stats:[],out:[],kr:[],score:[0,0],clock:'4′',checked:at('02:04')}
+ const store=new Map(), storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}
+ let visits=0, now='02:07'
+ const box={window:{addEventListener:noop,ccPulse:{games:{6839099:[row.t,row.a,row.b,[],row.c]}}},
+  document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,
+  getElementById:()=>null},setInterval:noop,Event,AbortSignal,sessionStorage:storage,localStorage:storage,
+  Date:class extends Date{static now(){return Date.parse(at(now))}},
+  fetch:async url=>{
+   const api=url.startsWith('https://api.github.com/')
+   if(api)visits++
+   const match=api?{...row,clock:'7′',score:[0,1],checked:at('02:06')}:row
+   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839099:match})}
+  }}
+ for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
+ const api=box.window.ccLineups
+ await api.ready
+ assert.equal(api.records()[6839099].score.join('-'),'0-1')
+ now='02:08'
+ await api.refresh()
+ assert.equal(visits,1)
+ assert.equal(api.records()[6839099].score.join('-'),'0-1')
+})
