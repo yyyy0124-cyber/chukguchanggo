@@ -290,12 +290,12 @@
           "venue": "홈",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-17",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
-            "name": "tvN SPORTS · 쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
+            "name": "쿠팡플레이",
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
           }
         }
       ],
@@ -376,12 +376,12 @@
           "venue": "홈",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-17",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
-            "name": "tvN SPORTS · 쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
+            "name": "쿠팡플레이",
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
           }
         }
       ],
@@ -758,12 +758,12 @@
           "venue": "홈",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-18",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
             "type": "official",
-            "url": "https://www.youtube.com/watch?v=wlWlLqop0Vs"
+            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
           }
         }
       ],
@@ -1634,12 +1634,12 @@
           "venue": "원정",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-17",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
-            "name": "tvN SPORTS · 쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
+            "name": "쿠팡플레이",
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
           }
         }
       ],
@@ -1844,6 +1844,12 @@
       },
       "news": [
         {
+          "date": "2026-12-18",
+          "title": "설영우, 독감에서 회복해 파더보른전 앞두고 팀 훈련 복귀",
+          "source": "이투데이",
+          "url": "https://www.etoday.co.kr/news/view/2662706?trc=right_categori_news"
+        },
+        {
           "date": "2026-12-17",
           "title": "아우크스부르크, 설영우의 파더보른전 출전이 가능할 것으로 전망",
           "source": "아우크스부르크",
@@ -1868,13 +1874,13 @@
           "opponent": "파더보른",
           "venue": "홈",
           "competition": "분데스리가",
-          "source": "https://tickets.fcaugsburg.de/fcaugsburg/venue/Veranstaltungen/8511956f-9369-4dcf-a527-d1d5349cdbf8",
-          "checked": "2026-12-14",
+          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
           }
         }
       ],
