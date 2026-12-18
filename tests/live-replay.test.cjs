@@ -38,6 +38,12 @@ test('Dec 18: compare live feeds per match, keep the equalizer and protect HT tr
  assert.equal(status(row('06:25','HT',[0,0])),'하프타임')
  assert.match(status(row('06:25','45+3′',[0,0])),/45\+3/)
  assert.equal(status(api.records()[6112407]),'경기 시간 재확인 중')
+ raw=pages={...raw,6839081:{...row('05:46','47′',[1,0]),clockDelayed:true}}
+ await api.refresh()
+ assert.equal(api.records()[6839081].clock,'47′')
+ raw=pages={...raw,6839081:{...row('06:26','HT',[1,0]),firstHalfEndMinute:47}}
+ await api.refresh()
+ assert.equal(status(api.records()[6839081]),'하프타임')
 })
 
 test('Nice vs Toulouse: compare Pages when pre-match raw data misses the latest XI',async()=>{
