@@ -1,7 +1,10 @@
 {
   "version": 1,
-  "checked": "2026-12-17T18:46+09:00",
+  "checked": "2026-12-18T18:48+09:00",
   "deals": [
+    {"name":"정승배","src":"수원FC","to":"수원FC","type":"재계약","day":"2026-12-17","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=97051&viewOption=album","korean":true,"srcId":"suwon-fc","toId":"suwon-fc"},
+    {"name":"야쿠프 지엘린스키","src":"볼프스부르크","to":"볼프스부르크","type":"재계약","day":"2026-12-17","details":"2030년까지 2년 연장","fee":"금액 미확인","url":"https://www.vfl-wolfsburg.de/newsdetails/news-detail/detail/news/mit-zielinski-in-die-zukunft"},
+    {"name":"위리엔 팀버르","src":"아스널","to":"아스널","type":"재계약","day":"2026-12-16","details":"","fee":"금액 미확인","url":"https://www.arsenal.com/news/jurrien-timber-signs-new-long-term-contract-ahgrm2Z5nQva","srcId":"arsenal","toId":"arsenal"},
     {"name":"파리스 브루너","src":"AS 모나코","to":"AS 모나코","type":"재계약","day":"2026-12-16","details":"2030년 6월까지 두 시즌 연장","fee":"금액 미확인","url":"https://www.asmonaco.com/fr/news/paris-brunner-prolonge-a-las-monaco-jusquen-2030","srcId":"monaco","toId":"monaco"},
     {"name":"로베르트 테일러","src":"LA 갤럭시","to":"LA 갤럭시","type":"재계약","day":"2026-12-15","details":"2030년 6월 30일까지 보장","fee":"금액 미확인","url":"https://www.lagalaxy.com/news/la-galaxy-re-sign-forward-robert-taylor"},
     {"name":"최태림","src":"상지대","to":"전남 드래곤즈","type":"우선지명","day":"2026-12-15","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=97036&viewOption=album","korean":true,"toId":"jeonnam"},
@@ -286,6 +289,8 @@
     {"name":"플로리안 비르츠","src":"레버쿠젠","to":"리버풀","srcId":"leverkusen","toId":"liverpool","type":"완전 이적","latin":"Florian Wirtz","day":"2025-06-20","url":"https://www.bayer04.de/en-us/news/bayer04/florian-wirtz-completes-move-to-liverpool","fee":"금액 미확인","details":""}
   ],
   "reports": [
+    {"name":"모하메드 시마칸","src":"알나스르","to":"맨체스터 유나이티드","toId":"man-utd","stage":"협상 보도","site":"스카이스포츠","details":"맨유가 알나스르에 접촉해 여름 완전 이적 옵션을 포함한 임대를 논의했다.","day":"2026-12-18","url":"https://www.skysports.com/football/news/13624899/mohamed-simakan-manchester-united-make-contact-with-al-nassr-over-french-defender"},
+    {"name":"정하원","src":"FC서울","to":"미트윌란","srcId":"fc-seoul","toId":"midtjylland","korean":true,"stage":"협상 보도","site":"캄포","reporter":"트롤스 베이어 퇴게르센","details":"미트윌란이 정하원 영입을 위해 FC서울과 사전 계약의 세부 조건을 조율하고 있다.","day":"2026-12-17","url":"https://campo.dk/2026/12/16/eksklusivt-fcm-millimeter-fra-stortalent/"},
     {"name":"라민 카마라","src":"AS 모나코","to":"리버풀","srcId":"monaco","toId":"liverpool","stage":"이적설","site":"스카이스포츠","details":"리버풀이 수비형 미드필더 보강을 위해 카마라의 1월 영입을 검토하고 있다.","day":"2026-12-17","url":"https://www.skysports.com/football/news/13624483/liverpool-transfer-news-club-interested-in-monaco-midfielder-lamine-camara-ahead-of-january-window"},
     {"name":"앤토니 로빈슨","src":"풀럼","to":"맨체스터 유나이티드","srcId":"fulham","toId":"man-utd","stage":"이적설","site":"스카이스포츠","details":"맨유가 1월 왼쪽 풀백 영입 후보로 로빈슨을 검토하고 있다. 풀럼은 매각에 소극적이다.","day":"2026-12-17","url":"https://www.skysports.com/football/news/13624476/man-utd-transfer-news-lewis-hall-and-antonee-robinson-among-january-targets-but-not-florin-balogun","reporter":"롭 도싯·비니 오코너"},
     {"name":"조슈아 지르크지","src":"맨체스터 유나이티드","to":"에버턴","srcId":"man-utd","toId":"everton","stage":"이적설","site":"스카이스포츠","details":"에버턴이 지르크지에게 계속 관심을 보이고 있다. 맨유는 대체 공격수를 영입한 뒤 제안을 검토할 방침이다.","day":"2026-12-17","url":"https://www.skysports.com/football/news/13624476/man-utd-transfer-news-lewis-hall-and-antonee-robinson-among-january-targets-but-not-florin-balogun","reporter":"롭 도싯·비니 오코너"},
@@ -305,13 +310,12 @@
     {"name":"모 미상가","src":"옥스퍼드 유나이티드","to":"리즈","toId":"leeds","stage":"이적설","site":"스카이스포츠","details":"리즈이 옥스퍼드 유나이티드의 18세 공격수를 관찰하고 있다는 보도.","day":"2026-12-15","url":"https://www.skysports.com/transfer/news/13623854/arsenal-transfer-news-psg-join-race-for-gunners-target-rb-leipzig-winger-antonio-nusa-paper-talk","via":"데일리 텔레그래프"},
     {"name":"아민 시아하","src":"로센보르그","to":"첼시","toId":"chelsea","stage":"이적설","site":"풋볼트랜스퍼스","details":"첼시의 관심설에 선수가 현재 소속팀에 집중하고 있다고 답했다.","day":"2026-12-15","url":"https://www.footballtransfers.com/us/transfer-news/uk-premier-league/2026/12/enormous-chelsea-interest-striker-responds-after-emegha-blow","reporter":"톰 베버"},
     {"name":"도니얼 말런","src":"AS 로마","to":"아스널","srcId":"roma","toId":"arsenal","stage":"협상 보도","site":"데일리 브리핑","details":"아스널이 말런의 대리인에게 이적 가능성을 문의했다. 정식 제안은 아직 없다.","day":"2026-12-15","url":"https://thedailybriefing.io/p/excl-man-united-and-arsenal-face","reporter":"아하드 샤우카트"},
-    {"name":"도니얼 말런","src":"AS 로마","to":"맨체스터 유나이티드","srcId":"roma","toId":"man-utd","stage":"협상 보도","site":"데일리 브리핑","details":"맨유가 말런의 대리인에게 영입 가능성을 타진했다. 로마는 매각 의사가 없는 것으로 전해졌다.","day":"2026-12-15","url":"https://thedailybriefing.io/p/excl-man-united-and-arsenal-face","reporter":"아하드 샤우카트"},
-    {"name":"브레누 살리스","src":"바스쿠 다 가마","to":"아스널","stage":"협상 보도","site":"코트오프사이드","details":"선수 측 접촉 및 구두 제안 보도","url":"https://www.livescore.com/en/news/football/premier-league/theyre-talking-fabrizio-romano-reveals-arsenals-verbal-offer-to-sign-brazilian-caughtoffside/","day":"2026-12-11"}
+    {"name":"도니얼 말런","src":"AS 로마","to":"맨체스터 유나이티드","srcId":"roma","toId":"man-utd","stage":"협상 보도","site":"데일리 브리핑","details":"맨유가 말런의 대리인에게 영입 가능성을 타진했다. 로마는 매각 의사가 없는 것으로 전해졌다.","day":"2026-12-15","url":"https://thedailybriefing.io/p/excl-man-united-and-arsenal-face","reporter":"아하드 샤우카트"}
   ],
   "rates": {
-    "date": "2026-12-16",
-    "KRW": 1446.65,
-    "GBP": 0.83885
+    "date": "2026-12-17",
+    "KRW": 1440.18,
+    "GBP": 0.83848
   },
   "history": [
     {"name":"엔소 페르난데스","src":"첼시","to":"맨체스터 시티","announced":"2026-09-01","day":"2026-08-28","stage":"관심","site":"스카이스포츠","url":"https://www.skysports.com/football/news/13570597/enzo-fernandez-transfer-news-man-city-considering-bid-for-chelsea-midfielder","details":"맨체스터 시티가 이적시장 마감 전 영입 제안을 검토한다는 보도."},
