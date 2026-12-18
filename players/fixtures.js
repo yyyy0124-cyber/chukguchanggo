@@ -54,7 +54,16 @@ function participants(g,personal=false){
  const labels={official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}
  return Object.hasOwn(labels,b.type)?labels[b.type]+' · '+link(b.url,b.name):'국내 중계 미확인'
  }
- const lineup=g=>g.lineup?.url&&['선발','교체 명단','명단 제외'].includes(g.lineup.status)?link(g.lineup.url,g.lineup.status):'출전 미확정'
+ function verifiedRole(g){
+  const side=g.venue==='홈'?0:g.venue==='원정'?1:-1
+  const slug=/^\d+$/.test(g.p.id)?'atlas/'+g.p.id:g.p.id
+  for(const [id,r] of Object.entries(window.ccLineups?.records()||{})){
+   if(!/^\d+$/.test(id)||r.source!=='FotMob'||!r.u?.endsWith('#'+id)||g.key&&String(g.key)!==id||r.t!==g.kickoff.slice(0,16))continue
+   const role=r.kr?.find(p=>p[0]===side&&p[4]===slug&&p[3]===g.p.club)?.[5]
+   if(role&&!['출전 미확인','명단 대기'].includes(role))return h(role)
+  }
+ }
+ const lineup=g=>verifiedRole(g)||(g.lineup?.url&&['선발','교체 명단','명단 제외'].includes(g.lineup.status)?link(g.lineup.url,g.lineup.status):'출전 미확정')
  const clock=(g,now)=>`<time datetime="${h(g.kickoff)}">${day(g.date,now)} <b>${g.time}</b></time>`
  const versus=g=>h(g.p.club)+' <span>vs</span> '+h(g.opponent)
  function matchup(home,away,score){
@@ -110,7 +119,14 @@ function participants(g,personal=false){
  }
  function individual(p,now){
  let a=games([p]),up=a.find(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>=now-24*3600000).pop()
+ if(!window.ccLineups&&a.some(g=>g.t-now<=7200000&&g.t-now>=-86400000)&&!document.querySelector('script[src^="/pulse/lineups.js"]')){
+  const script=document.createElement('script')
+  script.src='/pulse/lineups.js?v=92'
+  script.onerror=()=>script.remove()
+  document.head.append(script)
+ }
  let body=pending?`<div class="fx-note">${clock(pending,now)} · ${h(pending.opponent)}전 ${link(pending.source,'결과 확인 중')}</div>`:''
+ if(pending&&verifiedRole(pending))body=`<div class="fx-note">${clock(pending,now)} · ${h(pending.opponent)}전 ${verifiedRole(pending)} · <a href="${matchLink(p.id,pending.date,pending.key)}">경기 상세 →</a></div>`
  return `<section class="fx fx-person"><div class="fx-head"><h2>다음 경기 <small>한국시간</small></h2><a href="${schedule}?player=${p.id}">전체 일정 →</a></div>${body}${up?card(up,now,true):'<p class="fx-note">다음 경기 일정이 확인되면 이곳에 표시합니다.</p>'}</section>`
  }
  function home(ps,now,saved=[]){
@@ -266,7 +282,10 @@ function participants(g,personal=false){
  setTimeout(()=>URL.revokeObjectURL(url),60000)
  track('schedule_calendar',{player_id:g.p.id,match_date:g.date})
  })
- if(root){document.addEventListener('cc-players',e=>{ps=e.detail;paint()})}
+ if(root){
+  document.addEventListener('cc-players',e=>{ps=e.detail;paint()})
+  document.addEventListener('cc-day',paint)
+ }
  async function tick(){
  if(document.hidden)return
  paint()

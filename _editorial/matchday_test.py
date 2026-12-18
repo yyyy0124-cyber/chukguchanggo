@@ -312,6 +312,27 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual(row['kr'][0][-1],role)
                 self.assertEqual(bool(row.get('l')),role=='선발')
 
+    def test_reims_separate_penalties_from_regulation(self):
+        import cup_reports
+        k='6839099'
+        g=['2026-12-19T02:00','9837','8582','x134','/matches/rouen-vs-reims/2t05vf#6839099',[]]
+        status=dict(started=True,scoreStr='2 - 2',liveTime=dict(short='Pen',penalties=[1,1]))
+        data=dict(general=dict(matchId=6839099,leagueId=134,homeTeam=dict(id=9837),awayTeam=dict(id=8582),
+                  matchTimeUTCDate='2026-12-18T17:00:00Z'),header=dict(status=status),content={})
+        live=parse(k,g,data,{})
+        self.assertEqual(live['score'],[2,2])
+        self.assertEqual(live['livePens'],[1,1])
+        self.assertNotIn('decision',live)
+        status.update(finished=True,reason=dict(short='Pen',penalties=[5,3]))
+        final=parse(k,g,data,{})
+        self.assertNotIn('livePens',final)
+        self.assertEqual(final['score'],[2,2])
+        self.assertEqual(final['decision'],dict(shootout=True,pens=[5,3]))
+        self.assertEqual(cup_reports.outcome(status,[]),final['decision'])
+        for bad in ([3,3],[-1,3],[5],None):
+            status['reason']['penalties']=bad
+            self.assertEqual(parse(k,g,data,{})['decision'],dict(shootout=True))
+
     def test_nice_first_half_stoppage(self):
         from matchday import fetch,moment
         from unittest.mock import patch

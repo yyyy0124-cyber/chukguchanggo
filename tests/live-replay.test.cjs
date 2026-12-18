@@ -3,6 +3,23 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
 
+test('Bayern: use the verified XI only for the same player, kickoff and side',()=>{
+ const game={kickoff:'2026-12-19T04:30:00+09:00',opponent:'베르더 브레멘',venue:'홈',source:'https://example.org/'}
+ const player={id:'kim-min-jae',name:'김민재',club:'바이에른 뮌헨',fixtures:[game]}
+ const row={t:'2026-12-19T04:30',source:'FotMob',u:'/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262',
+   kr:[[0,'828159',player.name,player.club,player.id,'선발']],state:'pre'}
+ const box={window:{ccLineups:{records:()=>({5881262:row})}}}
+ const src=fs.readFileSync('players/fixtures.js','utf8').split('(function initFixtures')[0]
+ vm.runInNewContext(src+'window.testTools=fixtureTools()})()',box)
+ const view=()=>box.window.testTools.individual(player,Date.parse(game.kickoff)-900000)
+ assert.match(view(),/김민재<small>선발/)
+ row.kr[0][0]=1
+ assert.match(view(),/출전 미확정/)
+ row.kr[0][0]=0
+ row.t='2026-12-20T04:30'
+ assert.match(view(),/출전 미확정/)
+})
+
 test('Dec 18: compare live feeds per match, keep the equalizer and protect HT transitions',async()=>{
  const at=hm=>'2026-12-18T'+hm+':00+09:00'
  const row=(checked,clock,score)=>({t:'2026-12-18T05:00',a:'1',b:'2',c:'x10216',names:['Home','Away'],
@@ -34,6 +51,8 @@ test('Dec 18: compare live feeds per match, keep the equalizer and protect HT tr
  assert.equal(api.records()[6112407].clockDelayed,true)
  run('day')
  const status=box.window.ccDay.status
+ assert.equal(status({...row('06:26','Pen',[2,2]),livePens:[1,1]}),'LIVE 승부차기 1 – 1')
+ assert.equal(status({...row('06:26','',[2,2]),state:'post',decision:{shootout:true,pens:[5,3]}}),'종료 · 승부차기 5 – 3')
  assert.equal(status(row('06:20','55′',[0,0])),'갱신 대기')
  assert.equal(status(row('06:25','HT',[0,0])),'하프타임')
  assert.match(status(row('06:25','45+3′',[0,0])),/45\+3/)

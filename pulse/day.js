@@ -39,7 +39,7 @@
    r={...r,state:'post',score:final.score,scheduled:true,clock:'',clockDelayed:false,
     ...(changed?{stats:[],events:[],complete:false}:{})}
   }
-  if(final?.decision&&same(r,final.fixture)&&r.score.join()===final.score.join())r={...r,decision:final.decision}
+  if(final?.decision&&same(r,final.fixture)&&r.score.join()===final.score.join())r={...r,decision:{...r.decision,...final.decision}}
   return translate(r)
  }
  // A cup result can arrive before the match feed. Match the full fixture, never just a club name.
@@ -72,7 +72,8 @@
  const waiting=r=>r.state==='in'?!live(r):r.state==='pre'&&mins(r)>=0
  const pending=t=>Date.now()>=time(t)+120*60000?'결과 확인 중':'시작 확인 중'
  function status(r){
-  if(r.state==='post')return r.decision?.shootout?'종료 · 승부차기':r.decision?.extra?'연장 종료':'종료'
+  if(r.state==='post')return r.decision?.shootout?'종료 · '+(penalties(r)||'승부차기'):r.decision?.extra?'연장 종료':'종료'
+  if(live(r)&&/^pens?\.?$/i.test(r.clock))return 'LIVE 승부차기'+(r.livePens?' '+r.livePens.join(' – '):'')
   if(r.state==='in')return r.clockDelayed?'경기 시간 재확인 중':!live(r)?'갱신 대기':r.clock==='HT'?'하프타임':('LIVE '+(r.clock||'')).trim()
   if(waiting(r))return pending(r.t)
   return r.l?'예정 · 선발 확정':r.partialXI?'예정 · 한 팀 선발 확인':'예정'
