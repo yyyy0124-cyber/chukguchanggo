@@ -332,6 +332,31 @@ class MatchTests(unittest.TestCase):
                     self.assertEqual((new['clock'],new['score']),('66′',[1,1]))
                     self.assertFalse(new.get('clockDelayed'))
 
+    def test_nimes_delayed_start_is_not_a_stale_feed(self):
+        from matchday import fetch,moment
+        from unittest.mock import patch
+        game=['2026-12-19T02:00','6394','7826','x134','/matches/nimes-vs-cannes/1o7c0w#6839084',[]]
+        def snap(start,long,short='13′',second=''):
+            return dict(general=dict(matchId=6839084,leagueId=134,homeTeam=dict(id=6394),
+                awayTeam=dict(id=7826),matchTimeUTCDate='2026-12-18T17:00:00Z'),
+                header=dict(status=dict(started=True,scoreStr='1 - 0',
+                    halfs=dict(firstHalfStarted='18.12.2026 '+start,secondHalfStarted=second),
+                    liveTime=dict(short=short,long=long))),content={})
+        def replay(first,retry,at='02:17',prev=None):
+            with patch('matchday.page',side_effect=[first,retry]) as get:
+                result=fetch('6839084',game,{},prev,moment('2026-12-19T'+at))
+                self.assertEqual(get.call_count,2)
+                self.assertFalse(any(k.startswith('_') for k in result))
+                return result
+        current=snap('18:04:43','12:17')
+        self.assertFalse(replay(current,current).get('clockDelayed'))
+        for bad in (snap('18:00:00','12:17'),snap('18:04:43','10:17'),snap('18:04:43','')):
+            self.assertTrue(replay(current,bad).get('clockDelayed'))
+        self.assertTrue(replay(current,current,prev=dict(state='in',clock='13′',
+            checked='2026-12-19T02:14+09:00')).get('clockDelayed'))
+        second=snap('18:04:43','57:17','58′','18.12.2026 19:04:43')
+        self.assertFalse(replay(second,second,'03:17').get('clockDelayed'))
+
     def test_nimes_corrected_kickoff_goal(self):
         from matchday import refresh_clock,moment
         from unittest.mock import patch

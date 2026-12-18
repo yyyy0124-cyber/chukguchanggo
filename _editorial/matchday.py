@@ -308,6 +308,12 @@ def parse(k,g,d,players):
                 if 45<=gap<=150:rec['_periodOffset']=gap-45
             elif halves.get('firstHalfStarted') and not halves.get('firstHalfEnded'):
                 rec['_periodOffset']=0
+            if '_periodOffset' in rec and isinstance(live,dict):
+                precise=re.fullmatch(r'(\d{1,2}):([0-5]\d)',str(live.get('long')))
+                second=bool(halves.get('secondHalfStarted'))
+                if precise and match_clock(clock)==(int(precise[1])+1,0) and (int(precise[1])>=45)==second:
+                    base=start('secondHalfStarted' if second else 'firstHalfStarted')
+                    rec['_phaseSample']=(base,60*(int(precise[1])-(45 if second else 0))+int(precise[2]))
         except (KeyError,TypeError,ValueError):pass
     try:
         rec.update({k:v for k,v in visuals(c,ids,t).items() if v and (state=='pre')!=(k=='shots')})
@@ -365,9 +371,25 @@ def confirmed_opening_goal(previous,first,recheck):
     event=goal(first)
     return bool(event and event==goal(recheck))
 
+def agrees_with_phase(now,row,sample):
+    # Nîmes kicked off 4:43 late. Only corroborate a short schedule offset
+    # with the provider's precise clock; never calculate a display minute.
+    if not sample or '_periodOffset' not in row:return False
+    base,seconds=sample
+    elapsed=(now-moment(row['t'])).total_seconds()/60
+    if not 4<=elapsed-row['_periodOffset']-match_clock(row['clock'])[0]<=10:return False
+    # Provider timestamps lack a zone. Require minute/second alignment
+    # within the hour on both reads; a mismatch keeps the normal warning.
+    seen=base+timedelta(seconds=seconds)
+    diff=(now.minute-seen.minute)*60+now.second-seen.second
+    return -30<=(diff+1800)%3600-1800<=60
+
 def refresh_clock(k,g,players,previous,rec,now):
+    sample=rec.pop('_phaseSample',None)
     reason=clock_issue(now,previous,rec)
     if reason:
+        aligned=reason=='lag' and agrees_with_phase(now,rec,sample)
+        retry_sample=None
         print('Clock recheck',k,reason,previous.get('clock'),rec.get('clock'))
         # Request one independent snapshot. Never extrapolate the minute or infer a goal.
         url=g[4].split('#')[0]+'?check='+str(int(now.timestamp()//60))+'#'+k
@@ -378,6 +400,7 @@ def refresh_clock(k,g,players,previous,rec,now):
             updated=None
         if updated and updated['state']=='post':return updated
         if updated and updated['state']=='in':
+            retry_sample=updated.pop('_phaseSample',None)
             if reason=='backwards' and confirmed_opening_goal(previous,rec,updated):
                 # Keep the last verified minute and retain the delay warning.
                 # Do not roll back cards, substitutions, or player statistics.
@@ -395,6 +418,10 @@ def refresh_clock(k,g,players,previous,rec,now):
             elif not old or (new and new>=old) or phase in ('HT','ET','PEN'):
                 rec=updated
         reason=clock_issue(now,previous,rec)
+        if (reason=='lag' and aligned and rec is updated and retry_sample
+                and retry_sample[0]==sample[0] and retry_sample[1]>=sample[1]
+                and agrees_with_phase(now,rec,retry_sample)):
+            reason=''
         if reason in ('backwards','missing') and previous.get('state')=='in':
             return dict(previous,clockDelayed=True,lastAttempt=now.isoformat(timespec='minutes'))
         if reason:rec['clockDelayed']=True
