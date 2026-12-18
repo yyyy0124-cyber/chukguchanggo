@@ -86,3 +86,36 @@ test('Reims: compare main after two delayed minutes even if Pages is not five mi
  assert.equal(visits,1)
  assert.equal(api.records()[6839099].score.join('-'),'0-1')
 })
+
+test('Nice: share the newer mirror with existing and newly opened tabs during cooldown',async()=>{
+ const noop=()=>{},at=hm=>'2026-12-19T'+hm+':00+09:00'
+ const row={t:'2026-12-19T02:00',a:'9831',b:'9941',c:'x134',names:['Nice','Toulouse'],
+  state:'in',events:[],stats:[],out:[],kr:[],score:[1,0],clock:'HT',checked:at('03:01')}
+ const latest={...row,clock:'47′',period:2,checked:at('03:04')}
+ const store=new Map(),listeners=[]
+ let now='03:02',visits=0
+ async function openTab(){
+  const box={window:{ccPulse:{games:{6839081:[row.t,row.a,row.b,[],row.c]}},
+    addEventListener:(key,f)=>{if(key==='storage')listeners.push(f)}},
+   document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,
+    getElementById:()=>null},setInterval:noop,Event,AbortSignal,
+   localStorage:{getItem:k=>store.get(k),setItem:(key,newValue)=>{
+    store.set(key,newValue);for(const f of listeners)f({key,newValue})
+   }},
+   Date:class extends Date{static now(){return Date.parse(at(now))}},
+   fetch:async url=>{
+    const api=url.startsWith('https://api.github.com/')
+    if(api)visits++
+    return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839081:api?latest:row})}
+   }}
+  for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
+  await box.window.ccLineups.ready
+  return ()=>box.window.ccLineups.records()[6839081].clock
+ }
+ const home=await openTab()
+ assert.equal(home(),'HT')
+ now='03:05'
+ const cup=await openTab(),detail=await openTab()
+ assert.deepEqual([home(),cup(),detail()],['47′','47′','47′'])
+ assert.equal(visits,1)
+})
