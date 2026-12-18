@@ -211,6 +211,12 @@
   const due=(data,minutes)=>Object.entries(data).some(([key,r])=>{
    if(!/^\d+$/.test(key)||!r)return false
    const elapsed=delta([r.t])
+   // Check Pages after a missed pre-match cycle, including the kickoff boundary.
+   if(minutes===1&&r.state==='pre'&&elapsed>=-120&&elapsed<1){
+    const checked=Date.parse(r.checked)
+    return !Number.isFinite(checked)||Date.now()-checked>=300000||
+     (elapsed>=0&&checked<Date.parse(r.t+':00+09:00'))
+   }
    return elapsed>=0&&elapsed<=300&&(
     (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&Date.now()-Date.parse(r.checked)>=minutes*60000))
   })
