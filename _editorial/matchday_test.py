@@ -292,6 +292,26 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(kept['kr'][1][-1],'선발')
             self.assertEqual(kept['partialXI'],row['partialXI'])
 
+    def test_dec19_fresh_prematch_xi(self):
+        from matchday import fetch,moment
+        from unittest.mock import patch
+        g=['2026-12-19T04:30','bayern-munich','werder-bremen','ger.1','/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262',[]]
+        def side(tid,start):
+            return dict(id=tid,starters=[dict(id=start+i,name='Player '+str(i)) for i in range(11)])
+        home,away=side(9823,828159),side(8697,1100)
+        def read(url,key):
+            live='?live=' in url
+            return dict(general=dict(matchId=5881262,leagueId=54,homeTeam=home,awayTeam=away,
+                matchTimeUTCDate='2026-12-18T19:30:00Z'),header=dict(status={}),content=dict(lineup=dict(
+                source='optaSdapi' if live else 'enetpulse',lineupType='standard' if live else 'predicted',
+                matchId=5881262,homeTeam=home,awayTeam=away)))
+        players={'828159':('김민재','9823','바이에른 뮌헨','kim-min-jae')}
+        with patch('matchday.page',side_effect=read):
+            for hm,role in [('01:30','명단 대기'),('03:55','선발')]:
+                row=fetch('5881262',g,players,{},moment('2026-12-19T'+hm))
+                self.assertEqual(row['kr'][0][-1],role)
+                self.assertEqual(bool(row.get('l')),role=='선발')
+
     def test_nice_first_half_stoppage(self):
         from matchday import fetch,moment
         from unittest.mock import patch
