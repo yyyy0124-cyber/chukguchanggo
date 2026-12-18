@@ -214,8 +214,8 @@
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://news.coupang.com/archives/66784/"
+            "type": "official",
+            "url": "https://www.youtube.com/watch?v=3_pL5Ojgk-s"
           }
         }
       ],
@@ -1104,6 +1104,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-17",
+          "title": "김민수, 리그컵 우승 뒤 20일 하츠전 앞둬…레인저스는 공식전 8연승",
+          "source": "이데일리",
+          "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03526006645679504"
+        },
         {
           "date": "2026-12-16",
           "title": "김민수, 리그컵 우승 다음 날 글래스고 공원에서 개인 훈련",
