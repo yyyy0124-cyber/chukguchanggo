@@ -193,8 +193,8 @@
           "opponent": "셀타 비고",
           "venue": "원정",
           "competition": "라리가",
-          "source": "https://www.atleticodemadrid.com/clasificacion-completo-primer-equipo/preview",
-          "checked": "2026-12-14",
+          "source": "https://www.laliga.com/clubes/atletico-de-madrid/proximos-partidos",
+          "checked": "2026-12-18",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -229,12 +229,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "분데스리가 공식 기록",
+          "https://www.bundesliga.com/de/spieler/minjae-kim"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/kim-min-jae"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/828159/kim-min-jae"
         ]
       ],
       "latest": {
@@ -303,12 +303,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "분데스리가 공식 기록",
+          "https://www.bundesliga.com/en/player/hee-chan-hwang"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/hwang-hee-chan"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/en-GB/players/620026/hwang-hee-chan"
         ]
       ],
       "latest": {
@@ -383,8 +383,8 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/623698/beom-hwang"
         ],
         [
           "코리안리거",
@@ -401,13 +401,19 @@
         "review": {
           "date": "2026-12-18",
           "opponent": "우니앙 레이리아",
-          "summary": "황인범은 후반 24분 선제골에 이어 9분 뒤 추가골까지 도왔다. 포르투는 레이리아 원정에서 2–0으로 이겼다.",
-          "source": "https://www.fotmob.com/matches/uniao-de-leiria-vs-fc-porto/35pv95#6739518",
+          "summary": "황인범은 후반 24분 머리로 공을 떨어뜨려 사무의 선제골을 도왔다. 9분 뒤에는 중앙 수비수 뒤로 패스를 보내 추가골도 만들었다.",
+          "source": "https://www.abola.pt/noticias/instinto-mortal-de-samu-com-inbeom-hwang-a-assistente-as-notas-do-fc-porto-2026121716223165963",
           "rating": null,
           "fotmob": "https://www.fotmob.com/players/623698/beom-hwang"
         }
       },
       "news": [
+        {
+          "date": "2026-12-18",
+          "title": "황인범, 헤더와 수비 뒷공간 패스로 사무의 두 골 모두 도와",
+          "source": "아 볼라",
+          "url": "https://www.abola.pt/noticias/instinto-mortal-de-samu-com-inbeom-hwang-a-assistente-as-notas-do-fc-porto-2026121716223165963"
+        },
         {
           "date": "2026-12-14",
           "title": "황인범은 아마도라전 결장, 포르투는 리그 14경기 무패",
@@ -416,16 +422,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-18T04:00:00+09:00",
-          "opponent": "우니앙 레이리아",
-          "venue": "원정",
-          "competition": "포르투갈컵",
-          "source": "https://www.uniaodeleiria.pt/informacao-bilhetica-uniao-de-leiria-vs-fc-porto/",
-          "checked": "2026-12-14",
-          "lineup": null,
-          "broadcast": null
-        },
         {
           "kickoff": "2026-12-22T05:45:00+09:00",
           "opponent": "파말리캉",
@@ -1047,6 +1043,12 @@
       },
       "news": [
         {
+          "date": "2026-12-16",
+          "title": "김민수, 리그컵 우승 다음 날 글래스고 공원에서 개인 훈련",
+          "source": "엑스포츠뉴스",
+          "url": "https://www.xportsnews.com/article/2229531"
+        },
+        {
           "date": "2026-12-15",
           "title": "리그컵 결승에서 1골 1도움 올린 김민수, SPFL 이주의 팀 미드필더로 선정",
           "source": "SPFL",
@@ -1121,12 +1123,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/yang-hyun-jun"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "코리안리거",
+          "https://koreanleaguer.com/players/yang-hyun-jun"
         ]
       ],
       "latest": {
@@ -1303,12 +1305,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/cho-gue-sung"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/1026781/gue-sung-cho"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "코리안리거",
+          "https://koreanleaguer.com/players/cho-gue-sung"
         ]
       ],
       "latest": {
@@ -1317,17 +1319,23 @@
         "score": "0–0",
         "competition": "UEFA 콘퍼런스리그",
         "status": "선발 45분",
-        "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
+        "source": "https://www.fcm.dk/kampe/fc-midtjylland-hnk-hajduk-split-17-12-2026/",
         "review": {
           "date": "2026-12-18",
           "opponent": "하이두크 스플리트",
-          "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
-          "summary": "",
+          "source": "https://chukguchanggo.com/news/2026-12-18-review-6112407/",
+          "summary": "선발로 나선 조규성의 전반 3분 슛이 골문을 살짝 벗어났다. 조규성은 하프타임에 라요비치와 교체됐고, 두 팀은 끝내 득점하지 못했다.",
           "rating": 6.2,
           "fotmob": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407"
         }
       },
       "news": [
+        {
+          "date": "2026-12-18",
+          "title": "조규성 전반 45분, 미트윌란과 비긴 하이두크는 왜 24위에서 밀렸나",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-18-review-6112407/"
+        },
         {
           "date": "2026-12-17",
           "title": "조규성, 미트윌란의 하이두크 스플리트전 소집 명단 23명에 포함",
@@ -1343,18 +1351,34 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-18T05:00:00+09:00",
-          "opponent": "하이두크 스플리트",
+          "kickoff": "2027-01-16T20:00:00+09:00",
+          "opponent": "에스비에르 fB",
           "venue": "홈",
-          "competition": "UEFA 콘퍼런스리그",
-          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
-          "checked": "2026-12-15",
+          "competition": "친선경기",
+          "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
+          "checked": "2026-12-18",
           "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW · SPOTV Prime",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-14T23:00:00+09:00",
+          "opponent": "링뷔 BK",
+          "venue": "원정",
+          "competition": "덴마크컵 준결승 1차전",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-grundspillets-foerste-syv-runder-er-fastlagt/",
+          "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-22T00:00:00+09:00",
+          "opponent": "오덴세 BK",
+          "venue": "홈",
+          "competition": "덴마크 수페르리가",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-grundspillets-foerste-syv-runder-er-fastlagt/",
+          "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
@@ -1383,12 +1407,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/hong-hyun-seok"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/925345/hyun-seok-hong"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "코리안리거",
+          "https://koreanleaguer.com/players/hong-hyun-seok"
         ]
       ],
       "latest": {
@@ -1402,17 +1426,17 @@
           "date": "2026-12-18",
           "opponent": "하이두크 스플리트",
           "source": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407",
-          "summary": "",
+          "summary": "홍현석은 선발과 교체 명단에 모두 들지 않았다. 미트윌란은 후반 시작과 함께 공격수 두 명을 교체했지만 하이두크와 0–0으로 비겼다.",
           "rating": null,
           "fotmob": null
         }
       },
       "news": [
         {
-          "date": "2026-12-17",
-          "title": "홍현석, 미트윌란이 발표한 하이두크 스플리트전 소집 명단에서 제외",
-          "source": "미트윌란",
-          "url": "https://www.fcm.dk/nyheder/truppen-mod-hajduk-split/"
+          "date": "2026-12-18",
+          "title": "홍현석, 하이두크전 최종 명단 제외…미트윌란은 0–0 무승부",
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/matches/fc-midtjylland-vs-hajduk-split/2rcd57#6112407"
         },
         {
           "date": "2026-12-14",
@@ -1429,18 +1453,34 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-18T05:00:00+09:00",
-          "opponent": "하이두크 스플리트",
+          "kickoff": "2027-01-16T20:00:00+09:00",
+          "opponent": "에스비에르 fB",
           "venue": "홈",
-          "competition": "UEFA 콘퍼런스리그",
-          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-conference-league-ligafasen/",
-          "checked": "2026-12-15",
+          "competition": "친선경기",
+          "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
+          "checked": "2026-12-18",
           "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW · SPOTV Prime",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-14T23:00:00+09:00",
+          "opponent": "링뷔 BK",
+          "venue": "원정",
+          "competition": "덴마크컵 준결승 1차전",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-grundspillets-foerste-syv-runder-er-fastlagt/",
+          "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-22T00:00:00+09:00",
+          "opponent": "오덴세 BK",
+          "venue": "홈",
+          "competition": "덴마크 수페르리가",
+          "source": "https://www.fcm.dk/nyheder/kampprogrammet-for-grundspillets-foerste-syv-runder-er-fastlagt/",
+          "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
@@ -1469,12 +1509,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "FotMob",
-          "https://www.fotmob.com/players/1185902/jens-castrop"
+          "분데스리가 공식 기록",
+          "https://www.bundesliga.com/en/bundesliga/player/jens-castrop"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/players/1185902/jens-castrop"
         ]
       ],
       "latest": {
@@ -1646,12 +1686,18 @@
           "date": "2026-12-18",
           "opponent": "트라브존스포르",
           "source": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409",
-          "summary": "",
+          "summary": "김예건은 0–1로 뒤진 후반 10분 오스만 부카리 대신 들어가 35분을 뛰었다. 즈베즈다는 후반 19분 동점을 만든 뒤 후반 40분 토마스 헨델의 결승골로 역전했다.",
           "rating": 6.6,
           "fotmob": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409"
         }
       },
       "news": [
+        {
+          "date": "2026-12-18",
+          "title": "김예건, 트라브존스포르전 교체로 35분 소화…즈베즈다 2–1 역전승",
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/matches/fk-crvena-zvezda-vs-trabzonspor/2t827o#6112409"
+        },
         {
           "date": "2026-12-11",
           "title": "김예건, 이베리아 원정 교체 명단에 들었지만 출전 기회는 없어",
@@ -1665,22 +1711,7 @@
           "url": "https://www.yna.co.kr/view/AKR20261203105700007"
         }
       ],
-      "fixtures": [
-        {
-          "kickoff": "2026-12-18T05:00:00+09:00",
-          "opponent": "트라브존스포르",
-          "venue": "홈",
-          "competition": "UEFA 콘퍼런스리그",
-          "source": "https://www.crvenazvezdafk.com/en/utakmice/crvena-zvezda---trabzonspor",
-          "checked": "2026-12-15",
-          "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW · SPOTV Prime",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
-        }
-      ],
+      "fixtures": [],
       "form": {
         "source": "https://www.fotmob.com/players/1988738/kim-ye-geon",
         "games": [
@@ -1707,12 +1738,12 @@
       "checked": "2026-12-18",
       "sources": [
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/seol-young-woo"
+          "분데스리가 공식 기록",
+          "https://www.bundesliga.com/en/player/youngwoo-seol"
         ],
         [
-          "선발·교체 기록",
-          "https://zynktv.com/players"
+          "FotMob 리그 기록",
+          "https://www.fotmob.com/en-GB/players/1132818/seol-young-woo"
         ]
       ],
       "latest": {
