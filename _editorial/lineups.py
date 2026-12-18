@@ -7,7 +7,7 @@ from update_leagues import CODES, KST, MAP, page, stamp
 
 TARGET = Path('pulse/lineups.json')
 TEAM_IDS = {v: k for k, v in MAP.items()}
-SOURCES = {'enetpulse','optaSdapi','opta','statsperform'}
+SOURCES = {'enetpulse','optaSdapi','optaSdapiLegacyIntegration','opta','statsperform'}
 CUPS = {'42','73','130','223'}
 
 
