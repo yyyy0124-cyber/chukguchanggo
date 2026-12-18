@@ -84,4 +84,4 @@
 #detail33 .pvlegend46 span:first-child{color:#86efc4}
 #detail33 .pvlegend46 span:last-child{color:#ffd797;text-align:right}
 #detail33 .pvnote46{margin-top:14px;color:#effff8;font-weight:650}
-#detail33 .pvout46{display:block;text-align:left;min-height:42px;width:100%;margin-top:10px;background:none;border:0;border-top:1px solid #ffffff30;padding:10px 0 0;color:#d5ff69;font-weight:700;cursor:pointer}
+#detail33 .pvout46{display:block;text-align:left;min-height:42px;width:100%;margin-top:10px;background:none;border:0;border-top:1px solid #ffffff30;padding:10px 0 0;color:var(--cc-gold,#ffc722);font-weight:700;cursor:pointer}

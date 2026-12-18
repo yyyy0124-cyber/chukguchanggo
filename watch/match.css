@@ -1,5 +1,5 @@
 a .tv-chip{display:block;justify-self:center;align-self:center;grid-column:1/-1;width:fit-content;max-width:100%;padding:3px 9px;margin:2px auto;border-radius:8px;background:#e5eeeb;color:#34524b;font:700 12px/1.45 system-ui;white-space:normal;overflow-wrap:anywhere;text-align:center}
-a .tv-chip[data-type=official]{background:#ccfc74;color:#14391c}
+a .tv-chip[data-type=official]{background:var(--cc-gold,#ffc722);color:#14391c}
 a .tv-chip[data-type=guide]{background:#ffe7be;color:#694105}
 a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 .broadcast-panel,.broadcast-share{background:var(--cc-card,#fff);color:var(--cc-fg,#16342f);border:1px solid var(--cc-line,#d5e2df);border-radius:17px;padding:16px;margin:12px 0;text-align:left;word-break:keep-all;overflow-wrap:anywhere;font:500 15px/1.5 system-ui;letter-spacing:-.03em;box-sizing:border-box}
@@ -24,7 +24,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 .broadcast-share input{box-sizing:border-box;padding:10px 11px;width:100%;font:14px system-ui;border:1px solid var(--cc-line);background:var(--cc-bg);color:inherit;border-radius:10px;margin-bottom:10px}
 .broadcast-preview{background:linear-gradient(115deg,#062e2b,#086f52);color:white;border-radius:14px;padding:22px 16px;margin:12px 0;display:grid;gap:5px;text-align:center}
 .broadcast-preview b{font-size:21px;margin:8px 0;line-height:1.35}
-.broadcast-preview strong{color:#d7ff7c}
+.broadcast-preview strong{color:var(--cc-gold,#ffc722)}
 .broadcast-preview small,.broadcast-preview span{color:#d5efe8;font-size:13px}
 .broadcast-share p{margin:8px 0;font-size:13px}
 @media(max-width:640px){

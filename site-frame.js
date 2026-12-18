@@ -565,6 +565,18 @@ window.ccReturn66=(()=>{
         row?.focus({preventScroll:true})
       })
     }
+    const closeSearch=document.createElement('button')
+    closeSearch.type='button'
+    closeSearch.className='close91'
+    closeSearch.setAttribute('aria-label','검색 닫기')
+    closeSearch.textContent='×'
+    closeSearch.onclick=()=>{
+      closed=true
+      open(false)
+      closeSearch.blur()
+      input.blur()
+    }
+    input.after(closeSearch)
     input.addEventListener('focus',e=>{closed=false;if(out.contains(e.relatedTarget)&&!out.hidden)return;load();draw()})
     input.addEventListener('input',()=>{closed=false;load();draw()})
     input.addEventListener('click',()=>{if(out.hidden){closed=false;load();draw()}})
@@ -837,6 +849,37 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    section.append(make('div',label,'caption65'),links)
    grid.append(section)
+  }
+  // Use the same primary destinations in the masthead and the mobile bar.
+  // The directory retains the full labels and all section shortcuts.
+  const bottom=document.getElementById('sg-bottomnav')
+  const actions=head.querySelector('#gs-wrap')?.parentElement
+  if(bottom&&actions&&actions.parentElement===head&&primary.has('teams')){
+   const labels={home:'홈',matches:'경기',players:'해외파',teams:'구단',news:'뉴스'}
+   const shortcuts=[]
+   for(const [key,label] of Object.entries(labels)){
+    const a=primary.get(key)
+    if(!a)continue
+    const item=a.closest('li')
+    item.classList.add('main91')
+    a.textContent=label
+    let tab=bottom.querySelector('[data-nav="'+key+'"]')
+    if(!tab){
+     tab=a.cloneNode(false)
+     tab.append(icon(key,21),make('span',label))
+    }else tab.querySelector('span').textContent=label
+    shortcuts.push(tab)
+   }
+   if(shortcuts.length===5){
+    bottom.replaceChildren(...shortcuts)
+    const list=menu.querySelector('ul')
+    for(const key of Object.keys(labels))list.append(primary.get(key).closest('li'))
+    actions.classList.add('actions91')
+    head.insertBefore(menu,actions)
+    head.classList.add('mast91')
+    star.setAttribute('aria-label','관심 목록')
+    star.title='관심 목록'
+   }
   }
   const native=typeof box.showModal==='function'&&typeof box.close==='function'
   const veil=native?null:make('div',null,'veil68')

@@ -81,6 +81,11 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':w,'height':820})
         p.evaluate("w=>document.documentElement.dataset.theme=w===375||w===768?'dark':'light'",w)
         query('일정')
+        if w<=960:
+            assert box.evaluate('''el=>{
+                const r=el.getBoundingClientRect()
+                return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
+            }'''), w
         rect=out.bounding_box()
         assert rect['x']>=0 and rect['x']+rect['width']<=w,(w,rect)
         assert out.evaluate('el=>el.scrollWidth<=el.clientWidth')

@@ -53,7 +53,8 @@ with sync_playwright() as pw:
     p.wait_for_selector('#sg-tools-grid img[src*="editorial-v1"]',state='attached')
     p.click('#moreHome42 button:nth-child(2)')
     for name in ['intl','domestic','national','transfer','home','intl']:
-        p.locator('#main-navigation [data-nav="'+name+'"]:visible,#sg-bottomnav [data-nav="'+name+'"]:visible').first.click()
+        p.click('.more42')
+        p.click('#directory65 a[href$="#'+name+'"]')
         p.wait_for_selector('[data-view="'+name+'"]:not([hidden])',state='attached')
         if name!='home':
             p.wait_for_selector('[data-view="'+name+'"] .hub26',state='attached')

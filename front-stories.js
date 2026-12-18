@@ -25,6 +25,21 @@
     if(!area&&!list)return
     const {briefs}=await published()
     if(!briefs.length)return
+    const reports=document.getElementById('reports91')
+    if(reports){
+      const lead=document.querySelector('#lead42 a.feature')?.getAttribute('href')
+      const cards=briefs.filter(b=>b!==briefs[0]&&b.url!==lead&&/^\/news\/[\w-]+\/cover\.webp$/.test(b.image)).slice(0,3)
+      for(const b of cards){
+        const link=el('a'),img=el('img'),copy=el('div')
+        link.href=b.url
+        img.src=b.image;img.alt='';img.loading='lazy';img.decoding='async'
+        img.width=360;img.height=206
+        copy.append(el('small',b.category||section(b)),el('h3',b.short||b.title))
+        link.append(img,copy)
+        reports.querySelector('.stories91').append(link)
+      }
+      reports.hidden=!cards.length
+    }
     if(area){
       const box=el('div'),head=area.querySelector('h2')
       if(!head||area.querySelector('#special77'))return
@@ -33,7 +48,9 @@
       const more=head.parentElement.querySelector('a')
       if(more)more.href='/news/#columns-title'
       box.id='special77'
-      for(const b of briefs.slice(0,3)){
+      const featured=new Set([...document.querySelectorAll('#lead42 .stories91 a,#lead42 a.feature')].map(a=>a.getAttribute('href')))
+        const remaining=briefs.filter(b=>!featured.has(b.url))
+        for(const b of (remaining.length?remaining:briefs).slice(0,3)){
         const a=el('a'),time=el('time',b.date.slice(5).replace('-','.'))
         a.href=b.url
         time.dateTime=b.date

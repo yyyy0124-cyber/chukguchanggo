@@ -106,7 +106,8 @@ with sync_playwright() as playwright:
                 assert not small,(url,w,small)
         if url=='/':
             for menu in ['intl','domestic','national','transfer','matches','home']:
-                page.locator('#main-navigation [data-nav="'+menu+'"]').first.click()
+                page.click('.more42')
+                page.click('#directory65 a[href$="#'+menu+'"]')
                 page.wait_for_function('k=>location.hash==="#"+k',arg=menu)
                 view='home' if menu=='matches' else menu
                 page.wait_for_selector('[data-view="'+view+'"]:not([hidden])',state='attached')

@@ -17,12 +17,12 @@
 .match76 .lead76{background:#cdf6db;color:#0e4738;justify-self:center;min-width:50px;border-radius:6px}
 .match76 .note76{margin:7px 0;font-size:13px;font-weight:650}
 .match76 .sheet38 button{background:none;border:none;color:inherit;font-weight:700;text-align:left;padding:3px 0;min-height:38px;width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
-.match76 .sheet38 button[aria-pressed=true]{background:#c8fa66;color:#142c27;border-radius:5px;padding-left:4px}
+.match76 .sheet38 button[aria-pressed=true]{background:var(--cc-gold,#ffc722);color:#142c27;border-radius:5px;padding-left:4px}
 .match76 .sheet38 th[aria-sort]{font-weight:900;text-decoration:underline;text-underline-offset:4px}
 .match76 .bar38 button{overflow-wrap:anywhere;min-height:42px}
 .units76{display:flex;gap:4px;margin-bottom:10px}
 .units76 button{flex:1;padding:3px 0;font-size:12px}
-.units76 button[aria-pressed=true]{background:#0b493f;color:#dcff9d}
+.units76 button[aria-pressed=true]{background:#0b493f;color:var(--cc-gold,#ffc722)}
 .units76 small{display:block;font-weight:500;font-size:11px}
 .pitch36 .dim76{opacity:.4}
 .report76 .match76+.match76{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}

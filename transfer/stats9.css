@@ -6,7 +6,7 @@
 #transferDesk8 :is(.overview9,.grid9){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #transferDesk8 .overview9{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #transferDesk8 :is(.overview9>div,.panel9){background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px;min-width:0;padding:20px}
-#transferDesk8 .overview9>div:first-child{background:#104438;border-color:#317d65;color:#dbff92}
+#transferDesk8 .overview9>div:first-child{background:#104438;border-color:#317d65;color:var(--cc-gold,#ffc722)}
 #transferDesk8 .overview9>div:first-child small{color:#e4f7ee}
 #transferDesk8 .overview9 strong{display:block;font-size:clamp(19px,2vw,25px);line-height:1.4;letter-spacing:-.04em;margin-top:4px}
 #transferDesk8 .results9{font-variant-numeric:tabular-nums}

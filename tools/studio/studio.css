@@ -5,7 +5,7 @@
 #mode50 button{flex:1;font-size:16px;min-height:44px}
 #mode50 small{font:inherit;font-size:12px;opacity:.83}
 #mode50 button[aria-pressed=true]{background:#086249;color:white}
-html[data-theme=dark] #mode50 button[aria-pressed=true]{color:#102b21;background:#cefa64}
+html[data-theme=dark] #mode50 button[aria-pressed=true]{color:#102b21;background:var(--cc-gold,#ffc722)}
 #topics50{overflow:auto;scrollbar-width:thin;gap:6px;margin-block:10px 2px;padding-bottom:4px}
 #topics50 button,main[data-old] .presets50 button{background:var(--cc-soft);border:1px solid var(--cc-line);font-size:13px;min-height:36px;border-radius:24px;color:var(--cc-fg);padding:6px 14px}
 #topics50 button[aria-pressed=true],main[data-old] .presets50 button:focus{color:var(--cc-key);border-color:currentColor}

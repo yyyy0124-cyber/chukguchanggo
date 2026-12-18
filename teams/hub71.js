@@ -122,7 +122,10 @@
      grid.append(d);limit++
      if(t.key===target){
       d.open=true
-      requestAnimationFrame(()=>h.focus())
+      requestAnimationFrame(()=>{
+       // A late response must not take focus back from a new search.
+       if(document.activeElement===document.body&&h.isConnected)h.focus()
+      })
      }
     }
     next.remove()

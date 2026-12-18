@@ -5,7 +5,7 @@ html body.cc-site .nav52{display:grid;grid-template-columns:repeat(4,minmax(0,1f
 html body.cc-site #sg-home>.nav52{margin:0}
 html body.cc-site .nav52>a{display:flex;align-items:center;justify-content:center;border-radius:14px;gap:9px;padding:14px 6px;text-decoration:none;background:var(--cc-card);color:var(--cc-fg);border:1px solid var(--cc-line);font:750 15px/1.35 var(--cc-font);white-space:nowrap;min-width:0}
 html body.cc-site .nav52>a:hover,html body.cc-site .nav52>a[aria-current]{background:var(--cc-soft);border-color:var(--cc-key)}
-.ink52{display:flex;align-items:center;justify-content:center;border-radius:10px;width:36px;height:36px;color:#bdfc81;background:#0c6049}
+.ink52{display:flex;align-items:center;justify-content:center;border-radius:10px;width:36px;height:36px;color:var(--cc-gold,#ffc722);background:#0c6049}
 .nav52>a:nth-child(2) .ink52{background:#25487d;color:#91e6ff}
 .nav52>a:nth-child(3) .ink52{background:#774419;color:#ffe388}
 .nav52>a:nth-child(4) .ink52{background:#2b4450;color:#a2ffea}
@@ -13,13 +13,13 @@ html body.cc-site .nav52>a:hover,html body.cc-site .nav52>a[aria-current]{backgr
 .tone1{--h:#2d65a3}.tone2{--h:#896237}.tone3{--h:#207882}
 #desk52 .banner52 h1{font:850 clamp(23px,4vw,32px)/1.28 var(--cc-font);color:white;margin:0 0 8px;letter-spacing:-.05em}
 #desk52 .banner52 p{font-size:14px;color:#edf7f7;margin:0}
-#desk52 .banner52 svg{width:76px;height:76px;flex:none;color:#ceff7e;transform:rotate(-7deg)}
+#desk52 .banner52 svg{width:76px;height:76px;flex:none;color:var(--cc-gold,#ffc722);transform:rotate(-7deg)}
 #desk52 a,.rec52 a{text-decoration:none;color:var(--cc-key)}
 #desk52 :is(button,select),#desk52 summary{cursor:pointer}
 #desk52 :is(select,button),#hub47 .full52,.links52>a{border-radius:12px;font:700 14px/1.4 var(--cc-font);background:var(--cc-card);color:var(--cc-fg);min-height:44px;padding:10px 14px;border:1px solid var(--cc-line)}
 #desk52 select{width:100%;font-size:16px}
 #desk52 button[aria-pressed=true]{background:#08674e;color:white;border-color:transparent}
-html[data-theme=dark] #desk52 button[aria-pressed=true]{background:#caf96d;color:#0d362c}
+html[data-theme=dark] #desk52 button[aria-pressed=true]{background:var(--cc-gold,#ffc722);color:#0d362c}
 #desk52 :focus-visible,.nav52 a:focus-visible{outline:3px solid var(--cc-key);outline-offset:2px}
 #desk52 .bar52,.links52{display:flex;align-items:center;gap:6px;margin-block:12px}
 #desk52 .bar52 button{flex:1;padding-inline:4px;white-space:nowrap}
@@ -74,9 +74,9 @@ html body.cc-site .story52 .photo52 small{position:absolute;bottom:3px;right:3px
 .pitch52:before{content:'';position:absolute;inset:3%;border:1px solid #ffffff50;z-index:-1}
 .pitch52>div{display:flex;align-items:flex-start;justify-content:space-evenly;gap:2px}
 #desk52 .pitch52 button,.pitch52>div>span{width:24%;min-width:0;display:flex;align-items:center;flex-direction:column;gap:4px;border:1px solid transparent;padding:4px 1px;background:transparent;color:white;font-size:12px}
-#desk52 .pitch52 button[aria-pressed=true]{background:#082d28b8;color:white;border-color:#cff467}
+#desk52 .pitch52 button[aria-pressed=true]{background:#082d28b8;color:white;border-color:var(--cc-gold,#ffc722)}
 .pitch52 button b{display:grid;place-items:center;width:39px;aspect-ratio:1;border-radius:50%;background:#ebfff2;color:#093e31;font-size:16px;box-shadow:0 2px 6px #0b31288a}
-.pitch52 button[aria-pressed=true] b{background:#cafe68}
+.pitch52 button[aria-pressed=true] b{background:var(--cc-gold,#ffc722)}
 .pitch52 button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;border-radius:5px;background:#002920df}
 .pick52{margin-top:12px;border:1px solid var(--cc-line);background:var(--cc-card);padding:16px;border-radius:13px}
 .pick52 strong{font-size:18px}
@@ -106,7 +106,7 @@ html body.cc-site .story52 .photo52 small{position:absolute;bottom:3px;right:3px
 .pitch52>div{min-width:0}
 #desk52 .pitch52>div:not(:nth-child(3)) button{width:32%}
 #desk52 .pitch52 button span{padding-inline:3px;white-space:normal;line-height:1.3;max-height:3.1em;overflow-wrap:anywhere;color:white}
-html[data-theme=dark] #desk52 .pitch52 button[aria-pressed=true]{background:#082d28b8;color:white;border-color:#cff467}
+html[data-theme=dark] #desk52 .pitch52 button[aria-pressed=true]{background:#082d28b8;color:white;border-color:var(--cc-gold,#ffc722)}
 #sg-home .switch52{grid-column:1/-1;min-width:0}
 #sg-home .switch52 .bar52{display:flex;gap:3px;margin:0 0 8px;border-bottom:1px solid var(--cc-line)}
 #sg-home .switch52 .bar52 button{flex:1;background:transparent;border:0;border-radius:0;font:700 14px var(--cc-font);min-height:42px;color:var(--cc-muted,var(--cc-fg));cursor:pointer;border-bottom:2px solid transparent}

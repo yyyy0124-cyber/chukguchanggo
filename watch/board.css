@@ -7,7 +7,7 @@
 #tv .tv-nav a{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cc-line);background:var(--cc-card);min-height:42px;padding:6px 15px;border-radius:24px;font-weight:700;font-size:14px}
 #tv .tv-nav [aria-current]{color:var(--cc-key);background:var(--cc-soft);border-color:var(--cc-key)}
 #tv .tv-hero{border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;background:repeating-linear-gradient(114deg,transparent 0 46px,#ffffff05 46px 92px),linear-gradient(110deg,#063d36,#087458);padding:26px 32px;gap:10px}
-#tv .tv-hero span{color:#cefc7a;font-weight:700;font-size:14px}
+#tv .tv-hero span{color:var(--cc-gold,#ffc722);font-weight:700;font-size:14px}
 #tv .tv-hero h1{font-size:clamp(22px,4vw,33px);line-height:1.3;font-weight:850;margin:6px 0 3px;color:white}
 #tv .tv-hero p{color:#e1f9f2;font-size:15px}
 #tv .tv-hero svg{width:17%;max-width:126px;flex:none}
@@ -43,7 +43,7 @@
 #tv .tv-teams{display:block;font-size:18px;font-weight:780;padding:4px 0}
 #tv .tv-line{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;font-size:13px}
 #tv .tv-tag{padding:3px 8px;font-size:12px;font-weight:750;border-radius:7px;background:var(--cc-bg);color:var(--cc-sub)}
-#tv [data-status=official] .tv-tag{background:#c7f96e;color:#15351c}
+#tv [data-status=official] .tv-tag{background:var(--cc-gold,#ffc722);color:#15351c}
 #tv [data-status=guide] .tv-tag{background:#ffe6ba;color:#7b410a}
 #tv [data-status=league] .tv-tag{background:var(--cc-soft);color:var(--cc-key)}
 #tv .tv-proof{display:inline-block;overflow-wrap:anywhere;padding:5px 0;color:var(--cc-sub);font-size:12px;text-decoration:underline;text-underline-offset:3px}

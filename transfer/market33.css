@@ -49,7 +49,7 @@ html body.cc-site #market33 article{margin:0;background:var(--cc-card);border:1p
 #market33 .evidence41[open]{padding-bottom:8px}
 #market33 .track41{margin:12px 0 4px;display:flex;gap:5px}
 #market33 .track41 span{padding:6px;text-align:center;flex:1;background:rgba(130,156,143,.16);font-size:12px;border-radius:6px}
-#market33 .track41 [data-current]{background:#d9ff77;color:#173523;font-weight:800}
+#market33 .track41 [data-current]{background:var(--cc-gold,#ffc722);color:#173523;font-weight:800}
 #market33 .moves43{background:var(--cc-card);border:1px solid var(--cc-line);border-radius:14px;padding:14px;margin:12px 0}
 #market33 .moves43 summary{font-weight:750;font-size:16px;cursor:pointer}
 #market33 .moves43 select{width:100%;box-sizing:border-box;margin:12px 0 2px;font:600 16px var(--cc-font);background:var(--cc-bg);border:1px solid var(--cc-line);padding:10px;color:var(--cc-fg);border-radius:10px}
@@ -80,7 +80,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #market33 :is(.scope33,.stats33){display:flex;gap:8px;margin:10px 0}
 #market33 .scope33>*{flex:1;min-width:0}
 #market33 :is(.scope33,.stats33) button{font:700 14px/1.4 var(--cc-font);border:1px solid var(--cc-line);border-radius:11px;color:var(--cc-fg);background:var(--cc-card);cursor:pointer;padding:8px 2px}
-#market33 .scope33 [aria-pressed=true]{background:#d9ff77;color:#143527;border-color:transparent}
+#market33 .scope33 [aria-pressed=true]{background:var(--cc-gold,#ffc722);color:#143527;border-color:transparent}
 #market33 .stats33{gap:5px}
 #market33 .stats33 button{flex:1;min-width:0;padding:7px 0;font-size:12px}
 #market33 .stats33 b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -105,7 +105,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #market33 .event33+.event33{border-top:1px solid var(--cc-line)}
 #market33 .event33 span{padding:4px 6px;background:var(--cc-soft);color:var(--cc-key)}
 #market33 .event33[data-current]{background:none;color:var(--cc-fg)}
-#market33 .event33[data-current] span{background:#d9ff77;color:#173523}
+#market33 .event33[data-current] span{background:var(--cc-gold,#ffc722);color:#173523}
 #market33 .event33 a{text-align:right}
 #market33 .event33 p{grid-column:1/-1;margin:3px 0}
 #market33 :is(.dashboard33,.ranking33,.favInfo33)[hidden]{display:none!important}
@@ -131,7 +131,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{display:block;co
 #transfer-news-panel .wirePicks select{flex:1.3;max-width:180px}
 #market33 :is(.country33,.sortSpend33) [aria-pressed=true],#transfer-news-panel .wirePicks button[aria-pressed=true]{background:#0a5944;color:white;border-color:transparent}
 #transfer-news-panel .wirePicks button:nth-child(2)[aria-pressed=false]{color:var(--cc-key);background:var(--cc-soft)}
-#transfer-news-panel .fresh33{display:inline-block;white-space:nowrap;padding:1px 5px;margin-right:5px;border-radius:4px;background:#dcff88;color:#183120;font-weight:800}
+#transfer-news-panel .fresh33{display:inline-block;white-space:nowrap;padding:1px 5px;margin-right:5px;border-radius:4px;background:var(--cc-gold,#ffc722);color:#183120;font-weight:800}
 #market33 .rankPanels33{display:flex;flex-wrap:wrap;gap:6px}
 #market33 .rankPanels33>details{flex:1 1 115px;min-width:0}
 #market33 .rankPanels33>details[open]{flex-basis:100%}
@@ -204,7 +204,7 @@ html body.cc-site main[data-team] .intro.cc-title>.club-head30 a.clubCompare48{c
 #market33 .compare33 strong{text-align:right;font-size:13px;overflow-wrap:anywhere}
 #market33 .phases33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;list-style:none;margin:10px 0 6px;padding:0}
 #market33 .phases33 li{margin:0;padding:6px 0;background:var(--cc-soft);color:var(--cc-sub);text-align:center;font:700 11px/1.4 var(--cc-font);border-radius:6px}
-#market33 .phases33 [data-seen=true]{background:#d9ff77;color:#143527}
+#market33 .phases33 [data-seen=true]{background:var(--cc-gold,#ffc722);color:#143527}
 #market33 .favTag33{font-weight:700;font-size:12px;color:var(--cc-key)}
 #market33 .byline33{white-space:normal;overflow-wrap:anywhere}
 
@@ -228,7 +228,7 @@ html body.cc-site #transfer-news-panel .transferHead h2{
  font:800 17px/1.3 var(--cc-font);letter-spacing:-.04em;color:white;border:none
 }
 #transfer-news-panel .transferHead h2:before{
- content:"";width:8px;height:8px;background:#c9fc60;border-radius:50%;box-shadow:0 0 0 4px #c9fc6024
+ content:"";width:8px;height:8px;background:var(--cc-gold,#ffc722);border-radius:50%;box-shadow:0 0 0 4px #c9fc6024
 }
 #transfer-news-panel.delayed6 .transferHead h2:before{background:#ffc67b;box-shadow:0 0 0 4px #ffc67b30}
 #transfer-news-panel .transferHead button{background:#ffffff13;color:#fff;font-size:12px;min-height:34px;padding:5px 9px}
@@ -249,7 +249,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
 #transfer-news-panel .moreNews{margin:2px 12px 12px;width:calc(100% - 24px);min-height:40px}
 #transfer-news-panel .arrivals6{
  position:fixed;z-index:95;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
- padding:12px 18px;background:#d4ff78;color:#10291f;border:1px solid #99c83b;border-radius:24px;
+ padding:12px 18px;background:var(--cc-gold,#ffc722);color:#10291f;border:1px solid #99c83b;border-radius:24px;
  box-shadow:0 4px 18px #04171435;font:800 14px/1.4 var(--cc-font);cursor:pointer;white-space:nowrap
 }
 #market33{min-width:0;width:100%;margin:14px 0 18px}
@@ -260,7 +260,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
 #market33 .steps36{background:var(--cc-soft);padding:4px;gap:3px;margin:0 0 10px}
 #market33 .steps36 button{font-weight:750;font-size:15px;cursor:pointer;letter-spacing:-.035em}
 #market33 .steps36 b{font-variant-numeric:tabular-nums;font-size:.94em;margin-left:3px}
-#market33 .steps36 [aria-pressed=true] b{color:#d6ff8a}
+#market33 .steps36 [aria-pressed=true] b{color:var(--cc-gold,#ffc722)}
 #market33 .scope33{display:grid;grid-template-columns:1fr 1.14fr .86fr 1fr;gap:6px}
 #market33 .scope33 button{min-width:0;padding:6px 2px;letter-spacing:-.04em;cursor:pointer}
 #market33 .scope33 button[aria-expanded=true]{background:var(--cc-soft);color:var(--cc-key);border-color:var(--cc-key)}
@@ -399,7 +399,7 @@ html body.cc-site #transfer-news-panel #transfer-news-list li a{letter-spacing:-
  #market33 .mtitle33 .pages9 a{font-size:clamp(11px,3.35vw,13px);padding:10px 0}
 }
 html body #market33 .winterLink11{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;margin:8px 0 10px;padding:12px 16px;border-radius:12px;background:linear-gradient(105deg,#0e2927,#0e5344);color:white;font:750 15px/1.5 var(--cc-font);text-decoration:none}
-#market33 .winterLink11 span{color:#dcff96;font-size:14px}
+#market33 .winterLink11 span{color:var(--cc-gold,#ffc722);font-size:14px}
 #market33 .winterLink11:hover strong{text-decoration:underline}
 @media(max-width:540px){
  html body #market33 .winterLink11{font-size:14px;padding:11px 12px}

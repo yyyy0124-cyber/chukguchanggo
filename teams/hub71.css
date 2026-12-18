@@ -6,7 +6,7 @@ html body.cc-site main[data-team] .hero71{display:grid!important;grid-template-c
 .hero71 .nextMatch71{grid-column:2;grid-row:1/7;align-self:stretch;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#041d1a73;border:1px solid #ffffff38}
 html body.cc-site main .hero71 .nextMatch71 a{display:grid;gap:8px;text-decoration:none!important;color:white!important;padding:20px;width:100%}
 html body.cc-site main .nextMatch71 a strong{font-size:clamp(22px,2.5vw,34px);line-height:1.2;color:white!important;letter-spacing:-.04em}
-html body.cc-site main .nextMatch71 a span,.nextLink71 small{color:#c5ff62!important;font-size:13px!important;font-weight:750}
+html body.cc-site main .nextMatch71 a span,.nextLink71 small{color:var(--cc-gold,#ffc722)!important;font-size:13px!important;font-weight:750}
 .hero71 .club-head30{gap:6px!important;justify-content:flex-start!important}
 main[data-team] .hero71 .club-record30{max-width:100%;margin:14px 0 4px!important}
 .nav71,.quick71,.filters71,.tools71,.home71,.custom71,.players71,.extraGrid71{display:grid;gap:10px;align-items:center;min-width:0}
@@ -18,7 +18,7 @@ main[data-team] .hero71 .club-record30{max-width:100%;margin:14px 0 4px!importan
 html body.cc-site main[data-team] :is(.nav71,.quick71) button{min-width:0!important;width:auto!important;min-height:44px;padding:7px 10px!important;border-radius:10px;background:var(--s71)!important;color:var(--f71)!important;border:1px solid transparent!important;font:inherit;font-weight:750;font-size:14px!important;letter-spacing:-.03em;line-height:1.25;cursor:pointer}
 html body.cc-site main[data-team] .nav71 button{background:transparent!important}
 html body.cc-site main[data-team] :is(.nav71,.quick71) button:is(:hover,[aria-pressed=true]),html body.cc-site main[data-team] :is(.go71,.custom71 a){background:#07533f!important;color:white!important;border-color:#07533f!important}
-html[data-theme=dark] body.cc-site main[data-team] :is(.nav71,.quick71) button:is(:hover,[aria-pressed=true]),html[data-theme=dark] body.cc-site main[data-team] :is(.go71,.custom71 a){background:#b6f45b!important;color:#0b2b22!important}
+html[data-theme=dark] body.cc-site main[data-team] :is(.nav71,.quick71) button:is(:hover,[aria-pressed=true]),html[data-theme=dark] body.cc-site main[data-team] :is(.go71,.custom71 a){background:var(--cc-gold,#ffc722)!important;color:#0b2b22!important}
 .home71{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin-top:14px;gap:14px}
 .pane71>.sheet71,.pane71>.team43,.pane71>.box{margin:14px 0!important}
 .sheet71,.extraGrid71 details,.pane71>.team43{border:1px solid var(--b71);border-radius:16px;background:var(--c71);padding:clamp(16px,2vw,26px);min-width:0;overflow-wrap:anywhere}

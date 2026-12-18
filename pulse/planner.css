@@ -1,6 +1,6 @@
 /* Shared by MY and the club schedule export tool. */
 #plan,.cal-subscribe{--cal-green:#09634f;--cal-wash:#e5f6ee;--cal-warn:#994511;--cal-amber:#fff0d9;color:var(--cc-fg);font:500 14px/1.5 var(--cc-font,system-ui);letter-spacing:-.025em;word-break:keep-all;text-align:left;min-width:0}
-html[data-theme=dark] :is(#plan,.cal-subscribe){--cal-green:#b8f888;--cal-wash:#1b4035;--cal-warn:#ffce8b;--cal-amber:#482f19}
+html[data-theme=dark] :is(#plan,.cal-subscribe){--cal-green:var(--cc-gold,#ffc722);--cal-wash:#1b4035;--cal-warn:#ffce8b;--cal-amber:#482f19}
 #plan *,#play49 .cal-subscribe *{box-sizing:border-box;min-width:0;max-width:100%}
 #plan .cal-board,#plan details,#play49 .cal-subscribe{border:1px solid var(--cc-line);border-radius:18px;padding:18px;background:var(--cc-card)}
 #plan .cal-top,#plan .cal-links,#plan .cal-tabs,#plan .cal-toolbar,#plan .cal-control,#play49 .cal-subscribe .cal-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px}

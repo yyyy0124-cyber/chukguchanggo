@@ -40,7 +40,8 @@ with sync_playwright() as pw:
                     const links=[...document.querySelectorAll('#main-navigation a[data-nav],#sg-bottomnav a[data-nav]')].filter(a=>a.offsetWidth)
                     const controls=[...links,...document.querySelectorAll('.more42,#gsearch,#cc-head .logo')]
                     return d.scrollWidth<=w+1 && nav.scrollWidth<=nav.clientWidth+1 &&
-                      links.length===10 && new Set(links.map(a=>a.href)).size===10 &&
+                      links.length===5 && new Set(links.map(a=>a.href)).size===5 &&
+                      links.map(a=>a.dataset.nav).join()==='home,matches,players,teams,news' &&
                       controls.every(a=>{
                          const r=a.getBoundingClientRect()
                          return r.width>0&&r.left>=s-1&&r.right<=w-s+1&&r.top>=t-1&&r.bottom<=innerHeight-b+1

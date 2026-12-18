@@ -53,7 +53,7 @@ html body.cc-site #play49{margin:0 auto;padding:18px 16px 110px;width:min(100%,7
 #play49 button{cursor:pointer;transition:background .18s}
 #play49 button:disabled{cursor:default}
 #play49 :is(button[aria-pressed=true],button.primary49){color:#fff;background:#086249;border-color:#086249}
-html[data-theme=dark] #play49 :is(button[aria-pressed=true],button.primary49){background:#cdf666;color:#12362c;border-color:#cdf666}
+html[data-theme=dark] #play49 :is(button[aria-pressed=true],button.primary49){background:var(--cc-gold,#ffc722);color:#12362c;border-color:var(--cc-gold,#ffc722)}
 #play49 :is(input,textarea){display:block;width:100%;font-size:16px}
 #play49 textarea{min-height:105px}
 #play49 .bar49,.more49{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}
@@ -90,8 +90,8 @@ html[data-theme=dark] #play49 :is(button[aria-pressed=true],button.primary49){ba
 #play49 .pitch49 button b{border-radius:50%;background:#ffffff1c;color:white;border:1px dashed #fff;width:34px;line-height:32px;font-size:12px}
 #play49 .pitch49 button span{min-width:0;max-width:100%;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:#073629e6;color:white;font-size:11px;border-radius:4px;padding:3px}
 #play49 .pitch49 button.picked49 b{background:white;color:#11362a;border-style:solid}
-html body.cc-site #play49 .pitch49 button[aria-pressed=true]{background:#caff6d44;border:1px solid #d0fa64}
-#play49 .pitch49 button[aria-pressed=true] b{background:#ceff66;color:#11362a}
+html body.cc-site #play49 .pitch49 button[aria-pressed=true]{background:#caff6d44;border:1px solid var(--cc-gold,#ffc722)}
+#play49 .pitch49 button[aria-pressed=true] b{background:var(--cc-gold,#ffc722);color:#11362a}
 #play49 .pitch49+button{margin:12px 0 0}
 #play49 .pool49{max-height:365px;overflow:auto;display:grid;gap:5px;margin-top:10px}
 #play49 .pool49 button{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;text-align:left;gap:6px}

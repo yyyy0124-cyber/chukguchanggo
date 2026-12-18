@@ -51,7 +51,7 @@ html body.cc-site :is(.action34,#expected34,#install34,#now34)[hidden]{display:n
 #now34 a b{white-space:nowrap}
 .pulse34{font-size:13px;color:var(--cc-sub)}
 .pulse34 b{background:#ac2940;color:white;border-radius:6px;padding:4px 7px;display:inline-block;margin-right:5px}
-html body a.toast34{position:fixed;z-index:999999;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:13px 18px;border-radius:14px;background:#cbfe57;color:#0b2119;box-shadow:0 5px 30px #001d1530;font-size:15px;font-weight:bold}
+html body a.toast34{position:fixed;z-index:999999;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:13px 18px;border-radius:14px;background:var(--cc-gold,#ffc722);color:#0b2119;box-shadow:0 5px 30px #001d1530;font-size:15px;font-weight:bold}
 @media(max-width:480px){html body.cc-site .filters34 button{font-size:13px;padding:8px 10px}#list34 .r34{font-size:12px}#feed34 .filters34{display:grid;grid-template-columns:repeat(3,1fr)}#feed34 .filters34 button{padding:8px 4px}}
 #feed34 #recent-items strong{text-wrap:pretty}
 #feed34 #recent-items strong span{white-space:nowrap}
@@ -77,6 +77,6 @@ html body a.toast34{position:fixed;z-index:999999;bottom:calc(82px + env(safe-ar
 
 .m-row>.xi37,.match26>.xi37,.my-next30 .xi37{display:block;grid-column:1/-1;justify-self:center;width:max-content;margin:0 auto 6px;padding:3px 9px;border-radius:20px;background:#d8fae9;color:#075341;font-size:11px;font-weight:750;font-style:normal;line-height:1.3;white-space:nowrap}
 .my-next30 .xi37{margin:4px 0 0}
-#detail33 .hero33 .link37{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 15px;font-size:13px;font-weight:750;color:#073c30;background:#c3f66c;border-radius:24px}
+#detail33 .hero33 .link37{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 15px;font-size:13px;font-weight:750;color:#073c30;background:var(--cc-gold,#ffc722);border-radius:24px}
 #detail33 .stamp37{display:block;margin:4px 0 12px;color:var(--cc-sub);font-size:12px}
 #detail33 section[id]{scroll-margin-top:145px}

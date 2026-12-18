@@ -9,7 +9,7 @@
 .fx-main{padding:23px 26px;background:radial-gradient(circle at 93% 50%,transparent 58px,#ffffff14 59px 60px,transparent 61px),linear-gradient(90deg,transparent 92.7%,#ffffff10 92.7% 93.1%,transparent 93.1%),linear-gradient(113deg,#0a3528,#145842);align-content:center}
 .fx-board time{font-weight:650;color:#dbefdf;font-size:14px}
 .fx time b{font-size:20px;letter-spacing:-.025em;margin-left:4px;font-weight:820;color:inherit}
-.fx-left{padding:4px 9px;border-radius:6px;font-size:13px;background:#ddf59e;color:#163821;white-space:nowrap}
+.fx-left{padding:4px 9px;border-radius:6px;font-size:13px;background:var(--cc-gold,#ffc722);color:#163821;white-space:nowrap}
 .fx-player{margin:12px 0 4px;justify-content:flex-start;font-size:17px;font-weight:770}
 .fx-main .fx-player{margin-top:15px;font-size:25px;font-weight:850}
 .fx-main .fx-player small{color:#d2ecdc}
@@ -21,7 +21,7 @@
 .fx-after a{padding:10px 0;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-content:center;gap:2px 5px}
 .fx-after a+a{border-top:1px solid #ffffff24}
 .fx-after time,.fx-after time b,.fx-after small{font-size:13px}.fx-after time b{color:#fff}.fx-after small{grid-column:1/-1;color:#bcd8cc}
-.fx-after .fx-recent{color:#def69d;font-size:13px;font-weight:750}
+.fx-after .fx-recent{color:var(--cc-gold,#ffc722);font-size:13px;font-weight:750}
 #sg-home #fx-home{margin:1px 0 14px}
 #sg-home .media-heading .sg-lead{background:var(--card,#fff);color:var(--ink,#123b2b);border:1px solid var(--line,#cedcd4);border-radius:14px;grid-template-columns:1.6fr 1fr}
 #sg-home .sg-lead:before{display:none}
@@ -64,7 +64,7 @@ section.fx #fixture-catalogue a:focus-visible,.fx :focus-visible{outline:3px sol
 #sg-home .media-heading #fx-home .fx-board a{color:inherit;font-size:inherit;font-weight:inherit}
 #sg-home .media-heading #fx-home .fx-head a{font-size:14px}
 #sg-home .media-heading #fx-home .fx-after a{width:100%;font-size:15px}
-#sg-home .media-heading #fx-home .fx-after a.fx-recent{font-size:13px;color:#def69d;font-weight:700}
+#sg-home .media-heading #fx-home .fx-after a.fx-recent{font-size:13px;color:var(--cc-gold,#ffc722);font-weight:700}
 #sg-home .media-heading #fx-home .fx-main .fx-player a{font-size:24px;font-weight:830}
 #sg-home .media-heading #fx-home .fx-tv a{font-size:13px;text-decoration:underline!important}
 #sg-home .media-heading #fx-home .fx-main .fx-player small a{font-size:13px}

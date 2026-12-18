@@ -23,7 +23,7 @@
   const names = {
     "ho-jae lee":"이호재","hyun-ju lee":"이현주","hwang ui-jo":"황의조","lee seung-joon":"이승준",
     "lee tae-seok":"이태석","lee kang-hee":"이강희","sang-bin jeong":"정상빈","kee-hee kim":"김기희",
-    "jeong woo-yeong":"정우영","kim ji-soo":"김지수","hyeok-kyu kwon":"권혁규","evanilson":"에바니우송",
+    "jeong woo-yeong":"정우영","kim ji-soo":"김지수","hyeok-kyu kwon":"권혁규","kwon hyeok-kyu":"권혁규","evanilson":"에바니우송",
     "nicolas jackson":"니콜라 잭슨","oli mcburnie":"올리 맥버니","thierno barry":"티에르노 배리","bruno fernandes":"브루누 페르난데스",
     "dominic calvert-lewin":"도미닉 칼버트루인","patrik schick":"파트리크 시크","niclas füllkrug":"니클라스 퓔크루크","antonio nusa":"안토니오 누사",
     "michael olise":"마이클 올리세","younes ebnoutalib":"유네스 에브누탈리브","fabian rieder":"파비안 리더","raphinha":"하피냐",

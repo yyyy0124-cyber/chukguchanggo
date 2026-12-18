@@ -2,7 +2,7 @@ body{background:#f2f6f4}
 header a:before{background:#087258;box-shadow:7px 0 #95cc46}
 .intro{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#092820,#095345);padding-block:28px}
 .intro:after{content:"";position:absolute;z-index:-1;right:-56px;bottom:-99px;width:242px;height:242px;border-radius:100%;border:2px solid #ffffff1a;box-shadow:0 0 0 31px #c0ff5514,0 0 0 67px #a7ff400a}
-.intro span,.intro a{color:#d1ff71}
+.intro span,.intro a{color:var(--cc-gold,#ffc722)}
 .intro h1{margin:8px 0;color:white}
 .intro p{font-size:15px}
 main .links{gap:8px;margin:15px 0 8px}
@@ -22,7 +22,7 @@ main .box:first-of-type{margin-top:0}
 .fixture strong{font-size:18px}
 .fixture i{font:italic 700 14px system-ui;color:#0c7754}
 .fixture a,.brief a{color:#075945;text-underline-offset:3px}
-.record{font-size:20px;letter-spacing:-.05em;font-weight:800;margin:12px 0 8px;background:#0b392e;border-radius:12px;padding:14px 17px;color:#ccff65}
+.record{font-size:20px;letter-spacing:-.05em;font-weight:800;margin:12px 0 8px;background:#0b392e;border-radius:12px;padding:14px 17px;color:var(--cc-gold,#ffc722)}
 .record span{color:white;font-size:15px;letter-spacing:-.025em}
 .brief{background:#eff6f0;padding:15px;border-radius:12px;font-size:14px}
 .brief b{display:block;color:#096249}.brief a{white-space:nowrap}
@@ -65,7 +65,7 @@ html body.cc-site .intro .club-record30 span:first-child b{color:var(--cc-lime)}
 .club-head30,.saved30{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;justify-content:space-between;width:100%}
 html body.cc-site main[data-team]>.intro a.club-source30{color:#d9f0e8;font-size:12px}
 html body.cc-site button.follow30{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #ffffff55;color:#fff;background:#103c33;border-radius:12px;padding:7px 13px;font:700 14px var(--cc-font);cursor:pointer}
-html body.cc-site button.follow30[aria-pressed=true]{color:#123112;background:#ccff61}
+html body.cc-site button.follow30[aria-pressed=true]{color:#123112;background:var(--cc-gold,#ffc722)}
 html body.cc-site .follow30.mini30{position:absolute;right:6px;top:6px;min-width:42px;padding:0;font-size:22px;color:var(--cc-key);background:var(--cc-soft);border-color:var(--cc-line)}
 .club-tile30{position:relative;min-width:0}
 body.cc-site .directory .club-tile30 a{height:100%;gap:5px;justify-content:flex-start;word-break:keep-all;overflow-wrap:anywhere}

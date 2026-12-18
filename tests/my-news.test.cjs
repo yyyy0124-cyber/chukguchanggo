@@ -14,6 +14,10 @@ test('MY selections match canonical Korean names, alternate club spellings and r
  assert.ok(r.follows(rennes,'렌과 경기'))
  assert.equal(r.interests([],['__proto__'],roster).length,0)
 })
+test('Kwon Hyeok-Kyu is recognized in both roster name orders',()=>{
+ const [kwon]=r.interests(['1085809'],[],{})
+ for(const name of ['Hyeok-Kyu Kwon','Kwon Hyeok-Kyu'])assert.ok(r.follows(kwon,name+' 선발'))
+})
 test('Every currently selectable player can be used with the news filter',()=>{
  const players=[...require('../players/overseas.json').players,...require('../players/atlas/pool.json').players.filter(p=>p.kr)]
  const stars=r.interests(players.map(p=>p.id),[],{})

@@ -14,6 +14,8 @@
  const fresh=r=>Date.parse(r.checked)<=Date.now()+60000&&Date.now()-Date.parse(r.checked)<5*60000
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const translations=new Map(Object.entries({
+  'Taça de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
+  'Hajduk Split':'하이두크 스플리트','Trabzonspor':'트라브존스포르',
   'Gaziantep FK':'가지안테프','Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Estrela da Amadora':'에스트렐라 아마도라','Championship':'EFL 챔피언십','West Bromwich Albion':'웨스트브로미치','First Division A':'벨기에 프로리그','Charlton Athletic':'찰턴 애슬레틱','League Cup':'리그컵','Hibernian':'히버니언','Portsmouth':'포츠머스','DBU Pokalen':'덴마크컵','FC København':'FC 코펜하겐','FC Zürich':'FC 취리히','Super League':'슈퍼리그','Casa Pia AC':'카사 피아','2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Hertha BSC':'헤르타 베를린','Samsunspor':'삼순스포르','Würzburger Kickers':'뷔르츠부르크','Bangkapi FC':'방카피 FC','Thai League':'태국 리그','Buriram United':'부리람 유나이티드','Chonburi FC':'촌부리 FC','Sisaket United':'시사껫 유나이티드','Nakhon Phanom United':'나콘파놈 유나이티드','Lamphun Warrior':'람푼 워리어','J. League 3':'J3리그','FC Osaka':'FC 오사카','Zweigen Kanazawa':'츠에겐 가나자와','Ehime FC':'에히메 FC','Thespa Gunma':'더스파 군마','Eintracht Braunschweig':'브라운슈바이크'
  }))
  const ko=v=>translations.get(v)||window.ccKo44?.(v)||v
@@ -435,7 +437,7 @@
   const focus=[...on,...urgent,...next.filter(([,r])=>r.l),...(nextCup?[nextCup]:[]),...todayKR,...(latest?[latest]:[]),
     ...next.filter(([,r])=>priority(r)===0),...korean,...next,...delayed,...recent]
   const unique=[...new Map(focus).entries()]
-  return {on,next,recent,waiting:delayed,korean,unique}
+  return {on,next,recent,waiting:delayed,korean,unique,nextCup}
  }
  function card([k,r]){
   const a=node('a','tile38')
@@ -484,9 +486,95 @@
   if(expanded)show(index,true)
   place.append(body,more)
  }
+ // Reuse the same KST dates, deduplication and freshness checks as the live rail.
+ let offset91=0
+ function dateStrip(entries){
+  const region=$('#ticker91')
+  if(!region)return
+  const date=new Date(today()+'T00:00:00Z')
+  date.setUTCDate(date.getUTCDate()+offset91)
+  const iso=date.toISOString().slice(0,10)
+  const games=entries.filter(([,r])=>r.t.startsWith(iso))
+  const signature=JSON.stringify([iso,games.map(([k,r])=>[k,r.names,r.league,r.t,status(r),score(r),penalties(r),r.kr,r.scheduled,live(r)||waiting(r)?stamp(r):null])])
+  if(region.dataset.date===iso&&region._signature===signature)return
+  const old=region.querySelector('.tickets91')
+  const pos=region.dataset.date===iso&&old?old.scrollLeft:0
+  const focused=region.contains(document.activeElement)?document.activeElement:null
+  region.dataset.date=iso
+  region._signature=signature
+  const day=node('div','day91'),dateLink=node('a','',offset91?'주요 경기':'오늘의 경기')
+  dateLink.href='/live/'
+  if(window.ccIcon42)dateLink.prepend(window.ccIcon42('matches',16))
+  const controls=node('div','date91')
+  const change=by=>{
+   const b=node('button','',by<0?'‹':'›')
+   b.type='button';b.dataset.by=by
+   b.setAttribute('aria-label',by<0?'이전 날짜':'다음 날짜')
+   b.disabled=Math.abs(offset91+by)>2
+   b.onclick=()=>{offset91+=by;dateStrip(shortlist().unique)}
+   return b
+  }
+  const label=node('time','',iso.slice(5).replace('-','.')+' ('+'일월화수목금토'[date.getUTCDay()]+')')
+  label.dateTime=iso
+  label.setAttribute('aria-live','polite')
+  controls.append(change(-1),label,change(1))
+  day.append(dateLink,controls)
+  const rail=node('div','tickets91')
+  for(const game of games){
+   const r=game[1],link=card(game)
+   const badge=link.querySelector('.head38 b')
+   badge.textContent=badge.textContent.split(' · ').slice(1).join(' · ')
+   if(r.state==='pre')badge.textContent=r.t.slice(11,16)+' '+badge.textContent
+   const total=link.querySelector('.teams38 strong')
+   if(r.score.length)total.replaceChildren(...r.score.map(n=>node('span','',n)))
+   else total.remove()
+   link.querySelector('.who38')?.remove()
+   if(r.state==='post')link.querySelector('.stale44')?.remove()
+   const shortNames={'하이두크 스플리트':'하이두크','츠르베나 즈베즈다':'즈베즈다','플리트우드 타운':'플리트우드'}
+   for(const side of link.querySelectorAll('.side38')){
+    const name=side.lastChild.textContent
+    const label=node('span','',shortNames[name]||name)
+    label.title=name
+    side.lastChild.replaceWith(label)
+   }
+   rail.append(link)
+  }
+  if(!games.length){
+   const empty=node('a','empty91','표시할 주요 경기가 없습니다. 전체 일정 보기 ›')
+   empty.href='/live/'
+   rail.append(empty)
+  }
+  // Mouse users can page through fixtures without a horizontal wheel.
+  const lane=node('div','lane91')
+  const step=dir=>{
+   const b=node('button','page91',dir<0?'‹':'›')
+   b.type='button'
+   b.setAttribute('aria-label',dir<0?'앞 경기 보기':'뒤 경기 보기')
+   b.onclick=()=>rail.scrollBy({left:dir*rail.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   return b
+  }
+  const prev=step(-1),next=step(1)
+  const edges=()=>{
+   prev.hidden=rail.scrollLeft<1
+   next.hidden=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<2
+  }
+  rail.onscroll=edges
+  lane.onpointerenter=edges
+  lane.addEventListener('focusin',edges)
+  lane.append(rail,prev,next)
+  region.replaceChildren(day,lane)
+  region.hidden=false
+  rail.scrollLeft=pos
+  edges()
+  if(focused){
+   const target=[...region.querySelectorAll('a,button:enabled')].find(el=>focused.href?el.href===focused.href:el.getAttribute('aria-label')===focused.getAttribute('aria-label')&&!el.hidden)
+   ;(target||dateLink).focus({preventScroll:true})
+  }
+ }
  function lists(){
   for(const row of document.querySelectorAll('[data-day-cup]'))cup(row)
-  const {on,next,recent,waiting,korean,unique}=shortlist()
+  const {on,next,recent,waiting,korean,unique,nextCup}=shortlist()
+  dateStrip(unique)
   if(!unique.length&&!focusPlayers.length){
    for(const id of ['#top38','#board38','#korean38'])$(id)?.remove()
    return
@@ -499,16 +587,26 @@
    }
    const pinned=[...on,...waiting,...next,...recent].filter(([,r])=>favorite(r))
    pinned.push(...later(pinned))
-   const picks=[...new Map([...pinned,...unique])].slice(0,3)
+   const upcoming=!on.length&&!pinned.length&&!waiting.length&&next.length>=4
+   let picks
+   if(upcoming){
+    // Show different competitions and overseas players in the next 24 hours.
+    const near=next.filter(([,r])=>mins(r)>=-1440)
+    const leagues=new Map()
+    for(const game of near)if(!leagues.has(game[1].league))leagues.set(game[1].league,game)
+    const korea=near.find(([,r])=>r.kr.length)
+    const priority=[nextCup,korea,...near.filter(([,r])=>r.l),...leagues.values(),...next].filter(Boolean)
+    picks=[...new Map(priority)].slice(0,4).sort((a,b)=>a[1].t.localeCompare(b[1].t))
+   }else picks=[...new Map([...pinned,...unique])].slice(0,3)
    if(!picks.length){top.remove();$('#board38')?.remove();$('#korean38')?.remove();return}
    if(picks.length===3&&!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length&&!live(picks[2][1])&&!waiting.length)picks[2]=korean[0]
    const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+penalties(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
    if(signature!==top._key){
     top._key=signature
-    const heading=node('div','head38'),go=node('a','jump38','실시간 경기 →')
+    const heading=node('div','head38'),go=node('a','jump38',upcoming?'일정 보기 ›':'실시간 경기 ›')
     go.href='/live/'
     if(!on.length&&!pinned.length&&window.ccIcon42)heading.append(window.ccIcon42('live'))
-    heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':'주요 경기 · 해외파'),go)
+    heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':upcoming?'다가오는 경기':'주요 경기 · 해외파'),go)
     const strip=node('div','rail38')
     strip.append(...picks.filter(Boolean).map(card))
     const pager=node('div','dots38')

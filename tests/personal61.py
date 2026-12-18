@@ -90,9 +90,9 @@ with sync_playwright() as pw:
     for w in [320,375,390,600,768,1366]:
         p.set_viewport_size({'width':w,'height':812})
         assert p.evaluate('''()=>{
-            const top=document.querySelector('#main-navigation').getBoundingClientRect().top
+            const edge=document.querySelector('#main-navigation').getBoundingClientRect().right
             return document.documentElement.scrollWidth<=innerWidth &&
-                ['#gsearch','#settings-toggle'].every(s=>document.querySelector(s).getBoundingClientRect().bottom<=top)
+                ['#gsearch','#settings-toggle'].every(s=>document.querySelector(s).getBoundingClientRect().left>=edge-1)
         }'''),w
     p.set_viewport_size({'width':375,'height':812})
     scope.select_option('only')

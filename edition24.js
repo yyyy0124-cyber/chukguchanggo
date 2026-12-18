@@ -137,7 +137,7 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)scores()})
   let players,photos
   const panel=document.getElementById('focus24')
-  let season=false
+  let mode=0
   if(panel?.getAttribute('aria-busy')==='true'){
     setTimeout(()=>panel.removeAttribute('aria-busy'),11000)
   }
@@ -147,30 +147,43 @@
     const modes=elem('div','switch42')
     const track=elem('div','faces42')
     function render(){
-      for(const [i,b] of [...modes.children].entries())b.setAttribute('aria-pressed',String(i===Number(season)))
+      for(const [i,b] of [...modes.children].entries())b.setAttribute('aria-pressed',String(i===mode))
+      const season=mode===2
       const rows=players.map(p=>{
         const g=p.latest||p.form?.games?.[0]
         const rating=p.latest?window.ccMatchReview(p.latest).rating:g?.rating
-        const value=season?(Number.isInteger(p.goals)&&Number.isInteger(p.assists)?p.goals+p.assists:null):rating
-        return {p,g,value}
-      }).filter(x=>Number.isFinite(x.value)&& (season||x.g?.date))
-      rows.sort((a,b)=>(season?0:b.g.date.localeCompare(a.g.date))||b.value-a.value||b.p.goals-a.p.goals)
+        const points=Number.isInteger(p.goals)&&Number.isInteger(p.assists)?p.goals+p.assists:null
+        const value=season?points:rating
+        const played=Number(g?.minutes??p.form?.games?.[0]?.minutes??g?.status?.match(/(\d+)분/)?.[1]??0)
+        return {p,g,value,played}
+      }).filter(x=>mode===0?x.g?.date&&x.played>0:Number.isFinite(x.value)&&(season||x.g?.date))
+      rows.sort((a,b)=>(season?0:b.g.date.localeCompare(a.g.date))||
+        (mode===0?b.played-a.played:0)||(b.value||0)-(a.value||0)||b.p.goals-a.p.goals)
       track.replaceChildren()
-      for(const {p,g,value} of rows.slice(0,5)){
+      for(const {p,g,value} of rows.slice(0,mode===0?4:5)){
         const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','person42')
         const face=photos.portrait(p.id)||elem('span','initial42',p.name.slice(-2))
         const line=elem('div','name42')
-        const badge=elem('b','number42',season?value+'P':value.toFixed(1))
-        badge.setAttribute('aria-label',season?'공격포인트 '+value:'풋몹 평점 '+value.toFixed(1))
-        line.append(elem('strong','',p.name),badge)
-        a.append(face,line,elem('small','',season?p.club+' · '+p.goals+'골 '+p.assists+'도움':g.date.slice(5).replace('-','.')+' · '+g.opponent+'전'))
+        line.append(elem('strong','',p.name),elem('small','',season?p.club:g.opponent+'전'))
+        const stats=elem('div','form91')
+        const status=season?p.goals+'골 · '+p.assists+'도움':g.status||g.minutes+'분'
+        stats.append(elem('strong','',status))
+        const sub=elem('small','',season?'리그 ':g.date.slice(5).replace('-','.'))
+        if(Number.isFinite(value)){
+          const badge=elem('b','number42',season?value+'P':'평점 '+value.toFixed(1))
+          badge.setAttribute('aria-label',season?'공격포인트 '+value:'풋몹 평점 '+value.toFixed(1))
+          sub.append(badge)
+        }
+        stats.append(sub)
+        a.append(face,line,stats)
         track.append(a)
       }
+      if(!track.childElementCount)track.append(elem('p','','표시할 기록이 없습니다.'))
       track.scrollLeft=0
     }
-    for(const [i,label] of ['최근 평점','리그 공격포인트'].entries()){
+    for(const [i,label] of ['최근 출전','최근 평점','리그 공격포인트'].entries()){
       const b=elem('button','',label)
-      b.type='button';b.onclick=()=>{season=!!i;render()};modes.append(b)
+      b.type='button';b.onclick=()=>{mode=i;render()};modes.append(b)
     }
     heading.append(elem('h2','','해외파 포커스'),modes,link('/players/korean/','','전체 보기 ›'))
     render()

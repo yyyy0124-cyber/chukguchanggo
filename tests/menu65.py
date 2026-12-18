@@ -40,7 +40,7 @@ with sync_playwright() as pw:
                 bad.map(a=>a.innerText),nav.scrollWidth<=nav.clientWidth+1,
                 document.documentElement.scrollWidth<=innerWidth]
         }""")
-        assert info==([5,5] if w<=760 else [10,0])+[10,[],True,True],(p.url,w,info)
+        assert info==([0,5] if w<=760 else [5,0])+[5,[],True,True],(p.url,w,info)
     def directory(current):
         p.click('.more42')
         p.wait_for_selector('#directory65[open]')

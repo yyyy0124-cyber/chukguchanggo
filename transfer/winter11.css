@@ -1,7 +1,7 @@
 #transferDesk8[data-mode=winter]{font-variant-numeric:tabular-nums}
 #transferDesk8 .focus11{display:grid;gap:3px;border-left:1px solid #ffffff50;padding:0 10px 0 30px;min-width:300px}
 #transferDesk8 .focus11 small{color:#def4e9;font-size:14px}
-#transferDesk8 .focus11 strong{color:#dcff96;font-size:clamp(24px,3.4vw,34px);letter-spacing:-.03em;line-height:1.25;font-weight:820}
+#transferDesk8 .focus11 strong{color:var(--cc-gold,#ffc722);font-size:clamp(24px,3.4vw,34px);letter-spacing:-.03em;line-height:1.25;font-weight:820}
 #transferDesk8 .focus11 span{font-size:14px;color:#f0f9f6}
 #transferDesk8 :is(.title11,.top11,.info11,.controls11,.tabs11){display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 #transferDesk8 .title11{margin:22px 0 12px}
@@ -22,7 +22,7 @@
 #transferDesk8 .controls11{gap:10px;margin-top:14px}
 #transferDesk8 .tabs11{gap:6px}
 #transferDesk8 .controls11 select{font-size:16px;min-width:210px}
-#transferDesk8 :is(.tabs11,.title11) button[aria-pressed=true]{color:#dcff92;background:#114c40;border-color:#498274}
+#transferDesk8 :is(.tabs11,.title11) button[aria-pressed=true]{color:var(--cc-gold,#ffc722);background:#114c40;border-color:#498274}
 #transferDesk8 .route11{font-size:15px;color:var(--cc-key)}
 #transferDesk8 .feed11{scroll-margin-top:125px}
 #transferDesk8 .feed11 .title11{padding-top:18px;border-top:1px solid var(--cc-line)}
@@ -48,6 +48,6 @@
  #transferDesk8 .title11 h2{font-size:18px}
  #transferDesk8 .title11 button{font-size:13px}
 }
-#transferDesk8 button.jump11{margin-top:12px;background:#ffffff12;border:1px solid #ffffff55;border-radius:9px;color:#dcff96;min-height:36px;font-size:14px;padding:7px 12px}
+#transferDesk8 button.jump11{margin-top:12px;background:#ffffff12;border:1px solid #ffffff55;border-radius:9px;color:var(--cc-gold,#ffc722);min-height:36px;font-size:14px;padding:7px 12px}
 #transferDesk8 button.jump11:hover{background:#ffffff26}
-#transferDesk8 button.jump11:focus-visible{outline-color:#dcff96}
+#transferDesk8 button.jump11:focus-visible{outline-color:var(--cc-gold,#ffc722)}

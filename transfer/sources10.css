@@ -9,7 +9,7 @@
 #transferDesk8 .switch10{border-top:1px solid var(--cc-line);padding-top:14px}
 #transferDesk8 .switch10 button:last-child{margin-left:auto}
 #transferDesk8 :is(.picks10,.who10,.saved10) button{font-size:13px;min-height:34px;color:var(--cc-key);background:var(--cc-soft);padding:5px 10px;border-radius:8px}
-#transferDesk8 .controls10 button[aria-pressed=true]{background:#144d40;color:#d7ff89;border-color:#498274}
+#transferDesk8 .controls10 button[aria-pressed=true]{background:#144d40;color:var(--cc-gold,#ffc722);border-color:#498274}
 #transferDesk8 .saved10{font-size:14px}
 #transferDesk8 .notice10{font-size:14px;color:var(--cc-key)}
 #transferDesk8 .overview10{justify-content:space-between;margin:26px 0 8px}

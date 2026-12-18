@@ -38,7 +38,7 @@ with sync_playwright() as pw:
             const rect=s=>document.querySelector(s).getBoundingClientRect()
             const nav=rect('#main-navigation'),footer=rect('#sg-bottomnav'),issues=[]
             if(document.documentElement.scrollWidth>innerWidth)issues.push('overflow')
-            if(scrollY===0&&rect('#gsearch').bottom>nav.top)issues.push('search overlap')
+            if(scrollY===0&&rect('#gsearch').left<nav.right-1)issues.push('search overlap')
             if(footer.bottom>innerHeight+1||footer.height<44)issues.push('bottom bar')
             const targets='#sg-bottomnav a,#main-navigation .more42,#cc-head :is(#cfg-btn,#settings-toggle),.menu42[open] :is(a,button),#slide42 button,.dots38 button,#my-home .my-bar button,.switch42 button,.day38 .bar38 button,.cc-related a,.filters34 button,.switch39 button,.tools39 button,.fx-controls button,#topics50 button'
             for(const b of document.querySelectorAll(targets)){

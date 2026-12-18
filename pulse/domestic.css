@@ -24,7 +24,7 @@
 #domesticCups .cupTie>div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
 #domesticCups .cupTie b{white-space:nowrap}
 #domesticCups .cupWon{font-weight:850}
-#domesticCups .cupWon b{background:#cbf77c;color:#11382b;padding:1px 7px;border-radius:6px}
+#domesticCups .cupWon b{background:var(--cc-gold,#ffc722);color:#11382b;padding:1px 7px;border-radius:6px}
 #domesticCups .cupAdvance{display:block;font-size:12px;font-weight:700;text-align:right;padding:0 8px 12px}
 #domesticCups .cupSteps button{min-height:36px;flex:1;white-space:nowrap}
 #domesticCups .cupArchive{padding:18px;margin:12px 0}
