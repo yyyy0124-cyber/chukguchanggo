@@ -475,7 +475,8 @@ def fetch(k,g,players,previous,now=None):
         raise ValueError('Unexpected match URL')
     now=now or datetime.now(KST)
     url=g[4]
-    if 0<=(now-moment(g[0])).total_seconds()<=18000 and (previous or {}).get('state')!='post':
+    # The plain pre-match page can still serve predicted XIs after publication.
+    if -7200<=(now-moment(g[0])).total_seconds()<=18000 and (previous or {}).get('state')!='post':
         url=url.split('#')[0]+'?live='+str(int(now.timestamp()//60))+'#'+k
     try:
         data=page(url,'m'+k)

@@ -46,7 +46,19 @@ def reconcile(rows,old,now):
     """ID, not date, identifies a fixture. A missing row cannot prove cancellation."""
     events={}; history=old.get('history',[])[:]
     before=old.get('events',{})
+    # A player-only placeholder can acquire a provider ID on the next refresh.
+    # Require an exact kickoff, club, competition and ordered home/away title.
+    def player_key(row):
+        if not row[2] and len(row[0])==16 and row[6].startswith('/match/?player='):
+            return row[0],row[1],row[3],row[5]
+    known={player_key(row):mid for mid,row in {**before,**rows}.items()
+           if mid.isdigit() and player_key(row) and row[4] in ('','pending')}
+    for mid,row in list(rows.items()):
+        if mid.startswith('p') and row[4]=='' and player_key(row) in known:
+            rows.setdefault(known[player_key(row)],rows.pop(mid))
     for mid,prev in before.items():
+        if mid.startswith('p') and prev[4] in ('','pending') and player_key(prev) in known:
+            continue
         if mid not in rows and prev[0][:10]>=(now.date()-dt.timedelta(days=30)).isoformat():
             rows[mid]=prev[:7]
             if not prev[4] and prev[0]>now.isoformat()[:16]:

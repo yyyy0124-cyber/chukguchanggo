@@ -23,6 +23,23 @@ class Fixtures(unittest.TestCase):
         after,h=reconcile({},{'events':old},self.now)
         self.assertEqual(after['123'][4],'pending')
         self.assertEqual(h[0][2],'')
+    def test_wien_provider_id_replaces_placeholder(self):
+        temp='pd5b523883d62349452'
+        row=['2027-01-23T03:30','10011','','오스트리아 분데스리가','',
+             '아우스트리아 빈 vs 그라처 AK','/match/?player=1107251&date=2027-01-23']
+        old,_=reconcile({temp:row},{},self.now)
+        pending,h=reconcile({},{'events':old},self.now)
+        before={'events':pending,'history':h}
+        result,h=reconcile({'5846048':row},before,self.now)
+        self.assertEqual(list(result),['5846048'])
+        self.assertFalse(h)
+        self.assertEqual(calendar('빈',result.items()).count(b'BEGIN:VEVENT'),1)
+        for i in (0,1,3,5):
+            other=row.copy()
+            other[i]+='x'
+            self.assertIn(temp,reconcile({'5846048':other},before,self.now)[0])
+        self.assertEqual(reconcile({temp:row},{'events':result},self.now)[0],result)
+
     def test_output(self):
         old,h=reconcile({'123':self.row},{},self.now)
         data=calendar('축구창고'*20,old.items())
