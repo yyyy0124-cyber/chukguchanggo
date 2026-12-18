@@ -4,12 +4,59 @@ import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
 import json, math, os, re, sys, time
-from lineups import CUPS, TEAM_IDS, TARGET, fixtures, extract, moment, reviewed_j1
+from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
 from update_leagues import CODES, KST, compact, page, stamp
 
 SIDES = ('homeTeam','awayTeam')
 def read(path):
     return json.loads(Path(path).read_text())
+
+DOMESTIC = {'132':'잉글랜드 FA컵','133':'잉글랜드 리그컵','138':'스페인 국왕컵',
+            '209':'독일 DFB 포칼','141':'코파 이탈리아','134':'프랑스컵','9551':'코리아컵'}
+
+def domestic_fixtures(data, translations):
+    """Use the same published cup schedule as the home strip and match centre."""
+    for code,league in DOMESTIC.items():
+        book=data.get(code,{})
+        teams=book.get('teams',{})
+        for row in book.get('games',[]):
+            if len(row)!=7:continue
+            t,a,b,score,key,_,path=row
+            if key in book.get('interruptions',{}) or a==b or a not in teams or b not in teams:continue
+            if not key.isdigit() or not re.fullmatch(r'/matches/[a-zA-Z0-9/-]+#'+key,path):continue
+            if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d',t):continue
+            if score and not re.fullmatch(r'\d{1,2}-\d{1,2}',score):continue
+            names=[translations.get(n,n) for n in (teams[a][0],teams[b][0])]
+            yield key,(t,a,b,'x'+code,path,score,names,league)
+
+def fixtures():
+    games=season_fixtures()
+    for key,g in domestic_fixtures(read('teams/data41/domestic.json'),read('teams/cup-names.json')):
+        games.setdefault(key,g)
+    return games
+
+def changes(before, after, at, retry=None):
+    """Record observations, never infer a wall-clock goal time from a match minute."""
+    log=list(before.get('observations',[]))
+    gap=age(datetime.fromisoformat(at),before.get('checked'))
+    def add(kind, minute='', detail=''):
+        entry=[at,kind,str(minute),str(detail),round(gap) if before.get('checked') and 0<=gap<=300 else None]
+        if not log or log[-1]!=entry:log.append(entry)
+    if retry and not after.get('lastAttempt'):add('재시도 성공','',retry)
+    if after.get('clockDelayed') and not before.get('clockDelayed'):add('시계 지연')
+    elif before.get('clockDelayed') and not after.get('clockDelayed'):add('시계 복구')
+    if after.get('l') and not before.get('l'):add('선발 확인')
+    if after['state']=='in' and before.get('state')!='in':add('진행 확인',after.get('clock',''))
+    if before.get('state')!='post':
+        seen={tuple(e[:6]) for e in before.get('events',[])}
+        for e in after.get('events',[]):
+            if e[3] not in ('득점','자책골','PK 득점','교체','퇴장','경고 누적 퇴장') or tuple(e[:6]) in seen:continue
+            minute=str(e[0])+('+'+str(e[1]) if e[1] else '')+'′'
+            add(e[3],minute,' → '.join(str(p) for p in reversed(e[4:6]) if p) if e[3]=='교체' else e[4] or '')
+    if after['state']=='post' and before.get('state')!='post':add('종료 확인')
+    if after['state']=='post' and before.get('state')=='post' and not before.get('finalChecked') and not after.get('lastAttempt'):
+        add('최종 점수 재확인')
+    return log[-40:]
 
 def roster():
     ids = read('_editorial/korean_ids.json')
@@ -521,6 +568,7 @@ def audit(now,games,result,fail,players,due,errors):
     return report
 
 def run(now=None,only=None,supplement=None):
+    started=time.monotonic()
     now=now or datetime.now(KST)
     at=now.isoformat(timespec='minutes')
     games=fixtures()
@@ -533,7 +581,7 @@ def run(now=None,only=None,supplement=None):
     form={k:v for k,v in meta.get('form',{}).items() if k in players}
     for k,r in list(old.items()):
         if not k.isdigit():continue
-        if r['c'].startswith('x') and not clubs.intersection([r['a'],r['b']]):del old[k];continue
+        if r['c'].startswith('x') and k not in games and not clubs.intersection([r['a'],r['b']]):del old[k];continue
         r['kr']=[x for x in r['kr'] if x[1] in players]
         for x in r['kr']:
             if x[5]=='교체 미출전':x[5]='벤치 미출전'
@@ -593,7 +641,12 @@ def run(now=None,only=None,supplement=None):
         if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
         else:prev=None
         if only is not None and prev:
-            if prev.get('state')=='post' or not refresh_due(now,g,prev):continue
+            if prev.get('state')=='post':
+                if prev.get('finalChecked') or age(now,prev.get('checked'))<5:continue
+            elif not refresh_due(now,g,prev):continue
+        # Large cup rounds need live coverage, not a burst of historical requests.
+        if g[3].removeprefix('x') in DOMESTIC and not clubs.intersection(g[1:3]):
+            if delta < -120 or (delta>300 and not prev):continue
         if not -4320<=delta<=5760:continue
         if not prev and delta>4320:continue
         elapsed=age(now,(prev or {}).get('checked') or (prev or {}).get('at'))
@@ -601,7 +654,7 @@ def run(now=None,only=None,supplement=None):
             # Revisit a recent ambiguous appearance once, including records from the old validator.
             repair=not any(verified_sides(prev)) and not prev.get('xiRechecked') and any(
                 x[5] in ('출전','출전 미확인') for x in prev.get('kr',[]))
-            interval=final_interval(prev,delta)
+            interval=5 if not prev.get('finalChecked') and delta<=300 else final_interval(prev,delta)
             if interval is None or (elapsed<interval and not repair):continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
@@ -610,7 +663,10 @@ def run(now=None,only=None,supplement=None):
         due[k]=g
     def load(k,g):
         for attempt in range(2):
-            try:return fetch(k,g,players,result.get(k),now)
+            try:
+                data=fetch(k,g,players,result.get(k),now)
+                observed=now+timedelta(seconds=time.monotonic()-started)
+                return data,observed.isoformat(timespec='seconds')
             except Exception:
                 if attempt:raise
                 time.sleep(1)
@@ -618,7 +674,7 @@ def run(now=None,only=None,supplement=None):
         tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due)}
         for k,task in tasks.items():
             try:
-                r=task.result()
+                r,observed=task.result()
                 if not r:
                     result.pop(k,None);continue
                 g=due[k];label(g,r)
@@ -646,6 +702,10 @@ def run(now=None,only=None,supplement=None):
                         r['finishedAt']=previous['finishedAt']
                     elif previous.get('state')!='post' and 0<=delta<=300:
                         r['finishedAt']=at
+                if r['state']=='post' and previous.get('state')=='post' and not r.get('lastAttempt'):
+                    r['finalChecked']=previous.get('finalChecked') or at
+                history=changes(previous,r,observed,retry.get(k))
+                if history:r['observations']=history
                 result[k]=dict(r,checked=previous.get('checked',at) if r.get('lastAttempt') else at)
             except Exception as exc:
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at

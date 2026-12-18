@@ -48,3 +48,12 @@ test('extra competitions, mismatched kickoff and audit flags are not lost',()=>{
  assert.ok(report(q,{1:game(),_meta:meta},{a:{games:[['2026-12-16T19:15',1,2,'',1]]}},now).missing.length)
  assert.ok(report({...q,flags:[['점수','1']]},{1:game(),_meta:meta},{},now).reasons.length)
 })
+test('early cup matches set the next kickoff and enter the watch list two hours before kickoff',()=>{
+ const watch=Date.parse('2026-12-19T00:00:00+09:00')
+ const feed={1:{...game(0,'pre'),t:'2026-12-19T02:30'},_meta:meta}
+ const book={'134':{games:['2','3','4','5'].map(id=>['2026-12-19T02:00','a','b','',id]),interruptions:{5:true}}}
+ assert.equal(report(q,feed,book,watch-1).missing.length,0)
+ const state=report(q,feed,book,watch)
+ assert.equal(state.next,watch+120*60000)
+ assert.equal(state.missing.join(','),'2,3,4')
+})

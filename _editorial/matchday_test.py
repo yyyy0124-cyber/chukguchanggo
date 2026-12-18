@@ -2,6 +2,26 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_cup_schedule_and_event_recovery(self):
+        import matchday as m, match_window as w
+        t='2030-05-02T02:00'
+        rows=[[t,'1','2','',key,'1','/matches/nice-vs-toulouse/abc#'+key] for key in ['40','41','42']]
+        rows[-1][-1]='/matches/nice-vs-toulouse/abc#400'
+        book={'134':dict(teams={'1':['Nice'],'2':['Toulouse']},games=rows,interruptions={'41':['cancelled']})}
+        games=dict(m.domestic_fixtures(book,{'Nice':'니스'}))
+        self.assertEqual(list(games),['40'])
+        self.assertEqual(games['40'][3],'x134')
+        self.assertEqual(games['40'][6][0],'니스')
+        self.assertEqual(w.check(m.moment('2030-05-02T00:00'),games,{},'backup'),'collect')
+        self.assertEqual(w.check(m.moment('2030-05-01T23:59'),games,{},'backup'),'closed')
+        at='2030-05-02T02:30+09:00'
+        prev=dict(state='in',clockDelayed=True,checked='2030-05-02T02:26+09:00')
+        new=dict(state='in',events=[[27,0,0,'득점','A',''],[28,0,0,'교체','B','C'],[29,0,1,'퇴장','D','']])
+        log=m.changes(prev,new,at,'2030-05-02T02:28+09:00')
+        self.assertEqual([x[1] for x in log],['재시도 성공','시계 복구','득점','교체','퇴장'])
+        self.assertEqual(log[-1][-1],4)
+        self.assertEqual(m.changes(dict(new,observations=log),new,at),log)
+
     def test_porto_cup_missing_from_player_schedule(self):
         import matchday as m
         from unittest.mock import patch
@@ -152,7 +172,10 @@ class MatchTests(unittest.TestCase):
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
-            self.assertEqual(get.call_count,3)
+            self.assertEqual(get.call_count,4)
+            self.assertEqual(data[key]['finalChecked'],'2030-06-01T07:55+09:00')
+            self.assertEqual(load('08:00')[key]['score'],[1,2])
+            self.assertEqual(get.call_count,4)
             self.assertEqual(data[key]['finishedAt'],'2030-06-01T07:50+09:00')
             self.assertEqual(data['99988007002'],other)
             self.assertEqual(data['_meta'],meta)

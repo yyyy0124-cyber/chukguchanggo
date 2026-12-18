@@ -12,8 +12,58 @@
   }
   const calendar='teams/data41/season47/calendar';
   const clock=ccData55.clock;
-  function match(q,feed,days){
-    const s=ccMatchHealth.report(q,feed,days);
+  function showHistory(feed,days,state){
+    const box=$('history92'), records=new Map(),names=new Map();
+    if(!box)return;
+    for(const league of Object.values(days)){
+      for(const g of league.games){
+        const name=id=>{const v=league.teams?.[id];return Array.isArray(v)?v[0]:v};
+        names.set(String(g[4]),[name(g[1]),name(g[2])].filter(Boolean).join(' vs '));
+      }
+    }
+    for(const [id,at] of Object.entries(feed._meta.retry||{}))records.set(id,[[at,'재시도 대기']]);
+    for(const id of state.missing)records.set(id,[[null,'경기 자료 대기']]);
+    for(const [id,r] of Object.entries(feed)){
+      if(!/^\d+$/.test(id))continue;
+      if(r.names?.length===2)names.set(id,r.names.join(' vs '));
+      const rows=[...(records.get(id)||[])];
+      if(state.stopped.includes(id))rows.push([r.checked,'경기 시간 재확인 중']);
+      if(state.late.includes(id))rows.push([r.checked,'갱신 지연']);
+      const observations=Array.isArray(r.observations)?r.observations:[];
+      if(r.checked)rows.push([r.checked,'최근 조회']);
+      if(r.finalChecked&&!observations.some(x=>x[1]==='최종 점수 재확인'))rows.push([r.finalChecked,'최종 점수 재확인']);
+      if(r.finishedAt&&!observations.some(x=>x[1]==='종료 확인'))rows.push([r.finishedAt,'종료 확인']);
+      for(const row of [...observations].reverse()){
+        if(rows.some(x=>x[0]===row[0]&&x[1]===row[1]))continue;
+        rows.push(row);
+      }
+      if(rows.length)records.set(id,rows);
+    }
+    const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id));
+    const frag=document.createDocumentFragment();
+    const priority=new Set([...state.missing,...state.late,...state.stopped,...Object.keys(feed._meta.retry||{})]);
+    const ordered=[...records].sort(([i,a],[j,b])=>Number(priority.has(j))-Number(priority.has(i))||
+      (Date.parse(b[0][0])||0)-(Date.parse(a[0][0])||0));
+    for(const [id,rows] of ordered){
+      const panel=el('details',''), label=el('summary',names.get(id)||'경기 '+id);
+      panel.dataset.id=id;panel.open=open.has(id);
+      label.append(el('small',rows[0][1]));
+      panel.append(label);
+      for(const [at,type,min,who,gap] of rows){
+        const line=el('p','');
+        const detail=type==='재시도 성공'&&who?'이전 시도 '+clock(Date.parse(who)):who;
+        line.append(el('time',at?clock(Date.parse(at)):'대기'),el('span',[min,type,detail,gap>0?'이전 조회와 '+gap+'분 간격':''].filter(Boolean).join(' · ')));
+        panel.append(line);
+      }
+      frag.append(panel);
+    }
+    box.replaceChildren(frag);
+  }
+  function match(q,feed,days,cups){
+    const all={...days,...cups};
+    const s=ccMatchHealth.report(q,feed,all);
+    if(!cups||!ccCupBook.ids.every(id=>cups[id]?.games?.length))s.reasons.push('컵대회 일정 확인 필요');
+    showHistory(feed,all,s);
     const trigger={push:'변경 후 점검',schedule:'예약 점검',workflow_dispatch:'수동 점검',backup:'경기 보조 점검',standby:'경기 예비 점검'}[q.trigger];
     const scheduled=Date.parse(q.scheduledAt);
     const hasTime=Number.isFinite(scheduled)&&scheduled<=s.at;
@@ -33,11 +83,12 @@
     return [detail,s.reasons.length?'점검 필요':waiting?'대기':'정상',s.reasons.length?'warn':waiting?'idle':'ok'];
   }
   const jobs=[
-    ['경기 결과와 선발 명단','/live/',['pulse/quality41','pulse/lineups',calendar],match],
-    ['대회 일정','/#matches',[calendar],d=>{
+    ['경기 결과와 선발 명단','/live/',['pulse/quality41','pulse/lineups',calendar,'cups'],match],
+    ['대회 일정','/#matches',[calendar,'cups'],(d,cups)=>{
       const rows=Object.values(d);
       requireData([47,87,54,55,53,9080,9116,42,73,130,223].every(k=>d[k]?.games?.length));
-      return daily(rows.map(r=>r.day),rows.length+'개 대회');
+      const count=window.ccCupBook?.ids.filter(id=>cups?.[id]?.games?.length).length;
+      return daily(rows.map(r=>r.day),rows.length+'개 대회'+(count?' · 각국 컵대회 '+count+'개':''));
     }],
     ['해외파 기록','/players/korean/',['players/overseas','players/atlas/pool','players/coverage'],(core,pool,cover)=>{
       const extra=pool.players.filter(p=>p.kr),all=core.players.concat(extra);
@@ -111,6 +162,10 @@
     $('summary').textContent='공개 자료를 확인하고 있어요.';local();showWire().catch(()=>{$('wire-time').textContent='수집 기록을 확인할 수 없어요.'});
     const requests=new Map(),matches=pair();
     function get(file){
+      if(file==='cups'){
+        if(!requests.has(file))requests.set(file,window.ccCupBook?.load(true).catch(()=>null)??null);
+        return requests.get(file);
+      }
       if(file==='pulse/quality41')return matches.then(v=>v[0]);
       if(file==='pulse/lineups')return matches.then(v=>v[1]);
       if(!requests.has(file))requests.set(file,json('/'+file+'.json',12000));

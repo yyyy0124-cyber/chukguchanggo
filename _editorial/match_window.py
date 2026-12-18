@@ -10,7 +10,11 @@ def window(now, games, data):
     for key,g in games.items():
         r=data.get(key,{})
         if not same_match(r,g):r={}
-        if r.get('state')=='post':continue
+        if r.get('state')=='post':
+            # One independent read after the final, including shootouts and extra time.
+            if not r.get('finishedAt') or r.get('finalChecked'):continue
+            if (now-datetime.fromisoformat(r['finishedAt'])).total_seconds()<=3600:yield key
+            continue
         # A table can receive the final score before the live record does.
         if g[5] and not r:continue
         elapsed=(now-moment(g[0])).total_seconds()/60

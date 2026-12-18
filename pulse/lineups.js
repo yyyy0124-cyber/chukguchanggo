@@ -36,6 +36,13 @@
   if(r?.state!=='post'&&alt&&Date.now()-Date.parse(alt.at)<120000)return alt
   if(verified&&partial(r))return r
  }
+ const domestic=new Map()
+ function registerDomestic(rows){
+  const wasMissing=[...domestic].some(([id,g])=>near(g)&&!records[id])
+  domestic.clear()
+  for(const [id,r] of rows)domestic.set(id,r.fixture)
+  if(!wasMissing&&[...domestic].some(([id,g])=>near(g)&&!records[id]))tick(true)
+ }
  function registerCup(code,d){
   cups.set(code,d.teams)
   for(const [t,a,b,y,r,u] of d.games){
@@ -195,10 +202,11 @@
  }
  async function loadSnapshot(force){
   update()
-  const urgent=[...fixtures.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
+  const monitor=new Map([...fixtures,...domestic])
+  const urgent=[...monitor.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
   if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
   const notice=document.getElementById('match-warning55')
-  const health=data=>window.ccMatchHealth?.inspect(data,fixtures)
+  const health=data=>window.ccMatchHealth?.inspect(data,monitor)
   // Raw can trail Pages for several minutes. Compare again when a live check is due.
   const due=(data,minutes)=>Object.entries(data).some(([key,r])=>{
    if(!/^\d+$/.test(key)||!r)return false
@@ -206,20 +214,21 @@
    return elapsed>=0&&elapsed<=300&&(
     (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&Date.now()-Date.parse(r.checked)>=minutes*60000))
   })
+  const missing=data=>[...monitor].some(([id,g])=>near(g)&&!data[id])
   let fresh=false
   try{
    const bucket=Math.floor(Date.now()/60000)
    // Reuse the current minute across pages. Active games never use an older bucket.
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
-    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!health(saved.data)?.problem&&!due(saved.data,1)){
+    if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!missing(saved.data)&&!health(saved.data)?.problem&&!due(saved.data,1)){
      fresh=true;
      records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
     }
    }catch{}
    // The scheduled writer updates main independently of the Pages build.
    const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main'
-   const stale=data=>[...fixtures].some(([id,g])=>near(g)&&!data[id])||Object.entries(data).some(([k,r])=>{
+   const stale=data=>[...monitor].some(([id,g])=>near(g)&&!data[id])||Object.entries(data).some(([k,r])=>{
     const elapsed=delta([r?.t])
     const age=Date.now()-Date.parse(r?.checked)
     return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-120&&elapsed<=300&&
@@ -245,7 +254,7 @@
      loaded=Date.now()
      document.dispatchEvent(new Event('cc-day'))
      update()
-     if(url===sources[0]&&due(snapshot,1))continue
+     if(url===sources[0]&&(due(snapshot,1)||missing(snapshot)))continue
      if(url!==mirror&&!fresh)continue
      break
     }catch{}
@@ -285,7 +294,7 @@
   }
   return rows
  }
- window.ccLineups={stamp,scheduled,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ window.ccLineups={stamp,scheduled,registerDomestic,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)

@@ -50,3 +50,11 @@ main nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:
 @media(max-width:540px){.focus56{padding:16px 14px}.focus56 strong{font-size:18px}.focus56 dl{font-size:13px}}
 .row b[data-tone=idle]{color:var(--status-sub)}
 #timer56{white-space:pre-line}
+.trace92{border:1px solid var(--cc-line);background:var(--cc-card);margin:12px 0;padding:0 16px;border-radius:14px}
+.trace92 summary{cursor:pointer;font-weight:700;line-height:1.5;padding:12px 0;min-height:44px}
+.trace92 p,.trace92 small{font-size:13px;color:var(--cc-sub);line-height:1.55}
+#history92{max-height:55vh;overflow:auto}
+#history92 details{border-top:1px solid var(--cc-line);font-size:14px}
+#history92 small{display:inline-block;margin-left:10px;color:var(--cc-key)}
+#history92 p{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px}
+#history92 time{font-variant-numeric:tabular-nums;color:var(--cc-fg)}

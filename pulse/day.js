@@ -47,7 +47,7 @@
   const updated=new Map()
   for(const g of window.ccCupBook.fixtures(data)){
    const {mid,t,score:result,names,league}=g
-   if(!/^\d+$/.test(mid)||!Number.isFinite(time(t))||!names.every(Boolean))continue
+   if(data[g.id]?.interruptions?.[mid]||!/^\d+$/.test(mid)||!Number.isFinite(time(t))||!names.every(Boolean))continue
    if(result&&!/^\d{1,2}-\d{1,2}$/.test(result))continue
    const [,a,b]=g.row,c='x'+g.id,score=result?result.split('-').map(Number):[]
    const old=cupGames.get(mid)
@@ -57,12 +57,13 @@
   }
   cupGames.clear()
   for(const [key,row] of updated)cupGames.set(key,row)
+  api.registerDomestic?.(cupGames)
  }
  function cupRecord(key,g){
   const r=record(key),f=[g.t,g.row[1],g.row[2],null,'x'+g.id]
   if(r&&same(r,f)&&(!g.score||r.state==='post'&&r.score.join('-')===g.score))return r
  }
- const href=(k,r)=>r.cupUrl||'/match/?'+(r.c.startsWith('x')?'day='+k:'game='+k+(/^\d+$/.test(r.c)?'&cup='+r.c:''))
+ const href=(k,r)=>r.fixtureUrl||r.cupUrl||'/match/?'+(r.c.startsWith('x')?'day='+k:'game='+k+(/^\d+$/.test(r.c)?'&cup='+r.c:''))
  const all=()=>Object.keys(api.records()).map(k=>[k,record(k)]).filter(([,r])=>r)
  const displayName=(r,p)=>r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])
  const goal=e=>['득점','자책골','PK 득점'].includes(e[3])
@@ -356,7 +357,7 @@
  function favorite(r){
   try{
    const ids=JSON.parse(localStorage.getItem('cc.favoriteLeagues.v1')||'[]')
-   const code=({'eng.1':'47','esp.1':'87','ger.1':'54','ita.1':'55','fra.1':'53','kor.1':'9080','kor.2':'9116'})[r.c]||String(r.c)
+   const code=({'eng.1':'47','esp.1':'87','ger.1':'54','ita.1':'55','fra.1':'53','kor.1':'9080','kor.2':'9116'})[r.c]||String(r.c).replace(/^x/,'')
    if(Array.isArray(ids)&&ids.includes(code))return true
   }catch{}
   const saved=window.ccFavorites?.chosen(r.kr.map(p=>({id:p[4].replace(/^atlas\//,'')})))||[]
@@ -388,6 +389,7 @@
   for(const [key,row] of cupGames){
    const prior=merged.get(key)
    if(!prior||!same(prior,row.fixture))merged.set(key,row)
+   else merged.set(key,{...prior,cupUrl:row.cupUrl,names:row.names,league:row.league})
   }
   for(const [key,row] of api.scheduled?.(includeResults)||[]){
    const prev=merged.get(key)
@@ -408,19 +410,23 @@
   }
   return merged
  }
- function shortlist(){
-  const merged=snapshot()
+ function uniqueFixtures(merged){
   // The same fixture may arrive under two ids. Keep home and away in order.
-  const seen=new Map(),day=today()
+  const seen=new Map()
   const weight=r=>(r.state==='post'?6:live(r)?4:r.state==='in'?2:0)+(r.scheduled?0:1)
   for(const [key,r] of merged){
-   const age=mins(r)
-   if(age>=7200||age< -4320||(r.state!=='post'&&age>300&&!r.t.startsWith(day)))continue
    const id=r.a&&r.b?[r.t,r.c,r.a,r.b].join('|'):key
    const prev=seen.get(id)?.[1]
    if(!prev||weight(r)>weight(prev)||(weight(r)===weight(prev)&&Date.parse(r.checked)>Date.parse(prev.checked)))seen.set(id,[key,r])
   }
-  const entries=[...seen.values()]
+  return [...seen.values()]
+ }
+ function shortlist(){
+  const day=today()
+  const entries=uniqueFixtures([...snapshot()].filter(([,r])=>{
+   const age=mins(r)
+   return age<7200&&age>=-4320&&(r.state==='post'||age<=300||r.t.startsWith(day))
+  }))
   const byTime=(a,b)=>a[1].t.localeCompare(b[1].t)
   const priority=r=>r.kr.some(x=>!x[4].includes('/'))?0:r.kr.length?1:2
   const on=entries.filter(([,r])=>live(r)).sort((a,b)=>priority(a[1])-priority(b[1])||byTime(a,b))
@@ -503,7 +509,7 @@
   region.dataset.date=iso
   region._signature=signature
   const day=node('div','day91'),dateLink=node('a','',offset91?'주요 경기':'오늘의 경기')
-  dateLink.href='/live/'
+  dateLink.href='/live/?date='+iso
   if(window.ccIcon42)dateLink.prepend(window.ccIcon42('matches',16))
   const controls=node('div','date91')
   const change=by=>{
@@ -541,7 +547,7 @@
   }
   if(!games.length){
    const empty=node('a','empty91','표시할 주요 경기가 없습니다. 전체 일정 보기 ›')
-   empty.href='/live/'
+   empty.href=dateLink.href
    rail.append(empty)
   }
   // Mouse users can page through fixtures without a horizontal wheel.
@@ -604,7 +610,7 @@
    if(signature!==top._key){
     top._key=signature
     const heading=node('div','head38'),go=node('a','jump38',upcoming?'일정 보기 ›':'실시간 경기 ›')
-    go.href='/live/'
+    go.href=upcoming?'/live/?date='+picks[0][1].t.slice(0,10):'/live/'
     if(!on.length&&!pinned.length&&window.ccIcon42)heading.append(window.ccIcon42('live'))
     heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':upcoming?'다가오는 경기':'주요 경기 · 해외파'),go)
     const strip=node('div','rail38')
@@ -647,19 +653,35 @@
   }
   detail();lists()
  }
- window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,snapshot,preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
- let cupCheck=0
- function checkCups(){
+ window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,uniqueFixtures,snapshot,cupFailed:()=>cupFailed,refreshCups:()=>checkCups(true),preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ let cupCheck=0,cupFailed=false,cupLoading=false
+ function dueCup(){
+  for(const [key,r] of cupGames){
+   const elapsed=mins(r)
+   if(r.state==='post'||elapsed<0||elapsed>300)continue
+   const match=record(key)
+   if(!match||match.state!=='post'&&!live(match))return true
+  }
+  return false
+ }
+ async function checkCups(manual=false){
   const book=window.ccCupBook
-  if(!book||document.hidden||Date.now()-cupCheck<300000||$('#domesticCups'))return
+  if(!book||document.hidden||cupLoading||$('#domesticCups'))return
+  if(manual!==true&&cupCheck&&Date.now()-cupCheck<(cupFailed||dueCup()?60000:300000))return
   const needed=current&&book.ids.includes(api.records()[current.key]?.c?.slice(1))||$('#tv,#scores24,#hub39[data-mode="live"]')||Object.values(api.records()).some(r=>r?.state&&r.state!=='post'&&book.ids.includes(r.c?.slice(1))&&mins(r)>=0&&mins(r)<7200)
   if(!needed)return
   const force=!!cupCheck
   cupCheck=Date.now()
-  book.load(force).then(data=>{
+  cupLoading=true
+  try{
+   const data=await book.load(force)
    registerResults(data)
+   cupFailed=!book.ids.every(id=>data[id]?.games?.length)
+  }catch{cupFailed=true}
+  finally{
+   cupLoading=false
    document.dispatchEvent(new Event('cc-day'))
-  }).catch(()=>{})
+  }
  }
  document.addEventListener('cc-day',checkCups)
  document.addEventListener('visibilitychange',checkCups)
