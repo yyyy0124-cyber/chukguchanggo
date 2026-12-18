@@ -39,3 +39,18 @@ test('Dec 18: compare live feeds per match, keep the equalizer and protect HT tr
  assert.match(status(row('06:25','45+3′',[0,0])),/45\+3/)
  assert.equal(status(api.records()[6112407]),'경기 시간 재확인 중')
 })
+
+test('Nice vs Toulouse: compare Pages when pre-match raw data misses the latest XI',async()=>{
+ const noop=()=>{}
+ const row={t:'2026-12-19T02:00',a:'9831',b:'9941',c:'x134',names:['Nice','Toulouse'],
+  state:'pre',events:[],stats:[],out:[],kr:[],score:[],clock:'',checked:'2026-12-19T01:51+09:00'}
+ const side=n=>['4-4-2',Array.from({length:11},(_,i)=>[String(i+1),n+i])]
+ const fresh={...row,checked:'2026-12-19T01:56+09:00',l:[side('A'),side('B')]}
+ const box={window:{addEventListener:noop},document:{querySelector:()=>null,querySelectorAll:()=>[],
+  addEventListener:noop,dispatchEvent:noop,getElementById:()=>null},setInterval:noop,Event,AbortSignal,
+  Date:class extends Date{static now(){return Date.parse('2026-12-19T01:58:34+09:00')}},
+  fetch:async url=>({ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839081:url.startsWith('/')?fresh:row})})}
+ for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
+ await box.window.ccLineups.ready
+ assert.equal(box.window.ccLineups.records()[6839081].l?.length,2)
+})
