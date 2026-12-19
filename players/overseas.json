@@ -1008,19 +1008,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-13",
-        "opponent": "찰턴 애슬레틱",
+        "date": "2026-12-19",
+        "opponent": "프레스턴 노스 엔드",
         "score": "1–1",
-        "status": "선발 90분 · 1골",
-        "source": "https://www.yna.co.kr/view/AKR20261213006600007",
         "competition": "EFL 챔피언십",
+        "status": "선발 · 1골",
+        "source": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014",
         "review": {
-          "date": "2026-12-13",
-          "opponent": "찰턴 애슬레틱",
-          "summary": "엄지성이 후반 23분 오른발로 감아 차 동점을 만들었다. 리그 5호 골로 스완지에 승점 1점을 안겼다.",
-          "source": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01282486645678192",
-          "rating": 8.8,
-          "fotmob": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung"
+          "date": "2026-12-19",
+          "opponent": "프레스턴 노스 엔드",
+          "source": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014",
+          "summary": "",
+          "rating": 7.5,
+          "fotmob": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"
         }
       },
       "news": [
@@ -1091,11 +1091,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung",
         "games": [
+          {"date":"2026-12-19","opponent":"프레스턴 노스 엔드","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":null,"goals":1,"assists":0,"rating":7.5,"key":"5837014","source":"https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"},
           {"date":"2026-12-13","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
           {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3},
           {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2},
-          {"date":"2026-11-29","opponent":"카디프 시티","competition":"EFL 챔피언십","score":"3–0","status":"교체","minutes":76,"goals":0,"assists":0,"rating":7.6},
-          {"date":"2026-11-25","opponent":"미들즈브러","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.7}
+          {"date":"2026-11-29","opponent":"카디프 시티","competition":"EFL 챔피언십","score":"3–0","status":"교체","minutes":76,"goals":0,"assists":0,"rating":7.6}
         ]
       }
     },
