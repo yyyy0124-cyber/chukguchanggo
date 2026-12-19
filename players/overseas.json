@@ -281,6 +281,12 @@
           "url": "https://chukguchanggo.com/news/2026-12-19-overseas-5881262/"
         },
         {
+          "date": "2026-12-19",
+          "title": "김민재, 브레멘전 패스 84개 중 76개 성공하고 공 4차례 가로채",
+          "source": "머니투데이",
+          "url": "https://www.mt.co.kr/sports/2026/12/19/2026121907283319669"
+        },
+        {
           "date": "2026-12-18",
           "title": "뮌헨의 브레멘전, 김민재 선발 여부와 함께 볼 상대 왼쪽 측면",
           "source": "축구창고",
@@ -851,8 +857,8 @@
           "opponent": "번리",
           "venue": "원정",
           "competition": "EFL 챔피언십",
-          "source": "https://www.stokecityfc.com/news/2026/november/17/ticket-information-burnley",
-          "checked": "2026-12-14",
+          "source": "https://www.burnleyfootballclub.com/match-centre-lineup?gameId=2647504",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1049,8 +1055,8 @@
           "opponent": "프레스턴 노스 엔드",
           "venue": "홈",
           "competition": "EFL 챔피언십",
-          "source": "https://www.efl.com/embeds/fixtures/",
-          "checked": "2026-12-14",
+          "source": "https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1349,8 +1355,8 @@
           "opponent": "웨스트햄 유나이티드",
           "venue": "홈",
           "competition": "EFL 챔피언십",
-          "source": "https://www.whufc.com/en/matches/mens-team/fixtures/english-football-league-championship",
-          "checked": "2026-12-14",
+          "source": "https://www.whufc.com/en/news/birmingham-city-v-west-ham-united-or-all-you-need-to-know",
+          "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
