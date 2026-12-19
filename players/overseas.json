@@ -749,8 +749,8 @@
           "https://www.fotmob.com/players/523749/lee-jae-sung"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "FotMob 쾰른전",
+          "https://www.fotmob.com/matches/1-fc-koln-vs-mainz-05/2vaqtz#5881265"
         ]
       ],
       "latest": {
@@ -764,12 +764,18 @@
           "date": "2026-12-19",
           "opponent": "쾰른",
           "source": "https://www.fotmob.com/matches/1-fc-koln-vs-mainz-05/2vaqtz#5881265",
-          "summary": "",
+          "summary": "이재성은 중원에서 선발로 뛰다 후반 26분 파울 네벨과 교체됐다. 마인츠는 전반 11분 만에 두 골을 넣었지만 후반 20분 쾰른에 동점골을 내줬다.",
           "rating": 6.9,
           "fotmob": "https://www.fotmob.com/matches/1-fc-koln-vs-mainz-05/2vaqtz#5881265"
         }
       },
       "news": [
+        {
+          "date": "2026-12-19",
+          "title": "이재성, 쾰른전 중앙 미드필더로 선발 71분…마인츠는 2–2 무승부",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/1-fc-koln-vs-mainz-05/2vaqtz#5881265"
+        },
         {
           "date": "2026-12-14",
           "title": "이재성, 프라이부르크전 후반 막판 교체로 그라운드에",
@@ -779,17 +785,17 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-19T23:30:00+09:00",
-          "opponent": "쾰른",
-          "venue": "홈",
+          "kickoff": "2027-01-09T04:30:00+09:00",
+          "opponent": "보루시아 도르트문트",
+          "venue": "원정",
           "competition": "분데스리가",
-          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-19",
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/15",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
       ],
@@ -811,20 +817,20 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "MF",
-      "starts": 8,
+      "starts": 9,
       "subs": 4,
       "goals": 0,
       "assists": 0,
-      "minutes": 698,
-      "checked": "2026-12-19",
+      "minutes": 761,
+      "checked": "2026-12-20",
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho"
+          "https://www.fotmob.com/players/1386482/bae-jun-ho"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "FotMob 번리전",
+          "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"
         ]
       ],
       "latest": {
@@ -838,12 +844,18 @@
           "date": "2026-12-20",
           "opponent": "번리",
           "source": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008",
-          "summary": "",
+          "summary": "왼쪽 공격수로 선발 출전한 배준호는 2–2로 맞선 후반 18분 저스틴 데버니와 교체됐다. 스토크는 2분 뒤 라왈의 두 번째 골로 다시 앞섰지만 후반 38분 동점을 허용했다.",
           "rating": 7.9,
           "fotmob": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"
         }
       },
       "news": [
+        {
+          "date": "2026-12-20",
+          "title": "배준호, 번리 원정 왼쪽 날개로 63분…스토크는 3–3 무승부",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"
+        },
         {
           "date": "2026-12-13",
           "title": "배준호가 시작한 공격이 결승골로, 스토크는 한 골 차 승리",
@@ -853,26 +865,26 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-20T00:00:00+09:00",
-          "opponent": "번리",
-          "venue": "원정",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.burnleyfootballclub.com/match-centre-lineup?gameId=2647504",
-          "checked": "2026-12-19",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
-        {
           "kickoff": "2026-12-27T00:00:00+09:00",
           "opponent": "렉섬",
           "venue": "홈",
           "competition": "EFL 챔피언십",
           "source": "https://www.stokecityfc.com/matches",
           "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2026-12-30T04:45:00+09:00",
+          "opponent": "브리스틀 시티",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.stokecityfc.com/news/2026/november/24/ticket-information-bristol-city/",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -991,20 +1003,20 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 10,
+      "starts": 11,
       "subs": 7,
-      "goals": 5,
+      "goals": 6,
       "assists": 4,
-      "minutes": 963,
-      "checked": "2026-12-19",
+      "minutes": 1053,
+      "checked": "2026-12-20",
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/ko/players/1107283/eom-ji-sung"
+          "https://www.fotmob.com/players/1107283/eom-ji-sung"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "FotMob 프레스턴 노스 엔드전",
+          "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"
         ]
       ],
       "latest": {
@@ -1017,8 +1029,8 @@
         "review": {
           "date": "2026-12-19",
           "opponent": "프레스턴 노스 엔드",
-          "source": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014",
-          "summary": "",
+          "source": "https://www.yna.co.kr/view/AKR20261219061800007?section=sports%2Fall",
+          "summary": "엄지성은 전반 32분 일라이저 저스트의 낮은 크로스를 문전에서 한 번에 밀어 넣었다. 엄지성이 90분을 뛴 이날 스완지는 후반 9분 동점골을 내줘 1–1로 비겼다.",
           "rating": 7.5,
           "fotmob": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"
         }
@@ -1026,9 +1038,9 @@
       "news": [
         {
           "date": "2026-12-19",
-          "title": "엄지성, 프레스턴전 측면 공격수로 선발 명단에 포함",
-          "source": "스완지 시티",
-          "url": "https://www.swanseacity.com/news/team-news-swansea-city-v-preston-north-end-5"
+          "title": "엄지성, 프레스턴전 선제골로 두 경기 연속 득점…리그 6호 골",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261219061800007?section=sports%2Fall"
         },
         {
           "date": "2026-12-17",
@@ -1057,29 +1069,26 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-19T21:30:00+09:00",
-          "opponent": "프레스턴 노스 엔드",
-          "venue": "홈",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/",
-          "checked": "2026-12-19",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.swanseacity.com/news/team-news-swansea-city-v-preston-north-end-5"
-          },
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
-        {
           "kickoff": "2026-12-27T00:00:00+09:00",
           "opponent": "울버햄프턴",
           "venue": "원정",
           "competition": "EFL 챔피언십",
           "source": "https://www.wolves.co.uk/tickets-hospitality/",
           "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2026-12-30T04:45:00+09:00",
+          "opponent": "퀸즈 파크 레인저스",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.qpr.co.uk/news/2026/december/15/tickets-swansea/",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1319,19 +1328,19 @@
       "season": "2026/27",
       "pos": "MF",
       "starts": 5,
-      "subs": 7,
+      "subs": 8,
       "goals": 1,
       "assists": 0,
-      "minutes": 494,
-      "checked": "2026-12-19",
+      "minutes": 507,
+      "checked": "2026-12-20",
       "sources": [
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/players/848102/paik-seung-ho"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "FotMob 웨스트햄 유나이티드전",
+          "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"
         ]
       ],
       "latest": {
@@ -1345,7 +1354,7 @@
           "date": "2026-12-19",
           "opponent": "웨스트햄 유나이티드",
           "source": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006",
-          "summary": "",
+          "summary": "버밍엄은 전반 42분과 후반 6분에 한 골씩 내줬다. 백승호는 0–2로 뒤진 후반 32분 맥스 버드 대신 중원에 들어가 13분을 뛰었다.",
           "rating": 5.9,
           "fotmob": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"
         }
@@ -1353,9 +1362,9 @@
       "news": [
         {
           "date": "2026-12-19",
-          "title": "백승호, 웨스트햄과의 홈경기 교체 명단에 포함",
-          "source": "버밍엄 시티",
-          "url": "https://www.bcfc.com/pages/en/media-article/team-news-birmingham-city-v-west-ham-united"
+          "title": "백승호, 웨스트햄전 후반 32분 교체 투입…버밍엄은 0–2 패배",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"
         },
         {
           "date": "2026-12-13",
@@ -1366,29 +1375,26 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-19T21:30:00+09:00",
-          "opponent": "웨스트햄 유나이티드",
-          "venue": "홈",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.whufc.com/en/news/birmingham-city-v-west-ham-united-or-all-you-need-to-know",
-          "checked": "2026-12-19",
-          "lineup": {
-            "status": "교체 명단",
-            "url": "https://www.bcfc.com/pages/en/media-article/team-news-birmingham-city-v-west-ham-united"
-          },
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
-        {
           "kickoff": "2026-12-27T00:00:00+09:00",
           "opponent": "블랙번 로버스",
           "venue": "원정",
           "competition": "EFL 챔피언십",
           "source": "https://www.rovers.co.uk/news/2026/december/08/ticket-news--rovers-v-birmingham-city/",
           "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2026-12-30T05:00:00+09:00",
+          "opponent": "카디프 시티",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://tickets.cardiffcityfc.co.uk/",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1784,7 +1790,20 @@
           "venue": "홈",
           "competition": "스위스 슈퍼리그",
           "source": "https://tickets.gcz.ch/selection/event/date?productId=10229290376143",
-          "checked": "2026-12-14",
+          "checked": "2026-12-20",
+          "lineup": {
+            "status": "교체 명단",
+            "url": "https://www.gcz.ch/matchcenter/match-detail-integration/od/grasshopper-club-zuerich-fc-luzern-new6a423e32c6f38211264679/"
+          },
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-18T00:30:00+09:00",
+          "opponent": "FC 시옹",
+          "venue": "원정",
+          "competition": "스위스 슈퍼리그",
+          "source": "https://www.fcsion.ch/fr/news/brack-super-league--la-suite-du-calendrier-26-27-est-connue--4725",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": null
         }
@@ -1881,11 +1900,11 @@
       "season": "2026/27",
       "pos": "DF",
       "starts": 1,
-      "subs": 9,
+      "subs": 10,
       "goals": 0,
       "assists": 1,
-      "minutes": 213,
-      "checked": "2026-12-19",
+      "minutes": 225,
+      "checked": "2026-12-20",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -1893,7 +1912,11 @@
         ],
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/en-GB/players/1132818/seol-young-woo"
+          "https://www.fotmob.com/players/1132818/seol-young-woo"
+        ],
+        [
+          "FotMob 파더보른전",
+          "https://www.fotmob.com/matches/augsburg-vs-paderborn/2cov5r#5881260"
         ]
       ],
       "latest": {
@@ -1907,12 +1930,18 @@
           "date": "2026-12-19",
           "opponent": "파더보른",
           "source": "https://www.fotmob.com/matches/augsburg-vs-paderborn/2cov5r#5881260",
-          "summary": "",
+          "summary": "설영우는 아우크스부르크가 3–1로 앞선 후반 33분 마리우스 볼프 대신 투입됐다. 4분 뒤 파더보른이 한 골을 만회했지만 아우크스부르크가 한 골 차 리드를 지켰다.",
           "rating": 6.2,
           "fotmob": "https://www.fotmob.com/matches/augsburg-vs-paderborn/2cov5r#5881260"
         }
       },
       "news": [
+        {
+          "date": "2026-12-19",
+          "title": "설영우, 파더보른전 교체로 12분 소화…아우크스부르크 3–2 역전승",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/augsburg-vs-paderborn/2cov5r#5881260"
+        },
         {
           "date": "2026-12-18",
           "title": "설영우, 독감에서 회복해 파더보른전 앞두고 팀 훈련 복귀",
@@ -1940,17 +1969,17 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-19T23:30:00+09:00",
-          "opponent": "파더보른",
-          "venue": "홈",
+          "kickoff": "2027-01-09T23:30:00+09:00",
+          "opponent": "슈투트가르트",
+          "venue": "원정",
           "competition": "분데스리가",
-          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-19",
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/15",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
       ],
