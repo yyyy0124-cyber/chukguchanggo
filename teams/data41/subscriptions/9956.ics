@@ -17,4 +17,17 @@ TRANSP:TRANSPARENT
 DESCRIPTION:스위스 슈퍼리그 · 축구창고
 URL:https://chukguchanggo.com/match/?player=lee-young-jun&date=2026-12-20
 END:VEVENT
+BEGIN:VEVENT
+UID:match-p8ba7048e2a49df746b@chukguchanggo.com
+DTSTAMP:20261219T180938Z
+LAST-MODIFIED:20261219T180938Z
+SEQUENCE:0
+DTSTART:20270117T153000Z
+DURATION:PT2H
+SUMMARY:FC 시옹 vs 그라스호퍼
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+DESCRIPTION:스위스 슈퍼리그 · 축구창고
+URL:https://chukguchanggo.com/match/?player=lee-young-jun&date=2027-01-18
+END:VEVENT
 END:VCALENDAR
