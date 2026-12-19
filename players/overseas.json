@@ -1335,19 +1335,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-13",
-        "opponent": "포츠머스",
-        "score": "1–0",
-        "status": "교체 4분",
-        "source": "https://koreanleaguer.com/news/paik-seung-ho-1563328",
+        "date": "2026-12-19",
+        "opponent": "웨스트햄 유나이티드",
+        "score": "0–2",
         "competition": "EFL 챔피언십",
+        "status": "교체 출전 13분",
+        "source": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006",
         "review": {
-          "date": "2026-12-13",
-          "opponent": "포츠머스",
-          "summary": "세 경기 만에 복귀한 백승호가 후반 41분 투입됐다. 버밍엄은 포츠머스 원정에서 한 골 차 승리를 거뒀다.",
-          "source": "https://koreanleaguer.com/news/paik-seung-ho-1563328",
-          "rating": null,
-          "fotmob": "https://www.fotmob.com/players/848102/paik-seung-ho"
+          "date": "2026-12-19",
+          "opponent": "웨스트햄 유나이티드",
+          "source": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006",
+          "summary": "",
+          "rating": 5.9,
+          "fotmob": "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"
         }
       },
       "news": [
@@ -1400,11 +1400,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/848102/paik-seung-ho",
         "games": [
+          {"date":"2026-12-19","opponent":"웨스트햄 유나이티드","competition":"EFL 챔피언십","score":"0–2","status":"교체","minutes":13,"goals":0,"assists":0,"rating":5.9,"key":"5837006","source":"https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"},
           {"date":"2026-12-13","opponent":"포츠머스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":4,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-09","opponent":"왓퍼드","competition":"EFL 챔피언십","score":"3–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-29","opponent":"볼턴","competition":"EFL 챔피언십","score":"2–4","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-26","opponent":"번리","competition":"EFL 챔피언십","score":"2–0","status":"교체","minutes":15,"goals":0,"assists":0,"rating":6.5}
+          {"date":"2026-11-29","opponent":"볼턴","competition":"EFL 챔피언십","score":"2–4","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
