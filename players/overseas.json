@@ -251,6 +251,10 @@
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/players/828159/kim-min-jae"
+        ],
+        [
+          "분데스리가 브레멘전 경기 기록",
+          "https://www.bundesliga.com/de/bundesliga/spieltag/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/"
         ]
       ],
       "latest": {
@@ -259,17 +263,23 @@
         "score": "2–0",
         "competition": "분데스리가",
         "status": "선발 90분",
-        "source": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262",
+        "source": "https://www.bundesliga.com/de/bundesliga/spieltag/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/",
         "review": {
           "date": "2026-12-19",
           "opponent": "베르더 브레멘",
-          "source": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262",
-          "summary": "",
+          "source": "https://www.bundesliga.com/de/bundesliga/spieltag/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/",
+          "summary": "김민재는 1–0으로 앞선 후반에 은진마를 따라잡아 페널티 지역 왼쪽에서 공을 빼앗았다. 뮌헨은 후반 21분 우파메카노가 코너킥을 헤더로 마무리해 두 골 차로 달아났다.",
           "rating": 8.5,
           "fotmob": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n#5881262"
         }
       },
       "news": [
+        {
+          "date": "2026-12-19",
+          "title": "김민재의 추격 수비와 퓔크루크가 75분 만에 기록한 첫 슈팅",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-19-overseas-5881262/"
+        },
         {
           "date": "2026-12-18",
           "title": "뮌헨의 브레멘전, 김민재 선발 여부와 함께 볼 상대 왼쪽 측면",
@@ -285,17 +295,27 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-19T04:30:00+09:00",
-          "opponent": "베르더 브레멘",
-          "venue": "홈",
+          "kickoff": "2027-01-06T02:15:00+09:00",
+          "opponent": "아약스",
+          "venue": "중립",
+          "competition": "친선경기",
+          "source": "https://fcbayern.com/fcbayerntv/en/fc-bayern-tv-plus-abo/livestreams/friendlies",
+          "checked": "2026-12-19",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-10T02:30:00+09:00",
+          "opponent": "묀헨글라트바흐",
+          "venue": "원정",
           "competition": "분데스리가",
-          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
+          "source": "https://fcbayern.com/en/news/2026/11/bundesliga-fixtures-up-to-matchday-18-scheduled",
           "checked": "2026-12-19",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
       ],
@@ -1640,6 +1660,20 @@
             "name": "쿠팡플레이",
             "type": "official",
             "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+          }
+        },
+        {
+          "kickoff": "2027-01-10T02:30:00+09:00",
+          "opponent": "바이에른 뮌헨",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "source": "https://fcbayern.com/en/news/2026/11/bundesliga-fixtures-up-to-matchday-18-scheduled",
+          "checked": "2026-12-19",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
       ],
