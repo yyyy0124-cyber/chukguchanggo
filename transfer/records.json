@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-12-19T08:47+09:00",
+  "checked": "2026-12-20T08:44+09:00",
   "deals": [
     {"name":"이창근","src":"대전하나","to":"대전하나","type":"재계약","day":"2026-12-18","details":"","fee":"금액 미확인","url":"https://www.dhcfc.kr/bd/bd_v.php?buid=g_news&no_seq=28232","korean":true,"srcId":"daejeon","toId":"daejeon"},
     {"name":"주민규","src":"대전하나","to":"대전하나","type":"재계약","day":"2026-12-18","details":"","fee":"금액 미확인","url":"https://www.dhcfc.kr/bd/bd_v.php?buid=g_news&no_seq=28231","korean":true,"srcId":"daejeon","toId":"daejeon"},
@@ -292,7 +292,12 @@
     {"name":"플로리안 비르츠","src":"레버쿠젠","to":"리버풀","srcId":"leverkusen","toId":"liverpool","type":"완전 이적","latin":"Florian Wirtz","day":"2025-06-20","url":"https://www.bayer04.de/en-us/news/bayer04/florian-wirtz-completes-move-to-liverpool","fee":"금액 미확인","details":""}
   ],
   "reports": [
+    {"name":"김민재","src":"바이에른 뮌헨","to":"아스널","srcId":"bayern-munich","toId":"arsenal","player":"kim-min-jae","korean":true,"stage":"이적설","site":"스타뉴스","reporter":"박건도","via":"커트오프사이드","details":"아스널이 과거 영입을 검토했던 김민재에게 다시 관심을 보였다. 뮌헨은 1월에 김민재를 내보낼 계획이 없다.","day":"2026-12-19","url":"https://www.starnewskorea.com/sports/2026/12/19/2026121911314083498"},
+    {"name":"김민재","src":"바이에른 뮌헨","to":"맨체스터 유나이티드","srcId":"bayern-munich","toId":"man-utd","player":"kim-min-jae","korean":true,"stage":"이적설","site":"스타뉴스","reporter":"박건도","via":"커트오프사이드","details":"맨유가 수비진에 경험을 더할 후보로 김민재를 검토하고 있다. 뮌헨은 재계약을 고려하고 있다.","day":"2026-12-19","url":"https://www.starnewskorea.com/sports/2026/12/19/2026121911314083498"},
+    {"name":"김민재","src":"바이에른 뮌헨","to":"토트넘","srcId":"bayern-munich","toId":"tottenham","player":"kim-min-jae","korean":true,"stage":"이적설","site":"스타뉴스","reporter":"박건도","via":"커트오프사이드","details":"토트넘이 수비 보강 후보로 김민재를 주시하고 있다. 뮌헨은 시즌 중 수비진을 유지하려 한다.","day":"2026-12-19","url":"https://www.starnewskorea.com/sports/2026/12/19/2026121911314083498"},
+    {"name":"JJ 가브리엘","src":"맨체스터 유나이티드","to":"레알 마드리드","srcId":"man-utd","toId":"real-madrid","stage":"협상 보도","site":"스카이스포츠","details":"맨유와 레알 마드리드가 가브리엘의 이적 조건을 조율하고 있다. 레알은 1월 합류를 원한다.","day":"2026-12-19","url":"https://www.skysports.com/transfer/news/13625418/jj-gabriel-transfer-news-manchester-united-and-real-madrid-progressing-over-deal-for-16-year-old-forward"},
     {"name":"니콜라스 탈리아피코","src":"리옹","to":"리버 플레이트","srcId":"lyon","stage":"협상 보도","site":"TyC 스포츠","details":"리버 플레이트가 탈리아피코와 직접 협상을 시작했다. 1월에 합류할지 리옹과의 계약이 끝나는 여름까지 기다릴지는 정해지지 않았다.","day":"2026-12-19","url":"https://www.tycsports.com/river-plate/river-gestiones-nicolas-tagliafico-olympique-lyon-mercado-de-pases-id775783.html"},
+    {"name":"폴라린 발로건","src":"AS 모나코","to":"AC 밀란","srcId":"monaco","toId":"ac-milan","stage":"협상 보도","site":"코리에레 델로 스포르트","details":"대리인 조르제 멘데스가 AC 밀란에 발로건을 제안했다. 밀란은 1월 공격 보강 후보로 검토하고 있다.","day":"2026-12-18","url":"https://www.corrieredellosport.it/news/calcio/calcio-mercato/milan/2026/12/18-153375116/vertice_di_mercato_per_il_milan_il_regalo_pu_essere_balogun"},
     {"name":"라얀 아이트누리","src":"맨체스터 시티","to":"유벤투스","srcId":"man-city","toId":"juventus","stage":"협상 보도","site":"스포르트 메디아셋","via":"라 가제타 델로 스포르트","details":"유벤투스가 왼쪽 측면을 보강하기 위해 아이트누리 측과 직접 접촉했다.","day":"2026-12-18","url":"https://www.sportmediaset.mediaset.it/mercato/ait-nouri-roma-juventus-mercato-gennaio_120270496-202602k.shtml"},
     {"name":"라얀 아이트누리","src":"맨체스터 시티","to":"AS 로마","srcId":"man-city","toId":"roma","stage":"협상 보도","site":"스포르트 메디아셋","via":"라 가제타 델로 스포르트","details":"로마가 아이트누리의 대리인에게 1월 이적이 가능한지 문의했다.","day":"2026-12-18","url":"https://www.sportmediaset.mediaset.it/mercato/ait-nouri-roma-juventus-mercato-gennaio_120270496-202602k.shtml"},
     {"name":"손휘","src":"부산","to":"강원FC","srcId":"busan","toId":"gangwon","korean":true,"stage":"이적설","site":"엑스포츠뉴스","reporter":"김현기","details":"연말에 부산과 계약이 끝나는 손휘의 차기 행선지로 강원FC가 유력하다는 보도다.","day":"2026-12-18","url":"https://www.xportsnews.com/article/2230118"},
