@@ -1748,19 +1748,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-13",
-        "opponent": "FC 취리히",
-        "score": "2–2",
-        "status": "교체 17분",
-        "source": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/",
+        "date": "2026-12-20",
+        "opponent": "루체른",
+        "score": "3–2",
         "competition": "스위스 슈퍼리그",
+        "status": "벤치 · 미출전",
+        "source": "https://www.fotmob.com/matches/grasshopper-vs-luzern/3cxtou#5804323",
         "review": {
-          "date": "2026-12-13",
-          "opponent": "FC 취리히",
-          "summary": "이영준에게 후반 추가시간 2분 결승골 기회가 왔다. 페널티 지역 안에서 시도한 슈팅을 상대 골키퍼가 발로 막았다.",
-          "source": "https://www.gcz.ch/news/artikel/1/punkteteilung-im-296-zuercher-derby/",
-          "rating": 6.4,
-          "fotmob": "https://www.fotmob.com/players/1238478/young-jun-lee"
+          "date": "2026-12-20",
+          "opponent": "루체른",
+          "source": "https://www.fotmob.com/matches/grasshopper-vs-luzern/3cxtou#5804323",
+          "summary": "",
+          "rating": null,
+          "fotmob": null
         }
       },
       "news": [
@@ -1811,11 +1811,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1238478/young-jun-lee",
         "games": [
+          {"date":"2026-12-20","opponent":"루체른","competition":"스위스 슈퍼리그","score":"3–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5804323","source":"https://www.fotmob.com/matches/grasshopper-vs-luzern/3cxtou#5804323"},
           {"date":"2026-12-13","opponent":"FC 취리히","competition":"스위스 슈퍼리그","score":"2–2","status":"교체","minutes":17,"goals":0,"assists":0,"rating":6.4},
           {"date":"2026-12-07","opponent":"장크트갈렌","competition":"스위스 슈퍼리그","score":"1–3","status":"교체","minutes":10,"goals":0,"assists":0,"rating":6.4},
           {"date":"2026-12-02","opponent":"로잔","competition":"스위스컵","score":"1–5","status":"교체","minutes":28,"goals":0,"assists":1,"rating":null},
-          {"date":"2026-11-29","opponent":"바젤","competition":"스위스 슈퍼리그","score":"2–1","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.9},
-          {"date":"2026-11-22","opponent":"루가노","competition":"스위스 슈퍼리그","score":"1–2","status":"선발","minutes":82,"goals":0,"assists":0,"rating":6.7}
+          {"date":"2026-11-29","opponent":"바젤","competition":"스위스 슈퍼리그","score":"2–1","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.9}
         ]
       }
     },
