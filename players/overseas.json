@@ -1025,6 +1025,12 @@
       },
       "news": [
         {
+          "date": "2026-12-19",
+          "title": "엄지성, 프레스턴전 측면 공격수로 선발 명단에 포함",
+          "source": "스완지 시티",
+          "url": "https://www.swanseacity.com/news/team-news-swansea-city-v-preston-north-end-5"
+        },
+        {
           "date": "2026-12-17",
           "title": "엄지성, 리그 5골 4도움으로 스완지 입단 후 한 시즌 최다 공격포인트",
           "source": "스포츠경향",
@@ -1057,7 +1063,10 @@
           "competition": "EFL 챔피언십",
           "source": "https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/",
           "checked": "2026-12-19",
-          "lineup": null,
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.swanseacity.com/news/team-news-swansea-city-v-preston-north-end-5"
+          },
           "broadcast": {
             "name": "쿠팡플레이",
             "type": "guide",
@@ -1343,6 +1352,12 @@
       },
       "news": [
         {
+          "date": "2026-12-19",
+          "title": "백승호, 웨스트햄과의 홈경기 교체 명단에 포함",
+          "source": "버밍엄 시티",
+          "url": "https://www.bcfc.com/pages/en/media-article/team-news-birmingham-city-v-west-ham-united"
+        },
+        {
           "date": "2026-12-13",
           "title": "백승호, 세 경기 만에 포츠머스전 후반 교체로 복귀",
           "source": "코리안리거",
@@ -1357,7 +1372,10 @@
           "competition": "EFL 챔피언십",
           "source": "https://www.whufc.com/en/news/birmingham-city-v-west-ham-united-or-all-you-need-to-know",
           "checked": "2026-12-19",
-          "lineup": null,
+          "lineup": {
+            "status": "교체 명단",
+            "url": "https://www.bcfc.com/pages/en/media-article/team-news-birmingham-city-v-west-ham-united"
+          },
           "broadcast": {
             "name": "쿠팡플레이",
             "type": "guide",
@@ -1635,6 +1653,12 @@
       },
       "news": [
         {
+          "date": "2026-12-19",
+          "title": "카스트로프, 황희찬의 샬케와 맞붙는 올해 마지막 리그전에 자신감",
+          "source": "엑스포츠뉴스",
+          "url": "https://www.xportsnews.com/article/2230330"
+        },
+        {
           "date": "2026-12-15",
           "title": "리그 두 경기 연속 풀타임 뛴 카스트로프, 겨울 휴식기 전 샬케 원정",
           "source": "스포츠조선",
@@ -1812,6 +1836,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-18",
+          "title": "김예건, 트라브존스포르전 35분 동안 드리블 5차례 시도해 3차례 성공",
+          "source": "인터풋볼",
+          "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=700968"
+        },
         {
           "date": "2026-12-18",
           "title": "김예건, 트라브존스포르전 교체 투입 7분 만에 디엥의 슈팅 기회 만들어",
