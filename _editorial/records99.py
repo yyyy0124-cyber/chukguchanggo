@@ -114,6 +114,7 @@ def player_page(p,career,games,related):
             body+=f'<div class="game99"><small>{h(g["date"][5:].replace("-","."))}</small><span><b>{h(opponent)}</b><small>{h(g["status"])} · {h(minute)}분</small></span><strong>{h(g.get("rating") or None)}</strong><i style="width:{width:.1f}%"></i></div>'
         body+='</div>'
     body+='<p>한국시간 기준 · 막대는 90분 대비 출전 시간입니다. 평점이 없는 경기는 평균에서 제외합니다.</p></section></div>'
+    if games:body+=card('/records/appearances/'+key+'/',name+' 경기별 출전 기록','상대와 대회별로 보기')
     if related:body+='<section><h2>출전 명단과 경기 기록</h2>'+''.join(related[:5])+'</section>'
     body+=f'<a href="https://www.fotmob.com/players/{career["id"]}" rel="noopener noreferrer">풋몹 선수 기록 ↗</a>'
     return path,page(path,title,desc,body,{'@type':'Person','name':name,'url':BASE+profile})
@@ -122,8 +123,9 @@ def match_page(key,r,roster,stories):
     home,away=r['names']
     pair=home+' vs '+away
     date=r['t'].replace('T',' ')
-    title=f'{pair} 경기 결과·득점 기록 ({date[:10]})'
-    desc=f'{date} 한국시간에 시작한 {r["league"]} {home}와 {away}의 경기입니다. 최종 스코어와 주요 장면, 선수별 출전 기록을 확인하세요.'
+    title=f'{pair} 경기 결과 · {r["league"]} {date[:10]}'
+    details=['최종 스코어']+[label for k,label in [('shots','슈팅 수'),('kr','한국 선수 명단')] if r.get(k)]
+    desc=f'{r["league"]} {pair} 경기 기록입니다. 한국시간 {date} 킥오프. '+', '.join(details)+' 등 주요 기록을 확인하세요.'
     c=str(r['c'])
     query='day='+key if c.startswith('x') else 'game='+key+('&cup='+c if c.isdigit() else '')
     body=f'<header><small>{h(r["league"])} · {date} 한국시간</small><h1>{h(pair)}</h1><a href="/match/?{h(query)}">경기 상세와 분석 ›</a></header>'
@@ -191,9 +193,16 @@ def build():
         if dirty:changed.add(path)
         hub+=card(path,p['name'],p.get('clubKo') or p['club'])
     hub+='</div></section><section id="matches"><h2>경기별 기록</h2>'+listing+'</section>'
+    from search104 import build as build_search
+    updates,directory=build_search(current,matches,careers)
+    changed.update(updates)
+    hub=hub.replace('</header>','<a href="#clubs104">구단 일정과 상대 전적 ›</a></header>')+directory.replace('<section>','<section id="clubs104">')
     if page('/records/','해외파 시즌 기록과 경기별 결과','해외파 선수의 시즌별 출전과 공격포인트, 최근 공식전 평점 추이와 경기별 득점 기록을 찾아보세요.',hub):changed.add('/records/')
     sitemap=Path('sitemap.xml').read_text(encoding='utf8')
     lines=[]
+    for f in ROOT.rglob('index.html'):
+        path='/'+f.parent.as_posix()+'/'
+        if BASE+path+'</loc>' not in sitemap:changed.add(path)
     for path in sorted(changed):
         entry='<url><loc>'+BASE+path+'</loc><lastmod>'+TODAY+'</lastmod></url>'
         pattern='<url><loc>'+re.escape(BASE+path)+'</loc>.*?</url>'

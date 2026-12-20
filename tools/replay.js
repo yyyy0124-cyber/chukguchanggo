@@ -38,6 +38,51 @@ if(kind==='best11'){
    };
  }
  // Each slot is local to this browser. Do not send player or team names to analytics.
+ const tidy=n=>n.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()
+ function validXI(v){
+  return v&&Object.hasOwn(layouts,v.f)&&typeof v.f==='string'&&Array.isArray(v.n)&&v.n.length===11&&
+   v.n.every(n=>typeof n==='string'&&tidy(n)&&n.length<=30&&!/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(n))&&new Set(v.n.map(tidy)).size===11
+ }
+ $('copy104').onclick=async()=>{
+  const v={f:$('formation').value,n:current().names.map(n=>n.trim())},msg=$('copyNote104'),field=$('url104')
+  field.hidden=true;field.value=''
+  if(!validXI(v)){msg.textContent='서로 다른 선수 이름 11개를 입력해 주세요.';return}
+  const payload=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v))))
+  field.value=location.origin+location.pathname+'#xi='+payload
+  try{await navigator.clipboard.writeText(field.value);msg.textContent='비교 링크를 복사했어요.'}
+  catch{field.hidden=false;field.select();msg.textContent='선택된 링크를 복사해 주세요.'}
+ }
+ function compareXI(){
+  if(!window.xi104)return
+  const box=$('friend104')
+  $('compare104').open=true
+  try{
+   const other=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(window.xi104),c=>c.charCodeAt(0))))
+   if(!validXI(other))throw Error()
+   const mine=current(),common=[],different=[],mapped=mine.names.map(tidy)
+   other.n.forEach((n,i)=>{
+    const j=mapped.indexOf(tidy(n)),pos=layouts[other.f].flat()[i]
+    if(j<0)different.push(pos+' '+n)
+    else common.push(n+' ('+pos+' / '+layouts[mine.formation].flat()[j]+')')
+   })
+   const only=mine.names.filter(n=>tidy(n)&&!other.n.map(tidy).includes(tidy(n)))
+   box.replaceChildren()
+   const summary=document.createElement('strong')
+   summary.textContent='친구 '+other.f+' · 나 '+mine.formation;box.append(summary)
+   for(const [title,items] of [['함께 뽑은 선수 '+common.length+'명 (친구 / 나)',common],['친구만 뽑은 선수',different],['나만 뽑은 선수',only]]){
+    if(!items.length&&title!=='함께 뽑은 선수 0명 (친구 / 나)')continue
+    const caption=document.createElement('p'),list=document.createElement('div')
+    caption.textContent=title
+    for(const item of items){
+     const tag=document.createElement('span');tag.textContent=item;list.append(tag)
+    }
+    box.append(caption,list)
+   }
+  }catch{box.textContent='명단을 읽지 못했어요. 친구에게 링크를 다시 요청해 주세요.'}
+ }
+ $('lineup').addEventListener('input',compareXI)
+ $('formation').addEventListener('change',compareXI)
+ for(const id of ['example','random'])$(id).addEventListener('click',compareXI)
  const slot=$('slot'), status=$('roster-info');
  const key=()=> 'cc.lineup.v1.'+slot.value;
  const current=()=>({team:$('team').value,formation:$('formation').value,names:Array.from({length:11},(_,i)=>$('player-'+i).value)});
@@ -80,7 +125,13 @@ if(kind==='best11'){
    if(!confirm('선택한 칸에서 저장된 명단을 지울까요? 입력창의 이름은 유지됩니다.'))return;
    try{localStorage.removeItem(key());refresh();status.textContent='저장된 명단을 삭제했습니다.'}catch{unavailable()}
  };
- refresh();
+ window.addEventListener('hashchange',()=>{
+  if(!location.hash.startsWith('#xi='))return
+  window.xi104=location.hash.slice(4,4097)
+  history.replaceState(null,'',location.pathname+location.search)
+  compareXI()
+ })
+ refresh();compareXI();
 }
 if(kind==='balance-game'){
  const questions={

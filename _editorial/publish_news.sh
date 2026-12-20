@@ -11,6 +11,7 @@ if ! timeout 12 python3 -B _editorial/blog94.py; then
 fi
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+python3 -B _editorial/guard104.py news
 git add -- news/wire.json news/youtube.json news/feed34.json news/blog.json
 git commit -m 'Refresh football headlines and source status'
 if ! git push origin HEAD:main; then

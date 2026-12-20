@@ -35,3 +35,12 @@
 #book99 footer{margin-top:20px}
 .cover99 #book99 [data-results],html:not(.cover99) #book99 .reveal99,#book99 [hidden]{display:none!important}
 #book99 .reveal99{margin-top:14px;width:100%}
+
+#book99 .row104:not([hidden]){display:grid;gap:4px;border-top:1px solid var(--cc-line);padding:14px 0}
+#book99 .row104 small{font-size:14px;color:var(--cc-muted);line-height:1.6}
+#book99 .row104 span{font-weight:750;color:var(--cc-key)}
+#book99 .find104{display:grid;gap:6px;margin:12px 0 18px;font-weight:700}
+#book99 .find104 input{width:100%;min-height:46px;border:1px solid var(--cc-line);padding:10px 14px;background:var(--cc-card);color:inherit;border-radius:10px;font:inherit;font-size:16px}
+#book99 [data-results]:empty{display:none}
+#book99 section:has(.find104){container-type:inline-size}
+@container (min-width:520px){#book99 .row104 span{grid-column:2;grid-row:1/3;align-self:center;text-align:right}}

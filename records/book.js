@@ -11,6 +11,13 @@
  document.addEventListener('DOMContentLoaded',()=>{
   for(const n of document.querySelectorAll('.game99 b'))n.textContent=window.ccKo44?.(n.textContent)||n.textContent
   for(const n of document.querySelectorAll('[data-scorer]'))n.textContent=window.ccPlayerName?.(n.textContent)||n.textContent
+  const search=document.querySelector('.find104 input')
+  if(search)search.oninput=()=>{
+   const clean=s=>s.replace(/\s+/g,'').toLowerCase()
+   const rows=[...document.querySelectorAll('.row104')]
+   for(const row of rows)row.hidden=!clean(row.textContent).includes(clean(search.value))
+   search.parentNode.nextElementSibling.hidden=rows.some(row=>!row.hidden)
+  }
   const results=document.querySelector('#book99 [data-results]')
   if(results){
    const b=document.createElement('button')

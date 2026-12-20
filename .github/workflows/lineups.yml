@@ -65,6 +65,7 @@ jobs:
           # A concurrent backup may have newer scores. Rebuild on its tip
           # instead of rebasing generated JSON over another snapshot.
           for attempt in 1 2 3; do
+            python3 -B _editorial/guard104.py matches
             git add -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json
             if test -d pulse/history; then git add -- pulse/history; fi
             if git diff --cached --quiet; then exit 0; fi
@@ -88,6 +89,7 @@ jobs:
         run: |
           set -eu
           python3 -B _editorial/clubs41.py
+          python3 -B _editorial/guard104.py calendar
           git add -- teams/data41
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
@@ -101,6 +103,7 @@ jobs:
           set -eu
           for attempt in 1 2 3; do
             python3 -B _editorial/records99.py
+            python3 -B _editorial/guard104.py records
             git add -- records sitemap.xml
             if git diff --cached --quiet; then exit 0; fi
             git config user.name 'github-actions[bot]'

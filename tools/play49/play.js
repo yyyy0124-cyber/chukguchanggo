@@ -99,6 +99,19 @@
   const rest=mix(players.filter(x=>x!==p&&filter(x)),salt)
   return [p,...rest.slice(0,3)].map(x=>x.name)
  }
+ let routes=[]
+ function korean(single){
+  const eligible=routes.filter(([, ,rows])=>rows.length&&(single||new Set(rows.map(x=>x[1])).size>1))
+  const offset=Math.floor(Date.parse(day)/dayMs)%eligible.length
+  const pool=single?[eligible[offset]]:mix(eligible,'season').slice(0,5)
+  return pool.map(([name,club,rows],i)=>{
+   const stat=([year,team,n,g])=>year+' · '+team+(n==null?'':' · '+n+'경기')+(g==null?'':' '+g+'골')
+   const choices=mix(routes.filter(x=>x[0]!==name&&x[1]!==club&&x[2][0]?.[1]!==rows[0][1]),'kr'+i).slice(0,3).map(x=>x[0])
+   const lines=single?['최근 시즌 · '+rows[0][0]+' / '+(rows[0][2]??'–')+'경기 '+(rows[0][3]??'–')+'골',
+    rows.length>1?'이전 기록 · '+stat(rows[1]):'이름 첫 글자 · '+name[0],'소속팀 · '+club]:rows.slice(0,6).reverse().map(stat)
+   return question(single?'오늘의 해외파 선수는 누구일까요?':'시즌 기록으로 선수를 맞혀보세요',[name,...choices],name,name+' · '+club+'\n'+stat(rows[0]),[],lines)
+  })
+ }
  function daily(){
   const p=mix(players,'one')[0]
   const hints=['포지션  ·  '+roles[p.role],'국적  ·  '+p.nation,'소속팀  ·  '+p.club]
@@ -170,11 +183,13 @@
  const label=()=>nameOf[game]+(game==='football-exam'?' · '+levels[level]:'')
  function quiz(){
   const examMode=game==='football-exam',single=game==='daily-player',hi=game==='higher-value'
-  const questions=({'daily-player':daily,'higher-value':values,'career-path':careers,'football-exam':exam})[game]()
+  const extra=level===3
   const key=day+'/'+game+'/'+level
-  const a=state.attempts[key]||{i:0,hints:1,points:0,answers:[],title:label(),day}
+  const questions=extra?(state.attempts[key]?.set||korean(single)):({'daily-player':daily,'higher-value':values,'career-path':careers,'football-exam':exam})[game]()
+  const a=state.attempts[key]||{...(extra?{set:questions}:{}),i:0,hints:1,points:0,answers:[],title:label()+(extra?' · 해외파':''),day}
   const max=single?100:questions.length,done=a.i>=questions.length
   stage.replaceChildren()
+  if(routes.length)stage.append(bar(tab(single?'세계 축구':'이적 경로',!extra,()=>{level=0;quiz()}),tab(single?'오늘의 해외파':'해외파 시즌 기록',extra,()=>{level=3;quiz()})))
   if(examMode)stage.append(bar(...levels.map((l,n)=>tab(l,n===level,()=>{level=n;quiz()}))))
   const status=node('div',null,'status49')
   status.append(node('b',day.replaceAll('-','.')),node('span',single?'힌트 '+a.hints+' / 3':Math.min(questions.length,a.i+1)+' / '+questions.length+'　정답 '+a.points))
@@ -187,6 +202,25 @@
    stage.append(node('h2',text,'score49'),note(single?'첫 힌트 100점 · 두 번째 70점 · 세 번째 40점':'오늘의 첫 도전 결과예요. 한국시간 자정에 새 문제가 열려요.'))
    if(examMode)stage.append(note('S 90점 이상 · A 80점 · B 60점 · C 40점 · D 40점 미만'))
    stage.append(link('/tools/my-records/#missions51','주간 미션과 레벨 확인 →'),share('축구창고 '+label()+' '+day+' · '+text))
+   if(examMode){
+    const groups={}
+    questions.forEach((q,j)=>{
+     const type=q.people.length?'선수 정보':/^\d+$/.test(q.answer)?'기록 계산':'전술'
+     const v=groups[type]??=[0,0]
+     v[1]++;if(q.answer===a.answers[j])v[0]++
+    })
+    stage.append(node('h3','영역별 정답 수'),stats(Object.entries(groups).map(([k,[n,m]])=>[k,n+' / '+m])))
+    const errors=questions.filter((q,i)=>q.answer!==a.answers[i])
+    if(errors.length){
+     const review=node('details');review.append(node('summary','틀린 '+errors.length+'문제 복습하기'))
+     for(const q of errors){
+      const hint=note(''),line=bar()
+      for(const ans of q.choices)line.append(button(ans,()=>{hint.textContent=ans===q.answer?'정답 · '+q.why:'다시 골라보세요.'}))
+      review.append(node('h3',q.title),line,hint)
+     }
+     stage.append(review,note('복습 결과는 첫 점수에 반영되지 않아요.'))
+    }
+   }
    const details=node('details');details.append(node('summary','정답과 해설 다시 보기'))
    questions.forEach((q,j)=>details.append(node('h3',(j+1)+'. '+q.title),node('p','내 선택 '+a.answers[j]+' · 정답 '+q.answer+'\n'+q.why)))
    stage.append(details)
@@ -223,6 +257,7 @@
     stage.append(info,button(a.i+1===questions.length?'결과 보기 →':'다음 문제 →',()=>{a.i++;store()},'primary49'))
    }
   }
+  if(extra){stage.append(note('축구창고 기록실 · 성인팀 공식전 기준. 같은 시즌에 이적한 경우 구단별로 표시해요.'));return}
   stage.append(note((game==='career-path'?'임대·복귀를 포함한 이적 기록 일부예요. ':'')+'선수 정보는 2026.12.15 풋몹 기준.'+(hi||examMode?' 몸값은 2026.12.01 기준 SciSports의 유로화 시장가치 추정치예요.':'')))
  }
  const leagues={47:'프리미어리그',54:'분데스리가',55:'세리에 A',87:'라리가',53:'리그 1',9080:'K리그1',9116:'K리그2',42:'챔피언스리그',73:'유로파리그',130:'MLS',223:'J1리그'}
@@ -230,6 +265,31 @@
  const outcomes=['홈승','무승부','원정승']
  const focusGame=new URLSearchParams(location.search).get('game')
  const challenge=/^#pick=([012])$/.exec(location.hash)
+ let reportSeason=''
+ function seasonReport(){
+  const box=node('section',null,'missions51'),bets=Object.values(state.bets)
+  box.append(node('h3','시즌별 승부예측 성적표'))
+  if(!bets.length){box.append(note('첫 예측을 남기면 이 기기에 시즌별 기록이 쌓여요.'));return box}
+  const key=b=>String(b.season||'시즌 미확인')
+  const seasons=[...new Set(bets.map(key))].sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))
+  const select=node('select'),body=node('div')
+  select.setAttribute('aria-label','성적표 시즌')
+  for(const s of seasons)select.add(new Option(s,s))
+  select.value=seasons.includes(reportSeason)?reportSeason:seasons.find(s=>/^\d/.test(s))||seasons[0]
+  select.onchange=()=>{
+   reportSeason=select.value
+   const all=bets.filter(b=>key(b)===reportSeason),done=all.filter(b=>Number.isInteger(b.outcome))
+   const hits=list=>list.filter(b=>b.pick===b.outcome).length
+   const rate=list=>list.length?Math.round(100*hits(list)/list.length)+'%':'–'
+   body.replaceChildren(stats([['적중률',rate(done)],['적중 / 종료',hits(done)+' / '+done.length],['미채점',String(all.length-done.length)]]))
+   for(const code of new Set(all.map(b=>b.code))){
+    const d=done.filter(b=>b.code===code)
+    body.append(bar(node('b',leagues[code]||'기타'),node('span',hits(d)+' / '+d.length+' 적중 · '+rate(d))))
+   }
+   body.append(note('종료된 경기만 집계해요. 시즌을 확인할 수 없는 과거 예측은 따로 모았어요.'))
+  }
+  select.onchange();box.append(select,body);return box
+ }
  function summary(){
   const settled=Object.values(state.bets).filter(b=>Number.isInteger(b.outcome)).sort((a,b)=>a.t.localeCompare(b.t)||a.id-b.id)
   let wins=0,streak=0,best=0
@@ -254,6 +314,7 @@
   select.value=filter;select.onchange=()=>{filter=select.value;count=10;predict()}
   const mode=mine=>{showMine=mine;count=10;predict()}
   stage.append(bar(tab('예정 경기',!showMine,()=>mode(false)),tab('내 예측 '+total,showMine,()=>mode(true)),select))
+  if(showMine)stage.append(seasonReport())
   const list=(showMine?Object.values(state.bets).sort((a,b)=>b.t.localeCompare(a.t)):games.filter(g=>g.start>Date.now()&&!g.closed)).filter(g=>!filter||g.code===filter)
   if(focusGame&&!showMine&&!filter&&ready){
    const index=list.findIndex(x=>x.id===focusGame)
@@ -309,7 +370,7 @@
     for(const [t,h,a,score,key] of d.games){
      const id=String(key),start=Date.parse(t+':00+09:00')
      if(!/^\d+$/.test(id)||!Number.isFinite(start)||!d.teams[h]||!d.teams[a]||h===a)continue
-     const g={id,code,t,h,a,home:d.teams[h],away:d.teams[a],start,score,closed:!!score}
+     const g={id,code,t,h,a,season:d.season,home:d.teams[h],away:d.teams[a],start,score,closed:!!score}
      const b=state.bets[id]
      if(b&&b.h===h&&b.a===a&&b.code===code&&b.pickedAt<start){
       Object.assign(b,g)
@@ -336,7 +397,8 @@
   const [df,mf,fw]=shapes[s.shape]
   const limits={GK:1,DF:df,MF:mf,FW:fw}
   const members=Object.values(s.picks).map(id=>byId(players,id)).filter(Boolean)
-  const balance=100-members.reduce((v,p)=>v+prices(p),0)
+  const budget=[70,100,130].includes(s.budget)?s.budget:100
+  const balance=budget-members.reduce((v,p)=>v+prices(p),0)
   const filled=members.length===11
   const slots=Object.entries(limits).flatMap(([r,n])=>Array.from({length:n},(_,j)=>r+j))
   if(!slots.includes(active))active=slots.find(k=>!s.picks[k])||'FW0'
@@ -353,7 +415,11 @@
   const reset=button('비우기',()=>{
    reset.replaceWith(button('선발 전체 비우기',()=>{s.picks={};notice='';active='';save();squad()}),button('취소',squad))
   })
-  stage.replaceChildren(bar(select,node('strong',members.length+'/11 · 잔여 '+balance+'P'),reset))
+  const budgets=[70,100,130].map((v,i)=>tab(['절약','기본','자유'][i]+' '+v+'P',budget===v,()=>{
+   if(v<budget-balance){notice='선발 비용이 '+v+'P를 넘어요. 선수를 먼저 교체해 주세요.';squad();return}
+   s.budget=v;notice='';save();squad()
+  }))
+  stage.replaceChildren(bar(...budgets),bar(select,node('strong',members.length+'/11 · 잔여 '+balance+'P'),reset))
   const pitch=node('div',null,'pitch49')
   const row=(r,n,start=0)=>{
    const line=node('div')
@@ -371,9 +437,9 @@
   if(s.shape==='4-2-3-1'){row('MF',3);row('MF',2,3)}else row('MF',mf)
   row('DF',df);row('GK',1);stage.append(pitch)
   if(notice)stage.append(note(notice))
-  if(filled){
+  if(filled&&balance>=0){
    s.completed=true;save()
-   stage.append(node('h2','선발 11명 완성!'),share('축구창고 '+s.shape+' · '+(100-balance)+'P\n'+members.map(p=>p.name).join(' · ')))
+   stage.append(node('h2','선발 11명 완성!'),share('축구창고 '+s.shape+' · '+(budget-balance)+' / '+budget+'P\n'+members.map(p=>p.name).join(' · ')))
   }
   const input=node('input');input.type='search';input.placeholder=roles[pos]+' 이름·구단 검색';input.setAttribute('aria-label',input.placeholder)
   const list=node('div',null,'pool49')
@@ -446,7 +512,7 @@
   stage.replaceChildren(title,stats([['연속 출석',streak+'일'],['도전 완료',results.length+'회'],['최고 점수',results.length?best+'점':'–']]))
   stage.append(weekBox,node('h3','승부예측'),stats([['적중률',s.rate],['채점 완료',s.n+'경기'],['최다 연승',s.best+'회']]),link('/tools/predict/','내 예측 확인 →'))
   if(!ready)stage.append(note('저장된 기록 기준 · 새 결과를 확인하지 못했어요.'))
-  stage.append(node('h3','달성한 업적'))
+  stage.append(seasonReport(),node('h3','달성한 업적'))
   const medals=node('div',null,'medals49')
   for(const [name,test] of [['첫 퀴즈 완료',results.length],['7일 연속 도전',bestRun>=7],['레벨 5',level>=5],['만점 달성',best===100],['3일 연속 출석',streak>=3||Object.keys(state.days).some(d=>[1,2].every(n=>state.days[new Date(Date.parse(d)-n*dayMs).toISOString().slice(0,10)]))],['스쿼드 완성',state.squad.completed],['첫 적중',s.wins],['3연승',s.best>=3]]){
    medals.append(node('span',(test?'★ ':'☆ ')+name,test?'earned49':''))
@@ -469,6 +535,10 @@
   }else{
    players=await fetchData('/tools/play49/players.json')
    if(!players?.length)throw Error()
+   if(game==='daily-player'||game==='career-path'){
+    const data=await fetchData('/records/routes104.json').catch(()=>null)
+    if(data&&Object.keys(data).length>=10)routes=Object.values(data)
+   }
    render=game==='squad-budget'?squad:quiz
    render()
   }

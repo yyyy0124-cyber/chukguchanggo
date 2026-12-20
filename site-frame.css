@@ -658,3 +658,7 @@ html body.cc-site nav#sg-bottomnav a[data-nav]:focus-visible{outline-color:var(-
  html body.cc-news main #feed34{padding:12px}
  html body.cc-site main .save40{min-height:44px}
 }
+
+.related104{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;width:min(100%,820px);box-sizing:border-box;margin:18px auto;padding:14px 18px;color:var(--cc-fg);background:var(--cc-card);border:1px solid var(--cc-line);border-radius:15px;font:700 15px/1.5 var(--cc-font);word-break:keep-all}
+.related104 strong{flex-basis:100%}
+.related104 a{display:inline-flex;align-items:center;min-height:44px;color:var(--cc-key)}

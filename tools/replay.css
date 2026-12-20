@@ -18,3 +18,11 @@ body.sg-static{font-family:system-ui,"Malgun Gothic",sans-serif;letter-spacing:-
 .cross a{display:block;background:#e1efe4;border-radius:12px;padding:15px;color:#174732;text-decoration:none;font-weight:bold}
 .tool-panel .actions{gap:8px}.tool-panel .actions button{font-size:15px}
 @media(max-width:600px){.sg-static main{padding-inline:13px}.sg-static .lead{font-size:15px}.sg-static .hd .sub{display:none}.tool-panel .fields,.choice{grid-template-columns:100%}.tool-panel .names{grid-template-columns:repeat(2,minmax(0,1fr))}.choice button{flex-direction:row;justify-content:flex-start;align-items:center;min-height:76px;font-size:16px;padding:14px}.locker{padding:12px}.locker .actions button,.tool-panel .actions button{font-size:14px;padding:9px 8px}.tool-panel .actions{gap:6px}.tool-panel .actions button{flex:auto}.round-bar{font-size:13px}.sg-static .tool-panel{margin-top:12px}.tool-panel h2{font-size:20px}.sg-static main{margin-top:14px}.sg-static .meta{margin:0}.locker label{font-size:15px}}
+
+#compare104{grid-column:1/-1;min-width:0;padding:0 0 6px;border-block:1px solid var(--cc-line,#bccfc7)}
+#compare104 summary{min-height:44px}
+#compare104 #copy104{background:#105645;color:white;border-radius:10px;margin:10px 0;min-height:44px;width:100%;font-size:15px}
+#friend104 strong{display:block;font-size:16px;margin-top:12px}
+#friend104 p{font-size:14px;font-weight:750;margin:12px 0 8px}
+#friend104 div{display:flex;flex-wrap:wrap;gap:6px}
+#friend104 span{background:var(--cc-card,#fff);color:var(--cc-fg,#10372f);padding:6px 9px;border-radius:8px;font-size:13px;font-weight:650}

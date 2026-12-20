@@ -1255,6 +1255,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
 ;(()=>{
  function attach(){
   const path=location.pathname
+  if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=104').catch(()=>{})
   const core=()=>import('/insights/hub103.js?v=103')
   const home=document.querySelector('#my-home')
   if(home||path==='/briefing/'){
