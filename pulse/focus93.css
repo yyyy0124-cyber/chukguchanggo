@@ -1,0 +1,72 @@
+/* Matchday, personal home and event settings. */
+.focus93{container-type:inline-size;min-width:0;margin:16px 0;border:1px solid var(--cc-line);border-radius:16px;background:var(--cc-card);color:var(--cc-fg);overflow:hidden;font:500 14px/1.48 var(--cc-font);letter-spacing:-.025em}
+.focus93[hidden]{display:none}
+#hub39:has(#board93:not([hidden])) .classic93{display:none!important}
+.focus93 *,.notify93 *{box-sizing:border-box}
+.focus93 .head93,.focus93 .tabs93{display:flex;align-items:center;gap:6px;padding:10px 14px}
+.focus93 .head93{justify-content:space-between;background:var(--cc-mast);color:#fff}
+.focus93 .head93 h2{font-size:18px;letter-spacing:-.04em;color:white;padding:0;margin:0}
+.focus93 .head93 :is(a,small){color:var(--cc-gold);font-size:13px;font-weight:700}
+.focus93 .head93 a,.focus93 .next93,.focus93 .event93,.focus93 .person93,.focus93 .club93>a{display:flex;align-items:center;min-height:44px}
+.focus93 .tabs93{padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.focus93 button,.notify93 button,.notify93 select,#hub39 .alarm93{font:700 14px var(--cc-font);min-height:44px;padding:6px 10px;letter-spacing:-.035em;color:var(--cc-key);background:var(--cc-soft);border:1px solid var(--cc-line);border-radius:10px;cursor:pointer}
+#board93 .tabs93 button{padding-inline:1px;font-size:clamp(12px,3.8cqi,15px);white-space:nowrap}
+.focus93 button[aria-pressed=true],#hub39 button.alarm93[aria-pressed=true],.notify93 button:last-child{background:var(--cc-mast);color:#fff}
+.focus93 .row93{display:grid;grid-template-columns:minmax(88px,30%) 1fr;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--cc-line)}
+.focus93 .person93,.focus93 .info93{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:3px}
+.focus93 .person93 b,.focus93 .club93>a:first-child{color:var(--cc-fg);font-size:17px;font-weight:800}
+.focus93 small,.focus93 .note93{font-size:13px;line-height:1.5;color:var(--cc-sub);overflow-wrap:anywhere}
+.focus93 .event93{gap:9px;color:var(--cc-fg);font-weight:700}
+.focus93 .event93 b{color:var(--cc-key);font-variant-numeric:tabular-nums}
+.focus93 .event93[data-live] b{color:#c43c2a}
+.focus93 .note93{display:block;margin:0;padding:0 14px 10px}
+.focus93 .next93{color:var(--cc-key);font-size:14px;font-weight:700}
+.focus93>button{width:calc(100% - 24px);margin:6px 12px 12px}
+.focus93 .cards93,.focus93 .media93{display:grid;gap:1px;background:var(--cc-line)}
+.focus93 .club93,.focus93 .media93 a{background:var(--cc-card);padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--cc-fg)}
+.focus93 .media93 a{border-top:1px solid var(--cc-line)}
+.focus93 .media93 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:700}
+.focus93 .media93 small{color:var(--cc-key);font-weight:700}
+#my-home[data-display="news"] .cards93,#my-home[data-display="games"] .media93,#my-home[data-display="compact"] .focus93{display:none}
+#hub39 .game39>.alarm93{margin:0 12px 10px;justify-self:end;font-size:13px;padding:5px 16px}
+#hub39 .game39:has(>.alarm93){display:flex;flex-direction:column}
+#hub39 .game39>.alarm93{align-self:flex-end}
+#hub39 .folded92 .game39:has(>.alarm93){display:none}
+.notify93{color:var(--cc-fg);background:var(--cc-card);border:1px solid var(--cc-line);border-radius:20px;max-width:min(430px,94vw);width:100%;padding:20px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;font:500 15px/1.5 var(--cc-font);z-index:50010}
+.notify93::backdrop{background:#031d19a8}
+.notify93 h2{font-size:22px;margin:0;color:var(--cc-fg)}
+.notify93 p{font-size:13px;color:var(--cc-sub);margin:6px 0 10px}
+.notify93 p:empty{display:none}
+.notify93 label,.notify93 summary{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--cc-line);gap:8px;cursor:pointer}
+.notify93 label:has(input:disabled){opacity:.65}
+.notify93 input{accent-color:var(--cc-key);width:18px;height:18px;flex:none}
+.notify93 select{margin-left:auto}
+.notify93 .actions93{display:flex;gap:6px;position:sticky;bottom:0;background:var(--cc-card);padding:6px 0}
+.notify93 button{flex:auto}
+.notify93 details button{display:block;width:100%;margin-bottom:5px}
+.tray93{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,400px);z-index:50000;pointer-events:none}
+.tray93 a{pointer-events:auto;display:block;background:#093c34;color:white;border:1px solid #65978c;border-radius:14px;box-shadow:0 5px 22px #0002;padding:14px;font:700 15px/1.5 var(--cc-font);margin-top:5px}
+@container (min-width:590px){
+ .focus93 .cards93,.focus93 .media93{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+ .focus93 .row93{grid-template-columns:24% 1fr}
+ .focus93 .info93{display:grid;align-items:center;grid-template-columns:1fr 1fr auto;gap:8px}
+ .focus93 .info93 .next93{grid-column:2/-1}
+ .focus93 .info93:has(.alarm93) small:nth-last-child(2){grid-column:2}
+ .focus93 .info93 .alarm93{grid-column:3;grid-row:1/3}
+}
+#my-home #personal93 .head93 a{color:var(--cc-gold)!important}
+#my-home #personal93 .club93>a:first-child{color:var(--cc-fg);font-size:16px}
+#my-home #personal93 .club93{position:relative;justify-content:flex-start;padding:10px 14px 16px;gap:1px;min-width:0}
+#my-home #personal93 .club93>a:first-child{max-width:calc(100% - 85px)}
+#my-home #personal93 .alarm93{position:absolute;right:10px;top:10px;background:var(--cc-soft);font-size:13px;color:var(--cc-key)}
+#my-home #personal93 .alarm93[aria-pressed=true]{background:var(--cc-mast);color:white}
+#my-home #personal93 .media93 a{padding:9px 14px;line-height:1.55}
+#my-home #personal93 .cards93{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+#my-home #personal93 .club93{flex:1 0 min(87%,300px);scroll-snap-align:start}
+#my-home #personal93 .media93 span{color:var(--cc-fg)}
+#my-home #personal93 .club93>small{font-size:13px}
+#hub39 #board93 button{min-height:44px}
+#hub39 #board93 .info93 .next93{overflow-wrap:anywhere}
+#hub39 #board93 .info93 small{line-height:1.45}
+#board93 .info93>.event93{flex-wrap:wrap}
+@container(max-width:340px){#board93 .tabs93{padding:7px;gap:3px}#board93 .tabs93 button{font-size:11.5px}}

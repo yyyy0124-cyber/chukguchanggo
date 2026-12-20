@@ -1,0 +1,50 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const a=require('../pulse/alerts93.js')
+const server=require('../_push/server.cjs')
+const p={kinds:a.kinds,lead:30,quiet:false}
+const now=Date.parse('2026-12-21T02:00:00+09:00')
+const game=()=>({names:['강원','서울'],t:'2026-12-21T02:00'})
+const row=()=>({...game(),state:'in',source:'FotMob',u:'/matches/demo#123',l:true,checked:new Date(now).toISOString(),events:[[1,0,0,'득점','홍길동','김민재']],kr:[[0,'12','김민재','강원','kim-min-jae','선발']]})
+test('KST quiet hours swallow notifications; kickoff uses the selected lead once',()=>{
+ for(const lead of [10,30,60]){
+  const g=game(),t=now-lead*60000
+  assert.deepEqual(a.step(g,null,{...p,lead},t-1),[])
+  assert.equal(a.step(g,null,{...p,lead},t).length,1)
+  assert.equal(a.step(g,null,{...p,lead},t+1).length,0)
+ }
+ const g=game()
+ assert.deepEqual(a.step(g,row(),{...p,quiet:true},now),[])
+ assert.deepEqual(a.step(g,row(),p,now),[])
+ assert.equal(a.quiet({quiet:true},now+5*3600000),false)
+})
+test('lineup, substitution, goal, assist, final and late rating are independent transitions',()=>{
+ const g=game(),r=row()
+ assert.deepEqual(a.step(g,r,p,now).map(e=>e.kind),['lineup','player','goal','assist'])
+ assert.deepEqual(a.step(g,r,p,now),[])
+ r.kr.push([1,'11','테스트','서울','test','교체 출전'])
+ assert.equal(a.step(g,r,p,now)[0].kind,'player')
+ r.state='post';r.score=[1,0]
+ assert.equal(a.step(g,r,p,now)[0].kind,'final')
+ r.stats=[[0,'12','김민재',7.9]]
+ assert.equal(a.step(g,r,p,now)[0].kind,'rating')
+ assert.deepEqual(a.step(g,r,p,now),[])
+ assert.deepEqual(a.step(game(),r,p,now,true),[])
+ assert.deepEqual(a.step(game(),r,p,now+3600000),[])
+})
+test('only authorized push providers are accepted and the simulated dispatcher redacts spoilers',async()=>{
+ const input={prefs:p,mask:true,games:{123:{...game(),seen:[]}},subscription:{endpoint:'https://fcm.googleapis.com/fcm/send/sample',keys:{auth:'x'.repeat(22),p256dh:'x'.repeat(87)}}}
+ const device=server.validate({...input,games:{}})
+ assert.throws(()=>server.validate({...input,subscription:{...input.subscription,endpoint:'https://example.org/no'}}))
+ device.games=input.games
+ const sent=[]
+ let record={id:'demo',data:JSON.stringify(device),rev:1}
+ const store={list:()=>[record],update:(id,d)=>{record.data=JSON.stringify(d)},erase:()=>{record=null}}
+ await server.dispatch(store,async(s,msg)=>sent.push(JSON.parse(msg)),{123:row()},now)
+ assert.equal(sent.length,1)
+ assert.equal(sent[0].body,'새 경기 소식이 있어요.')
+ await server.dispatch(store,async()=>assert.fail(),{123:row()},now)
+ const final={...row(),state:'post',score:[2,0]}
+ await server.dispatch(store,async()=>{throw {statusCode:410}},{123:final},now)
+ assert.equal(record,null)
+})

@@ -49,3 +49,14 @@ self.addEventListener('notificationclick',e=>{
  const u=new URL(e.notification.data?.url||'/',location.origin)
  if(u.origin===location.origin)e.waitUntil(clients.openWindow(u.href))
 })
+// A push message is only accepted by a browser subscribed to this origin.
+self.addEventListener('push',e=>{
+ let payload={}
+ try{payload=e.data?.json()||{}}catch{}
+ const id=String(payload.id||'')
+ const link=/^\d{1,16}$/.test(id)&&/^\/live\/\?date=\d{4}-\d\d-\d\d$/.test(payload.url)?payload.url:'/live/'
+ e.waitUntil(self.registration.showNotification('축구창고 · 경기 알림',{
+  body:String(payload.body||'새 경기 소식이 있어요.').slice(0,235),
+  tag:'cc-match-'+id,icon:'/icon-192.png',data:{url:link}
+ }))
+})

@@ -1,0 +1,160 @@
+;(()=>{
+ 'use strict'
+ const engine=window.ccAlerts93,day=window.ccDay
+ if(!engine||!day)return
+ const key='cc.events93',titles=['경기 시작 전','선발 명단 발표','한국 선수 선발·교체 출전','득점','도움','경기 종료','한국 선수 평점 공개']
+ const endpoint=document.querySelector('meta[name="cc-push-api"]')?.content
+ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
+ const action=(title,fn)=>{const b=node('button',title);b.type='button';b.onclick=fn;return b}
+ const read=()=>{
+  try{const o=JSON.parse(localStorage.getItem(key));if(engine.validate(o?.prefs)&&o.games)return o}catch{}
+  return {games:{},prefs:{lead:30,quiet:false,kinds:[...engine.kinds]}}
+ }
+ const write=o=>{try{localStorage.setItem(key,JSON.stringify(o));return true}catch{return false}}
+ const hidden=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
+ const route=(id,g)=>/^\/(?:match|live)\/\?/.test(g.url)?g.url:'/live/?date='+g.t.slice(0,10)
+ const data=()=>day.snapshot()
+ const api=async (path,options)=>{
+  if(!/^https:\/\/[^/]+(?:\/[^?#]*)?$/.test(endpoint))throw Error()
+  const r=await fetch(endpoint+path,{...options,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
+  if(!r.ok)throw Error()
+  return r.json()
+ }
+ async function sync(o){
+  const reg=await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  const sub=await reg.pushManager.getSubscription()
+  let subscription=sub
+  if(o.push&&!sub){
+   const {publicKey}=await api('/key')
+   const bytes=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+   subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
+  }
+  if(!o.device)o.device=crypto.randomUUID()
+  const payload=o.push?{subscription,prefs:o.prefs,games:o.games,mask:hidden()}:{remove:true}
+  await api('/subscriptions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+o.device},body:JSON.stringify(payload)})
+  if(!o.push&&sub)await sub.unsubscribe()
+ }
+ const modal=node('dialog',null,'notify93')
+ modal.setAttribute('aria-labelledby','alertTitle93');document.body.append(modal)
+ function open(id,r){
+  if(!/^\d+$/.test(id)||!engine.validGame(r))return
+  const o=read(),p=o.prefs
+  modal.replaceChildren()
+  const h=node('h2','경기 알림');h.id='alertTitle93'
+  const intro=node('p',r.names.join(' vs ')+' · '+r.t.slice(5).replace('T',' '))
+  const form=node('div',null,'choices93')
+  function check(title,on){
+   const label=node('label'),box=node('input');box.type='checkbox';box.checked=on;label.append(box,document.createTextNode(title));form.append(label);return box
+  }
+  const boxes=engine.kinds.map((k,i)=>check(titles[i],p.kinds.includes(k)))
+  const lead=node('select');lead.setAttribute('aria-label','경기 시작 전 알림 시간')
+  for(const t of [10,30,60])lead.add(new Option(t+'분 전',t))
+  lead.value=p.lead
+  boxes[0].parentNode.append(lead)
+  const quiet=check('밤 11시~오전 7시 알림 끄기 · 한국시간',p.quiet)
+  const push=check('사이트를 닫아도 알림 받기',!!o.push)
+  push.disabled=!endpoint||!window.PushManager||!navigator.serviceWorker
+  const note=node('p',!endpoint?'설정은 모든 알림 경기에 적용돼요. 홈·경기센터·해외파 현황판을 열어 둔 동안만 알려드려요. 사이트를 닫으면 알림은 오지 않아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
+  const status=node('p');status.setAttribute('role','status')
+  const controls=node('div',null,'actions93')
+  const cancel=action('닫기',()=>modal.close())
+  const save=action(o.games[id]?'변경 저장':'알림 저장',()=>update(false))
+  controls.append(cancel,save)
+  const remove=action('알림 해제',()=>update(true))
+  if(o.games[id])controls.prepend(remove)
+  const registered=node('details'),ids=Object.keys(o.games).filter(k=>k!==id)
+  registered.append(node('summary','다른 알림 경기 '+ids.length))
+  for(const k of ids)registered.append(action(o.games[k].names.join(' vs '),()=>open(k,o.games[k])))
+  modal.append(h,intro,form,note,status,controls)
+  if(ids.length)modal.append(registered)
+  if(!modal.open)modal.showModal()
+  async function update(deleting){
+   const v=read(),was=v.push
+   if(deleting)delete v.games[id]
+   else{
+    const prefs={lead:+lead.value,quiet:quiet.checked,kinds:engine.kinds.filter((_,i)=>boxes[i].checked)}
+    if(!engine.validate(prefs)){status.textContent='받을 알림을 하나 이상 골라 주세요.';return}
+    if(!v.games[id]&&Object.keys(v.games).length>=40){status.textContent='알림은 40경기까지 저장할 수 있어요.';return}
+    v.prefs=prefs
+    const g={t:r.t,names:r.names,url:r.url||(r.c?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
+    v.games[id]=g
+    const init=engine.step(g,data().get(id),prefs,Date.now(),true)
+    if(init.length)g.seen=g.seen.filter(k=>k!=='start')
+   }
+   v.push=!!(!push.disabled&&push.checked&&Object.keys(v.games).length)
+   if(v.push||was){
+    save.disabled=remove.disabled=true
+    try{
+     if(v.push&&await Notification.requestPermission()!=='granted')throw Error()
+     await sync(v)
+    }catch{status.textContent='푸시 설정을 저장하지 못했어요. 연결과 권한을 확인해 주세요.';return}
+    finally{save.disabled=remove.disabled=false}
+   }
+   if(!write(v)){status.textContent='이 브라우저에서 저장할 수 없어요.';return}
+   modal.close();paint();tick()
+  }
+ }
+ function paint(){
+  const ids=read().games
+  for(const b of document.querySelectorAll('[data-alert93]')){
+   const on=!!ids[b.dataset.alert93]
+   const t=on?'알림 켜짐':'알림 설정'
+   if(b.textContent!==t)b.textContent=t
+   b.setAttribute('aria-pressed',String(on))
+  }
+ }
+ function fire(){
+  const o=read(),now=Date.now(),changes=[]
+  if(!Object.keys(o.games).length)return
+  const before=JSON.stringify(o),matches=data()
+  for(const [id,g] of Object.entries(o.games)){
+   if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
+   const r=matches.get(id)
+   if(r&&g.t!==r.t){g.t=r.t;g.seen=[]}
+   if(o.push)continue
+   const events=engine.step(g,r,o.prefs,now)
+   if(events.length){
+    let prior
+    try{prior=JSON.parse(localStorage.getItem('cc.matchAlerts.v1'))?.[id]}catch{}
+    const lines=events.filter(e=>e.kind!=='start'||!prior).map(e=>e.message)
+    if(lines.length)changes.push({id,g,lines})
+   }
+  }
+  if(before===JSON.stringify(o)||!write(o))return
+  for(const {id,g,lines} of changes){
+   const msg=node('a',g.names.join(' vs ')+' · '+(hidden()?'새 경기 소식이 있어요.':lines.join(' · ')))
+   msg.href=route(id,g);tray.append(msg);setTimeout(()=>msg.remove(),20000)
+  }
+  paint()
+ }
+ const tray=node('aside',null,'tray93');tray.setAttribute('aria-live','polite');document.body.append(tray)
+ function tick(){
+  if(!Object.keys(read().games).length)return
+  if(navigator.locks)navigator.locks.request('cc-events93',{ifAvailable:true},l=>{if(l)fire()})
+  else fire()
+ }
+ const list=document.querySelector('#games39')
+ function mount(){
+  if(list)for(const a of list.querySelectorAll('.game39 a.tile38:not([data-phase="post"])')){
+   const article=a.closest('.game39')
+   if(article.querySelector('.alarm93'))continue
+   const q=new URL(a.href).searchParams
+   const id=q.get('day')||q.get('game')||q.get('match')||q.get('fixture')
+   if(!/^\d+$/.test(id))continue
+   const b=action('알림 설정',()=>{
+    const r=data().get(id)||{names:[...a.querySelectorAll('.side38')].map(s=>[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),t:a.dataset.kick}
+    open(id,{...r,url:a.pathname+a.search})
+   })
+   b.className='alarm93';b.dataset.alert93=id;article.append(b)
+  }
+  paint()
+ }
+ let frame
+ const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(mount)}
+ if(list)new MutationObserver(schedule).observe(list,{childList:true})
+ window.ccNotify93={open,paint}
+ for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,tick)
+ window.addEventListener('storage',paint)
+ setInterval(tick,15000);mount();tick()
+})()

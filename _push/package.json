@@ -1,0 +1,14 @@
+{
+  "name": "chukguchanggo-match-push",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}
