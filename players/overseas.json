@@ -156,19 +156,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-17",
-        "opponent": "아로사 SC",
-        "score": "5–0",
-        "status": "선발 77분 · 2도움",
-        "source": "https://www.laliga.com/es-NL/partido/temporada-2026-2027-copa-del-rey-arosa-atletico-de-madrid-5",
-        "competition": "코파 델 레이",
+        "date": "2026-12-21",
+        "opponent": "셀타 비고",
+        "score": "2–0",
+        "competition": "라리가",
+        "status": "선발 69분",
+        "source": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173",
         "review": {
-          "date": "2026-12-17",
-          "opponent": "아로사 SC",
-          "summary": "이강인은 전반 11분 코너킥으로 로메로의 헤더 선제골을 도왔다. 후반 11분에는 수비 사이로 패스를 보내 오르티스의 네 골 중 첫 골을 도왔다.",
-          "source": "https://www.laliga.com/es-NL/partido/temporada-2026-2027-copa-del-rey-arosa-atletico-de-madrid-5",
-          "rating": 9.0,
-          "fotmob": "https://www.fotmob.com/matches/atletico-madrid-vs-arosa-sc/1hwje1ai"
+          "date": "2026-12-21",
+          "opponent": "셀타 비고",
+          "source": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173",
+          "summary": "",
+          "rating": 7.0,
+          "fotmob": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173"
         }
       },
       "news": [
@@ -222,11 +222,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/940976/lee-kang",
         "games": [
+          {"date":"2026-12-21","opponent":"셀타 비고","competition":"라리가","score":"2–0","status":"선발","minutes":69,"goals":0,"assists":0,"rating":7.0,"key":"5868173","source":"https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173"},
           {"date":"2026-12-17","opponent":"아로사 SC","competition":"코파 델 레이","score":"5–0","status":"선발","minutes":77,"goals":0,"assists":2,"rating":9.0},
           {"date":"2026-12-13","opponent":"발렌시아","competition":"라리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6},
           {"date":"2026-12-10","opponent":"PSV 에인트호번","competition":"UEFA 챔피언스리그","score":"1–1","status":"교체","minutes":58,"goals":0,"assists":0,"rating":6.8},
-          {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3},
-          {"date":"2026-12-03","opponent":"바르셀로나","competition":"라리가","score":"1–2","status":"선발","minutes":53,"goals":0,"assists":0,"rating":6.3}
+          {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3}
         ]
       }
     },
