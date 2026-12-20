@@ -139,20 +139,20 @@
       "league": "라리가",
       "season": "2026/27",
       "pos": "MF",
-      "starts": 14,
+      "starts": 15,
       "subs": 3,
       "goals": 3,
       "assists": 2,
-      "minutes": 1072,
-      "checked": "2026-12-20",
+      "minutes": 1141,
+      "checked": "2026-12-21",
       "sources": [
-        [
-          "라리가 공식 기록",
-          "https://www.laliga.com/jugador/kang-in"
-        ],
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/ko/players/940976/lee-kang"
+        ],
+        [
+          "라리가 셀타 비고전 공식 기록",
+          "https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-rc-celta-atletico-de-madrid-17"
         ]
       ],
       "latest": {
@@ -161,17 +161,23 @@
         "score": "2–0",
         "competition": "라리가",
         "status": "선발 69분",
-        "source": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173",
+        "source": "https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-rc-celta-atletico-de-madrid-17",
         "review": {
           "date": "2026-12-21",
           "opponent": "셀타 비고",
-          "source": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173",
-          "summary": "",
+          "source": "https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-rc-celta-atletico-de-madrid-17",
+          "summary": "요렌테가 전반 추가시간에 선제골을 넣었다. 선발로 나선 이강인은 1–0으로 앞선 후반 24분 푸빌과 교체됐고, 후반 39분 한츠코가 한 골을 더했다.",
           "rating": 7.0,
           "fotmob": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2#5868173"
         }
       },
       "news": [
+        {
+          "date": "2026-12-21",
+          "title": "이강인, 셀타 비고 원정서 선발 69분…아틀레티코 2–0 승리",
+          "source": "라리가",
+          "url": "https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-rc-celta-atletico-de-madrid-17"
+        },
         {
           "date": "2026-12-20",
           "title": "셀타 비고전 앞둔 이강인, 스페인 매체가 주목한 코너킥과 침투 패스",
@@ -195,27 +201,21 @@
           "title": "이강인의 크로스가 선제골로 이어졌는데 왜 도움은 없을까?",
           "source": "축구창고",
           "url": "https://chukguchanggo.com/news/2026-12-14/"
-        },
-        {
-          "date": "2026-12-14",
-          "title": "이강인이 돌아본 아틀레티코 첫 시즌, 리그 17경기 모두 출전",
-          "source": "포포투",
-          "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102264"
         }
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-21T00:15:00+09:00",
-          "opponent": "셀타 비고",
+          "kickoff": "2027-01-02T22:00:00+09:00",
+          "opponent": "라요 바예카노",
           "venue": "원정",
           "competition": "라리가",
-          "source": "https://en.atleticodemadrid.com/noticias/celta-atletico-de-madrid-preview-matchday-17-laliga-2026-12-20",
-          "checked": "2026-12-20",
+          "source": "https://en.atleticodemadrid.com/calendario-completo-primer-equipo",
+          "checked": "2026-12-21",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=3_pL5Ojgk-s"
+            "type": "league",
+            "url": "https://news.coupang.com/archives/51789/?print=pdf#page=1"
           }
         }
       ],
@@ -377,6 +377,12 @@
       },
       "news": [
         {
+          "date": "2026-12-21",
+          "title": "황희찬, 샬케 홈경기 선발…묀헨글라트바흐 카스트로프와 맞대결",
+          "source": "분데스리가",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+        },
+        {
           "date": "2026-12-20",
           "title": "황희찬의 샬케 첫 골, 함부르크전에서 공을 되찾은 위치가 중요한 이유",
           "source": "축구창고",
@@ -408,12 +414,29 @@
           "venue": "홈",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-19",
-          "lineup": null,
+          "checked": "2026-12-21",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+          },
           "broadcast": {
             "name": "쿠팡플레이",
             "type": "official",
-            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+            "url": "https://www.youtube.com/watch?v=ErZoNRr7_bA"
+          }
+        },
+        {
+          "kickoff": "2027-01-09T23:30:00+09:00",
+          "opponent": "프랑크푸르트",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "source": "https://schalke04.de/bundesliga/spieltage-12-bis-18-zeitgenau-angesetzt/",
+          "checked": "2026-12-21",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
           }
         }
       ],
@@ -567,6 +590,12 @@
       },
       "news": [
         {
+          "date": "2026-12-21",
+          "title": "양민혁, 헨트와의 홈경기 출전 명단에서 제외",
+          "source": "벨기에 프로리그",
+          "url": "https://www.proleague.be/fr/matchs/saison-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730"
+        },
+        {
           "date": "2026-12-17",
           "title": "양민혁, 베스테를로에서 리그 6경기 모두 교체로 97분 소화",
           "source": "스포츠경향",
@@ -598,8 +627,11 @@
           "venue": "홈",
           "competition": "벨기에 프로리그",
           "source": "https://www.kaagent.be/nl/team/first-team/kalender/kaa-gent/2026/2027",
-          "checked": "2026-12-14",
-          "lineup": null,
+          "checked": "2026-12-21",
+          "lineup": {
+            "status": "명단 제외",
+            "url": "https://www.proleague.be/fr/matchs/saison-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730"
+          },
           "broadcast": null
         },
         {
@@ -632,19 +664,19 @@
       "season": "2026/27",
       "pos": "FW",
       "starts": 2,
-      "subs": 10,
+      "subs": 11,
       "goals": 5,
       "assists": 2,
-      "minutes": 341,
-      "checked": "2026-12-20",
+      "minutes": 356,
+      "checked": "2026-12-21",
       "sources": [
         [
-          "FotMob 쉬페르리그 기록",
+          "FotMob 리그 기록",
           "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
         ],
         [
-          "베식타시 가지안테프전 공식 기록",
-          "https://www.bjk.com.tr/en/mac_merkezi/canli/25536"
+          "베식타시 리제스포르전 공식 기록",
+          "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552"
         ]
       ],
       "latest": {
@@ -653,17 +685,23 @@
         "score": "3–0",
         "competition": "튀르키예 쉬페르리그",
         "status": "교체 출전 15분",
-        "source": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846",
+        "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552",
         "review": {
           "date": "2026-12-21",
           "opponent": "리제스포르",
-          "source": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846",
-          "summary": "",
+          "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552",
+          "summary": "블라호비치가 후반 29분 세 번째 골을 넣었다. 1분 뒤 그와 교체된 오현규는 남은 15분을 뛰었고 베식타시는 3–0으로 이겼다.",
           "rating": 6.1,
-          "fotmob": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846"
+          "fotmob": "https://www.fotmob.com/tr/matches/rizespor-vs-besiktas/19fs49"
         }
       },
       "news": [
+        {
+          "date": "2026-12-21",
+          "title": "오현규, 리제스포르전 후반 30분 블라호비치 대신 투입",
+          "source": "베식타시",
+          "url": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552"
+        },
         {
           "date": "2026-12-16",
           "title": "오현규, 리그 5골 모두 교체로 들어가 기록…교체 득점 공동 선두",
@@ -687,29 +725,9 @@
           "title": "오현규, 멀티골 뒤 “필요할 때 언제나 100% 준비돼 있다”",
           "source": "베식타시",
           "url": "https://www.bjk.com.tr/tr/mobil/haber?news_id=95893"
-        },
-        {
-          "date": "2026-12-11",
-          "title": "오현규가 최전방에서 90분을 뛴 베식타시, 레버쿠젠 원정에서 무득점",
-          "source": "스포츠경향",
-          "url": "https://sports.khan.co.kr/article/202612110841003/amp"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T01:00:00+09:00",
-          "opponent": "리제스포르",
-          "venue": "홈",
-          "competition": "튀르키예 쉬페르리그",
-          "source": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552",
-          "checked": "2026-12-18",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://news.coupang.com/archives/66316/?print=print"
-          }
-        },
         {
           "kickoff": "2026-12-25T02:30:00+09:00",
           "opponent": "에스키셰히르스포르",
@@ -957,6 +975,12 @@
       },
       "news": [
         {
+          "date": "2026-12-21",
+          "title": "이한범, 위니옹 생질루아즈 원정에서 리그 선발 복귀",
+          "source": "벨기에 프로리그",
+          "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
+        },
+        {
           "date": "2026-12-16",
           "title": "벨기에 매체가 짚은 이한범의 선발 복귀 과정과 대표팀 일정의 영향",
           "source": "인터풋볼",
@@ -982,8 +1006,11 @@
           "venue": "원정",
           "competition": "벨기에 프로리그",
           "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
-          "checked": "2026-12-14",
-          "lineup": null,
+          "checked": "2026-12-21",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
+          },
           "broadcast": null
         },
         {
@@ -1127,20 +1154,20 @@
       "league": "스코틀랜드 프리미어십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 13,
+      "starts": 14,
       "subs": 2,
-      "goals": 1,
+      "goals": 2,
       "assists": 1,
-      "minutes": 1083,
-      "checked": "2026-12-20",
+      "minutes": 1173,
+      "checked": "2026-12-21",
       "sources": [
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/players/1684578/min-su-kim"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "레인저스 하츠전 공식 기록",
+          "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts"
         ]
       ],
       "latest": {
@@ -1149,17 +1176,23 @@
         "score": "4–1",
         "competition": "스코틀랜드 프리미어십",
         "status": "선발 90분 · 1골",
-        "source": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010",
+        "source": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts",
         "review": {
           "date": "2026-12-20",
           "opponent": "하츠",
-          "source": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010",
-          "summary": "",
+          "source": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts",
+          "summary": "김민수는 후반 10분 부아나니의 패스를 받아 왼발로 낮게 차 넣었다. 3–0을 만든 김민수의 골에 이어 1분 뒤 나데리도 득점했다.",
           "rating": 8.3,
           "fotmob": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010"
         }
       },
       "news": [
+        {
+          "date": "2026-12-21",
+          "title": "김민수, 하츠전 왼발 슛으로 리그 2호 골…레인저스 4–1 승리",
+          "source": "레인저스",
+          "url": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts"
+        },
         {
           "date": "2026-12-17",
           "title": "김민수, 리그컵 우승 뒤 20일 하츠전 앞둬…레인저스는 공식전 8연승",
@@ -1183,29 +1216,9 @@
           "title": "김민수, 레인저스 리그컵 우승 이끌고 결승전 최우수선수 선정",
           "source": "SPFL",
           "url": "https://spfl.co.uk/news/rangers-win-premier-sports-cup"
-        },
-        {
-          "date": "2026-12-03",
-          "title": "김민수, 던디 유나이티드전에서 레인저스 첫 골",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/amp/view/AKR20261203042200007"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-20T23:30:00+09:00",
-          "opponent": "하츠",
-          "venue": "홈",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/clubs/rangers/fixtures",
-          "checked": "2026-12-15",
-          "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW · SPOTV Prime",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
-        },
         {
           "kickoff": "2026-12-27T02:45:00+09:00",
           "opponent": "킬마녹",
@@ -1213,6 +1226,20 @@
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/rangers",
           "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
+        },
+        {
+          "kickoff": "2026-12-31T04:45:00+09:00",
+          "opponent": "던디 FC",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/clubs/dundee/fixtures",
+          "checked": "2026-12-21",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
@@ -1239,20 +1266,20 @@
       "league": "스코틀랜드 프리미어십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 9,
+      "starts": 10,
       "subs": 1,
       "goals": 2,
-      "assists": 1,
-      "minutes": 727,
-      "checked": "2026-12-20",
+      "assists": 2,
+      "minutes": 811,
+      "checked": "2026-12-21",
       "sources": [
         [
           "FotMob 리그 기록",
           "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang"
         ],
         [
-          "코리안리거",
-          "https://koreanleaguer.com/players/yang-hyun-jun"
+          "셀틱 애버딘전 공식 기록",
+          "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/"
         ]
       ],
       "latest": {
@@ -1261,12 +1288,12 @@
         "score": "3–0",
         "competition": "스코틀랜드 프리미어십",
         "status": "선발 84분 · 1도움",
-        "source": "https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006",
+        "source": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/",
         "review": {
           "date": "2026-12-20",
           "opponent": "애버딘",
-          "source": "https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006",
-          "summary": "",
+          "source": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/",
+          "summary": "두란의 선제골이 나온 지 6분 만에 양현준이 공을 뒤로 내줬다. 판덴베르흐가 이 패스를 셀틱 데뷔골로 연결해 2–0을 만들었다.",
           "rating": 7.7,
           "fotmob": "https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"
         }
@@ -1274,9 +1301,9 @@
       "news": [
         {
           "date": "2026-12-20",
-          "title": "양현준, 애버딘 원정에서 두란·투넥티와 함께 셀틱 공격진으로 선발",
+          "title": "양현준, 애버딘전 전반 35분 컷백으로 판덴베르흐의 셀틱 첫 골 도와",
           "source": "셀틱",
-          "url": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/"
+          "url": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/"
         },
         {
           "date": "2026-12-17",
@@ -1299,29 +1326,26 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-20T21:00:00+09:00",
-          "opponent": "애버딘",
-          "venue": "원정",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/",
-          "checked": "2026-12-20",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/"
-          },
-          "broadcast": {
-            "name": "SPOTV NOW · SPOTV Prime",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
-        },
-        {
           "kickoff": "2026-12-27T00:00:00+09:00",
           "opponent": "마더웰",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/celtic",
           "checked": "2026-12-17",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
+        },
+        {
+          "kickoff": "2026-12-31T04:45:00+09:00",
+          "opponent": "던디 유나이티드",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://spfl.co.uk/clubs/celtic/fixtures",
+          "checked": "2026-12-21",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
@@ -1680,6 +1704,12 @@
       },
       "news": [
         {
+          "date": "2026-12-21",
+          "title": "카스트로프, 샬케 원정 선발…황희찬과 맞대결",
+          "source": "분데스리가",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+        },
+        {
           "date": "2026-12-19",
           "title": "카스트로프, 황희찬의 샬케와 맞붙는 올해 마지막 리그전에 자신감",
           "source": "엑스포츠뉴스",
@@ -1711,12 +1741,15 @@
           "venue": "원정",
           "competition": "분데스리가",
           "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-19",
-          "lineup": null,
+          "checked": "2026-12-21",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+          },
           "broadcast": {
             "name": "쿠팡플레이",
             "type": "official",
-            "url": "https://www.youtube.com/watch?v=ZmHULe_GnRA"
+            "url": "https://www.youtube.com/watch?v=ErZoNRr7_bA"
           }
         },
         {
@@ -2015,24 +2048,20 @@
       "league": "프리메이라리가",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 8,
+      "starts": 9,
       "subs": 1,
       "goals": 1,
       "assists": 1,
-      "minutes": 605,
-      "checked": "2026-12-20",
+      "minutes": 691,
+      "checked": "2026-12-21",
       "sources": [
         [
-          "리가 포르투갈 공식 기록",
-          "https://www.ligaportugal.pt/jogador/86288/minkyu-song/20262027/88"
-        ],
-        [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/players/927102/min-kyu-song"
+          "https://www.fotmob.com/en-GB/players/927102/min-kyu-song"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "FotMob 경기 기록",
+          "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"
         ]
       ],
       "latest": {
@@ -2046,12 +2075,18 @@
           "date": "2026-12-21",
           "opponent": "모레이렌스",
           "source": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713",
-          "summary": "",
+          "summary": "전반 2분 선제골을 내준 나시오날은 후반 26분 오반도의 골로 따라붙었다. 오른쪽 공격수로 선발 출전한 송민규는 후반 41분 교체됐다.",
           "rating": 7.4,
           "fotmob": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"
         }
       },
       "news": [
+        {
+          "date": "2026-12-21",
+          "title": "송민규, 모레이렌스전 오른쪽 공격수로 86분…나시오날 1–1 무승부",
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"
+        },
         {
           "date": "2026-12-14",
           "title": "송민규, 카사 피아 원정에서 70분 소화하며 나시오날의 한 골 차 승리에 기여",
@@ -2060,16 +2095,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T00:30:00+09:00",
-          "opponent": "모레이렌스",
-          "venue": "홈",
-          "competition": "프리메이라리가",
-          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
-          "checked": "2026-12-14",
-          "lineup": null,
-          "broadcast": null
-        },
         {
           "kickoff": "2026-12-29T05:45:00+09:00",
           "opponent": "FC 포르투",
@@ -2082,7 +2107,7 @@
         }
       ],
       "form": {
-        "source": "https://www.fotmob.com/players/927102/min-kyu-song",
+        "source": "https://www.fotmob.com/en-GB/players/927102/min-kyu-song",
         "games": [
           {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.4,"key":"5887713","source":"https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"},
           {"date":"2026-12-14","opponent":"카사 피아","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":70,"goals":0,"assists":0,"rating":7.2},
