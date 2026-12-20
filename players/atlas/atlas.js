@@ -167,6 +167,10 @@
    (recent?'<h3>최근 출전</h3><ul>'+recent+'</ul>':'')+
    '<div id="career75" role="status">시즌별 기록을 확인하고 있어요.</div>'+source(p)
   const box=$('career75')
+  const videos=document.createElement('div')
+  videos.dataset.videoPlayer=p.key||p.id
+  box.before(videos)
+  document.dispatchEvent(new Event('cc-video-slot'))
   let h,moves,failed=false
   try{h=await api.history(p)}catch{failed=true}
   moves=h?.moves||[]

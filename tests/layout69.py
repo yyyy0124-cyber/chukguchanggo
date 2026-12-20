@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         p.set_viewport_size(dict(width=375,height=812))
         p.tap('.more42')
         p.wait_for_selector('#directory65[open]')
-        assert p.locator('#directory65 a').count()==21,path
+        assert p.locator('#directory65 a').count()==24,path
         p.keyboard.press('Escape')
         p.tap('#settings-toggle')
         p.tap('[data-theme-choice=dark]')

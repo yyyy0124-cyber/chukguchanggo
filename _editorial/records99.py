@@ -156,7 +156,9 @@ def match_page(key,r,roster,stories):
     return path,page(path,title,desc,body,entity),[r['t'],pair,r['league'],people]
 def build():
     from analysis102 import build as build_analysis
+    from links103 import build as build_links
     build_analysis()
+    build_links()
     core=read('players/overseas.json')['players']
     extra=[p for p in read('players/atlas/pool.json')['players'] if p.get('kr')]
     careers=read('teams/data41/season47/careers.json')

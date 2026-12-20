@@ -861,9 +861,9 @@ window.ccExtraPlayers40=async(raw=false)=>{
   box.id='directory65';box.setAttribute('aria-label','전체 메뉴')
   close.type='button';close.setAttribute('aria-label','메뉴 닫기');close.append(icon('close'))
   const groups=[
-   ['홈·뉴스',['home','news','intl','domestic','national',['/mag/','매거진','book65']]],
+   ['홈·뉴스',['home','news','intl','domestic','national',['/mag/','매거진','book65'],['/briefing/','오늘의 브리핑','book65'],['/videos/','축구창고 영상','live']]],
    ['경기·도구',['matches',['/live/','실시간 경기','live'],['/watch/','오늘의 중계','live'],['/my/','내 일정','matches'],
-     ['/?favorites=1','관심 목록','star'],['/stats/','통계센터','rank'],'tools']],
+     ['/?favorites=1','관심 목록','star'],['/competitions/','리그·대회','rank'],['/stats/','통계센터','rank'],'tools']],
    ['선수·구단',['players',['/players/today/','오늘의 해외파','ball'],
      ['/players/schedule/','해외파 일정','matches'],['/players/compare/','선수 비교','compare'],
      ['/players/atlas/','선수 찾기','find65'],'teams','transfer',['/transfer/','이적 검색','find65']]]
@@ -1026,6 +1026,10 @@ window.ccExtraPlayers40=async(raw=false)=>{
   analysis.className='report102'
   analysis.textContent='선발 비율과 포지션 경쟁 보기 ›'
   archive.before(analysis)
+  const clips=document.querySelector('[data-video-player]')||document.createElement('div')
+  clips.dataset.videoPlayer=key
+  analysis.before(clips)
+  document.dispatchEvent(new Event('cc-video-slot'))
   block.careers=careers
   document.dispatchEvent(new Event('cc-careers'))
  }
@@ -1246,4 +1250,51 @@ window.ccExtraPlayers40=async(raw=false)=>{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)
  else boot()
  addEventListener('storage',e=>{if(e.key==='cc.matchAlerts.v1')boot()})
+})()
+
+;(()=>{
+ function attach(){
+  const path=location.pathname
+  const core=()=>import('/insights/hub103.js?v=103')
+  const home=document.querySelector('#my-home')
+  if(home||path==='/briefing/'){
+   const start=()=>{
+    if(home){
+     try{
+      if(!['Players','Atlas','Clubs','Leagues'].some(k=>JSON.parse(localStorage.getItem('cc.favorite'+k+'.v1'))?.length))return
+     }catch{return}
+    }
+    core().then(()=>import('/insights/brief103.js?v=103')).catch(()=>{})
+   }
+   for(const type of ['cc-favorites','cc-clubs','cc-leagues'])document.addEventListener(type,start)
+   addEventListener('storage',start)
+   start()
+  }
+  if(/^\/(news|mag)\/[^/]+\/$/.test(path)&&document.querySelector('main article')){
+   const box=document.createElement('div')
+   box.dataset.videoArticle=path
+   document.querySelector('main article').after(box)
+  }
+  function watch(){
+   let slot=document.querySelector('[data-video-player],[data-video-article]')
+   const atlas=document.querySelector('#atlas34[data-player] #career36')
+   if(!slot&&atlas){
+    slot=document.createElement('div')
+    slot.dataset.videoPlayer=atlas.parentNode.dataset.player
+    atlas.after(slot)
+   }
+   if(!slot||slot.dataset.checked)return
+   slot.dataset.checked='1'
+   const run=()=>core().then(()=>import('/insights/videos103.js?v=103')).catch(()=>{})
+   if(!window.IntersectionObserver){run();return}
+   const observer=new IntersectionObserver(entries=>{
+    if(entries.some(x=>x.isIntersecting)){observer.disconnect();run()}
+   },{rootMargin:'420px'})
+   observer.observe(slot)
+  }
+  document.addEventListener('cc-video-slot',watch)
+  watch()
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach)
+ else attach()
 })()

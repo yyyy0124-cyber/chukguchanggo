@@ -123,12 +123,13 @@
   const mediaKey=JSON.stringify([key,phase,terms])
   if(edition&&relatedKey!==mediaKey){
    relatedKey=mediaKey;related=[]
-   if(phase==='post')edition.related(terms).then(items=>{
+   if(phase==='post'||phase==='pre')edition.related(terms).then(items=>{
     if(mediaKey!==relatedKey)return
     related=items;queue()
    }).catch(()=>{})
   }
   if(related.length)mediaLinks.append(el('strong','선수·구단 관련 콘텐츠'))
+  if(related.some(x=>x.kind!=='블로그'))mediaLinks.append(link('두 팀과 선수의 관련 영상 더 보기 ›','/videos/?match='+key))
   for(const item of related)mediaLinks.append(link(item.kind+' · '+item.title+' ↗',item.url))
   if(phase==='post'&&r.score?.length===2&&!r.fastSource&&storyKey!==key+'-'+r.score.join('-')){
    storyKey=key+'-'+r.score.join('-')

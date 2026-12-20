@@ -46,8 +46,8 @@ with sync_playwright() as pw:
         p.wait_for_selector('#directory65[open]')
         assert p.locator('#directory65 [aria-current]').all_inner_texts()==[current]
         urls=p.locator('#directory65 a').evaluate_all('aa=>aa.map(a=>a.href)')
-        assert len(urls)==len(set(urls))==21
-        assert base+'/watch/' in urls
+        assert len(urls)==len(set(urls))==24
+        assert all(base+path in urls for path in ['/watch/','/videos/','/briefing/','/competitions/'])
         assert all(x.startswith(base+'/') and (path_for(urlsplit(x).path)/'index.html').is_file() for x in urls)
         assert p.locator('#directory65').evaluate("""el=>el.scrollWidth<=el.clientWidth+1&&
             [...el.querySelectorAll('a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1)""")
