@@ -173,6 +173,12 @@
       },
       "news": [
         {
+          "date": "2026-12-20",
+          "title": "셀타 비고전 앞둔 이강인, 스페인 매체가 주목한 코너킥과 침투 패스",
+          "source": "더팩트",
+          "url": "https://news.tf.co.kr/read/soccer/2403215.htm"
+        },
+        {
           "date": "2026-12-18",
           "title": "이강인, 아로사전에서 기회 5차례 만들고 패스 43개 중 40개 성공",
           "source": "국민일보",
@@ -195,12 +201,6 @@
           "title": "이강인이 돌아본 아틀레티코 첫 시즌, 리그 17경기 모두 출전",
           "source": "포포투",
           "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102264"
-        },
-        {
-          "date": "2026-12-14",
-          "title": "발렌시아전 선발 이강인, 슈팅은 골대에 맞고 팀은 무승부",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261214000200007"
         }
       ],
       "fixtures": [
@@ -209,8 +209,8 @@
           "opponent": "셀타 비고",
           "venue": "원정",
           "competition": "라리가",
-          "source": "https://www.laliga.com/clubes/atletico-de-madrid/proximos-partidos",
-          "checked": "2026-12-18",
+          "source": "https://en.atleticodemadrid.com/noticias/celta-atletico-de-madrid-preview-matchday-17-laliga-2026-12-20",
+          "checked": "2026-12-20",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -772,9 +772,9 @@
       "news": [
         {
           "date": "2026-12-19",
-          "title": "이재성, 쾰른전 중앙 미드필더로 선발 71분…마인츠는 2–2 무승부",
-          "source": "풋몹",
-          "url": "https://www.fotmob.com/matches/1-fc-koln-vs-mainz-05/2vaqtz#5881265"
+          "title": "이재성, 쾰른전 선발 복귀…전반 추가 득점 기회에서 칠러의 선방에 막혀",
+          "source": "분데스리가",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/mainz-cologne-match-report-highlights-matchday-14-el-mala-40493"
         },
         {
           "date": "2026-12-14",
@@ -1758,12 +1758,18 @@
           "date": "2026-12-20",
           "opponent": "루체른",
           "source": "https://www.fotmob.com/matches/grasshopper-vs-luzern/3cxtou#5804323",
-          "summary": "",
+          "summary": "이영준은 교체 명단에 들었지만 출전하지 않았다. 그라스호퍼는 1–2로 뒤진 후반 33분과 39분에 플라나가 크라스니치의 패스를 받아 연속 골을 넣어 역전했다.",
           "rating": null,
           "fotmob": null
         }
       },
       "news": [
+        {
+          "date": "2026-12-20",
+          "title": "이영준, 루체른전 벤치에서 마쳐…그라스호퍼는 6분 사이 두 골로 역전승",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/grasshopper-vs-luzern/3cxtou#5804323"
+        },
         {
           "date": "2026-12-13",
           "title": "취리히 더비에 교체로 나선 이영준, 후반 추가시간 슈팅이 골키퍼 발에 막혀",
@@ -1784,19 +1790,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-20T02:00:00+09:00",
-          "opponent": "루체른",
-          "venue": "홈",
-          "competition": "스위스 슈퍼리그",
-          "source": "https://tickets.gcz.ch/selection/event/date?productId=10229290376143",
-          "checked": "2026-12-20",
-          "lineup": {
-            "status": "교체 명단",
-            "url": "https://www.gcz.ch/matchcenter/match-detail-integration/od/grasshopper-club-zuerich-fc-luzern-new6a423e32c6f38211264679/"
-          },
-          "broadcast": null
-        },
         {
           "kickoff": "2027-01-18T00:30:00+09:00",
           "opponent": "FC 시옹",
