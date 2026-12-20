@@ -56,10 +56,10 @@
   }
   return a
  }
- function share(text){
+ function share(text,url=location.origin+location.pathname,label='결과 공유'){
   const wrap=bar(),msg=node('small')
-  const url=location.origin+location.pathname
-  wrap.append(button('결과 공유',async()=>{
+  msg.setAttribute('role','status')
+  wrap.append(button(label,async()=>{
    try{
     if(navigator.share){await navigator.share({title:document.title,text,url});return}
     await navigator.clipboard.writeText(text+'\n'+url);msg.textContent='결과와 링크를 복사했어요.'
@@ -68,7 +68,8 @@
     const area=node('textarea');area.readOnly=true;area.value=text+'\n'+url
     wrap.replaceChildren(area);area.select()
    }
-  },'primary49'),link('/tools/#games','다른 게임'),msg)
+  },'primary49'),msg)
+  if(label==='결과 공유')wrap.append(link('/tools/#games','다른 게임'))
   return wrap
  }
  function source(p){
@@ -228,6 +229,7 @@
  let games=[],filter='',showMine=false,count=10,busy=false,ready=false
  const outcomes=['홈승','무승부','원정승']
  const focusGame=new URLSearchParams(location.search).get('game')
+ const challenge=/^#pick=([012])$/.exec(location.hash)
  function summary(){
   const settled=Object.values(state.bets).filter(b=>Number.isInteger(b.outcome)).sort((a,b)=>a.t.localeCompare(b.t)||a.id-b.id)
   let wins=0,streak=0,best=0
@@ -264,6 +266,7 @@
    const box=node('section',null,'fixture49')
    const saved=state.bets[g.id],locked=Date.now()>=g.start||g.closed||!ready||!games.some(x=>x.id===g.id)
    if(g.id===focusGame)box.append(node('b','선택한 경기','selected51'))
+   if(g.id===focusGame&&challenge&&!locked)box.append(note('친구의 예측 · '+outcomes[challenge[1]]+'　내 예측을 골라 보세요.'))
    box.append(node('small',leagues[g.code]+' · '+g.t.slice(5).replace('T',' ').replace('-','.')+' 한국시간'))
    const teams=node('h3')
    teams.append(node('span',g.home),node('b',g.score?.replace('-','–')||'VS'),node('span',g.away));box.append(teams)
@@ -271,16 +274,23 @@
     const result=Number.isInteger(saved?.outcome)?(saved.outcome===saved.pick?'적중':'실패'):'기록 확인 중'
     box.append(note('선택 '+outcomes[saved?.pick]+' · '+result))
    }else{
+    const invite=node('div')
+    function challengeLink(i){
+     const url=location.origin+'/tools/predict/?game='+g.id+'#pick='+i
+     invite.replaceChildren(share(g.home+' vs '+g.away+' · 내 예측은 '+outcomes[i]+'! 누구에게 한 표 줄래?',url,'이 경기 예측 공유'))
+    }
+    if(saved&&outcomes[saved.pick])challengeLink(saved.pick)
     const buttons=outcomes.map((label,i)=>tab(label,saved?.pick===i,()=>{
      if(Date.now()>=g.start||g.closed){predict();return}
      state.bets[g.id]={...g,pick:i,pickedAt:Date.now()}
      save()
      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
      msg.textContent=label+' 저장 완료'
+     challengeLink(i)
      stage.querySelector('.bar49 button:nth-child(2)').textContent='내 예측 '+Object.keys(state.bets).length
     }))
     const msg=node('small',saved?'내 선택 · '+outcomes[saved.pick]:'')
-    box.append(bar(...buttons),msg)
+    box.append(bar(...buttons),msg,invite)
    }
    stage.append(box)
   }

@@ -140,9 +140,12 @@
     gaps.push({heading:el,before:length})
    }
   }
-  if(length<350)return null
+  // Keep short phone articles uninterrupted and allow room on both sides.
+  const narrow=doc.defaultView?.matchMedia?.('(max-width: 600px)').matches
+  if(length<(narrow?650:350))return null
   const center=length/2
-  return gaps.filter(g=>Math.min(g.before,length-g.before)>=Math.max(150,length*.3))
+  return gaps.filter(g=>Math.min(g.before,length-g.before)>=Math.max(narrow?260:150,length*.3))
+   .filter(g=>![g.heading.previousElementSibling,g.heading.nextElementSibling].some(p=>p.querySelector('a,button,iframe,video,input')))
    .sort((a,b)=>Math.abs(a.before-center)-Math.abs(b.before-center))[0]?.heading||null
  }
  if(document.documentElement.hasAttribute('data-local-console')){window.ccPlacement95=placement;return}
@@ -153,13 +156,16 @@
  if(client!=='ca-pub-2139001800218485')return
  const pivot=placement(document)
  if(!pivot)return
+ const room=()=>innerWidth>600||(innerHeight>=550&&pivot.parentElement.clientWidth>=280)
+ if(!room())return
  const wrapper=document.createElement('div'),label=document.createElement('small'),unit=document.createElement('ins')
  wrapper.className='articleAd43';label.textContent='광고'
  unit.className='adsbygoogle';unit.style.display='block'
- Object.assign(unit.dataset,{adClient:client,adSlot:slot,adFormat:'auto',fullWidthResponsive:'true'})
+ Object.assign(unit.dataset,{adClient:client,adSlot:slot,adFormat:innerWidth<=600?'horizontal':'auto',fullWidthResponsive:'false'})
  wrapper.append(label,unit);pivot.before(wrapper)
  function request(){
   if(!wrapper.isConnected)return
+  if(!room())return wrapper.remove()
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{wrapper.remove()}
  }
  if(!window.IntersectionObserver)return request()

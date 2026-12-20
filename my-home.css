@@ -1,4 +1,15 @@
 /* Home preferences, scoped to the matchday palette. */
+#sg-home #play100{grid-column:1/-1;min-width:0;margin:26px 0;color:var(--cc-fg);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.03em}
+#play100 .play-title,#play100 > div:last-child a{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#play100 h2{margin:0;font-size:21px;font-weight:850}
+#play100 a{display:flex;align-items:center;min-height:44px;color:var(--cc-key);font-weight:700;text-decoration:none}
+#play100 > div:last-child{display:grid;gap:8px;margin-top:6px}
+#play100 > div:last-child a{background:var(--cc-card);color:var(--cc-fg);padding:15px;border:1px solid var(--cc-line);border-radius:14px;flex-wrap:wrap}
+#play100 > div:last-child a:is(:hover,:focus-visible){border-color:var(--cc-key);background:var(--cc-soft)}
+#play100 strong{font-size:16px}
+#play100 span{font-size:13px;font-weight:500;color:var(--cc-sub)}
+@media(max-width:365px){#play100 > div:last-child a{align-items:flex-start;flex-direction:column;gap:2px}}
+@media(min-width:720px){#play100 > div:last-child{grid-template-columns:repeat(3,1fr)}#play100 > div:last-child a{align-items:flex-start;flex-direction:column;padding:20px}#play100 strong{font-size:18px}}
 #sg-home #my-home{grid-column:1/-1;min-width:0;margin:17px 0 -22px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:17px;color:var(--cc-fg);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.03em}
 #sg-home #my-home[hidden],#my-home [hidden],#my-home .my-status:empty{display:none!important}
 #my-home :is(button,a){font:inherit;color:var(--cc-key);text-decoration:none;font-weight:700;cursor:pointer}

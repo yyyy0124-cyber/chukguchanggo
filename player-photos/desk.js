@@ -65,6 +65,9 @@
   // Discover the current article while parsing. Use the same mapping after daily updates.
   const early=document.currentScript?.hasAttribute('data-home59')
   if(early){
+    document.addEventListener('cc-home-briefs',()=>{
+      for(const a of document.querySelectorAll('#lead42 .feature,#lead42 .press-list a[id]'))illustrate(a)
+    })
     function discover(){
       const a=document.querySelector('#sg-home .press a.feature')
       if(!a)return false

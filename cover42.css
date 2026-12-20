@@ -346,3 +346,9 @@ html body.cc-home #sg-sns-links a{display:flex;flex-wrap:wrap;gap:4px 8px;align-
 html body.cc-home #sg-sns-links a small{color:var(--cc-sub);font-weight:500}
 html body.cc-home #reports91 .stories91 h3{text-wrap:pretty}
 #sg-home #top38 .tv-chip[data-type=official]{background:var(--cc-soft)!important;color:var(--cc-key)!important}
+html body #sg-home #lead42 .press[data-cover]:not([data-cover=ready]) :is(.feature,.press-list,#slide42,#storyStatus42){display:none!important}
+html body #sg-home #lead42 .press .pending100{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:clamp(18px,4vw,36px);background:linear-gradient(135deg,#103c32,#091e1a);color:#e7f3ee;font-size:15px}
+html body #sg-home #lead42 .press[data-cover=pending] .pending100:before{content:'';width:67%;height:19px;border-radius:5px;background:#ffffff1c;box-shadow:0 -32px #ffffff12;margin:40px 0 7px}
+html body #sg-home #lead42 .pending100 :is(a,button){display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:9px;background:none;color:#ffd451;font-size:14px;font-weight:750;cursor:pointer}
+html body #sg-home #lead42 .pending100 button{padding:10px 16px;color:#10372f;background:#ffcc38}
+html body #sg-home #lead42 .pending100 button[hidden]{display:none!important}

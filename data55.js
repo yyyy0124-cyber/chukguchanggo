@@ -142,6 +142,9 @@ window.ccData55 = (() => {
 })();
 // The front page, recommendations and search use one immutable catalog per page load.
 let catalog55;
-window.ccIndex55 = () => catalog55 ??= fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
-  .then(r=>{if(!r.ok)throw Error('catalog');return r.json();})
+window.ccIndex55 = (refresh=false) => {
+  if(refresh===true)catalog55=null
+  return catalog55 ??= fetch('/discovery-index.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
+  .then(async r=>{if(!r.ok)throw Error('catalog');const rows=await r.json();if(r.headers.get('X-CC-Saved')==='1')rows.saved100=true;return rows})
   .catch(error=>{catalog55=null;throw error;});
+}

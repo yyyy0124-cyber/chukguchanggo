@@ -58,7 +58,7 @@
    if(items.length){
      show(0)
      press.addEventListener('keydown',e=>{
-       if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+       if(press.dataset.cover!=='ready'||!['ArrowLeft','ArrowRight'].includes(e.key))return
        e.preventDefault()
        const active=items.includes(document.activeElement)
        show(current+(e.key==='ArrowLeft'?-1:1))
@@ -66,7 +66,7 @@
      })
      press.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
      press.addEventListener('touchend',e=>{
-       if(!touch||e.touches.length)return
+       if(press.dataset.cover!=='ready'||!touch||e.touches.length)return
        const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY
        if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){
          if(e.cancelable)e.preventDefault()

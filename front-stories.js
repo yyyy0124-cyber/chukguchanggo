@@ -24,6 +24,12 @@
     const area=document.getElementById('analysis21'),list=document.getElementById('briefs')
     if(!area&&!list)return
     const {briefs}=await published()
+    // On the home page the search index may be an offline copy. Wait for
+    // the cover's successful retry before filling the other news sections.
+    if(area&&document.querySelector('#lead42 .press[data-cover="error"]')){
+      document.addEventListener('cc-home-briefs',()=>specials().catch(()=>{}),{once:true})
+      return
+    }
     if(!briefs.length)return
     const reports=document.getElementById('reports91')
     if(reports){

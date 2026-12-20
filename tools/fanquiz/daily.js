@@ -85,6 +85,8 @@ function load(mode=false){
  render();
 }
 function render(){
+ $('practice100').replaceChildren();
+ $('review-list').hidden=false;
  const count=record.before+Number(record.finished),isAnswered=index<answers.length;
  $('date').textContent=practice?'연습 경기':stamp(day).replaceAll('-','.')+' · 한국시간';
  $('chain').textContent=count+'일 연속 완료';
@@ -96,6 +98,7 @@ function render(){
  deck.forEach((q,i)=>{const bar=document.createElement('i');bar.className=i<answers.length?(q.options[answers[i]]===q.correct?'hit':'miss'):i===index?'at':'';$('steps').append(bar)});
  if(overview){
   const score=answers.filter((n,i)=>deck[i].options[n]===deck[i].correct).length;
+  $('retry100').hidden=score===deck.length;
   $('result').textContent=(practice?'연습 경기':stamp(day))+' · 5문제 중 '+score+'개 정답'+(practice?'':' · '+count+'일 연속 완료')+'\n'+answers.map((n,i)=>deck[i].options[n]===deck[i].correct?'●':'○').join('  ');
   $('review-list').replaceChildren();
   deck.forEach((q,i)=>{let li=document.createElement('li'),a=document.createElement('strong'),p=document.createElement('p');a.textContent=q.q;p.textContent=(q.options[answers[i]]===q.correct?'정답 · ':'내 선택 '+q.options[answers[i]]+' / 정답 ')+q.correct+' — '+q.note;li.append(a,p);$('review-list').append(li)});
@@ -124,6 +127,39 @@ function render(){
  $('why').textContent=isAnswered?item.note:'';
  $('next').textContent=index===4?'결과 보기 →':'다음 문제 →';
 }
+$('retry100').onclick=()=>{
+ const missed=deck.filter((q,i)=>q.options[answers[i]]!==q.correct);
+ const area=$('practice100');
+ $('review-list').hidden=true;
+ $('retry100').hidden=true;
+ let correct=0;
+ function step(i){
+  const q=missed[i],title=document.createElement('h3');
+  title.tabIndex=-1;
+  area.replaceChildren(title);
+  if(!q){
+   title.textContent='다시 푼 '+missed.length+'문제 중 '+correct+'개 정답 · 처음 기록은 그대로예요.';
+   $('review-list').hidden=false;$('retry100').hidden=false;
+  }else{
+   title.textContent=(i+1)+' / '+missed.length+'　'+q.q;
+   for(const name of q.options){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=name;b.className='soft';
+    b.onclick=()=>{
+     area.querySelectorAll('button').forEach(btn=>btn.disabled=true);
+     if(name===q.correct)correct++;
+     const note=document.createElement('p'),next=document.createElement('button');
+     note.textContent=(name===q.correct?'정답! ':'정답은 '+q.correct+'입니다. ')+q.note;
+     next.textContent=i+1===missed.length?'복습 결과 보기':'다음 오답 풀기';
+     next.onclick=()=>step(i+1);area.append(note,next);next.focus();
+    };
+    area.append(b);
+   }
+  }
+  title.focus();
+ }
+ step(0);
+};
 $('next').onclick=()=>{
  if(!practice&&day!==today()){load();return}
  if(index>=answers.length)return;

@@ -17,6 +17,26 @@ if(kind==='best11'){
  $('example').addEventListener('click',()=>{start();$('team').value='주말 축구 모임';for(let i=0;i<11;i++)$('player-'+i).value='팀원 '+(i+1);draw();track('complete');});
  $('random').addEventListener('click',()=>{start();const inputs=[...$('names').querySelectorAll('input')];if(inputs.some(x=>!x.value.trim())){$('lineup-status').textContent='11명의 이름을 모두 입력한 뒤 섞어주세요. 골키퍼를 포함한 전체 자리가 무작위로 바뀝니다.';return;}const vals=shuffle(inputs.map(x=>x.value));inputs.forEach((el,i)=>el.value=vals[i]);draw();track('complete');});
  $('download').addEventListener('click',()=>track('save'));
+ const send=$('share-lineup');
+ if(send&&navigator.share&&navigator.canShare){
+   const canvas=$('pitch');
+   const reveal=()=>{send.hidden=canvas.hidden};
+   new MutationObserver(reveal).observe(canvas,{attributes:true,attributeFilter:['hidden']});
+   reveal();
+   send.onclick=async()=>{
+     if(!rendered||canvas.hidden)return;
+     try{
+       const raw=atob($('download').href.split(',')[1]);
+       const file=new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'best11.png',{type:'image/png'});
+       const data={files:[file]};
+       if(!navigator.canShare(data))throw Error('files');
+       await navigator.share(data);track('share_click');
+       $('lineup-status').textContent='라인업 이미지를 공유했어요.';
+     }catch(e){
+       if(e.name!=='AbortError')$('lineup-status').textContent='이미지를 바로 공유할 수 없어요. 아래 PNG를 저장해 첨부하세요.';
+     }
+   };
+ }
  // Each slot is local to this browser. Do not send player or team names to analytics.
  const slot=$('slot'), status=$('roster-info');
  const key=()=> 'cc.lineup.v1.'+slot.value;
