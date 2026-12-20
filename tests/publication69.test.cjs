@@ -24,6 +24,15 @@ test('Daily article inherits the current news layout, feed, cover and navigation
  const url='https://chukguchanggo.com/'+prefix
  assert.equal(docs.find(x=>x['@type']==='BreadcrumbList').itemListElement.at(-1).item,url)
  assert.equal(docs.find(x=>x['@type']==='NewsArticle').image,url+'cover.webp')
+ for(const data of [files,result]){
+  const list=data['news/index.html']
+  const page=JSON.parse(list.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]).find(x=>x['@type']==='CollectionPage')
+  const items=page.mainEntity.itemListElement
+  const paths=[...list.split('<!-- brief-list -->')[1].split('</ul>')[0].matchAll(/<li[^>]*><a href="(\/news\/[^"]+)"/g)].slice(0,10).map(m=>'https://chukguchanggo.com'+m[1])
+  assert.deepEqual(items.map(x=>x.url),paths)
+  assert.ok(items.length>0&&items.length<=10)
+  if(data===result)assert.deepEqual(items[0],{'@type':'ListItem',position:1,name:d.title,url})
+ }
  for(const k of ['news/feed.xml','news/index.html','sitemap.xml','discovery-index.json'])assert.ok(result[k].includes('/'+prefix))
  assert.ok(html.includes('viewport-fit=cover')&&html.includes('AI 생성 이미지'))
  assert.throws(()=>publish(d,result),/duplicate/)

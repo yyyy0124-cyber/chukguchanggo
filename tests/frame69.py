@@ -63,7 +63,7 @@ def audit():
             checked[tag]+=1
             check(path and path.is_file() and path.stat().st_size,tag+' '+ref)
         for id,n in doc.ids.items():check(n==1,'repeated id '+id)
-        if name in ('ops/index.html','brand/channels.html') and f not in sites:continue
+        if name=='brand/channels.html' and f not in sites:continue
         count+=1
         check(len(doc.views)==1 and 'viewport-fit=cover' in doc.views[0],'viewport')
         check(doc.ids['cc-fallback']+doc.ids['cc-head']==1,'header')

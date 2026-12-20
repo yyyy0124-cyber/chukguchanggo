@@ -318,9 +318,7 @@
      const at=state?.oldest
      const detail=state?.stopped?.length?'경기 시간이 갱신되지 않아 다시 확인하고 있어요.':state?.missing.length?'일정과 경기 자료를 대조하고 있어요.':state?.overdue.length?'경기 시작·종료를 확인하고 있어요.':'경기 정보 갱신이 늦어지고 있어요.'
      const oldest=Number.isFinite(at)&&at<=Date.now()+60000?' · 실시간 대상 중 가장 이른 기록 '+stamp(at):''
-     notice.textContent=detail+oldest+' '
-     const link=document.createElement('a')
-     link.href='/status/';link.textContent='데이터 상태 보기';notice.append(link)
+     notice.textContent=detail+oldest
     }
    }
   }

@@ -96,20 +96,45 @@
 
 // Set this only after a responsive display unit is provisioned for articles.
 ;(()=>{
+ // The dashboard evaluates this same rule on inert copies of the latest articles.
+ function placement(doc){
+  const article=doc.querySelector('main>article')
+  if(!doc.body.classList.contains('story28')||!article||article.querySelector('ins.adsbygoogle,.articleAd43'))return null
+  const gaps=[]
+  let length=0
+  for(const el of article.children){
+   if(el.tagName==='P'&&!el.hidden)length+=el.textContent.replace(/\s/g,'').length
+   if(el.tagName==='H2'&&el.previousElementSibling?.tagName==='P'&&el.nextElementSibling?.tagName==='P'){
+    gaps.push({heading:el,before:length})
+   }
+  }
+  if(length<350)return null
+  const center=length/2
+  return gaps.filter(g=>Math.min(g.before,length-g.before)>=Math.max(150,length*.3))
+   .sort((a,b)=>Math.abs(a.before-center)-Math.abs(b.before-center))[0]?.heading||null
+ }
+ if(document.documentElement.hasAttribute('data-local-console')){window.ccPlacement95=placement;return}
  const slot=''
  if(!/^\d{10}$/.test(slot)||!document.body.classList.contains('story28'))return
  const script=document.querySelector('script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="]')
  const client=script&&new URL(script.src).searchParams.get('client')
- const article=document.querySelector('main>article')
- if(!article||client!=='ca-pub-2139001800218485'||article.querySelector('ins.adsbygoogle,.articleAd43'))return
- const headings=[...article.querySelectorAll(':scope>h2')]
- const pivot=headings[Math.floor(headings.length/2)]
- if(headings.length<2||pivot.previousElementSibling?.tagName!=='P'||pivot.nextElementSibling?.tagName!=='P')return
- if([...article.querySelectorAll(':scope>p')].map(p=>p.textContent.trim()).join('').length<350)return
+ if(client!=='ca-pub-2139001800218485')return
+ const pivot=placement(document)
+ if(!pivot)return
  const wrapper=document.createElement('div'),label=document.createElement('small'),unit=document.createElement('ins')
  wrapper.className='articleAd43';label.textContent='광고'
  unit.className='adsbygoogle';unit.style.display='block'
  Object.assign(unit.dataset,{adClient:client,adSlot:slot,adFormat:'auto',fullWidthResponsive:'true'})
  wrapper.append(label,unit);pivot.before(wrapper)
- try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{wrapper.remove()}
+ function request(){
+  if(!wrapper.isConnected)return
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{wrapper.remove()}
+ }
+ if(!window.IntersectionObserver)return request()
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  observer.disconnect()
+  request()
+ },{rootMargin:'480px 0px'})
+ observer.observe(wrapper)
 })()

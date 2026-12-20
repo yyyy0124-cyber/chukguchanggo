@@ -72,25 +72,4 @@ with sync_playwright() as pw:
     p.wait_for_selector('#market33',state='attached')
     assert p.locator('#market33').count()==1
     print('Initial budget, carousel, on-demand sections, shared calendar, deep link and recovery passed')
-    p.goto(base+'/ops/#speed59')
-    with ctx.expect_page() as opened:
-        p.click('.run59')
-    sample=opened.value
-    sample.wait_for_selector('#speed59-run')
-    sample.get_by_text('결과 보기',exact=True).click()
-    sample.wait_for_selector('#sample59:not([hidden])')
-    assert len(sample.locator('#timing59 b').all_text_contents())==4
-    assert 'JSON' in sample.inner_text('#counts59')
-    assert p.locator('#sample59').is_hidden()
-    for w in [320,375,768,1366]:
-        sample.set_viewport_size({'width':w,'height':812})
-        sample.locator('#speed59').evaluate('el=>el.scrollIntoView()')
-        assert sample.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-        if os.getenv('CC_UI_PREVIEW') and w in (375,1366):
-            sample.screenshot(path=os.path.join(os.environ['CC_UI_PREVIEW'],'speed'+str(w)+'.png'))
-    sample.click('#erase59')
-    assert sample.locator('#sample59').is_hidden()
-    assert sample.evaluate("sessionStorage.getItem('cc.homeSpeed59')") is None
-    assert not errors,errors
-    print('Speed panel, tab isolation and result deletion passed')
     browser.close()

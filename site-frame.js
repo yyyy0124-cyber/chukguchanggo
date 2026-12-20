@@ -1,3 +1,29 @@
+// Shared vocabulary for the finder and the operations report. Never build an event name from input.
+;(()=>{
+ const topics={
+  broadcast:['중계',/중계|방송|시청|어디서봐/,'오늘의 축구 중계','/watch/'],
+  lineup:['선발·라인업',/선발|라인업|출전명단/,'경기센터','/live/'],
+  injury:['부상',/부상|복귀|결장/,'축구 뉴스','/news/'],
+  transfer:['이적',/이적|영입|임대|재계약/,'이적시장','/transfer/'],
+  schedule:['경기 일정',/일정|경기시간|몇시|킥오프/,'경기 일정','/live/'],
+  score:['결과·스코어',/스코어|결과|몇대몇/,'경기센터','/live/'],
+  analysis:['경기 분석',/프리뷰|리뷰|전술|분석|해설/,'경기 해설','/news/'],
+  compare:['선수 비교',/선수비교|기록비교/,'선수 비교','/players/compare/'],
+  korea:['한국 해외파',/해외파|손흥민|이강인|김민재|황인범|황희찬/,'오늘의 해외파','/players/today/'],
+  club:['구단',/구단|선수단|맨유|토트넘|리버풀|아스널|뮌헨/,'구단 찾기','/teams/'],
+  other:['기타',/.*/]
+ }
+ const features={live:'경기센터',match:'경기 상세',watch:'중계 안내',today:'오늘의 해외파',compare:'선수 비교',reviews:'해외파 리뷰',club:'구단 상세',story:'경기 해설',transfer:'이적시장'}
+ const engines={google:'Google',naver:'네이버',daum:'다음',bing:'Bing'}
+ function track(name,params={}){
+  try{
+   if(typeof window.gtag!=='function'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window['ga-disable-G-TKC505GRGB']||document.documentElement.hasAttribute('data-local-console'))return
+   window.gtag('event',name,{...params,page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''})
+  }catch{}
+ }
+ window.ccInsights95={topics,features,engines,track}
+})()
+
 // Apply only at render time. Topic filters and duplicate detection need the source title.
 ;(()=>{
  const han=/\p{Script=Han}/u
@@ -389,7 +415,8 @@ window.ccReturn66=(()=>{
       }
       open(true)
     }
-    let timer40,closed=false
+    let timer40,closed=false,lastTerm='',counted=false
+    const {topics,track}=window.ccInsights95
     let partial70=false,busy70=false,ready70=0,script70
     function extend(){
       if(!input.value.trim()||!window.ccSearchIndex||busy70||Date.now()-ready70<300000)return
@@ -438,22 +465,35 @@ window.ccReturn66=(()=>{
       out.replaceChildren()
       out.scrollTop=0
       if(index)input.placeholder=placeholder
+      const term=q.toLowerCase().replace(/\s/g,'')
+      if(term!==lastTerm){lastTerm=term;counted=false}
+      if(resume?.term)counted=true
       if(!q){history();return}
       const base=index?(window.ccStories.searchAll||window.ccStories.search)(q,index):[]
       const found=index&&window.ccFinder70?window.ccFinder70.search(q,base):base
-      const term=q.toLowerCase().replace(/\s/g,'')
-      if(!resume&&index&&term.length>=2){
+      const topic=Object.keys(topics).find(key=>topics[key][1].test(term))
+      function countSearch(){
+        if(counted||out.hidden||!index||term.length<2||(!found.length&&(busy70||partial70)))return
+        counted=true
         const hit=found.find(x=>x.category==='경기 일정'&&x.url.includes('?player=')&&/^\/players\/schedule\//.test(x.url))||found.find(x=>['player','club','tools'].includes(x.kind)&&x.title.replace(/\s/g,'').toLowerCase().startsWith(term))
         const safe=hit?hit.title.split(' 경기')[0].replace(' 소속팀 일정·중계',' 일정').slice(0,38):['해외파','일정','순위','경기','이적시장','분석','칼럼','실시간'].includes(term)?term:'기타'
-        timer40=setTimeout(()=>{
-          if(typeof window.gtag==='function')window.gtag('event','search_summary',{search_term:safe,result_group:found.length?'hits':'empty'})
-        },750)
+        track('search_summary',{search_term:safe,result_group:found.length?'hits':'empty'})
+        track(found.length?'cc95_hit':'cc95_miss_'+topic)
       }
+      if(index&&!busy70&&!counted)timer40=setTimeout(countSearch,750)
       if(index)notice()
       if(!found.length){
         if(index&&(busy70||partial70)){open(true);return}
         const msg=make('p',pending?'검색 목록을 불러오고 있어요.':index?'일치하는 결과가 없어요. 선수 이름이나 구단명, 초성 두 글자 이상으로 검색해 보세요.':'검색 목록을 불러오지 못했어요.')
         msg.setAttribute('role','status');out.append(msg)
+        const [,,label,path]=topics[topic]
+        if(index&&path){
+          msg.textContent='일치하는 결과가 없어요. 관련 메뉴에서 찾아보세요.'
+          const link=make('a',label+' 보기','retry62')
+          link.href=path
+          link.addEventListener('click',()=>{countSearch();track('cc95_recover')})
+          out.append(link)
+        }
         const name=q.replace(/\s+(기사|뉴스|해설|매거진)$/,'').trim()
         if(index&&name&&name!==q&&window.ccStories.search(name,index).length){
           msg.textContent='이 검색어와 일치하는 기사가 없어요.'
@@ -523,7 +563,9 @@ window.ccReturn66=(()=>{
         a.append(icon(item),copy)
         a.addEventListener('click',()=>{
           if(q.length<=60)save([q,...get().filter(s=>s.toLowerCase()!==q.toLowerCase())])
-          if(typeof window.gtag==='function')window.gtag('event','search_result_click',{result_path:a.pathname,result_position:i+1})
+          countSearch()
+          track('search_result_click',{result_path:a.pathname,result_position:i+1})
+          if(term.length>=2)track('cc95_pick')
         })
         row.append(a)
         const tools=window.ccSearchTools
@@ -587,7 +629,7 @@ window.ccReturn66=(()=>{
       const links=[...out.querySelectorAll('a,.finder-recent30 button:first-child')],i=links.indexOf(e.target)
       if(e.key==='Escape'){e.preventDefault();input.focus();closed=true;open(false);return}
       if(!links.length||e.target.closest('.filters62,.more62'))return
-      if(e.key==='Enter'&&e.target===input&&input.value.trim()){e.preventDefault();links[0].click()}
+      if(e.key==='Enter'&&e.target===input&&input.value.trim()&&!links[0].matches('.retry62')){e.preventDefault();links[0].click()}
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault()
         const next=i+(e.key==='ArrowDown'?1:-1)
@@ -992,17 +1034,22 @@ window.ccExtraPlayers40=async(raw=false)=>{
     const hash=location.hash.slice(1)
     return hash==='sg-newslinks-sec'?'news':groups.has(hash)?hash:'home'
   }
-  if(/^\/(ops|status)(\/|$)/.test(location.pathname))return
-  function send(event){
+  if(document.documentElement.hasAttribute('data-local-console'))return
+  const {track}=window.ccInsights95
+  const send=event=>track('cc57_'+event)
+  function entry(){
+    const path=location.pathname.replace(/index\.html$/,'')
+    const id=({'/live/':'live','/match/':'match','/watch/':'watch','/players/today/':'today','/players/compare/':'compare','/players/reviews/':'reviews','/transfer/':'transfer'})[path]||
+      (/^\/teams\/[\w-]+\/$/.test(path)?'club':/^\/news\/\d[\w-]+\/$/.test(path)?'story':null)
+    if(id)track('cc95_view_'+id)
+    if(!document.referrer||performance.getEntriesByType('navigation')[0]?.type!=='navigate')return
     try{
-      if(typeof window.gtag!=='function'||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window['ga-disable-G-TKC505GRGB'])return
-      window.gtag('event','cc57_'+event,{
-        page_location:location.origin+location.pathname,
-        page_referrer:document.referrer?new URL(document.referrer).origin:''
-      })
+      const host=new URL(document.referrer).hostname
+      const engine=[['google',/^(www\.)?google\.(com|co\.kr)$/],['naver',/^(m\.)?search\.naver\.com$/],['daum',/^(m\.)?search\.daum\.net$/],['bing',/^(www\.)?bing\.com$/]].find(([,re])=>re.test(host))
+      if(engine)track('cc95_entry_'+engine[0])
     }catch{}
   }
-  let active=null,ready=false,frozen=false
+  let active=null,ready=false,frozen=false,entered=false
   const clock=()=>performance.now()
   function pause(){
     if(active&&active.start!=null){
@@ -1019,6 +1066,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   }
   function sync(){
     if(!ready||frozen||document.hidden||document.prerendering)return
+    if(!entered){entered=true;entry()}
     const name=page()
     if(active&&active.name!==name)finish(true)
     if(!active){

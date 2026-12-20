@@ -6,7 +6,7 @@ import os,shutil
 import xml.etree.ElementTree as ET
 latest=urlsplit(ET.parse(root/'news/feed.xml').findtext('channel/item/link')).path
 routes=[latest,'/news/2026-12-14/','/mag/xg/','/players/son-heung-min/','/players/atlas/1232390/',
-        '/players/compare/','/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/watch/','/status/','/404.html']
+        '/players/compare/','/teams/man-utd/','/tools/club-calendar/','/tools/boot-size/','/watch/','/404.html']
 def serve(r):
     u=urlsplit(r.request.url)
     if u.netloc!='cc.test':return r.abort()

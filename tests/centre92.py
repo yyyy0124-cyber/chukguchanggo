@@ -64,22 +64,6 @@ with sync_playwright() as pw:
     page.goto('https://cc.test/')
     page.locator('#ticker91 button[data-by="1"]').click()
     assert page.locator('#ticker91 .day91 a').get_attribute('href') == '/live/?date=2032-01-02'
-    def history(route):
-        feed = json.loads((root / 'pulse/lineups.json').read_text(encoding='utf8'))
-        stamp = '2032-01-01T01:24:00+09:00'
-        feed['9900000'] = dict(state='post',t='2031-12-31T23:00',score=[1,0],names=['홈팀','원정팀'],
-            checked=stamp,finalChecked=stamp,observations=[
-                [stamp,'득점','60′','선수',2],[stamp,'시계 복구','','',1],[stamp,'최종 점수 재확인','','',5]])
-        return route.fulfill(json=feed)
-    page.route('https://cc.test/pulse/lineups.json*', history)
-    page.goto('https://cc.test/status/')
-    entry = page.locator('#history92 details[data-id="9900000"]')
-    entry.wait_for(state='attached')
-    page.locator('details:has(> #history92) > summary').click()
-    entry.locator('summary').click()
-    log = entry.inner_text()
-    assert '60′ · 득점 · 선수' in log and '시계 복구' in log, log
-    assert log.count('최종 점수 재확인') == 1 and '이전 조회와 5분 간격' in log, log
     assert not errors, errors
     browser.close()
-    print('Night boundaries, date links, folding, filters, calendar controls and update history passed')
+    print('Night boundaries, date links, folding, filters and calendar controls passed')

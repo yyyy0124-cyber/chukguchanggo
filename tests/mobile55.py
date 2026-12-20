@@ -55,7 +55,7 @@ with sync_playwright() as playwright:
             assert '실패' not in page.locator('#health55').inner_text()
             assert requests.count('/discovery-index.json')==1
             assert page.locator('#rank-list li').count()>0
-        if url in ('/status/','/404.html'):
+        if url=='/404.html':
             page.wait_for_selector('#main-navigation')
             page.wait_for_selector('#cc-head #gsearch')
             page.click('#settings-toggle')
@@ -63,22 +63,6 @@ with sync_playwright() as playwright:
             assert page.locator('html').get_attribute('data-theme')=='dark'
             page.click('#settings-toggle')
             page.click('[data-theme-choice=light]')
-        if url=='/status/':
-            page.wait_for_selector('#checks[aria-busy=false]')
-            assert page.locator('#checks [data-tone]').count()==5
-            assert not page.locator('#checks [data-tone=fail]').count(),page.locator('#checks').inner_text()
-            assert page.locator('#watch56').is_visible()
-            assert requests.count('/teams/data41/season47/calendar.json')==1
-            assert page.locator('#scheduled56').inner_text()
-            offline.add('/pulse/lineups.json')
-            page.click('#refresh')
-            page.wait_for_selector('#checks [data-tone=fail]')
-            assert '이전 확인 내역' in page.locator('#checks').inner_text()
-            assert not page.locator('#watch56').is_visible()
-            offline.clear()
-            page.click('#refresh')
-            page.wait_for_selector('#checks[aria-busy=false]')
-            assert not page.locator('#checks [data-tone=fail]').count()
         if url=='/news/':
             page.wait_for_selector('#retry55:visible:enabled')
             page.wait_for_selector('#feed34 li')

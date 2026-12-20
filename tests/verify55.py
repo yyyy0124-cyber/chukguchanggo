@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit, unquote
 import sys, json, subprocess
 
 root=Path(__file__).resolve().parents[1]
-pages=['/','/news/','/players/korean/','/live/','/tools/','/my/','/status/','/404.html']
+pages=['/','/news/','/players/korean/','/live/','/tools/','/my/','/404.html']
 def path_for(url):
     return (root/unquote(url).lstrip('/')).resolve()
 
@@ -58,7 +58,7 @@ if __name__=='__main__':
     check_data()
     errors=check_links()
     if errors:sys.exit('Missing links: '+str(errors))
-    for file in 'pulse/day pulse/live pulse/centre pulse/alerts93 pulse/notify93 pulse/focus93 season47 players/atlas/atlas teams/club tools/studio/tools match/view players/atlas/profile front-stories pulse/fan51 home59 edition26 player-photos/desk data55 quality-preview home-runtime-0 home-proposal homepage insights/desk news/feed34 players/fixtures players/overseas pulse/health56 pulse/lineups status/check55 site-frame my-home recent ops/board sw'.split():
+    for file in 'pulse/day pulse/live pulse/centre pulse/alerts93 pulse/notify93 pulse/focus93 season47 players/atlas/atlas teams/club tools/studio/tools match/view players/atlas/profile front-stories pulse/fan51 home59 edition26 player-photos/desk data55 quality-preview home-runtime-0 home-proposal homepage insights/desk news/feed34 players/fixtures players/overseas pulse/health56 pulse/lineups site-frame my-home recent news/match28 sw'.split():
         subprocess.run(['node','--check',file+'.js'],cwd=root,check=True)
     subprocess.run(['node','--test',*sorted(root.glob('tests/*.test.cjs'))],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','_editorial/matchday_test.py'],cwd=root,check=True)
@@ -66,7 +66,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','tests/audit56.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/mobile55.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/usage57.py'],cwd=root,check=True)
-    subprocess.run([sys.executable,'-B','tests/publishing58.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/insights95.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/speed59.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/recovery60.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/personal61.py'],cwd=root,check=True)

@@ -93,6 +93,19 @@ function verify77(d,files,search,check){
   return {type:d.type,matchId:d.matchId,teamIds:[r.a,r.b],kickoff:r.t,playerIds,rows:[r],slug:d.date+'-'+d.type+'-'+d.matchId,opening:lines[0]}
 }
 
+function newsCollection95(html,briefs){
+  const base='https://chukguchanggo.com/news/'
+  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(original,start,body,end)=>{
+    const data=JSON.parse(body)
+    const page=[data].flat().find(x=>x['@type']==='CollectionPage'&&x.url===base)
+    if(!page)return original
+    const items=briefs.filter(b=>b.kind==='brief'&&html.includes('href="'+b.url+'"')).slice(0,10)
+    page.mainEntity={'@type':'ItemList',name:'축구창고 최신 경기 해설',itemListElement:items.map((b,i)=>({
+      '@type':'ListItem',position:i+1,name:b.title,url:'https://chukguchanggo.com'+b.url
+    }))}
+    return start+JSON.stringify(data).replace(/</g,'\\u003c')+end
+  })
+}
 function publish(d,files){
   'use strict';
   const site='https://chukguchanggo.com',date=d.date,weekly=d.type==='weekly',preview=d.type==='preview';
@@ -246,5 +259,5 @@ ${recent.map(i=>`<item><title>${esc(i.title)}</title><category>${esc(i.category)
   const mark='<!-- brief-list -->';
   const list=one(files['news/index.html'],mark,mark+`\n<li data-section="${label}"><a href="${path}"><time>${date}</time> ${esc(d.title)}</a></li>`);
   const sitemap=one(map,'</urlset>',`<url><loc>${url}</loc><lastmod>${date}</lastmod></url>\n</urlset>`).replace(/(<loc>https:\/\/chukguchanggo\.com\/news\/<\/loc><lastmod>)[^<]+/,(_,p)=>p+date);
-  return {[path.slice(1)+'index.html']:html,'news/index.html':list,'news/feed.xml':feed,'discovery-index.json':JSON.stringify([...briefs,...search.filter(x=>x.kind!=='brief')]),'sitemap.xml':sitemap};
+  return {[path.slice(1)+'index.html']:html,'news/index.html':newsCollection95(list,recent),'news/feed.xml':feed,'discovery-index.json':JSON.stringify([...briefs,...search.filter(x=>x.kind!=='brief')]),'sitemap.xml':sitemap};
 }

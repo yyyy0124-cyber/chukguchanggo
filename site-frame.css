@@ -339,6 +339,8 @@ html body.cc-site #cc-head #gs-out :is(button,a):focus-visible{outline:2px solid
  html body.cc-site #cc-head #gs-out .wide62{display:grid;grid-template-columns:repeat(3,1fr)}
 }
 html body.cc-site #cc-head #gs-out .retry62{white-space:normal;overflow-wrap:anywhere}
+html body.cc-site #cc-head #gs-out a.retry62{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--cc-soft);color:var(--cc-key);font-weight:700;border-radius:10px;padding:10px 12px}
+html body.cc-site #cc-head #gs-out a.retry62::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
 
 /* Phones: leave the sticky navigation clear and keep full controls tappable. */
 @media(max-width:760px){

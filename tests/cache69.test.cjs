@@ -39,4 +39,8 @@ test('Shared assets revalidate, retire earlier URLs and survive offline navigati
  assert.equal(await (await load('/news/','navigate')).text(),origin+'/news/')
  assert.equal((await load('/players/overseas.json')).headers.get('X-CC-Saved'),'1')
  assert.equal((await load('/not-visited/','navigate')).status,503)
+ for(const p of ['/ops/','/ops/board.js','/status/','/status/check55.js']){
+  await cache.put(p,new Response('old page'))
+  assert.equal(await load(p,'navigate'),undefined)
+ }
 })

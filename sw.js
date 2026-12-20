@@ -1,4 +1,4 @@
-const CACHE='chukgu-v55'
+const CACHE='chukgu-v95'
 const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
@@ -12,6 +12,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
  const req=e.request,u=new URL(req.url)
  if(req.method!=='GET'||u.origin!==location.origin||req.headers.has('range'))return
+ if(/^\/(?:ops|status)(?:\/|$)/i.test(u.pathname))return
  const page=req.mode==='navigate'
  if(!page&&!/\.(?:css|js|json|woff2)$/.test(u.pathname)&&!/^\/icon-\d+\.png$/.test(u.pathname))return
  // Each shared path has one offline copy, independent of its release query.
