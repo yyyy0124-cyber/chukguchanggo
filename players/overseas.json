@@ -1144,19 +1144,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-14",
-        "opponent": "하이버니언",
-        "score": "3–1",
-        "status": "선발 90분 · 1골 · 1도움",
-        "source": "https://www.yna.co.kr/view/AKR20261214023400007",
-        "competition": "스코틀랜드 리그컵 결승",
+        "date": "2026-12-20",
+        "opponent": "하츠",
+        "score": "4–1",
+        "competition": "스코틀랜드 프리미어십",
+        "status": "선발 · 1골",
+        "source": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010",
         "review": {
-          "date": "2026-12-14",
-          "opponent": "하이버니언",
-          "summary": "김민수는 전반 9분 가사마의 선제골을 도왔다. 1–1로 맞선 후반 27분에는 직접 결승골을 넣어 리그컵 우승을 이끌었다.",
-          "source": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008890964",
-          "rating": null,
-          "fotmob": "https://www.fotmob.com/players/1684578/min-su-kim"
+          "date": "2026-12-20",
+          "opponent": "하츠",
+          "source": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010",
+          "summary": "",
+          "rating": 8.3,
+          "fotmob": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010"
         }
       },
       "news": [
@@ -1224,11 +1224,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1684578/min-su-kim",
         "games": [
+          {"date":"2026-12-20","opponent":"하츠","competition":"스코틀랜드 프리미어십","score":"4–1","status":"선발","minutes":null,"goals":1,"assists":0,"rating":8.3,"key":"5794010","source":"https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010"},
           {"date":"2026-12-14","opponent":"하이버니언","competition":"스코틀랜드 리그컵 결승","score":"3–1","status":"선발","minutes":90,"goals":1,"assists":1,"rating":null},
           {"date":"2026-12-08","opponent":"하이버니언","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":79,"goals":0,"assists":0,"rating":7.4},
           {"date":"2026-12-03","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":83,"goals":1,"assists":0,"rating":8.5},
-          {"date":"2026-11-29","opponent":"폴커크","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":73,"goals":0,"assists":0,"rating":7.6},
-          {"date":"2026-11-25","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–2","status":"교체","minutes":45,"goals":0,"assists":0,"rating":7.2}
+          {"date":"2026-11-29","opponent":"폴커크","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":73,"goals":0,"assists":0,"rating":7.6}
         ]
       }
     },
