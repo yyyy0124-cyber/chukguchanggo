@@ -590,3 +590,38 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
   window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.recent.v1')render()})
 })()
+// Keep the first homepage visit free of requests for unused personal features.
+;(()=>{
+ const root=document.getElementById('my-home')
+ if(!root)return
+ const loading=new Set()
+ function load(name){
+  if(loading.has(name))return
+  loading.add(name)
+  const script=document.createElement('script')
+  script.async=false
+  script.src='/pulse/'+name+'.js?v=93'
+  script.onerror=()=>{loading.delete(name);script.remove()}
+  script.onload=()=>{if(name==='alerts93')activate()}
+  document.head.append(script)
+ }
+ function activate(){
+  const has=k=>{try{return Object.keys(JSON.parse(localStorage.getItem(k))||{}).length>0}catch{return false}}
+  const picked=['cc.favoritePlayers.v1','cc.favoriteAtlas.v1','cc.favoriteClubs.v1'].some(has)
+  let alerts=false
+  try{alerts=Object.keys(JSON.parse(localStorage.getItem('cc.events93'))?.games||{}).length>0}catch{}
+  if(!picked&&!alerts)return
+  if(!document.getElementById('focus93-style')){
+   const link=document.createElement('link')
+   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=93'
+   link.onerror=()=>link.remove()
+   document.head.append(link)
+  }
+  if(!window.ccAlerts93){load('alerts93');return}
+  load('notify93')
+  if(picked)load('focus93')
+ }
+ for(const event of ['cc-favorites','cc-clubs','DOMContentLoaded'])document.addEventListener(event,activate)
+ for(const event of ['online','storage','pageshow'])window.addEventListener(event,activate)
+ activate()
+})()
