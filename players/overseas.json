@@ -360,19 +360,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-12",
-        "opponent": "함부르크",
-        "score": "3–1",
-        "status": "선발 65분 · 1골",
-        "source": "https://files.newsis.com/view/NISX20261212_0003906250",
+        "date": "2026-12-21",
+        "opponent": "묀헨글라트바흐",
+        "score": "2–1",
         "competition": "분데스리가",
+        "status": "선발 · 1골",
+        "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
         "review": {
-          "date": "2026-12-12",
-          "opponent": "함부르크",
-          "summary": "두 골 앞선 전반 추가시간, 황희찬이 친정팀 함부르크를 상대로 샬케 이적 후 첫 골을 넣었다.",
-          "source": "https://www.dailysportshankook.co.kr/news/articleView.html?idxno=436613",
-          "rating": 8.3,
-          "fotmob": "https://www.fotmob.com/en-GB/players/620026/hwang-hee-chan"
+          "date": "2026-12-21",
+          "opponent": "묀헨글라트바흐",
+          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
+          "summary": "",
+          "rating": 8.2,
+          "fotmob": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"
         }
       },
       "news": [
@@ -443,11 +443,11 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/620026/hwang-hee-chan",
         "games": [
+          {"date":"2026-12-21","opponent":"묀헨글라트바흐","competition":"분데스리가","score":"2–1","status":"선발","minutes":null,"goals":1,"assists":0,"rating":8.2,"key":"5881267","source":"https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"},
           {"date":"2026-12-12","opponent":"함부르크","competition":"분데스리가","score":"3–1","status":"선발","minutes":65,"goals":1,"assists":0,"rating":8.3},
           {"date":"2026-12-06","opponent":"도르트문트","competition":"분데스리가","score":"0–1","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-11-28","opponent":"파더보른","competition":"분데스리가","score":"1–8","status":"교체","minutes":21,"goals":0,"assists":0,"rating":5.9},
-          {"date":"2026-11-22","opponent":"슈투트가르트","competition":"분데스리가","score":"0–0","status":"선발","minutes":66,"goals":0,"assists":0,"rating":7},
-          {"date":"2026-11-09","opponent":"호펜하임","competition":"분데스리가","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.7}
+          {"date":"2026-11-22","opponent":"슈투트가르트","competition":"분데스리가","score":"0–0","status":"선발","minutes":66,"goals":0,"assists":0,"rating":7}
         ]
       }
     },
@@ -1687,19 +1687,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-13",
-        "opponent": "프랑크푸르트",
-        "score": "2–2",
-        "status": "선발 90분",
-        "source": "https://koreanleaguer.com/news/j-castrop-1575249",
+        "date": "2026-12-21",
+        "opponent": "샬케 04",
+        "score": "1–2",
         "competition": "분데스리가",
+        "status": "선발",
+        "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
         "review": {
-          "date": "2026-12-13",
-          "opponent": "프랑크푸르트",
-          "summary": "카스트로프가 왼쪽 윙백으로 풀타임을 소화했다. 묀헨글라트바흐는 두 차례 앞섰지만 리드를 지키지 못했다.",
-          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-eintracht-frankfurt/36cirf",
-          "rating": 6.8,
-          "fotmob": "https://www.fotmob.com/players/1185902/jens-castrop"
+          "date": "2026-12-21",
+          "opponent": "샬케 04",
+          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
+          "summary": "",
+          "rating": 6.7,
+          "fotmob": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"
         }
       },
       "news": [
@@ -1770,11 +1770,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1185902/jens-castrop",
         "games": [
+          {"date":"2026-12-21","opponent":"샬케 04","competition":"분데스리가","score":"1–2","status":"선발","minutes":null,"goals":0,"assists":0,"rating":6.7,"key":"5881267","source":"https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"},
           {"date":"2026-12-13","opponent":"프랑크푸르트","competition":"분데스리가","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-12-05","opponent":"바이어 레버쿠젠","competition":"분데스리가","score":"1–3","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7},
           {"date":"2026-12-02","opponent":"다름슈타트","competition":"DFB 포칼","score":"1–2","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.5},
-          {"date":"2026-11-28","opponent":"베르더 브레멘","competition":"분데스리가","score":"3–3","status":"선발","minutes":75,"goals":0,"assists":0,"rating":7.2},
-          {"date":"2026-11-21","opponent":"도르트문트","competition":"분데스리가","score":"0–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7}
+          {"date":"2026-11-28","opponent":"베르더 브레멘","competition":"분데스리가","score":"3–3","status":"선발","minutes":75,"goals":0,"assists":0,"rating":7.2}
         ]
       }
     },
