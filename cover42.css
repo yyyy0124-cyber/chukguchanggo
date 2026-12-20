@@ -322,6 +322,21 @@ html body #sg-home #reports91 .stories91 h3{font:750 19px/1.35 var(--cc-font)!im
 #sg-home #ticker91 .tile38>.tv-chip{display:none}
 #sg-home #ticker91 .teams38>.sp-mask{min-width:37px}
 #sg-home #ticker91 .teams38>.sp-mask:after{font-size:11px!important}
+/* Give the date strip its final footprint before fixtures and badges arrive. */
+#sg-home #ticker91:not([hidden]){box-sizing:border-box;min-height:111px}
+#sg-home #ticker91 .pending96{font:700 14px var(--cc-font);color:var(--cc-key);align-self:center}
+@media(max-width:940px){
+ #sg-home #ticker91:not([hidden]){min-height:99px}
+ html body #sg-home #lead42 #focus24[aria-busy=true]{min-height:375px}
+}
+@media(max-width:680px){
+ #sg-home #ticker91:not([hidden]){min-height:125px}
+ #ticker91 .pending96{display:flex;min-height:44px;align-items:center}
+}
+@media(min-width:941px){
+ #sg-home #lead42 #matchrail42{grid-column:2;grid-row:2}
+ #sg-home #lead42 #reports91{grid-column:1;grid-row:2}
+}
 html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav a[data-nav]{color:var(--cc-sub)!important;box-shadow:none!important}
 html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav a[data-nav][aria-current=page]{color:var(--cc-key)!important}
 html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav:has([data-nav=matches].on) a[data-nav=home]:not(:hover){color:var(--cc-sub)!important}

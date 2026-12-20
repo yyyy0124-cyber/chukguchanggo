@@ -32,11 +32,29 @@
    for(const [,pid,name,,,role] of r.kr||[]){
     if(role==='선발'||role==='교체 출전')add(role+pid,'player',name+' '+role,role==='선발'?now<=time+600000:during)
    }
-   if(r.complete!==false&&during)for(const [minute,extra,side,type,who,helper] of r.events||[]){
-    if(!['득점','PK 득점','자책골'].includes(type))continue
-    const k=[minute,extra,side,type,who].join('-'),at=minute+(extra?'+'+extra:'')+'분 '
-    add('g'+k,'goal',at+(who||g.names[side])+' '+type)
-    if(helper&&type!=='자책골')add('a'+k,'assist',at+helper+' 도움')
+   if(r.complete!==false&&during&&(!r.fastSource||r.verifiedEvents)){
+    const goals=(r.events||[]).filter(e=>['득점','PK 득점','자책골'].includes(e[3]))
+    const matchesScore=r.score?.length===2?[0,1].every(side=>goals.filter(e=>e[2]===side).length===Number(r.score[side])):goals.length>0
+    if(matchesScore){
+     const key=e=>e.slice(0,5).join('-')
+     const old=Array.isArray(g.goals96)&&g.goals96.every(Array.isArray)?g.goals96:[]
+     const removed=old.filter(e=>!goals.some(n=>key(n)===key(e)))
+     for(const e of removed){seen.delete('g'+key(e));seen.delete('a'+key(e))}
+     for(const e of goals){
+      const [minute,extra,side,type,who,helper]=e
+      const k=key(e),at=minute+(extra?'+'+extra:'')+'분 '
+      const changed=!old.some(x=>key(x)===k)?removed.findIndex(x=>x[2]===side):-1
+      if(changed>=0)removed.splice(changed,1)
+      add('g'+k,'goal',at+(who||g.names[side])+(changed>=0?' 득점 기록 정정':' '+type))
+      if(helper&&type!=='자책골')add('a'+k,'assist',at+helper+' 도움')
+     }
+     for(const e of removed){
+      const id='cancel-'+key(e)
+      add(id,'goal',g.names[e[2]]+' 득점 취소 · '+r.score.join(' – '))
+      seen.delete(id)
+     }
+     g.goals96=goals.map(e=>e.slice(0,5))
+    }
    }
    if(r.state==='post'){
     if(r.score?.length===2)add('end','final','경기 종료 · '+r.score.join(' – '),during)

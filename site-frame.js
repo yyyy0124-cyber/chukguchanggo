@@ -868,6 +868,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
      ['/players/schedule/','해외파 일정','matches'],['/players/compare/','선수 비교','compare'],
      ['/players/atlas/','선수 찾기','find65'],'teams','transfer',['/transfer/','이적 검색','find65']]]
   ]
+  const directoryNames={matches:'일정·순위',teams:'구단 찾기'}
   const rows=[],seen=new Set(),grid=make('div',null,'groups65')
   for(const [label,items] of groups){
    const section=make('div',null,'group65'),links=make('div',null,'short42')
@@ -875,7 +876,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    for(const item of items){
     const source=primary.get(item)
     if(!source&&!Array.isArray(item))continue
-    const [url,text,name]=source?[source.href,source.textContent.trim(),item]:item
+    const [url,text,name]=source?[source.href,directoryNames[item]||source.textContent.trim(),item]:item
     const a=make('a',text)
     a.href=url
     if(seen.has(a.href))continue

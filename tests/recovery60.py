@@ -95,6 +95,7 @@ with sync_playwright() as pw:
     offline.add(style)
     p.goto(base+'/?test=style#transfer')
     p.wait_for_selector(retry)
+    assert p.locator('#transfer-news-list').count()==1
     tab('national')
     hub('national')
     offline.clear()

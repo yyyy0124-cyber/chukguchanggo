@@ -36,7 +36,10 @@ with sync_playwright() as pw:
     assert not errors,errors
     lazy=['/transfer/market33.js','/edition26.js','/magazine-rotation.js','/home-imagery.js']
     assert not any(requests[x] for x in lazy+['/community.css','/board-categories.js','/community-security-config.js'])
-    assert sum(n for path,n in requests.items() if path.endswith('.js'))<=41
+    assert sum(n for path,n in requests.items() if path.endswith('.js'))<=38
+    assert requests['/transfer-news.js']==0
+    assert not requests['/assets/PretendardVariable.woff2']
+    assert (root/'assets/Changgo-96.woff2').stat().st_size<560000
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=22
     for i in [2,1]:
         p.click('#slide42 button:last-child' if i==2 else '#slide42 button:first-of-type')

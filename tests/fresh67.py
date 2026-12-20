@@ -39,7 +39,12 @@ with sync_playwright() as pw:
                     games=[[t,row['a'],row['b'],'','16',url]])}
     feed={'_meta':{'form':{},'extra':{}},key:row,'980006702':rival}
     p.route('**/pulse/cups.json*',lambda r:r.fulfill(json=cup))
-    p.route('**/pulse/lineups.json*',lambda r:r.fulfill(json=feed))
+    polls=[]
+    def serve_feed(r):
+        u=urlsplit(r.request.url)
+        if u.netloc=='raw.githubusercontent.com':polls.append(u.query)
+        r.fulfill(json=feed)
+    p.route('**/pulse/lineups.json*',serve_feed)
     p.add_init_script("""window.kick=Date.parse('2030-04-03T19:00:00+09:00')
         window.minutes=5
         Date.now=()=>kick+minutes*60000""")
@@ -69,6 +74,33 @@ with sync_playwright() as pw:
     feed[key]=dict(row,state='in',score=[1,0],clock="5′",checked='2030-04-03T10:04:00Z')
     refresh()
     assert 'LIVE' in tiles.inner_text() and '19:04' in tiles.inner_text()
+    # A new sample observed in the foreground should produce one delivery measurement.
+    p.evaluate("""()=>{window.measured=[];window.ccInsights95.track=n=>measured.push(n)}""")
+    advance(6.5)
+    feed[key]=dict(feed[key],clock='6′',checked='2030-04-03T10:05:00Z',collectedAt='2030-04-03T10:05:15Z')
+    refresh()
+    tiles.first.scroll_into_view_if_needed()
+    p.wait_for_function("measured.includes('cc96_delay_90')")
+    refresh()
+    assert p.evaluate("measured.filter(n=>n==='cc96_delay_90').length")==1
+    previous=polls[-1]
+    polls.clear()
+    advance(6.7)
+    p.evaluate("()=>ccLineups.tick()")
+    assert not polls,polls
+    advance(6.75)
+    p.evaluate("()=>ccLineups.tick()")
+    assert len(polls)==1 and polls[0]!=previous and '&q=3' in polls[0],polls
+    p.evaluate("""()=>{
+        const row={state:'in',clock:'6′',t:'2030-04-03T19:00',checked:new Date(Date.now()).toISOString(),score:[1,0]}
+        const fast={state:'in',time:'7′',stamp:Date.now(),score:'1 – 0'}
+        if(!ccDay.preferFast({state:'in',clock:'6′'},fast)||
+            !ccDay.preferFast({...row,clockDelayed:true},fast)||ccDay.preferFast(row,{...fast,stalled:true})||
+            ccDay.preferFast(row,{...fast,state:'post',score:'0 – 0'})||
+            ccDay.preferFast({...row,observations:[[row.checked,'득점 취소']]},{...fast,score:'2 – 0'})||
+            ccDay.preferFast(row,{...fast,score:'0 – 0'}))throw Error('unsafe scoreboard selection')
+    }""")
+    del feed[key]['collectedAt']
     advance(19)
     assert '갱신 대기' in tiles.inner_text() and 'LIVE' not in tiles.inner_text()
     feed[key]=dict(feed[key],checked='2030-04-03T19:18+09:00')

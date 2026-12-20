@@ -109,7 +109,9 @@ def check(now=None):
             if role not in ROLES:
                 warn('경기 종료 후 출전 미확인',name);continue
             games5=profiles.get(pid,{}).get('form',{}).get('games',[])
-            game=next((x for x in games5 if x['date']==r['t'][:10]),None)
+            game=next((x for x in games5 if str(x.get('key'))==k),None)
+            if game and game['date']!=r['t'][:10]:warn('선수 경기 날짜 불일치',name)
+            if not game:game=next((x for x in games5 if x['date']==r['t'][:10]),None)
             if not game:
                 if len(games5)<5 or r['t'][:10]>=games5[-1]['date']:warn('선수 최근 경기 반영 누락',name)
                 continue
@@ -118,6 +120,12 @@ def check(now=None):
                 warn('경기·선수 출전 대조',name)
             expected=r['score'][::-1] if side else r['score']
             if list(map(int,re.findall(r'\d+',game['score'])))!=expected:warn('경기·선수 점수 대조',name)
+            # Backfilled cup matches may not be present in the player profile feed.
+            stat=next((x for x in r['stats'] if x[:2]==[side,pid]),None)
+            if stat and role in ('선발','교체 출전','출전'):
+                for i,f,label in [(3,'rating','평점'),(4,'minutes','시간'),(8,'goals','골'),(9,'assists','도움')]:
+                    if stat[i] is not None and game.get(f)!=stat[i]:
+                        warn('경기·선수 '+label+' 대조',name)
     for k in meta['retry']:warn('경기 재시도',k)
     if age(now,meta.get('discovered'))>480:warn('선수 일정 수집 지연','8시간 초과')
     for key,v in meta.get('form',{}).items():

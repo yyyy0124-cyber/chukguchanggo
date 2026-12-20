@@ -2,6 +2,50 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_event_identity_and_corrections(self):
+        import matchday as m
+        at='2030-05-02T02:44:00+09:00'
+        goal=[40,0,0,'득점','Christian Pulisic','']
+        assist=goal[:5]+['Fikayo Tomori']
+        sub=[40,0,0,'교체','A','B']
+        red=[42,0,1,'퇴장','C','']
+        def sample(events,**fields):
+            return dict(state='in',score=[1,0],checked='2030-05-02T02:43+09:00',events=events,**fields)
+        first=sample([goal,sub,red])
+        history=m.changes({},first,at)
+        prior=sample([assist,sub,red],observations=history)
+        self.assertEqual(m.changes(dict(first,observations=history),prior,at),history)
+        missing=sample([],complete=False,verifiedGoals=[assist],observations=history)
+        self.assertEqual(m.changes(prior,missing,at),history)
+        self.assertEqual(m.changes(missing,prior,at),history)
+        corrected=[41,0,0,'득점','Other','']
+        self.assertEqual(m.changes(prior,sample([corrected]),at)[-1][1],'득점 정정')
+        zero=dict(sample([],complete=True),score=[0,0])
+        self.assertEqual(m.changes(prior,zero,at)[-1][1],'득점 취소')
+        self.assertEqual(m.changes(zero,prior,at)[0][1],'득점')
+        self.assertEqual(m.changes(first,sample([goal,[41,0,0,'득점',goal[4],'']]),at)[0][2],'41′')
+
+    def test_disallowed_and_updated_goals(self):
+        goal=dict(type='Goal',isHome=True,time=40,player=dict(name='P'))
+        entries=[goal,dict(goal,assistInput='T'),dict(goal,time=47,isCancelled=True),
+                 dict(goal,time=60,isOverturned=True),dict(goal,isPenaltyShootoutEvent=True)]
+        events,ok=timeline(dict(matchFacts=dict(events=dict(events=entries))),[1,0])
+        self.assertTrue(ok)
+        self.assertEqual(events,[[40,0,0,'득점','P','T']])
+
+    def test_confirm_score_reduction(self):
+        import matchday as m
+        from unittest.mock import patch
+        g=['2030-05-02T02:00','1','2','eng.1','/matches/one-vs-two/demo#7',[]]
+        prev=dict(state='in',score=[1,0],complete=True,events=[[40,0,0,'득점','A','']])
+        zero=dict(state='in',score=[0,0],complete=True,events=[])
+        at=m.moment('2030-05-02T02:44')
+        with patch.object(m,'page',return_value={}),patch.object(m,'parse',side_effect=[prev,None,dict(zero,complete=False),zero]):
+            for i in range(3):
+                with self.assertRaisesRegex(ValueError,'correction'):
+                    m.verify_reduction('7',g,{},prev,zero,at)
+            m.verify_reduction('7',g,{},prev,zero,at)
+
     def test_cup_schedule_and_event_recovery(self):
         import matchday as m, match_window as w
         t='2030-05-02T02:00'
@@ -459,6 +503,11 @@ class MatchTests(unittest.TestCase):
             self.assertTrue(refresh_due(moment('2026-12-17T06:37'),game,kept))
             self.assertTrue(refresh_due(moment('2026-12-17T06:38'),game,kept))
             self.assertEqual(get.call_count,1)
+        from matchday import clock_issue
+        from datetime import timedelta
+        for seconds,expected in [(89,''),(90,'stopped')]:
+            since=(now-timedelta(seconds=seconds)).isoformat(timespec='seconds')
+            self.assertEqual(clock_issue(now,dict(prev,clockSince=since),prev),expected)
         prev['clockSince']='2026-12-17T06:27+09:00'
         corrected=dict(state='in',clock='79′',score=[0,3])
         with patch('matchday.page',return_value={}) as get,patch('matchday.parse',return_value=corrected):

@@ -7,7 +7,7 @@ test('Shared assets revalidate, retire earlier URLs and survive offline navigati
  const find=(req,opts)=>[...items.keys()].filter(k=>opts?.ignoreSearch?url(k).pathname===url(req).pathname:k===url(req).href)
  const cache={
   put:async(k,v)=>items.set(url(k).href,v),
-  keys:async(k,opts)=>find(k,opts).map(url=>({url})),
+  keys:async(k,opts)=>(k?find(k,opts):[...items.keys()]).map(url=>({url})),
   delete:async k=>items.delete(url(k).href)
  }
  const context={URL,Headers,Response,location:{origin},self:{addEventListener:(type,fn)=>handlers[type]=fn},
@@ -15,7 +15,7 @@ test('Shared assets revalidate, retire earlier URLs and survive offline navigati
   fetch:async(req,opts)=>{
    requests.push(opts?.cache)
    if(offline)throw Error('offline')
-   return new Response(req.url)
+   return new Response(req.url,{headers:{Date:new Date().toUTCString()}})
   }}
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8'),context)
  async function load(p,mode='same-origin'){
@@ -34,6 +34,15 @@ test('Shared assets revalidate, retire earlier URLs and survive offline navigati
  assert.equal(requests.at(-1),'no-cache')
  await load('/players/overseas.json')
  assert.equal(requests.at(-1),undefined)
+ const start=requests.length
+ for(let i=0;i<2;i++){
+  await load('/assets/Changgo-96.woff2')
+  await load('/news/2026-12-20/cover.webp')
+  await load('/pulse/lineups.json')
+ }
+ assert.equal(requests.length-start,4)
+ for(let i=1;i<15;i++)await load('/news/2026-12-'+String(i).padStart(2,'0')+'/cover.webp')
+ assert.equal([...items.keys()].filter(k=>k.endsWith('/cover.webp')).length,12)
  offline=true
  assert.equal(await (await load('/site-frame.css?v=old')).text(),origin+'/site-frame.css?v=new')
  assert.equal(await (await load('/news/','navigate')).text(),origin+'/news/')

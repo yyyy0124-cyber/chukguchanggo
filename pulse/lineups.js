@@ -167,6 +167,9 @@
    }
    if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
    const newer=Date.parse(next.checked),before=Date.parse(prev.checked),limit=Date.now()+60000
+   // Raw and Pages can contain different revisions stamped in the same minute.
+   if(newer===before&&prev.collectedAt&&next.state===prev.state&&
+      Date.parse(prev.collectedAt)>(Date.parse(next.collectedAt)||newer)){result[key]=prev;continue}
    if(!Number.isFinite(newer)||newer>limit||(before<=limit&&before>newer)||
       (before===newer&&prev.clockDelayed&&next.state==='in'&&minute(next)<=minute(prev))||
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
@@ -227,8 +230,10 @@
  async function loadSnapshot(force){
   update()
   const monitor=new Map([...fixtures,...domestic])
-  const urgent=[...monitor.values()].some(near)||Object.values(records).some(r=>r?.state==='in'||r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
-  if(loaded&&force!==true&&Date.now()-loaded<(urgent?28000:280000))return
+  const upcoming=[...monitor].filter(([id,g])=>near(g)&&records[id]?.state!=='post')
+  const playing=upcoming.some(([,g])=>delta(g)>=0)||Object.values(records).some(r=>['in','pre'].includes(r?.state)&&delta([r.t])>=0&&delta([r.t])<=300)
+  const urgent=playing||upcoming.length>0||Object.values(records).some(r=>r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
+  if(loaded&&force!==true&&Date.now()-loaded<(playing?14000:urgent?28000:280000))return
   const notice=document.getElementById('match-warning55')
   const health=data=>window.ccMatchHealth?.inspect(data,monitor)
   // Raw can trail Pages for several minutes. Compare again when a live check is due.
@@ -241,8 +246,10 @@
     return !Number.isFinite(checked)||Date.now()-checked>=300000||
      (elapsed>=0&&checked<Date.parse(r.t+':00+09:00'))
    }
+   const age=Date.now()-(Date.parse(r.collectedAt)||Date.parse(r.checked))
    return elapsed>=0&&elapsed<=300&&(
-    (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&Date.now()-Date.parse(r.checked)>=minutes*60000))
+    (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&
+     (!Number.isFinite(age)||age>=minutes*60000||r.clockDelayed||r.complete===false)))
   })
   const missing=data=>[...monitor].some(([id,g])=>near(g)&&!data[id])
   let fresh=false
@@ -264,7 +271,7 @@
     return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-120&&elapsed<=300&&
       (!Number.isFinite(age)||age< -60000||age>=15*60000)
    })
-   const sources=[origin+'?m='+bucket,'/pulse/lineups.json']
+   const sources=[origin+'?m='+bucket+(playing?'&q='+Math.floor(Date.now()%60000/15000):''),'/pulse/lineups.json']
    // During frequent commits Pages can skip multiple builds. Share the API
    // cooldown across tabs and keep the memory guard if storage is disabled.
    if(urgent)sources.push(mirror)
@@ -305,12 +312,13 @@
      document.dispatchEvent(new Event('cc-day'))
      update()
      if(url===sources[0]&&(due(snapshot,1)||missing(snapshot)))continue
-     if(url!==mirror&&(!fresh||due(snapshot,2)))continue
+     if(url!==mirror&&(!fresh||due(snapshot,1.5)))continue
      break
     }catch{}
    }
    update()
   }finally{
+   if(playing&&!fresh)window.ccLive?.tick?.()
    if(notice){
     notice.hidden=fresh
     if(!fresh){
@@ -346,6 +354,6 @@
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)
- setInterval(tick,30000)
+ setInterval(tick,15000)
  window.ccLineups.ready=tick()
 })()

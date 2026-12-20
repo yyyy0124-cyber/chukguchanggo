@@ -32,6 +32,26 @@ test('lineup, substitution, goal, assist, final and late rating are independent 
  assert.deepEqual(a.step(game(),r,p,now,true),[])
  assert.deepEqual(a.step(game(),r,p,now+3600000),[])
 })
+test('assist enrichment, corrected scorer, disallowed goal and reinstatement do not repeat the original alert',()=>{
+ const g=game(),r={...row(),score:[1,0],complete:true,events:[[1,0,0,'득점','A','']]}
+ const step=()=>a.step(g,r,p,now).filter(e=>['goal','assist'].includes(e.kind))
+ assert.equal(step().length,1)
+ r.events[0][5]='B'
+ assert.deepEqual(step().map(x=>x.kind),['assist'])
+ assert.deepEqual(step(),[])
+ r.events[0]=[1,0,0,'득점','C','']
+ assert.match(step()[0].message,/정정/)
+ r.events=[];r.complete=false
+ assert.deepEqual(step(),[])
+ r.score=[0,0];r.complete=true;r.fastSource=true
+ assert.deepEqual(step(),[])
+ r.verifiedEvents=true
+ assert.match(step()[0].message,/취소/)
+ assert.deepEqual(step(),[])
+ r.events=[[1,0,0,'득점','C','']];r.score=[1,0]
+ assert.equal(step().length,1)
+ assert.deepEqual(step(),[])
+})
 test('only authorized push providers are accepted and the simulated dispatcher redacts spoilers',async()=>{
  const input={prefs:p,mask:true,games:{123:{...game(),seen:[]}},subscription:{endpoint:'https://fcm.googleapis.com/fcm/send/sample',keys:{auth:'x'.repeat(22),p256dh:'x'.repeat(87)}}}
  const device=server.validate({...input,games:{}})

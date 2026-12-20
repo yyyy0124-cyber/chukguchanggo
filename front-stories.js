@@ -32,7 +32,9 @@
       for(const b of cards){
         const link=el('a'),img=el('img'),copy=el('div')
         link.href=b.url
-        img.src=b.image;img.alt='';img.loading='lazy';img.decoding='async'
+        img.alt='';img.loading='lazy';img.decoding='async'
+        if(window.ccNear59)window.ccNear59(img,b.image)
+        else img.src=b.image
         img.width=360;img.height=206
         copy.append(el('small',b.category||section(b)),el('h3',b.short||b.title))
         link.append(img,copy)

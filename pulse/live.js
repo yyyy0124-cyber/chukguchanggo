@@ -29,7 +29,7 @@
    const kind=e.type?.type
    const t=kind==='substitution'?'교체':['red-card','second-yellow-card','yellow-red-card'].includes(kind)?'퇴장':''
    const m=e.clock?.displayValue,i=g.slice(1,3).findIndex(id=>clubs[id].uid===e.team?.id)
-   if(!t||i<0||clock(m)<0||e.shootout)continue
+   if(!t||i<0||clock(m)<0||e.shootout||e.cancelled||e.isCancelled||e.isOverturned)continue
    const [a,b]=(e.participants||[]).map(p=>p.athlete?.displayName?.trim())
    if(!a||t==='교체'&&(!b||a===b))continue
    const id=[clock(m),t,i,a].join()
@@ -58,7 +58,24 @@
   if(!done&&state!=='in'&&!(state==='pre'&&type.name==='STATUS_SCHEDULED'))return
   const scores=teams.map(t=>String(t.score??''))
   if(state!=='pre'&&!scores.every(x=>/^\d{1,2}$/.test(x)))return
-  const log=(c.details||[]).filter(x=>teams.some(t=>t.id===x.team?.id)&&(x.redCard||x.scoringPlay&&!x.shootout)).map(x=>[x.clock?.displayValue,x.redCard?'퇴장':x.ownGoal?'자책골':x.penaltyKick?'PK 득점':'득점',x.athletesInvolved?.[0]?.displayName,teams[0].id===x.team?.id?0:1])
+  const log=[],seen=new Set(),goals=[0,0]
+  for(const item of c.details||[]){
+   if(item.shootout||item.isCancelled||item.cancelled||item.isOverturned||item.isGoalDisallowed)continue
+   const side=teams.findIndex(t=>t.id===item.team?.id)
+   const minute=item.clock?.displayValue,who=item.athletesInvolved?.[0]?.displayName?.trim()
+   if(side<0||clock(minute)<0||!who||(!item.redCard&&!item.scoringPlay))continue
+   const label=item.redCard?'퇴장':item.ownGoal?'자책골':item.penaltyKick?'PK 득점':'득점'
+   const key=[side,item.redCard?'red':clock(minute),who].join()
+   if(seen.has(key))continue
+   seen.add(key)
+   if(!item.redCard)goals[side]++
+   log.push([minute,label,who,side])
+  }
+  // A score correction can arrive before the provider removes the event.
+  for(let i=log.length-1;i>=0;i--){
+   const side=log[i][3]
+   if(log[i][1]!=='퇴장'&&goals[side]>Number(scores[side]))log.splice(i,1)
+  }
   return {id:e.id,state:done?'post':state,score:scores.join(' – '),time:type.name==='STATUS_HALFTIME'?'하프타임':stat.displayClock||type.shortDetail||'',log,stamp:Date.now()}
  }
  const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
@@ -72,11 +89,22 @@
  }
  async function update(key,g,ev){
   const x=parse(ev,g)
-  if(!x||window.ccLineups?.records()?.[key]?.state==='post'||active.get(key)?.state==='in'&&x.state==='pre')return
+  const primary=window.ccLineups?.records()?.[key]
+  if(!x||primary?.state==='post'||active.get(key)?.state==='in'&&x.state==='pre')return
+  if(x.state==='post'&&window.ccDay?.preferFast?.(primary,x)===false)return
   const elapsed=Date.now()-kst(g[0])
   if(x.state==='in'&&(elapsed<0||elapsed>=300*60000))return
   const interested=detail?.key===key||alerts()[key]
   const previous=active.get(key)
+  if(previous?.state==='in'&&x.state==='in'&&x.time===previous.time&&x.score===previous.score){
+   x.sameSince=previous.sameSince||previous.stamp
+   const pause=x.time==='하프타임'||x.time==='HT'
+   // Polling the same response repeatedly must not make a stalled clock appear fresh.
+   if(Date.now()-x.sameSince>=(pause?20:2)*60000){
+    previous.stalled=true
+    return
+   }
+  }
   if(previous?.state==='in'&&x.state==='in'&&window.ccDay?.preferFast?.({state:'in',clock:previous.time},x)===false)return
   if(previous?.lineup&&previous.state==='pre'&&x.state==='pre')x.lineup=previous.lineup
   if(previous?.state==='in'&&x.state==='in'&&x.score===previous.score&&previous.summaryAt&&Date.now()-previous.summaryAt<100000){
@@ -182,8 +210,8 @@
     lastRead.set(u,now)
     const data=await request(u)
     await Promise.allSettled(list.map(([k,g])=>{
-     const e=data.events?.find(e=>parse(e,g))
-     if(e)return update(k,g,e)
+     const matches=data.events?.filter(e=>parse(e,g))
+     if(matches?.length===1)return update(k,g,matches[0])
     }))
    }))
    notices()
@@ -250,6 +278,7 @@
   load()
  }
  document.addEventListener('visibilitychange',tick)
+ window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)
  // Poll the score feed more often only during a match or the line-up window.
  let lastTick=Date.now()

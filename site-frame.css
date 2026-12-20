@@ -526,11 +526,11 @@ body.cc-site .nr-story.nr-read :is(.hr-news-meta,small,time:first-child):before{
 body.cc-site .nr-notice:not(:empty){position:fixed;z-index:2100;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;color:var(--cc-card);background:var(--cc-fg);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:650;pointer-events:none}
 /* The shared edition uses a single masthead at all viewport widths. */
 @font-face{
- font-family:"CC Pretendard";src:url("/assets/PretendardVariable.woff2") format("woff2");
- font-style:normal;font-weight:100 900;font-display:swap
+ font-family:"Changgo";src:url("/assets/Changgo-96.woff2") format("woff2");
+ font-style:normal;font-weight:100 900;font-display:optional
 }
 html:root{
- --cc-font:"CC Pretendard",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --cc-font:"Changgo",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
  --cc-width:1248px;--cc-mast:#10372f;--cc-gold:#ffc722;--cc-lime:var(--cc-gold);
  --cc-bg:#f4f7f6;--cc-line:#dce6e2;--cc-key:#007255;--cc-fg:#142823;--cc-sub:#566b64;--cc-soft:#edf6f1;
  --cc-radius:16px;--cc-invert:#d9f0e8

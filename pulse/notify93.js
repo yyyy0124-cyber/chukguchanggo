@@ -111,7 +111,7 @@
   for(const [id,g] of Object.entries(o.games)){
    if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
    const r=matches.get(id)
-   if(r&&g.t!==r.t){g.t=r.t;g.seen=[]}
+   if(r&&g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96}
    if(o.push)continue
    const events=engine.step(g,r,o.prefs,now)
    if(events.length){

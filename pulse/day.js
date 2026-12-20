@@ -247,6 +247,28 @@
   }
   root.append(top)
  }
+ // Measure the first visible paint of a new collector sample, never an on-field event time.
+ // Reopening a tab, scrolling to old results and independent scoreboard reads are excluded.
+ const painted96=new Map()
+ let visibleSince96=Date.now(),epoch96=0
+ document.addEventListener('visibilitychange',()=>{visibleSince96=Date.now();epoch96++})
+ function delivery96(element,key,row){
+  if(!row.collectedAt||row.fastSource||row.scheduled||row.lastAttempt||row.clockDelayed||
+     document.hidden||!['in','post'].includes(row.state)||typeof requestAnimationFrame!=='function')return
+  const at=Date.parse(row.collectedAt),epoch=epoch96
+  if(!Number.isFinite(at)||at<visibleSince96||at>Date.now()||painted96.get(key)>=at)return
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!element.isConnected||epoch!==epoch96||document.hidden||painted96.get(key)>=at||
+      api.records()[key]?.collectedAt!==row.collectedAt)return
+   const rect=element.getBoundingClientRect()
+   if(!rect.width||!rect.height||rect.top>=innerHeight||rect.bottom<=0||rect.left>=innerWidth||rect.right<=0)return
+   const elapsed=Date.now()-at
+   if(elapsed<0)return
+   painted96.set(key,at)
+   const bucket=elapsed<=60000?'60':elapsed<=90000?'90':elapsed<=180000?'180':'late'
+   window.ccInsights95?.track('cc96_delay_'+bucket)
+  }))
+ }
  let current,signature=''
  function detail(){
   if(!current)return
@@ -263,6 +285,7 @@
   const hero=$('.hero33'),digits=$('.duo33>b')
   if(!hero||!digits)return
   if(newer||r.score.length)digits.textContent=newer?fast.score:score(r)
+  if(!newer)delivery96(digits,key,r)
   if(r.state!=='pre'){
    $('#expected34')?.remove()
    if(r.state==='post')$('#alarm34')?.remove()
@@ -369,12 +392,18 @@
   })
  }
  function preferFast(r,x){
+  if(x.stalled)return false
   if(!r)return true
   if(r.state==='post')return false
+  // Let a confirmed cancellation propagate before accepting a conflicting score.
+  if(x.score&&r.score?.length===2&&x.score!==score(r)){
+   if(r.observations?.some(([at,kind])=>kind==='득점 취소'&&Date.now()-Date.parse(at)<90000))return false
+   if(live(r)&&x.score.split(' – ').some((n,i)=>Number(n)<Number(r.score[i])))return false
+  }
   if(x.state==='post')return true
   if(x.state==='pre')return r.state==='pre'&&!!x.lineup
   if(r.state!=='in')return true
-  if(x.stamp<Date.parse(r.checked)&&live(r))return false
+  if(x.stamp<(Date.parse(r.collectedAt)||Date.parse(r.checked))&&live(r))return false
   const minute=v=>{
    const s=String(v||'').replace(/[\s\u200e\u200f]/g,'')
    if(s==='HT'||s==='하프타임')return 4599
@@ -382,6 +411,7 @@
    return m?Number(m[1])*100+Number(m[2]||0):NaN
   }
   const a=minute(r.clock),b=minute(x.time)
+  if(!Number.isFinite(b)&&Number.isFinite(a))return false
   if(b<a)return false
   return !r.clockDelayed||b>a
  }
@@ -407,7 +437,8 @@
     const stamp=/^(\d+)(?:\+(\d+))?/.exec(m)
     if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,person(who)||'',person(off)||''])
    }
-   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,scheduled:false,clockDelayed:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
+   const verifiedEvents=!!r&&x.state===r.state&&x.score===score(r)
+   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,fastSource:true,verifiedEvents,scheduled:false,clockDelayed:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
   return merged
  }
@@ -448,6 +479,7 @@
  }
  function card([k,r]){
   const a=node('a','tile38')
+  delivery96(a,k,r)
   a.dataset.kick=r.t;a.dataset.phase=r.state;a.dataset.roster=r.kr.map(p=>p[4]).join(' ')
   a.href=r.personal?'/match/?player='+encodeURIComponent(r.personal)+'&date='+r.t.slice(0,10):href(k,r)
   const title=node('div','head38')

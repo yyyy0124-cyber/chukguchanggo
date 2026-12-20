@@ -41,6 +41,7 @@
   const timer=setTimeout(()=>show(' 불러오는 중…'),450)
   try{
    if(section){
+    if(id==='transfer')await load('transfer-news')
     await Promise.all(id==='transfer'?[load('sections'),load('market')]:[load('sections')])
     window.ccMountSection60(id)
    }else await load(id)

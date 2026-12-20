@@ -35,6 +35,34 @@ def fixtures():
         games.setdefault(key,g)
     return games
 
+GOALS=('득점','PK 득점','자책골')
+
+def event_key(e):
+    # An assist is often filled in after the goal. Both names identify a substitution.
+    return (*e[:3], 'goal' if e[3] in GOALS else e[3], e[4],
+            e[5] if e[3]=='교체' else '')
+
+def goal_changes(before,after):
+    """Pair exact goals first, then match corrections within the same team's score."""
+    if after.get('complete') is False:return []
+    old=list(before.get('verifiedGoals',[e for e in before.get('events',[]) if e[3] in GOALS]))
+    fresh=[e for e in after.get('events',[]) if e[3] in GOALS]
+    changes=[]
+    for e in list(fresh):
+        prior=next((x for x in old if event_key(x)==event_key(e)),None)
+        if prior is None:continue
+        old.remove(prior);fresh.remove(e)
+        if prior[3]!=e[3]:changes.append(('득점 정정',e))
+    for e in fresh:
+        # A change to the scorer, minute, or goal type must not count as a second goal.
+        same=[x for x in old if x[2]==e[2]]
+        if same:
+            prior=min(same,key=lambda x:(x[4]!=e[4],abs(e[0]-x[0]),abs(e[1]-x[1])))
+            old.remove(prior)
+            changes.append(('득점 정정',e))
+        else:changes.append((e[3],e))
+    return [('득점 취소',e) for e in old]+changes
+
 def changes(before, after, at, retry=None):
     """Record observations, never infer a wall-clock goal time from a match minute."""
     log=list(before.get('observations',[]))
@@ -47,12 +75,18 @@ def changes(before, after, at, retry=None):
     elif before.get('clockDelayed') and not after.get('clockDelayed'):add('시계 복구')
     if after.get('l') and not before.get('l'):add('선발 확인')
     if after['state']=='in' and before.get('state')!='in':add('진행 확인',after.get('clock',''))
-    if before.get('state')!='post':
-        seen={tuple(e[:6]) for e in before.get('events',[])}
-        for e in after.get('events',[]):
-            if e[3] not in ('득점','자책골','PK 득점','교체','퇴장','경고 누적 퇴장') or tuple(e[:6]) in seen:continue
-            minute=str(e[0])+('+'+str(e[1]) if e[1] else '')+'′'
-            add(e[3],minute,' → '.join(str(p) for p in reversed(e[4:6]) if p) if e[3]=='교체' else e[4] or '')
+    updates=goal_changes(before,after)
+    seen={event_key(e) for e in before.get('events',[])}
+    for e in after.get('events',[]):
+        if e[3] not in ('교체','퇴장','경고 누적 퇴장') or event_key(e) in seen:continue
+        seen.add(event_key(e))
+        updates.append((e[3],e))
+    for kind,e in sorted(updates,key=lambda pair:pair[1][:2]):
+        minute=str(e[0])+('+'+str(e[1]) if e[1] else '')+'′'
+        detail=' → '.join(str(p) for p in reversed(e[4:6]) if p) if kind=='교체' else e[4] or ''
+        # Short-lived omissions from the provider do not start a second event.
+        if kind in ('교체','퇴장','경고 누적 퇴장') and any(x[1:4]==[kind,minute,detail] for x in log):continue
+        add(kind,minute,detail)
     if after['state']=='post' and before.get('state')!='post':add('종료 확인')
     if after['state']=='post' and before.get('state')=='post' and not before.get('finalChecked') and not after.get('lastAttempt'):
         add('최종 점수 재확인')
@@ -203,9 +237,10 @@ def text(v):
     return ' '.join(str(v or '').split())[:85]
 
 def timeline(c,score):
-    events=[]; total=[0,0]; used=set()
+    events=[]; total=[0,0]; used={}
     for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or []):
         if e.get('isPenaltyShootoutEvent') or type(e.get('isHome'))!=bool:continue
+        if any(e.get(k) is True for k in ('isCancelled','cancelled','isOverturned','isGoalDisallowed')):continue
         side=int(not e['isHome']); minute=number(e.get('time'),150)
         if minute is None:continue
         added=number(e.get('overloadTime'),40) or 0
@@ -220,10 +255,13 @@ def timeline(c,score):
         else:continue
         if not label or not name:continue
         token=(minute,added,side,label,name,other)
-        if token in used:continue
-        used.add(token)
+        key=event_key(token)
+        if key in used:
+            if kind=='Goal' and other:used[key][5]=other
+            continue
+        used[key]=list(token)
         if kind=='Goal':total[side]+=1
-        events.append(list(token))
+        events.append(used[key])
     events.sort(key=lambda v:v[:2])
     if total!=score:
         events=[e for e in events if e[3] not in ('득점','PK 득점','자책골')]
@@ -376,7 +414,7 @@ def clock_issue(now,prev,row):
         return '' if row.get('clock') else 'missing'
     if prev.get('clock')=='HT' and cur[0]<=45:return 'backwards'
     if prior and cur<prior:return 'backwards'
-    if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=2:return 'stopped'
+    if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=1.5:return 'stopped'
     if '_periodOffset' in row and cur[0]<90 and not cur[1]:
         elapsed=(now-moment(row['t'])).total_seconds()/60
         if elapsed-row['_periodOffset']-cur[0]>=4:return 'lag'
@@ -457,7 +495,7 @@ def refresh_clock(k,g,players,previous,rec,now):
         rec['htSince']=since or now.isoformat(timespec='minutes')
     if rec.get('state')=='in' and match_clock(rec.get('clock')):
         same=previous.get('state')=='in' and match_clock(previous.get('clock'))==match_clock(rec['clock'])
-        rec['clockSince']=(previous.get('clockSince') or previous.get('checked')) if same else now.isoformat(timespec='minutes')
+        rec['clockSince']=(previous.get('clockSince') or previous.get('checked')) if same else now.isoformat(timespec='seconds')
     return rec
 
 def appearance(k,g,score,side,pid,data):
@@ -477,6 +515,17 @@ def appearance(k,g,score,side,pid,data):
         if isinstance(rating,str) and re.fullmatch(r'\d{1,2}(?:\.\d+)?',rating):rating=float(rating)
         rating=number(rating,10) or None
         return [side,pid,text(data['name']),rating,minutes,None,None,None,goals,assists,None,None,None,None]
+
+def verify_reduction(k,g,players,previous,rec,now):
+    """Require an independent read before publishing a lower score, including at full time."""
+    if previous.get('state')!='in' or rec['state'] not in ('in','post'):return
+    if not any(n<p for n,p in zip(rec['score'],previous.get('score',[]))):return
+    url=g[4].split('#')[0]+'?review='+str(int(now.timestamp()))+'#'+k
+    other=parse(k,g,page(url,'m'+k),players)
+    if (not other or other['state']!=rec['state'] or other['score']!=rec['score']
+            or not rec['complete'] or not other['complete']
+            or goal_changes(rec,other)):
+        raise ValueError('Score correction awaiting confirmation')
 
 def fetch(k,g,players,previous,now=None):
     if not re.fullmatch('/matches/[a-zA-Z0-9/-]+#'+k,g[4]) or not k.isdigit():
@@ -499,6 +548,7 @@ def fetch(k,g,players,previous,now=None):
     if rec['state'] in ('pre','in'):
         rec=refresh_clock(k,g,players,previous or {},rec,now)
     if previous:
+        verify_reduction(k,g,players,previous,rec,now)
         if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
             raise ValueError('Regressed match state')
         if previous.get('state')=='post' and previous.get('score')!=rec['score']:
@@ -783,6 +833,12 @@ def run(now=None,only=None,supplement=None):
                         r['finishedAt']=at
                 if r['state']=='post' and previous.get('state')=='post' and not r.get('lastAttempt'):
                     r['finalChecked']=previous.get('finalChecked') or at
+                if not r['complete']:
+                    r['verifiedGoals']=previous.get('verifiedGoals',[e for e in previous.get('events',[]) if e[3] in GOALS])
+                elif not r.get('lastAttempt'):
+                    r.pop('verifiedGoals',None)
+                if not r.get('lastAttempt') and (r['state']=='in' or previous.get('state')=='in'):
+                    r['collectedAt']=observed
                 history=changes(previous,r,observed,retry.get(k))
                 if history:r['observations']=history
                 result[k]=dict(r,checked=previous.get('checked',at) if r.get('lastAttempt') else at)

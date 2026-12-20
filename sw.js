@@ -1,4 +1,4 @@
-const CACHE='chukgu-v95'
+const CACHE='chukgu-v96'
 const shell=['/','/manifest.json?v=34','/icon-192.png','/icon-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE)
@@ -14,17 +14,29 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET'||u.origin!==location.origin||req.headers.has('range'))return
  if(/^\/(?:ops|status)(?:\/|$)/i.test(u.pathname))return
  const page=req.mode==='navigate'
- if(!page&&!/\.(?:css|js|json|woff2)$/.test(u.pathname)&&!/^\/icon-\d+\.png$/.test(u.pathname))return
+ const cover=/^\/news\/\d{4}-\d\d-\d\d[-a-z0-9]*\/cover\.webp$/.test(u.pathname)&&!u.search
+ const font=u.pathname==='/assets/Changgo-96.woff2'&&!u.search
+ if(!page&&!cover&&!/\.(?:css|js|json|woff2)$/.test(u.pathname)&&!/^\/icon-\d+\.png$/.test(u.pathname))return
  // Each shared path has one offline copy, independent of its release query.
  const shared=/^\/(site-frame\.(js|css)|detail-frame\.css|front-stories\.js)$/.test(u.pathname)
  const key=page||shared?u.pathname:req
  e.respondWith((async()=>{
   try{
+   // Only the versioned font and dated covers can bypass the network.
+   if((font||cover)&&!page&&req.cache!=='reload'&&req.cache!=='no-store'){
+    const hit=await caches.match(key,{cacheName:CACHE})
+    const age=hit?Date.now()-Date.parse(hit.headers.get('Date')):NaN
+    if(hit&&(font||age>=0&&age<86400000))return hit
+   }
    const res=page||shared?await fetch(req,{cache:'no-cache'}):await fetch(req)
    if(res.ok&&!res.redirected&&!/no-store|private/i.test(res.headers.get('Cache-Control')||'')){
     const copy=res.clone()
     e.waitUntil(caches.open(CACHE).then(async c=>{
       await c.put(key,copy)
+      if(cover){
+       const saved=(await c.keys()).filter(r=>new URL(r.url).pathname.endsWith('/cover.webp'))
+       await Promise.all(saved.slice(0,-12).map(r=>c.delete(r)))
+      }
       if(shared){
        const entries=await c.keys(req,{ignoreSearch:true})
        await Promise.all(entries.filter(old=>new URL(old.url).search).map(old=>c.delete(old)))
