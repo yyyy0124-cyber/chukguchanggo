@@ -78,6 +78,8 @@ with sync_playwright() as pw:
     target.evaluate("n=>n.scrollIntoView({block:'center',behavior:'instant'})")
     p.wait_for_timeout(350)
     top=target.bounding_box()['y']
+    # Require the list to restore its own anchor even without native scroll restoration.
+    p.evaluate("history.scrollRestoration='manual'")
     target.click()
     p.wait_for_url('**/match/**')
     p.go_back(wait_until='domcontentloaded')

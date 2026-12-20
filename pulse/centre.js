@@ -166,8 +166,11 @@
  const dock=node('div',null,'dock101'),jump=node('div',null,'jump101'),rail=node('div',null,'rail101')
  const compare=node('button','고정 경기'),notice=node('span',null,'announce46')
  let compact=!kr&&history.state?.compact101===true
- const returning=!kr&&performance.getEntriesByType?.('navigation')?.[0]?.type==='back_forward'
- let anchor=returning?history.state?.anchor101:null
+ // Navigation Timing may be unavailable even though the browser restored this history entry.
+ const navigationType=performance.getEntriesByType?.('navigation')?.[0]?.type
+ const savedAnchor=history.state?.anchor101
+ const returning=navigationType==='back_forward'||(!navigationType&&savedAnchor?.route===location.href)
+ let anchor=!kr&&returning&&Number.isFinite(savedAnchor?.y)?savedAnchor:null
  const restore=anchor?new AbortController():null
  if(restore){
   const stop=()=>{anchor=null;restore.abort()}
@@ -272,7 +275,7 @@
   list.before(jump,dock,notice)
   list.addEventListener('click',event=>{
    const target=event.target.closest('a')?.closest('[data-match101]')
-   if(target)history.replaceState({...history.state,anchor101:{id:target.dataset.match101,y:target.getBoundingClientRect().top}},'')
+   if(target)history.replaceState({...history.state,anchor101:{id:target.dataset.match101,y:target.getBoundingClientRect().top,route:location.href}},'')
   },true)
  }
  const names={'47':'프리미어리그','87':'라리가','54':'분데스리가','55':'세리에 A','53':'리그 1','9080':'K리그1','9116':'K리그2','42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}
