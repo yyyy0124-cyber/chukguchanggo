@@ -2377,7 +2377,24 @@ setTimeout(function(){ try { sgFillBadges(); } catch(e){} }, 9000);
   },next-now);
 })();
 // News refresh runs only on a visible tab. Resume once if the deadline passed.
-window.refreshNews55=ccData55.pulse(()=>Promise.allSettled([loadNews(),loadKNews(),loadKLeague()]));
+// The wire is below the match rail. Start its one polling loop on demand.
+{
+ let refresh
+ const start=()=>{
+  if(refresh)return
+  refresh=ccData55.pulse(()=>Promise.allSettled([loadNews(),loadKNews(),loadKLeague()]))
+ }
+ window.refreshNews55=()=>refresh?refresh():start()
+ const sections=document.querySelectorAll('#sg-newslinks-sec,#news-live,#knews-live,#health55')
+ if(!sections.length||!window.IntersectionObserver)start()
+ else{
+  const near=new IntersectionObserver(rows=>{
+   if(rows.some(r=>r.isIntersecting)){near.disconnect();start()}
+  },{rootMargin:'360px 0px'})
+  sections.forEach(n=>near.observe(n))
+  document.addEventListener('focusin',e=>{if(e.target.closest('#sg-newslinks-sec'))start()})
+ }
+}
 if(document.getElementById("hl-wrap"))ccData55.pulse(loadHighlights,600000);
 
 // ── 초기화 ─────────────────────────────────────────────

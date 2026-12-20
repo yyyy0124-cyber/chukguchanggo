@@ -308,13 +308,42 @@
   return key&&!blocked.has(key)?'/assets/fixtures/'+key+'.svg':''
  }
  const searchURL=slug=>Object.hasOwn(clubsBySlug,slug)?path(clubsBySlug[slug]):''
+ const deferMarks=typeof document!=='undefined'&&document.getElementById?.('sg-home')&&window.IntersectionObserver
+ if(deferMarks){
+  const pending=new WeakMap()
+  const observe=new IntersectionObserver(entries=>{
+   for(const {target:img,isIntersecting} of entries){
+    clearTimeout(pending.get(img))
+    if(!isIntersecting)continue
+    pending.set(img,setTimeout(()=>{
+     observe.unobserve(img)
+     if(!img.isConnected||!img.dataset.logo101)return
+     img.src=img.dataset.logo101
+     delete img.dataset.logo101
+    },150))
+   }
+  },{rootMargin:'70px 12px'})
+  const watch=(node,attach)=>{
+   if(node.nodeType!==1)return
+   const update=img=>attach?observe.observe(img):observe.unobserve(img)
+   if(node.matches('img[data-logo101]'))update(node)
+   for(const img of node.querySelectorAll('img[data-logo101]'))update(img)
+  }
+  new MutationObserver(rows=>{
+   for(const r of rows){
+    for(const n of r.removedNodes)watch(n,false)
+    for(const n of r.addedNodes)watch(n,true)
+   }
+  }).observe(document.body,{subtree:true,childList:true})
+ }
  function match(n){
   const id=fixtures.get(norm(n))
   const src=path(id)
   if(!src)return mark(n)
   const surface=['juventus','marseille','napoli','inter','midtjylland','espn-367','espn-318','espn-392','espn-2502'].includes(id)?' contrast31':''
   const original=mark(n)
-  return '<span aria-hidden="true" class="fixture-mark31'+surface+'">'+original+'<img width="40" height="40" alt="" decoding="async" loading="lazy" src="'+src+'"></span>'
+  const attr=deferMarks?'data-logo101':'src'
+  return '<span aria-hidden="true" class="fixture-mark31'+surface+'">'+original+'<img width="40" height="40" alt="" decoding="async" loading="lazy" '+attr+'="'+src+'"></span>'
  }
  // Fall back to the existing mark on a failed local image, including offline navigation.
  document.addEventListener('error',e=>{

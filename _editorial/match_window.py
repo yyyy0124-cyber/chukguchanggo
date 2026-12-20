@@ -1,7 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, missing_fixtures, roster
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
@@ -44,7 +44,7 @@ def main():
     trigger=os.getenv('GITHUB_EVENT_NAME','local')
     supplement={}
     if trigger in ('backup','standby'):
-        supplement=missing_fixtures(now,games,roster(),backup=True)
+        supplement=schedule_gaps(now,games,roster(),backup=True)
         games.update(supplement)
     action=check(now,games,data,trigger)
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)

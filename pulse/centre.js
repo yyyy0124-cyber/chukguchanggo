@@ -42,7 +42,7 @@
     toggle.setAttribute('aria-expanded',String(open))
     group.classList.toggle('folded92',!open)
    }
-   toggle.onclick=()=>{if(closed.has(text))closed.delete(text);else closed.add(text);sync()}
+   toggle.onclick=()=>{if(closed.has(text))closed.delete(text);else closed.add(text);persist();sync()}
    sync();title.append(toggle);group.append(title)
   }else group.append(node('h2',text))
   for(const pair of items){
@@ -84,7 +84,8 @@
      box.append(line)
     }
    }
-   if(!a.querySelector('.stale44')&&r.checked)box.append(node('small',day.stamp(r)))
+   if(!kr){box.dataset.match101=k;pinGame(box,k,r)}
+   else if(!a.querySelector('.stale44')&&r.checked)box.append(node('small',day.stamp(r)))
    group.append(box)
   }
   list.append(group)
@@ -151,7 +152,117 @@
  let chosen=validDate(query.get('date'))?query.get('date'):''
  let night=query.get('night')==='1',first=query.get('kr')==='1',league=query.get('league')||''
  let season={},seasonFailed=false,loading,rangeKey=''
- const closed=new Set()
+ // Only keep fixture IDs and collapsed competitions on this device.
+ const prefs101='cc.centre.101'
+ function readPrefs(){
+  try{
+   const v=JSON.parse(localStorage.getItem(prefs101))
+   const valid=(a,n)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length<=90).slice(-n):[]
+   return [valid(v.pins,30),valid(v.closed,70)]
+  }catch{return [[],[]]}
+ }
+ const [savedPins,savedClosed]=kr?[[],[]]:readPrefs()
+ const pins=new Set(savedPins),closed=new Set(savedClosed)
+ const dock=node('div',null,'dock101'),jump=node('div',null,'jump101'),rail=node('div',null,'rail101')
+ const compare=node('button','고정 경기'),notice=node('span',null,'announce46')
+ let compact=!kr&&history.state?.compact101===true
+ const returning=!kr&&performance.getEntriesByType?.('navigation')?.[0]?.type==='back_forward'
+ let anchor=returning?history.state?.anchor101:null
+ function persist(){
+  try{localStorage.setItem(prefs101,JSON.stringify({pins:[...pins],closed:[...closed]}))}
+  catch{notice.textContent='현재 화면에서만 설정을 유지합니다.'}
+ }
+ function changeMode(on){
+  compact=on
+  history.replaceState({...history.state,compact101:on},'')
+ }
+ function pinGame(box,k,r){
+  const b=node('button',pins.has(k)?'고정 해제':'＋ 고정','pin101')
+  b.dataset.pin=k
+  b.setAttribute('aria-pressed',String(pins.has(k)))
+  b.setAttribute('aria-label',r.names.join(' 대 ')+' 경기 '+b.textContent)
+  b.onclick=()=>{
+   if(pins.has(k))pins.delete(k)
+   else{
+    if(pins.size>=30)pins.delete(pins.values().next().value)
+    pins.add(k)
+   }
+   persist()
+   const y=b.getBoundingClientRect().top
+   render(true)
+   const after=[...list.querySelectorAll('[data-pin]')].find(n=>n.dataset.pin===k)
+   if(after)window.scrollBy(0,after.getBoundingClientRect().top-y)
+   else compare.focus({preventScroll:true})
+   notice.textContent=pins.has(k)?'상단에 고정했습니다.':'고정을 해제했습니다.'
+  }
+  const foot=node('div',null,'foot101')
+  if(r.checked&&!box.querySelector('.stale44'))foot.append(node('small',day.stamp(r)))
+  foot.append(b)
+  box.append(foot)
+ }
+ function goTo(target,focus=true){
+  if(!target)return
+  const group=target.closest('.group39')
+  if(group?.classList.contains('folded92'))group.querySelector('[data-league]').click()
+  target.scrollIntoView({block:'start',behavior:'instant'})
+  if(focus)target.focus({preventScroll:true})
+ }
+ function navigation(groups,rows,selectedPins){
+  const find=(attr,v)=>[...list.querySelectorAll('['+attr+']')].find(n=>n.getAttribute(attr)===v)
+  const old=document.activeElement,offset=rail.scrollLeft,x=jump.scrollLeft
+  const navFocus=old?.dataset?.jump101
+  jump.replaceChildren();rail.replaceChildren()
+  compare.hidden=!selectedPins.length
+  compare.textContent=compact?'전체 목록':'고정 모아보기 '+selectedPins.length
+  compare.setAttribute('aria-pressed',String(compact))
+  const top=[...selectedPins,...rows.filter(([k,r])=>!pins.has(k)&&day.live(r)&&!compact)]
+  dock.hidden=!top.length
+  for(const [k,r] of top){
+   const b=node('button'),state=node('small',day.live(r)?day.status(r):r.state==='post'?'종료':r.t.slice(11,16))
+   b.append(state,node('span',r.names.join(' · ')))
+   b.setAttribute('aria-label',r.names.join(' 대 ')+' 경기로 이동 · '+state.textContent)
+   b.dataset.jump101=k
+   if(day.live(r))b.classList.add('now101')
+   if(pins.has(k))state.prepend('★ ')
+   b.onclick=()=>goTo(find('data-match101',k)?.querySelector('a'))
+   rail.append(b)
+  }
+  jump.hidden=groups.size<2||compact
+  if(!jump.hidden)for(const [name,items] of groups){
+   const b=node('button',name+' '+items.length)
+   b.dataset.jump101=name
+   b.onclick=()=>goTo(find('data-league',name))
+   jump.append(b)
+  }
+  rail.scrollLeft=offset;jump.scrollLeft=x
+  if(navFocus)[...root.querySelectorAll('[data-jump101]')].find(n=>n.dataset.jump101===navFocus)?.focus({preventScroll:true})
+  if(anchor){
+   const box=find('data-match101',anchor.id)
+   if(box&&!loading&&loaded){
+    const position=anchor.y,id=anchor.id
+    anchor=null
+    // Wait until the alert buttons and restored browser scroll have settled.
+    const before=scrollY
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const restored=find('data-match101',id)
+     if(restored&&Math.abs(before-scrollY)<2)window.scrollBy({top:restored.getBoundingClientRect().top-position,behavior:'instant'})
+    }))
+   }
+  }
+ }
+ function setupDock(){
+  jump.setAttribute('aria-label','대회 바로가기');jump.setAttribute('role','group')
+  rail.setAttribute('aria-label','고정 및 진행 중인 경기');rail.setAttribute('role','group')
+  dock.hidden=jump.hidden=true
+  notice.setAttribute('role','status')
+  compare.onclick=()=>{changeMode(!compact);render(true);list.scrollIntoView({block:'start'})}
+  dock.append(compare,rail)
+  list.before(jump,dock,notice)
+  list.addEventListener('click',event=>{
+   const target=event.target.closest('a')?.closest('[data-match101]')
+   if(target)history.replaceState({...history.state,anchor101:{id:target.dataset.match101,y:target.getBoundingClientRect().top}},'')
+  },true)
+ }
  const names={'47':'프리미어리그','87':'라리가','54':'분데스리가','55':'세리에 A','53':'리그 1','9080':'K리그1','9116':'K리그2','42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}
  const aliases={'Bundesliga':'분데스리가','Premier League':'프리미어리그','Liga Portugal':'포르투갈 프리메이라리가','프리메이라리가':'포르투갈 프리메이라리가'}
  const region=node('section',null,'dates92')
@@ -193,6 +304,7 @@
   const links=root.querySelector('.nav52')
   if(links)el('match-centre').after(links)
   root.classList.add('calendar92')
+  setupDock()
   loadCalendar()
  }
  function loadCalendar(){
@@ -258,8 +370,10 @@
   const rows=data.filter(([,r])=>(!league||league===r.league)&&(!only||day.favorite(r)))
   observe(rows)
   const sets=[rows.filter(([,r])=>day.live(r)),rows,rows.filter(([,r])=>r.state==='pre'&&!day.waiting(r)),rows.filter(([,r])=>r.state==='post')]
-  const showing=sets[active]
-  const signature=JSON.stringify([date,night,only,league,first,active,seasonFailed,day.cupFailed(),!!loading,loaded,sets.map(a=>a.length),showing,showing.map(([,r])=>day.status(r))])
+  const selectedPins=sets[active].filter(([k])=>pins.has(k))
+  if(compact&&!selectedPins.length&&loaded&&!loading)changeMode(false)
+  const showing=compact?selectedPins:sets[active]
+  const signature=JSON.stringify([date,night,only,league,first,active,compact,seasonFailed,day.cupFailed(),!!loading,loaded,sets.map(a=>a.length),showing,showing.map(([,r])=>day.status(r))])
   if(!force&&prev===signature)return
   prev=signature
   el('day39').textContent=date.replaceAll('-','.')+(night?' 밤':'')+' · 한국시간'
@@ -280,14 +394,17 @@
   if(seasonFailed)msg+=' 시즌 일정을 불러오지 못해 확인된 경기만 표시합니다.'
   if(day.cupFailed())msg+=' 일부 컵대회 일정은 다시 확인하고 있어요.'
   el('status39').textContent=msg
-  for(const [name,items] of groups)section(name,items,true)
+  list.classList.toggle('compare101',compact)
+  if(compact&&showing.length)section('고정 경기 · '+showing.length,showing,false)
+  else for(const [name,items] of groups)section(name,items,true)
+  navigation(groups,showing,selectedPins)
   if(!showing.length&&!loading&&loaded){
    const clear=node('button',only||league?'필터 해제':active!==1?'전체 경기 보기':'오늘 경기 보기')
    clear.onclick=()=>{if(only||league){league='';only=false;active=1;remember();render()}else choose(active===1?'':chosen,active!==1&&night)}
    list.append(clear)
   }
   if(focused){
-   const next=[...list.querySelectorAll('a,button')].find(a=>focused.href?a.href===focused.href:a.dataset.league===focused.dataset.league)
+   const next=[...list.querySelectorAll('a,button')].find(a=>focused.href?a.href===focused.href:focused.dataset.pin?a.dataset.pin===focused.dataset.pin:a.dataset.league===focused.dataset.league)
    next?.focus({preventScroll:true})
   }
  }

@@ -86,8 +86,14 @@
    img.src=img.dataset.near59
    delete img.dataset.near59
   }
- },{rootMargin:'140px 32px'}):null
+ },{rootMargin:'0px 12px'}):null
  window.ccNear59=(img,src)=>{
+  const preview=window.ccPreview101?.(src,'card')
+  if(preview&&preview!==src){
+   const original=src
+   img.addEventListener('error',()=>{img.src=original},{once:true})
+   src=preview
+  }
   if(!observer){img.src=src;return}
   img.dataset.near59=src
   observer.observe(img)

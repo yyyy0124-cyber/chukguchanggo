@@ -45,6 +45,7 @@ with sync_playwright() as playwright:
         page.route('**/*',route)
         page.goto('https://cc.test'+url)
         if url=='/':
+            page.locator('#sg-newslinks-sec').scroll_into_view_if_needed()
             page.wait_for_selector('#retry55:visible:enabled')
             page.wait_for_function("['intl','league','national'].every(k => ccData55.read('health.'+k)?.data.failed > 0)")
             offline.clear()

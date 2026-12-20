@@ -165,12 +165,21 @@
 
  const api={providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
- async function json(path){
+ const pending=new Map()
+ async function request(path){
   const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(9000)})
   if(!r.ok)throw Error(path)
   const data=await r.json()
   if(r.headers.get('X-CC-Saved')==='1')data.saved=true
   return data
+ }
+ // The player board and the TV guide start in the same render pass.
+ // Share ongoing reads, never retain an error or delay an explicit refresh.
+ function json(path){
+  if(pending.has(path))return pending.get(path)
+  const task=request(path).finally(()=>pending.delete(path))
+  pending.set(path,task)
+  return task
  }
  const history=new Map()
  async function load(data){
@@ -198,7 +207,7 @@
  }
  function connect(){
   const hero='#detail33 .hero33,#domesticCups .cupMain'
-  const cards='a.tile38[data-kick],a.match47[data-kick],a.pick46[data-kick],a.my-next30[href],a.m-row[href*="game="]'
+  const cards='a.tile38[data-kick]:not(#ticker91 *),a.match47[data-kick],a.pick46[data-kick],a.my-next30[href],a.m-row[href*="game="]'
   const selector=hero+','+cards
   const flag={cancelled:'경기 취소',postponed:'경기 연기',pending:'일정 확인 중',tbd:'시간 미정'}
   let data,guide,busy=false,last=0,saved=false,partial=false,failed=false,frame
@@ -222,10 +231,16 @@
    if(!warning&&!info)return
    return {id,t:when,title:title(pair),url:urlPath,time,league:data.leagues[code]||code,info,warning,saved,partial}
   }
+  let near=!document.getElementById('sg-home')||!window.IntersectionObserver
+  const proximity=near?null:new IntersectionObserver(entries=>{
+   if(!entries.some(e=>e.isIntersecting))return
+   near=true;proximity.disconnect();queue()
+  },{rootMargin:'80px'})
   function paint(){
    frame=null
    const elements=document.querySelectorAll(selector)
    if(!elements.length)return
+   if(!near){proximity.disconnect();for(const e of elements)proximity.observe(e);return}
    if(!data&&!failed){refresh();return}
    for(const el of elements){
     const isDetail=el.matches(hero)
@@ -253,10 +268,14 @@
   }
   function queue(){if(!frame)frame=requestAnimationFrame(paint)}
   async function refresh(){
-   if(busy||document.hidden||!document.querySelector(selector))return
+   if(!near||busy||document.hidden||!document.querySelector(selector))return
    busy=true
    try{
-    const fresh=await json('/teams/data41/subscriptions/index.json')
+    const home=!!document.getElementById('sg-home')
+    const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
+    const short=home&&!window.ccKickoff?await json('/teams/data41/subscriptions/home.json').catch(()=>null):null
+    const fresh=short?.day===today&&short.events&&short.players&&short.leagues&&!short.saved
+     ?short:await json('/teams/data41/subscriptions/index.json')
     const result=await load(fresh)
     data=fresh;guide=result.guide;saved=!!(fresh.saved||result.saved);partial=result.partial
     failed=false

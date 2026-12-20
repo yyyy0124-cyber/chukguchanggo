@@ -75,6 +75,14 @@ def reconcile(rows,old,now):
         events[mid]=row+[(prev[7]+1 if prev else 0),utc(now)]
     return events,[v for v in history if v[0] in events][-2000:]
 
+def home_schedule(doc,now):
+    # Only the broadcast labels near today use this feed. Subscription
+    # calendars and reminder reconciliation always need all events.
+    start=(now.date()-dt.timedelta(days=2)).isoformat()
+    end=(now.date()+dt.timedelta(days=10)).isoformat()
+    events={key:row[:7] for key,row in doc['events'].items() if start<=row[0][:10]<=end}
+    return dict(day=now.date().isoformat(),players=doc['players'],leagues=doc['leagues'],events=events)
+
 def run(dest=OUT):
     now=dt.datetime.now(KST)
     path=dest/'index.json'
@@ -165,6 +173,7 @@ def run(dest=OUT):
         target=dest/(tid+'.ics')
         if not target.exists() or data!=target.read_bytes():target.write_bytes(data)
     path.write_text(compact(doc)+'\n')
+    (dest/'home.json').write_text(compact(home_schedule(doc,now))+'\n')
     print('Club feeds',len(feeds),'matches',len(events),'changes',len(history))
 
 if __name__=='__main__':run()

@@ -45,7 +45,10 @@
   loading=true
   const paths=['players/overseas','players/coverage','players/atlas/pool','teams/data41/subscriptions/index','watch/listings']
   if(home)paths.push('news/wire','news/youtube')
-  const result=await Promise.allSettled(paths.map(u=>get('/'+u+'.json')))
+  const result=await Promise.allSettled(paths.map(u=>{
+   const path='/'+u+'.json'
+   return (u==='teams/data41/subscriptions/index'||u==='watch/listings')&&window.ccBroadcast?window.ccBroadcast.json(path):get(path)
+  }))
   try{
    const [main,more,pool,subs,rules,news,channel]=result.map(r=>r.value)
    partial=result.some(r=>r.status!=='fulfilled')

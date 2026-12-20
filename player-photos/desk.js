@@ -43,13 +43,22 @@
     const badge=el('span','art-label',tile?'AI':'AI 생성 이미지')
     img.onload=()=>{frame.hidden=false;frame.append(badge)}
     img.onerror=()=>{
+      if(img.getAttribute('src')!==src){img.src=src;return}
       badge.remove()
       frame.dataset.failed='true'
       img.style.visibility='hidden'
       if(!a.closest('.press'))frame.hidden=true
     }
     frame.append(img)
-    img.src=src
+    if(a.closest('.press-list')&&a.getAttribute('aria-hidden')==='true'){
+      const viewer=new MutationObserver(()=>{
+        if(a.getAttribute('aria-hidden')==='true')return
+        viewer.disconnect()
+        img.src=src
+      })
+      viewer.observe(a,{attributes:true,attributeFilter:['aria-hidden']})
+    }else if(tile&&window.ccNear59)window.ccNear59(img,src)
+    else img.src=a.closest('#sg-home')&&window.ccPreview101?window.ccPreview101(src,'hero'):src
     a.prepend(frame)
     return true
   }
@@ -123,7 +132,7 @@
         img.srcset=base+p.small+' 1x, '+base+p.file+' 2x'
       }
       const path=base+(large||p.id==='seol-young-woo'?p.file:p.small)
-      if(!large&&type==='pd-face'&&window.ccNear59)window.ccNear59(img,path)
+      if(!large&&window.ccNear59)window.ccNear59(img,path)
       else img.src=path
       frame.prepend(img)
       if(zoom)box.prepend(frame)

@@ -7,6 +7,7 @@ import json, math, os, re, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
 from update_leagues import CODES, KST, compact, page, stamp
 import tracking97
+import coverage101
 
 SIDES = ('homeTeam','awayTeam')
 def read(path):
@@ -205,6 +206,20 @@ def missing_fixtures(now,games,players,backup=False):
                 extra[match[0]]=match[1]
         except Exception as exc:
             print('::warning::Club schedule unavailable',tid,type(exc).__name__)
+    return extra
+
+def schedule_gaps(now,games,players,backup=False,blocked=()):
+    extra=missing_fixtures(now,games,players,backup)
+    try:
+        calendar=read('teams/data41/season47/calendar.json')
+        clubs={p[1] for p in players.values()}|{tracking97.KOREA}
+        current={**games,**extra}
+        cases=coverage101.candidates(now,calendar,current,clubs,clubids,backup,blocked)
+        if cases:
+            verified=coverage101.confirm(now,cases,page,clubs)
+            extra.update(tracking97.reconcile(current,{},verified,set(blocked),clubids))
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
+        print('::warning::시즌 대진표 교차 확인 실패',type(exc).__name__)
     return extra
 
 def visuals(c,ids,t):
@@ -704,6 +719,7 @@ def audit(now,games,result,fail,players,due,errors):
         ids=', '.join(str(k) for k in keys[:15] if str(k).isdigit()) or '–'
         lines.append(f'| {label} | {len(keys)} | {ids} |')
         if keys:print('::warning::',label,ids)
+    lines.extend(coverage101.summary(due,result,fail,now))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
@@ -756,7 +772,7 @@ def run(now=None,only=None,supplement=None):
         upcoming={k:g for k,g in {**pending,**team_rows}.items() if k in games and g[0]>at[:16]
                   and games[k][0]==g[0] and clubids(games[k])==g[1:3]}
         discovered=at if not errors and not failed else (now-timedelta(hours=5)).isoformat(timespec='minutes')
-    if only is None:extra.update(missing_fixtures(now,{**extra,**games},players))
+    if only is None:extra.update(schedule_gaps(now,{**extra,**games},players,blocked=blocked))
     elif supplement:extra.update(supplement)
     for k in blocked:extra.pop(k,None)
     for k,v in extra.items():games.setdefault(k,v)
@@ -818,11 +834,12 @@ def run(now=None,only=None,supplement=None):
             fail[k]=retry[k];continue
         due[k]=g
     def load(k,g):
+        requested=time.monotonic()
         for attempt in range(2):
             try:
                 data=fetch(k,g,active_players,result.get(k),now)
                 observed=now+timedelta(seconds=time.monotonic()-started)
-                return data,observed.isoformat(timespec='seconds')
+                return data,observed.isoformat(timespec='seconds'),round((time.monotonic()-requested)*1000)
             except Exception:
                 if attempt:raise
                 time.sleep(1)
@@ -830,7 +847,7 @@ def run(now=None,only=None,supplement=None):
         tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due)}
         for k,task in tasks.items():
             try:
-                r,observed=task.result()
+                r,observed,duration_ms=task.result()
                 if not r:
                     result.pop(k,None);continue
                 g=due[k];label(g,r)
@@ -866,6 +883,10 @@ def run(now=None,only=None,supplement=None):
                     r.pop('verifiedGoals',None)
                 if not r.get('lastAttempt') and (r['state']=='in' or previous.get('state')=='in'):
                     r['collectedAt']=observed
+                    r['timing101']=coverage101.measurement(previous,r,observed,duration_ms)
+                elif previous.get('timing101') and previous.get('collectedAt'):
+                    r['timing101']=previous['timing101']
+                    r['collectedAt']=previous['collectedAt']
                 history=changes(previous,r,observed,retry.get(k))
                 if history:r['observations']=history
                 result[k]=dict(r,checked=previous.get('checked',at) if r.get('lastAttempt') else at)

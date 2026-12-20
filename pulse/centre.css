@@ -1,4 +1,31 @@
 #hub39{width:min(92%,880px);margin:14px auto 35px;padding:0}
+#hub39 :is(.dock101,.rail101,.jump101,.foot101){display:flex;gap:7px;align-items:center;min-width:0}
+#hub39 :is(.dock101,.rail101,.jump101,.foot101) [hidden],#hub39 :is(.dock101,.jump101)[hidden]{display:none!important}
+#hub39 :is(.jump101,.rail101){overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+#hub39 .jump101{padding:1px 0 10px}
+#hub39 .dock101{position:sticky;top:var(--safe68-top,0);z-index:8;padding:6px;background:var(--cc-mast);border-radius:13px;margin-bottom:10px}
+#hub39 .rail101{flex:1}
+#hub39 :is(.jump101,.dock101,.foot101) button{cursor:pointer;flex:none;min-height:44px;border:1px solid var(--cc-line);border-radius:10px;padding:7px 12px;color:var(--cc-key);background:var(--cc-card);font:700 13px/1.35 var(--cc-font);white-space:nowrap}
+#hub39 .dock101>button{background:#ffc722;color:#10372f;border:0}
+#hub39 .rail101 button{display:grid;justify-items:start;gap:1px;background:#ffffff13;color:white;border-color:#ffffff24;text-align:left;padding:4px 10px;max-width:100%}
+#hub39 .rail101 button span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hub39 .rail101 small{color:#d2e6df;font-size:11px}
+#hub39 .rail101 .now101 small{color:#ffda62}
+#hub39 :is(.jump101,.dock101) button:focus-visible{outline:2px solid #239fef;outline-offset:-2px}
+#hub39 .foot101{justify-content:space-between;padding:0 10px 6px;font-size:13px;color:var(--cc-sub)}
+#hub39 .foot101 button{border:none;background:transparent;min-width:72px}
+#hub39.calendar92 .foot101 button.pin101{margin-left:auto;color:var(--cc-key);background:var(--cc-soft)}
+#hub39.calendar92 .foot101 button.pin101[aria-pressed=true]{background:var(--cc-mast);color:#fff}
+#hub39.calendar92 .game39:has(>.alarm93){position:relative}
+#hub39.calendar92 .game39:has(>.alarm93) .foot101{padding-right:111px}
+#hub39.calendar92 .game39>.alarm93{position:absolute;bottom:6px;right:10px;margin:0;max-width:96px;padding-inline:10px}
+#hub39.calendar92 .game39 .tile38:has(.live38) .stale44{color:#d9f1e9}
+#hub39.calendar92 .dock101>button[aria-pressed=true]{background:#ffc722;color:#10372f}
+#hub39 #games39,#hub39 #games39 :is(a,button){scroll-margin-top:calc(80px + var(--safe68-top,0px))}
+#hub39.calendar92 #games39.compare101 h2{background:var(--cc-soft);padding:12px 14px}
+#hub39.calendar92 #games39.compare101 .game39 .tile38{padding:8px 12px}
+#hub39.calendar92 #games39.compare101 .game39 .side38 .fixture-mark31{display:none}
+@media(max-height:450px){#hub39 .dock101{position:static}}
 #hub39 .nav39{display:flex;gap:5px;justify-content:space-between;align-items:center;margin:10px 0 15px;font-weight:700;color:var(--cc-sub)}
 #hub39 .nav39 a{text-align:center;flex:1;padding:10px 1px;border-radius:9px;font-size:clamp(11px,3vw,14px)}
 #hub39 .nav39 [aria-current]{color:var(--cc-gold,#ffc722);background:#0a4237}
