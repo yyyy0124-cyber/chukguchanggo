@@ -168,6 +168,13 @@
  let compact=!kr&&history.state?.compact101===true
  const returning=!kr&&performance.getEntriesByType?.('navigation')?.[0]?.type==='back_forward'
  let anchor=returning?history.state?.anchor101:null
+ const restore=anchor?new AbortController():null
+ if(restore){
+  const stop=()=>{anchor=null;restore.abort()}
+  for(const type of ['wheel','touchstart','pointerdown','keydown','pagehide'])
+   window.addEventListener(type,stop,{capture:true,passive:true,signal:restore.signal})
+  setTimeout(stop,10000)
+ }
  function persist(){
   try{localStorage.setItem(prefs101,JSON.stringify({pins:[...pins],closed:[...closed]}))}
   catch{notice.textContent='현재 화면에서만 설정을 유지합니다.'}
@@ -241,12 +248,17 @@
    if(box&&!loading&&loaded){
     const position=anchor.y,id=anchor.id
     anchor=null
-    // Wait until the alert buttons and restored browser scroll have settled.
-    const before=scrollY
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    // Restoring scroll and inserting the alert controls can happen in either order.
+    const align=()=>{
+     if(restore.signal.aborted)return
      const restored=find('data-match101',id)
-     if(restored&&Math.abs(before-scrollY)<2)window.scrollBy({top:restored.getBoundingClientRect().top-position,behavior:'instant'})
-    }))
+     if(!restored||!restored.getClientRects().length)return
+     const shift=restored.getBoundingClientRect().top-position
+     if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'})
+    }
+    requestAnimationFrame(()=>requestAnimationFrame(align))
+    setTimeout(align,160)
+    setTimeout(()=>{align();restore.abort()},450)
    }
   }
  }

@@ -1,0 +1,36 @@
+.a102{--ink:var(--cc-fg,#102622);--soft:var(--cc-soft,#f0f7f5);--edge:var(--cc-line,#d7e4df);--tint:var(--cc-key,#02664b);--muted:var(--cc-sub,#50685f);--paper:var(--cc-card,#fff);color:var(--ink);font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;container-type:inline-size}
+html body .a102 [hidden]{display:none!important}
+html body .a102 *{min-width:0;box-sizing:border-box}
+html body #analysis102,html body .a102 .tile102{border:1px solid var(--edge);background:var(--paper);border-radius:16px;padding:clamp(14px,3cqi,22px);margin:12px 0 0}
+html body #analysis102{margin:12px 0;scroll-margin-top:125px;padding-block:6px}
+html body #analysis102[open]{padding-bottom:16px}
+html body .a102 summary{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);min-height:46px;font-weight:750;font-size:15px;list-style:none;padding:7px 0}
+.a102 summary::-webkit-details-marker{display:none}
+html body .a102 summary:after{content:'＋';margin-left:auto;color:var(--tint);font-weight:800}
+html body .a102 details[open]>summary:after,html body #analysis102[open]>summary:after{content:'−'}
+html body #analysis102>summary span,html body .a102 :is(.note102,small){display:block;color:var(--muted);line-height:1.55;font-weight:500;font-size:13px;letter-spacing:-.015em}
+html body .a102 .note102{margin:7px 0 10px}
+html body .a102 h3{margin:0 0 10px;color:var(--ink);font-size:17px;line-height:1.4;font-weight:800;letter-spacing:-.035em}
+html body .a102 :is(div,p)+h3{margin-top:20px}
+html body .a102 .grid102{display:grid;align-items:start;grid-template-columns:minmax(0,1fr);gap:0 14px}
+html body .a102 .row102{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;color:var(--ink);font-size:14px;border-top:1px solid var(--edge)}
+html body .a102 .row102>b{text-align:right;margin-left:auto;color:var(--tint);font-size:14px}
+html body .a102 .self102,html body .a102 .list102{border-radius:10px;background:var(--soft);padding:11px;font-weight:700;line-height:1.9}
+html body .a102 select,html body .a102 button,html body .a102 a.link102{display:flex;align-items:center;cursor:pointer;min-height:44px;max-width:100%;width:auto;border-radius:10px;color:var(--tint)!important;background:var(--soft)!important;font:inherit;font-weight:750;text-decoration:none!important;padding:10px 12px;margin:6px 0;border:1px solid transparent;line-height:1.45;white-space:normal}
+html body .a102 select{display:block;width:100%;border-color:var(--edge);color:var(--ink)!important;font-size:16px;white-space:nowrap;text-overflow:ellipsis}
+html body .a102 .tabs102{display:flex;align-items:stretch;gap:4px}
+html body .a102 .tabs102 button{flex:1;justify-content:center;padding:7px 2px;font-size:13px;margin:0;word-break:keep-all}
+html body .a102 button[aria-pressed=true]{background:#00634e!important;color:white!important}
+html body .a102 :is(a.link102,button):hover{border-color:var(--tint)}
+html body .a102 :is(button,select,a,summary):focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+html body .a102 .numbers102{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html body .a102 .numbers102>div{display:grid;padding:11px 2px;text-align:center;background:var(--soft);border-radius:10px;font-size:12px;color:var(--muted)}
+html body .a102 .numbers102 strong{color:var(--tint);font-size:clamp(16px,4cqi,22px)}
+html body .a102 .bar102{flex:0 0 100%;background:var(--soft);border-radius:8px;overflow:hidden;height:5px}
+html body .a102 .bar102 i{display:block;height:100%;background:var(--tint);border-radius:8px}
+html body .a102 .plot102>.row102:first-child .bar102 i{background:#ce9228}
+html body .a102 .tile102 details{margin:0;padding:0;border:0;border-radius:0;border-top:1px solid var(--edge);background:transparent}
+html body #stage97 .a102>details{padding:4px 12px;background:var(--soft);border-radius:12px;margin:10px 0;border:0}
+html body #stage97 .a102>details[open]{padding-bottom:12px}
+@container (min-width:680px){html body .a102 .grid102{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+@container (max-width:435px){html body #analysis102>summary span{display:none}}

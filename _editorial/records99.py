@@ -155,6 +155,8 @@ def match_page(key,r,roster,stories):
     entity={'@type':'SportsEvent','name':pair,'startDate':r['t']+':00+09:00','sport':'축구','homeTeam':{'@type':'SportsTeam','name':home},'awayTeam':{'@type':'SportsTeam','name':away},'url':BASE+path}
     return path,page(path,title,desc,body,entity),[r['t'],pair,r['league'],people]
 def build():
+    from analysis102 import build as build_analysis
+    build_analysis()
     core=read('players/overseas.json')['players']
     extra=[p for p in read('players/atlas/pool.json')['players'] if p.get('kr')]
     careers=read('teams/data41/season47/careers.json')

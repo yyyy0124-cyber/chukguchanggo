@@ -13,7 +13,7 @@ main[data-team] .hero71 .club-record30{max-width:100%;margin:14px 0 4px!importan
 .nav71,.quick71{gap:4px}
 .hub71{margin:14px 0 30px;color:var(--f71)}
 .hub71>*{min-width:0}
-.nav71{grid-template-columns:repeat(8,minmax(0,1fr));padding:5px;border-radius:14px;background:var(--c71);border:1px solid var(--b71);scroll-margin-top:130px}
+.nav71{grid-template-columns:repeat(9,minmax(0,1fr));padding:5px;border-radius:14px;background:var(--c71);border:1px solid var(--b71);scroll-margin-top:130px}
 .quick71{display:flex;flex-wrap:wrap;margin:12px 0}
 html body.cc-site main[data-team] :is(.nav71,.quick71) button{min-width:0!important;width:auto!important;min-height:44px;padding:7px 10px!important;border-radius:10px;background:var(--s71)!important;color:var(--f71)!important;border:1px solid transparent!important;font:inherit;font-weight:750;font-size:14px!important;letter-spacing:-.03em;line-height:1.25;cursor:pointer}
 html body.cc-site main[data-team] .nav71 button{background:transparent!important}
@@ -64,7 +64,7 @@ html[data-theme=dark] body.cc-site main[data-team] .hero71 .club-head30 a.clubCo
 .extraGrid71 summary small{display:block;padding:4px 0 0 17px}
 .extra71 .more71{margin:16px auto;display:block}
 @media(max-width:860px){
- .nav71{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .nav71{grid-template-columns:repeat(3,minmax(0,1fr))}
  .players71,.extraGrid71{grid-template-columns:repeat(2,minmax(0,1fr))}
  .home71{grid-template-columns:1fr}
  html body.cc-site main[data-team] .hero71{display:block!important}

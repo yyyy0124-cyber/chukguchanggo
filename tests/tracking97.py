@@ -58,6 +58,17 @@ with sync_playwright() as pw:
     assert '교체 대기' in p.inner_text('#report38')
     assert p.locator('.chart97 [role=img]').count()==6
     assert p.locator('#stage97').count()==1
+    row['events'] += [[15,0,0,'교체','투입 A','교체 A'],[17,0,1,'교체','투입 B','교체 B']]
+    advance(26)
+    p.locator('#stage97 .a102 summary').click()
+    p.locator('#stage97 .a102 select').select_option('1')
+    assert '10~16분' in p.inner_text('#stage97 .a102')
+    row['clock']='28′'
+    row['shots'].append([1,82,23,26])
+    advance(28)
+    p.wait_for_selector('#stage97 .a102 details[open] .row102:has-text("0회 → 2회")')
+    assert p.locator('#stage97 .a102 select').input_value()=='1'
+    assert '0회 → 2회' in p.inner_text('#stage97 .a102')
     who[5]='교체 출전'
     row.update(state='post',clock='',stats=[[0,pid,'Hwang',7.3,32,None,None,None,0,1]],highlight97='AQIZOXaqyMU')
     advance(120)

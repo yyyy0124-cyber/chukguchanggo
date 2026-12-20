@@ -167,7 +167,7 @@
   const shell=el('div','hub71'),nav=el('div','nav71'),panels={},buttons={}
   const home=el('div','home71')
   let active='home',squad
-  const tabs={home:'구단 홈',games:'일정·결과',squad:'선수단',rank:'개인 기록',xi:'베스트 11',absent:'결장 정보',moves:'이적시장',news:'뉴스'}
+  const tabs={home:'구단 홈',analysis:'팀 분석',games:'일정·결과',squad:'선수단',rank:'개인 기록',xi:'베스트 11',absent:'결장 정보',moves:'이적시장',news:'뉴스'}
   nav.setAttribute('role','group');nav.setAttribute('aria-label','구단 메뉴')
   shell.append(nav)
   for(const [key,label] of Object.entries(tabs)){
@@ -267,6 +267,7 @@
    const data=main.querySelector('.club41')
    if(data?.clubData&&!ready){
     ready=true;squad=data.clubData.d
+    if(active==='analysis')analyse()
     const xi=data.querySelector('.team43')
     if(xi){panels.xi.replaceChildren(xi);xi.querySelector('summary').textContent='포메이션과 최근 선발 기록'}
     data.querySelector('.tabs41').hidden=true
@@ -288,6 +289,16 @@
     if(active==='xi'&&xi)xi.open=true
    }
   }
+  function analyse(){
+   const host=panels.analysis
+   if(host.dataset.ready)return
+   host.textContent='팀 기록을 불러오고 있어요.'
+   host.dataset.ready='1'
+   import('/insights/analysis102.js?v=102').then(()=>window.ccAnalysis102.club(host,id,()=>squad,k=>select(k,true),load)).catch(()=>{
+    delete host.dataset.ready
+    host.replaceChildren(button('팀 기록 다시 불러오기',analyse))
+   })
+  }
   function select(k,remember=false){
    active=Object.hasOwn(tabs,k)?k:'home'
    for(const key in panels){
@@ -304,6 +315,7 @@
    }
    if(active==='xi'){const xi=panels.xi.querySelector('details');if(xi)xi.open=true}
    if(active==='news')stories()
+   if(active==='analysis')analyse()
    if(active==='moves')market()
   }
   const state=()=>select(new URLSearchParams(location.search).get('tab'))

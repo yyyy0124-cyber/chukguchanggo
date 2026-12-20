@@ -156,12 +156,13 @@
   const title=phase==='pre'?'경기 전':phase==='in'?'경기 중':'경기 종료'
   const headline=waiting?day.status(r):phase==='pre'?(r.l?'선발 명단 발표':r.partialXI?'한 팀 선발 발표':'선발 발표 전'):
     live?day.status(r):'최종 기록'
-  const sig=JSON.stringify([key,title,headline,scene,mediaLinks.textContent,people.textContent,table?.textContent,graph?.textContent])
+  const sig=JSON.stringify([key,t,title,headline,scene,mediaLinks.textContent,people.textContent,table?.textContent,graph?.textContent,r.events,r.shots,r.l,r.stats,r.complete,r.form,r.h2h,live,waiting])
   const anchor=root.querySelector('.jump44')||hero
   if(panel.isConnected&&anchor.nextElementSibling!==panel)anchor.after(panel)
   if(panel.isConnected&&prior===sig)return
   prior=sig
-  if(!scene&&!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
+  const analyse=!waiting&&(phase==='pre'||phase==='post'||live)
+  if(!analyse&&!scene&&!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
   const head=el('div',null,'phase97')
   head.append(el('h2',title),el('span',headline))
   panel.dataset.phase=phase
@@ -171,7 +172,13 @@
    note.append(el('strong','승부처'),el('div',scene))
    panel.append(note)
   }
-  for(const part of [people,graph,table,mediaLinks])if(part?.childElementCount)panel.append(part)
+  for(const part of [people,graph,table])if(part?.childElementCount)panel.append(part)
+  if(analyse){
+   const host=el('div')
+   panel.append(host)
+   import('/insights/analysis102.js?v=102').then(()=>window.ccAnalysis102.match(host,r,key,g)).catch(()=>host.remove())
+  }
+  if(mediaLinks.childElementCount)panel.append(mediaLinks)
   if(!panel.isConnected)anchor.after(panel)
  }
  function queue(){

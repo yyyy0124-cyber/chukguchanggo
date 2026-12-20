@@ -1021,6 +1021,11 @@ window.ccExtraPlayers40=async(raw=false)=>{
   archive.className='record99'
   archive.style.cssText='display:flex;align-items:center;min-height:46px;padding:10px 15px;font-weight:750;color:var(--cc-key);background:var(--cc-soft);border-radius:12px;margin:12px 0'
   block.before(archive)
+  const analysis=archive.cloneNode(false)
+  analysis.href='/players/korean/?analysis='+encodeURIComponent(key)+'#analysis102'
+  analysis.className='report102'
+  analysis.textContent='선발 비율과 포지션 경쟁 보기 ›'
+  archive.before(analysis)
   block.careers=careers
   document.dispatchEvent(new Event('cc-careers'))
  }

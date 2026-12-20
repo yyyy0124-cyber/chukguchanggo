@@ -92,3 +92,4 @@ if __name__=='__main__':
     subprocess.run([sys.executable,"-B","tests/mobile101.py"],cwd=root,check=True)
     subprocess.run([sys.executable,"-B","tests/focus93.py"],cwd=root,check=True)
     subprocess.run([sys.executable,"-B","tests/tracking97.py"],cwd=root,check=True)
+    subprocess.run([sys.executable,"-B","tests/insights102.py"],cwd=root,check=True)
