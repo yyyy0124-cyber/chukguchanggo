@@ -1016,6 +1016,11 @@ window.ccExtraPlayers40=async(raw=false)=>{
   const link=mk('a',data.day+' 기준 · 풋몹 원문 ↗')
   link.href='https://www.fotmob.com/players/'+data.id;link.target='_blank';link.rel='noopener noreferrer'
   block.append(link);host.after(block)
+  const archive=mk('a','시즌별 그래프와 최근 10경기 ›')
+  archive.href='/records/players/'+encodeURIComponent(key)+'/'
+  archive.className='record99'
+  archive.style.cssText='display:flex;align-items:center;min-height:46px;padding:10px 15px;font-weight:750;color:var(--cc-key);background:var(--cc-soft);border-radius:12px;margin:12px 0'
+  block.before(archive)
   block.careers=careers
   document.dispatchEvent(new Event('cc-careers'))
  }
@@ -1189,7 +1194,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   if(pending)return
   pending=true
   const script=document.createElement('script')
-  script.src='/spoiler.js?v=1'
+  script.src='/spoiler.js?v=99'
   script.onload=()=>{pending=false;if(request)window.ccSpoiler?.open();request=false}
   script.onerror=()=>{
    pending=false;script.remove()

@@ -30,6 +30,7 @@ jobs:
             pulse
             players
             teams
+            records
       - run: python3 -B _editorial/matchday_test.py
       - run: python3 -B _editorial/player_results_test.py
       - run: bash -n _editorial/refresh_open_matches.sh
@@ -92,6 +93,23 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh team squads, metrics and transfer records'
           git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+
+      - name: Refresh the public record book after confirmed results
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          set -eu
+          for attempt in 1 2 3; do
+            python3 -B _editorial/records99.py
+            git add -- records sitemap.xml
+            if git diff --cached --quiet; then exit 0; fi
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh player and match record pages'
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            git fetch --no-tags --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+          done
 
   # Independent of the normal collector: a late cron can still run during this job.
   match-window:

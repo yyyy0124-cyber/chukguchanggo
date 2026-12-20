@@ -6,7 +6,7 @@
  const score=/(?<![0-9])\d{1,2}\s*[–—−-]\s*\d{1,2}(?!\d)|(?:^|\D)\d{1,2}\s+:\s+\d{1,2}(?!\d)/
  function outcome(text){
   const s=text.replace(/\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2}|\b[1-5]-[1-5]-[1-5](?:-\d)?\b|\d+\s*[-–]\s*\d+위/g,'')
-  return score.test(s)||/(?:^|\D)[0-9]:[0-9](?!\d)|[0-9]+\s*(?:대\s*\d+|골|도움|득점)|이변|대이변|침몰|무너진|승부를 갈랐|격파|멀티\s*골|선제골|결승골|동점골|역전골|극장골|골[을 ]*터뜨|해트트릭|해트 트릭|무득점|승부차기|무승부|연장승|승리|역전승|완승|대승|신승|승점\s*3|패배|석패|완패|대패|역전패|충격패|탈락|우승 확정|결승 진출|(?:꺾|눌렀|이겼|무너졌)|\b(?:beat|defeated|scored|hat.trick|draw|victory)\b/i.test(s)
+  return score.test(s)||/(?:^|\D)[0-9]:[0-9](?!\d)|[0-9]+\s*(?:대\s*\d+|골|도움|득점)|이변|대이변|침몰|무너진|승부를 갈랐|격파|멀티\s*골|선제골|결승골|동점골|역전골|극장골|골[을 ]*터뜨|해트트릭|해트 트릭|무득점|승부차기|무승부|연장승|승리|클린시트|무실점|결승포|선제포|쐐기골|멀티골|멀티 도움|동점포|역전승|완승|대승|신승|승점\s*3|패배|석패|완패|대패|역전패|충격패|탈락|우승 확정|결승 진출|(?:꺾|눌렀|이겼|무너졌)|\b(?:beat|defeated|scored|hat.trick|draw|victory)\b/i.test(s)
  }
  function expires(kick,finish,phase,hours){
   if(!hours||phase==='in')return Infinity
@@ -89,7 +89,7 @@
  html body .sp-mask[data-sp-label]:after{content:attr(data-sp-label)!important;padding:0 5px} html body .sp-mask:after{position:absolute!important;display:grid!important;place-items:center;inset:0;visibility:visible!important;content:'가림'!important;color:var(--cc-key,#148264)!important;background:var(--cc-soft,#e2f4ed)!important;font:700 11px system-ui!important;border-radius:6px;min-height:18px;white-space:nowrap;min-width:25px}
  html body .sp-headline{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:0!important;color:transparent!important;min-height:54px!important;cursor:pointer!important;background:var(--cc-soft,#edf5f0)!important;overflow:hidden}
  html body .sp-headline>*{display:none!important}
- html body .sp-headline:after{content:'결과가 포함된 기사 · 제목 보기'!important;position:static!important;display:block!important;color:var(--cc-key,#075c4e)!important;background:none!important;font:700 13px/1.55 system-ui!important;padding:9px;text-align:center;white-space:normal;opacity:1!important}
+ html body .sp-headline:after{content:'결과가 포함된 콘텐츠 · 제목 보기'!important;position:static!important;display:block!important;color:var(--cc-key,#075c4e)!important;background:none!important;font:700 13px/1.55 system-ui!important;padding:9px;text-align:center;white-space:normal;opacity:1!important}
  html body .sp-headline:before{display:none!important}
  html body .sp-headline+.nr-save,html body .sp-headline~.nr-report-btn{visibility:hidden!important}
  html body .sp-headline[hidden]{display:none!important}
@@ -173,7 +173,7 @@
   shown.set(id,Date.now());write(revealedKey,[...shown].slice(-150))
   scan();settings.focus()
  }
- const news='a.club-story30,a.story,.intl-story,a.my-story,a.nr-story,a.hr-news,.press a,a.story64,#nt-feed a,#knews-live a,#news-live a,#transfer-news-list a,.intl-news-item,#gs-out a,a.art,#world-roundup a,.my-news a,.news26 a,a[href^="/news/20"],a[href^="/mag/"]'
+ const news='#sg-videos-grid a,.related98,.media97 a[href^="https://www.youtube.com/"],.media97 a[href^="https://blog.naver.com/"],a.club-story30,a.story,.intl-story,a.my-story,a.nr-story,a.hr-news,.press a,a.story64,#nt-feed a,#knews-live a,#news-live a,#transfer-news-list a,.intl-news-item,#gs-out a,a.art,#world-roundup a,.my-news a,.news26 a,a[href^="/news/20"],a[href^="/mag/"]'
  const previous=new WeakMap()
  function title(a){
   const raw=a.textContent,source=a.href||raw
@@ -184,7 +184,7 @@
   a.classList.toggle('sp-headline',masked)
   if(masked){
    previous.set(a,[a.getAttribute('aria-label'),a.getAttribute('title')])
-   a.setAttribute('aria-label','경기 결과가 포함된 기사 제목 보기');a.removeAttribute('title')
+   a.setAttribute('aria-label','경기 결과가 포함된 콘텐츠 제목 보기');a.removeAttribute('title')
   }else{
    const p=previous.get(a)||[]
    for(const [i,k] of ['aria-label','title'].entries())if(p[i]!=null)a.setAttribute(k,p[i]);else a.removeAttribute(k)

@@ -26,7 +26,10 @@
  let roster=[],tv,wire=[],videos=[],tab=0,expanded=false,loading=false,last=0,partial=false,previous=''
  if(home){
   const place=home.querySelector('.agenda46')
-  if(place)place.before(root);else home.append(root)
+  const prefs=home.querySelector('.prefs48')
+  if(prefs&&home.classList.contains('first99'))prefs.after(root)
+  else if(place)place.before(root)
+  else home.append(root)
  }else{
   const old=hub.querySelector('.digest46')
   if(old){old.after(root);old.classList.add('classic93')}

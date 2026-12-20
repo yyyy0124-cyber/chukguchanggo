@@ -164,7 +164,7 @@ def player(row):
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
  if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))
  return dict(row,clubKo=row.get("clubKo") if tm["teamName"]==row["club"] else None,profile=profile,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
-def recent_form(d,team):
+def recent_form(d,team,limit=5):
  games=[]
  for m in d.get('recentMatches',[]):
   if m['teamId']!=team or 'friendl' in m['leagueName'].lower():continue
@@ -174,7 +174,7 @@ def recent_form(d,team):
   role=('교체' if m.get('subbedIn') else '선발') if m.get('playedInMatch') else ('벤치' if m.get('onBench') else '미출전')
   rate=(m.get('ratingProps') or {}).get('rating')
   games.append(dict(date=stamp(m['matchDate']['utcTime'])[:10],opponent=m['opponentTeamName'],competition=m['leagueName'],score='–'.join(map(str,scores)),status=role,minutes=m['minutesPlayed'],goals=m.get('goals'),assists=m.get('assists'),rating=float(rate) if rate and re.fullmatch(r'[0-9]+(?:[.][0-9]+)?',str(rate)) else None,source='https://www.fotmob.com/match/'+str(m['id'])))
- return dict(source='https://www.fotmob.com/players/'+str(d['id']),games=sorted(games,key=lambda g:g['date'],reverse=True)[:5])
+ return dict(source='https://www.fotmob.com/players/'+str(d['id']),games=sorted(games,key=lambda g:g['date'],reverse=True)[:limit])
 
 def players():
  path=Path('players/atlas/pool.json')

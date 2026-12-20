@@ -80,6 +80,14 @@ tbody th,th:nth-child(2){width:29%;font-size:12px}
 .result div{gap:4px}.result b{font-size:13px}
 }
 @media(max-width:380px){.picker select{font-size:13px;padding-inline:2px}.compare-title h1{font-size:21px}.duo{padding-inline:9px}.switches{gap:6px}.links a{font-size:11px}}
+body.cc-site .filter99{display:flex;align-items:center;gap:14px;margin:12px 0;color:var(--cc-fg);font-weight:700}
+body.cc-site .filter99 select{flex:1;max-width:260px;min-height:44px;padding:7px 12px;border:1px solid var(--cc-line);border-radius:10px;background:var(--cc-card);color:var(--cc-fg);font:inherit}
+#peer99:not([hidden]){margin:14px 0;padding:16px;border:1px solid var(--cc-line);border-radius:14px;color:var(--cc-fg);background:var(--cc-card);font-size:14px}
+#peer99 p{margin:0 0 12px;font-weight:750}
+#peer99 div{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;text-align:center;border-top:1px solid var(--cc-line);padding:9px 0;gap:5px;font-variant-numeric:tabular-nums}
+#peer99 b{color:var(--cc-key)}
+#peer99 small,#peer99 span{color:var(--cc-sub);font-size:13px}
+#peer99 small{display:block;margin-top:6px}
 
 .radar39{background:var(--cc-card);border-radius:18px;border:1px solid var(--cc-line);margin-top:16px;padding:15px 18px}
 .rhead39,.key39{display:flex;align-items:center;justify-content:space-between;gap:8px}

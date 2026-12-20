@@ -166,11 +166,48 @@ function startComparison(){
  const tools=comparisonTools(),el=id=>document.getElementById(id)
  const left=el('left'),right=el('right'),copy=el('copy'),swap=el('swap'),message=el('message'),manual=el('manual'),problem=el('error')
  let players=[],pair=[],last='',pending=false,checked=0
+ const position=el('position99')
+ const positions={FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}
+ function positionView(){
+   const pos=pair[0].pos===pair[1].pos?pair[0].pos:''
+   if(position.value!==pos)position.value=''
+   const out=el('peer99')
+   out.replaceChildren()
+   if(!positions[pos]){out.hidden=true;return}
+   out.hidden=false
+   const pool=players.filter(p=>p.pos===pos)
+   const note=document.createElement('p')
+   note.textContent=positions[pos]+' '+pool.length+'명 중 시즌 기록 순위 · 같은 값은 공동 순위'
+   out.append(note)
+   const values=pool.map(p=>tools.season(p))
+   for(const [key,label] of [['minutes','출전 시간'],['starts','선발'],['goals','득점'],['assists','도움']]){
+     const row=document.createElement('div')
+     const scores=values.map(v=>v[key]).filter(Number.isFinite)
+     for(const p of pair){
+       const n=tools.season(p)[key]
+       const cell=document.createElement('b')
+       cell.textContent=Number.isFinite(n)?n+(key==='minutes'?'분':'')+' · '+(1+scores.filter(s=>s>n).length)+'위':'–'
+       row.append(cell)
+     }
+     const title=document.createElement('span')
+     title.textContent=label
+     row.firstChild.after(title);out.append(row)
+   }
+   const info=document.createElement('small')
+   info.textContent='정규리그 기준입니다. 미제공 항목은 순위에서 빼고, 리그별 경기 수 차이는 보정하지 않습니다.'
+   out.append(info)
+ }
+ position.onchange=()=>{
+   if(!position.value){choices();return}
+   const pool=players.filter(p=>p.pos===position.value)
+   const preferred=[...new Set([...pair.filter(p=>pool.includes(p)),...pool])]
+   if(preferred.length>=2)change(preferred[0],preferred[1],'position')
+ }
  const track=action=>{if(typeof window.gtag==='function')window.gtag('event','player_compare_'+action,{player_left:pair[0].id,player_right:pair[1].id})}
  function choices(){
    if(!players.length)return
    const saved=window.ccFavorites?.chosen(players)||[]
-   const all=players.slice().sort((a,b)=>Number(saved.includes(b))-Number(saved.includes(a))||a.name.localeCompare(b.name,'ko'))
+   const all=players.filter(p=>!position.value||p.pos===position.value).sort((a,b)=>Number(saved.includes(b))-Number(saved.includes(a))||a.name.localeCompare(b.name,'ko'))
    const chips=el('presets48')
    chips.replaceChildren()
    const sets=[['손흥민 · 이강인','son-heung-min','lee-kang-in'],['홀란 · 음바페','737066','701154'],['메시 · 호날두','30981','30893']]
@@ -205,6 +242,9 @@ function startComparison(){
      history.replaceState(null,'',tools.href(a,b)+location.hash)
    }
    const html=tools.render(a,b,players)
+   for(const option of position.options)if(option.value)option.disabled=players.filter(p=>p.pos===option.value).length<2
+   position.disabled=false
+   positionView()
    choices()
    el('bios').innerHTML=html.bio
    el('stats').innerHTML=html.content

@@ -350,7 +350,49 @@
  if(window.ccCupBook){
   const book=window.ccCupBook
   const holder=mk('section','','box scheduleCup'),tools=mk('div','','scheduleTools'),list=mk('div')
-  holder.append(mk('h2','구단 통합 일정'),tools,list)
+  const trend=mk('div','','club99')
+  holder.append(mk('h2','구단 통합 일정'),tools,trend,list)
+  let span=5,unmasked=false
+  const guard=()=>{
+   try{return JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on===true}catch{return false}
+  }
+  let protected99=guard(),snapshot=[]
+  function summary(rows){
+   snapshot=rows
+   trend.replaceChildren()
+   if(!rows.length)return
+   if(protected99&&!unmasked){
+    const reveal=mk('button','최근 경기 흐름 보기')
+    reveal.onclick=()=>{unmasked=true;summary(rows)}
+    trend.append(reveal);return
+   }
+   const menu=mk('div','','tabs41')
+   for(const size of [5,10]){
+    const b=mk('button','최근 '+size+'경기')
+    b.setAttribute('aria-pressed',String(span===size))
+    b.onclick=()=>{span=size;summary(rows);trend.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+    menu.append(b)
+   }
+   const games=rows.slice(-span)
+   const win=games.filter(g=>g.gf>g.ga).length,draw=games.filter(g=>g.gf===g.ga).length
+   const strip=mk('div')
+   strip.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0'
+   for(const g of games){
+    const label=g.gf>g.ga?'승':g.gf===g.ga?'무':'패'
+    const a=mk('a',label)
+    a.href=g.href;a.title=g.t.slice(0,10)+' · '+book.matchText(g)
+    a.setAttribute('aria-label',a.title+' · '+label)
+    a.style.cssText='display:grid;align-content:center;text-align:center;min-height:50px;font-size:14px;border-radius:9px;background:var(--cc-soft);font-weight:800;color:var(--cc-fg);border-bottom:3px solid '+({승:'#109667',무:'#899398',패:'#d36553'})[label]
+    a.append(mk('small',g.gf+'–'+g.ga));strip.append(a)
+   }
+   const total=k=>games.reduce((s,g)=>s+g[k],0)
+   trend.append(menu,mk('h3',games.length+'경기 · '+win+'승 '+draw+'무 '+(games.length-win-draw)+'패'),
+    mk('p',total('gf')+'득점 · '+total('ga')+'실점 · 무실점 '+games.filter(g=>g.ga===0).length+'경기'),strip,
+    mk('small','왼쪽 위부터 시간순 · '+c.name+' 기준 · 승부차기 제외'))
+  }
+  function cover(on){protected99=on;unmasked=false;summary(snapshot)}
+  document.addEventListener('cc-spoiler',e=>cover(e.detail))
+  addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1')cover(guard())})
   part.after(holder)
   const leagues={'47':'프리미어리그','87':'라리가','54':'분데스리가','55':'세리에 A','53':'리그 1','9080':'K리그1','9116':'K리그2','42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}
   async function load(){
@@ -362,7 +404,7 @@
     for(const [t,home,away,score,mid] of comp.games){
      if(String(home)!==d.id&&String(away)!==d.id)continue
      const names=[home,away].map(key=>window.ccKo44(comp.teams[key]))
-     rows.push({t,mid,id,score,names,league:leagues[id],href:'/match/?'+(window.ccPulse?.games?.[mid]?'game=':'fixture=')+mid})
+     rows.push({t,mid,id,score,names,homeSide:String(home)===d.id,league:leagues[id],href:'/match/?'+(window.ccPulse?.games?.[mid]?'game=':'fixture=')+mid})
     }
    }
    rows.sort((a,b)=>a.t.localeCompare(b.t))
@@ -376,6 +418,15 @@
    let completed=false,limit=5
    function draw(auto){
     const subset=rows.filter(g=>!select.value||g.id===select.value)
+    const seen=new Set(),past=[]
+    for(const g of subset){
+     if(!/^\d+[-–]\d+$/.test(g.score)||seen.has(String(g.mid)))continue
+     const side=g.homeSide??(g.teams?.[0]?.[1]===slug?true:g.teams?.[1]?.[1]===slug?false:null)
+     if(side==null)continue
+     const [a,b]=g.score.split(/[-–]/).map(Number)
+     past.push({...g,gf:side?a:b,ga:side?b:a});seen.add(String(g.mid))
+    }
+    summary(past)
     if(auto)completed=!subset.some(g=>!g.score)
     const selected=subset.filter(g=>!!g.score===completed)
     if(completed)selected.reverse()

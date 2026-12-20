@@ -293,6 +293,10 @@
     }
    }
    const done=data.recent.filter(([,r])=>api.favorite(r))
+   // Live fixtures stay first. Within a day put followed players and clubs ahead of league-only picks.
+   const direct=r=>Number(teams.includes(r.a)||teams.includes(r.b)||(r.kr||[]).some(k=>selected.some(p=>String(p.id)===k[4].replace('atlas/',''))))
+   if(root.classList.contains('first99'))upcoming.sort(([,a],[,b])=>Number(api.live(b))-Number(api.live(a))||
+    a.t.slice(0,10).localeCompare(b.t.slice(0,10))||direct(b)-direct(a)||a.t.localeCompare(b.t))
    const pairs=(mode?done:upcoming).slice(0,3)
    const sig=JSON.stringify([mode,selectedLeagues(),selected.map(p=>p.id),teams,upcoming.length,done.length,pairs.map(([k,r])=>[k,r.state,r.t,r.score,r.clock,r.kr,!!r.l,r.late,api.status(r)])])
    if(stamp===sig)return
@@ -337,6 +341,50 @@
    try{localStorage.setItem('cc.preference48',menu48.value)}catch{}
   }
   prefs.append(menu48,links48);choice.after(prefs)
+  const layoutKey='cc.homeLayout99'
+  const layout=el('details',null,'layout99'),options=el('div'),notice=el('small')
+  const areas=[['agenda','관심 경기를 맨 위에'],['reports','축구창고 리포트'],['videos','영상'],['transfer','이적 소식']]
+  const inputs=new Map()
+  layout.append(el('summary','홈 구성'),options)
+  notice.setAttribute('role','status')
+  function readLayout(){
+   try{return JSON.parse(localStorage.getItem(layoutKey))||{}}catch{return {}}
+  }
+  function arrange(settings){
+   for(const [key,input] of inputs){
+    input.checked=settings[key]!==false
+    home.classList.toggle('hide99-'+key,!input.checked)
+   }
+   const first=inputs.get('agenda').checked
+   root.classList.toggle('first99',first)
+   const focus=root.querySelector('#personal93')
+   if(first){
+    root.prepend(agenda)
+    if(focus)prefs.after(focus)
+   }else{
+    prefs.after(agenda)
+    if(focus)agenda.before(focus)
+   }
+  }
+  function saveLayout(){
+   const value=Object.fromEntries([...inputs].map(([k,v])=>[k,v.checked]))
+   arrange(value)
+   scheduleForMe()
+   try{localStorage.setItem(layoutKey,JSON.stringify(value));notice.textContent='이 브라우저에 저장했어요.'}
+   catch{notice.textContent='이번 화면에만 적용했어요.'}
+  }
+  for(const [key,name] of areas){
+   const label=el('label'),input=el('input')
+   input.type='checkbox';input.onchange=saveLayout
+   label.append(input,el('span',name));options.append(label);inputs.set(key,input)
+  }
+  const reset=button('기본 구성으로','layout99'),sp=button('스포일러 방지 설정','layout99')
+  reset.onclick=()=>{arrange({});saveLayout()}
+  sp.onclick=()=>{if(window.ccSpoiler)window.ccSpoiler.open();else document.querySelector('#sp-choice')?.click()}
+  options.append(sp,reset,notice)
+  panel.after(layout)
+  arrange(readLayout())
+  addEventListener('storage',e=>{if(!e.key||e.key===layoutKey){arrange(readLayout());scheduleForMe()}})
   function promote(saved,teams){
     const selected=saved.length+teams.length+selectedLeagues().length>0,on=selected&&personal
     choice.hidden=!selected
@@ -600,7 +648,7 @@
   loading.add(name)
   const script=document.createElement('script')
   script.async=false
-  script.src='/pulse/'+name+'.js?v=93'
+  script.src='/pulse/'+name+'.js?v='+(name==='focus93'?'99':'93')
   script.onerror=()=>{loading.delete(name);script.remove()}
   script.onload=()=>{if(name==='alerts93')activate()}
   document.head.append(script)

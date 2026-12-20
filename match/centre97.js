@@ -100,7 +100,7 @@
  }
  const panel=el('section',null,'box stage97')
  panel.id='stage97'
- let prior='',pending=false,storyKey='',relatedKey='',related=[]
+ let prior='',pending=false,storyKey='',relatedKey='',related=[],archive
  function draw(){
   const hero=root.querySelector('.hero33'),key=hero?.dataset.matchId
   if(!hero||!/^\d+$/.test(key))return
@@ -110,6 +110,13 @@
   const r=match||{c:g?.[4],t,state:hero.dataset.phase,names:hero.dataset.pair.split(' vs ')}
   const phase=r.state,live=phase==='in'&&day.live(r),waiting=day.waiting(r)
   const mediaLinks=media(r,phase)
+  if(phase==='post'){
+   if(!archive){
+    archive={}
+    fetch('/records/archive.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(x=>x.ok?x.json():{}).then(data=>{archive=data;queue()}).catch(()=>{})
+   }
+   if(archive[key]?.[0]===t)mediaLinks.append(link('이 경기 기록실 ›','/records/matches/'+key+'/'))
+  }
   const edition=window.ccEdition98
   const scene=edition?.scene(r,s=>window.ccPlayerName?.(s)||window.ccKo44?.(s)||s)
   const terms=[...r.names,...(r.kr||[]).map(k=>k[2])]

@@ -77,6 +77,10 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
  #my-home .games30{grid-template-columns:1fr}
  #my-home .my-next30 .club-mark{--size:30px}
 }
+@media(max-width:560px){
+ html body.cc-site #sg-home #match-centre .links39{flex-wrap:wrap;gap:6px;min-width:0}
+ html body.cc-site #sg-home #match-centre .links39 a{flex:1 0 30%;min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:44px;padding:10px 2px}
+}
 
 #my-home .finder33{width:100%;box-sizing:border-box;padding:10px 12px;background:var(--cc-bg);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;font-size:16px;margin:0 0 8px}
 #my-home .club-grid30{max-height:min(44vh,410px);overflow-y:auto;overscroll-behavior:contain}
@@ -148,3 +152,14 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
  #my-home .finder61 button{padding:6px 8px;font-size:12px}
  #my-home .count61+.my-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+html body #sg-home.hide99-reports #reports91,html body #sg-home.hide99-videos #sg-videos-sec,html body #sg-home.hide99-transfer #sg-transfer-sec{display:none!important}
+html body #sg-home.hide99-reports #lead42 #matchrail42{grid-column:1/-1}
+#my-home .layout99{width:100%;grid-column:1/-1;color:var(--cc-fg);text-align:left;font:600 14px/1.5 var(--cc-font)}
+#my-home .layout99 summary{cursor:pointer;min-height:44px;padding:11px 4px;color:var(--cc-key)}
+#my-home .layout99>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:4px 10px;background:var(--cc-soft);border-radius:12px;padding:12px}
+#my-home .layout99 label{display:flex;align-items:center;min-height:44px;gap:10px;cursor:pointer}
+#my-home .layout99 input{width:19px;height:19px;accent-color:var(--cc-key)}
+#my-home .layout99 button{min-height:44px;border:1px solid var(--cc-line);background:var(--cc-card)}
+#my-home .layout99 small{grid-column:1/-1;color:var(--cc-sub)}
+html body #my-home.first99 .agenda46{order:-1;grid-column:1/-1}
+html body #my-home.first99:has(#my-panel:not([hidden])) .agenda46{display:none!important}

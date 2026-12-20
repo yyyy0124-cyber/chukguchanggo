@@ -1,0 +1,38 @@
+// Mask result-bearing sections before first paint. A reveal lasts only for this page.
+;(()=>{
+ 'use strict'
+ const root=document.documentElement
+ function enabled(){try{return JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on===true}catch{return false}}
+ const protect=on=>root.classList.toggle('cover99',on)
+ protect(enabled())
+ addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1')protect(enabled())})
+ addEventListener('pageshow',e=>{if(e.persisted)protect(enabled())})
+ document.addEventListener('cc-spoiler',e=>protect(e.detail))
+ document.addEventListener('DOMContentLoaded',()=>{
+  for(const n of document.querySelectorAll('.game99 b'))n.textContent=window.ccKo44?.(n.textContent)||n.textContent
+  for(const n of document.querySelectorAll('[data-scorer]'))n.textContent=window.ccPlayerName?.(n.textContent)||n.textContent
+  const results=document.querySelector('#book99 [data-results]')
+  if(results){
+   const b=document.createElement('button')
+   b.className='reveal99'
+   b.textContent='이 페이지에서만 결과 보기'
+   b.onclick=()=>{protect(false);results.tabIndex=-1;results.focus({preventScroll:true})}
+   results.before(b)
+  }
+  const bar=document.querySelector('#recent99 .switch99')
+  if(!bar)return
+  const groups=[...document.querySelectorAll('#recent99 [data-period]')]
+  if(groups.length<2)return
+  const show=i=>groups.forEach((group,j)=>{
+   group.hidden=i!==j
+   bar.children[j].setAttribute('aria-pressed',String(j===i))
+  })
+  groups.forEach((group,j)=>{
+   const b=document.createElement('button')
+   b.textContent='최근 '+group.dataset.period+'경기'
+   b.onclick=()=>show(j)
+   bar.append(b)
+  })
+  show(0)
+ })
+})()

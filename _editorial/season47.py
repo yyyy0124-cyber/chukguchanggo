@@ -3,7 +3,7 @@ import concurrent.futures as futures
 import gzip,json,re,subprocess
 from pathlib import Path
 from datetime import date
-from update_leagues import CODES,MAP,TODAY,compact,page,stamp
+from update_leagues import CODES,MAP,TODAY,compact,page,stamp,recent_form
 
 ROOT=Path('teams/data41/season47')
 METRICS=('goals','goal_assist','_goals_and_goal_assist','rating','clean_sheet')
@@ -105,7 +105,10 @@ def career(pid,team,fetch):
     form=[[v['minutesPlayed'],v['goals'],v['assists']] for v in d.get('recentMatches',[])
           if str(v['teamId'])==str(team) and v.get('playedInMatch') and
           all(isinstance(v.get(k),int) and v[k]>=0 for k in ('minutesPlayed','goals','assists'))][:5]
-    return dict(day=TODAY,id=pid,rows=rows,form=form,moves=sorted(moves,reverse=True)[:6])
+    # Today's live fixtures must first go through the verified player result feed.
+    history=[g for g in recent_form(d,int(team),12)['games'] if g['date']<TODAY][:10]
+    return dict(day=TODAY,id=pid,rows=rows,form=form,moves=sorted(moves,reverse=True)[:6],
+                history=dict(id=pid,team=str(team),games=history))
 
 def run(fetch=page,readstats=stats):
     ROOT.mkdir(exist_ok=True,parents=True)
@@ -118,19 +121,26 @@ def run(fetch=page,readstats=stats):
     extra={str(p['id']):(str(p['id']),p['profile']['team']) for p in read('players/atlas/pool.json')['players'] if p.get('kr')}
     if len(registered)!=21 or len(extra)!=11:raise ValueError('review roster')
     registered.update(extra)
+    history_path=ROOT/'form99.json'
+    history=read(history_path) if history_path.exists() else {}
+    history={k:v for k,v in history.items() if k in registered and (v['id'],v['team'])==tuple(map(str,registered[k]))}
     people={k:v for k,v in people.items() if k in registered and v['id']==registered[k][0]}
     with futures.ThreadPoolExecutor(4) as pool:
         jobs={k:pool.submit(league,k,teams,fetch,readstats,cal.get(k,{})) for k,teams in groups.items()
               if any(obj.get(k,{}).get('day')!=TODAY for obj in (cal,rank))}
-        jobs.update({k:pool.submit(career,*v,fetch) for k,v in registered.items() if people.get(k,{}).get('day')!=TODAY})
+        jobs.update({k:pool.submit(career,*v,fetch) for k,v in registered.items() if people.get(k,{}).get('day')!=TODAY or k not in history})
         for k,job in jobs.items():
             try:
                 if k in groups:
                     cal[k],board=job.result()
                     if board:rank[k]=board
-                else:people[k]=job.result()
+                else:
+                    person=job.result()
+                    latest=person.pop('history')
+                    if latest['games']:history[k]=latest
+                    people[k]=person
             except Exception as exc:print('::warning::Retained season data',k,str(exc)[:90])
-    for path,doc in zip(paths,[cal,rank,people]):
+    for path,doc in zip(paths+[history_path],[cal,rank,people,dict(sorted(history.items()))]):
         if doc and (not path.exists() or read(path)!=doc):path.write_text(compact(doc)+'\n')
     try:
         from highlights52 import weekly
