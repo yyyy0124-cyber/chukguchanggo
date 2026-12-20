@@ -86,7 +86,7 @@ function reviewTools(){
   <div class="role">${role}${pts(g)?`<strong>${amount(g.goals,g.assists)}</strong>`:''}</div>
   ${report?`<p>${h(report.summary)}</p>`:''}
   ${insight?`<div class="form"><b>출전 흐름</b> ${h(insight)}</div>`:''}
-  <div class="bottom"><div>${links}</div><a href="${single?profile:'?player='+p.id}">${single?'선수 기록':'최근 경기 분석'} →</a></div></section>`
+  <div class="bottom"><div>${latest?'<a href="/match/?player='+encodeURIComponent(p.id)+'&amp;date='+encodeURIComponent(g.date)+'">경기 상세 →</a>':''}${links}</div><a href="${single?profile:'?player='+p.id}">${single?'선수 기록':'최근 경기 분석'} →</a></div></section>`
  }
  function card(xs,single){
   const [{p,g,score}]=xs

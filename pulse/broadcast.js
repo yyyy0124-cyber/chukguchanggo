@@ -8,7 +8,7 @@
   tving:['티빙','https://www.tving.com/live/schedule',['tving.com']],
   tvn:['tvN SPORTS','https://tvnsports.cjenm.com/ko/tvnsports/schedule/',['tvnsports.cjenm.com']]
  }
- const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인'}
+ const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인',free:'무료 중계',withdrawn:'중계 편성 취소',changed:'편성 변경'}
  const priority=['unknown','league','guide','official']
  const date=t=>new Date(t+32400000).toISOString().slice(0,10)
  const kick=t=>Date.parse(t+':00+09:00')
@@ -46,6 +46,29 @@
   if(type==='official'&&!hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return
   return {type,id,name,target,source:u.href,checked:stamp(checked)?checked:''}
  }
+ // Compare only verified records for the same ordered pair. A missing listing proves nothing.
+ function changed(old,row){
+  return old[5]===row[5]&&(old[0]!==row[0]||old[1]!==row[1]||old[2]!==row[2]||
+   !!(old[6]&&row[6]&&old[6]!==row[6]))
+ }
+ function track(data,rules,history){
+  const changes={...rules.changes}
+  for(const [id,row] of Object.entries(rules.matches||{})){
+   const game=data.events[id]
+   if(!game||game[4]||game[0]!==row?.[0]||game[5]!==row[5]||!stamp(row[4])||
+      !['official','withdrawn'].includes(row[1])||!evidence('official',row[2],row[3],row[4]))continue
+   const previous=history.get(id)
+   if(previous&&previous.row[5]===row[5]){
+    if(previous.row[4]>row[4])continue
+    if(previous.row[4]<row[4]&&changed(previous.row,row)){
+     changes[id]=[row[0],row[5],row[4],row[1],row[2]]
+    }else if(!changes[id]&&previous.change)changes[id]=previous.change
+   }
+   history.set(id,{row,change:changes[id]})
+  }
+  for(const id of history.keys())if(!data.events[id])history.delete(id)
+  return {...rules,changes}
+ }
  function compile(data,rules,players){
   const map=new Map(),byTeam=new Map(),byId=new Map()
   for(const p of players){
@@ -70,7 +93,7 @@
    const take=v=>{if(v&&(priority.indexOf(v.type)>priority.indexOf(best.type)||v.type===best.type&&v.checked>best.checked))best=v}
    const listing=rules.matches?.[id]
    const fixture=Array.isArray(listing)&&listing[0]===t&&(listing.length<=4||
-    (listing.length===6&&listing[5]===title&&stamp(listing[4])))?listing:null
+    ([6,7].includes(listing.length)&&listing[5]===title&&stamp(listing[4])))?listing:null
    // A withdrawn listing overrides both player feeds and league rights.
    if(fixture?.[1]==='withdrawn'){
     const ev=evidence('official',fixture[2],fixture[3],fixture[4])
@@ -79,7 +102,15 @@
      continue
     }
    }
-   if(fixture&&['official','guide'].includes(fixture[1]))take(evidence(fixture[1],fixture[2],fixture[3],fixture[4]||rules.checked))
+   if(fixture&&['official','guide'].includes(fixture[1])){
+    const ev=evidence(fixture[1],fixture[2],fixture[3],fixture[4]||rules.checked)
+    if(ev?.type==='official'){
+     if(['free','paid'].includes(fixture[6]))ev.access=fixture[6]
+     const change=rules.changes?.[id]
+     if(change?.[0]===t&&change[1]===title&&stamp(change[2])&&change[2]<=ev.checked&&change[3]===ev.type&&change[4]===ev.id)ev.changed=change[2]
+    }
+    take(ev)
+   }
    for(const tid of [a,b]){
     const rec=byId.get(tid+'/'+kick(t))
     if(!rec||rec.key&&rec.key!==id)continue
@@ -101,14 +132,17 @@
    const [t,a,b,code,,title,url]=data.events[id]
    const time=kick(t)
    if(time<start||time>=end)continue
-   if(filters.provider&&filters.provider!==info.id||filters.type&&filters.type!==info.type)continue
+   const match=filters.type==='free'?info.access==='free':filters.type==='changed'?info.changed:
+    filters.type==='withdrawn'?info.withdrawn:!info.withdrawn&&filters.type===info.type
+   if(filters.provider&&filters.provider!==info.id||filters.type&&!match)continue
    if(filters.mine&&!filters.clubs.has(a)&&!filters.clubs.has(b)&&!filters.leagues.includes(code))continue
    result.push({id,t,title,url,time,info,league:data.leagues[code]||code})
   }
   return result.sort((a,b)=>a.time-b.time||a.title.localeCompare(b.title,'ko'))
  }
- function description(info){
-  return info.withdrawn?'중계 편성 취소':labels[info.type]+(info.name?' · '+info.name:'')
+ function description(info,short=false){
+  if(info.withdrawn)return labels.withdrawn
+  return [info.changed?labels.changed:'',labels[info.type],info.access==='free'?'무료':info.access==='paid'?'유료':'',short?'':info.name].filter(Boolean).join(' · ')
  }
  function countdown(t,now){
   const left=Math.ceil((t-now)/1000)
@@ -129,7 +163,7 @@
   if(hits.length===1)return hits[0]
  }
 
- const api={providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick}
+ const api={providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  async function json(path){
   const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(9000)})
@@ -138,6 +172,7 @@
   if(r.headers.get('X-CC-Saved')==='1')data.saved=true
   return data
  }
+ const history=new Map()
  async function load(data){
   const players=async key=>{
    if(key==='overseas'&&window.ccData55){
@@ -151,7 +186,8 @@
    return window.ccPlayers44?.(key)||[]
   }
   const [rules,regular,extra]=await Promise.all([json('/watch/listings.json').catch(()=>null),players('overseas').catch(()=>[]),players('coverage').catch(()=>[])])
-  return {guide:compile(data,rules||{},[...regular,...extra]),saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
+  const listings=rules&&!rules.saved&&!data.saved?track(data,rules,history):rules||{}
+  return {guide:compile(data,listings,[...regular,...extra]),saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
  }
  function title(pair){
   return pair.split(' vs ').map(n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC',PSV:'PSV 에인트호번','Düzyurtspor':'뒤쥐르트스포르'})[n]||window.ccKo44?.(n)||n).join(' vs ')

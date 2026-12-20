@@ -1,5 +1,8 @@
 #detail33 .stage97{display:grid;gap:14px;margin-block:14px;padding:18px;color:var(--cc-fg);background:var(--cc-card);font-size:14px;line-height:1.5}
 #detail33 .stage97>*{min-width:0}
+.stage97 .turn98{background:var(--cc-soft);padding:12px 14px;border-left:3px solid var(--cc-key);border-radius:5px;overflow-wrap:anywhere}
+.stage97 .turn98 strong{display:block;color:var(--cc-key);margin-bottom:4px}
+.stage97 .media97 a{overflow-wrap:anywhere;white-space:normal}
 .stage97 .phase97,.stage97 .players97>div,.stage97 .rank97>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #detail33 .phase97 h2{font-size:17px;margin:0;padding:0}
 .phase97>span{font-weight:700;color:var(--cc-sub);font-size:13px}

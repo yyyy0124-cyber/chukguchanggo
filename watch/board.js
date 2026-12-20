@@ -122,12 +122,12 @@
   const players=info.names.length?' · '+info.names.join(' · '):''
   body.append(el('small','',league+players),link(url,title,'tv-teams'),el('small','tv-checked'))
   const line=el('div','tv-line')
-  line.append(el('span','tv-tag',info.withdrawn?'중계 편성 취소':api.labels[info.type]))
+  line.append(el('span','tv-tag',api.description(info,true)))
   if(info.name)line.append(el('b','',info.name))
   body.append(line)
   if(info.source){
    const proof=link(info.source,api.proof(info)+' ↗','tv-proof')
-   proof.setAttribute('aria-label',title+' '+api.labels[info.type]+' 출처 '+api.proof(info))
+   proof.setAttribute('aria-label',title+' '+api.description(info)+' 출처 '+api.proof(info))
    body.append(proof)
   }
   row.append(clock,body)
@@ -153,8 +153,8 @@
   if(!guide)return
   const f={...favorites(),view,day:picker.value,provider:provider.value,type:status.value,mine:isMine}
   const games=api.select(data,guide,f,now)
-  const n=type=>games.filter(g=>g.info.type===type).length
-  get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 미확인 '+n('unknown')
+  const n=type=>games.filter(g=>(g.info.withdrawn?'withdrawn':g.info.type)===type).length
+  get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 미확인 '+n('unknown')+(n('withdrawn')?' · 편성 취소 '+n('withdrawn'):'')
   const list=document.createDocumentFragment()
   if(!games.length){
    const empty=el('div','tv-empty')

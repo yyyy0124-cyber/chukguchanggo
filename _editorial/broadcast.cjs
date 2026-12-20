@@ -1,12 +1,14 @@
 // Review queue: node _editorial/broadcast.cjs
 // Import vetted public sources: node _editorial/broadcast.cjs --apply < batch.json
-// batch.json is an array of [id,kickoff,type,provider,source,checked,orderedTitle] in KST.
+// [id,kickoff,type,provider,source,checked,orderedTitle,access?] in KST.
+// Only record free/paid when explicitly stated for this fixture. Absence is not withdrawal.
 'use strict'
 const tv=require('../pulse/broadcast.js')
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const hour=3600000
 function validate(row,now){
- assert(Array.isArray(row)&&row.length===6,'Incomplete broadcast')
+ assert(Array.isArray(row)&&[6,7].includes(row.length),'Incomplete broadcast')
+ if(row.length===7)assert(row[1]==='official'&&['free','paid'].includes(row[6]),'Unverified access')
  const [t,type,provider,source,checked,title]=row
  assert(tv.stamp(t)&&t.length===16&&tv.stamp(checked),'Invalid KST timestamp')
  assert(checked.length===10?checked<=tv.date(now):tv.kick(checked)<=now,'Future check')
@@ -19,15 +21,23 @@ function matches(event,row){
  return event&&!event[4]&&event[0]===row[0]&&event[5]===row[5]
 }
 function merge(data,rules,batch,now){
- const updates=new Map()
+ const updates=new Map(),changes={...rules.changes}
  for(const [id,...row] of batch){
   assert(typeof id==='string'&&Object.hasOwn(data.events,id)&&!updates.has(id),'Invalid or repeated ID '+id)
   validate(row,now)
   assert(row[4].length===16&&matches(data.events[id],row)&&tv.kick(row[0])>now,'Outdated fixture '+id)
   const old=rules.matches[id]
-  if(old&&matches(data.events[id],old)){
+  if(old&&old[5]===row[5]){
    assert(row[4]>=old[4],'Older check '+id)
    assert(row[1]!=='guide'||old[1]==='guide','Cannot downgrade official evidence '+id)
+   if(old[1]!=='guide'){
+    if(tv.changed(old,row)){
+     assert(row[4]>old[4],'Conflicting check '+id)
+     changes[id]=[row[0],row[5],row[4],row[1],row[2]]
+    }
+   }
+  }else{
+   delete changes[id]
   }
   updates.set(id,row)
  }
@@ -36,6 +46,9 @@ function merge(data,rules,batch,now){
   if(tv.kick(row[0])<now-7*24*hour)delete next.matches[id]
   else if(tv.kick(row[0])>now&&!matches(data.events[id],row))delete next.matches[id]
  }
+ for(const id of Object.keys(changes))if(!next.matches[id])delete changes[id]
+ if(Object.keys(changes).length)next.changes=changes
+ else delete next.changes
  return next
 }
 function queue(data,rules,players,now){
@@ -43,8 +56,9 @@ function queue(data,rules,players,now){
  const items=tv.select(data,guide,{view:'week'},now).filter(g=>g.time>now)
  const counts={},overseas={}
  for(const {info} of items){
-  counts[info.type]=(counts[info.type]||0)+1
-  if(info.names.length)overseas[info.type]=(overseas[info.type]||0)+1
+  const type=info.withdrawn?'withdrawn':info.type
+  counts[type]=(counts[type]||0)+1
+  if(info.names.length)overseas[type]=(overseas[type]||0)+1
  }
  const priority=g=>(g.time<=now+6*hour?0:2)+(g.info.names.length?0:1)
  const review=items.filter(g=>{
@@ -58,7 +72,8 @@ function serialize(rules){
  const rows=Object.entries(rules.matches).sort((a,b)=>a[1][0].localeCompare(b[1][0])||a[0].localeCompare(b[0]))
  const comps=rules.competitions.map(x=>JSON.stringify(x)).join(',\n  ')
  const games=rows.map(([id,row])=>JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n  ')
- return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }\n}\n'
+ const changes=rules.changes?',\n "changes":'+JSON.stringify(rules.changes):''
+ return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+'\n}\n'
 }
 if(require.main===module){
  const file=require.resolve('../watch/listings.json'),rules=require(file)

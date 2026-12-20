@@ -19,6 +19,7 @@
  const heading=article.querySelector('h1').textContent
  const nav=article.querySelector('.match-links')
  if(!nav)return
+ const edition=import('/insights/edition98.js?v=98').then(()=>window.ccEdition98).catch(()=>null)
  const show=(path,label)=>{
    if([...document.querySelectorAll('main a')].some(a=>a.getAttribute('href')===path))return
    const a=document.createElement('a')
@@ -69,6 +70,37 @@
   }
   const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
   const current=data.find(x=>x.kind==='brief'&&x.url===location.pathname.replace(/index\.html$/,''))
+  const terms=[...teams,...players.map(p=>p[0]),current?.home,current?.away].filter(Boolean)
+  for(const id of current?.teamIds||[]){
+   const club=links.get(id)
+   if(club){
+    terms.push(club.name)
+    show(club.url,club.name+' 구단 정보')
+   }
+  }
+  if(current?.matchId&&/^\d+$/.test(current.matchId)&&current.kickoff&&!article.querySelector('a[href^="/match/"]')){
+   load('/pulse/lineups.json').then(feed=>{
+    const r=feed?.[current.matchId]
+    if(!r||r.t!==current.kickoff||current.teamIds?.length!==2||
+       !current.teamIds.every((k,i)=>String(k)===String(i?r.b:r.a)))return
+    const id=current.matchId
+    if(!article.querySelector('a[href^="/match/"]'))show('/match/?'+(String(r.c).startsWith('x')?'day='+id:'game='+id+(/^\d+$/.test(r.c)?'&cup='+r.c:'')),'경기 상세 기록')
+    for(const [,pid,name,,slug] of r.kr||[]){
+     if(!/^(atlas\/\d+|[a-z-]+)$/.test(slug))continue
+     if(current.playerIds?.includes(String(pid))||text.includes(name))show('/players/'+slug+'/',name+' 기록·일정')
+    }
+   }).catch(()=>{})
+  }
+  edition.then(async api=>{
+   if(!api||!terms.length)return
+   for(const item of await api.related(terms)){
+    if([...article.querySelectorAll('a')].some(a=>a.href===item.url))continue
+    const a=document.createElement('a')
+    a.textContent=item.kind+' · '+item.title+' ↗'
+    a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.className='related98'
+    nav.append(a)
+   }
+  }).catch(()=>{})
   const related=stories.find(x=>x.matchId&&x.matchId===current?.matchId&&x.kickoff===current.kickoff)||
     stories.find(x=>x.playerIds?.some(id=>current?.playerIds?.includes(id)))||
     stories.find(x=>[x.home,x.away].some(n=>n&&teams.some(t=>key(t)===key(n))))

@@ -215,7 +215,7 @@ function publish(d,files){
 <link rel="preload" href="/site-frame.js?v=${frame}" as="script">
 <script defer src="/front-stories.js?v=${frame}"></script>
 <link rel="stylesheet" href="/club-mark.css?v=32"><link rel="stylesheet" href="/news/match28.css?v=43">
-<script defer src="/club-mark.js?v=32"></script><script defer src="/news/match28.js?v=77"></script>
+<script defer src="/club-mark.js?v=32"></script><script defer src="/news/match28.js?v=98"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139001800218485" crossorigin="anonymous"></script>
 <script defer src="/recent.js?v=57"></script>
 <style>.record77{display:grid;gap:5px;padding:14px 0;border-top:1px solid var(--cc-line);font-size:14px;line-height:1.6;overflow-wrap:anywhere}.record77 a{font-weight:750;color:var(--cc-key)}</style>

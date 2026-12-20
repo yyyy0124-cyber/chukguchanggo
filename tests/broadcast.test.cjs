@@ -96,6 +96,50 @@ test('A more recent matching source breaks ties but a guide cannot displace an o
  assert.equal(api.evidence('official','tving','https://tvnsports.cjenm.com/'),undefined)
 })
 const editor=require('../_editorial/broadcast.cjs')
+test('A board refresh detects a new official provider and never interprets an absent listing as cancellation',()=>{
+ const history=new Map(),row=rules.matches['5749790']
+ const d=make({k:event(row[0])})
+ const refresh=matches=>api.compile(d,api.track(d,{...rules,matches},history),[]).get('k')
+ assert.equal(refresh({k:row}).changed,undefined)
+ assert.equal(refresh({}).withdrawn,undefined)
+ const next=[row[0],'official','tving','https://www.tving.com/live/schedule','2026-12-18T10:30',row[5]]
+ assert.equal(refresh({k:next}).changed,next[4])
+ assert.equal(refresh({k:next}).changed,next[4])
+ assert.equal(refresh({k:[...next.slice(0,3),'https://fake.example/',next[4],next[5]]}).changed,undefined)
+})
+test('Official access, changed schedule, withdrawal and reinstatement follow the same fixture',()=>{
+ const now=at('2026-12-19T23:00'),t='2026-12-20T02:00',d=make({k:event(t)})
+ const row=['k',...rules.matches['5749790'],'free']
+ let current={...rules,matches:{}}
+ const apply=entry=>{current=JSON.parse(editor.serialize(editor.merge(d,current,entry?[entry]:[],now)))}
+ const guide=()=>api.compile(d,current,[])
+ const count=type=>api.select(d,guide(),{view:'week',type},now).length
+ apply(row)
+ assert.equal(count('free'),1);assert.equal(count('changed'),0)
+ const paid=[...row];paid[7]='paid'
+ assert.throws(()=>apply(paid))
+ paid[5]='2026-12-18T11:00';apply(paid)
+ assert.equal(count('free'),0);assert.equal(count('changed'),1)
+ apply()
+ assert.match(api.description(guide().get('k')),/편성 변경.*유료/)
+ const cancel=paid.slice(0,7);cancel[2]='withdrawn';cancel[5]='2026-12-18T12:00'
+ apply(cancel)
+ assert.equal(count('withdrawn'),1);assert.equal(count('unknown'),0)
+ assert.equal(guide().get('k').target,undefined)
+ assert.throws(()=>apply(paid))
+ row[5]='2026-12-19T10:00';apply(row)
+ assert.equal(count('withdrawn'),0);assert.equal(count('free'),1)
+ d.events.k[0]='2026-12-20T03:00'
+ assert.equal(count('free'),0);assert.equal(count('changed'),0)
+ row[1]=d.events.k[0];row[5]='2026-12-19T10:30';apply(row)
+ assert.equal(count('changed'),1)
+})
+test('Guides and competition rights alone cannot verify free viewing',()=>{
+ const row=rules.matches['6532337'].concat('free')
+ assert.throws(()=>editor.validate(row,at('2026-12-17T12:00')))
+ const d=make({k:event(row[0])})
+ assert.equal(api.compile(d,{...rules,matches:{k:row}},[]).get('k').access,undefined)
+})
 test('Reject shifted times, conflicting identities, future and unofficial checks before writing',()=>{
  const now=at('2026-12-19T23:00'),d=make({k:event('2026-12-20T02:00')})
  const src=['k',...rules.matches['5749790']]

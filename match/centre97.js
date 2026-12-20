@@ -100,7 +100,7 @@
  }
  const panel=el('section',null,'box stage97')
  panel.id='stage97'
- let prior='',pending=false,storyKey=''
+ let prior='',pending=false,storyKey='',relatedKey='',related=[]
  function draw(){
   const hero=root.querySelector('.hero33'),key=hero?.dataset.matchId
   if(!hero||!/^\d+$/.test(key))return
@@ -110,6 +110,19 @@
   const r=match||{c:g?.[4],t,state:hero.dataset.phase,names:hero.dataset.pair.split(' vs ')}
   const phase=r.state,live=phase==='in'&&day.live(r),waiting=day.waiting(r)
   const mediaLinks=media(r,phase)
+  const edition=window.ccEdition98
+  const scene=edition?.scene(r,s=>window.ccPlayerName?.(s)||window.ccKo44?.(s)||s)
+  const terms=[...r.names,...(r.kr||[]).map(k=>k[2])]
+  const mediaKey=JSON.stringify([key,phase,terms])
+  if(edition&&relatedKey!==mediaKey){
+   relatedKey=mediaKey;related=[]
+   if(phase==='post')edition.related(terms).then(items=>{
+    if(mediaKey!==relatedKey)return
+    related=items;queue()
+   }).catch(()=>{})
+  }
+  if(related.length)mediaLinks.append(el('strong','선수·구단 관련 콘텐츠'))
+  for(const item of related)mediaLinks.append(link(item.kind+' · '+item.title+' ↗',item.url))
   if(phase==='post'&&r.score?.length===2&&!r.fastSource&&storyKey!==key+'-'+r.score.join('-')){
    storyKey=key+'-'+r.score.join('-')
    window.ccStories?.matchStory(root,{matchId:key,t,home:r.names[0],away:r.names[1],score:r.score.join(' – ')})?.catch(()=>{})
@@ -136,16 +149,21 @@
   const title=phase==='pre'?'경기 전':phase==='in'?'경기 중':'경기 종료'
   const headline=waiting?day.status(r):phase==='pre'?(r.l?'선발 명단 발표':r.partialXI?'한 팀 선발 발표':'선발 발표 전'):
     live?day.status(r):'최종 기록'
-  const sig=JSON.stringify([key,title,headline,mediaLinks.textContent,people.textContent,table?.textContent,graph?.textContent])
+  const sig=JSON.stringify([key,title,headline,scene,mediaLinks.textContent,people.textContent,table?.textContent,graph?.textContent])
   const anchor=root.querySelector('.jump44')||hero
   if(panel.isConnected&&anchor.nextElementSibling!==panel)anchor.after(panel)
   if(panel.isConnected&&prior===sig)return
   prior=sig
-  if(!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
+  if(!scene&&!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
   const head=el('div',null,'phase97')
   head.append(el('h2',title),el('span',headline))
   panel.dataset.phase=phase
   panel.replaceChildren(head)
+  if(scene){
+   const note=el('div',null,'turn98')
+   note.append(el('strong','승부처'),el('div',scene))
+   panel.append(note)
+  }
   for(const part of [people,graph,table,mediaLinks])if(part?.childElementCount)panel.append(part)
   if(!panel.isConnected)anchor.after(panel)
  }

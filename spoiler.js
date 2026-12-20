@@ -122,7 +122,8 @@
  }
  form.onchange=validate
  function reset(){shown.clear();visibleNews.clear();write(revealedKey,[])}
- q('#sp-reset').onclick=()=>{reset();dialog.close();refresh()}
+ q('#sp-reset').onclick=()=>{reset();dialog.close();refresh()
+  document.dispatchEvent(new CustomEvent('cc-spoiler',{detail:config.on}))}
  form.onsubmit=e=>{
   if(e.submitter?.value!=='save')return
   e.preventDefault()
@@ -130,6 +131,7 @@
   if(!config.on)reset()
   const saved=write(key,config)
   dialog.close();refresh()
+  document.dispatchEvent(new CustomEvent('cc-spoiler',{detail:config.on}))
   if(!saved)window.alert('브라우저 저장이 차단되어 이 화면에서만 적용돼요.')
  }
  const services=[

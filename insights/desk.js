@@ -108,12 +108,81 @@
  const season='teams/data41/season47/'
  const pathFor=(mid,c)=>'/match/?'+(String(c).startsWith('x')?'day='+mid:'game='+mid+(/^\d+$/.test(c)?'&cup='+c:''))
  const validScore=s=>Array.isArray(s)&&s.length===2&&s.every(v=>Number.isInteger(v)&&v>=0)
+ const edition=window.ccEdition98
+ let masked=!!get('cc.spoiler.v1')?.on,shown=false,selected=0,redraw
+ function mask(box,fn){
+  if(!masked||shown)return false
+  const reveal=button('이 화면에서만 결과 보기',()=>{shown=true;fn()})
+  reveal.className='reveal98'
+  box.append(small('스포일러 방지 설정으로 경기 결과와 선수 기록을 가렸어요.'),reveal)
+  return true
+ }
+ function points(p){
+  return [p.role,p.min>0?p.min+'분':'',p.goals?p.goals+'골':'',p.assists?p.assists+'도움':'',p.rate?'평점 '+p.rate.toFixed(1):''].filter(Boolean).join(' · ')
+ }
+ function morning(content,line,index,i,cal){
+  const {night,picks}=edition.games(line,day(-i-1),day(-i),day(1-i),Date.now(),cal,leagues)
+  const block=el('section',null,'daily98')
+  content.append(block)
+  if(!i){
+   block.append(heading('오늘 주목할 경기'+(picks.length===3?' 3선':''),'/watch/','중계표'))
+   const rail=el('div',null,'picks98')
+   for(const r of picks){
+    const item=a(r.calendar?'/match/?fixture='+r.id:pathFor(r.id,r.c))
+    item.append(el('small',(r.t.startsWith(day())?'오늘 ':'내일 ')+r.t.slice(11)+' · '+ko(r.league)),el('strong',r.names.map(ko).join(' vs ')),el('span',r.reason))
+    rail.append(item)
+   }
+   block.append(picks.length?rail:small('내일 오전 10시 전까지 새로 시작할 경기가 없어요.'))
+   if(picks.length)block.append(small('내일 오전 10시 전까지 열리는 경기 중 해외파 소속팀 경기를 우선합니다. 출전 여부는 경기 상세에서 확인하세요.'))
+  }
+  block.append(heading('밤사이 해외축구','/week-xi/?tab=kr','해외파 베스트 11'))
+  if(mask(block,redraw))return true
+  const people=night.flatMap(r=>r.people).filter(p=>p.min>0)
+  block.append(small(day(-i-1).slice(5).replace('-','.')+' 18시 ~ '+day(-i).slice(5).replace('-','.')+' 10시 킥오프 · 종료 '+night.length+'경기 · 해외파 출전 '+people.length+'명'))
+  if(!night.length){block.append(small(line?'아직 종료가 확인된 해외 경기가 없어요.':'밤사이 경기 기록을 불러오지 못했어요.'));return}
+  const scenes=el('div',null,'scenes98')
+  const stories=articles(index||[])
+  night.forEach((r,n)=>{
+   const card=el('div',null,'scene98')
+   const title=a(pathFor(r.id,r.c),ko(r.names[0])+'  '+r.score.join('–')+'  '+ko(r.names[1])+' ›')
+   card.append(title)
+   const scene=edition.scene(r,s=>window.ccPlayerName?.(s)||ko(s))
+   if(scene)card.append(el('p',scene))
+   const related=stories.find(x=>String(x.matchId)===r.id&&x.kickoff===r.t&&x.type!=='preview')
+   if(related)card.append(a(related.url,(related.short||related.title)+' →','read98'))
+   if(n>=3)card.hidden=true
+   scenes.append(card)
+  })
+  block.append(scenes)
+  if(night.length>3){
+   const more=button('밤사이 경기 '+(night.length-3)+'개 더 보기',()=>{
+    for(const row of scenes.children)row.hidden=false
+    more.remove()
+   })
+   more.className='more98';block.append(more)
+  }
+  if(!people.length)return
+  block.append(heading('해외파 경기 리포트','/players/reviews/','최근 활약'))
+  const list=el('div',null,'lines98')
+  for(const r of night)for(const p of r.people){
+   if(!(p.min>0))continue
+   const row=el('div'),who=a('/players/'+p.slug+'/',p.name),stats=el('span',points(p))
+   const game=a(pathFor(r.id,r.c),r.names.map(ko).join(' '+r.score.join('–')+' ')+' ›')
+   if(p.attempts>0&&Number.isInteger(p.passes))stats.append(' · 패스 '+p.attempts+'회 중 '+p.passes+'회 성공')
+   row.append(who,stats,game);list.append(row)
+  }
+  block.append(list)
+ }
  async function brief(){
   const [line,cal,feed,index]=await Promise.all(['pulse/lineups',season+'calendar','news/feed34','discovery-index'].map(k=>load(k).catch(()=>null)))
   if(!cal&&!line)throw Error()
-  const content=el('div'),tabs=bar(['오늘','어제'],0,draw)
+  const content=el('div'),tabs=bar(['오늘','어제'],selected,draw)
+  redraw=()=>draw(selected)
   view.replaceChildren(tabs,content)
   function draw(i){
+   selected=i
+   content.replaceChildren()
+   if(edition&&morning(content,line,index,i,cal))return
    const date=day(-i),games=new Map()
    for(const [c,d] of Object.entries(cal||{}))for(const [t,h,b,s,key] of d.games){
     if(t.startsWith(date)&&/^\d{1,2}-\d{1,2}$/.test(s))games.set(String(key),{names:[d.teams[h],d.teams[b]],t,league:leagues[c],score:s.split('-').map(Number),url:'/match/?fixture='+key})
@@ -134,7 +203,7 @@
    for(const [n,name] of [[list.length,'종료 경기'],[list.reduce((v,r)=>v+r.score[0]+r.score[1],0),'총 득점'],[players.length,'해외파 기록']]){
     const spot=el('div');spot.append(el('b',n),el('small',name));count.append(spot)
    }
-   content.replaceChildren(small(date.replaceAll('-','.')+' · 한국시간 킥오프 기준 · 수집된 종료 경기'),count)
+   content.append(heading('하루 전체 기록'),small(date.replaceAll('-','.')+' · 한국시간 킥오프 기준 · 수집된 종료 경기'),count)
    if(!cal||!line)content.append(small('일부 기록을 불러오지 못했어요. 확인된 기록만 표시합니다.'))
    if(players.length){
     content.append(heading('해외파 활약','/players/power/','파워랭킹'))
@@ -167,7 +236,7 @@
    if(!news.childElementCount)news.append(small('해당 날짜의 새 소식이 아직 없어요.'))
    content.append(news)
   }
-  draw(0)
+  draw(selected)
  }
  async function power(){
   const [core,extra,photos]=await Promise.all([load('players/overseas'),load('players/atlas/pool'),load('player-photos/catalog').catch(()=>({}))])
@@ -219,7 +288,43 @@
   view.replaceChildren(tabs,board);draw(0)
  }
  async function eleven(){
-  const data=await load(season+'weekly')
+  const [weekly,line,core,extra]=await Promise.all([season+'weekly','pulse/lineups','players/overseas','players/atlas/pool'].map(k=>load(k).catch(()=>null)))
+  const players=[...(core?.players||[]),...(extra?.players||[]).filter(p=>p.kr)]
+  const box=el('div')
+  function draw(i){
+   selected=i
+   box.replaceChildren()
+   if(mask(box,redraw))return
+   if(!i){
+    if(weekly)leagueEleven(weekly,box)
+    else box.append(small('리그 기록을 불러오지 못했어요.'))
+    return
+   }
+   if(!edition){box.append(small('해외파 기록을 불러오지 못했어요.'),button('다시 확인',()=>location.reload()));return}
+   const list=edition.weekly(line,players,day(-6),day())
+   box.append(heading('해외파 베스트 11','/players/reviews/','경기 리포트'),small(day(-6)+' ~ '+day()+' · '+list.length+'명 선정'))
+   box.append(small('포지션 구분 없이 선수별 최고 평점으로 뽑습니다. 평점이 같으면 출전 시간이 긴 경기, 그다음엔 더 최근 경기를 우선합니다.'))
+   if(!line||!core||!extra)box.append(small('일부 자료를 불러오지 못해 확인된 기록만 표시했어요.'))
+   if(!list.length)box.append(small('이 기간에 평점이 확인된 선수가 없어요.'))
+   const table=el('div',null,'lines98 team98')
+   for(const [rank,p] of list.entries()){
+    const row=el('div')
+    row.append(el('b',rank+1),a(profile(p.id),p.name+' · '+p.pos),el('strong',p.rate.toFixed(1)))
+    const url=p.key?pathFor(p.key,p.c):'/players/reviews/?player='+p.id
+    row.append(a(url,p.date.slice(5).replace('-','.')+'  '+ko(p.club)+' vs '+ko(p.opponent)+' ›'),el('span',points({...p,rate:null})))
+    table.append(row)
+   }
+   box.append(table)
+  }
+  redraw=()=>draw(selected)
+  const tabs=bar(['전체 리그','해외파 베스트 11'],selected,i=>{
+   history.replaceState(null,'',i?'?tab=kr':location.pathname)
+   draw(i)
+  })
+  view.replaceChildren(tabs,box)
+  redraw()
+ }
+ function leagueEleven(data,view){
   const pool=[],taken=new Set(),team=[]
   for(const [id,g] of Object.entries(data.games)){
    for(const [pos,pid,name,club,rate,min,goals,assists,side] of g.rows)pool.push({id,g,pos,pid,name:window.ccPlayerName?.(name)||ko(name),club,rate,min,goals,assists,side})
@@ -285,5 +390,19 @@
   select.onchange=draw;view.replaceChildren(select,buttons,out);draw()
  }
  const run={'briefing':brief,'players/power':power,'week-xi':eleven,'stats':stats}[root.dataset.page]
+ if(run===brief||run===eleven){
+  if(run===eleven&&q.get('tab')==='kr')selected=1
+  const protect=on=>{masked=on;shown=false;redraw?.()}
+  document.addEventListener('cc-spoiler',e=>protect(e.detail))
+  addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1')protect(!!get('cc.spoiler.v1')?.on)})
+  let last=Date.now(),date=day()
+  const refresh=()=>{
+   if(document.hidden||!redraw||day()===date&&Date.now()-last<300000)return
+   last=Date.now();date=day();data.clear()
+   run().catch(()=>{})
+  }
+  document.addEventListener('visibilitychange',refresh)
+  setInterval(refresh,60000)
+ }
  run().catch(()=>view.replaceChildren(small('기록을 불러오지 못했어요.'),button('다시 확인',()=>location.reload()))).finally(()=>view.setAttribute('aria-busy','false'))
 })()
