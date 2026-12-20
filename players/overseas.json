@@ -529,6 +529,12 @@
       },
       "news": [
         {
+          "date": "2026-12-20",
+          "title": "황희찬의 샬케 첫 골, 함부르크전에서 공을 되찾은 위치가 중요한 이유",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-20-preview-5881267/"
+        },
+        {
           "date": "2026-12-15",
           "title": "샬케 첫 골 넣은 황희찬, 승점 4점 차 묀헨글라트바흐와 홈경기 앞둬",
           "source": "스포츠조선",
@@ -1879,6 +1885,12 @@
       },
       "news": [
         {
+          "date": "2026-12-20",
+          "title": "양현준, 애버딘 원정에서 두란·투넥티와 함께 셀틱 공격진으로 선발",
+          "source": "셀틱",
+          "url": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/"
+        },
+        {
           "date": "2026-12-17",
           "title": "9월 애버딘전에서 시즌 첫 골 넣은 양현준, 20일 원정에서 다시 맞대결",
           "source": "아시아뉴스통신",
@@ -1903,9 +1915,12 @@
           "opponent": "애버딘",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/clubs/aberdeen/fixtures",
-          "checked": "2026-12-15",
-          "lineup": null,
+          "source": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/",
+          "checked": "2026-12-20",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.celticfc.com/news/2026/december/20/celtic-starting-xi-to-face-aberdeen-at-pittodrie/"
+          },
           "broadcast": {
             "name": "SPOTV NOW · SPOTV Prime",
             "type": "official",
