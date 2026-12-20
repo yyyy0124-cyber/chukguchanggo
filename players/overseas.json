@@ -648,19 +648,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-15",
-        "opponent": "가지안테프",
-        "score": "3–1",
-        "status": "교체 출전 21분 · 2골",
-        "source": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536",
+        "date": "2026-12-21",
+        "opponent": "리제스포르",
+        "score": "3–0",
         "competition": "튀르키예 쉬페르리그",
+        "status": "교체 출전",
+        "source": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846",
         "review": {
-          "date": "2026-12-15",
-          "opponent": "가지안테프",
-          "summary": "0–0이던 후반 24분 교체로 들어간 오현규는 5분 뒤 흘러나온 공을 골문 오른쪽 위로 차 넣었다. 4분 뒤에는 골문 앞에서 한 골을 더 넣어 2–0으로 앞서게 했다.",
-          "source": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536",
-          "rating": 8.5,
-          "fotmob": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu"
+          "date": "2026-12-21",
+          "opponent": "리제스포르",
+          "source": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846",
+          "summary": "",
+          "rating": 6.1,
+          "fotmob": "https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846"
         }
       },
       "news": [
@@ -724,11 +724,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu",
         "games": [
+          {"date":"2026-12-21","opponent":"리제스포르","competition":"튀르키예 쉬페르리그","score":"3–0","status":"교체","minutes":null,"goals":0,"assists":0,"rating":6.1,"key":"5904846","source":"https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846"},
           {"date":"2026-12-15","opponent":"가지안테프","competition":"튀르키예 쉬페르리그","score":"3–1","status":"교체","minutes":21,"goals":2,"assists":0,"rating":8.5,"source":"https://www.bjk.com.tr/en/mac_merkezi/canli/25536"},
           {"date":"2026-12-11","opponent":"바이어 레버쿠젠","competition":"UEFA 유로파리그","score":"0–4","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6},
           {"date":"2026-12-06","opponent":"삼순스포르","competition":"튀르키예 쉬페르리그","score":"6–2","status":"교체","minutes":45,"goals":2,"assists":1,"rating":9.2},
-          {"date":"2026-12-01","opponent":"갈라타사라이","competition":"튀르키예 쉬페르리그","score":"1–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-27","opponent":"하포엘 베르셰바","competition":"UEFA 유로파리그","score":"2–1","status":"선발","minutes":59,"goals":0,"assists":0,"rating":6.2}
+          {"date":"2026-12-01","opponent":"갈라타사라이","competition":"튀르키예 쉬페르리그","score":"1–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
