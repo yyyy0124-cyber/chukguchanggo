@@ -5,7 +5,7 @@ case "${1:-}" in
   backup|standby) export GITHUB_EVENT_NAME="$1" ;;
   *) exit 2 ;;
 esac
-outputs=(pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json)
+outputs=(pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json)
 git diff --quiet HEAD -- "${outputs[@]}"
 python3 -B _editorial/match_window.py
 if git diff --quiet -- pulse/lineups.json; then exit 0; fi

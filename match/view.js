@@ -27,6 +27,7 @@
   hero.dataset.pair=x[1]+' vs '+y[1]
   hero.dataset.phase=score==='VS'?'pre':'post'
   if(matchId)hero.dataset.matchId=matchId
+  if(matchId)document.dispatchEvent(new Event('cc-match-hero'))
   if(selected)hero.dataset.roster=selected.id
   if(score==='VS'&&t.length>=16){
    const badge=main.querySelector('#state44')

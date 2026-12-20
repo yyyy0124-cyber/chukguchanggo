@@ -164,12 +164,42 @@ def save(path,doc,before):
     tmp.replace(path)
 
 
+def absences(previous, feed, registry):
+    """Retain documented absences, not estimates of an injury's duration."""
+    result = dict(previous)
+    for key, game in feed.items():
+        if not key.isdigit() or game.get('state') != 'post' or 'out' not in game:
+            continue
+        names = game.get('names') or []
+        if len(names) != 2:
+            continue
+        result.pop(key, None)  # A corrected line-up supersedes an earlier report.
+        for side, pid, _, reason, *_ in game['out']:
+            if side not in (0, 1) or pid not in registry or reason not in ('부상', '징계', '대표팀 차출'):
+                continue
+            if any(p[1] == pid and p[4] for p in game.get('stats', [])):
+                continue
+            if any(p[1] == pid and p[5] in ('선발', '교체 출전', '출전', '벤치 미출전') for p in game.get('kr', [])):
+                continue
+            result.setdefault(key, {})[pid] = [game['t'][:10], names[1-side], reason]
+    return dict(sorted(result.items()))
+
+
 def run():
     feed=read(TARGET)
     files=[PRIMARY,ATLAS]
     docs=[read(path) for path in files]
     original=deepcopy(docs)
-    update(feed,{**feed['_meta']['extra'],**fixtures()},roster(),*(d['players'] for d in docs))
+    registry = roster()
+    update(feed,{**feed['_meta']['extra'],**fixtures()},registry,*(d['players'] for d in docs))
+    path = TARGET.parent/'history'/'absences94.json'
+    previous = read(path) if path.exists() else {}
+    current = absences(previous, feed, registry)
+    if current != previous:
+        path.parent.mkdir(exist_ok=True)
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(compact(current)+'\n', encoding='utf8')
+        tmp.replace(path)
     for path,doc,before in zip(files,docs,original):
         changed=[x['name'] for x,y in zip(doc['players'],before['players']) if x!=y]
         if changed:print('선수 기록 동기화',path,', '.join(changed))

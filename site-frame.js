@@ -939,7 +939,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
   if(!key)return
   const res=await fetch('/teams/data41/season47/careers.json',{cache:'no-cache',signal:AbortSignal.timeout(7500)})
   if(!res.ok)return
-  const data=(await res.json())[key]
+  const careers=await res.json()
+  const data=careers[key]
   if(!data?.rows?.length||!/^\d+$/.test(data.id)||document.getElementById('career47'))return
   const mk=(tag,t)=>{const e=document.createElement(tag);e.textContent=t??'–';return e}
   const block=mk('details','');block.id='career47'
@@ -972,6 +973,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
   const link=mk('a',data.day+' 기준 · 풋몹 원문 ↗')
   link.href='https://www.fotmob.com/players/'+data.id;link.target='_blank';link.rel='noopener noreferrer'
   block.append(link);host.after(block)
+  block.careers=careers
+  document.dispatchEvent(new Event('cc-careers'))
  }
  const init=()=>show().catch(()=>{})
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})

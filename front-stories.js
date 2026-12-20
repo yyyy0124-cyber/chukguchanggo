@@ -287,5 +287,12 @@
     for(const b of stories.slice(0,2).reverse())showStory(root,anchor,b,section(b))
   }
   if(typeof document!=='undefined')document.addEventListener?.('DOMContentLoaded',()=>{profileStory().catch(()=>{});specials().catch(()=>{})},{once:true})
-  window.ccStories={select,paint,search,searchAll,matchStory,playerStory}
+  window.ccStories={select,paint,search,searchAll,matchStory,playerStory,published}
+  if(typeof document!=='undefined')document.addEventListener?.('DOMContentLoaded',()=>{
+    if(!document.querySelector('#feed34,#detail33,#results[data-id]:not([data-id="korean"]),#atlas34[data-player],main[data-team]:not([data-team="directory"])'))return
+    const css=document.createElement('link'),js=document.createElement('script')
+    css.rel='stylesheet';css.href='/features94.css?v=1'
+    js.src='/features94.js?v=1'
+    document.head.append(css,js)
+  },{once:true})
 })()

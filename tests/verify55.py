@@ -51,6 +51,9 @@ def check_data():
     print(len(roster),'players,',len(calendar),'competitions,',len(games),'games')
 
 if __name__=='__main__':
+    subprocess.run(['node','--check','features94.js'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/collect94.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/content94.py'],cwd=root,check=True)
     subprocess.run([sys.executable,"-B","tests/frame69.py"],cwd=root,check=True)
     check_data()
     errors=check_links()

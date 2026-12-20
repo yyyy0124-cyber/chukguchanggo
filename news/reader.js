@@ -21,11 +21,20 @@
   const key=norm(plain), nums=(plain.match(/\d+/g)||[]).join(',')
   const words=new Set((plain.match(/[\p{L}\p{N}]+/gu)||[]).map(w=>w.replace(/^(.{2,})(은|는|을|를|이|가|의|에서|으로|와|과)$/u,'$1')).filter(w=>w.length>1))
   const pairs=new Set(Array.from({length:key.length-1},(_,i)=>key.slice(i,i+2)))
-  return {key,nums,words,pairs,stage:rules?.transferStage(title)||''}
+  const stage=rules?.transferStage(title)||''
+  // Match a result only with the same two named clubs and outcome. Don't
+  // fold line-ups, injury reports or transfers into the final whistle.
+  const clubs=[...new Set(plain.replace(/아스날/g,'아스널').match(/맨유|맨시티|리버풀|토트넘|첼시|아스널|뉴캐슬|바르셀로나|레알\s*마드리드|아틀레티코|psg|뮌헨|도르트문트|lafc|울산\s*hd|fc\s*서울|전북\s*현대/g)||[])].map(norm).sort()
+  const score=plain.match(/(?:^|[^\d])(\d{1,2}대\d{1,2})(?!\d)/)?.[1]
+  const outcome=plain.match(/무승부|완승|역전승|승리|격파|완패|패배|꺾고|잡고|비겼/)?.[0]
+  const result=clubs.length===2&&score&&outcome&&!stage&&!/전반|중간|속보|부상|징계|퇴장|평점|전망|예측|예상|선발|인터뷰|승부차기/.test(plain)
+   ?clubs.join('/')+'/'+score+'/'+(/무승부|비겼/.test(outcome)?'무':/완패|패배/.test(outcome)?'패':'승'):''
+  return {key,nums,words,pairs,stage,result,headline:rules?.headline(title)}
  }
  function similar(a,b){
   if(!a.key||!b.key||a.nums!==b.nums||a.stage!==b.stage)return false
-  if(a.key===b.key)return true
+  if(a.key===b.key||a.headline&&a.headline===b.headline)return true
+  if(a.result&&a.result===b.result)return true
   if(Math.min(a.key.length,b.key.length)<10)return false
   let common=0
   for(const w of a.words)if(b.words.has(w))common++
@@ -35,15 +44,48 @@
   for(const p of a.pairs)if(b.pairs.has(p))pairs++
   return pairs>=.74*Math.max(a.pairs.size,b.pairs.size)
  }
- function group(rows){
+ function group(rows,deals=[]){
   const groups=[]
+  const confirmed=new Map()
   for(const x of rows){
    const sig=x.sig||signature(x.title)
-   const g=groups.find(g=>Math.abs(g.lead.ms-x.ms)<=36*3600000&&similar(g.sig,sig))
-   if(g)g.related.push(x)
-   else groups.push({lead:x,sig,related:[]})
+   const deal=deals.length&&sig.stage==='확정 보도'?evidence({...x,sig},deals):null
+   const g=deal?confirmed.get(deal):groups.find(g=>!g.deal&&Math.abs(g.lead.ms-x.ms)<=36*3600000&&similar(g.sig,sig))
+   if(g){
+    const same=y=>x.from&&norm(rules.publisher(x.from))===norm(rules.publisher(y.from))&&
+     (y.sig||signature(y.title)).key===sig.key
+    // The same article can arrive through both RSS and an original link.
+    const duplicate=[g.lead,...g.related].find(same)
+    if(!duplicate)g.related.push(x)
+    else if(/^https:\/\/news\.google\.com\//.test(duplicate.url)&&!/^https:\/\/news\.google\.com\//.test(x.url)){
+     if(duplicate===g.lead)g.lead=x
+     else g.related[g.related.indexOf(duplicate)]=x
+    }
+   }
+   else{
+    const next={lead:x,sig,related:[]}
+    if(deal){next.deal=deal;confirmed.set(deal,next)}
+    groups.push(next)
+   }
   }
   return groups
+ }
+ // A publisher's "confirmed" headline is not evidence by itself. Attach a
+ // separate source only for an unambiguous recent match in the transfer ledger.
+ function evidence(x,deals){
+  if(x.sig.stage!=='확정 보도')return
+  const key=norm(rules.canonical(x.title))
+  const matches=deals.filter(d=>{
+   if(!d.day||!d.name||!d.to||!d.type||!rules.validLink(d.url)||!/^https:\/\//.test(d.url))return false
+   const gap=x.ms-Date.parse(d.day+'T00:00:00+09:00')
+   if(!(gap>=0&&gap<=7*day))return false
+   const player=norm(rules.canonical(d.name)),team=norm(rules.canonical(d.to))
+   if(player.length<2||team.length<2||!key.includes(player)||!key.includes(team))return false
+   if(/재계약|계약연장/.test(key))return d.type==='재계약'
+   if(/임대/.test(key))return d.type==='임대'&&!/복귀|종료/.test(key)
+   return /영입|이적/.test(key)&&['이적','완전 이적','자유계약'].includes(d.type)
+  })
+  if(matches.length===1)return matches[0]
  }
  // Match saved IDs only against our catalog. A stored value never becomes markup or a URL.
  const players={"son-heung-min": "손흥민", "lee-kang-in": "이강인", "kim-min-jae": "김민재", "hwang-hee-chan": "황희찬", "hwang-in-beom": "황인범", "yang-min-hyeok": "양민혁", "oh-hyeon-gyu": "오현규", "lee-jae-sung": "이재성", "bae-jun-ho": "배준호", "lee-han-beom": "이한범", "eom-ji-sung": "엄지성", "kim-min-su": "김민수", "yang-hyun-jun": "양현준", "paik-seung-ho": "백승호", "cho-gue-sung": "조규성", "hong-hyun-seok": "홍현석", "jens-castrop": "옌스 카스트로프", "lee-young-jun": "이영준", "kim-ye-geon": "김예건", "seol-young-woo": "설영우", "song-min-kyu": "송민규", "1232390": "이호재", "1328820": "이현주", "433677": "황의조", "1440103": "이승준", "1107251": "이태석", "1149438": "이강희", "1109166": "정상빈", "253836": "김기희", "949673": "정우영", "1341538": "김지수", "1085809": "권혁규"}
@@ -95,7 +137,7 @@
   if(typeof url!=='string'||!/^https:\/\/|^\/(?:news|mag)\//i.test(url))return false
   try{const u=new URL(url,'https://chukguchanggo.com');return u.protocol==='https:'&&!u.username&&!u.password&&!url.includes('\\')}catch{return false}
  }
- if(typeof module==='object'&&module.exports){module.exports={interests,subject,follows,reportText,label,group,norm,matches,signature,safe};return}
+ if(typeof module==='object'&&module.exports){module.exports={interests,subject,follows,reportText,label,group,norm,matches,signature,safe,evidence};return}
  const key='cc.news.',readKey=key+'read',savedKey=key+'saved'
  function get(k){
   try{const x=JSON.parse(localStorage.getItem(k));if(Array.isArray(x))return x}catch{}
@@ -201,7 +243,7 @@
   if(x.from)meta.title=x.from
   if(category)meta.append(el('b',category))
   meta.append(document.createTextNode(window.ccNewsSource(x.from||'외부 기사')+' · '),timestamp(x))
-  if(a.target)meta.append(' ↗')
+  if(a.target)meta.append(a.hostname==='news.google.com'?' · Google 뉴스 경유 ↗':' · 외부 기사 ↗')
   for(const part of window.ccNewsTitle(x.title).split(/(\d{1,2}[–-]\d{1,2})/))strong.append(/^\d{1,2}[–-]\d{1,2}$/.test(part)?el('span',part):document.createTextNode(part))
   a.append(meta,strong)
   box.append(a,bookmark(a,x))
@@ -225,6 +267,6 @@
  document.addEventListener('cc-history',repaint)
  const pref=k=>get(key+k).filter(s=>typeof s==='string'&&s.trim())
  const store=(k,values)=>set(key+k,values)
- window.ccReader={enabled,reads,interests,subject,follows,reportText,el,norm,matches,group,signature,safe,bookmark,timestamp,row,repaint,pref,store,notice}
+ window.ccReader={enabled,reads,interests,subject,follows,reportText,el,norm,matches,group,signature,safe,bookmark,timestamp,row,repaint,pref,store,notice,evidence}
  sync()
 })()

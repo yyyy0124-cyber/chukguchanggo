@@ -201,6 +201,7 @@
   main.addEventListener('cc-next-game',nextGame)
   nextGame()
   panels.home.append(home)
+  document.dispatchEvent(new Event('cc-club-home'))
   const recent=box('최근 리그 5경기','form71'),versus=box('구단 비교','versus71')
   home.append(recent,versus)
   const played=window.ccPulse?.played(id)?.slice().reverse()||[]

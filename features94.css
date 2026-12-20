@@ -1,0 +1,68 @@
+/* Match notes, channel shelves and player records share the site's colour tokens. */
+body main .feature94,body main .notes94{
+ box-sizing:border-box;min-width:0;max-width:100%;margin:20px 0;padding:clamp(16px,3vw,28px);
+ background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px;
+ color:var(--cc-fg);font:15px/1.6 var(--cc-font);text-align:left;word-break:keep-all;overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;grid-column:1/-1
+}
+body main .feature94[hidden],body main .feature94 [hidden]{display:none!important}
+body main .feature94 h2{margin:0 0 16px;padding:0;border:0;letter-spacing:-.045em;font:800 clamp(20px,3vw,24px)/1.35 var(--cc-font);color:inherit}
+body main .feature94 :is(select,button,summary){
+ appearance:auto;min-width:0;max-width:100%;width:auto;min-height:44px;padding:8px 12px;
+ background:var(--cc-card);border:1px solid var(--cc-line);border-radius:9px;color:inherit;
+ font:700 14px/1.4 var(--cc-font);cursor:pointer;box-sizing:border-box
+}
+body main .feature94 :focus-visible,body main .notes94:focus-visible{outline:3px solid var(--cc-key);outline-offset:3px}
+body main .feature94 .switch94{display:flex;flex-wrap:wrap;gap:4px}
+body main .feature94 .switch94 button{border-color:transparent;color:var(--cc-sub)}
+body main .feature94 .switch94 button[aria-pressed=true]{background:#07493a;color:#fff}
+body main .feature94 .switch94 button:hover{border-color:var(--cc-key)}
+body main .feature94 :is(.tools94,.total94),.by94{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+body main .feature94 small{display:block;padding:0;color:var(--cc-sub);font:500 13px/1.6 var(--cc-font)}
+body main .feature94 .go94,body main .absence94 a{display:flex;align-items:center;min-height:44px;font-weight:750;font-size:14px;color:var(--cc-key)}
+body main .feature94 a:hover{text-decoration:underline;text-underline-offset:3px}
+body main .feature94 .more94{margin:8px auto 12px;display:block;width:100%;color:var(--cc-key)}
+body main .feature94 .games94 select{width:100%;margin-top:12px;text-overflow:ellipsis}
+body main .notes94{display:block;background:#073b31;color:#fff;border:none;margin:12px 0 0;text-decoration:none}
+body main #report94{margin:16px 0}
+body main .notes94 .by94{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #ffffff30}
+body main :is(#match94,#report94) .by94 :is(small,time){font:750 14px/1.4 var(--cc-font);color:#ffda84!important}
+body main .notes94 .pair94{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 0 18px}
+body main .notes94 .pair94 strong{font-size:clamp(16px,3vw,24px);line-height:1.4;letter-spacing:-.04em;color:#fff}
+body main .notes94 .pair94 strong:last-child{text-align:right}
+body main .notes94 .pair94 b{color:#ffda84;font-size:20px;white-space:nowrap}
+body main .notes94 p{color:#fff;margin:6px 0;font:500 15px/1.65 var(--cc-font);letter-spacing:-.015em}
+body main .notes94>small{display:block;color:#bcdbd2;margin-top:16px;font-size:12px}
+body main .feature94 .stories94{margin-top:12px}
+body main .feature94 .stories94 a{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid var(--cc-line);min-height:44px;padding:10px 0;color:inherit}
+body main .stories94 strong{font:700 16px/1.55 var(--cc-font);letter-spacing:-.035em}
+body main .stories94 small{flex:none}
+.graph94{--series94:var(--cc-key);margin:18px 0 12px}
+.legend94{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:14px;font-weight:750}
+.legend94 span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--series94);border-radius:50%}
+.season94{display:grid;grid-template-columns:64px 1fr;align-items:center;border-top:1px solid var(--cc-line);padding:7px 0;gap:6px;font-size:13px}
+.season94>div>div{display:grid;grid-template-columns:1fr 28px;align-items:center;text-align:right}
+.season94>div>div>div{background:var(--cc-bg);border-radius:3px}
+.season94 i{display:block;height:9px;background:var(--series94);border-radius:3px}
+.legend94 span:nth-child(2):before,.season94>div>div:nth-child(2) i{background:#d69b27}
+body main .feature94 .absence94{margin-top:10px;border-top:1px solid var(--cc-line)}
+body main .feature94 .absence94 summary{border:0;padding:14px 0 4px;font-size:16px}
+body main .feature94 .absence94 p{color:var(--cc-sub);font-size:14px}
+body main #duels94 select{width:100%}
+.total94{padding:18px 0 10px}
+body main #duels94 .duel94{display:grid;grid-template-columns:62px 34px 1fr 20px;gap:6px;align-items:center;min-height:44px;font-size:13px;border-top:1px solid var(--cc-line);color:inherit}
+.duel94 time,.duel94 span{color:var(--cc-sub)}
+.duel94 b{position:relative;text-align:center;white-space:nowrap}
+.duel94 b i{position:absolute;top:calc(50% - 4px);width:calc((50% - 24px)*var(--portion));height:8px;border-radius:3px;background:var(--cc-key);right:calc(50% + 23px)}
+.duel94 b i+i{background:#d69b27;left:calc(50% + 23px)}
+@media(min-width:850px){
+ body main #match94{display:grid;grid-template-columns:185px minmax(0,1fr);column-gap:24px;grid-template-rows:auto 1fr}
+ body main #match94 .games94{grid-column:2;grid-row:1/3}
+ body main #match94 .games94 select{margin:0}
+}
+@media(max-width:560px){
+ body main .feature94 .tools94 select{width:100%}
+ body main .feature94 .stories94 a{align-items:flex-start;flex-direction:column;gap:5px}
+ body main .feature94 .switch94 button{padding:7px 10px}
+ body main .feature94{padding:14px}
+}

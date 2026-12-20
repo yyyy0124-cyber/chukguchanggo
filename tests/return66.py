@@ -1,6 +1,7 @@
 """Exercise back navigation with a fresh document and asynchronous results."""
 import os,shutil
 from collections import Counter
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from verify55 import root,path_for
@@ -47,7 +48,8 @@ with sync_playwright() as pw:
         }""",arg=[selector,top])
         if keyboard:assert link.evaluate('a=>document.activeElement===a')
     # Keep this independent of the date and size of the live news feed.
-    feed=[['korean','2026-12-01',f'이강인 라리가 {i}라운드 선발 출전',
+    published=datetime.now(timezone.utc).isoformat()
+    feed=[['korean',published,f'이강인 라리가 {i}라운드 선발 출전',
            f'https://example.org/football/{i}','축구 기록'] for i in range(16)]
     p.route('**/news/feed34.json*',lambda r:r.fulfill(json=feed))
     p.goto(base+'/news/')

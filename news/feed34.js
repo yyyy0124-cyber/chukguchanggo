@@ -15,6 +15,10 @@
  }
  const resume=window.ccReturn66?.list
  const older=$('nr-older')
+ const stage=$('stage94')
+ let deals=[]
+ stage.value=resume?.stage||''
+ stage.onchange=reset
  let archive=!!resume?.archive,wireRows=[],unavailable=new Set()
  const isOld=x=>x.ms<Date.now()-72*3600000
  let tab=Object.hasOwn(topics,resume?.tab)?resume.tab:'all'
@@ -89,7 +93,7 @@
  const open=new Set(resume?.open||[])
  query.value=resume?.query||''
  if(resume?.expanded&&earlier&&!earlier.hidden&&earlier.getAttribute('aria-expanded')!=='true')earlier.click()
- window.ccReturn66?.bind(()=>({tab,count,chosen,archive,expanded:earlier?.getAttribute('aria-expanded')==='true',query:query.value,press,mine,open:[...open],settings:!options.hidden}))
+ window.ccReturn66?.bind(()=>({tab,count,chosen,archive,stage:stage.value,expanded:earlier?.getAttribute('aria-expanded')==='true',query:query.value,press,mine,open:[...open],settings:!options.hidden}))
  function article(type,date,title,url,from){
   const dayOnly=date.length===10,ms=Date.parse(dayOnly?date+'T00:00:00+09:00':date)
   if(!title||!Number.isFinite(ms)||ms>Date.now()+300000||!reader.safe(url)||!SGNewsFilters.validLink(url)||unavailable.has(url))return
@@ -181,13 +185,16 @@
  active.querySelector('button').onclick=()=>{
   if(hideRead&&reader.store('hideRead',[]))hideRead=false
   selectStar('')
+  stage.value=''
   mine=false;archive=false;query.value='';press='';outlet.value='';tab='all';reset();query.focus()
  }
  window.addEventListener('storage',e=>{if(!e.key||['cc.news.words','cc.news.hidden'].includes(e.key))preferences()})
  window.addEventListener('pageshow',e=>{if(e.persisted)preferences()})
  older.onclick=()=>{archive=!archive;reset()}
  function render(){
-  const q=query.value.trim(),filtered=q||mine||press||chosen||hideRead
+  $('deal94').hidden=tab!=='transfer'
+  const level=tab==='transfer'?stage.value:''
+  const q=query.value.trim(),filtered=q||mine||press||chosen||hideRead||level
   const picked=chosen==='*'?saved:saved.filter(s=>s.id===chosen)
   const seen=new Set(hideRead?reader.reads().map(x=>x.url):[])
   unread.setAttribute('aria-pressed',String(hideRead))
@@ -196,14 +203,13 @@
   const pool=[...source.values()]
   if(filtered)pool.push(...briefs.filter(x=>!source.has(x.url)))
   const eligible=pool.filter(x=>!seen.has(x.url)&&(!chosen||picked.some(s=>reader.follows(s,x.subject)))&&
-   (tab==='all'||x.tags[tab])&&(!press||x.from===press)&&!hidden.includes(x.from)&&
+   (tab==='all'||x.tags[tab])&&(!level||level===x.sig.stage)&&(!press||x.from===press)&&!hidden.includes(x.from)&&
    (!q||reader.matches(x.text,q))&&(!mine||words.some(w=>reader.matches(x.text,w)))).sort((a,b)=>b.ms-a.ms)
   const history=eligible.filter(isOld),latest=eligible.filter(x=>!isOld(x))
-  older.textContent='지난 기사 '+history.length
+  older.textContent=archive?'최근 72시간으로 돌아가기':'지난 기사 '+history.length
   older.setAttribute('aria-pressed',String(archive))
   older.hidden=!archive&&!history.length
-  const recent=archive?[]:reader.group(latest)
-  const groups=recent.concat(reader.group(history)),rows=groups.slice(0,count)
+  const groups=reader.group(archive?history:latest,deals),rows=groups.slice(0,count)
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.type===tab))
   follow.setAttribute('aria-pressed',String(mine))
   follow.textContent='관심 키워드'+(words.length?' '+words.length:'')
@@ -212,16 +218,21 @@
   hide.textContent=press?window.ccNewsSource(press)+' 숨기기':'선택 매체 숨기기'
   active.hidden=!archive&&!filtered&&tab==='all'
   active.firstElementChild.textContent=[archive?'지난 기사':'',tab!=='all'?topics[tab]:'',q?'“'+q+'”':'',mine?words.join(' · '):'',window.ccNewsSource(press),chosen?stars.selectedOptions[0]?.textContent:'',hideRead?'읽은 기사 제외':''].filter(Boolean).join(' / ')
-  const label=x=>x.type==='transfer'?SGNewsFilters.transferStage(x.title):topics[x.type]||(x.type==='brief'?'해설':'축구 소식')
+  const label=x=>x.type==='transfer'||tab==='transfer'?x.sig.stage:topics[x.type]||(x.type==='brief'?'해설':'축구 소식')
   const fragment=document.createDocumentFragment()
-  for(const {lead,related} of rows){
+  for(const {lead,related,deal} of rows){
    const item=reader.el('li')
-   if(!archive&&isOld(lead)&&lead===groups[recent.length]?.lead)item.append(reader.el('h3','지난 기사 · 72시간 이전','nr-divider'))
    item.append(story(lead,label(lead)))
+   if(deal){
+    const proof=reader.el('a',deal.name+' · '+deal.to+' '+deal.type+' 근거 보기 ↗','proof94')
+    proof.target='_blank';proof.rel='noopener noreferrer';proof.href=deal.url
+    item.append(proof)
+   }
    if(related.length){
     const d=reader.el('details','','nr-group')
     d.open=open.has(lead.url)
-    d.append(reader.el('summary','관련 보도 '+related.length+'건'))
+    const names=[...new Set(related.map(r=>window.ccNewsSource(r.from)))]
+    d.append(reader.el('summary','관련 보도 '+related.length+'건 · '+names.slice(0,2).join(', ')+(names.length>2?' 외 '+(names.length-2)+'곳':'')))
     for(const x of related)d.append(story(x,label(x)))
     d.ontoggle=()=>{if(d.isConnected)d.open?open.add(lead.url):open.delete(lead.url)}
     item.append(d)
@@ -236,6 +247,8 @@
   list.setAttribute('aria-busy',String(busy))
   state.textContent=rows.length?topics[tab]+' · '+groups.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':chosen&&!saved.length?'저장한 선수나 구단이 없어요.':filtered?'조건에 맞는 기사가 없어요.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
   if(unavailable.size)state.textContent+=' · 원문 확인 중 '+unavailable.size+'건'
+  if(!busy&&!rows.length&&!archive&&history.length)state.textContent='최근 72시간 기사가 없어요. 지난 기사에서 확인해 보세요.'
+  if(rows.length)state.textContent=(archive?'72시간 이전':'최근 72시간')+' · '+state.textContent
   if(hidden.length)state.textContent+=' · 숨긴 매체 '+hidden.length+'곳'
   if(health&&!busy){
    state.textContent+=' · '+ccData55.newsStatus(health.wire)
@@ -262,6 +275,11 @@
    !!window.SGNewsFilters?.football({title:row[2],url:row[3],source:row[4]})
  async function update(){
   busy=true;list.setAttribute("aria-busy","true");retry.disabled=true
+  load('/transfer/records.json').then(data=>{
+   if(!Array.isArray(data.deals))return
+   deals=data.deals
+   if(!busy)render()
+  }).catch(()=>{})
   const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:SGNewsFilters.nationalQuery}
   try{
    let current=[],scheduled=0,changed=true

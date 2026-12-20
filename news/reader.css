@@ -1,4 +1,9 @@
 #feed34 .nr-tools{margin:10px 0 14px}
+#feed34 #deal94:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:12px 0}
+#feed34 #deal94 select{padding:8px 12px;background:var(--cc-card);color:var(--cc-fg);font:inherit;border:1px solid var(--cc-line);border-radius:8px;min-height:44px}
+#feed34 #deal94 small{font-size:13px;color:var(--cc-sub);line-height:1.65}
+#feed34 #deal94 a{color:var(--cc-key);text-decoration:underline}
+#feed34 #recent-items .proof94{display:flex;align-items:center;min-height:44px;font:700 14px/1.55 var(--cc-font);color:var(--cc-key);text-decoration:underline;text-underline-offset:3px}
 #feed34 .nr-tools :is(input,select,button:not([data-type])),#feed34 .nr-search a{
  min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-weight:650;line-height:1.35;font-size:14px;border-radius:10px;padding:8px 12px;border:1px solid var(--cc-line);color:var(--cc-fg);background:var(--cc-card)
 }
