@@ -175,7 +175,7 @@ def absences(previous, feed, registry):
             continue
         result.pop(key, None)  # A corrected line-up supersedes an earlier report.
         for side, pid, _, reason, *_ in game['out']:
-            if side not in (0, 1) or pid not in registry or reason not in ('부상', '징계', '대표팀 차출'):
+            if side not in (0, 1) or pid not in registry or reason not in ('부상', '징계', '대표팀 차출', '휴식'):
                 continue
             if any(p[1] == pid and p[4] for p in game.get('stats', [])):
                 continue

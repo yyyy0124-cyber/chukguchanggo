@@ -1,4 +1,12 @@
 /* Matchday, personal home and event settings. */
+.calendar97{padding:0 14px;border-block:1px solid var(--cc-line);background:var(--cc-soft)}
+.calendar97 summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--cc-key);font-weight:750}
+.calendar97 select{min-height:44px;padding:6px 12px;width:100%;font:inherit;border:1px solid var(--cc-line);border-radius:9px;background:var(--cc-card);color:var(--cc-fg)}
+.games97{max-height:min(52vh,550px);overflow:auto;overscroll-behavior:contain;margin:8px 0 14px}
+.games97 h3{font-size:14px;margin:10px 0 6px}
+.games97 a.game97{display:grid;gap:2px;padding:10px 12px;margin-bottom:5px;background:var(--cc-card);border-radius:9px;overflow-wrap:anywhere;color:var(--cc-fg);text-decoration:none}
+.games97 a.game97:hover b{color:var(--cc-key);text-decoration:underline}
+.games97 a.game97 small,.games97 a.game97 span{color:var(--cc-sub);font-size:13px}
 .focus93{container-type:inline-size;min-width:0;margin:16px 0;border:1px solid var(--cc-line);border-radius:16px;background:var(--cc-card);color:var(--cc-fg);overflow:hidden;font:500 14px/1.48 var(--cc-font);letter-spacing:-.025em}
 .focus93[hidden]{display:none}
 #hub39:has(#board93:not([hidden])) .classic93{display:none!important}

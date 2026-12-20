@@ -44,6 +44,7 @@ def check(now=None):
         if not actual or not actual[1].isdigit():warn('소속팀 매핑',name)
         if k in ids and ids[k][1]!=p['club']:warn('소속팀 변경',name)
         if pid not in meta.get('form',{}):warn('선수 수집 누락',name)
+        if actual and meta.get('registrations',{}).get(pid,{}).get('team',actual[1])!=actual[1]:warn('소속팀 변경 확인',name)
         if (now.date()-datetime.fromisoformat(p['checked']).date()).days not in range(3):warn('선수 기록 확인일',name)
         last=p.get('latest');recent=(p.get('form') or {}).get('games') or []
         if last and recent and any(last.get(f)!=recent[0].get(f) for f in ['date','opponent','score']):warn('최근 결과 불일치',name)
@@ -103,6 +104,8 @@ def check(now=None):
             if len(row)>13 and row[11]!=None and row[7]!=None and row[11]>row[7]:warn('터치 수 불일치',k)
             if len(row)>13 and row[12]!=None and row[13]!=None and row[12]>row[13]:warn('패스 수 불일치',k)
         for side,pid,name,club,slug,role in r['kr']:
+            if club=='대한민국' and clubids(g)[side]=='7804' and pid in reg and slug==reg[pid][3]:
+                continue
             if pid not in reg or reg[pid][1]!=clubids(g)[side]:
                 warn('선수·팀 불일치',name);continue
             if r['state']!='post' or re.search('friendl|친선',r.get('league',''),re.I):continue

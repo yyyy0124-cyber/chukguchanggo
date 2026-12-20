@@ -73,8 +73,7 @@
  function activity(x){
   const {r,stat,who,key,out}=x
   if(masked(key,r))return '결과 가림'
-  const parts=[who[5]||'명단 대기']
-  if(out?.[3]&&!parts.includes(out[3]))parts.push(out[3])
+  const parts=[day.role97(r,who)]
   if(stat?.[4]!=null)parts.push(stat[4]+'분')
   if(stat?.[8])parts.push(stat[8]+'골')
   if(stat?.[9])parts.push(stat[9]+'도움')
@@ -122,6 +121,62 @@
   }
   return [...totals.values()].sort((a,b)=>b.g+b.a-a.g-a.a||b.rating-a.rating||b.m-a.m)
  }
+ let calendarOpen=false,filter97=''
+ function calendar97(all){
+  const meta=current()._meta||{},games=new Map(),byPlayer=new Map()
+  for(const p of roster)byPlayer.set(/^\d+$/.test(p.id)?'atlas/'+p.id:p.id,p.name)
+  const put=(k,r)=>{
+   if(!r||games.has(k)||!r.kr.length&&!r.names.includes('대한민국'))return
+   games.set(k,r)
+   for(const p of r.kr)byPlayer.set(p[4],p[2])
+  }
+  for(const x of all)if(!x.r.personal)put(x.key,x.r)
+  for(const [k,r] of day.snapshot())if(!r.scheduled)put(k,r)
+  for(const k of Object.keys({...meta.extra,...meta.clubGames}))put(k,day.calendar97(k))
+  if(!games.size)return
+  const details=node('details',null,'calendar97')
+  details.open=calendarOpen
+  details.ontoggle=()=>{if(details.isConnected)calendarOpen=details.open}
+  const summary=node('summary','해외파 출전 기록과 예정 경기')
+  const picker=node('select')
+  picker.setAttribute('aria-label','선수별 경기 선택')
+  picker.add(new Option('전체 선수',''))
+  for(const [slug,name] of [...byPlayer].sort((a,b)=>a[1].localeCompare(b[1],'ko')))picker.add(new Option(name,slug))
+  picker.value=byPlayer.has(filter97)?filter97:''
+  const box=node('div',null,'games97')
+  function render(){
+   filter97=picker.value
+   box.replaceChildren()
+   const rows=[...games].filter(([,r])=>!filter97||r.kr.some(p=>p[4]===filter97))
+   if(!rows.length)box.append(node('p','최근 경기와 앞으로 3주 동안 확인된 일정이 없어요.'))
+   const section=(name,items)=>{
+    if(!items.length)return
+    box.append(node('h3',name+' · '+items.length+'경기'))
+    for(const [key,r] of items){
+     const a=link(gameUrl(key,r),null,'game97')
+     a.append(node('small',short(r.t)+' '+r.t.slice(11,16)+' · '+r.league),node('b',r.names.join(' vs ')))
+     for(const who of r.kr){
+      if(filter97&&who[4]!==filter97)continue
+      const stat=r.stats?.find(x=>x[0]===who[0]&&x[1]===who[1])
+      const detail=activity({r,who,key,stat})
+      a.append(node('span',who[2]+' · '+detail))
+     }
+     if(!r.kr.length)a.append(node('span',r.state==='pre'?'대표팀 명단 확인 전':'등록 선수 출전 기록 없음'))
+     box.append(a)
+    }
+   }
+   const sorted=rows.sort((a,b)=>a[1].t.localeCompare(b[1].t))
+   section('진행 중',sorted.filter(([,r])=>day.live(r)))
+   section('확인 중',sorted.filter(([,r])=>day.waiting(r)))
+   section('예정',sorted.filter(([,r])=>r.state==='pre'&&!day.waiting(r)))
+   section('종료',sorted.filter(([,r])=>r.state==='post').reverse())
+  }
+  picker.onchange=render
+  details.addEventListener('toggle',()=>{if(details.open)render()})
+  if(calendarOpen)render()
+  details.append(summary,picker,box)
+  root.append(details)
+ }
  function board(all){
   const header=node('div',null,'head93'),tabs=node('div',null,'tabs93')
   header.append(node('h2','해외파 현황판'),node('small',short(iso())+' · 한국시간'))
@@ -135,6 +190,7 @@
    b.setAttribute('aria-pressed',String(tab===i));tabs.append(b)
   })
   root.append(header,tabs)
+  calendar97(all)
   let rows
   if(tab<2){
    const rank=x=>day.live(x.r)?0:day.waiting(x.r)?1:x.r.state==='pre'?2:3
@@ -152,7 +208,10 @@
    const {p,r,key,who}=x
    const row=node('div',null,'row93')
    const name=link(profile(p),null,'person93')
-   name.append(node('b',(tab===2?i+1+'. ':'')+p.name),node('small',p.club))
+   const pid=who?.[1]||Object.keys(current()._meta?.form||{}).find(k=>id(current()._meta.form[k].slug)===p.id)
+   const registration=current()._meta?.registrations?.[pid]
+   const loan=registration?.loan&&!registration.changed&&who?.[3]!=='대한민국'
+   name.append(node('b',(tab===2?i+1+'. ':'')+p.name),node('small',(who?.[3]||p.club)+(loan?' · 임대':'')))
    const detail=node('div',null,'info93')
    if(r){
     const hide=masked(key,r)

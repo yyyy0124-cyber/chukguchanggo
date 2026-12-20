@@ -78,7 +78,7 @@
      const stat=r.stats.find(x=>x[1]===p[1]),line=node('div',null,'player39')
      const who=node('a',p[2]+' ↗')
      if(/^(atlas\/)?[a-z0-9-]+$/.test(p[4]))who.href='/players/'+p[4]+'/'
-     const values=[p[5],stat?.[4]!=null?stat[4]+'분':'',stat?.[8]?stat[8]+'골':'',stat?.[9]?stat[9]+'도움':''].filter(Boolean)
+     const values=[day.role97(r,p),stat?.[4]!=null?stat[4]+'분':'',stat?.[8]?stat[8]+'골':'',stat?.[9]?stat[9]+'도움':''].filter(Boolean)
      line.append(who,node('span',values.join(' · ')))
      if(stat?.[3])line.append(node('b','평점 '+stat[3].toFixed(1)))
      box.append(line)
@@ -101,7 +101,7 @@
    for(const [k,r] of items){
     for(const p of r.kr){
      const stats=r.stats.find(v=>v[1]===p[1]),opp=r.names[1-p[0]]
-     const status=p[5]||'명단 대기'
+     const status=day.role97(r,p)
      const state=r.state==='pre'&&!day.waiting(r)?r.t.slice(11,16):day.status(r)
      const statsLine=[status,stats?.[4]!=null?stats[4]+'분':'',stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean)
      const line=node('a',null,'drow46');line.href=day.href(k,r)

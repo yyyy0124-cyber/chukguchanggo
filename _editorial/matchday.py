@@ -6,6 +6,7 @@ from pathlib import Path
 import json, math, os, re, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
 from update_leagues import CODES, KST, compact, page, stamp
+import tracking97
 
 SIDES = ('homeTeam','awayTeam')
 def read(path):
@@ -148,10 +149,12 @@ def discover(pid, person, now, data=None):
         add(str(m['id']),stamp(m['matchDate']['utcTime']),*teams,str(m['leagueId']),m.get('matchPageUrl'),names,m['leagueName'])
     return extra,form
 
-def discover_profile(pid,person,now):
+def discover_profile(pid,person,now,previous=None):
     data=page('/players/'+pid,'p'+pid)['data']
+    registration=tracking97.registration(pid,person,data,previous)
+    if registration['team']!=person[1]:return {},{},None,registration
     extra,form=discover(pid,person,now,data)
-    return extra,form,league_snapshot(data,now)
+    return extra,form,league_snapshot(data,now),registration
 
 def club_match(tid,fixture,entries):
     side={'홈':0,'원정':1}.get(fixture.get('venue'))
@@ -286,7 +289,9 @@ def player_rows(c,ids):
 def participation(c,ids,players,confirmed,rows,state):
     lineup=c.get('lineup') or {}
     result=[];absent=[]
-    swaps={str(e['swap'][0].get('id')) for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or []) if e.get('type')=='Substitution' and len(e.get('swap') or [])==2}
+    swaps={str(e['swap'][0].get('id')) for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or [])
+           if e.get('type')=='Substitution' and len(e.get('swap') or [])==2
+           and not any(e.get(k) for k in ('cancelled','isCancelled','isOverturned'))}
     for i,side in enumerate(SIDES):
         team=lineup.get(side) or {}
         if str(team.get('id'))!=ids[i]:team={}
@@ -297,16 +302,19 @@ def participation(c,ids,players,confirmed,rows,state):
         if starts & bench:raise ValueError('Overlapping squads')
         for p in team.get('unavailable') or []:
             info=p.get('unavailability') or {};pid=str(p.get('id'))
-            kind={'injury':'부상','suspension':'징계','internationalDuty':'대표팀 차출'}.get(info.get('type'))
+            kind={'injury':'부상','suspension':'징계','internationalDuty':'대표팀 차출','rest':'휴식','rested':'휴식'}.get(info.get('type'))
             if kind and pid not in starts|bench and pid.isdigit() and text(p.get('name')):
                 absent.append([i,pid,text(p['name']),kind,text(info.get('expectedReturn')),text(info.get('lastUpdated'))[:10]])
         for pid,(name,tid,club,slug) in players.items():
-            if tid!=ids[i]:continue
             stat=next((r for r in rows if r[1]==pid and r[0]==i),None)
             reason=next((x[3] for x in absent if x[1]==pid),None)
+            if ids[i]==tracking97.KOREA:
+                if pid not in starts|bench and not stat and not reason:continue
+                club='대한민국'
+            elif tid!=ids[i]:continue
             if pid in starts:label='선발'
             elif pid in swaps or stat and stat[4]:label='교체 출전' if pid in bench or pid in swaps else '출전'
-            elif pid in bench:label='벤치' if state!='post' else '벤치 미출전'
+            elif pid in bench:label='벤치 미출전' if state=='post' else '벤치'
             elif verified and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
             elif reason:label=reason
             else:label='명단 대기' if state=='pre' else '출전 미확인'
@@ -500,7 +508,7 @@ def refresh_clock(k,g,players,previous,rec,now):
 
 def appearance(k,g,score,side,pid,data):
     ids=clubids(g)
-    if str(data['id'])!=pid or str(data['primaryTeam']['teamId'])!=ids[side]:return
+    if str(data['id'])!=pid or (ids[side]!=tracking97.KOREA and str(data['primaryTeam']['teamId'])!=ids[side]):return
     for entry in data.get('recentMatches') or []:
         if str(entry['id'])!=k or not entry.get('playedInMatch'):continue
         if (str(entry['teamId'])!=ids[side] or str(entry['opponentTeamId'])!=ids[1-side]
@@ -581,6 +589,10 @@ def fetch(k,g,players,previous,now=None):
                         rec[field]=[s for s in previous[field] if s[1] not in players]
                     else:rec[field]=previous[field]
     if rec['state']=='post':
+        if (previous or {}).get('highlight97'):rec['highlight97']=previous['highlight97']
+        elif (now-moment(g[0])).total_seconds()>=6600:
+            video=tracking97.official_video(data.get('content') or {},g[3])
+            if video:rec['highlight97']=video
         for side,pid,_,_,_,status in rec.get('kr',[]):
             if status not in ('선발','교체 출전','출전'):continue
             stat=next((s for s in rec['stats'] if s[:2]==[side,pid]),None)
@@ -705,9 +717,12 @@ def run(now=None,only=None,supplement=None):
     old=read(TARGET)
     original=compact(old)
     meta=old.get('_meta',{})
-    clubs={p[1] for p in players.values()}
+    clubs={p[1] for p in players.values()}|{tracking97.KOREA}
     extra={k:v for k,v in meta.get('extra',{}).items() if clubs.intersection(v[1:3])}
     form={k:v for k,v in meta.get('form',{}).items() if k in players}
+    registrations={k:v for k,v in meta.get('registrations',{}).items() if k in players}
+    upcoming=meta.get('clubGames',{})
+    blocked=set()
     for k,r in list(old.items()):
         if not k.isdigit():continue
         if r['c'].startswith('x') and k not in games and not clubs.intersection([r['a'],r['b']]):del old[k];continue
@@ -717,27 +732,39 @@ def run(now=None,only=None,supplement=None):
     retry=meta.get('retry',{})
     errors=[]
     discovered=meta.get('discovered')
-    if only is None and (age(now,discovered)>=360 or not form):
+    if only is None and (age(now,discovered)>=360 or not form or not registrations):
         add={}
         with cf.ThreadPoolExecutor(3) as pool:
-            tasks={pid:pool.submit(discover_profile,pid,p,now) for pid,p in players.items()}
+            tasks={pid:pool.submit(discover_profile,pid,p,now,registrations.get(pid)) for pid,p in players.items()}
             for pid,task in tasks.items():
                 try:
-                    more,rows,league=task.result()
+                    more,rows,league,registrations[pid]=task.result()
+                    if registrations[pid]['team']!=players[pid][1]:
+                        errors.append(pid)
+                        continue
                     add.update(more)
                     form[pid]=dict(rows=rows,at=at,name=players[pid][0],slug=players[pid][3],club=players[pid][2])
                     if league:form[pid]['league']=league
                 except Exception as exc:
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
-        extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or errors)}
+        team_rows,blocked,failed=tracking97.scan(now,players,page)
+        extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or failed.intersection(v[1:3]) or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
-        discovered=at if not errors else (now-timedelta(hours=5)).isoformat(timespec='minutes')
+        extra=tracking97.reconcile(games,extra,team_rows,blocked,clubids)
+        # A failed team request cannot withdraw the last verified future fixture.
+        pending={k:g for k,g in upcoming.items() if failed.intersection(g[1:3]) and k not in blocked}
+        upcoming={k:g for k,g in {**pending,**team_rows}.items() if k in games and g[0]>at[:16]
+                  and games[k][0]==g[0] and clubids(games[k])==g[1:3]}
+        discovered=at if not errors and not failed else (now-timedelta(hours=5)).isoformat(timespec='minutes')
     if only is None:extra.update(missing_fixtures(now,{**extra,**games},players))
     elif supplement:extra.update(supplement)
+    for k in blocked:extra.pop(k,None)
     for k,v in extra.items():games.setdefault(k,v)
     cups=read('pulse/cups.json')
     teams=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
     known={p[1]:p[2] for p in players.values()}
+    known[tracking97.KOREA]='대한민국'
+    active_players={pid:p for pid,p in players.items() if registrations.get(pid,{}).get('team',p[1])==p[1]}
     kor=read('players/overseas.json')['players']
     words={(p['club'],f.get('kickoff','')[:16]):(f.get('opponent'),f.get('competition')) for p in kor for f in p.get('fixtures',[])}
     def label(g,r):
@@ -793,7 +820,7 @@ def run(now=None,only=None,supplement=None):
     def load(k,g):
         for attempt in range(2):
             try:
-                data=fetch(k,g,players,result.get(k),now)
+                data=fetch(k,g,active_players,result.get(k),now)
                 observed=now+timedelta(seconds=time.monotonic()-started)
                 return data,observed.isoformat(timespec='seconds')
             except Exception:
@@ -851,6 +878,8 @@ def run(now=None,only=None,supplement=None):
             archive.parent.mkdir(exist_ok=True)
             if not archive.exists():archive.write_text(compact(r)+'\n')
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
+    if registrations:result['_meta']['registrations']=registrations
+    if upcoming:result['_meta']['clubGames']=upcoming
     if only is not None and supplement:
         result['_meta']['extra']={**old['_meta'].get('extra',{}),**supplement}
     sync_form(result,players,only)

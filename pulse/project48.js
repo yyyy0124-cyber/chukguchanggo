@@ -21,6 +21,7 @@
   return {rows,included}
  }
  if(typeof module!=='undefined'&&module.exports){module.exports=project;return}
+ window.ccProjectTable97=project
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
  let context,official=false,all=false
  function draw(){

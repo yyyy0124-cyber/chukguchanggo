@@ -2,6 +2,65 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_club_only_fixture_recovery(self):
+        import matchday as m,tracking97 as tr
+        now=m.moment('2026-12-17T12:00')
+        game=dict(id=6739518,home=dict(id=9771,name='Leiria'),away=dict(id=9773,name='Porto'),
+                  pageUrl='/matches/leiria-vs-porto/abc#6739518',tournament=dict(leagueId=186,name='Cup'),
+                  status=dict(utcTime='2026-12-17T19:00:00.000Z'))
+        def team(games):return dict(details=dict(id=9773),fixtures=dict(allFixtures=dict(fixtures=games)))
+        rows,blocked=tr.schedule('9773',team([game,game]),now)
+        extra=tr.reconcile({}, {},rows,blocked,m.clubids)
+        self.assertEqual(list(extra),['6739518'])
+        self.assertEqual(extra['6739518'][:4],['2026-12-18T04:00','9771','9773','x186'])
+        self.assertFalse(tr.reconcile(extra,{},rows,blocked,m.clubids))
+        moved=dict(game,status=dict(utcTime='2026-12-17T20:00:00.000Z'))
+        self.assertEqual(tr.schedule('9773',team([moved]),now)[0]['6739518'][0],'2026-12-18T05:00')
+        for flag in tr.BLOCKED:
+            cancelled=dict(game,status=dict(game['status'],**{flag:True}))
+            data,skip=tr.schedule('9773',team([cancelled]),now)
+            self.assertFalse(tr.reconcile({},extra.copy(),data,skip,m.clubids))
+        with self.assertRaises(ValueError):tr.schedule('1',team([game]),now)
+        self.assertFalse(tr.schedule('9773',team([dict(game,pageUrl='/matches/x#9')]),now)[0])
+
+    def test_korea_team_requires_individual_evidence(self):
+        import matchday as m
+        players={'7':['선수','99','소속팀','player'],'9':['다른 선수','87','구단','other']}
+        team=dict(id=7804,starters=[dict(id=7)],subs=[])
+        c=dict(lineup=dict(homeTeam=team))
+        roles,_=m.participation(c,['7804','10'],players,[True,False],[],'in')
+        self.assertEqual(roles,[[0,'7','선수','대한민국','player','선발']])
+        self.assertEqual(m.participation(c,['7804','10'],players,False,[],'pre')[0],[])
+        rows={'_meta':{'form':{'7':dict(slug='player',club='소속팀',rows={})}},
+              '77':dict(state='post',kr=roles,stats=[[0,'7','player',8,90,None,None,None,1,0]],score=[1,0],t='2026-12-19T00:00',c='x1',a='7804',b='10')}
+        m.sync_form(rows,players)
+        self.assertEqual(rows['_meta']['form']['7']['rows'],{})
+        team.update(id=99,starters=[],unavailable=[dict(id=7,name='p',unavailability={'type':'rest'})])
+        self.assertEqual(m.participation(c,['99','10'],players,False,[],'pre')[1][0][3],'휴식')
+
+    def test_registration_changes_and_official_videos(self):
+        import tracking97 as tr
+        from unittest.mock import patch
+        p=['선수','12','팀','slug']
+        data=dict(id=1,primaryTeam=dict(teamId=13,onLoan=True))
+        with patch('builtins.print') as warn:
+            reg=tr.registration('1',p,data,None)
+            self.assertTrue(reg['changed'] and reg['loan'] and warn.called)
+            data['primaryTeam']=dict(teamId=12,onLoan=False)
+            self.assertFalse(tr.registration('1',p,data,reg)['changed'])
+            self.assertEqual(warn.call_count,2)
+        with self.assertRaises(ValueError):tr.registration('7',p,data,None)
+        content={'highlights':{'url':'https://www.youtube.com/watch?v=AQIZOXaqyMU'}}
+        with patch('tracking97.urlopen') as open_url:
+            res=open_url.return_value.__enter__.return_value
+            res.read.return_value=b'{"author_url":"https://www.youtube.com/@unofficial"}'
+            self.assertIsNone(tr.official_video(content,'ger.1'))
+            res.read.return_value=b'{"author_url":"https://www.youtube.com/@bundesliga"}'
+            self.assertEqual(tr.official_video(content,'ger.1'),'AQIZOXaqyMU')
+            self.assertIsNone(tr.official_video(content,'eng.1'))
+            self.assertIsNone(tr.official_video({'highlights':{'url':'https://example.org/'}},'ger.1'))
+            self.assertEqual(open_url.call_count,3)
+
     def test_event_identity_and_corrections(self):
         import matchday as m
         at='2030-05-02T02:44:00+09:00'

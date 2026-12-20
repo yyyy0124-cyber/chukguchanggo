@@ -14,7 +14,8 @@
  const fresh=r=>Date.parse(r.checked)<=Date.now()+60000&&Date.now()-Date.parse(r.checked)<5*60000
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const translations=new Map(Object.entries({
-  'Taça de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
+  'Taça de Portugal':'포르투갈컵','Taca de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
+  'South Korea':'대한민국','Benfica':'벤피카','FC Porto':'FC 포르투','Asian Cup':'아시안컵',
   'Hajduk Split':'하이두크 스플리트','Trabzonspor':'트라브존스포르',
   'Gaziantep FK':'가지안테프','Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Estrela da Amadora':'에스트렐라 아마도라','Championship':'EFL 챔피언십','West Bromwich Albion':'웨스트브로미치','First Division A':'벨기에 프로리그','Charlton Athletic':'찰턴 애슬레틱','League Cup':'리그컵','Hibernian':'히버니언','Portsmouth':'포츠머스','DBU Pokalen':'덴마크컵','FC København':'FC 코펜하겐','FC Zürich':'FC 취리히','Super League':'슈퍼리그','Casa Pia AC':'카사 피아','2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Hertha BSC':'헤르타 베를린','Samsunspor':'삼순스포르','Würzburger Kickers':'뷔르츠부르크','Bangkapi FC':'방카피 FC','Thai League':'태국 리그','Buriram United':'부리람 유나이티드','Chonburi FC':'촌부리 FC','Sisaket United':'시사껫 유나이티드','Nakhon Phanom United':'나콘파놈 유나이티드','Lamphun Warrior':'람푼 워리어','J. League 3':'J3리그','FC Osaka':'FC 오사카','Zweigen Kanazawa':'츠에겐 가나자와','Ehime FC':'에히메 FC','Thespa Gunma':'더스파 군마','Eintracht Braunschweig':'브라운슈바이크'
  }))
@@ -81,14 +82,36 @@
  const stamp=r=>r.scheduled?(r.state==='post'?'대회 결과 기준':'일정 기준 · 실시간 기록 미확인'):(api.stamp?.(r.checked)||'확인 시각 미상')
  const score=r=>r.score.length?r.score.join(' – '):r.t.slice(11,16)
  const penalties=r=>r.state==='post'&&r.decision?.pens?'승부차기 '+r.decision.pens.join(' – '):''
+ function role97(r,p){
+  const role=p[5]==='벤치'&&r.state==='in'?'교체 대기':p[5]||'명단 대기'
+  const reason=r.out?.find(x=>x[0]===p[0]&&x[1]===p[1])?.[3]
+  return reason&&['명단 제외','명단 대기','출전 미확인'].includes(role)?role+' · '+reason:role
+ }
+ function calendar97(k){
+  const data=api.records()._meta,g=data?.extra?.[k]||data?.clubGames?.[k]
+  if(!/^\d+$/.test(k)||!Array.isArray(g)||!/^x\d+$/.test(g[3])||g[6]?.length!==2||
+    !/^\/matches\/[a-zA-Z0-9/-]+#\d+$/.test(g[4])||!g[4].endsWith('#'+k)||!(time(g[0])>Date.now()))return
+  const names=g[6].slice(),kr=[]
+  for(const [pid,team] of Object.entries(data.registrations||{})){
+   const side=g.slice(1,3).indexOf(team.team),p=data.form?.[pid]
+   if(side<0||team.changed||!p?.slug||!p.name||!p.club)continue
+   names[side]=p.club
+   kr.push([side,pid,p.name,p.club,p.slug,'명단 대기'])
+  }
+  for(const i of [0,1])if(g[i+1]==='7804')names[i]='대한민국'
+  const known=window.ccPulse?.games?.[k]
+  if(known&&known[0]!==g[0])return
+  const fixtureUrl=known?'/match/?game='+k:undefined
+  return translate({t:g[0],a:g[1],b:g[2],c:g[3],u:g[4],names,league:g[7],fixtureUrl,state:'pre',scheduled:true,events:[],stats:[],score:[],out:[],kr})
+ }
  const playerText=(r,p)=>{
   const stats=r.stats.find(v=>v[1]===p[1])
-  return [p[2],p[5],stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean).join(' ')
+  return [p[2],role97(r,p),stats?.[8]?stats[8]+'골':'',stats?.[9]?stats[9]+'도움':''].filter(Boolean).join(' ')
  }
  async function lookup(k,archive=false){
   if(!/^\d+$/.test(k))return
   await api.ready
-  const r=record(k)
+  const r=record(k)||calendar97(k)
   if(r||!archive)return r
   try{
    const res=await fetch('https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/history/'+k+'.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)})
@@ -687,6 +710,7 @@
   detail();lists()
  }
  window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,uniqueFixtures,snapshot,cupFailed:()=>cupFailed,refreshCups:()=>checkCups(true),preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ Object.assign(window.ccDay,{role97,calendar97})
  let cupCheck=0,cupFailed=false,cupLoading=false
  function dueCup(){
   for(const [key,r] of cupGames){
