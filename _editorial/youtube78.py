@@ -95,6 +95,9 @@ def combine(previous, sources):
         other = 'videos' if tab == 'shorts' else 'shorts'
         excluded = {x['id'] for x in (sources.get(other) or previous.get(other, []))}
         fresh = sources.get(tab) or []
+        # Reject an older shelf when a cache still lists only the previous batch.
+        if old and fresh and fresh[0]['id'] in {x['id'] for x in old[1:]} and not any(x['id']==old[0]['id'] for x in fresh):
+            fresh = []
         # If the tab is blocked, only prepend new feed entries, never an older cached list.
         feed = (sources.get('rss') or {}).get(tab, [])
         # Channel pages can rotate experimental titles on each request.

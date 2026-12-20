@@ -2,6 +2,21 @@ import unittest
 import news_wire as w
 
 class Collector(unittest.TestCase):
+    def test_desk_preserves_manual_links_and_rejects_stale_and_unverified_rows(self):
+        now=1797731617933
+        pin=[['intl','2026-12-11','기획','/mag/','축구창고']]
+        def row(n,topic):
+            return [topic,'','축구 소식 '+str(n),'https://www.yna.co.kr/view/AKR'+str(n),'연합뉴스','yna',now,dict(at=now,code=200)]
+        wire=dict(at=now,sources={'yna':dict(ok=True)},rows=[row(1,'intl'),row(2,'korean'),row(1,'intl'),row(3,'intl'),row(4,'korean')])
+        wire['rows'][3][7]['miss']=2
+        wire['rows'][4][6]-=49*w.HOUR
+        rows=w.desk_rows(pin,wire)
+        self.assertEqual(len(rows),3)
+        self.assertEqual(rows[-1],pin[0])
+        self.assertEqual(rows,w.desk_rows(rows,wire))
+        wire['sources']['yna']['ok']=False
+        self.assertEqual(rows,w.desk_rows(rows,wire))
+
     def test_watchdog_handoff_and_scheduled_recovery(self):
         now = 1800000000000
         wire = dict(sources={k:dict(lastOK=now) for k in w.SOURCES})

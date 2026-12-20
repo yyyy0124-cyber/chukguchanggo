@@ -273,6 +273,45 @@ def refresh(before, now, scope, event, **kwargs):
     return wire
 
 
+def desk_rows(previous, wire):
+    """Keep hand-picked links and refresh a bounded, verified fallback in Korea time."""
+    now = wire['at']
+    excluded = {i for i, *_ in wire.get('quality', {}).get('review', [])}
+    manual = [r for r in previous if r[5:6] != ['wire']]
+    seen = {r[3] for r in manual}
+    titles = {r[2] for r in manual}
+    groups = {}
+    for i, row in enumerate(wire['rows']):
+        if i in excluded or len(row)<8:continue
+        topic, _, title, url, source, key, stamp, probe = row[:8]
+        if topic not in ('intl','korean','domestic','national','transfer'):continue
+        if not re.search('[가-힣]',title) or re.search('[\u200b-\u200f]',title):continue
+        if topic=='domestic' and not re.search('K리그|프로축구|코리아컵|K[1-4]리그|KFA|한국프로축구',title,re.I):continue
+        if topic=='transfer' and not re.search('이적|영입|임대|재계약|계약|러브콜|방출|협상|오퍼',title):continue
+        if not title or not source or url in seen or title in titles or not trusted(url):continue
+        if not now-48*HOUR <= stamp <= now or not wire['sources'].get(key,{}).get('ok'):continue
+        if not isinstance(probe,dict) or probe.get('miss') or probe.get('code') not in (200,301,302,303,307,308,405):continue
+        if not now-24*HOUR <= probe.get('at',0) <= now:continue
+        if len(groups.get(topic,[]))>=2:continue
+        date = dt.datetime.fromtimestamp(stamp/1000,dt.timezone(dt.timedelta(hours=9))).date()
+        groups.setdefault(topic,[]).append([topic,str(date),title,url,source,'wire'])
+        seen.add(url)
+        titles.add(title)
+    if len(groups)<2:return previous
+    picked = [rows[i] for i in range(2) for rows in groups.values() if len(rows)>i]
+    if any(r[5:6]==['wire'] and r[1]>max(x[1] for x in picked) for r in previous):return previous
+    return picked+manual
+
+
+def update_desk(wire):
+    path = Path('news/feed34.json')
+    current = json.loads(path.read_text(encoding='utf8'))
+    rows = desk_rows(current,wire)
+    if current != rows:
+        path.write_text(json.dumps(rows, ensure_ascii=False, separators=(',',':'))+'\n',encoding='utf8')
+        print('News desk refreshed:',len(rows),'links')
+
+
 def main():
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     now = int(time.time()*1000)
@@ -306,6 +345,7 @@ def main():
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
             print(f'{stamp:%Y-%m-%d %H:%M} KST · {event} · {scope} · 신규 {new}건 · '
                   f'수집 실패 {", ".join(failed) or "없음"}\n', file=f)
+    if scope != 'market':update_desk(wire)
     OUTPUT.write_text(json.dumps(wire,ensure_ascii=False,separators=(',',':'))+'\n')
 
 
