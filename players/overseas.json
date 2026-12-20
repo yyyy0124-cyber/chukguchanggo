@@ -962,7 +962,7 @@
         "opponent": "위니옹 생질루아즈",
         "score": "2–2",
         "competition": "벨기에 프로리그",
-        "status": "선발",
+        "status": "선발 90분",
         "source": "https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841",
         "review": {
           "date": "2026-12-21",
@@ -1027,7 +1027,7 @@
       "form": {
         "source": "https://www.fotmob.com/players/1232253/lee-han-beom",
         "games": [
-          {"date":"2026-12-21","opponent":"위니옹 생질루아즈","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":null,"goals":0,"assists":0,"rating":6.9,"key":"5811841","source":"https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"},
+          {"date":"2026-12-21","opponent":"위니옹 생질루아즈","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.9,"key":"5811841","source":"https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"},
           {"date":"2026-12-14","opponent":"베스테를로","competition":"벨기에 프로리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-09","opponent":"나폴리","competition":"UEFA 챔피언스리그","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.1},
           {"date":"2026-12-05","opponent":"베베런","competition":"벨기에컵","score":"1–2","status":"선발","minutes":64,"goals":0,"assists":0,"rating":null},
