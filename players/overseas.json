@@ -174,9 +174,9 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "이강인, 셀타 비고 원정서 선발 69분…아틀레티코 2–0 승리",
-          "source": "라리가",
-          "url": "https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-rc-celta-atletico-de-madrid-17"
+          "title": "이강인, 셀타 비고전 69분간 기회 3회 창출…드리블 세 번 모두 성공",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261221002700007"
         },
         {
           "date": "2026-12-20",
@@ -389,6 +389,12 @@
           "url": "https://chukguchanggo.com/news/2026-12-21-review-5881267/"
         },
         {
+          "date": "2026-12-21",
+          "title": "황희찬, 득표율 33%로 묀헨글라트바흐전 최우수 선수 선정",
+          "source": "분데스리가",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker"
+        },
+        {
           "date": "2026-12-20",
           "title": "황희찬의 샬케 첫 골, 함부르크전에서 공을 되찾은 위치가 중요한 이유",
           "source": "축구창고",
@@ -405,12 +411,6 @@
           "title": "샬케 첫 골을 기록한 황희찬, 고젠스와 함께 전한 함부르크전 소감",
           "source": "샬케 04 TV",
           "url": "https://tv.schalke04.de/videos/01M996YQK9NA3DTZN7QBBAQMCM"
-        },
-        {
-          "date": "2026-12-12",
-          "title": "황희찬, 예전에 뛰었던 함부르크를 상대로 샬케 첫 골",
-          "source": "뉴시스",
-          "url": "https://files.newsis.com/view/NISX20261212_0003906250"
         }
       ],
       "fixtures": [
@@ -1129,8 +1129,8 @@
           "https://www.fotmob.com/players/1684578/min-su-kim"
         ],
         [
-          "레인저스 하츠전 공식 기록",
-          "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts"
+          "연합뉴스 하츠전·정규리그 골과 도움",
+          "https://www.yna.co.kr/view/AKR20261221002300007"
         ]
       ],
       "latest": {
@@ -1139,11 +1139,11 @@
         "score": "4–1",
         "competition": "스코틀랜드 프리미어십",
         "status": "선발 90분 · 1골",
-        "source": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts",
+        "source": "https://www.yna.co.kr/view/AKR20261221002300007",
         "review": {
           "date": "2026-12-20",
           "opponent": "하츠",
-          "source": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts",
+          "source": "https://www.yna.co.kr/view/AKR20261221002300007",
           "summary": "김민수는 후반 10분 부아나니의 패스를 받아 왼발로 낮게 차 넣었다. 3–0을 만든 김민수의 골에 이어 1분 뒤 나데리도 득점했다.",
           "rating": 8.3,
           "fotmob": "https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010"
@@ -1152,9 +1152,9 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "김민수, 하츠전 왼발 슛으로 리그 2호 골…레인저스 4–1 승리",
-          "source": "레인저스",
-          "url": "https://www.rangers.co.uk/news/match-report-rangers-4-1-hearts"
+          "title": "김민수, 하츠 수비 둘 제치고 리그 2호 골…공식전 두 경기 연속 득점",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261221002300007"
         },
         {
           "date": "2026-12-17",
