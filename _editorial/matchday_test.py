@@ -197,6 +197,9 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(test('21:31'),'closed')
         rows['2']['state']='in'
         self.assertEqual(test('21:31'),'collect')
+        rows['2']['checked']='2026-12-16T21:30+09:00'
+        self.assertEqual(test('21:30'),'fresh')
+        self.assertEqual(test('21:31'),'collect')
         rows['2']['state']='post'
         self.assertEqual(test('20:56'),'closed')
 
