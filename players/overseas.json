@@ -275,6 +275,12 @@
       },
       "news": [
         {
+          "date": "2026-12-21",
+          "title": "김민재가 선발로 뛴 뮌헨과 마인츠·라이프치히의 2–0은 어떻게 달랐나",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-21-weekly/"
+        },
+        {
           "date": "2026-12-19",
           "title": "김민재의 추격 수비와 퓔크루크가 75분 만에 기록한 첫 슈팅",
           "source": "축구창고",
@@ -344,10 +350,10 @@
       "season": "2026/27",
       "pos": "FW",
       "starts": 6,
-      "subs": 5,
+      "subs": 6,
       "goals": 2,
       "assists": 1,
-      "minutes": 531,
+      "minutes": 613,
       "checked": "2026-12-21",
       "sources": [
         [
@@ -365,12 +371,12 @@
         "score": "2–1",
         "competition": "분데스리가",
         "status": "선발 82분 · 1골",
-        "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
+        "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker",
         "review": {
           "date": "2026-12-21",
           "opponent": "묀헨글라트바흐",
-          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
-          "summary": "",
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker",
+          "summary": "황희찬이 전반 30분 왼발 슈팅으로 샬케의 올 시즌 리그 첫 홈 골을 넣었다. 후반 37분 황희찬 대신 들어온 아우치체가 추가시간 4분 코너킥으로 아이한의 결승 헤더를 도왔다.",
           "rating": 8.0,
           "fotmob": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"
         }
@@ -378,9 +384,9 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "황희찬, 샬케 홈경기 선발…묀헨글라트바흐 카스트로프와 맞대결",
-          "source": "분데스리가",
-          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+          "title": "황희찬이 샬케의 홈 무득점을 끊은 날, 두 코너킥이 가른 승부",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-21-review-5881267/"
         },
         {
           "date": "2026-12-20",
@@ -408,23 +414,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T03:30:00+09:00",
-          "opponent": "묀헨글라트바흐",
-          "venue": "홈",
-          "competition": "분데스리가",
-          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-21",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
-          },
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=ErZoNRr7_bA"
-          }
-        },
         {
           "kickoff": "2027-01-09T23:30:00+09:00",
           "opponent": "프랑크푸르트",
@@ -522,8 +511,8 @@
           "opponent": "파말리캉",
           "venue": "원정",
           "competition": "프리메이라리가",
-          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=1",
-          "checked": "2026-12-15",
+          "source": "https://www.ligaportugal.pt/match/20262027/ligaportugalbetclic/15/5",
+          "checked": "2026-12-21",
           "lineup": null,
           "broadcast": null
         },
@@ -578,12 +567,12 @@
         "score": "3–2",
         "competition": "벨기에 프로리그",
         "status": "명단 제외",
-        "source": "https://www.fotmob.com/matches/gent-vs-westerlo/3azoz7#5811844",
+        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730",
         "review": {
           "date": "2026-12-21",
           "opponent": "헨트",
-          "source": "https://www.fotmob.com/matches/gent-vs-westerlo/3azoz7#5811844",
-          "summary": "",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730",
+          "summary": "양민혁은 헨트전 선발과 교체 명단에 없었다. 베스테를로는 후반 26분 사이토의 역습 득점으로 3–0까지 앞선 뒤 두 골을 내주고 한 골 차로 이겼다.",
           "rating": null,
           "fotmob": null
         }
@@ -591,9 +580,9 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "양민혁, 헨트와의 홈경기 출전 명단에서 제외",
+          "title": "양민혁은 명단 제외, 베스테를로는 헨트에 3–2 승리",
           "source": "벨기에 프로리그",
-          "url": "https://www.proleague.be/fr/matchs/saison-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730"
+          "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730"
         },
         {
           "date": "2026-12-17",
@@ -621,19 +610,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T03:15:00+09:00",
-          "opponent": "헨트",
-          "venue": "홈",
-          "competition": "벨기에 프로리그",
-          "source": "https://www.kaagent.be/nl/team/first-team/kalender/kaa-gent/2026/2027",
-          "checked": "2026-12-21",
-          "lineup": {
-            "status": "명단 제외",
-            "url": "https://www.proleague.be/fr/matchs/saison-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730"
-          },
-          "broadcast": null
-        },
         {
           "kickoff": "2026-12-27T02:15:00+09:00",
           "opponent": "OH 뢰번",
@@ -941,11 +917,11 @@
       "league": "벨기에 프로리그",
       "season": "2026/27",
       "pos": "DF",
-      "starts": 7,
+      "starts": 8,
       "subs": 1,
       "goals": 1,
       "assists": 0,
-      "minutes": 637,
+      "minutes": 727,
       "checked": "2026-12-21",
       "sources": [
         [
@@ -953,8 +929,8 @@
           "https://www.fotmob.com/players/1232253/lee-han-beom"
         ],
         [
-          "Scorebase 리그 기록",
-          "https://www.scorebase.kr/en/soccer/korea"
+          "벨기에 프로리그 위니옹전",
+          "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
         ]
       ],
       "latest": {
@@ -963,12 +939,12 @@
         "score": "2–2",
         "competition": "벨기에 프로리그",
         "status": "선발 90분",
-        "source": "https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841",
+        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
         "review": {
           "date": "2026-12-21",
           "opponent": "위니옹 생질루아즈",
-          "source": "https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841",
-          "summary": "",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
+          "summary": "중앙 수비수로 선발 복귀한 이한범은 90분을 뛰었다. 클럽 브뤼헤는 1–2로 뒤진 후반 28분 트레솔디가 비르힐리의 패스를 머리로 받아 동점을 만들었다.",
           "rating": 6.9,
           "fotmob": "https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"
         }
@@ -976,7 +952,7 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "이한범, 위니옹 생질루아즈 원정에서 리그 선발 복귀",
+          "title": "이한범, 위니옹 원정서 선발 복귀해 풀타임…클럽 브뤼헤 2–2 무승부",
           "source": "벨기에 프로리그",
           "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
         },
@@ -1000,19 +976,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T02:30:00+09:00",
-          "opponent": "위니옹 생질루아즈",
-          "venue": "원정",
-          "competition": "벨기에 프로리그",
-          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
-          "checked": "2026-12-21",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
-          },
-          "broadcast": null
-        },
         {
           "kickoff": "2026-12-26T21:30:00+09:00",
           "opponent": "스포르팅 샤를루아",
@@ -1224,13 +1187,13 @@
           "opponent": "킬마녹",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/clubs/rangers",
-          "checked": "2026-12-17",
+          "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
+          "checked": "2026-12-21",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
-            "type": "league",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+            "type": "official",
+            "url": "https://www.spotvnow.co.kr/football/"
           }
         },
         {
@@ -1671,15 +1634,15 @@
       "season": "2026/27",
       "pos": "MF",
       "starts": 5,
-      "subs": 1,
+      "subs": 2,
       "goals": 0,
       "assists": 0,
-      "minutes": 351,
+      "minutes": 440,
       "checked": "2026-12-21",
       "sources": [
         [
           "분데스리가 공식 기록",
-          "https://www.bundesliga.com/en/bundesliga/player/jens-castrop"
+          "https://www.bundesliga.com/en/player/jens-castrop/"
         ],
         [
           "FotMob 리그 기록",
@@ -1692,12 +1655,12 @@
         "score": "1–2",
         "competition": "분데스리가",
         "status": "선발 89분",
-        "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
+        "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker",
         "review": {
           "date": "2026-12-21",
           "opponent": "샬케 04",
-          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267",
-          "summary": "",
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker",
+          "summary": "왼쪽 윙백으로 선발 출전한 카스트로프는 1–1이던 후반 추가시간 3분 헤롤트와 교체됐다. 1분 뒤 샬케의 아이한이 코너킥을 머리로 받아 결승골을 넣었다.",
           "rating": 6.5,
           "fotmob": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-schalke-04/3at9ih#5881267"
         }
@@ -1705,9 +1668,9 @@
       "news": [
         {
           "date": "2026-12-21",
-          "title": "카스트로프, 샬케 원정 선발…황희찬과 맞대결",
+          "title": "카스트로프, 샬케전 선발…교체 1분 뒤 묀헨글라트바흐 결승골 허용",
           "source": "분데스리가",
-          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker"
         },
         {
           "date": "2026-12-19",
@@ -1735,23 +1698,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-21T03:30:00+09:00",
-          "opponent": "샬케 04",
-          "venue": "원정",
-          "competition": "분데스리가",
-          "source": "https://products.bundesliga.com/fixtures/export/pdf?league%5B0%5D=1d570dd9-b10b-44de-9f64-8c91e56bf168&matchday%5B0%5D=14&season=b2f90c16-d6ef-40b1-a974-e6b1bf102c2a#page=1",
-          "checked": "2026-12-21",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/lineup"
-          },
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "official",
-            "url": "https://www.youtube.com/watch?v=ErZoNRr7_bA"
-          }
-        },
         {
           "kickoff": "2027-01-10T02:30:00+09:00",
           "opponent": "바이에른 뮌헨",
