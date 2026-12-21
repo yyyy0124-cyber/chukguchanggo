@@ -25,13 +25,17 @@ def needs_update(now, game, row, limit):
     if not same_match(row,game):return True
     return refresh_due(now,game,row,limit)
 
+def backup_limit(row):
+    """Read active matches each minute; keep the five-minute pre-match cadence."""
+    return 1 if row.get('state')=='in' else 5
+
 def check(now, games, data, trigger):
     active=list(window(now,games,data))
     def stale(k,limit):
         return needs_update(now,games[k],data.get(k,{}),limit)
     if not active:return 'closed'
     if trigger in ('backup','standby'):
-        return 'collect' if any(stale(k,5) for k in active) else 'fresh'
+        return 'collect' if any(stale(k,backup_limit(data.get(k,{}))) for k in active) else 'fresh'
     # A scheduled visit normally arrives within five minutes.
     if trigger=='schedule' and not any(stale(k,15) for k in active):return 'fresh'
     return 'watch'
@@ -49,7 +53,8 @@ def main():
     action=check(now,games,data,trigger)
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
     if action=='collect':
-        due={k for k in window(now,games,data) if needs_update(now,games[k],data.get(k,{}),5)}
+        due={k for k in window(now,games,data)
+             if needs_update(now,games[k],data.get(k,{}),backup_limit(data.get(k,{})))}
         run(now,only=due,supplement=supplement)
     if action=='closed' and trigger=='backup':return 3
     # A single scheduled run is not evidence that the next one will arrive.
