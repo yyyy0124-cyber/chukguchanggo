@@ -3,7 +3,7 @@ from collections import Counter,defaultdict
 from datetime import datetime,timedelta,timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit,unquote
+from urllib.parse import urlsplit,unquote,urljoin
 from xml.etree import ElementTree as ET
 import json,re,sys
 
@@ -22,6 +22,7 @@ class Head(HTMLParser):
         self.canon=[]
         self.ads=[]
         self.catalog=[]
+        self.links=set()
         self.article=self.in_article=self.sources=0
         self.h1=self.slots=0
         self.title=''
@@ -39,6 +40,7 @@ class Head(HTMLParser):
         if tag=='a':
             href=a.get('href') or ''
             if 'catalog-row' in a.get('class','').split():self.catalog.append(href)
+            if href:self.links.add(href)
             target=urlsplit(href)
             if self.in_article and target.scheme=='https' and target.hostname and target.hostname!='chukguchanggo.com':
                 self.sources+=1
@@ -102,6 +104,8 @@ def audit():
     check(links and len(links)==len(set(links)),'empty or duplicate RSS','news/feed.xml')
     for link in links:check(link in urls,'RSS outside sitemap',link)
     pages=set()
+    graph={}
+    known=set(urls)
     titles=defaultdict(list)
     desc=defaultdict(list)
     ads=[]
@@ -114,6 +118,10 @@ def audit():
         pages.add(f)
         html=f.read_text()
         h=Head(html)
+        graph[url]={urljoin(url,x).split('#')[0].split('?')[0] for x in h.links}
+        if path=='/competitions/':
+            missing={v for v in known if v.startswith(url) and v!=url and v not in graph[url]}
+            for dest in sorted(missing):check(False,'missing competition link',dest)
         if path=='/mag/':
             expected={urlsplit(u).path for u in urls if urlsplit(u).path.startswith('/mag/') and urlsplit(u).path!='/mag/'}
             check(Counter(h.catalog)==Counter(expected),'magazine missing or repeated link',path)
@@ -156,6 +164,15 @@ def audit():
         if h.slots:review['inline ad'].append(path)
         if path in ('/','/mag/gwangju-seoul-e-2026/','/mag/palace-united-2026/') or url in links:check(h.ads,'publisher missing',path)
         if path.startswith(('/privacy.html','/contact.html','/player-photos/','/live/','/players/compare/','/players/today/','/my/','/tools/my-records/')):check(not h.ads and not h.slots,'ad in utility page',path)
+    # Follow actual HTML anchors, excluding canonical, Open Graph and JSON-LD URLs.
+    reached=set()
+    pending=[BASE+'/']
+    while pending:
+        url=pending.pop()
+        if url in reached:continue
+        reached.add(url)
+        pending.extend(graph.get(url,set()) & known - reached)
+    for url in sorted(known-reached):review['no HTML link path from home'].append(url)
     count=0
     for f in ROOT.rglob('*.html'):
         if f in pages or any(s.startswith(('_','.')) or s=='node_modules' for s in f.relative_to(ROOT).parts):continue

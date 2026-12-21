@@ -84,3 +84,5 @@ html body .hub103 footer a{display:inline-flex;align-items:center;min-height:44p
  html body .hub103 .team103{position:sticky;top:112px;max-height:74vh;overflow:auto}
  html body .hub103 .rank103{padding:10px}
 }
+html body .hub103 .guide110{word-break:keep-all;overflow-wrap:anywhere}
+html body .hub103 .guide110 p{max-width:66ch;line-height:1.75;margin-bottom:12px}

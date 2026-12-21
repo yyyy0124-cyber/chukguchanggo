@@ -653,7 +653,13 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 a .tv-chip[data-type=official]{background:#ccfc74;color:#14391c}
 a .tv-chip[data-type=guide]{background:#ffe7be;color:#694105}
 a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
-</style></head>
+</style><noscript><style>
+#sg-home #lead42,#sg-home #ticker91,#sg-home #hr-news-status,#sg-home .hr-filters,#sg-home #hr-news-list{display:none!important}
+#sg-home .reading110{padding:20px;border:1px solid currentColor;border-radius:14px;line-height:1.7;word-break:keep-all}
+#sg-home .reading110 h2{font-size:1.2rem;margin:0 0 8px}
+#sg-home .reading110 a{display:block;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+</style></noscript>
+</head>
 <body class="cc-site cc-home">
 <!-- Only the warehouse mark (first 30% of the wordmark) has a purple fill. -->
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -704,6 +710,15 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 
       <!-- ════════════ [뷰: 홈] 히어로 + 도구 바로가기 ════════════ -->
       <div data-view="home" id="sg-home">
+        <noscript><section class="reading110">
+          <h2>축구창고 경기 해설</h2>
+          <p>레체와 인테르는 맞대결 전까지 코너킥으로 나란히 6골을 넣었습니다. 정작 두 팀이 만난 날에는 어떤 장면이 승부를 갈랐을까요?</p>
+          <a href="/news/2026-12-18-preview-5749796/">경기 전 · 두 팀 모두 코너킥에서 6골을 넣었다</a>
+          <a href="/news/2026-12-20-review-5749796/">경기 후 · 프로베델의 두 선방 사이에 벌어진 일</a>
+          <a href="/news/#columns-title">축구창고 해설 전체 보기</a>
+          <a href="/competitions/">리그와 컵대회 둘러보기</a>
+          <p>실시간 점수와 일정은 자바스크립트를 켜면 볼 수 있습니다.</p>
+        </section></noscript>
         <section id="ticker91" aria-label="날짜별 주요 경기"><a class="pending96" href="/live/">오늘의 경기 ›</a></section>
         <div id="lead42">
         <section class="press" aria-label="오늘의 축구" aria-busy="true" data-cover="pending">
@@ -768,7 +783,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
           <noscript><p><a href="/news/">날짜별 축구 뉴스에서 최신 소식을 확인하세요 →</a></p></noscript>
         </div>
         <section class="rec52" hidden></section><section id="analysis21" aria-label="축구창고 오리지널">
-          <div class="head21"><h2>축구창고 오리지널</h2><a href="/news/">해설 더 보기 →</a></div>
+          <div class="head21"><h2>축구창고 오리지널</h2><a href="/news/#columns-title">해설 더 보기 →</a></div>
           <div class="read21">
             <a href="/mag/ucl/"><small>해외축구</small><b>챔피언스리그, 몇 위까지 16강에 직행할까?</b></a>
             <a href="/mag/kleague/"><small>국내축구</small><b>K리그 첫 직관, 예매부터 입장까지</b></a>

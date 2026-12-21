@@ -45,15 +45,6 @@
  const sections=[['국내·해외 리그',[...big,'9080','9116','130','223']],['유럽 클럽 대항전',['42','73']],['컵대회',window.ccCupBook.ids]]
  const line=(left,right)=>div('row103',el('span',left),el('strong',right))
  const go=id=>'/competitions/'+id+'/'
- function directory(){
-  root.replaceChildren()
-  for(const [label,ids] of sections){
-   const group=div('tiles103')
-   for(const id of ids)group.append(link(go(id),names[id],window.ccCupBook.ids.includes(id)?'대진표 · 역대 우승':'순위 · 남은 경기'))
-   root.append(card(label,group))
-  }
-  root.append(card('국가대표 대회',link(go('groups'),'조별리그 경우의 수 계산'),div('tiles103',...['wc','asian','euro'].map((id,i)=>link('/tools/'+id+'-winner/',['월드컵','아시안컵','유로 대회'][i]+' 역대 우승팀')))))
- }
  function groups(){
   const names=['대한민국','B팀','C팀','D팀']
   const fields=div('four103'),matches=div('pairs103'),out=div('scenario103')
@@ -250,7 +241,7 @@
   setInterval(()=>{if(!document.hidden)paint()},30000)
  }
  async function start(){
-  try{await ({directory,groups,cup,league})[mode]()}
+  try{await ({groups,cup,league})[mode]()}
   catch{root.replaceChildren(note('대회 자료를 불러오지 못했어요.'),button('다시 불러오기',()=>location.reload()),link('/live/','경기 일정 보기'))}
  }
  start()
