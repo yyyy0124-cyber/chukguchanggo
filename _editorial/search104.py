@@ -27,6 +27,7 @@ def build(current,archive,careers):
     clubs=read('records/analysis102/clubs.json')
     playerclubs=defaultdict(list)
     routes={}
+    answers={'players':{},'clubs':{},'duels':{},'matches':{}}
     def emit(path,title,desc,body):
         if page(path,title,desc,body):changed.add(path)
     def schedule(s):return '/records/schedule/'+s+'/'
@@ -38,6 +39,16 @@ def build(current,archive,careers):
     for key,p in players.items():
         if not p['games']:continue
         name=p['name']
+        g=p['games'][0]
+        form={}
+        for count in (5,10):
+            games=p['games'][:count]
+            played=[v for v in games if v['status'] in ('선발','교체','출전')]
+            totals=[sum(v[k] for v in played) if all(type(v.get(k))==int for v in played) else None
+                    for k in ('minutes','goals','assists')]
+            form[count]=[len(games),len(played),*totals]
+        answers['players'][key]=[name,p['club'],{k:g.get(k) for k in
+            ('date','opponent','status','minutes','goals','assists','rating')},form]
         team=teams.get(str(feed['players'].get(key)))
         if team:playerclubs[team].append(key)
         rows=careers[key]['rows']
@@ -129,6 +140,7 @@ def build(current,archive,careers):
         a,b=k.split('--')
         title=names[a]+' vs '+names[b]+' 상대 전적'
         games=sorted(matches.items(),reverse=True)[:10]
+        answers['duels'][k]=games[0]
         body=head('맞대결 기록',title,'확인된 최근 '+str(len(games))+'경기 · 승부차기 제외')
         for t,mid,label in sorted(future[k])[:1]:body+=card(fixture(mid),label,t.replace('T',' ')+' 한국시간 · 경기 일정')
         wins=draw=0
@@ -147,6 +159,8 @@ def build(current,archive,careers):
     for s in sorted(names,key=lambda k:names[k]):
         games=dates[s]
         name=names[s]
+        last=next((g for g in reversed(games) if result(g[-1])),None)
+        answers['clubs'][s]=[name,[last[0],last[3],last[-1]] if last else None]
         info=next(v for v in clubs.values() if v['slug']==s)
         title=name+' 경기 일정과 결과'
         body=head(info['league']+(' · '+str(info['season']) if info['season'] else ''),title,'한국시간 기준 · 경기 시간은 대회 사정에 따라 바뀔 수 있습니다.')
@@ -166,5 +180,10 @@ def build(current,archive,careers):
         emit(schedule(s),title+' · '+info['league'],f'{name}의 경기 일정을 한국시간으로 확인하세요. 대회별 킥오프 시간, 최근 경기 결과와 상대 팀 기록을 모았습니다.',body)
         directory+=card(schedule(s),name,info['league'])
     if not fixtures:raise ValueError('No calendar data')
+    # Use the same finalized rows and identities as the linked record pages.
+    for mid,(t,title,league,people) in sorted(archive.items(),key=lambda x:x[1][0],reverse=True):
+        answers['matches'][mid]=[t,title,league,match_teams.get(mid,[]),people]
+        if len(answers['matches'])>=350:break
+    write('records/finder105.json',compact(answers)+'\n')
     write('records/lookup104.json',compact({'duels':list(all_pairs),'teams':names,'players':{k:v[0] for k,v in routes.items()},'matches':match_teams})+'\n')
     return changed,directory+'</div></section>'

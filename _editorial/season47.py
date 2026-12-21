@@ -81,17 +81,11 @@ def league(k,teams,fetch,readstats,old):
         print('::warning::Retained previous leaders',k,str(exc)[:90])
         return calendar,None
 
-def career(pid,team,fetch):
+def career(pid,team,fetch,prior=None):
     d=fetch('/players/'+pid,'p'+pid)['data']
     if str(d['id'])!=pid or str(d['primaryTeam']['teamId'])!=str(team):raise ValueError('player mismatch')
     rows=[]
-    # Previously verified European and North American clubs of the current registry.
-    clubs={2054260,10188,9987,9925,9773,10235,8687,8638,8683,10189,8602,178475,10194,
-           9788,8165,94943,8459,130394,8548,7732,494050,1784557,8658,8271,8262,
-           8406,8350,9937,8149,10269,8358,8264,10214,10011,8342,8113,8295,9830,
-           10251,9800,9906,9847,8661,10267,10001,8669,8462,10172,158085,9904,
-           8196,1346404,1427963,207242,9956,9991,9905,9977,8150,10003,4678,9850,
-           9827,867280,8586,9823,9875,8695}
+    from season106 import CLUB_IDS as clubs,collect
     for row in d['careerHistory']['careerItems']['senior']['seasonEntries'][:8]:
         if row['teamId'] not in clubs:continue
         rows.append([row['seasonName'],row['team']]+[int(row[x]) if str(row.get(x)).isdigit() else None for x in ('appearances','goals','assists')])
@@ -107,8 +101,12 @@ def career(pid,team,fetch):
           all(isinstance(v.get(k),int) and v[k]>=0 for k in ('minutesPlayed','goals','assists'))][:5]
     # Today's live fixtures must first go through the verified player result feed.
     history=[g for g in recent_form(d,int(team),12)['games'] if g['date']<TODAY][:10]
+    try:ledger=collect(d,team,prior)
+    except (KeyError,ValueError,TypeError,IndexError) as e:
+        print('::warning::Retained prior match history',pid,str(e)[:70])
+        ledger=None
     return dict(day=TODAY,id=pid,rows=rows,form=form,moves=sorted(moves,reverse=True)[:6],
-                history=dict(id=pid,team=str(team),games=history))
+                history=dict(id=pid,team=str(team),games=history),ledger=ledger)
 
 def run(fetch=page,readstats=stats):
     ROOT.mkdir(exist_ok=True,parents=True)
@@ -121,6 +119,9 @@ def run(fetch=page,readstats=stats):
     extra={str(p['id']):(str(p['id']),p['profile']['team']) for p in read('players/atlas/pool.json')['players'] if p.get('kr')}
     if len(registered)!=21 or len(extra)!=11:raise ValueError('review roster')
     registered.update(extra)
+    import season106
+    ledger=read(season106.FILE) if season106.FILE.exists() else {}
+    ledger={k:v for k,v in ledger.items() if k in registered and v['id']==str(registered[k][0])}
     history_path=ROOT/'form99.json'
     history=read(history_path) if history_path.exists() else {}
     history={k:v for k,v in history.items() if k in registered and (v['id'],v['team'])==tuple(map(str,registered[k]))}
@@ -128,7 +129,8 @@ def run(fetch=page,readstats=stats):
     with futures.ThreadPoolExecutor(4) as pool:
         jobs={k:pool.submit(league,k,teams,fetch,readstats,cal.get(k,{})) for k,teams in groups.items()
               if any(obj.get(k,{}).get('day')!=TODAY for obj in (cal,rank))}
-        jobs.update({k:pool.submit(career,*v,fetch) for k,v in registered.items() if people.get(k,{}).get('day')!=TODAY or k not in history})
+        jobs.update({k:pool.submit(career,*v,fetch,ledger.get(k)) for k,v in registered.items()
+                     if people.get(k,{}).get('day')!=TODAY or k not in history or ledger.get(k,{}).get("day")!=TODAY or ledger.get(k,{}).get("team")!=str(v[1])})
         for k,job in jobs.items():
             try:
                 if k in groups:
@@ -136,12 +138,16 @@ def run(fetch=page,readstats=stats):
                     if board:rank[k]=board
                 else:
                     person=job.result()
+                    snapshot=person.pop('ledger')
+                    if snapshot:ledger[k]=snapshot
                     latest=person.pop('history')
                     if latest['games']:history[k]=latest
                     people[k]=person
             except Exception as exc:print('::warning::Retained season data',k,str(exc)[:90])
     for path,doc in zip(paths+[history_path],[cal,rank,people,dict(sorted(history.items()))]):
         if doc and (not path.exists() or read(path)!=doc):path.write_text(compact(doc)+'\n')
+    try:season106.save(ledger)
+    except Exception as exc:print('::warning::Retained player match ledger',str(exc)[:100])
     try:
         from highlights52 import weekly
         weekly(ROOT,TODAY,CODES,compact)

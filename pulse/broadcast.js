@@ -51,20 +51,41 @@
   return old[5]===row[5]&&(old[0]!==row[0]||old[1]!==row[1]||old[2]!==row[2]||
    !!(old[6]&&row[6]&&old[6]!==row[6]))
  }
+
+ function airtime(rules,id,row){
+  const v=rules.airtimes?.[id]
+  return row&&v&&v[0]===row[0]&&v[1]===row[5]&&v[2]===row[2]&&stamp(v[3])&&v[3].length===16?v[3]:row?.[0]
+ }
+ function transition(old,row,from=old[0],to=row[0]){
+  return [row[0],row[5],row[4],row[1],row[2],old[0],old[1],old[2],old[6]||'',from,to]
+ }
+ const prettyTime=t=>t.slice(5,10).replace('-','/')+' '+t.slice(11)
+ function notice(change,access){
+  if(!stamp(change?.[5])||!Object.hasOwn(providers,change[7]))return '편성 변경'
+  const [t,,checked,type,id,prior,status,provider,oldAccess,from,to]=change
+  const notes=[]
+  if(status==='guide')notes.push('예상 → 중계 확정')
+  if(status==='withdrawn')notes.push('중계 재편성')
+  if(t!==prior)notes.push('킥오프 '+prettyTime(prior)+' → '+prettyTime(t))
+  if(provider!==id)notes.push(providers[provider][0]+' → '+providers[id][0])
+  if(stamp(from)&&stamp(to)&&from!==to&&(from!==prior||to!==t))notes.push('방송 시작 '+prettyTime(from)+' → '+prettyTime(to))
+  if((oldAccess||'')!==(access||''))notes.push(access==='free'?'무료 시청 확정':access==='paid'?'유료 시청으로 변경':'시청 조건 확인 필요')
+  return notes.join(' · ')||'편성 변경'
+ }
  function track(data,rules,history){
   const changes={...rules.changes}
   for(const [id,row] of Object.entries(rules.matches||{})){
    const game=data.events[id]
    if(!game||game[4]||game[0]!==row?.[0]||game[5]!==row[5]||!stamp(row[4])||
       !['official','withdrawn'].includes(row[1])||!evidence('official',row[2],row[3],row[4]))continue
-   const previous=history.get(id)
+   const previous=history.get(id),start=airtime(rules,id,row)
    if(previous&&previous.row[5]===row[5]){
     if(previous.row[4]>row[4])continue
-    if(previous.row[4]<row[4]&&changed(previous.row,row)){
-     changes[id]=[row[0],row[5],row[4],row[1],row[2]]
+    if(previous.row[4]<row[4]&&(changed(previous.row,row)||previous.start!==start)){
+     changes[id]=transition(previous.row,row,previous.start,start)
     }else if(!changes[id]&&previous.change)changes[id]=previous.change
    }
-   history.set(id,{row,change:changes[id]})
+   history.set(id,{row,start,change:changes[id]})
   }
   for(const id of history.keys())if(!data.events[id])history.delete(id)
   return {...rules,changes}
@@ -106,8 +127,11 @@
     const ev=evidence(fixture[1],fixture[2],fixture[3],fixture[4]||rules.checked)
     if(ev?.type==='official'){
      if(['free','paid'].includes(fixture[6]))ev.access=fixture[6]
+     ev.airtime=airtime(rules,id,fixture)
      const change=rules.changes?.[id]
-     if(change?.[0]===t&&change[1]===title&&stamp(change[2])&&change[2]<=ev.checked&&change[3]===ev.type&&change[4]===ev.id)ev.changed=change[2]
+     if(change?.[0]===t&&change[1]===title&&stamp(change[2])&&change[2]<=ev.checked&&change[3]===ev.type&&change[4]===ev.id){
+      ev.changed=change[2];ev.notice=notice(change,ev.access)
+     }
     }
     take(ev)
    }
@@ -135,6 +159,10 @@
    const match=filters.type==='free'?info.access==='free':filters.type==='changed'?info.changed:
     filters.type==='withdrawn'?info.withdrawn:!info.withdrawn&&filters.type===info.type
    if(filters.provider&&filters.provider!==info.id||filters.type&&!match)continue
+   if(filters.player){
+    const team=data.players[filters.player]
+    if(!team||team!==a&&team!==b)continue
+   }
    if(filters.mine&&!filters.clubs.has(a)&&!filters.clubs.has(b)&&!filters.leagues.includes(code))continue
    result.push({id,t,title,url,time,info,league:data.leagues[code]||code})
   }
@@ -163,7 +191,7 @@
   if(hits.length===1)return hits[0]
  }
 
- const api={providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
+ const api={airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const pending=new Map()
  async function request(path){
@@ -196,7 +224,8 @@
   }
   const [rules,regular,extra]=await Promise.all([json('/watch/listings.json').catch(()=>null),players('overseas').catch(()=>[]),players('coverage').catch(()=>[])])
   const listings=rules&&!rules.saved&&!data.saved?track(data,rules,history):rules||{}
-  return {guide:compile(data,listings,[...regular,...extra]),saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
+  const people=[...regular,...extra].filter(p=>data.players[p.id]).map(p=>({id:String(p.id),name:p.name}))
+  return {people,guide:compile(data,listings,[...regular,...extra]),saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
  }
  function title(pair){
   return pair.split(' vs ').map(n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC',PSV:'PSV 에인트호번','Düzyurtspor':'뒤쥐르트스포르'})[n]||window.ccKo44?.(n)||n).join(' vs ')

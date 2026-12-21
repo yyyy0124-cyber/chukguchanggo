@@ -48,6 +48,10 @@ def check(group,load):
         old,new=load('records/archive.json')
         require(new and old.keys()<=new.keys(),'Lost match records')
         index=json.loads(Path('records/lookup104.json').read_text(encoding='utf8'))
+        answers=json.loads(Path('records/finder105.json').read_text(encoding='utf8'))
+        for section,source in [('players','players'),('clubs','teams'),('duels','duels')]:
+            require(set(answers[section])==set(index[source]),'Incomplete search index')
+        require(answers['matches'] and set(answers['matches'])<=new.keys(),'Missing archive links')
         for group,key in [('schedule','teams'),('appearances','players'),('duels','duels')]:
             require(index[key] and all((Path('records')/group/k/'index.html').is_file() for k in index[key]),'Incomplete record pages')
     else:raise ValueError('Unknown batch')

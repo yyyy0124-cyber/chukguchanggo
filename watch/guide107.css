@@ -1,0 +1,31 @@
+#tv .quick107{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+#tv .quick107 button{font-size:13px;min-height:44px;background:var(--cc-bg);border:1px solid var(--cc-line)}
+#tv .quick107 button[aria-pressed=true]{background:var(--cc-mast,#093b34);color:var(--cc-gold,#ffc722)}
+#tv .quick107 select{flex:1 1 155px;min-width:0;max-width:100%}
+#tv .tv-body .notice107,#plan .cal-match .notice107{display:block;background:var(--cc-soft);color:var(--cc-key);padding:7px 10px;border-radius:8px;margin-block:6px;font-size:13px;font-weight:700}
+#plan .cal-match .sleep-btn107{display:block;min-height:44px;border-radius:9px;background:var(--cc-soft);color:var(--cc-key);border:0;padding:8px 12px;font-size:14px;cursor:pointer;margin-top:6px}
+#tv .tv-body .favorite107,#plan .cal-match .favorite107{color:var(--cc-key);font-weight:750;display:block;font-size:13px}
+#tv .tv-body a.favorite107{display:inline-flex;align-items:center;min-height:44px}
+dialog.sleep107{box-sizing:border-box;max-height:90dvh;width:min(420px,94vw);max-width:94vw;padding:22px;margin:auto;border-radius:20px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);font:15px/1.5 var(--cc-font);word-break:keep-all;letter-spacing:-.035em}
+dialog.sleep107::backdrop{background:#001f1ec4}
+.sleep107 header,.sleep107 div,.sleep107 output{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}
+.sleep107 h2{font-size:21px;letter-spacing:-.05em;margin:0}
+.sleep107 :is(button,select){display:block;min-height:44px;background:var(--cc-bg);color:var(--cc-fg);font:inherit;font-weight:650;border:1px solid var(--cc-line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.sleep107 p,.sleep107 small,.sleep107 label{color:var(--cc-sub);font-size:14px;margin:5px 0 14px}
+.sleep107 label{margin:0;min-width:0;flex:1}
+.sleep107 select{margin-top:5px;width:100%;background:var(--cc-card)}
+.sleep107 output{border-radius:12px;background:var(--cc-soft);color:var(--cc-key);padding:16px 6px;text-align:center}
+.sleep107 output span{flex:1;font-weight:700}
+.sleep107 strong{display:block;margin-top:4px;font-size:clamp(16px,4.5vw,21px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.sleep107 button.save107{background:#075743;color:white;width:100%;margin-bottom:12px}
+.sleep107 button:disabled{opacity:.5}
+@media(max-width:560px){
+ #tv .broadcast-actions:has(.sleep-btn107) time{flex-basis:100%;margin-bottom:3px}
+ #tv .broadcast-actions:has(.sleep-btn107) button{flex:auto;justify-content:center;min-height:44px;padding-inline:6px}
+}
+@media(max-width:520px){
+ #tv .quick107 select{flex-basis:100%}
+ #tv .quick107 button{flex:1;padding-inline:3px}
+ dialog.sleep107{padding:16px}
+ .sleep107 select{padding-inline:4px}
+}

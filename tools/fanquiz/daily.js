@@ -69,11 +69,18 @@ function read(d){
  let v;try{v=JSON.parse(localStorage.getItem(key))}catch{blocked=true}
  const valid=v&&Number.isInteger(v.day)&&v.day<=d&&Array.isArray(v.answers)&&v.answers.length<=5&&v.answers.every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Number.isInteger(v.before)&&v.before>=0&&v.before<=100000&&typeof v.finished==='boolean'&&(!v.finished||v.answers.length===5);
  if(valid&&v.day===d)return v;
- return {day:d,before:valid&&v.day===d-1&&v.finished?v.before+1:0,answers:[],finished:false};
+ const history108={};
+ if(valid)for(const [n,score] of Object.entries(v.history108||{})){
+  if(+n>=d-13&&+n<d&&Number.isInteger(score)&&score>=0&&score<=5)history108[n]=score
+ }
+ return {day:d,history108,before:valid&&v.day===d-1&&v.finished?v.before+1:0,answers:[],finished:false};
 }
 function save(){
  if(practice)return;
- try{localStorage.setItem(key,JSON.stringify(record))}catch{blocked=true}
+ if(record.finished){
+  record.history108={...record.history108,[day]:answers.filter((n,i)=>deck[i].options[n]===deck[i].correct).length}
+ }
+ try{localStorage.setItem(key,JSON.stringify(record));document.dispatchEvent(new Event('cc-activity108'))}catch{blocked=true}
 }
 function load(mode=false){
  day=today();practice=mode;
@@ -170,7 +177,7 @@ $('switch').onclick=()=>{load(!practice);$('card').scrollIntoView({block:'start'
 $('again').onclick=()=>{load(true);$('card').scrollIntoView({block:'start'})};
 $('clear').onclick=()=>{
  if(!confirm('이 브라우저에서 오늘의 답과 연속 기록을 모두 지울까요?'))return;
- try{localStorage.removeItem(key);record=null;load()}catch{$('saved').textContent='기록을 지우지 못했어요. 브라우저의 사이트 데이터 설정을 확인하세요.'}
+ try{localStorage.removeItem(key);record=null;load();document.dispatchEvent(new Event('cc-activity108'))}catch{$('saved').textContent='기록을 지우지 못했어요. 브라우저의 사이트 데이터 설정을 확인하세요.'}
 };
 const roll=()=>{if(!practice&&day!==today())load()};
 document.addEventListener('visibilitychange',roll);window.addEventListener('pageshow',roll);setInterval(roll,30000);

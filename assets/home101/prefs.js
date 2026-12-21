@@ -559,7 +559,7 @@
         if (action === 'clear' || !state.enabled) {
           try { localStorage.removeItem('cc.brief103') } catch {}
           document.dispatchEvent(new Event('cc-brief-reset'))
-          try { localStorage.removeItem('cc.news.read');localStorage.removeItem('cc.social.v1');localStorage.removeItem('cc.searchRecent.v1');localStorage.removeItem('cc.visitDay40') } catch {}
+          try { localStorage.removeItem('cc.news.read');localStorage.removeItem('cc.social.v1');localStorage.removeItem('cc.searchRecent.v1');localStorage.removeItem('cc.searchPlayers.v1');localStorage.removeItem('cc.visitDay40') } catch {}
         }
         refresh()
         return true

@@ -138,6 +138,8 @@
     go.className='broadcast-go';top.append(go)
    }
    box.append(top)
+   if(!warning&&info.notice)note(info.notice)
+   if(!warning&&info.airtime&&info.airtime!==t)note('방송 시작 '+info.airtime.slice(5).replace('T',' '))
    const refs=node('div',null,'broadcast-row')
    if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.source))
    refs.append(link('이날의 중계 →','/watch/?date='+t.slice(0,10)))

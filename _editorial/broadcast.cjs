@@ -30,10 +30,10 @@ function merge(data,rules,batch,now){
   if(old&&old[5]===row[5]){
    assert(row[4]>=old[4],'Older check '+id)
    assert(row[1]!=='guide'||old[1]==='guide','Cannot downgrade official evidence '+id)
-   if(old[1]!=='guide'){
+   if(old[1]!=='guide'||row[1]==='official'){
     if(tv.changed(old,row)){
      assert(row[4]>old[4],'Conflicting check '+id)
-     changes[id]=[row[0],row[5],row[4],row[1],row[2]]
+     changes[id]=tv.transition(old,row,tv.airtime(rules,id,old))
     }
    }
   }else{
@@ -72,8 +72,9 @@ function serialize(rules){
  const rows=Object.entries(rules.matches).sort((a,b)=>a[1][0].localeCompare(b[1][0])||a[0].localeCompare(b[0]))
  const comps=rules.competitions.map(x=>JSON.stringify(x)).join(',\n  ')
  const games=rows.map(([id,row])=>JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n  ')
+ const airtimes=rules.airtimes?',\n "airtimes":'+JSON.stringify(rules.airtimes):''
  const changes=rules.changes?',\n "changes":'+JSON.stringify(rules.changes):''
- return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+'\n}\n'
+ return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+airtimes+'\n}\n'
 }
 if(require.main===module){
  const file=require.resolve('../watch/listings.json'),rules=require(file)

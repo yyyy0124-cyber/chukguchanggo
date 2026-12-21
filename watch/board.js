@@ -27,12 +27,25 @@
   for(const id of [...read('Players'),...read('Atlas')])if(data.players[id])clubs.add(data.players[id])
   return {clubs,leagues:read('Leagues')}
  }
- let data,guide,view='today',busy=false,last=0
+ let people=[],savedPlayers=[],player='',data,guide,view='today',busy=false,last=0
  const picker=get('picker'),provider=get('provider'),status=get('status'),mine=get('mine'),out=get('results')
+ const person=get('player')
+ function fillPeople(){
+  const fav=new Set([...read('Players'),...read('Atlas')].map(String))
+  const choices=people.slice().sort((a,b)=>Number(fav.has(b.id))-Number(fav.has(a.id))||a.name.localeCompare(b.name,'ko'))
+  if(player&&!choices.some(p=>p.id===player)&&data.players[player])choices.push({id:player,name:'선택한 선수'})
+  if(!Object.hasOwn(data.players,player))player=''
+  savedPlayers=choices.filter(p=>fav.has(p.id))
+  const options=[new Option('선수별 중계','')]
+  for(const p of choices)options.push(new Option((fav.has(p.id)?'★ ':'')+p.name,p.id))
+  person.replaceChildren(...options)
+  person.value=player
+ }
  const tabs=root.querySelectorAll('[data-time]')
  for(const [key,[label]] of Object.entries(api.providers))provider.add(new Option(label,key))
  function restore(){
   const q=new URLSearchParams(location.search)
+  player=q.get('player')||''
   view=api.valid(q.get('date'))?'date':['week','night'].includes(q.get('view'))?q.get('view'):'today'
   picker.value=view==='date'?q.get('date'):api.date(Date.now())
   provider.value=Object.hasOwn(api.providers,q.get('platform'))?q.get('platform'):''
@@ -44,7 +57,7 @@
   view=mode
   if(view!=='date')picker.value=api.date(Date.now())
   const url=new URL(location.href)
-  for(const [key,v] of Object.entries({view:['night','week'].includes(view)?view:'',date:view==='date'?picker.value:'',platform:provider.value,status:status.value,mine:mine.matches('[aria-pressed=true]')?'1':''})){
+  for(const [key,v] of Object.entries({player,view:['night','week'].includes(view)?view:'',date:view==='date'?picker.value:'',platform:provider.value,status:status.value,mine:mine.matches('[aria-pressed=true]')?'1':''})){
    if(v)url.searchParams.set(key,v)
    else url.searchParams.delete(key)
   }
@@ -53,10 +66,19 @@
  }
  for(const button of tabs)button.onclick=()=>change(button.dataset.time)
  provider.onchange=status.onchange=()=>change()
+ person.onchange=()=>{
+  player=person.value
+  if(player)mine.setAttribute('aria-pressed','false')
+  change(player&&view==='today'?'week':view)
+ }
+ for(const key of ['free','changed'])get(key).onclick=()=>{
+  status.value=status.value===key?'':key
+  change()
+ }
  mine.onclick=()=>{mine.setAttribute('aria-pressed',String(!mine.matches('[aria-pressed=true]')));change()}
  picker.onchange=()=>change(api.valid(picker.value)?'date':'today')
  function reset(mode='today',type=''){
-  provider.value='';status.value=type;mine.setAttribute('aria-pressed','false');change(mode)
+  player='';provider.value='';status.value=type;mine.setAttribute('aria-pressed','false');change(mode)
  }
  get('reset').onclick=()=>reset()
  // Some overseas fixtures have a player calendar key instead of a match ID.
@@ -125,6 +147,11 @@
   line.append(el('span','tv-tag',api.description(info,true)))
   if(info.name)line.append(el('b','',info.name))
   body.append(line)
+  const marked=savedPlayers.filter(p=>
+    data.events[game.id].slice(1,3).includes(data.players[p.id]))
+  if(marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
+  if(info.notice)body.append(el('small','notice107',info.notice))
+  if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
   if(info.source){
    const proof=link(info.source,api.proof(info)+' ↗','tv-proof')
    proof.setAttribute('aria-label',title+' '+api.description(info)+' 출처 '+api.proof(info))
@@ -136,7 +163,12 @@
    go.setAttribute('aria-label',title+' · '+info.name+' 열기')
    row.append(go)
   }
-  if(window.ccMatchTV)row.append(window.ccMatchTV.actions(game))
+  if(window.ccMatchTV){
+   const actions=window.ccMatchTV.actions(game)
+   const sleep=window.ccRest107?.button(game)
+   if(sleep)actions.insertBefore(sleep,actions.querySelector('.broadcast-msg'))
+   row.append(actions)
+  }
   return row
  }
  function render(){
@@ -151,8 +183,14 @@
   get('when').textContent=view==='night'?start+' 18시 ~ '+end+' 10시':view==='week'?start+' ~ '+end:start
   root.querySelector('.tv-nav a[href^="/my/"]').href=view==='date'?'/my/?date='+picker.value:'/my/'
   if(!guide)return
-  const f={...favorites(),view,day:picker.value,provider:provider.value,type:status.value,mine:isMine}
+  fillPeople()
+  const f={...favorites(),player,view,day:picker.value,provider:provider.value,type:status.value,mine:isMine}
   const games=api.select(data,guide,f,now)
+  for(const [key,title] of [['free','무료 중계'],['changed','편성 변경']]){
+   const b=get(key)
+   b.setAttribute('aria-pressed',String(status.value===key))
+   b.textContent=title+' '+api.select(data,guide,{...f,type:key},now).length
+  }
   const n=type=>games.filter(g=>(g.info.withdrawn?'withdrawn':g.info.type)===type).length
   get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 미확인 '+n('unknown')+(n('withdrawn')?' · 편성 취소 '+n('withdrawn'):'')
   const list=document.createDocumentFragment()
@@ -160,14 +198,19 @@
    const empty=el('div','tv-empty')
    if(isMine&&!f.clubs.size&&!f.leagues.length){
     empty.append(el('p','','관심 선수·구단·대회를 고르면 여기에 모아 볼 수 있어요.'),link('/?favorites=1','관심 설정 →','tv-go'))
-   }else empty.append(el('p','','이 조건에 맞는 중계 일정이 없어요.'),action('7일 전체 보기',()=>reset('week')))
+   }else{
+    const note=f.type==='free'?'선택한 기간에 무료 시청이 확인된 경기가 없어요.':f.type==='changed'?'선택한 기간에 변경된 편성이 없어요.':'이 조건에 맞는 중계 일정이 없어요.'
+    empty.append(el('p','',note))
+    if(view!=='week'&&(f.type||player))empty.append(action('이 조건으로 7일 보기',()=>change('week')))
+    empty.append(action('7일 전체 보기',()=>reset('week')))
+   }
    if(f.provider){
     const [name,target]=api.providers[f.provider]
     empty.append(link(target,name+' 공식 사이트 ↗','tv-go'))
    }
    list.append(empty)
   }
-  if(!games.some(g=>g.info.type==='official'&&g.time>=now)&&view!=='week'&&view!=='date'){
+  if(!f.type&&!games.some(g=>g.info.type==='official'&&g.time>=now)&&view!=='week'&&view!=='date'){
    const next=api.select(data,guide,{...f,view:'week',type:'official'},now).find(g=>g.time>=now)
    if(next)list.append(action('다음 확정 중계 · '+pretty(next.t)+' '+next.t.slice(11)+'  →',()=>{status.value='official';change('week')}))
   }
@@ -206,7 +249,8 @@
     const id=open.dataset.match
     if(data?.events[id]?.[0]!==fresh.events[id]?.[0]||JSON.stringify(guide?.get(id))!==JSON.stringify(result.guide.get(id)))open.close?.()
    }
-   data=fresh;guide=result.guide
+   data=fresh;guide=result.guide;people=result.people
+   window.ccRest107?.check(fresh)
    window.ccKickoff?.apply(data)
    window.ccKickoff?.tick()
    get('warn').replaceChildren()

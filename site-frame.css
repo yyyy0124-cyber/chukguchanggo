@@ -184,6 +184,13 @@ html body.cc-site #cc-head #gs-out .finder-recent30 button:first-child{flex:1;co
 html body.cc-site #cc-head #gs-out .finder-recent30 button:last-child{font-size:20px}
 html body.cc-site #cc-head #gs-out .finder-recent30 button:hover{background:var(--cc-soft)}
 html body.cc-site #cc-head #gs-out .discovery-result{background:transparent}
+html body.cc-site #cc-head #gs-out .answer105{background:var(--cc-soft);border-radius:12px;margin-block:6px}
+html body.cc-site #cc-head #gs-out .answer105 .finder30{background:var(--cc-card);color:var(--cc-key)}
+html body.cc-site #cc-head #gs-out .detail105{display:block;margin-top:4px;font:600 13px/1.6 var(--cc-font);color:var(--cc-fg);font-variant-numeric:tabular-nums}
+html body.cc-site #cc-head #gs-out .correct105{display:block;color:var(--cc-key);font-size:13px;margin-bottom:3px}
+html body.cc-site #cc-head #gs-out .frequent105{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px 12px;border-bottom:1px solid var(--cc-line)}
+html body.cc-site #cc-head #gs-out .frequent105 span{flex-basis:100%;font-size:13px;font-weight:700;color:var(--cc-sub)}
+html body.cc-site #cc-head #gs-out :is(.frequent105,.finder-head30,.finder-recent30) button{min-height:44px;min-width:44px}
 html[data-theme=dark] body.cc-site.cc-tools footer .shell p{color:var(--cc-sub)}
 
 html body.cc-site #cc-head #gs-out .search-crest32{display:grid;place-items:center;width:42px;height:42px;flex:none}
@@ -369,10 +376,10 @@ html body.cc-site #cc-head #gs-out a.retry62::after{content:"";width:7px;height:
  html body.cc-site #sg-bottomnav a[data-return63] .glyph42:not(.return63){display:none}
 }
 @media(max-width:600px){
- html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))){
+ html body.cc-site .cc-related:is(:has(a:nth-child(7)):not(:has(a:nth-child(8))),:has(a[href="/players/season/"])){
    box-sizing:border-box;display:flex;flex-wrap:wrap;gap:2px;padding:4px;scroll-snap-type:none
  }
- html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))) a{
+ html body.cc-site .cc-related:is(:has(a:nth-child(7)):not(:has(a:nth-child(8))),:has(a[href="/players/season/"])) a{
    flex:1 1 22%;justify-content:center;white-space:nowrap;font-size:13px;letter-spacing:-.04em
  }
  html body.cc-site .cc-related:has(a:nth-child(7)):not(:has(a:nth-child(8))) a:nth-child(-n+3){flex-basis:30%}
@@ -610,7 +617,7 @@ html body.cc-site nav#sg-bottomnav a:is(.on,[aria-current]):before{content:"";po
 @media(max-width:960px){
  html body.cc-site #cc-head .mast91 #gs-wrap:focus-within .close91{
   display:grid;position:absolute;place-items:center;right:0;top:-1px;padding:0;min-height:44px;width:44px;cursor:pointer;
-  font:400 24px/1 var(--cc-font);background:transparent;border:none;color:white
+  font:700 13px/1 var(--cc-font);background:transparent;border:none;color:white
  }
  html body.cc-site #cc-head .mast91 #gs-wrap{width:44px!important}
  html body.cc-site #cc-head .mast91 #gs-wrap:not(:focus-within) #gsearch{padding:0!important;cursor:pointer;color:transparent!important;background:none!important}
@@ -661,4 +668,8 @@ html body.cc-site nav#sg-bottomnav a[data-nav]:focus-visible{outline-color:var(-
 
 .related104{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;width:min(100%,820px);box-sizing:border-box;margin:18px auto;padding:14px 18px;color:var(--cc-fg);background:var(--cc-card);border:1px solid var(--cc-line);border-radius:15px;font:700 15px/1.5 var(--cc-font);word-break:keep-all}
 .related104 strong{flex-basis:100%}
+.related104 .latest108{width:100%;display:grid;gap:5px}
+.related104 .latest108:empty{display:none}
+.related104 .latest108 a{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap;background:var(--cc-soft);padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.related104 .latest108 a span{color:var(--cc-fg)}
 .related104 a{display:inline-flex;align-items:center;min-height:44px;color:var(--cc-key)}

@@ -1,0 +1,42 @@
+name: Official football schedules
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: official-broadcast-listings
+  cancel-in-progress: false
+jobs:
+  listings:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          sparse-checkout: |
+            _editorial
+            pulse
+            teams/data41/subscriptions
+            watch
+            tests
+      - run: node --test tests/broadcast.test.cjs tests/broadcast107.test.cjs
+      - name: Check official listings against the current fixture list
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            node _editorial/broadcast107.cjs --apply
+            git add -- watch/listings.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Verify official match broadcasts'
+            if git push origin HEAD:main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+          done

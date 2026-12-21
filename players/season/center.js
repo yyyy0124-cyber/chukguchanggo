@@ -1,0 +1,265 @@
+(() => {
+ 'use strict'
+ const root=document.getElementById('center')
+ const views={rank:'시즌 순위',player:'선수 기록',form:'경기력 변화',xi:'베스트 11'}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ const link=params=>'?'+new URLSearchParams(params)
+ const display=s=>s==null?'–':s
+ const year=s=>s.replace(/\/20/,'/')
+ const club=(p,t)=>t===p.team?p.club:p.clubs[t]||'이전 소속팀'
+ const key=g=>g.team+'@'+g.season
+ const playing=g=>!['벤치','명단 제외'].includes(g.role)
+ const total=(games,field)=>games.every(g=>Number.isFinite(g[field]))?games.reduce((a,g)=>a+g[field],0):null
+ const avg=games=>{
+   const valid=games.filter(g=>Number.isFinite(g.rating))
+   return valid.length?total(valid,'rating')/valid.length:null
+ }
+ const fixed=v=>v==null?'–':v.toFixed(2)
+ const group=(items,by)=>{
+   const groups=new Map()
+   for(const item of items){
+     const k=by(item)
+     if(!groups.has(k))groups.set(k,[])
+     groups.get(k).push(item)
+   }
+   return [...groups]
+ }
+ const empty=msg=>`<p class="quiet">${msg}</p>`
+ const select=(id,label,options,val)=>`<label>${label}<select id="${id}">${options.map(([v,t])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`
+ const name=(p,sub,period='')=>`<a class="person" href="${esc(link({player:p.id,...(period?{period}:{})}))}"><strong>${esc(p.name)}</strong><small>${esc(sub)}</small></a>`
+ let players=[],day,params,revealed=false
+ const value=k=>params.get(k)||''
+ function parse(ledger,people,careers){
+   return Object.entries(ledger).flatMap(([id,row])=>{
+     const meta=people[id],history=careers[id]
+     if(!meta||row.id!==history?.id)return []
+     const games=Object.entries(row.games).map(([mid,[time,season,team,oid,opponent,league,home,gf,ga,role,min,goal,assist,rating]])=>
+       ({mid,time,date:time.slice(0,10),month:time.slice(0,7),season,team,oid,opponent:window.ccKo44?.(opponent)||opponent,league,home,gf,ga,role,min,goal,assist,rating})
+     ).sort((a,b)=>b.time.localeCompare(a.time))
+     const active=key(row)
+     return [{...row,id,name:meta.name,club:meta.club,pos:meta.pos,moves:history.moves,games,active,current:games.filter(g=>key(g)===active)}]
+   }).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+ }
+ function stats(games){
+   const apps=games.filter(playing)
+   return [apps.length,total(apps,'goal'),total(apps,'assist')]
+ }
+ function seasonStats(p,period){
+   const games=p.games.filter(g=>key(g)===period)
+   const raw=stats(games),official=p.totals[period]
+   const source=official&&official[0]>=raw[0]?official:null
+   return {games,raw,official,numbers:source||raw,partial:!source}
+ }
+ function ranking(){
+   const years=[...new Set(players.flatMap(p=>Object.keys(p.totals).map(x=>x.split('@')[1])))].sort().reverse()
+   const y=years.includes(value('year'))?value('year'):''
+   const col={goal:1,assist:2}[value('sort')]||3
+   const labels=['출전','골','도움','공격P']
+   const list=[]
+   for(const p of players){
+     const periods=y?Object.keys(p.totals).filter(k=>k.endsWith('@'+y)):[p.active]
+     if(!periods.length)continue
+     const data=periods.map(k=>seasonStats(p,k))
+     const nums=[0,1,2].map(i=>total(data.map(d=>d.numbers),i))
+     nums.push(nums[1]==null||nums[2]==null?null:nums[1]+nums[2])
+     const sub=periods.map(k=>club(p,k.split('@')[0])).join(' · ')+(data.some(d=>d.partial)?' *':'')
+     list.push({p,sub,nums,period:periods[0]})
+   }
+   list.sort((a,b)=>((b.nums[col]??-1)-(a.nums[col]??-1))||b.nums[1]-a.nums[1]||a.nums[0]-b.nums[0])
+   let rank=0
+   return `<section><h2>공격포인트 순위</h2>
+     <div class="filters">${select('year','시즌',[['','현재 시즌'],...years.map(y=>[y,year(y)])],y)}
+     ${select('sort','정렬 기준',[['','공격포인트'],['goal','득점'],['assist','도움']],value('sort'))}</div>
+     <p>${y?'해당 시즌이 확인된 해외 구단 기록을 합산했어요.':'현 소속팀 기준입니다. 유럽은 두 해에 걸친 시즌, 미국은 한 해 단위로 집계해요.'} 공격포인트는 득점과 도움의 합입니다.</p>
+     <table class="rank"><thead><tr><th>순위</th><th>선수</th>${labels.map((l,i)=>`<th class="${i===col?'key':''}">${l}</th>`).join('')}</tr></thead>
+     <tbody>${list.map(({p,sub,nums,period},i)=>{
+       if(!i||nums[col]!==list[i-1].nums[col])rank=i+1
+       return `<tr><td>${nums[col]==null?'–':rank}</td><td>${name(p,sub,period)}</td>${nums.map((n,j)=>`<td class="${j===col?'key':''}">${display(n)}</td>`).join('')}</tr>`
+     }).join('')}</tbody></table>
+     <p>같은 기록은 공동 순위예요. * 표시는 시즌 합계가 없어 경기별 내역으로 계산한 기록입니다. ‘–’는 확인되지 않은 수치예요.</p></section>`
+ }
+ function chart(games){
+   const rows=group(games,g=>g.month).reverse().map(([month,rows])=>[month,total(rows,'min'),avg(rows)])
+   if(!rows.length)return ''
+   const max=Math.max(1,...rows.map(r=>r[1]))
+   const bar=(n,max,s)=>`<div class="metric"><i style="width:${100*n/max}%"></i><b>${s}</b></div>`
+   return `<section><h3>월별 출전 시간과 평점</h3><div class="bars"><b>월</b><b>출전 시간</b><b>평균 평점</b>
+    ${rows.map(([m,min,r])=>`<span>${m.slice(2).replace('-','.')}</span>${bar(min,max,display(min)+(min==null?'':'분'))}${bar(r,10,fixed(r))}`).join('')}</div>
+    <p>출전 시간은 가장 많이 뛴 달과 비교했어요. 평점은 10점 만점이며 평점이 있는 경기만 평균을 냈어요.</p></section>`
+ }
+ function move(p){
+   const date=p.moves[0]?.[0]
+   if(!date)return ''
+   const apps=p.games.filter(playing)
+   const after=apps.filter(g=>g.date>=date&&g.team===p.team).reverse()
+   const prev=apps.find(g=>g.date<date)
+   if(!prev||prev.team===p.team||!after.length||apps.some(g=>g.date>=date&&g.team!==p.team))return ''
+   const before=apps.filter(g=>g.date<date&&g.team===prev.team)
+   const n=Math.min(5,after.length,before.length)
+   return `<section><h3>최근 이적 전후</h3><p>${esc(date)} 기준으로 직전 출전 구단의 마지막 ${n}경기와 현 소속팀의 첫 ${n}경기를 비교했어요.</p>
+     <table><thead><tr><th>소속팀</th><th>시간</th><th>골</th><th>도움</th><th>평점</th></tr></thead><tbody>
+     ${[before.slice(0,n),after.slice(0,n)].map((rows,i)=>`<tr><td>${i?'이후':'이전'}<small>${esc(club(p,rows[0].team))}</small></td><td>${display(total(rows,'min'))}분</td><td>${display(total(rows,'goal'))}</td><td>${display(total(rows,'assist'))}</td><td>${fixed(avg(rows))}</td></tr>`).join('')}</tbody></table></section>`
+ }
+
+
+ function opponents(games){
+   const rows=group(games.filter(playing),g=>g.oid).map(([,games])=>{
+     const [apps,goals,assists]=stats(games)
+     return {opponent:games[0].opponent,apps,goals,assists,points:goals==null||assists==null?null:goals+assists}
+   }).sort((a,b)=>((b.points??-1)-(a.points??-1))||b.goals-a.goals||b.apps-a.apps)
+   if(!rows.length)return ''
+   return `<section><details><summary>상대별 공격포인트 <small>${rows.length}개 팀</small></summary>
+     <table class="rivals"><thead><tr><th>상대 팀</th><th>출전</th><th>골</th><th>도움</th><th>공격P</th></tr></thead>
+     <tbody>${rows.map(r=>`<tr><td>${esc(r.opponent)}</td><td>${r.apps}</td><td>${display(r.goals)}</td><td>${display(r.assists)}</td><td class="key">${display(r.points)}</td></tr>`).join('')}</tbody></table>
+     </details></section>`
+ }
+ function details(games){
+   if(!games.length)return empty('이 시즌은 아직 경기별 내역이 없습니다.')
+   const months=group(games,g=>g.month).map(([m])=>[m,m])
+   const rivals=group(games,g=>g.oid).map(([id,rows])=>[id,rows[0].opponent]).sort((a,b)=>a[1].localeCompare(b[1],'ko'))
+   const roles=['선발','교체','출전','벤치','명단 제외'].filter(s=>games.some(g=>g.role===s)).map(s=>[s,s==='교체'?'교체 출전':s==='출전'?'출전 유형 미확인':s])
+   const groups=[['month','월',months],['role','출전 구분',roles],['oid','상대 팀',rivals]]
+   const selected=games.filter(g=>groups.every(([id,,opts])=>!opts.some(([v])=>v===value(id))||g[id]===value(id)))
+   const [apps,goals,assists]=stats(selected)
+   return `<section><h3>경기별 기록</h3>
+     <div class="filters">${groups.map(([id,label,opts])=>select(id,label,[['','전체'],...opts],value(id))).join('')}</div>
+     <p class="summary" role="status">${selected.length}경기 중 ${apps}경기 출전 · ${display(total(selected,'min'))}분 · ${display(goals)}골 · ${display(assists)}도움</p>
+     ${selected.length?`<p>점수는 소속팀이 먼저예요. 상대 팀을 누르면 풋몹의 경기 기록이 열립니다.</p>
+     <ul class="log">${selected.map(g=>`<li>
+       <a href="https://www.fotmob.com/match/${g.mid}" rel="noopener" target="_blank"><small>${esc(g.date)} · ${esc(g.league)}</small><b>${esc(g.opponent)} ↗</b></a>
+       <span><small>${g.home?'홈':'원정'}</small>${g.gf}–${g.ga}</span>
+       <span class="${playing(g)?'played':''}">${esc(g.role)}<small>${playing(g)&&g.min!=null?g.min+'분':''}</small></span>
+       <span>${playing(g)?`${display(g.goal)}골 ${display(g.assist)}도움<small>평점 ${display(g.rating)}</small>`:'–'}</span>
+     </li>`).join('')}</ul>`:empty('조건에 맞는 경기가 없습니다.')}</section>`
+ }
+ function profile(){
+   const p=players.find(p=>p.id===value('player'))||players.find(p=>p.id==='lee-kang-in')||players[0]
+   if(value('player')&&p.id!==value('player'))return '<section><p>해당 선수의 기록이 없습니다.</p><a href="?view=rank">선수 목록 보기 ›</a></section>'
+   const periods=[...new Set([p.active,...p.games.map(key),...Object.keys(p.totals).sort((a,b)=>b.split('@')[1].localeCompare(a.split('@')[1]))])]
+   const period=periods.includes(value('period'))?value('period'):p.active
+   const {games,raw,official,numbers,partial}=seasonStats(p,period)
+   const columns=['출전','득점','도움']
+   const diff=games.length&&official&&raw.some((v,i)=>v!==official[i])
+   return `<section>
+     <div class="filters">${select('player','선수',players.map(x=>[x.id,x.name+' · '+x.club]),p.id)}
+     ${select('period','시즌 · 소속팀',periods.map(k=>{
+       const [tid,y]=k.split('@')
+       return [k,year(y)+' · '+club(p,tid)]
+     }),period)}</div>
+     <h2>${esc(p.name)} <small>${esc(club(p,period.split('@')[0]))} · ${year(period.split('@')[1])}</small></h2>
+     <a class="fixture107" href="/watch/?view=week&amp;player=${encodeURIComponent(p.id)}">${esc(p.name)} 7일 중계 일정 ›</a>
+     <p>${partial?'확인된 경기 기준':'풋몹 시즌 합계'}</p>
+     <div class="totals">${numbers.map((n,i)=>`<div>${columns[i]}<b>${display(n)}</b></div>`).join('')}</div>
+     ${games.length?`<p>경기별 내역 ${games.length}건 · ${['선발','교체','출전','벤치','명단 제외'].map(s=>[s,games.filter(g=>g.role===s).length]).filter(([,n])=>n).map(([s,n])=>(s==='출전'?'유형 미확인':s)+' '+n).join(' · ')}</p>`:''}
+     ${diff?`<p class="note">시즌 합계(${official[0]}경기 ${display(official[1])}골 ${display(official[2])}도움)와 경기별 집계(${raw[0]}경기 ${display(raw[1])}골 ${display(raw[2])}도움)가 달라요. 월별·상대별 기록에는 확인된 경기만 반영했습니다.</p>`:''}
+     <p>명단 미확인 경기는 제외했어요. · ${esc(p.day)} 기준</p>
+     </section>${chart(games)}${move(p)}${opponents(games)}${details(games)}`
+ }
+ function form(){
+   const rows=[]
+   for(const p of players){
+     const games=p.current.filter(g=>g.rating!=null&&playing(g))
+     if(games.length<6)continue
+     const latest=avg(games.slice(0,3)),prior=avg(games.slice(3,6))
+     rows.push({p,latest,prior,delta:Math.round(100*(latest-prior))/100})
+   }
+   const down=value('direction')==='down'
+   const filtered=rows.filter(r=>down?r.delta<0:r.delta>0).sort((a,b)=>down?a.delta-b.delta:b.delta-a.delta)
+   return `<section><h2>최근 경기력 변화</h2>
+     <p>현 소속팀의 이번 시즌 경기 중 평점이 있는 최근 3경기와 직전 3경기를 비교했어요. 6경기를 채운 선수는 ${rows.length}명입니다.</p>
+     <div class="filters">${select('direction','평점 변화',[['','상승 순위'],['down','하락 순위']],value('direction'))}</div>
+     ${filtered.length?`<table><thead><tr><th>순위</th><th>선수</th><th>직전 3</th><th>최근 3</th><th>변화</th></tr></thead>
+     <tbody>${filtered.map(({p,latest,prior,delta},i)=>`<tr><td>${i+1}</td><td>${name(p,p.club)}</td><td>${fixed(prior)}</td><td>${fixed(latest)}</td><td class="key">${down?'':'+'}${fixed(delta)}</td></tr>`).join('')}</tbody></table>`:empty('해당 선수가 없습니다.')}</section>`
+ }
+ function xi(){
+   const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)
+   const monthly=value('range')==='month'
+   const months=[...new Set([day.slice(0,7),...players.flatMap(p=>p.games.filter(g=>g.team===p.team).map(g=>g.month))])].sort().reverse().slice(0,12)
+   const periods=monthly?months.map(m=>[m,m]):Array.from({length:8},(_,i)=>{
+     const end=shift(day,-7*i)
+     return [end,shift(end,-6)+' ~ '+end]
+   })
+   const end=periods.some(([v])=>v===value('when'))?value('when'):periods[0][0]
+   const cutoff=monthly?90:45
+   const picks=[]
+   for(const p of players){
+     const rows=p.games.filter(g=>g.team===p.team&&playing(g)&&g.rating!=null&&(monthly?g.month===end:g.date<=end&&g.date>=shift(end,-6)))
+     const min=total(rows,'min')
+     if(min>=cutoff)picks.push({p,min,r:avg(rows)})
+   }
+   picks.sort((a,b)=>b.r-a.r||b.min-a.min)
+   const lines=[['FW',3,'공격수'],['MF',3,'미드필더'],['DF',4,'수비수'],['GK',1,'골키퍼']]
+   return `<section><h2>${monthly?'월간':'주간'} 베스트 11</h2>
+     <div class="filters">${select('range','선정 단위',[['','주간'],['month','월간']],value('range'))}${select('when','기간',periods,end)}</div>
+     <p>현 소속팀에서 평점을 받은 경기의 출전 시간이 합계 ${cutoff}분 이상인 선수 중 포지션별 평균 평점이 높은 순으로 뽑았어요. 동점이면 더 오래 뛴 선수가 앞섭니다.</p>
+     <div class="field">${lines.map(([pos,n,label])=>{
+       const list=picks.filter(x=>x.p.pos===pos)
+       return `<div aria-label="${label}" role="group">${Array.from({length:n},(_,i)=>{
+         const pick=list[i]
+         return pick?`<a href="${esc(link({player:pick.p.id}))}"><b>${fixed(pick.r)}</b>${esc(pick.p.name)}<small>${pick.min}분</small></a>`:`<span>${label}<small>선정 자료 없음</small></span>`
+       }).join('')}</div>`
+     }).join('')}</div>
+     <p>4-3-3 기준입니다. ${players.some(p=>p.pos==='GK')?'':'등록된 골키퍼가 없어 골키퍼 자리는 비워 뒀어요.'} 자격을 갖춘 선수가 부족한 포지션은 빈자리로 남습니다.</p></section>`
+ }
+
+ function hidden(){
+   try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}
+ }
+ function render(){
+   if(!players.length)return
+   params=new URLSearchParams(location.search)
+   if(!revealed&&hidden()){
+     root.innerHTML='<section><h2>경기 결과를 숨기고 있어요</h2><p>시즌 기록에는 최근 경기 결과가 포함됩니다.</p><button id="reveal">이 페이지에서만 결과 보기</button></section>'
+     return
+   }
+   const view=value('player')?'player':Object.hasOwn(views,value('view'))?value('view'):'rank'
+   root.innerHTML=`<nav aria-label="데이터센터 메뉴">${Object.entries(views).map(([id,label])=>`<a href="?view=${id}" ${view===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`+
+     ({rank:ranking,player:profile,form,xi})[view]()
+ }
+ root.addEventListener('change',e=>{
+   if(e.target.tagName!=='SELECT')return
+   const id=e.target.id
+   const reset={player:['period','month','role','oid'],period:['month','role','oid'],range:['when']}
+   for(const key of reset[id]||[])params.delete(key)
+   if(e.target.value)params.set(id,e.target.value)
+   else params.delete(id)
+   history.replaceState(null,'',link(params))
+   render()
+   document.getElementById(id)?.focus({preventScroll:true})
+ })
+ root.addEventListener('click',e=>{
+   if(e.target.id==='retry'){load();return}
+   if(e.target.id==='reveal'){revealed=true;render();return}
+   const anchor=e.target.closest('a[href^="?"]')
+   if(!anchor||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   history.pushState(null,'',anchor.href)
+   render()
+   root.querySelector('[aria-current]')?.focus({preventScroll:true})
+   window.scrollTo(0,0)
+ })
+ addEventListener('popstate',render)
+ function privacy(){revealed=false;render()}
+ document.addEventListener('cc-spoiler',privacy)
+ addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1')privacy()})
+ addEventListener('pageshow',e=>{if(e.persisted)privacy()})
+ async function load(){
+   root.innerHTML='<p role="status">시즌 기록을 불러오는 중입니다.</p>'
+   try{
+     const data=await Promise.all(['/teams/data41/season47/ledger106.json','/records/analysis102/players.json','/teams/data41/season47/careers.json'].map(async path=>{
+       const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(15000)})
+       if(!r.ok)throw new Error()
+       return r.json()
+     }))
+     players=parse(...data)
+     if(players.length!==Object.keys(data[0]).length||!players.length)throw new Error()
+     day=players.flatMap(p=>[p.day,p.games[0]?.date||'']).sort().pop()
+     document.getElementById('asof').textContent=`선수 ${players.length}명 · 누적 경기 기록 ${players.reduce((n,p)=>n+p.games.length,0).toLocaleString('ko')}건 · ${day} 기준`
+     render()
+   }catch{
+     players=[]
+     root.innerHTML='<section><p role="alert">시즌 기록을 불러오지 못했습니다.</p><button id="retry">다시 시도</button></section>'
+   }
+ }
+ load()
+})()

@@ -454,6 +454,7 @@ function matchReview(game) {
  return {played,rating,html}
 }
 window.ccMatchReview=matchReview
+let scheduleTV
 function fixtureTools(){
  const matchLink=(id,day,key)=>{
   const row=/^\d+$/.test(String(key))&&window.ccLineups?.records()[key]
@@ -545,13 +546,35 @@ function participants(g,personal=false){
     return `<button type="button" data-day="${h(d)}" aria-pressed="${view==='today'?d===today:d===date}" aria-label="${h(d)} ${wd}요일 ${count}${label}"><small>${d===today?'오늘':wd}</small><b>${h(d.slice(5).replace('-','.'))}</b><span>${count?count+label:'—'}</span></button>`
    }).join('')}</div><button type="button" aria-label="뒤 날짜 보기" data-move="1">›</button>`
  }
+
+ function viewing(g){
+  const tv=window.ccBroadcast
+  if(!tv||!g.p)return stream(g.broadcast)
+  const path='/watch/?date='+encodeURIComponent(g.date)+'&amp;player='+encodeURIComponent(g.p.id)
+  const more=' <a class="watch28" href="'+path+'">중계 일정 보기 →</a>'
+  if(!scheduleTV)return stream(g.broadcast)+more
+  const {data,guide,saved}=scheduleTV
+  const time=g.kickoff?.slice(0,16)
+  const team=data.players[g.p.id]
+  const candidates=Object.keys(data.events).filter(id=>{
+   const [t,a,b,,state,title]=data.events[id]
+   if(!team||state||time!==t||a!==team&&b!==team)return false
+   const side=a&&b?Number(team===b):Number(g.venue==='원정')
+   return title.split(' vs ')[1-side]===g.opponent
+  })
+  if(candidates.length!==1)return stream(g.broadcast)+more
+  const info=guide.get(candidates[0])
+  if(!info||!info.withdrawn&&info.type==='unknown')return stream(g.broadcast)+more
+  const details=[tv.description(info),info.notice].filter(Boolean).join(' · ')
+  return (saved?'저장된 편성 · ':'')+(info.source?link(info.source,details):h(details))+more
+ }
  function card(g,now,personal=false){
  const future=g.t>now
  return `<article class="fx-game"><div class="fx-line">${clock(g,now)}<b class="fx-left">${left(g.t-now)}</b></div>
  ${personal?participants(g,true)+'<div class="fx-match">'+versus(g)+'</div>':(g.venue==='원정'?matchup(g.opponent,g.p.club):matchup(g.p.club,g.opponent))}
  <div class="fx-muted"><a class="game33" href="${matchLink(g.p.id,g.date,g.key)}">경기 상세 →</a> · ${h(g.competition)} · ${h(g.venue)}</div>
  ${personal?'':participants(g)}
- <div class="fx-tv">${personal?broadcast(g.broadcast):stream(g.broadcast)}</div>
+ <div class="fx-tv">${personal?broadcast(g.broadcast):viewing(g)}</div>
  <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(namesOf(g))} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
  }
  function individual(p,now){
@@ -723,9 +746,24 @@ function participants(g,personal=false){
   document.addEventListener('cc-players',e=>{ps=e.detail;paint()})
   document.addEventListener('cc-day',paint)
  }
+ let tvChecked=0
+ async function checkGuide(){
+  const tv=window.ccBroadcast
+  if(!board||!tv||Date.now()-tvChecked<300000)return
+  tvChecked=Date.now()
+  try{
+   const data=await tv.json('/teams/data41/subscriptions/index.json')
+   scheduleTV={data,...await tv.load(data)}
+  }catch{
+   if(scheduleTV)scheduleTV.saved=true
+   tvChecked=0
+  }
+  paint()
+ }
  async function tick(){
  if(document.hidden)return
  paint()
+ checkGuide()
  if(root||refreshing||Date.now()-loaded<60000)return
  refreshing=true
  if(board){

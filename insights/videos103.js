@@ -39,12 +39,29 @@
   }
   return result
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic};return}
+
+ function recommend(items,blogs,meta,id,now){
+  const club=meta.clubs[id],player=meta.players[id]
+  if(!club&&!player)return {videos:[],posts:[]}
+  const keys=[...(club||[player]),...(alias[id]||[])].map(clean).filter(k=>k.length>=2&&!['서울','수원'].includes(k))
+  const matches=t=>keys.some(k=>clean(t).includes(k))
+  const related=items.filter(v=>v.tags.some(e=>e.id===id)||matches(v.title))
+  const top=['long','shorts'].map(type=>related.find(v=>v.type===type)).filter(Boolean)
+  const videos=[...new Set([...top,...related])].slice(0,3)
+  const seen=new Set(),posts=[]
+  for(const p of (Array.isArray(blogs)?[...blogs]:[]).sort((a,b)=>Date.parse(b?.published)-Date.parse(a?.published))){
+   if(!p?.title||!matches(p.title)||!(Date.parse(p.published)<=now)||!/^https:\/\/blog\.naver\.com\/48975_\/\d+$/.test(p.url)||seen.has(p.url))continue
+   seen.add(p.url);posts.push(p)
+  }
+  return {videos,posts:posts.slice(0,3)}
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend};return}
  const {el,div,note,link,button,select,load,protect}=window.cc103
- const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article]')
+ const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club]')
  const host=main?document.getElementById('body103'):slot
  if(!host)return
  const params=new URLSearchParams(location.search)
+ let latest
  function tile(v,compact=false){
   const url='https://www.youtube.com/'+(v.type==='long'?'watch?v=':'shorts/')+v.id
   const a=el('a',null,'play103')
@@ -57,22 +74,34 @@
   const card=div('movie103',a)
   if(!compact){
    const related=div('tags103')
-   for(const tag of v.tags)related.append(link(tag.url,tag.title))
+   for(const tag of v.tags){
+    related.append(link(tag.url,tag.title))
+    if(latest?.players?.[tag.id.replace(/^atlas\//,'')]){
+     const key=tag.id.replace(/^atlas\//,'')
+     related.append(link('/players/season/?player='+encodeURIComponent(key),tag.title+' 시즌 기록'))
+    }else if(latest?.clubs?.[tag.id])related.append(link('/records/schedule/'+encodeURIComponent(tag.id)+'/',tag.title+' 경기 기록'))
+   }
    related.append(link('/videos/series/?series='+encodeURIComponent(v.topic),v.topic))
    card.append(related)
    for(const x of v.articles.slice(0,2))card.append(link(x.url,x.title,'관련 기사'))
   }
   return card
  }
- function contextual(items,meta){
-  const id=slot.dataset.videoPlayer,article=slot.dataset.videoArticle
-  const player=/^\d+$/.test(id)?'atlas/'+id:id
-  const related=items.filter(v=>player?v.tags.some(e=>e.id===player):v.articles.some(a=>a.url===article)||
-    v.tags.some(t=>t.terms.some(s=>clean(s).length>=2&&clean(document.querySelector('h1')?.textContent).includes(clean(s)))))
-  if(!related.length)return
-  const content=div('card103',el('h2',player?meta.players[player]+' 관련 영상':'함께 볼 축구창고 영상'),
-    div('videos103',...related.slice(0,3).map(v=>tile(v,true))),
-    link('/videos/?'+(id?'entity='+encodeURIComponent(player):'article='+encodeURIComponent(article)),'관련 영상 모아보기'))
+
+ function contextual(items,meta,blogs){
+  const id=slot.dataset.videoPlayer,article=slot.dataset.videoArticle,club=slot.dataset.videoClub
+  const target=club||(/^\d+$/.test(id)?'atlas/'+id:id)
+  const {videos,posts}=target?recommend(items,blogs,meta,target,Date.now()):{videos:items.filter(v=>
+   v.articles.some(a=>a.url===article)||v.tags.some(t=>t.terms.some(s=>clean(s).length>=2&&clean(document.querySelector('h1')?.textContent).includes(clean(s))))).slice(0,3),posts:[]}
+  if(!videos.length&&!posts.length)return
+  const title=target?(meta.players[target]||meta.clubs[target]?.[0])+' 관련 콘텐츠':'함께 볼 축구창고 영상'
+  const content=div('card103',el('h2',title))
+  if(videos.length)content.append(div('videos103',...videos.map(v=>tile(v,true))))
+  for(const p of posts){
+   const a=link(p.url,p.title,'블로그 · '+p.published.slice(0,10))
+   a.target='_blank';a.rel='noopener noreferrer';content.append(a)
+  }
+  if(videos.length)content.append(link('/videos/?'+(target?'entity='+encodeURIComponent(target):'article='+encodeURIComponent(article)),'관련 영상 모아보기'))
   host.classList.add('hub103')
   host.replaceChildren(content)
   protect(content)
@@ -127,8 +156,11 @@
   try{
    const [feed,meta]=await Promise.all([load('/news/youtube.json'),load('/records/links103.json')])
    const items=catalog(feed,meta)
-   if(main)await gallery(items,meta)
-   else contextual(items,meta)
+   if(main){
+    latest=await load('/records/finder105.json').catch(()=>null)
+    await gallery(items,meta)
+   }
+   else contextual(items,meta,slot.dataset.videoArticle?[]:await load('/news/blog.json').catch(()=>[]))
   }catch{
    if(main)host.replaceChildren(note('영상 목록을 불러오지 못했어요.'),button('다시 불러오기',start),link('https://www.youtube.com/channel/'+channel,'유튜브에서 보기'))
   }

@@ -8,7 +8,7 @@
  const state=read()
  for(const key of ['visits','days','attempts','bets','squad'])if(!state[key]||typeof state[key]!=='object'||Array.isArray(state[key]))state[key]={}
  function save(){
-  try{localStorage.setItem(storage,JSON.stringify(state))}
+  try{localStorage.setItem(storage,JSON.stringify(state));document.dispatchEvent(new Event('cc-activity108'))}
   catch{if($('#warning49'))$('#warning49').textContent='저장 공간을 사용할 수 없어 이번 기록은 창을 닫으면 사라져요.'}
  }
  if(tiles){
@@ -343,7 +343,10 @@
     if(saved&&outcomes[saved.pick])challengeLink(saved.pick)
     const buttons=outcomes.map((label,i)=>tab(label,saved?.pick===i,()=>{
      if(Date.now()>=g.start||g.closed){predict();return}
-     state.bets[g.id]={...g,pick:i,pickedAt:Date.now()}
+     const pickedAt=Date.now(),n=Math.floor((pickedAt+32400000)/dayMs),before=state.bets[g.id]
+     const past=Array.isArray(before?.days108)?before.days108:before?[Math.floor((before.pickedAt+32400000)/dayMs)]:[]
+     const days108=[...new Set([...past.filter(x=>Number.isInteger(x)&&x>=n-13&&x<=n),n])]
+     state.bets[g.id]={...g,pick:i,pickedAt,days108}
      save()
      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
      msg.textContent=label+' 저장 완료'

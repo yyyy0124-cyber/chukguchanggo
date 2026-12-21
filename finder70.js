@@ -21,19 +21,31 @@
   if(!r.ok)throw Error(path)
   const value=await r.json()
   if(!validate(value))throw Error(path)
+  if(r.headers.get('X-CC-Saved')==='1')value.saved=true
   cache.set(path,{value,time:Date.now()})
   return value
  }
  async function load(index){
   const failed=[]
   const file=(path,test)=>read(path,test).catch(()=>{failed.push(path);return {}})
-  const [book,translations,wire,...groups]=await Promise.all([
+  const [book,translations,wire,records,rules,tv,...groups]=await Promise.all([
    file('/teams/data41/subscriptions/index.json',v=>v.teams&&v.events&&v.players&&v.leagues),
    file('/teams/cup-names.json',v=>v&&Object.keys(v).length),
    file('/news/wire.json',v=>Array.isArray(v.rows)),
+   file('/records/finder105.json',v=>v.players&&v.clubs&&v.duels&&v.matches),
+   file('/watch/listings.json',v=>v.matches&&v.competitions),
+   window.ccBroadcast||import('/pulse/broadcast.js').then(()=>window.ccBroadcast).catch(()=>null),
    ...leagues.map(g=>file('/teams/data41/'+g+'.json',v=>Object.values(v).some(c=>Array.isArray(c.roster))))
   ])
-  snapshot=build(index,book,translations,wire.rows||[],groups)
+  const next=build(index,book,translations,wire.rows||[],groups)
+  if(records.players){
+   let guide=new Map()
+   if(book.events&&rules.matches&&tv&&!rules.saved&&!book.saved){
+    try{guide=tv.compile(book,rules,[])}catch{failed.push('tv')}
+   }else if(!tv)failed.push('tv')
+   next.answers=recordIndex(next,records,guide,book)
+  }
+  snapshot=next
   return failed.length
  }
  function build(index,book,translations,wire,groups){
@@ -70,7 +82,7 @@
    if(g[4]||!/^\/(?:match|live)\/\?[a-z0-9=&-]+$/i.test(g[6]))continue
    const ms=Date.parse(g[0]+':00+09:00')
    if(!Number.isFinite(ms))continue
-   const item={kind:'match',id:'match-'+id,title:g[5],url:g[6],category:g[0].replace('T',' ')+' · '+(book.leagues[g[3]]||g[3]),ms}
+   const item={kind:'match',id:'match-'+id,title:g[5],url:g[6],category:g[0].replace('T',' ')+' · '+(book.leagues[g[3]]||g[3]),ms,stamp:g[0],mid:id}
    for(const tid of g.slice(1,3))teams.get(tid)?.games.push(item)
   }
   const own=new Map()
@@ -119,7 +131,7 @@
   if(!['player','club'].includes(x.kind))return false
   return initials(x.title.split(' 경기')[0])===q||x.kind==='club'&&split(x.alias||'').some(k=>initials(k)===q)
  }
- function search(term,base){
+ function original(term,base){
   if(!snapshot)return base
   const {teams,people,articles}=snapshot
   const raw=term.trim().slice(0,100)
@@ -204,6 +216,187 @@
    push(news)
   }
   return [...result.values()]
+ }
+ // Match complete names first, then interpret the rest of the question.
+ function recordIndex(data,records,guide,book){
+  const names=new Map(),clubs=new Map(),players=new Map(),spellings=new Map()
+  function register(entity,aliases){
+   for(const word of keys(aliases)){
+    if((word.length<2&&word!==entity.name)||/^\d+$/.test(word))continue
+    if(!names.has(word))names.set(word,new Set())
+    names.get(word).add(entity)
+    if(word.length>=3&&!/^[ㄱ-ㅎ]+$/.test(word))spellings.set(word,word.normalize('NFD'))
+   }
+  }
+  const nicknames={
+   'son-heung-min':['쏘니','소니','Sonny','흥민이','손흥민선수'],
+   'lee-kang-in':['강인이','슛돌이','Kangin Lee'],
+   'kim-min-jae':['괴물수비수','Minjae Kim'],
+   'hwang-hee-chan':['황소','희찬이'],
+   'man-utd':['맨유','맨체스터유나이티드','Man United','Manchester United','MUFC'],
+   'man-city':['맨시티','Manchester City','MCFC'],arsenal:['아스날','아스널','거너스'],
+   'real-madrid':['레알마드리드','레알'],barcelona:['바르사','바르셀로나'],
+   psg:['파리생제르맹','PSG'],tottenham:['토트넘','토튼햄','스퍼스','Tottenham Hotspur']
+  }
+  for(const team of data.teams.values()){
+   const id=team.slug,info=records.clubs[id]
+   if(!info)continue
+   const entity={id,team,name:info[0],last:info[1],item:team.item}
+   clubs.set(id,entity)
+   register(entity,[team.name,info[0],id,...team.terms,...nicknames[id]||[]])
+  }
+  for(const person of data.people.values()){
+   const id=person.profile?.id.slice(7),info=records.players[id]
+   if(!info||players.has(id))continue
+   const [name,club,last,form]=info,team=data.teams.get(String(book.players?.[id]))||person.team
+   const entity={id,name,club,last,form,team,item:person.item,player:true}
+   players.set(id,entity)
+   const en=person.profile.alias?.match(/^[a-zÀ-ž.' -]+/i)?.[0].trim()||''
+   register(entity,[name,en,en.split(/\s+/).reverse().join(' '),id,...person.main,...nicknames[id]||[]])
+  }
+  const matches=Object.entries(records.matches).sort((a,b)=>b[1][0].localeCompare(a[1][0]))
+  return {names,spellings,clubs,players,matches,duels:records.duels,guide,saved:records.saved||book.saved}
+ }
+ function closeEnough(a,b){
+  if(Math.abs(a.length-b.length)>1)return false
+  if(a.length>b.length)return closeEnough(b,a)
+  let i=0
+  while(i<a.length&&a[i]===b[i])i++
+  if(a.length<b.length)return a.slice(i)===b.slice(i+1)
+  return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
+ }
+ function identify(query,index,fuzzy=false){
+  const one=s=>{
+   const hits=index.names.get(s)
+   return hits?.size===1?[...hits][0]:null
+  }
+  const exact=one(query)
+  if(exact)return {who:exact}
+  // Either team can be named first. Never substitute an unrelated pair.
+  for(let i=query.length-1;i>=1;i--){
+   const left=one(query.slice(0,i))
+   if(!left||left.player)continue
+   const tail=query.slice(i),right=one(tail)||one(tail.replace(/^(vs|대|와|과|하고|랑|이랑)/,''))
+   if(right&&!right.player&&left!==right)return {who:left,other:right}
+  }
+  if(!fuzzy||query.length<3||query.length>32||index.names.has(query)||!/^[가-힣a-z]+$/.test(query))return {}
+  const normalized=query.normalize('NFD'),hits=new Set()
+  for(const [word,letters] of index.spellings){
+   if(closeEnough(normalized,letters)&&one(word))hits.add(one(word))
+  }
+  return hits.size===1?{who:[...hits][0],corrected:true}:{}
+ }
+ function answer(raw,index){
+  const text=norm(raw.slice(0,100))
+  if(!text||/(뉴스|기사|해설|매거진|이적|영상|쇼츠|하이라이트|분석)$/.test(text))return []
+  if(/^(기록실|축구기록실|해외파기록실)$/.test(text))return [{kind:'record',title:'축구 기록실',category:'선수·구단·상대 전적',id:'book',url:'/records/'}]
+  const prefix=text.match(/^(오늘밤|오늘|내일|어제|다음|최근|이번주)/)?.[0]||''
+  const body=text.slice(prefix.length)
+  const suffix=body.match(/(?:의|은|는|이|가)?(?:오늘밤|오늘|내일|어제|다음|최근|지난|이번|마지막|시즌별|시즌|월별|상대별|이적전후|전체|경기력변화|소속팀|경기별|경기|5경기|10경기|몇시에|몇시|몇분|시간|언제|어디서|어디|볼수있어|볼수있나요|보여줘|알려줘|하나요|해요|인가요|하니|하지|해|야|일정|중계|방송|채널|킥오프|출전|선발|기록|결과|성적|스탯|통계|평점|득점|도움|골|공격포인트|스코어|상대전적|전적|맞대결|전적비교|h2h|stats|score|schedule|record)+$/)?.[0]||''
+  // Prefer the full name before interpreting a final syllable as a particle.
+  let entity=body.slice(0,body.length-suffix.length)
+  let match=identify(body,index)
+  if(match.who)entity=body
+  else if(suffix){
+   const longer=entity+suffix[0]
+   match=identify(longer,index)
+   if(match.who)entity=longer
+  }
+  const intent=prefix+body.slice(entity.length)
+  const {who,other,corrected}=match.who?match:identify(entity,index,true)
+  if(!who)return []
+  const period=intent.match(/(5|10)경기/)?.[1]
+  const showLog=period||/기록|출전|몇분|선발|평점|득점|도움|골|공격포인트|통계|성적|스탯|stats|record/.test(intent)
+  const result=/결과|스코어|지난|어제|최근|score/.test(intent)
+  const schedule=/일정|중계|방송|채널|언제|몇시|어디|킥오프|내일|오늘|다음|schedule/.test(intent)||(!showLog&&!result&&intent.includes('경기'))
+  if(!other&&/상대전적|맞대결|h2h/.test(intent)&&who.player)return []
+  const rows=[],now=Date.now()
+  const date=n=>new Date(now+32400000+n*86400000).toISOString().slice(0,10)
+  const when=/내일/.test(intent)?1:/어제/.test(intent)?-1:/오늘/.test(intent)?0:null
+  const target=when===null?'':date(when)
+  const record=(path,title,category,detail='',sensitive=false)=>({kind:'record',id:'record-'+path,url:'/records/'+path+'/',title,category,detail,sensitive})
+  const name=who.name,team=who.team
+  const pair=other?[who.id,other.id].sort().join('--'):''
+  const meeting=pair&&index.duels[pair]
+  const games=(team?.games||[]).filter(g=>!other||other.team.games.includes(g)).sort((a,b)=>a.ms-b.ms)
+  const next=games.find(g=>g.ms>=now)
+  const specific=target&&games.find(g=>g.stamp.startsWith(target))
+  const fixture=specific||next
+  const tv=fixture&&index.guide.get(fixture.mid)
+  const channel=tv?window.ccBroadcast.description(tv):'중계 미확인'
+  const description=fixture?fixture.title+' · '+channel:''
+  const focus=target&&!specific?(['어제','오늘','내일'][when+1]+' 등록 경기 없음 · '):''
+  const label=fixture?(fixture.ms<now?'경기 시간':'다음 경기')+' · '+fixture.stamp.replace('T',' ')+' 한국시간':'등록된 다음 경기 없음'
+  const game=fixture?{...fixture,category:focus+label,detail:channel}:null
+  if(other){
+   if(schedule&&game)rows.push(game)
+   if(meeting){
+    const [day,[home,x,y]]=meeting,away=home===who.id?other:who
+    rows.push(record('duels/'+pair,name+' vs '+other.name+' 상대 전적','맞대결',day+' · '+index.clubs.get(home)?.name+' '+x+'–'+y+' '+away.name,true))
+   }
+   if(game&&!schedule)rows.push(game)
+   if(!rows.length&&games.length)rows.push(games.at(-1))
+  }else{
+   const club=who.player?index.clubs.get(team?.slug):who
+   const clubLink=club&&record('schedule/'+club.id,club.name+' 경기 일정과 결과','구단 일정')
+   const last=club?.last
+   const latest=last&&record('schedule/'+club.id,club.name+' 최근 경기 결과',last[0].slice(0,10),last[1]+' · '+last[2].join('–'),true)
+   if(!intent)rows.push(who.item)
+   if(schedule&&!showLog&&!result){
+    if(who.player){
+     const link=/^\d+$/.test(who.id)?who.item.url:'/players/schedule/?player='+who.id
+     rows.push({kind:'match',id:'next-'+who.id,url:link,title:name+' 소속팀 일정·중계',category:focus+label,detail:description||who.club})
+    }else{
+     rows.push({...clubLink,category:focus+label,detail:description})
+    }
+    if(game)rows.push({...game,category:fixture.category,detail:'경기 상세 보기'})
+   }
+   if(who.player){
+    const center={kind:'record',id:'season-'+who.id,url:'/players/season/?player='+encodeURIComponent(who.id),title:name+' 시즌 전체 경기',category:'월별·상대별 기록과 이적 전후 비교'}
+    const deep=/월별|상대별|이적전후|전체|경기력변화/.test(intent)
+    if(deep)rows.unshift(center)
+    const g=who.last
+    const detail=[g.date,window.ccKo44?.(g.opponent)||g.opponent,g.status,g.minutes!=null?g.minutes+'분':'',g.goals!=null?g.goals+'골':'',g.assists!=null?g.assists+'도움':'',g.rating!=null?'평점 '+g.rating:''].filter(Boolean).join(' · ')
+    const log=record('appearances/'+who.id,name+' 경기별 출전 기록',who.club,detail,true)
+    const season=record('players/'+who.id,name+' 시즌 기록','출전·골·도움')
+    if(period&&who.form?.[period]){
+     const [n,apps,minutes,goals,assists]=who.form[period]
+     log.title=name+' 최근 '+n+'경기'
+     log.detail=[apps+'경기 출전',minutes!=null?minutes+'분':'',goals!=null?goals+'골':'',assists!=null?assists+'도움':''].filter(Boolean).join(' · ')
+    }else if(target&&g.date!==target){
+     log.detail=target+' 출전 기록 미확인 · 최근 기록 '+detail
+    }
+    if(result&&!showLog&&latest&&(!target||last[0].startsWith(target)))rows.push(latest)
+    if(!intent&&game)rows.push(log,game,season)
+    else rows.push(...(/시즌/.test(intent)?[season,log]:[log,season]))
+    if(!deep)rows.push(center)
+   }
+   if((result||!intent||showLog)&&latest&&(!target||last[0].startsWith(target)))rows.push(latest)
+   if(!schedule&&game)rows.push(game)
+   if(clubLink)rows.push(target&&result&&(!last||!last[0].startsWith(target))?
+    {...clubLink,detail:target+' 종료 기록 미확인'}:clubLink)
+   rows.push(who.item)
+  }
+  const archived=index.matches.filter(([, [t,,,clubs,people]])=>
+    (!target||t.startsWith(target))&&(who.player?people.includes(who.id):clubs.includes(who.id)&&(!other||clubs.includes(other.id))))
+  for(const [id,[t,title,league]] of archived.slice(0,5)){
+   const item=record('matches/'+id,title,t.slice(0,10)+' · '+league)
+   if(target&&result&&!rows[0]?.detail)rows.unshift(item)
+   else rows.push(item)
+  }
+  return rows.map(item=>({...item,person:who.player?name:null,correction:corrected?name:null,saved:index.saved}))
+ }
+ function search(term,base){
+  const rows=original(term,base)
+  if(!snapshot?.answers)return rows
+  const primary=answer(term,snapshot.answers)
+  if(!primary.length)return rows
+  const seen=new Set()
+  return [...primary,...rows].filter(item=>{
+   if(seen.has(item.url))return false
+   seen.add(item.url)
+   return true
+  })
  }
  window.ccFinder70={load,search,counts:()=>({clubs:snapshot.teams.size,players:snapshot.people.size})}
 })()

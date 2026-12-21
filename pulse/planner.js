@@ -94,7 +94,7 @@
  let cursor=valid(url.get('date'))?url.get('date'):today(),data,rows=[],mine=new Set(),changes=[],conflicts=new Set(),initialized=false
  const board=el('section','cal-board'),bottom=el('div','cal-bottom'),note=el('p','cal-muted'),history=el('details','cal-changes'),subscribe=el('details','cal-clubs')
  const title=el('h2','','내 경기 달력'),top=el('header','cal-top'),tabs=el('div','cal-tabs')
- let broadcasts=new Map(),savedTV=false
+ let broadcasts=new Map(),people=[],savedTV=false
  const watch=link('오늘의 중계 →','/watch/')
  watch.className='cal-watch'
  const manage=el('div','cal-links')
@@ -132,12 +132,22 @@
   if(conflicts.has(row.id))info.append(el('span','cal-badge','시간 겹침'))
   if(!row.state&&tv){
    const channel=broadcasts.get(row.id)
+   const matches=people.filter(p=>fav.players.map(String).includes(p.id)&&[row.a,row.b].includes(data.players[p.id]))
+   for(const p of matches){
+    const shortcut=link('★ '+p.name+' 중계 일정 ›','/watch/?player='+encodeURIComponent(p.id)+'&date='+row.date)
+    shortcut.className='favorite107'
+    info.append(shortcut)
+   }
    if(channel?.target){
-    const btn=link(tv.labels[channel.type]+' · '+channel.name+' ↗',channel.target,true)
+    const btn=link(tv.description(channel)+' ↗',channel.target,true)
     btn.className='cal-tv'
     info.append(btn)
     if(savedTV)info.append(el('small','','저장된 중계 정보'))
    }else if(channel)info.append(el('small','',tv.description(channel)))
+   if(channel?.notice)info.append(el('small','notice107',channel.notice))
+   if(channel?.airtime&&channel.airtime!==row.t)info.append(el('small','','방송 시작 '+channel.airtime.slice(5).replace('T',' ')))
+   const sleep=window.ccRest107?.button(row)
+   if(sleep)info.append(sleep)
   }
   box.append(clock,info)
   const prior=alarms.read()[row.id]
@@ -176,7 +186,7 @@
     if(day===today())b.setAttribute('aria-current','date')
     if(day.slice(0,7)!==cursor.slice(0,7))b.className='cal-adjacent'
     b.append(el('b','',String(+day.slice(8))),el('small','',games.length?games.length+'경기':''))
-    if(games.some(g=>g.state||conflicts.has(g.id)))b.classList.add('cal-attention')
+    if(games.some(g=>g.state||conflicts.has(g.id)||broadcasts.get(g.id)?.notice))b.classList.add('cal-attention')
     grid.append(b)
    }
   }
@@ -189,9 +199,16 @@
   note.textContent='한국시간 기준 · 경기당 2시간으로 겹침을 계산해요. 소속팀 일정이며 선수 출전은 미정이에요.'
  }
  function showHistory(){
-  const summary=el('summary','','일정 변경 이력 · '+changes.length+'건')
+  const notices=rows.filter(r=>r.ms>Date.now()&&broadcasts.get(r.id)?.notice)
+  const summary=el('summary','','일정 변경 이력 · '+changes.length+'건'+(notices.length?' / 중계 변경 '+notices.length+'건':''))
   history.replaceChildren(summary)
-  if(!changes.length)history.append(el('p','cal-muted','기록을 시작한 뒤 확인된 변경이 없어요.'))
+  for(const row of notices){
+   const channel=broadcasts.get(row.id)
+   const b=btn('',()=>{pick(row.date);board.scrollIntoView({block:'center'})},'cal-change')
+   b.append(el('b','',tv.title(row.title)),el('span','',channel.notice),el('small','',channel.changed.replace('T',' ')+' 확인'))
+   history.append(b)
+  }
+  if(!changes.length&&!notices.length)history.append(el('p','cal-muted','기록을 시작한 뒤 확인된 변경이 없어요.'))
   for(const [id,t,state,after,now,at] of changes){
    const b=btn('',()=>{pick(after.slice(0,10));board.scrollIntoView({block:'center'})},'cal-change')
    b.append(el('b','',tv?.title(data.events[id][5])||data.events[id][5]),el('span','',when(t,state)+' → '+when(after,now)),el('small','',at.slice(0,16).replace('T',' ')+' 확인'))
@@ -221,15 +238,15 @@
    const res=await fetch(base+'index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)})
    if(!res.ok)throw Error()
    const next=await res.json(),result=collect(next,fav)
-   if(tv&&result.rows.length)tv.load(next).then(({guide,saved})=>{
+   if(tv&&result.rows.length)tv.load(next).then(({guide,saved,people:roster})=>{
     if(data===next){
      savedTV=saved||res.headers.get('X-CC-Saved')==='1'
-     broadcasts=guide
+     people=roster;broadcasts=guide;showHistory()
      draw()
     }
    }).catch(()=>{})
    broadcasts=new Map()
-   data=next;alarms.apply(data);alarms.tick()
+   data=next;window.ccRest107?.check(data);alarms.apply(data);alarms.tick()
    rows=result.rows;mine=result.subscribed
    const ids=new Set(rows.map(x=>x.id))
    changes=data.history.filter(h=>ids.has(h[0])).reverse()
