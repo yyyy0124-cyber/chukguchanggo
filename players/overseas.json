@@ -464,19 +464,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-18",
-        "opponent": "우니앙 레이리아",
-        "score": "2–0",
-        "status": "선발 90분 · 2도움",
-        "source": "https://www.fotmob.com/matches/uniao-de-leiria-vs-fc-porto/35pv95#6739518",
-        "competition": "포르투갈컵",
+        "date": "2026-12-22",
+        "opponent": "파말리캉",
+        "score": "4–3",
+        "competition": "프리메이라리가",
+        "status": "벤치 · 미출전",
+        "source": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712",
         "review": {
-          "date": "2026-12-18",
-          "opponent": "우니앙 레이리아",
-          "summary": "황인범은 후반 24분 머리로 공을 떨어뜨려 사무의 선제골을 도왔다. 9분 뒤에는 중앙 수비수 뒤로 패스를 보내 추가골도 만들었다.",
-          "source": "https://www.abola.pt/noticias/instinto-mortal-de-samu-com-inbeom-hwang-a-assistente-as-notas-do-fc-porto-2026121716223165963",
+          "date": "2026-12-22",
+          "opponent": "파말리캉",
+          "source": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712",
+          "summary": "",
           "rating": null,
-          "fotmob": "https://www.fotmob.com/players/623698/beom-hwang"
+          "fotmob": null
         }
       },
       "news": [
@@ -536,11 +536,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/623698/beom-hwang",
         "games": [
+          {"date":"2026-12-22","opponent":"파말리캉","competition":"프리메이라리가","score":"4–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5887712","source":"https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712"},
           {"date":"2026-12-18","opponent":"우니앙 레이리아","competition":"포르투갈컵","score":"2–0","status":"선발","minutes":90,"goals":0,"assists":2,"rating":null},
           {"date":"2026-12-14","opponent":"이스트렐라 아마도라","competition":"프리메이라리가","score":"3–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5},
-          {"date":"2026-11-30","opponent":"스포르팅 CP","competition":"프리메이라리가","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5}
         ]
       }
     },
