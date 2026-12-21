@@ -1263,7 +1263,7 @@
           "opponent": "애버딘",
           "source": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/",
           "summary": "두란의 선제골이 나온 지 6분 만에 양현준이 공을 뒤로 내줬다. 판덴베르흐가 이 패스를 셀틱 데뷔골로 연결해 2–0을 만들었다.",
-          "rating": 7.7,
+          "rating": 7.8,
           "fotmob": "https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"
         }
       },
@@ -1332,7 +1332,7 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang",
         "games": [
-          {"date":"2026-12-20","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":84,"goals":0,"assists":1,"rating":7.7,"key":"5794006","source":"https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"},
+          {"date":"2026-12-20","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":84,"goals":0,"assists":1,"rating":7.8,"key":"5794006","source":"https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"},
           {"date":"2026-12-11","opponent":"오모니아 니코시아","competition":"UEFA 유로파리그","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
           {"date":"2026-12-06","opponent":"세인트 존스톤","competition":"스코틀랜드 프리미어십","score":"5–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7.1},
           {"date":"2026-12-03","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7},
@@ -1973,6 +1973,16 @@
         }
       ],
       "fixtures": [
+        {
+          "kickoff": "2027-01-05T21:00:00+09:00",
+          "opponent": "FC 잉골슈타트 04",
+          "venue": "홈",
+          "competition": "친선경기",
+          "source": "https://www.fcaugsburg.de/article/fca-winterfahrplan-trainingsauftakt-am-2-januar-23842",
+          "checked": "2026-12-22",
+          "lineup": null,
+          "broadcast": null
+        },
         {
           "kickoff": "2027-01-09T23:30:00+09:00",
           "opponent": "슈투트가르트",
