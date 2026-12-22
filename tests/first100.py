@@ -74,21 +74,23 @@ with sync_playwright() as pw:
     p.set_viewport_size({'width':390,'height':844})
     # A same-tab return can reuse headlines while revalidating. A reload above must remain blank.
     headline=p.locator('.press .feature strong').text_content()
-    p.goto(base+'/news/',wait_until='load')
+    # Isolate this navigation from deferred index requests on other pages.
+    p.goto('about:blank')
     hold=True
     p.goto(base+'/',wait_until='domcontentloaded')
     p.locator('.press[data-cover=ready][aria-busy=true]').wait_for()
     assert p.locator('.press .feature strong').text_content()==headline
     assert not p.locator('.pending100').is_visible()
+    p.wait_for_timeout(450)
+    assert len(held)==1,[(r.request.url,r.request.frame.url) for r in held]
+    hold=False
+    held.pop().fulfill(path=path_for('/discovery-index.json'))
+    p.locator('.press[data-cover=ready][aria-busy=false]').wait_for()
     p.locator('#kr121[aria-busy=false]').wait_for()
     if p.locator('#kr121 .krMain').count():
         p.locator('#kr121 .krMain').first.click()
         assert p.locator('.krSheet[open] .kGo').get_attribute('href').startswith('/')
         p.keyboard.press('Escape')
-    assert len(held)==1,[(r.request.url,r.request.frame.url) for r in held]
-    hold=False
-    held.pop().fulfill(path=path_for('/discovery-index.json'))
-    p.locator('.press[data-cover=ready][aria-busy=false]').wait_for()
     p.goto(base+'/tools/predict/?game=1234567#pick=1')
     box=p.locator('.fixture49').first
     box.wait_for()
