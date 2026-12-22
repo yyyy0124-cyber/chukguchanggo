@@ -1,0 +1,86 @@
+/* News desk: a single reading column on phones, two independent lists on wide screens. */
+html body.cc-news main#content55.wrap{max-width:1216px;margin:0 auto 56px;padding:0 16px}
+.mast111,.mast111 nav,.head111,.archive111{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.mast111,.head111{justify-content:space-between}
+.mast111{padding:26px 0 21px}
+body.cc-news .mast111 h1{font:800 clamp(24px,3vw,32px)/1.25 var(--cc-font);letter-spacing:-.055em;color:var(--cc-fg);margin:0}
+.mast111 a,.archive111 a,.head111 a,.rss111{display:inline-flex;align-items:center;min-height:44px;color:var(--cc-key);font-size:14px;font-weight:700;text-decoration:none}
+.mast111 a:hover,.archive111 a:hover,.head111 a:hover,.rss111:hover{text-decoration:underline;text-underline-offset:4px}
+.newsdesk111{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+body.cc-news .newsdesk111>*{min-width:0;margin:0}
+html body.cc-news .newsdesk111 :is(#feed34,.special111){padding:20px 22px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:16px}
+.newsdesk111 #feed34{order:0}
+.newsdesk111 .special111{order:1}
+.newsdesk111 :is(#match94,#media94){order:2;grid-column:1/-1}
+html body.cc-news .head111 h2{font:800 21px/1.4 var(--cc-font);letter-spacing:-.045em;color:var(--cc-fg);margin:0}
+.head111{min-height:44px;margin-bottom:10px}
+.head111 span,.head111 a{color:var(--cc-sub);font-size:13px}
+.head111 span{line-height:1.5}
+html body.cc-news #feed34 .nr-tools{margin:0}
+html body.cc-news #feed34 .nr-tools .filters34{display:flex;gap:4px 16px;flex-wrap:wrap;margin:8px 0 0;border-bottom:1px solid var(--cc-line)}
+html body.cc-news #feed34 .nr-tools .filters34 button{
+ border:none;border-bottom:3px solid transparent;border-radius:0;background:transparent;
+ padding:2px 0 0!important;color:var(--cc-sub);font-weight:650;min-height:44px;white-space:nowrap
+}
+html body.cc-news #feed34 .nr-tools .filters34 button:is([aria-pressed=true],:hover){color:var(--cc-key);border-color:currentColor;font-weight:800}
+.newsdesk111 :is(.options111,#types111)>summary{min-height:44px;display:flex;width:fit-content;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--cc-key);cursor:pointer;list-style:none}
+.newsdesk111 summary::-webkit-details-marker{display:none}
+.newsdesk111 :is(.options111,#types111)>summary:after{content:"";height:6px;width:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 3px 0}
+.newsdesk111 :is(.options111,#types111)[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.newsdesk111 :is(.options111,#types111)[open]{border-bottom:1px solid var(--cc-line);margin-bottom:10px}
+.newsdesk111 :focus-visible,.mast111 a:focus-visible{outline:3px solid var(--cc-key);outline-offset:3px}
+html body.cc-news #feed34 .nr-range{margin:10px 0}
+html body.cc-news #feed34 #line34{margin:0 0 6px}
+html body.cc-news #feed34 #line34 small{font-size:12px;line-height:1.6}
+.newsdesk111 #types111{margin:0 0 6px}
+.newsdesk111 #types111 summary{padding:0 14px;background:var(--cc-bg);border:1px solid var(--cc-line);width:100%;justify-content:space-between;border-radius:10px;box-sizing:border-box}
+.newsdesk111 #filters77{margin-top:8px}
+.newsdesk111 #filters77 button{min-height:44px}
+.newsdesk111 #briefs{margin:12px 0}
+.newsdesk111 #briefs li a{word-break:keep-all;overflow-wrap:anywhere}
+.newsdesk111 .rss111{margin-left:14px}
+.archive111{border-top:1px solid var(--cc-line);padding-top:10px}
+@media(min-width:960px){
+ .newsdesk111{grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:24px}
+ .newsdesk111 #feed34{grid-column:1;grid-row:1}
+ .newsdesk111 .special111{grid-column:2;grid-row:1}
+}
+html body.cc-news #content55 .newsdesk111 #feed34{margin:0!important}
+html body.cc-news #content55 .special111 #briefs li:first-child a:has(.match24-art){
+ min-height:240px;padding:58px 20px 20px;font:760 23px/1.4 var(--cc-font);
+ letter-spacing:-.04em;text-wrap:pretty;word-break:keep-all;overflow-wrap:anywhere
+}
+html body.cc-news #content55 .special111 #briefs li:first-child a .match24-art:after{
+ background:linear-gradient(180deg,#071d2426,#061e20bd 65%,#03191df5)
+}
+html body.cc-news #content55 .special111 #briefs li:first-child .nr-save{color:white;background:#102c32cc;border-radius:50%}
+html body.cc-news #content55 .special111 #briefs li:not(:first-child) a:has(.match24-art){
+ font-size:16px;line-height:1.55;min-height:110px;padding:16px 40px 16px 0
+}
+html body.cc-news #content55 .special111 #briefs li:not(:first-child) .match24-art.pd-tile{width:27%;height:74px;margin-left:10px}
+html body.cc-news .special111 #briefs li:not(:first-child) :is(time,small){display:inline-block;margin:0 8px 4px 0}
+html body.cc-news .special111 #briefs li:not(:first-child) small{display:block}
+html body.cc-news .options111 .note111{color:var(--cc-sub);font-size:13px}
+#feed34 .filters34 .short111{display:none}
+@media(max-width:640px){
+ html body.cc-news main#content55.wrap{padding:0 12px}
+ .mast111{padding:10px 1px;gap:2px 10px}
+ .mast111 nav{gap:12px}
+ .mast111 a{font-size:13px}
+ html body.cc-news .newsdesk111 :is(#feed34,.special111){padding:12px 14px 16px}
+ .head111{gap:2px 10px;margin-bottom:8px;min-height:36px}
+ html body.cc-news .head111 h2{font-size:18px}
+ .head111 span{font-size:12px}
+ html body.cc-news #feed34 .nr-tools .filters34{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+ html body.cc-news #feed34 .nr-tools .filters34 button{min-width:0;font-size:13px!important}
+ html body.cc-news #feed34 .nr-search a{padding-inline:9px}
+ #feed34 .filters34 .short111{display:inline}
+ #feed34 .filters34 .full111{display:none}
+ html body.cc-news #content55 .special111 #briefs li:first-child a:has(.match24-art){min-height:200px;font-size:20px;padding-inline:16px}
+ html body.cc-news #content55 .special111 #briefs li:not(:first-child) .match24-art.pd-tile{width:24%;height:64px}
+}
+@media(max-width:365px){
+ html body.cc-news #feed34 .nr-tools .filters34{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .mast111 nav{gap:10px}
+ .mast111 a{font-size:12px}
+}

@@ -78,3 +78,35 @@
 #hub39 #board93 .info93 small{line-height:1.45}
 #board93 .info93>.event93{flex-wrap:wrap}
 @container(max-width:340px){#board93 .tabs93{padding:7px;gap:3px}#board93 .tabs93 button{font-size:11.5px}}
+
+/* Today's player appearances and their clubs' fixtures are separate lists. */
+html body.board28 main#hub39[data-mode=kr]{width:min(92%,1180px);max-width:1180px}
+#hub39[data-mode=kr]>.nav39:first-child{display:flex;gap:18px;justify-content:flex-start;border-bottom:1px solid var(--cc-line);margin:0}
+#hub39[data-mode=kr]>.nav39:first-child a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;color:var(--cc-sub);background:none;border-radius:0;border:0;border-bottom:3px solid transparent;font-size:15px}
+#hub39[data-mode=kr]>.nav39:first-child a:is([aria-current],:hover){color:var(--cc-key);border-color:currentColor}
+html body.board28 main#hub39[data-mode=kr]>.hero39{background:none!important;padding:12px 0!important;border:none!important;margin:0;min-height:0}
+html body.board28 main#hub39[data-mode=kr]>.hero39 h1{font-size:clamp(23px,2.25vw,30px)!important;color:var(--cc-fg)!important;margin:0}
+#hub39[data-mode=kr]>.hero39 #day39{font-size:13px;color:var(--cc-sub)!important}
+#hub39[data-mode=kr] #refresh39{color:var(--cc-key);background:var(--cc-card);border:1px solid var(--cc-line);min-height:44px}
+#hub39[data-mode=kr] #board93{margin:0 0 12px}
+#hub39[data-mode=kr] #board93 .head93{background:var(--cc-card);padding:14px 14px 0}
+#hub39[data-mode=kr] #board93 .head93 h2,#hub39[data-mode=kr] #clubs112{font-size:19px;color:var(--cc-fg);margin:0;line-height:1.45;letter-spacing:-.04em}
+#hub39[data-mode=kr] #board93 .head93 small{display:none}
+#hub39[data-mode=kr] #match-centre{min-width:0;border:1px solid var(--cc-line);padding:14px;border-radius:16px;margin:0 0 12px;background:var(--cc-card)}
+#hub39[data-mode=kr] #match-centre .switch39{margin:10px 0}
+#hub39[data-mode=kr] #match-centre :is(.switch39 button,.tools39 button,.tools39 select){min-height:44px}
+#hub39[data-mode=kr] #board93 .row93{gap:8px;padding:10px 12px}
+#hub39[data-mode=kr] #board93 .next93{font-size:13px;text-wrap:pretty}
+@media(min-width:1024px){
+ #hub39[data-mode=kr]:has(#board93:not([hidden])){display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ #hub39[data-mode=kr]>*{grid-column:1/-1;min-width:0}
+ #hub39[data-mode=kr]:has(#board93:not([hidden])) #board93{grid-column:1}
+ #hub39[data-mode=kr]:has(#board93:not([hidden])) #match-centre{grid-column:2}
+ #hub39[data-mode=kr] #games39 .group39{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+ #hub39[data-mode=kr]>.nav39:first-child{justify-content:space-between;gap:0}
+ #hub39[data-mode=kr]>.nav39:first-child a{font-size:clamp(12px,3.5vw,14px);padding:0}
+ #hub39[data-mode=kr] #match-centre{padding:10px}
+ #hub39[data-mode=kr] #match-centre .switch39 button{font-size:clamp(12px,3.6vw,14px);padding-inline:0}
+}

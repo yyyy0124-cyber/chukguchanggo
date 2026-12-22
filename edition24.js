@@ -162,7 +162,12 @@
       track.replaceChildren()
       for(const {p,g,value} of rows.slice(0,mode===0?4:5)){
         const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','person42')
-        const face=photos.portrait(p.id)||elem('span','initial42',p.name.slice(-2))
+        let face=photos.portrait(p.id)
+        if(!face){
+          face=elem('span','initial42','')
+          face.setAttribute('aria-hidden','true')
+          face.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+        }
         const line=elem('div','name42')
         line.append(elem('strong','',p.name),elem('small','',season?p.club:g.opponent+'전'))
         const stats=elem('div','form91')

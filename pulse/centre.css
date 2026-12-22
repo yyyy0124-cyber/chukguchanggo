@@ -168,3 +168,55 @@
  #hub39.calendar92 .bar92 button:nth-last-child(2){grid-column:5}
  #hub39.calendar92 .week92 button{display:flex;align-items:center;justify-content:center;gap:10px}
 }
+
+/* Live scores: keep the calendar together; don't repeat short league indexes. */
+#hub39 .livebar111{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px;border-bottom:1px solid var(--cc-line)}
+#hub39 .livebar111 .nav39{display:flex;justify-content:flex-start;flex:1;margin:0;gap:16px}
+#hub39 .livebar111 .nav39 a{
+ color:var(--cc-sub);font-weight:650;font-size:15px;flex:none;padding:0 4px;
+ background:none;border:0;border-bottom:3px solid transparent;min-height:44px;border-radius:0;white-space:nowrap;display:flex;align-items:center;justify-content:center
+}
+#hub39 .livebar111 .nav39 a:is([aria-current=page],:hover){border-color:currentColor;color:var(--cc-key);background:transparent}
+#hub39 .livebar111 .sp-strip{background:none;border:0;width:auto;margin:0;padding:0}
+#hub39 .livebar111 .sp-strip b{display:none}
+#hub39 .livebar111 #sp-quick{font-size:13px;border:0;background:transparent;color:var(--cc-key);min-height:44px;padding:0 6px}
+#hub39.calendar92[data-mode=live] .hero39{
+ background:transparent!important;border:0!important;color:var(--cc-fg)!important;padding:6px 0 10px!important;min-height:0;border-radius:0
+}
+#hub39.calendar92[data-mode=live] .hero39 h1{color:var(--cc-fg)!important;font-size:clamp(23px,2.2vw,29px)!important;margin:0!important;letter-spacing:-.045em}
+#hub39.calendar92[data-mode=live] .hero39 small{color:var(--cc-sub)!important;font-size:13px}
+#hub39.calendar92[data-mode=live] #refresh39{background:var(--cc-card);color:var(--cc-key);border:1px solid var(--cc-line);min-height:44px}
+#hub39.calendar92[data-mode=live] .dates92{margin:0}
+#hub39.calendar92[data-mode=live] #match-centre:not(:has(.game39:nth-of-type(n+4))) .jump101:not(:has(button:nth-child(4))){display:none}
+#hub39.calendar92[data-mode=live] .group39:has(h2 button[data-league]) .game39 .tile38>.head38>small:first-child{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+}
+#hub39.calendar92[data-mode=live] .group39:has(h2 button[data-league]) .game39 .tile38>.head38{justify-content:flex-end}
+#hub39.calendar92[data-mode=live] .nav39[aria-label="더 보기"]{flex-wrap:wrap}
+@media(min-width:960px){
+ /* In a single full-width result, keep the score and the last event together. */
+ #hub39.calendar92[data-mode=live] #games39 .group39>.game39:only-of-type>.tile38[data-phase=post]:has(>.last43):not(:has(>:not(.head38,.teams38,.last43))){
+  display:grid;grid-template-columns:100px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;min-height:66px
+ }
+ #hub39.calendar92[data-mode=live] #games39 .group39>.game39:only-of-type>.tile38[data-phase=post]:has(>.last43)>.head38{justify-content:flex-start}
+ #hub39.calendar92[data-mode=live] #games39 .group39>.game39:only-of-type>.tile38[data-phase=post]>.last43{margin:0;min-width:0}
+ #hub39.calendar92[data-mode=live] #match-centre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:18px;align-items:center}
+ #hub39.calendar92[data-mode=live] #match-centre>*{grid-column:1/-1;min-width:0}
+ #hub39.calendar92[data-mode=live] #match-centre .switch39{grid-column:1;margin:14px 0 6px}
+ #hub39.calendar92[data-mode=live] #match-centre .tools39{grid-column:2;margin:14px 0 6px}
+ #hub39.calendar92[data-mode=live] .dates92{display:grid;align-items:center;grid-template-columns:1fr 1.1fr;gap:16px;padding:12px}
+ #hub39.calendar92[data-mode=live] .week92{margin:0;border:0;padding:0}
+ #hub39.calendar92[data-mode=live] .week92 button{display:grid;gap:2px;padding-block:3px}
+ #hub39.calendar92[data-mode=live] .bar92{grid-template-columns:44px minmax(140px,1fr) 44px 62px 85px;gap:5px}
+ #hub39.calendar92[data-mode=live] .bar92 button:nth-last-child(2){grid-column:auto}
+}
+@media(max-width:700px){
+ #hub39.calendar92[data-mode=live]{margin-top:4px}
+ #hub39 .livebar111{display:grid;grid-template-columns:1fr auto;gap:0;margin:0;border:0}
+ #hub39 .livebar111 .nav39{grid-column:1/-1;justify-content:space-between;border-bottom:1px solid var(--cc-line);gap:0}
+ #hub39 .livebar111 .nav39 a{font-size:14px;min-width:44px;padding:0 2px}
+ #hub39 .livebar111 .sp-strip{justify-self:start}
+ #hub39 .livebar111 #sp-quick{padding:0;min-height:44px}
+ #hub39.calendar92[data-mode=live] .hero39{padding:0 0 8px!important}
+ #hub39.calendar92[data-mode=live] .nav39[aria-label="더 보기"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}

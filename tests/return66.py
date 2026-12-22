@@ -83,6 +83,13 @@ with sync_playwright() as pw:
     assert p.locator('a[data-terms][href="/teams/arsenal/"]').is_hidden()
     p.goto(base+'/players/korean/')
     p.wait_for_selector('#order:enabled')
+    assert p.locator('#results .rank-row').first.bounding_box()['y'] < p.viewport_size['height']
+    if p.viewport_size['width'] < 1024:
+        p.click('.extra112 > summary')
+        p.wait_for_selector('#trend43 select')
+        p.click('.extra112 > summary')
+    else:
+        p.wait_for_selector('#trend43 select')
     p.select_option('#order','rating')
     roundtrip('a.rank-row[href="/players/oh-hyeon-gyu/"]','#order:enabled')
     assert p.input_value('#order')=='rating'

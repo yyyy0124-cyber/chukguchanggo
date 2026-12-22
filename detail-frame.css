@@ -112,3 +112,20 @@ html[data-theme=dark] body.cc-profile #results .fm-chart :is(.fm-dot,.pf-bar) b{
 @media (min-width:761px) and (orientation:landscape) {
  html body.cc-detail>main{padding-bottom:calc(44px + var(--safe68-bottom))}
 }
+
+/* The player index also contains profiles without a portrait or a match report. */
+html body.cc-site main#atlas34[data-player]>.cc-title{padding:16px 20px!important;min-height:0!important;background:#0e4036!important}
+html body.cc-site main#atlas34[data-player]>.cc-title:after{display:none}
+html body.cc-site main#atlas34[data-player]>.cc-title h1{font-size:clamp(24px,3vw,32px)!important}
+html body.cc-site main#atlas34 #career36{padding:18px 22px}
+html body.cc-site main#atlas34 #career36>.links112{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--cc-line)}
+html body.cc-site main#atlas34 #career36>.links112 a{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:14px}
+html body.cc-site main#atlas34 #career36 .save40{margin:0 0 0 auto!important;padding:0 4px!important;background:none!important;color:var(--cc-key)!important;border:none!important;min-height:44px;font-size:13px!important}
+html body.cc-site main#atlas34 #career36 .metrics36{margin:10px 0 22px}
+html body.cc-site main#atlas34 #career36 h2{font-size:19px;letter-spacing:-.04em;line-height:1.45}
+@media(max-width:580px){
+ html body.cc-site main#atlas34 #career36{padding:10px 14px 16px}
+ html body.cc-site main#atlas34 #career36>.links112{justify-content:space-between;gap:0 6px}
+ html body.cc-site main#atlas34 #career36 .links112 .save40{width:100%;margin:0!important;border-top:1px solid var(--cc-line)!important}
+ html body.cc-site main#atlas34 #career36 .links112 a{font-size:13px}
+}

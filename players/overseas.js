@@ -87,9 +87,9 @@ function ranking(players,sort,pos,season,h,go,feed){
  const group=items=>'<div class="cards28">'+items.map(r=>r.html).join('')+'</div>'
  const sections=pinned.length&&pinned.length<rows.length?'<div class="pin28">★ 관심 선수</div>'+group(pinned)+'<div class="pin28">다른 선수</div>'+group(rows.filter(r=>!r.saved)):group(rows)
  const news=list.flatMap(x=>x.news.map(n=>({...n,name:x.name}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20)
- return `<div class="rank-count" role="status">${label}${sort==='name'?'순':' 순위'} · ${list.length}명</div>${sections}
+ return `<div class="rank-count" role="status">${label}${sort==='name'?'순':' 순위'} · ${list.length}명${news.length?'<a href="#updates112">최근 소식 ↓</a>':''}</div>${sections}
  <p class="note">최근 평점은 최대 5경기의 풋몹 평점 평균입니다. 기록 미확인 항목은 순위에서 제외합니다. 출전 시간·골·도움은 정규리그 기준입니다.</p>
- ${news.length?'<h2>최근 소식</h2><div class="box">'+feed(news,true)+'</div>':''}`
+ ${news.length?'<h2 id="updates112">최근 소식</h2><div class="box">'+feed(news,true)+'</div>':''}`
 }
 function render(players,id,sort='ga',pos='all',season='all'){
  const h=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')

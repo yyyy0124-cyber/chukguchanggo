@@ -1,4 +1,14 @@
-(()=>{
+// Keep the analysis rail in view alongside the table on wide screens.
+;(()=>{
+ const rail=document.querySelector('details.extra112')
+ if(!rail)return
+ const wide=matchMedia('(min-width: 1024px)')
+ function layout(){rail.open=wide.matches||rail.contains(document.activeElement)}
+ layout()
+ wide.addEventListener('change',layout)
+})()
+
+;(()=>{
  const spot=document.querySelector('main>.hero')
  if(!spot)return
  const host=document.createElement('details')
@@ -41,7 +51,11 @@
   }
   const last=Object.values(data).map(x=>x.at).sort()[0]
   host.append(mk('small','축구창고 선정 기준 · 골 3점, 도움 2점, 출전 90분당 1점. 풋몹에서 확인한 소속팀 경기만 집계합니다. 친선경기는 제외하며 포지션 구분 없이 순위를 매깁니다.'+(last?' '+last.slice(5,16).replace('T',' ')+' 이후 확인.':'')))
-  if(!host.isConnected)spot.after(host)
+  if(!host.isConnected){
+   const panel=document.getElementById('analysis102')
+   if(panel)panel.before(host)
+   else spot.after(host)
+  }
  }
  document.addEventListener('cc-day',draw);draw()
 })()
@@ -110,6 +124,9 @@
   }
   host.replaceChildren(head,tabs,bars,caption,info)
   if(ranked.length)host.append(list)
-  document.querySelector('.rank-tools').before(host);draw()
+  const panel=document.querySelector('.extra112 summary')
+  if(panel)panel.after(host)
+  else document.querySelector('.rank-tools').before(host)
+  draw()
  })
 })()

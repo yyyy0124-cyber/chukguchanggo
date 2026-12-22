@@ -42,7 +42,7 @@
   if(!search||!select||!board)return
   const filters=el('div','filters71'),shortcuts=el('div','quick71'),extras=el('section','extra71')
   board.classList.add('finder71')
-  search.placeholder='구단, 선수, 리그 이름이나 초성으로 검색'
+  search.placeholder='구단·선수·리그·초성 검색'
   select.add(new Option('관심 구단','saved'),1)
   select.add(new Option('추가 대회 구단','extra'))
   select.before(filters);filters.append(search,select)
@@ -69,11 +69,13 @@
   sort.onchange=()=>{
    for(const sec of board.querySelectorAll('[data-group] .cards')){
     const rows=[...sec.querySelectorAll('a[data-terms]')]
-    const value=a=>sort.value==='next'?a.dataset.next:sort.value==='name'?a.querySelector('b').textContent:a.dataset.rank
+    const value=a=>sort.value==='next'?a.dataset.next:sort.value==='name'?(clubs[a.pathname.split('/')[2]]?.name||a.querySelector('b').textContent):a.dataset.rank
     rows.sort((a,b)=>String(value(a)).localeCompare(String(value(b)),'ko',{numeric:true}))
     for(const a of rows)sec.append(a.closest('.club-tile30')||a)
    }
   }
+  // The embedded HTML order can predate the latest standings.
+  sort.onchange()
   board.append(extras)
   let list=[],index=null,failed=false,loading=true
   let target=new URLSearchParams(location.search).get('club')

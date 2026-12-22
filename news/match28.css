@@ -50,3 +50,22 @@ html body.story28 main article .match-links:empty{display:none}
 
 .articleAd43:has(ins:not([data-ad-status])){min-height:clamp(150px,32vw,280px)}
 @media(max-width:600px){.articleAd43:has(ins:not([data-ad-status])){min-height:250px}}
+
+/* A single byline, clear separation between match data and the article. */
+html body.story28 main article header>small:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;color:var(--cc-sub);font-size:13px;line-height:1.5}
+html body.story28 main article header>small:first-child time{font-variant-numeric:tabular-nums}
+html body.story28 main article header h1{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.04em;line-height:1.36;margin:12px 0 18px}
+html body.story28 main article header .record77{border-color:#ffffff40;padding-bottom:0}
+html body.story28 main article header .record77 a{color:#ffdf76!important;text-decoration:underline;text-underline-offset:4px;display:inline-flex;min-height:44px;align-items:center;justify-content:center}
+html body.story28 main article header .record77 a:focus-visible{outline:2px solid white}
+html body.story28 main article :is(h2,h3){text-wrap:pretty;word-break:keep-all;overflow-wrap:anywhere}
+html body.story28 main article>p{line-height:1.86;letter-spacing:-.015em;text-wrap:pretty}
+.story28 article .links111{margin:22px 0 14px;border-block:1px solid var(--cc-line)}
+.story28 article .links111 summary{cursor:pointer;padding:13px 0;font:700 15px/1.5 var(--cc-font);color:var(--cc-key)}
+html body.story28 main article .links111 .match-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 12px}
+html body.story28 main article .links111 .match-links a{text-align:left;justify-content:flex-start;padding:7px 10px;overflow-wrap:anywhere}
+@media(max-width:540px){
+ html body.story28 main article .links111 .match-links{grid-template-columns:minmax(0,1fr)}
+ html body.story28 main article header h1{font-size:clamp(22px,6vw,26px)}
+ html body.story28 main article header>small:first-child{font-size:12px;gap:4px 9px}
+}

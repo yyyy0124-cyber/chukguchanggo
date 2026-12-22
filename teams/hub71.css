@@ -95,3 +95,102 @@ html[data-theme=dark] body.cc-site main[data-team] .hero71 .club-head30 a.clubCo
  .nextLink71 small,.nextMatch71 b{font-size:11px!important}
  html body.cc-site main .nextMatch71 a strong{font-size:16px}
 }
+
+/* Directory: search first, with comparison available from the title row. */
+html body.cc-site main[data-team=directory]:has(.finder71){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center
+}
+main[data-team=directory]:has(.finder71)>*{grid-column:1/-1;min-width:0}
+html body.cc-site main[data-team=directory]:has(.finder71)>.intro{
+ grid-column:1;background:none!important;color:var(--cc-fg)!important;padding:0!important;margin:0!important;
+ min-height:0!important;box-shadow:none;border:0!important
+}
+html body.cc-site main[data-team=directory]:has(.finder71)>.intro :is(p,small),
+html body.cc-site main[data-team=directory]:has(.finder71)>.intro:after{display:none}
+html body.cc-site main[data-team=directory]:has(.finder71)>.intro h1{font-size:clamp(24px,3vw,30px)!important;color:var(--cc-fg)!important;margin:0}
+html body.cc-site main[data-team=directory] #compare48{margin:0}
+html body.cc-site main[data-team=directory] #compare48:not([open]){grid-column:2;grid-row:1;padding:0;background:none;border:none;box-shadow:none}
+html body.cc-site main[data-team=directory] #compare48:not([open]) summary{min-height:44px;padding:0 5px;font-size:15px;color:var(--cc-key);line-height:44px}
+html body.cc-site main[data-team=directory] #compare48:not([open]) summary:after{display:none}
+html body.cc-site main[data-team=directory] .finder71{margin:0;padding:20px 24px;min-width:0}
+.finder71>label[for=club-search]{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+main[data-team=directory] .finder71 .filters71{margin:0;gap:8px}
+main[data-team=directory] .finder71 .quick71{gap:0 18px;margin:8px 0 0;border-bottom:1px solid var(--cc-line)}
+main[data-team=directory] .finder71 .tools71{padding:8px 0 0;margin:0;border:none}
+html body.cc-site main[data-team=directory] .finder71 [data-group] h2{margin:12px 0}
+html body.cc-site main[data-team=directory] .finder71 .club-tile30 .mini30{height:44px;width:44px;top:calc(50% - 22px);right:2px;background:none;border:0}
+html body.cc-site main[data-team=directory] .finder71 .mini30[aria-pressed=true]{background:var(--cc-soft);color:var(--cc-key)}
+html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms]:not([hidden]){
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+ padding:12px 48px 12px 8px;gap:2px;border:0;border-top:1px solid var(--cc-line);border-radius:0;
+ background:transparent;min-height:0;height:100%;overflow-wrap:anywhere;word-break:keep-all
+}
+html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms]:hover{background:var(--cc-soft)}
+html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms] b{
+ min-height:30px;display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--cc-fg);font-size:16px
+}
+html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms]>:is(span,small){
+ color:var(--cc-sub);padding-left:32px;font-size:13px;line-height:1.5
+}
+html body.cc-site main[data-team=directory] .finder71 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+
+/* Club record, upcoming game and section links */
+html body.cc-site main[data-team]>.intro.cc-title.hero71:has(.club-record30){
+ padding:20px 24px!important;column-gap:26px!important;row-gap:4px;margin-bottom:12px
+}
+html body.cc-site main[data-team]>.intro.cc-title.hero71 :is(h1,p){max-width:100%;margin:0!important}
+html body.cc-site main[data-team]>.intro.cc-title.hero71 h1{font-size:clamp(23px,2.4vw,30px)!important;line-height:1.35}
+html body.cc-site main[data-team]>.intro.cc-title.hero71 p{font-size:13px!important;line-height:1.5}
+html body.cc-site main[data-team] .hero71 .club-record30{margin:6px 0 4px!important;padding:9px 0}
+html body.cc-site main[data-team] .hero71 .club-record30 span+span{border-left:1px solid #ffffff24}
+html body.cc-site main[data-team] .hero71 .club-record30 span b{font-size:24px}
+html body.cc-site main[data-team] .hero71 .nextMatch71{align-self:center;border-radius:12px}
+html body.cc-site main[data-team] .hero71 .nextMatch71 a strong{font-size:clamp(20px,2vw,29px)}
+html body.cc-site main[data-team]>.intro.cc-title.hero71 .club-head30>a.clubCompare48{box-shadow:none!important;background:none!important;color:white!important;border:0!important;padding:0 6px!important;display:inline-flex;align-items:center;min-height:44px}
+html body.cc-site main[data-team] .hero71 .club-head30{margin:0;gap:3px 10px!important}
+html body.cc-site main[data-team] .hero71 .club-head30 .follow30{min-height:44px}
+html body.cc-site main[data-team] .hub71 .nav71{padding:0;background:none;border:none;border-bottom:1px solid var(--cc-line);border-radius:0;gap:0}
+html body.cc-site main[data-team] :is(.hub71 .nav71,.finder71 .quick71)>button:is([aria-pressed],:hover){
+ padding:4px 1px!important;min-height:44px;border:0!important;border-bottom:3px solid transparent!important;
+ color:var(--cc-sub)!important;background:none!important;border-radius:0!important;font-weight:650;white-space:nowrap
+}
+html body.cc-site main[data-team] :is(.hub71 .nav71,.finder71 .quick71)>button:is([aria-pressed=true],:hover){
+ border-bottom-color:currentColor!important;color:var(--cc-key)!important;font-weight:800
+}
+@media(max-width:960px){
+ html body.cc-site main[data-team=directory] .finder71 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+ html body.cc-site main[data-team] .hub71 .nav71{display:flex;flex-wrap:wrap}
+ html body.cc-site main[data-team] .hub71 .nav71 button[data-view71]{flex:1 0 20%}
+ html body.cc-site main[data-team] .hero71 .nextMatch71 a{padding:10px 12px}
+}
+@media(max-width:640px){
+ html body.cc-site main[data-team=directory] .finder71{padding:12px}
+ html body.cc-site main[data-team=directory] .finder71 .cards{grid-template-columns:minmax(0,1fr)}
+ html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms]:not([hidden]){
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:9px 46px 9px 0
+ }
+ html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms] .next71{grid-column:1/-1}
+ html body.cc-site main[data-team=directory] .finder71 .cards a[data-terms]>span{padding:0;font-size:12px}
+ html body.cc-site main[data-team=directory] .finder71 .quick71{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.16fr;gap:0 4px}
+ html body.cc-site main[data-team=directory] .finder71 .quick71 [data-filter='eng.1']{grid-column:2/4}
+ html body.cc-site main[data-team=directory] .finder71 .quick71>button[data-filter]{min-width:44px!important;font-size:13px!important}
+ html body.cc-site main[data-team]>.intro.cc-title.hero71:has(.club-record30){padding:14px!important}
+ html body.cc-site main[data-team] .hero71 .nextMatch71 a strong{font-size:16px}
+ html body.cc-site main[data-team] .hero71 .club-head30{gap:0 6px!important}
+ html body.cc-site main[data-team]>.intro.cc-title.hero71 .club-head30>a.clubCompare48{padding:0 2px!important}
+ html body.cc-site main[data-team] .hero71 .club-head30 .club-source30{margin:2px 0 4px}
+ html body.cc-site main[data-team] .hero71 .club-record30 span b{font-size:21px}
+}
+@media(max-width:370px){
+ html body.cc-site main[data-team] .hub71 .nav71 button[data-view71]{font-size:11.5px!important}
+ html body.cc-site main[data-team=directory] .finder71 .quick71{grid-template-columns:1fr 1.65fr 1fr 1.15fr}
+ html body.cc-site main[data-team=directory] .finder71 .quick71>button[data-filter]{font-size:12px!important}
+ html body.cc-site main[data-team] .hero71 .club-head30{gap:2px!important}
+}
+
+html[data-theme=dark] body.cc-site main[data-team] :is(select,input[type=search]){
+ color-scheme:dark;color:var(--cc-fg)!important;background-color:var(--cc-bg)!important;border-color:var(--cc-line)!important
+}
+html body.cc-site main[data-team] input[type=search]::placeholder{color:var(--cc-sub);opacity:1}

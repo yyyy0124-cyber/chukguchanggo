@@ -580,6 +580,10 @@
   label.dateTime=iso
   label.setAttribute('aria-live','polite')
   controls.append(change(-1),label,change(1))
+  if(games.length){
+   const count=node('small','count111',String(games.length))
+   dateLink.append(count)
+  }
   day.append(dateLink,controls)
   const rail=node('div','tickets91')
   for(const game of games){
@@ -688,7 +692,7 @@
    }
    feed(board,[[...on,...waiting,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
   }
-  const target=$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
+  const target=$('.extra112 #analysis102')||$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
   if(target&&!korean.length)$('#korean38')?.remove()
   if(target&&korean.length){
    let list=$('#korean38')

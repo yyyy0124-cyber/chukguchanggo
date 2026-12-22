@@ -1,6 +1,17 @@
 (()=>{
  const article=document.querySelector('article')
  if(!article)return
+ const byline=article.querySelector('header > small:first-child')
+ const date=byline?.querySelector('time')
+ if(date){
+  const [kind,author]=byline.textContent.split('·').map(s=>s.trim())
+  const role=author?.replace(/^축구창고\s*/,'')
+  if(role&&kind.endsWith(role)){
+   const desk=document.createElement('strong')
+   desk.textContent=kind
+   byline.replaceChildren(desk,'축구창고',date)
+  }
+ }
  const score=article.querySelector('.final')
  const teams=[...article.querySelectorAll('.final>b,.score>div>span')].map(n=>n.textContent.trim())
  for(const club of article.querySelectorAll('.final>b,.score>div>span')){
@@ -19,6 +30,14 @@
  const heading=article.querySelector('h1').textContent
  const nav=article.querySelector('.match-links')
  if(!nav)return
+ // Keep the source list and share links in view, even with a long player list.
+ if(nav.childElementCount>4){
+  const details=document.createElement('details'),summary=document.createElement('summary')
+  details.className='links111'
+  summary.textContent=nav.getAttribute('aria-label')||'관련 기록과 기사'
+  nav.before(details)
+  details.append(summary,nav)
+ }
  const edition=import('/insights/edition98.js?v=98').then(()=>window.ccEdition98).catch(()=>null)
  const show=(path,label)=>{
    if([...document.querySelectorAll('main a')].some(a=>a.getAttribute('href')===path))return

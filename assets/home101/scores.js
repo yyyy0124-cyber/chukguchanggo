@@ -1100,6 +1100,10 @@ window.ccMatchHealth=(()=>{
   label.dateTime=iso
   label.setAttribute('aria-live','polite')
   controls.append(change(-1),label,change(1))
+  if(games.length){
+   const count=node('small','count111',String(games.length))
+   dateLink.append(count)
+  }
   day.append(dateLink,controls)
   const rail=node('div','tickets91')
   for(const game of games){
@@ -1208,7 +1212,7 @@ window.ccMatchHealth=(()=>{
    }
    feed(board,[[...on,...waiting,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
   }
-  const target=$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
+  const target=$('.extra112 #analysis102')||$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
   if(target&&!korean.length)$('#korean38')?.remove()
   if(target&&korean.length){
    let list=$('#korean38')
@@ -3119,7 +3123,12 @@ window.ccMatchHealth=(()=>{
       track.replaceChildren()
       for(const {p,g,value} of rows.slice(0,mode===0?4:5)){
         const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','person42')
-        const face=photos.portrait(p.id)||elem('span','initial42',p.name.slice(-2))
+        let face=photos.portrait(p.id)
+        if(!face){
+          face=elem('span','initial42','')
+          face.setAttribute('aria-hidden','true')
+          face.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+        }
         const line=elem('div','name42')
         line.append(elem('strong','',p.name),elem('small','',season?p.club:g.opponent+'전'))
         const stats=elem('div','form91')

@@ -352,3 +352,59 @@ html body #sg-home #lead42 .press[data-cover=pending] .pending100:before{content
 html body #sg-home #lead42 .pending100 :is(a,button){display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:9px;background:none;color:#ffd451;font-size:14px;font-weight:750;cursor:pointer}
 html body #sg-home #lead42 .pending100 button{padding:10px 16px;color:#10372f;background:#ffcc38}
 html body #sg-home #lead42 .pending100 button[hidden]{display:none!important}
+/* Make each fixture fill its share of the score strip on light match days. */
+#sg-home #ticker91 .tickets91 .tile38{flex-grow:1}
+#sg-home #ticker91 .tickets91 .tile38:only-child{max-width:380px}
+#sg-home #ticker91 .tickets91 .tile38 .head38{gap:8px}
+#sg-home #lead42 #focus24 .person42{text-decoration:none}
+#sg-home #lead42 #focus24 .initial42 svg{width:58%;height:58%;color:var(--cc-sub)}
+#sg-home #focus24 .form91 small{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#sg-home #focus24 .form91 .number42{margin-left:0}
+#sg-home .stories91 a{display:flex;align-items:center;gap:18px;isolation:isolate}
+#sg-home #reports91 .stories91{display:grid;grid-template-columns:1fr;margin-top:12px;gap:0}
+#sg-home #reports91 .stories91 a{border-top:1px solid var(--cc-line);min-height:88px;padding:11px 0}
+#sg-home #reports91 .stories91 img{width:108px;flex:none;aspect-ratio:1.7;object-fit:cover;margin:0;border-radius:8px}
+html body #sg-home #reports91 .stories91 a h3{font-size:18px!important;letter-spacing:-.032em;line-height:1.45!important;margin:4px 0 0!important}
+#sg-home #reports91 .stories91 small{font-size:13px;color:var(--cc-sub)}
+#sg-home #reports91 .stories91 a:hover h3{text-decoration:underline;text-underline-offset:4px}
+html body.cc-site #sg-home #match-centre .links39 a,html body.cc-site #sg-home #sg-videos-sec .links39 a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;
+ background:transparent!important;color:var(--cc-key)!important;border:0!important;box-shadow:none!important;
+ font:680 14px/1.4 var(--cc-font);letter-spacing:-.02em;text-decoration:none;white-space:nowrap
+}
+html body.cc-site #sg-home #match-centre .links39,html body.cc-site #sg-home #sg-videos-sec .links39{
+ display:flex;align-items:center;justify-content:space-around;gap:2px;flex-wrap:wrap;padding:0;
+ background:none;box-shadow:none;border:0;border-top:1px solid var(--cc-line);margin:14px 0 0
+}
+html body.cc-site #sg-home :is(#match-centre,#sg-videos-sec) .links39 a:hover{text-decoration:underline;text-underline-offset:4px}
+html body.cc-site #sg-home #sg-videos-sec .links39{justify-content:flex-start;gap:12px}
+html body.cc-site #sg-home #sg-videos-sec .links39 a{padding-inline:0}
+#sg-home .switch52{border-block:1px solid var(--cc-line);padding:10px 0}
+#sg-home .switch52 .bar52{border:0;gap:0}
+#sg-home .switch52 .bar52 button{flex:none;padding:0 14px}
+html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none;min-height:44px}
+#sg-home .switch52 .nav52 .ink52{display:none}
+@media(min-width:941px){
+ #sg-home .switch52{display:flex;align-items:center;gap:12px}
+ #sg-home .switch52 .bar52{margin:0;padding-right:18px;border-right:1px solid var(--cc-line)}
+ #sg-home .switch52>.nav52,#sg-home .switch52>#quick42{flex:1;min-width:0}
+ html body.cc-site #sg-home .switch52 .nav52 a{padding:6px 4px}
+}
+@media(max-width:940px){
+ #sg-home .switch52 .bar52 button{flex:1}
+}
+@media(max-width:640px){
+ #sg-home #ticker91 .tickets91 .tile38{flex:0 0 50%;box-sizing:border-box;padding-inline:9px;scroll-snap-align:start}
+ #sg-home #ticker91 .tickets91 .tile38:first-child{padding-left:0}
+ #sg-home #ticker91 .tickets91 .tile38:only-child{flex-basis:100%}
+ #sg-home #ticker91 .tickets91 .tile38 .head38 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ #sg-home #reports91 .stories91 a{min-height:76px;gap:12px}
+ #sg-home #reports91 .stories91 img{width:28%;min-height:64px}
+ html body #sg-home #reports91 .stories91 a h3{font-size:16px!important}
+ html body.cc-site #sg-home #match-centre .links39{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body.cc-site #sg-home #match-centre .links39 a{font-size:13px;padding-inline:0}
+ html body.cc-site #sg-home #sg-videos-sec .links39{gap:0;justify-content:space-between}
+ html body.cc-site #sg-home #sg-videos-sec .links39 a{font-size:13px}
+}
+#sg-home #ticker91 .count111{font:700 12px/20px var(--cc-font);background:var(--cc-soft);color:var(--cc-key);border-radius:10px;min-width:20px;text-align:center;padding-inline:4px}
+#sg-home #ticker91 .tickets91{margin-right:0}

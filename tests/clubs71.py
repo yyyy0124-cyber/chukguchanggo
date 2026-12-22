@@ -31,6 +31,16 @@ with sync_playwright() as pw:
     p.goto(url)
     p.wait_for_selector('.extraGrid71 summary')
     assert int(p.inner_text('#matches').split('개')[0])>=300
+    # A standings refresh can change the order embedded in the static directory.
+    def verify_rank_order():
+        ranks=p.locator('[data-group] .cards').evaluate_all('''groups=>groups.map(group=>
+            [...group.querySelectorAll('a[data-terms]')].map(a=>
+                window.ccClubs30[a.pathname.split('/')[2]]?.rank?.[0] || 9999))''')
+        assert ranks and all(group==sorted(group) for group in ranks),ranks
+    verify_rank_order()
+    p.select_option('.sort71','name')
+    p.select_option('.sort71','rank')
+    verify_rank_order()
     p.fill('#club-search','맨유')
     assert p.locator('a[data-terms][href="/teams/arsenal/"]').is_hidden()
     p.fill('#club-search','ㅁㅇ')

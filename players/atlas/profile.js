@@ -51,17 +51,18 @@
     host.querySelector('.metrics36').after(section)
    }
    const nav=document.createElement('p'),a=document.createElement('a')
+   nav.className='links112'
    a.href='/players/schedule/?player='+key
-   a.textContent='경기 일정과 중계 →'
+   a.textContent='일정·중계'
    const review=document.createElement('a')
-   review.href='/players/reviews/?player='+key;review.textContent='최근 경기 리뷰 →'
-   nav.append(a,document.createElement('br'),review)
+   review.href='/players/reviews/?player='+key;review.textContent='경기 리뷰'
+   nav.append(a,review)
    const last=p.form?.games?.[0]
    if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last.date)){
     const match=document.createElement('a')
     match.href='/match/?player='+key+'&date='+last.date
-    match.textContent='직전 경기 상세 →'
-    nav.append(document.createElement('br'),match)
+    match.textContent='직전 경기'
+    nav.append(match)
    }
    host.prepend(nav)
    const first=host.querySelector('.appearance36')

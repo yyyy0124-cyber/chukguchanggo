@@ -93,7 +93,19 @@
         }
         filters.append(button)
       }
-      list.before(filters)
+      const typesPanel=document.getElementById('types111')
+      if(typesPanel){
+        const summary=typesPanel.querySelector('summary')
+        filters.addEventListener('click',e=>{
+          const item=e.target.closest('button')
+          if(!item)return
+          summary.textContent='해설 분류 · '+item.textContent
+          typesPanel.open=false
+          summary.focus({preventScroll:true})
+        })
+        typesPanel.append(filters)
+        typesPanel.hidden=false
+      }else list.before(filters)
     }
   }
   const usable = (item,now) => item && typeof item.title==='string' && item.title.trim() &&
