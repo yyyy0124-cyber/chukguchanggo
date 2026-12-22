@@ -469,17 +469,23 @@
         "score": "4–3",
         "competition": "프리메이라리가",
         "status": "벤치 · 미출전",
-        "source": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712",
+        "source": "https://www.ligaportugal.pt/match/20262027/ligaportugalbetclic/15/5",
         "review": {
           "date": "2026-12-22",
           "opponent": "파말리캉",
           "source": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712",
-          "summary": "",
+          "summary": "파말리캉의 오스카르 아란다가 후반 15분 해트트릭을 완성해 3–3을 만들었지만, 6분 뒤 페페의 패스를 받은 파블로 로사리오가 포르투의 결승골을 넣었다. 황인범은 교체 명단에 들었으나 출전하지 않았다.",
           "rating": null,
           "fotmob": null
         }
       },
       "news": [
+        {
+          "date": "2026-12-22",
+          "title": "황인범은 벤치 대기…포르투, 로사리오 결승골로 파말리캉에 4–3 승리",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712"
+        },
         {
           "date": "2026-12-21",
           "title": "파말리캉전 관전 포인트, 황인범이 사무에게 건넨 두 가지 패스",
@@ -503,25 +509,9 @@
           "title": "황인범, 헤더와 수비 뒷공간 패스로 사무의 두 골 모두 도와",
           "source": "아 볼라",
           "url": "https://www.abola.pt/noticias/instinto-mortal-de-samu-com-inbeom-hwang-a-assistente-as-notas-do-fc-porto-2026121716223165963"
-        },
-        {
-          "date": "2026-12-14",
-          "title": "황인범은 아마도라전 결장, 포르투는 리그 14경기 무패",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261214041000007"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-22T05:45:00+09:00",
-          "opponent": "파말리캉",
-          "venue": "원정",
-          "competition": "프리메이라리가",
-          "source": "https://www.ligaportugal.pt/match/20262027/ligaportugalbetclic/15/5",
-          "checked": "2026-12-21",
-          "lineup": null,
-          "broadcast": null
-        },
         {
           "kickoff": "2026-12-29T05:45:00+09:00",
           "opponent": "CD 나시오날",
@@ -2045,7 +2035,7 @@
           "source": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713",
           "summary": "전반 2분 선제골을 내준 나시오날은 후반 26분 오반도의 골로 따라붙었다. 오른쪽 공격수로 선발 출전한 송민규는 후반 41분 교체됐다.",
           "rating": 7.4,
-          "fotmob": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"
+          "fotmob": "https://www.fotmob.com/en-GB/matches/moreirense-vs-nacional/2ukt0f#5887713"
         }
       },
       "news": [
@@ -2077,7 +2067,7 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/927102/min-kyu-song",
         "games": [
-          {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.4,"key":"5887713","source":"https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"},
+          {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.4,"key":"5887713","source":"https://www.fotmob.com/en-GB/matches/moreirense-vs-nacional/2ukt0f#5887713"},
           {"date":"2026-12-14","opponent":"카사 피아","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":70,"goals":0,"assists":0,"rating":7.2},
           {"date":"2026-12-06","opponent":"벤피카","competition":"프리메이라리가","score":"0–4","status":"선발","minutes":67,"goals":0,"assists":0,"rating":6.2},
           {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8},
