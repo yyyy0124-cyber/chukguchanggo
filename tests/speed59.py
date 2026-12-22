@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     assert (root/'assets/Changgo-96.woff2').stat().st_size<560000
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
     for i in [2,1]:
-        p.click('#slide42 button:last-child' if i==2 else '#slide42 button:first-of-type')
+        p.click('#slide42 [aria-label="다음 기사"]' if i==2 else '#slide42 [aria-label="이전 기사"]')
         p.wait_for_function('i=>document.querySelectorAll("#lead42 .press a")[i-1].getAttribute("aria-hidden")==="false"',arg=i)
     p.click('#games42 button:nth-child(4)')
     p.wait_for_selector('#hub47 select')

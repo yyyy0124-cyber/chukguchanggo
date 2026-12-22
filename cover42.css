@@ -337,9 +337,6 @@ html body #sg-home #reports91 .stories91 h3{font:750 19px/1.35 var(--cc-font)!im
  #sg-home #lead42 #matchrail42{grid-column:2;grid-row:2}
  #sg-home #lead42 #reports91{grid-column:1;grid-row:2}
 }
-html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav a[data-nav]{color:var(--cc-sub)!important;box-shadow:none!important}
-html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav a[data-nav][aria-current=page]{color:var(--cc-key)!important}
-html body.cc-site:has(#sg-home:not([hidden])) nav#sg-bottomnav:has([data-nav=matches].on) a[data-nav=home]:not(:hover){color:var(--cc-sub)!important}
 html body.cc-home>footer{--footer-bg:var(--cc-mast);--footer-ink:#fff;--footer-sub:#c0d8cf;background:var(--cc-mast)}
 html body.cc-home>footer .links a:hover{color:var(--cc-gold)}
 html body.cc-home #sg-sns-links a{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
@@ -408,8 +405,3 @@ html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none
 }
 #sg-home #ticker91 .count111{font:700 12px/20px var(--cc-font);background:var(--cc-soft);color:var(--cc-key);border-radius:10px;min-width:20px;text-align:center;padding-inline:4px}
 #sg-home #ticker91 .tickets91{margin-right:0}
-/* Keep the face and the ball clear of the headline on narrow slides. */
-@media(max-width:600px){
-html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-overseas-5868173/cover.webp"]{object-position:32% 32%!important}
-html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-review-5795569/cover.webp"]{object-position:95% 32%!important}
-}

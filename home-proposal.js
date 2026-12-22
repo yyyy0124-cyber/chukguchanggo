@@ -33,8 +33,30 @@ window.ccSearchTools={has:id=>chosen.includes(id),toggle}
 const press=home.querySelector('#lead42 .press')
 const wait=press.querySelector('.pending100'),retry=wait.querySelector('button'),hint=wait.querySelector('span')
 const initialPlaceholder=input.placeholder
+// Keep only the current tab's three validated headlines for a short trip away from home.
+const coverKey='cc-home-headlines-121'
+const kstDay=ms=>Math.floor((ms+32400000)/86400000)
+function restoreCover(){
+  try{
+    if(performance.getEntriesByType('navigation')[0]?.type==='reload')return false
+    const {at,stories}=JSON.parse(sessionStorage.getItem(coverKey)||'{}')
+    const now=Date.now()
+    if(!Number.isFinite(at)||now<at||now-at>180000||kstDay(now)!==kstDay(at))return false
+    if(!Array.isArray(stories)||stories.length!==3||stories.some(x=>!x||Object.values(x).some(v=>typeof v!=='string')))return false
+    const {index}=window.ccStories.select(stories)
+    return index.length===3&&showStories(index)
+  }catch{return false}
+}
+function rememberCover(stories){
+  try{
+    const fields=['kind','id','type','matchId','title','date','short','category','desc','deck','url']
+    const rows=stories.slice(0,3).map(x=>Object.fromEntries(fields.filter(k=>typeof x[k]==='string'||(k==='matchId'&&Number.isSafeInteger(x[k]))).map(k=>[k,String(x[k])])))
+    sessionStorage.setItem(coverKey,JSON.stringify({at:Date.now(),stories:rows}))
+  }catch{}
+}
 function loadCover(force=false){
-  press.dataset.cover='pending'
+  wait.hidden=!force&&restoreCover()
+  press.dataset.cover=wait.hidden?'ready':'pending'
   press.setAttribute('aria-busy','true')
   retry.hidden=true
   hint.textContent='최신 해설을 불러오는 중…'
@@ -45,10 +67,12 @@ function loadCover(force=false){
     if(items.saved100||!showStories(feed.stories))throw Error('cover')
     input.placeholder=initialPlaceholder
     press.dataset.cover='ready'
+    rememberCover(feed.stories)
     wait.remove()
     document.dispatchEvent(new CustomEvent('cc-home-briefs',{detail:feed.briefs}))
     if(force&&press.contains(document.activeElement))press.querySelector('.feature').focus({preventScroll:true})
   }).catch(()=>{
+    wait.hidden=false
     press.dataset.cover='error'
     hint.textContent='최신 해설을 확인하지 못했어요.'
     retry.hidden=false

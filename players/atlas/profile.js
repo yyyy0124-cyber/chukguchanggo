@@ -81,18 +81,38 @@
  await refresh()
 })()
 
- // Local portraits with source and attribution on the credits page.
+// Keep player cards, search and individual profiles on the same credited photo.
 ;(()=>{
  const host=document.querySelector('#career36'),id=host?.parentNode.dataset.player
- const faces={"433677":["433677.jpg",59,22,35],"1107251":["1107251.jpg",51,24,47],"1109166":["1109166.jpg",47,31,17],"253836":["253836.jpg",49,15,29],"949673":["949673.jpg",50,40,79],"1085809":["1085809.jpg",50,35,69]}
  const title=document.querySelector('.cc-title')
- if(!title||!Object.hasOwn(faces,id))return
- const [file,x,y,side]=faces[id],wrap=document.createElement('a'),img=new Image()
- wrap.href='/player-photos/#'+id
- wrap.setAttribute('aria-label',title.querySelector('h1').textContent+' 사진 출처')
- wrap.style.cssText='position:relative;display:block;float:right;width:68px;height:68px;margin-left:10px;border-radius:50%;overflow:hidden'
- img.alt='';img.decoding='async'
- img.style.cssText='position:absolute;left:50%;top:50%;height:'+10100/side+'%;width:auto;max-width:none;max-height:none;transform:translate(-'+x+'%,-'+y+'%)!important'
- img.onerror=()=>wrap.remove()
- wrap.append(img);title.prepend(wrap);img.src='/player-photos/'+file
+ if(!title||!/^\d+$/.test(id))return
+ const source=window.ccPhotoCatalog??=fetch('/player-photos/catalog.json',{cache:'no-cache'})
+   .then(r=>r.ok?r.json():{}).catch(()=>({}))
+ source.then(data=>{
+  const p=data?.[id]
+  if(!p)return
+  const wrap=document.createElement('a')
+  if(!p.photo){
+   if(id==='1328820'&&p.profile?.startsWith('https://www.ligaportugal.pt/')){
+    wrap.href=p.profile
+    wrap.target='_blank';wrap.rel='noopener';wrap.textContent='공식 프로필 ↗'
+    title.append(wrap)
+   }
+   return
+  }
+  const {file,focus,credit,license,terms,source}=p.photo
+  if(!credit||!['CC0','CC BY 3.0','CC BY 4.0','CC BY-SA 4.0'].includes(license)||
+    !terms?.startsWith('https://creativecommons.org/')||!source?.startsWith('https://commons.wikimedia.org/wiki/File:')||
+    !/^[a-z0-9-]+\.(?:webp|jpg)$/.test(file)||!Array.isArray(focus))return
+  const [x,y,side]=focus
+  if(![x,y,side].every(Number.isFinite)||side<=0)return
+  const img=new Image()
+  wrap.href='/player-photos/#'+id
+  wrap.setAttribute('aria-label',p.name+' 사진 출처')
+  wrap.style.cssText='position:absolute;display:block;right:5%;top:50%;transform:translateY(-50%)!important;width:clamp(58px,17vw,84px);aspect-ratio:1;border-radius:50%;overflow:hidden'
+  img.alt='';img.decoding='async'
+  img.style.cssText='position:absolute;left:50%;top:50%;height:'+10100/side+'%;width:auto;max-width:none;max-height:none;transform:translate(-'+x+'%,-'+y+'%)!important'
+  img.onerror=()=>wrap.remove()
+  wrap.append(img);title.prepend(wrap);img.src='/player-photos/'+file
+ })
 })()

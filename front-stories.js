@@ -34,7 +34,7 @@
     const reports=document.getElementById('reports91')
     if(reports){
       const lead=document.querySelector('#lead42 a.feature')?.getAttribute('href')
-      const cards=briefs.filter(b=>b!==briefs[0]&&b.url!==lead&&/^\/news\/[\w-]+\/cover\.webp$/.test(b.image)).slice(0,3)
+      const cards=briefs.filter(b=>b!==briefs[0]&&b.url!==lead&&/^\/news\/[\w-]+\/cover\.webp$/.test(b.image)).slice(0,4)
       for(const b of cards){
         const link=el('a'),img=el('img'),copy=el('div')
         link.href=b.url

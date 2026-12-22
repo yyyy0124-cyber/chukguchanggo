@@ -260,7 +260,8 @@
    if(!warning&&!info)return
    return {id,t:when,title:title(pair),url:urlPath,time,league:data.leagues[code]||code,info,warning,saved,partial}
   }
-  let near=!document.getElementById('sg-home')||!window.IntersectionObserver
+  const rail=document.getElementById('kr121')
+  let near=!!rail||!document.getElementById('sg-home')||!window.IntersectionObserver
   const proximity=near?null:new IntersectionObserver(entries=>{
    if(!entries.some(e=>e.isIntersecting))return
    near=true;proximity.disconnect();queue()
@@ -268,7 +269,7 @@
   function paint(){
    frame=null
    const elements=document.querySelectorAll(selector)
-   if(!elements.length)return
+   if(!elements.length&&!rail)return
    if(!near){proximity.disconnect();for(const e of elements)proximity.observe(e);return}
    if(!data&&!failed){refresh();return}
    for(const el of elements){
@@ -297,7 +298,7 @@
   }
   function queue(){if(!frame)frame=requestAnimationFrame(paint)}
   async function refresh(){
-   if(!near||busy||document.hidden||!document.querySelector(selector))return
+   if(!near||busy||document.hidden||(!rail&&!document.querySelector(selector)))return
    busy=true
    try{
     const home=!!document.getElementById('sg-home')
@@ -310,7 +311,10 @@
     failed=false
     window.ccKickoff?.apply(data);window.ccKickoff?.tick()
    }catch{failed=true}
-   finally{busy=false;last=Date.now();queue()}
+   finally{
+    busy=false;last=Date.now();queue()
+    if(rail)document.dispatchEvent(new CustomEvent('cc-home-guide',{detail:{data,guide,saved:saved||failed,failed}}))
+   }
   }
   // Card nodes can be replaced when filters, lineups or live scores change.
   const observer=new MutationObserver(changes=>{

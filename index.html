@@ -638,12 +638,12 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 </style><link rel="stylesheet" href="/assets/home101/teams.css?v=655ee04fce08">
 <script defer src="/league-data.js?v=33"></script>
 
-<script defer src="/club-mark.js?v=101"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=91325f32bba8"></script>
+<script defer src="/club-mark.js?v=101"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=0f914d907e9d"></script>
 <link rel="stylesheet" href="/site-frame.css?v=69">
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/assets/home101/cover.css?v=0a976d1b0ae1">
+<link rel="stylesheet" href="/assets/home101/cover.css?v=1c9fc6fd4772">
 
 
 <template data-assets59="sections"><link rel="stylesheet" href="/edition26.css?v=33"></template>
@@ -654,7 +654,7 @@ a .tv-chip[data-type=official]{background:#ccfc74;color:#14391c}
 a .tv-chip[data-type=guide]{background:#ffe7be;color:#694105}
 a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 </style><noscript><style>
-#sg-home #lead42,#sg-home #ticker91,#sg-home #hr-news-status,#sg-home .hr-filters,#sg-home #hr-news-list{display:none!important}
+#sg-home #kr121,#sg-home #lead42,#sg-home #ticker91,#sg-home #hr-news-status,#sg-home .hr-filters,#sg-home #hr-news-list{display:none!important}
 #sg-home .reading110{padding:20px;border:1px solid currentColor;border-radius:14px;line-height:1.7;word-break:keep-all}
 #sg-home .reading110 h2{font-size:1.2rem;margin:0 0 8px}
 #sg-home .reading110 a{display:block;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
@@ -719,7 +719,21 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
           <a href="/competitions/">리그와 컵대회 둘러보기</a>
           <p>실시간 점수와 일정은 자바스크립트를 켜면 볼 수 있습니다.</p>
         </section></noscript>
-        <section id="ticker91" aria-label="날짜별 주요 경기"><a class="pending96" href="/live/">오늘의 경기 ›</a></section>
+        <section id="kr121" aria-label="해외파 경기 및 중계" aria-busy="true">
+          <div class="krWrap">
+            <div class="krHead"><h2>오늘의 해외파</h2><small>한국시간</small></div>
+            <div class="krRail"><div class="krList">
+              <div class="krCard" aria-hidden="true"><div class="kSk"><i></i><i></i><i></i></div></div>
+              <div class="krCard" aria-hidden="true"><div class="kSk"><i></i><i></i><i></i></div></div>
+              <div class="krCard" aria-hidden="true"><div class="kSk"><i></i><i></i><i></i></div></div>
+            </div></div>
+            <div class="krControl" hidden>
+              <button type="button" class="krPrev" aria-label="이전 해외파 경기"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3l-7 7 7 7"/></svg></button>
+              <span class="krIndex"></span>
+              <button type="button" class="krNext" aria-label="다음 해외파 경기"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3l7 7-7 7"/></svg></button>
+            </div>
+          </div>
+        </section>
         <div id="lead42">
         <section class="press" aria-label="오늘의 축구" aria-busy="true" data-cover="pending">
           <h1 class="edition-name">축구창고 · 국내외 축구 뉴스와 경기 해설</h1>
@@ -728,14 +742,15 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
             <span class="label21"></span>
             <strong></strong>
             <span class="sub21"></span>
-            <span class="go21">해설 읽기　→</span>
+            <span class="go21">리포트 읽기　→</span>
           </a>
           <div class="press-list"><div class="press-top"><h2>경기 이야기</h2><time id="press-date"></time></div>
-            <a id="press-daily" aria-hidden="true" tabindex="-1" href="/news/"><small></small><b></b></a>
-            <a id="press-kl" aria-hidden="true" tabindex="-1" href="/news/"><small></small><b></b></a>
+            <a id="press-daily" aria-hidden="true" tabindex="-1" href="/news/"><small></small><b></b><span class="sub21" data-deck hidden></span><span class="go21">리포트 읽기　→</span></a>
+            <a id="press-kl" aria-hidden="true" tabindex="-1" href="/news/"><small></small><b></b><span class="sub21" data-deck hidden></span><span class="go21">리포트 읽기　→</span></a>
             
           </div>
         </section>
+        <section id="ticker91" aria-label="날짜별 주요 경기"><a class="pending96" href="/live/">오늘의 경기 ›</a></section>
         <section id="focus24" aria-busy="true" aria-label="해외파 포커스"><a href="/players/korean/">해외파 기록 보기 →</a></section>
         <section id="reports91" hidden><div class="section91"><h2>축구창고 리포트</h2><a href="/news/#columns-title">뉴스 더보기 ›</a></div><div class="stories91"></div></section>
         <div id="matchrail42">
@@ -766,7 +781,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
  }
 })()
 </script>
-<script defer src="/pulse/broadcast.js?v=101"></script>
+<script defer src="/pulse/broadcast.js?v=121"></script>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec" tabindex="-1">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구 소식</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">뉴스센터 →</a></div>
@@ -1245,7 +1260,7 @@ html body #sg-home #sg-videos-sec #sg-videos-grid{display:grid;grid-template-col
 <script defer src="/assets/home101/reader.js?v=40a540c799ea"></script>
 
 
-<script defer src="/front-stories.js?v=69"></script><script defer src="/assets/home101/start.js?v=1b653b790778"></script>
+<script defer src="/front-stories.js?v=69"></script><script defer src="/assets/home101/start.js?v=b43f4854369a"></script>
 
 <template data-assets59="magazine"><script defer src="/magazine-rotation-data.js?v=1214-fast7"></script></template><template data-assets59="tools"><script defer src="/home-imagery.js?v=1214-fast7"></script></template><template data-assets59="magazine"><script defer src="/magazine-rotation.js?v=1214-fast7"></script></template>
 <script>

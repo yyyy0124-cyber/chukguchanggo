@@ -36,24 +36,61 @@
    if(!lead)return
    const items=[...press.querySelectorAll('a.feature,.press-list a[id]')]
    let current=0,touch
-   const bar=make('div','slide42'),dots=make('div','ticks42'),count=make('span')
-   bar.append(dots,count,button('이전 기사',()=>show(current-1),'prev'),button('다음 기사',()=>show(current+1),'next'))
+   const bar=make('div','slide42'),count=make('span')
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+   let paused=reduce.matches,visible=false,hover=false,started=0,left=8500,timer
+   const play=button('',()=>{paused=!paused;resume()})
+   play.className='play117'
+   const progress=make('i')
+   progress.className='progress117'
+   const prev=button('이전 기사',()=>show(current-1),'prev')
+   const next=button('다음 기사',()=>show(current+1),'next')
+   const toggle=make('div')
+   toggle.append(play)
+   bar.append(count,progress,toggle,prev,next)
+   function resume(){
+     if(timer){clearTimeout(timer);timer=0;left=Math.max(0,left-(performance.now()-started))}
+     const running=visible&&!paused&&!hover&&!document.hidden&&press.dataset.cover==='ready'&&
+       !press.contains(document.activeElement?.closest('a'))&&!document.querySelector('dialog[open]')
+     play.title=paused?'자동 전환 재생':'자동 전환 정지'
+     play.setAttribute('aria-label',play.title)
+     play.classList.toggle('stopped',paused)
+     press.classList.toggle('running117',running)
+     if(running){
+       started=performance.now()
+       timer=setTimeout(()=>{timer=0;show(current+1,false)},left)
+     }
+   }
+   const monitor=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()})
+   monitor.observe(press)
+   new MutationObserver(resume).observe(press,{attributes:true,attributeFilter:['data-cover']})
+   reduce.addEventListener('change',()=>{paused=reduce.matches;resume()})
+   document.addEventListener('visibilitychange',resume)
+   document.addEventListener('toggle',e=>{if(e.target.matches?.('dialog'))resume()},true)
+   press.addEventListener('focusin',e=>{if(e.target.closest('a')){paused=true;resume()}})
+   press.addEventListener('focusout',()=>queueMicrotask(resume))
+   for(const btn of press.querySelectorAll('.go21')){
+     btn.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;resume()}}
+     btn.onpointerleave=()=>{hover=false;resume()}
+   }
    const status=make('span','storyStatus42')
    status.setAttribute('aria-live','polite')
    press.append(bar,status)
    for(const item of items){
-     dots.append(make('i'))
      item.querySelector('img')?.setAttribute('draggable','false')
    }
-   function show(i){
+   function show(i,manual=true){
+     clearTimeout(timer);timer=0;left=8500
+     progress.replaceChildren(make('b'))
      current=(i+items.length)%items.length
      items.forEach((a,j)=>{
        a.setAttribute('aria-hidden',String(current!==j))
        a.tabIndex=current===j?0:-1
-       dots.children[j].classList.toggle('active42',j===current)
+       a.inert=current!==j
      })
      count.textContent='0'+(current+1)+' / 0'+items.length
-     status.textContent=items[current].querySelector('strong,b')?.textContent||''
+     resume()
+     if(manual)status.textContent=items[current].querySelector('strong,b')?.textContent||''
    }
    if(items.length){
      show(0)

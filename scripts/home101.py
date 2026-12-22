@@ -6,9 +6,9 @@ groups={
     'base.css':'homepage internal media-home media-edition quality-preview home-proposal matchday',
     'extras.css':'players/fixtures my-home matchday-front',
     'teams.css':'edition21 club-mark standings28 pulse/fan51',
-    'cover.css':'player-photos/desk edition24 pulse/desk pulse/day cover42 insights/desk',
+    'cover.css':'player-photos/desk edition24 pulse/desk pulse/day cover42 insights/desk matchday117 pulse/home-korea',
     'prefs.js':'daily-entry news-filters players/favorites recent',
-    'scores.js':'pulse/sync pulse/health56 pulse/lineups pulse/day pulse/live teams/follow30 pulse/fan51 my-home pulse/project48 standings28 edition24 season47 cover42 insights/desk home59',
+    'scores.js':'pulse/sync pulse/health56 pulse/lineups pulse/day pulse/home-korea pulse/live teams/follow30 pulse/fan51 my-home pulse/project48 standings28 edition24 season47 cover42 insights/desk home59',
     'reader.js':'news/reader homepage internal quality-preview content-navigation',
     'start.js':'home-proposal edition21 players/fixtures'
 }

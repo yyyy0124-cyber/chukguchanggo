@@ -110,13 +110,13 @@
       const box=el('span','pd-image '+type)
       const img=new Image()
       img.alt=''
-      if(type==='pd-cover' && ['oh-hyeon-gyu','lee-jae-sung','kim-min-su','lee-young-jun','seol-young-woo'].includes(p.id))box.classList.add('pd-portrait')
+      if(type==='pd-cover' && (p.focus[2]<22 || ['oh-hyeon-gyu','lee-jae-sung','kim-min-su','lee-young-jun','seol-young-woo'].includes(p.id)))box.classList.add('pd-portrait')
       img.decoding='async'
       if(large)img.fetchPriority=type==='pd-face'?'high':'auto'
       else img.loading='lazy'
       box.dataset.player=p.id
       const framed=box.classList.contains('pd-portrait')
-      const zoom=framed || (p.id==='1109166' && type==='pd-tile') || (type==='pd-tile' && p.id==='seol-young-woo')
+      const zoom=framed || (type!=='pd-face' && p.focus[2]<22) || (p.id==='1109166' && type==='pd-tile') || (type==='pd-tile' && p.id==='seol-young-woo')
       const frame=zoom?el('span','pd-frame'):box
       if(type==='pd-face' || zoom) {
         const [x,y,side]=p.focus
@@ -180,6 +180,15 @@
         decorate(a.querySelector('.identity'),byLink(a),'pd-face')
       const p=byId.get(results.dataset.id)
       const hero=results.querySelector('.hero')
+      const info=hero?.querySelector('.pf-info p')
+      const profile=catalog[results.dataset.id]?.profile
+      if(!p && info && !info.querySelector('.pd-profile') &&
+         /^https:\/\/www\.(?:bundesliga\.com|crvenazvezdafk\.com)\//.test(profile)){
+        const a=el('a','pd-profile','공식 프로필 ↗')
+        a.href=profile;a.target='_blank';a.rel='noopener'
+        a.style.cssText='display:inline-block;color:inherit;margin-inline-start:10px;text-decoration:underline;text-underline-offset:3px'
+        info.append(a)
+      }
       if(p && hero){
         decorate(hero,p,'pd-face',true)
       }

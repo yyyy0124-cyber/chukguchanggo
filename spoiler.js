@@ -83,7 +83,7 @@
  #sp-dialog button[value=save],.sp-strip .sp-show{background:#067358;color:white}
  .sp-watch summary{cursor:pointer;padding:10px 0;font-weight:750}.sp-watch a{font-size:13px}
  .sp-watch small{display:block;margin:8px 0}
- html body .sp-hidden,html body .sp-detail#detail33>:not(.hero33,.sp-strip,.sp-watch,.near33),.sp-detail .hero33>:not(.duo33,small,.league44),.sp-detail .cupReport,.sp-detail .cupPaths,.sp-detail .cupScores,.sp-game .who38,.sp-game .last43,.sp-game.sp-pens .head38>b,.game39>.sp-game.tile38~*,.sp-game.cupTie+.cupAdvance,.sp-game.cupTie>small,.sp-game.fx-game>:not(.duel28,.fx-line,.game33),.sp-game.spResult>strong,.sp-game .score em,.sp-game .mr,.sp-game.game>:not(.score,.pf-score,small),.sp-game[data-row] td:nth-child(n+3)>small,.sp-game.pick46>span small,.sp-game.cc-review>div:not(.cc-result){display:none!important}
+ html body .sp-hidden,html body .sp-detail#detail33>:not(.hero33,.sp-strip,.sp-watch,.near33),.sp-detail .hero33>:not(.duo33,small,.league44),.sp-detail .cupReport,.sp-detail .cupPaths,.sp-detail .cupScores,.sp-game .who38,.sp-game .last43,.sp-game.sp-pens .head38>b,.sp-game.sp-pens .total117>b,.game39>.sp-game.tile38~*,.sp-game.cupTie+.cupAdvance,.sp-game.cupTie>small,.sp-game.fx-game>:not(.duel28,.fx-line,.game33),.sp-game.spResult>strong,.sp-game .score em,.sp-game .mr,.sp-game.game>:not(.score,.pf-score,small),.sp-game[data-row] td:nth-child(n+3)>small,.sp-game.pick46>span small,.sp-game.cc-review>div:not(.cc-result){display:none!important}
  html body .sp-game .cupWon{background:none!important;color:inherit!important;font-weight:inherit!important}
  html body .sp-mask{position:relative!important;visibility:hidden!important;user-select:none!important}
  html body .sp-mask[data-sp-label]:after{content:attr(data-sp-label)!important;padding:0 5px} html body .sp-mask:after{position:absolute!important;display:grid!important;place-items:center;inset:0;visibility:visible!important;content:'가림'!important;color:var(--cc-key,#148264)!important;background:var(--cc-soft,#e2f4ed)!important;font:700 11px system-ui!important;border-radius:6px;min-height:18px;white-space:nowrap;min-width:25px}
@@ -198,7 +198,7 @@
   visibleNews.add(a.href||a.textContent);scan()
  },true)
  const rows='#last-game .game,.game:has(>.score>time),#form tr[data-row],#trend43>p,.tile38,.m-row,.match47,.match26,.score24:not(.upcoming),.score26,.score48,.pick46,.event51,.cupTie,.cupPaths a,.my-next30[data-kick],.spTeamRow,.fx-game[data-kick],.cc-review,.drow46,#now34 a,.hero33,.cupMain,a.spResult,.tv-game'
- const targets='.pf-score>b,.score>b,tr[data-row]>td:first-of-type,.teams38>strong,.duo33>b,.duel28>b,.cc-result b,.score-info strong,.cupTie>div>b,.pick46>b,.match47>b,.match26>b,.m-row>strong,.event51>strong,.score26>b,.my-next30 strong,.spTeamRow>b,.drow46>span:last-child,.cupPaths a>span,#now34 a>b,.spResult>b'
+ const targets='.pf-score>b,.score>b,tr[data-row]>td:first-of-type,.teams38>strong,.total117>strong,.duo33>b,.duel28>b,.cc-result b,.score-info strong,.cupTie>div>b,.pick46>b,.match47>b,.match26>b,.m-row>strong,.event51>strong,.score26>b,.my-next30 strong,.spTeamRow>b,.drow46>span:last-child,.cupPaths a>span,#now34 a>b,.spResult>b'
  function mask(n,on){
   n.classList.toggle('sp-mask',on)
   if(on)n.setAttribute('aria-hidden','true')

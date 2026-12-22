@@ -115,7 +115,7 @@ window.ccReturn66=(()=>{
  const abort=new AbortController()
  const stop=()=>{stopped=true;abort.abort()}
  if(back){
-  for(const type of ['pointerdown','keydown','touchstart','wheel','pagehide','hashchange']){
+  for(const type of ['pointerdown','keydown','touchstart','wheel','input','pagehide','hashchange']){
    window.addEventListener(type,stop,{passive:true,capture:true,signal:abort.signal})
   }
  }
@@ -1296,7 +1296,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   if(pending)return
   pending=true
   const script=document.createElement('script')
-  script.src='/spoiler.js?v=99'
+  script.src='/spoiler.js?v=117'
   script.onload=()=>{pending=false;if(request)window.ccSpoiler?.open();request=false}
   script.onerror=()=>{
    pending=false;script.remove()
@@ -1399,4 +1399,36 @@ window.ccExtraPlayers40=async(raw=false)=>{
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach)
  else attach()
+})()
+
+// Preserve each section's help and attribution links when adding the shared footer.
+;(()=>{
+ function footer(){
+  if(!document.body.matches('.cc-site')||document.getElementById('end117'))return
+  const old=document.querySelector('body>footer,main>footer')
+  const el=document.createElement('footer')
+  el.id='end117'
+  el.innerHTML=`<div class="footbox117">
+   <div class="identity"><a class="footbrand" href="/"><img src="/logo-clear.png" width="150" height="40" alt="축구창고"></a>
+   <nav aria-label="바로가기"><a href="/live/">경기 일정</a><a href="/players/korean/">해외파</a><a href="/news/">뉴스</a></nav>
+   <button class="totop" type="button">맨 위로 <span aria-hidden="true">↑</span></button></div>
+   <div class="legal"><nav aria-label="사이트 안내"><a href="/about.html">소개</a><a href="/contact.html">문의·광고 제휴</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><a href="/player-photos/">사진 출처</a></nav>
+   <small>© ${new Date().getFullYear()} 축구창고</small></div></div>`
+  const nav=el.querySelector('.legal nav')
+  const seen=new Set([...el.querySelectorAll('a')].map(a=>a.href))
+  if(old){
+   for(const a of old.querySelectorAll('a[href]')){
+    if(!seen.has(a.href)){seen.add(a.href);nav.append(a)}
+   }
+   old.remove()
+  }
+  el.querySelector('button').onclick=()=>{
+   const logo=document.querySelector('#cc-head .logo')
+   logo?.focus({preventScroll:true})
+   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+  }
+  document.body.append(el)
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',footer,{once:true})
+ else footer()
 })()

@@ -22,61 +22,62 @@
   "lee-kang-in": {
     "name": "이강인",
     "photo": {
-      "file": "lee-kang-in.webp",
-      "small": "lee-kang-in-sm.webp",
-      "year": "2024",
-      "credit": "Werner100359",
-      "source": "https://commons.wikimedia.org/wiki/File:FC_Salzburg_gegen_Paris_Saint-Germain_UEFA_Champions_League_78.jpg",
-      "title": "FC Salzburg gegen Paris Saint-Germain UEFA Champions League 78",
+      "file": "lee-kang-in-2025.webp",
+      "small": "lee-kang-in-2025-sm.webp",
+      "year": "2025",
+      "credit": "Like tears in rain",
+      "source": "https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_-_Manchester_City_FC,_22_January_2025_(304).jpg",
+      "title": "Paris Saint-Germain - Manchester City FC, 22 January 2025 (304)",
       "license": "CC BY-SA 4.0",
       "terms": "https://creativecommons.org/licenses/by-sa/4.0",
       "medium": "사진",
       "focus": [
-        61,
-        18,
-        27
+        63.1,
+        54,
+        8.5
       ],
-      "originalSha1": "e509f3085d695cee2e2bf9bf101d80f3c6b81b10"
+      "originalSha1": "90e102c436d8fdf4d30903f1998f0a375e4dbc32"
     }
   },
   "kim-min-jae": {
     "name": "김민재",
     "photo": {
-      "file": "kim-min-jae.webp",
-      "small": "kim-min-jae-sm.webp",
-      "year": "2025",
+      "file": "kim-min-jae-2026.webp",
+      "small": "kim-min-jae-2026-sm.webp",
+      "year": "2026",
       "credit": "Werner100359",
-      "source": "https://commons.wikimedia.org/wiki/File:FC_Red_Bull_Salzburg_gegen_Bayern_M%C3%BCnchen_(2025-01-06_Testspiel)_26.jpg",
-      "title": "FC Red Bull Salzburg gegen Bayern München (2025-01-06 Testspiel) 26",
+      "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_gegen_FC_Bayern_M%C3%BCnchen_(2026-01-06_Testspiel)_39.jpg",
+      "title": "FC RB Salzburg gegen FC Bayern München (2026-01-06 Testspiel) 39",
       "license": "CC BY-SA 4.0",
       "terms": "https://creativecommons.org/licenses/by-sa/4.0",
       "medium": "사진",
       "focus": [
-        46,
-        24,
-        42
+        16.5,
+        18,
+        19
       ],
-      "originalSha1": "2b59b1c20d2d18575c850d68069ccc3ea9615cde"
+      "originalSha1": "fd5d4582141fc78910c5a6842a5927fe0636536a",
+      "note": "등번호 3번 김민재"
     }
   },
   "hwang-hee-chan": {
     "name": "황희찬",
     "photo": {
-      "file": "hwang-hee-chan.webp",
-      "small": "hwang-hee-chan-sm.webp",
-      "year": "2024",
-      "credit": "Explicit",
-      "source": "https://commons.wikimedia.org/wiki/File:240622_%ED%99%A9%ED%9D%AC%EC%B0%AC_%ED%92%8B%EB%B3%BC_%ED%8E%98%EC%8A%A4%ED%8B%B0%EB%B2%8C.jpg",
-      "title": "240622 황희찬 풋볼 페스티벌",
-      "license": "CC BY-SA 4.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "file": "hwang-hee-chan-2025.webp",
+      "small": "hwang-hee-chan-2025-sm.webp",
+      "year": "2025",
+      "credit": "Timmy96",
+      "source": "https://commons.wikimedia.org/wiki/File:Hwang_Hee-chan_01112025_(2).jpg",
+      "title": "Hwang Hee-chan 01112025 (2)",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
       "medium": "사진",
       "focus": [
-        49,
-        28,
-        55
+        25.5,
+        18,
+        31
       ],
-      "originalSha1": "a8f38a668e0bf2455bcd8c99bac26f41f546d47c"
+      "originalSha1": "dd5feb5955ec3f0c83e8e1265ac59cf38a97c6e2"
     }
   },
   "hwang-in-beom": {
@@ -321,7 +322,8 @@
   },
   "jens-castrop": {
     "name": "옌스 카스트로프",
-    "photo": null
+    "photo": null,
+    "profile": "https://www.bundesliga.com/en/player/jens-castrop"
   },
   "lee-young-jun": {
     "name": "이영준",
@@ -345,7 +347,8 @@
   },
   "kim-ye-geon": {
     "name": "김예건",
-    "photo": null
+    "photo": null,
+    "profile": "https://www.crvenazvezdafk.com/en/zvezda-tim/je-gon-kim"
   },
   "seol-young-woo": {
     "name": "설영우",
@@ -411,21 +414,22 @@
   "1107251": {
     "name": "이태석",
     "photo": {
-      "file": "1107251.jpg",
-      "small": "1107251-sm.jpg",
-      "year": "2021",
-      "credit": "FC SEOUL",
-      "source": "https://commons.wikimedia.org/wiki/File:%EB%B0%80%EC%9B%8C%ED%82%A4_%EC%9D%B4%EB%8B%AC%EC%9D%98_%EC%84%A0%EC%88%98_5%EC%9B%94_-_%EC%9D%B4%ED%83%9C%EC%84%9D_%EC%9D%B8%ED%84%B0%EB%B7%B0_%26_%EC%A0%9C%ED%92%88_%EC%96%B8%EB%B0%95%EC%8B%B1%EA%B9%8C%EC%A7%80!_0s.jpg",
-      "title": "밀워키 이달의 선수 5월 - 이태석 인터뷰 & 제품 언박싱까지! 0s",
-      "license": "CC BY 3.0",
-      "terms": "https://creativecommons.org/licenses/by/3.0",
+      "file": "1107251-2026.webp",
+      "small": "1107251-2026-sm.webp",
+      "year": "2026",
+      "credit": "Werner100359",
+      "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_gegen_FK_Austria_Wien_(2026-02-06_Bundesliga)_28.jpg",
+      "title": "FC RB Salzburg gegen FK Austria Wien (2026-02-06 Bundesliga) 28",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
       "medium": "사진",
       "focus": [
-        51,
-        24,
-        47
+        26,
+        30,
+        21
       ],
-      "originalSha1": "ff5904714d88e3a832c5d993368074c3a710c732"
+      "originalSha1": "6011bf5dcd3f988a4358715b04eb55c919c74268",
+      "note": "등번호 17번 이태석"
     }
   },
   "1109166": {
@@ -506,6 +510,92 @@
         69
       ],
       "originalSha1": "c4e6b58d15bcdf4af2cbb4c64c6aecf5c900ec0f"
+    }
+  },
+  "1232390": {
+    "name": "이호재",
+    "photo": {
+      "file": "1232390-2025.webp",
+      "small": "1232390-2025-sm.webp",
+      "year": "2025",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:251018_FC_%EC%84%9C%EC%9A%B8_vs_%ED%8F%AC%ED%95%AD_(%EC%9D%B4%ED%98%B8%EC%9E%AC).jpg",
+      "title": "251018 FC 서울 vs 포항 (이호재)",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        48,
+        19.5,
+        38
+      ],
+      "originalSha1": "21f513ce2ef800de464b0c114e6f2d85312aab94"
+    }
+  },
+  "1328820": {
+    "name": "이현주",
+    "photo": null,
+    "profile": "https://www.ligaportugal.pt/jogador/84168/hyunju-lee/20262027/619"
+  },
+  "1440103": {
+    "name": "이승준",
+    "photo": {
+      "file": "1440103-2023.webp",
+      "small": "1440103-2023-sm.webp",
+      "year": "2023",
+      "credit": "Explicit",
+      "source": "https://commons.wikimedia.org/wiki/File:230312_FC%EC%84%9C%EC%9A%B8_vs_%EC%9A%B8%EC%82%B0_%ED%98%84%EB%8C%80_FC_%EC%9D%B4%EC%8A%B9%EC%A4%80.jpg",
+      "title": "230312 FC서울 vs 울산 현대 FC 이승준",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        47.2,
+        28,
+        55
+      ],
+      "originalSha1": "9f421122f19edcab738c214c01397c532de56e44"
+    }
+  },
+  "1149438": {
+    "name": "이강희",
+    "photo": {
+      "file": "1149438-2026.webp",
+      "small": "1149438-2026-sm.webp",
+      "year": "2026",
+      "credit": "Werner100359",
+      "source": "https://commons.wikimedia.org/wiki/File:FC_RB_Salzburg_gegen_FK_Austria_Wien_(2026-02-06_Bundesliga)_33.jpg",
+      "title": "FC RB Salzburg gegen FK Austria Wien (2026-02-06 Bundesliga) 33",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "medium": "사진",
+      "focus": [
+        81.65,
+        33,
+        47
+      ],
+      "originalSha1": "0ff5dc2a80b1adebbdb52c3f6133d4622366ea1c",
+      "note": "등번호 16번 이강희"
+    }
+  },
+  "1341538": {
+    "name": "김지수",
+    "photo": {
+      "file": "1341538-2026.webp",
+      "small": "1341538-2026-sm.webp",
+      "year": "2026",
+      "credit": "Timmy96",
+      "source": "https://commons.wikimedia.org/wiki/File:Kim_Ji-soo_18102026_(4).jpg",
+      "title": "Kim Ji-soo 18102026 (4)",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "medium": "사진",
+      "focus": [
+        40,
+        26,
+        44
+      ],
+      "originalSha1": "ccdfe4898bafd48bfc5cde2a58f38390b4ea45be"
     }
   }
 }
