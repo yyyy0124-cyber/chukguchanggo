@@ -859,6 +859,12 @@
       },
       "news": [
         {
+          "date": "2026-12-22",
+          "title": "배준호, 렉섬과 홈 경기 뒤 브리스틀 시티·웨스트 브로미치 원정 2연전",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612221513013"
+        },
+        {
           "date": "2026-12-20",
           "title": "배준호, 번리전 63분간 키패스 4회…라왈의 첫 골 기회 만들어",
           "source": "연합뉴스",
@@ -878,12 +884,12 @@
           "venue": "홈",
           "competition": "EFL 챔피언십",
           "source": "https://www.wrexhamafc.co.uk/news/2026/november/27/stoke-city-vs-wrexham-afc-ticket---travel-information/",
-          "checked": "2026-12-22",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
@@ -893,6 +899,20 @@
           "competition": "EFL 챔피언십",
           "source": "https://www.stokecityfc.com/news/2026/november/24/ticket-information-bristol-city/",
           "checked": "2026-12-20",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2027-01-02T00:00:00+09:00",
+          "opponent": "웨스트 브로미치",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.stokecityfc.com/news/2026/november/30/ticket-information-west-bromwich-albion/",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -952,6 +972,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-22",
+          "title": "이한범, 3개월 만에 리그 선발로 나서 위니옹전 패스 77개 중 70개 성공",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612221311003"
+        },
         {
           "date": "2026-12-21",
           "title": "이한범, 위니옹 원정서 선발 복귀해 풀타임…클럽 브뤼헤 2–2 무승부",
@@ -1047,6 +1073,12 @@
           "url": "https://www.sportschosun.com/football/2026-12-22/202612220100129490009710"
         },
         {
+          "date": "2026-12-22",
+          "title": "엄지성, 울버햄프턴 원정으로 3연전 시작…새해 첫 경기서 찰턴과 재대결",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612221513013"
+        },
+        {
           "date": "2026-12-20",
           "title": "스완지 감독, 엄지성에게 팀 훈련 방식과 경기 운영이 잘 맞는다고 평가",
           "source": "스타뉴스",
@@ -1063,12 +1095,6 @@
           "title": "엄지성, 프레스턴전 선제골로 두 경기 연속 득점…리그 6호 골",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261219061800007?section=sports%2Fall"
-        },
-        {
-          "date": "2026-12-17",
-          "title": "엄지성, 리그 5골 4도움으로 스완지 입단 후 한 시즌 최다 공격포인트",
-          "source": "스포츠경향",
-          "url": "https://sports.khan.co.kr/article/202612171638003"
         }
       ],
       "fixtures": [
@@ -1078,12 +1104,12 @@
           "venue": "원정",
           "competition": "EFL 챔피언십",
           "source": "https://www.wolves.co.uk/tickets-hospitality/",
-          "checked": "2026-12-17",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
@@ -1093,6 +1119,20 @@
           "competition": "EFL 챔피언십",
           "source": "https://www.qpr.co.uk/news/2026/december/15/tickets-swansea/",
           "checked": "2026-12-20",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2027-01-02T00:00:00+09:00",
+          "opponent": "찰턴 애슬레틱",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.cafc.co.uk/fixture/view/28012",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1377,6 +1417,12 @@
       },
       "news": [
         {
+          "date": "2026-12-22",
+          "title": "리그 13경기 뛴 백승호, 블랙번 원정 뒤 카디프·포츠머스와 홈 2연전",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612221513013"
+        },
+        {
           "date": "2026-12-19",
           "title": "백승호, 웨스트햄전 후반 32분 교체 투입…버밍엄은 0–2 패배",
           "source": "풋몹",
@@ -1396,12 +1442,12 @@
           "venue": "원정",
           "competition": "EFL 챔피언십",
           "source": "https://www.rovers.co.uk/news/2026/december/08/ticket-news--rovers-v-birmingham-city/",
-          "checked": "2026-12-17",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
@@ -1411,6 +1457,20 @@
           "competition": "EFL 챔피언십",
           "source": "https://tickets.cardiffcityfc.co.uk/",
           "checked": "2026-12-20",
+          "lineup": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          }
+        },
+        {
+          "kickoff": "2027-01-02T00:00:00+09:00",
+          "opponent": "포츠머스",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "source": "https://www.portsmouthfc.co.uk/news/2026/november/23/ticket-news--birmingham--a-/",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1497,6 +1557,36 @@
           "competition": "친선경기",
           "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
           "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-22T21:00:00+09:00",
+          "opponent": "말뫼 FF",
+          "venue": "홈",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-28T21:00:00+09:00",
+          "opponent": "뉴잉글랜드 레볼루션",
+          "venue": "중립",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-02T20:00:00+09:00",
+          "opponent": "유르고르덴 IF",
+          "venue": "중립",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": null
         },
@@ -1599,6 +1689,36 @@
           "competition": "친선경기",
           "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
           "checked": "2026-12-18",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-22T21:00:00+09:00",
+          "opponent": "말뫼 FF",
+          "venue": "홈",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-28T21:00:00+09:00",
+          "opponent": "뉴잉글랜드 레볼루션",
+          "venue": "중립",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
+          "lineup": null,
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-02-02T20:00:00+09:00",
+          "opponent": "유르고르덴 IF",
+          "venue": "중립",
+          "competition": "친선경기",
+          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": null
         },
