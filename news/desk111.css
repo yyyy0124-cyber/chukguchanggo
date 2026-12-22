@@ -84,3 +84,7 @@ html body.cc-news .options111 .note111{color:var(--cc-sub);font-size:13px}
  .mast111 nav{gap:10px}
  .mast111 a{font-size:12px}
 }
+@media(max-width:600px){
+ html body.cc-news #content55 .special111 #briefs li:first-child a:has(img[src$="/2026-12-22-overseas-5868173/cover.webp"]){min-height:252px;text-wrap:balance}
+ html body.cc-news #content55 .special111 #briefs li:first-child .match24-art img[src$="/2026-12-22-overseas-5868173/cover.webp"]{object-position:47% center!important}
+}

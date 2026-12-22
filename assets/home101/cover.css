@@ -890,6 +890,11 @@ html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none
 }
 #sg-home #ticker91 .count111{font:700 12px/20px var(--cc-font);background:var(--cc-soft);color:var(--cc-key);border-radius:10px;min-width:20px;text-align:center;padding-inline:4px}
 #sg-home #ticker91 .tickets91{margin-right:0}
+/* Keep the face and the ball clear of the headline on narrow slides. */
+@media(max-width:600px){
+html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-overseas-5868173/cover.webp"]{object-position:32% 32%!important}
+html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-review-5795569/cover.webp"]{object-position:95% 32%!important}
+}
 /* insights/desk.css */
 html body.cc-site #desk52,html body.cc-site .rec52,html body.cc-site .nav52{color:var(--cc-fg);font:500 15px/1.5 var(--cc-font);font-variant-numeric:tabular-nums;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;text-align:left;min-width:0}
 html body.cc-site #desk52{width:min(100%,800px);margin:0 auto;padding:16px 15px 112px}

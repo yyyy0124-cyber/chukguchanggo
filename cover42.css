@@ -408,3 +408,8 @@ html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none
 }
 #sg-home #ticker91 .count111{font:700 12px/20px var(--cc-font);background:var(--cc-soft);color:var(--cc-key);border-radius:10px;min-width:20px;text-align:center;padding-inline:4px}
 #sg-home #ticker91 .tickets91{margin-right:0}
+/* Keep the face and the ball clear of the headline on narrow slides. */
+@media(max-width:600px){
+html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-overseas-5868173/cover.webp"]{object-position:32% 32%!important}
+html body #sg-home #lead42 .press a .match24-art img[src$="/2026-12-22-review-5795569/cover.webp"]{object-position:95% 32%!important}
+}
