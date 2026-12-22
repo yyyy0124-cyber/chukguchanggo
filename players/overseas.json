@@ -45,6 +45,12 @@
       },
       "news": [
         {
+          "date": "2026-12-22",
+          "title": "손흥민의 우즈베키스탄전 프리킥, 팬 투표 38.1%로 KFA 올해의 골 선정",
+          "source": "뉴시스",
+          "url": "https://files.newsis.com/view/NISX20261222_0003919374"
+        },
+        {
           "date": "2026-12-18",
           "title": "모레노 감독, 취임 기자회견서 손흥민의 대표팀 주장 유임 확인",
           "source": "연합뉴스",
@@ -67,12 +73,6 @@
           "title": "손흥민, LAFC가 발표한 2027년 스프린트 시즌 계약 선수 26명에 포함",
           "source": "LAFC",
           "url": "https://www.lafc.com/news/lafc-announces-roster-moves-ahead-of-2027-mls-sprint-season"
-        },
-        {
-          "date": "2026-12-03",
-          "title": "손흥민의 시즌 종료, LAFC는 1라운드 3차전에서 탈락",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261203103000007"
         }
       ],
       "fixtures": [
@@ -179,6 +179,12 @@
           "url": "https://chukguchanggo.com/news/2026-12-22-overseas-5868173/"
         },
         {
+          "date": "2026-12-22",
+          "title": "이강인, 2년 연속 KFA 올해의 남자 선수…기성용·손흥민 이어 세 번째 연속 수상",
+          "source": "SBS",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905053"
+        },
+        {
           "date": "2026-12-21",
           "title": "스페인 아스가 본 이강인의 셀타전 역할, 최전방에서 내려와 중원과 연결",
           "source": "아스",
@@ -195,12 +201,6 @@
           "title": "셀타 비고전 앞둔 이강인, 스페인 매체가 주목한 코너킥과 침투 패스",
           "source": "더팩트",
           "url": "https://news.tf.co.kr/read/soccer/2403215.htm"
-        },
-        {
-          "date": "2026-12-18",
-          "title": "이강인, 아로사전에서 기회 5차례 만들고 패스 43개 중 40개 성공",
-          "source": "국민일보",
-          "url": "https://www.kmib.co.kr/article/20261217502040"
         }
       ],
       "fixtures": [
@@ -877,8 +877,8 @@
           "opponent": "렉섬",
           "venue": "홈",
           "competition": "EFL 챔피언십",
-          "source": "https://www.stokecityfc.com/matches",
-          "checked": "2026-12-17",
+          "source": "https://www.wrexhamafc.co.uk/news/2026/november/27/stoke-city-vs-wrexham-afc-ticket---travel-information/",
+          "checked": "2026-12-22",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
@@ -1041,6 +1041,12 @@
       },
       "news": [
         {
+          "date": "2026-12-22",
+          "title": "엄지성, KFA 올해의 남자 선수 투표에서 25점으로 이강인에 이어 2위",
+          "source": "스포츠조선",
+          "url": "https://www.sportschosun.com/football/2026-12-22/202612220100129490009710"
+        },
+        {
           "date": "2026-12-20",
           "title": "스완지 감독, 엄지성에게 팀 훈련 방식과 경기 운영이 잘 맞는다고 평가",
           "source": "스타뉴스",
@@ -1063,12 +1069,6 @@
           "title": "엄지성, 리그 5골 4도움으로 스완지 입단 후 한 시즌 최다 공격포인트",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612171638003"
-        },
-        {
-          "date": "2026-12-15",
-          "title": "찰턴전 동점골 넣은 엄지성, EFL 이주의 팀 왼쪽 공격수로 선정",
-          "source": "EFL",
-          "url": "https://www.efl.com/news/2026/december/14/whoscored-s-efl-team-of-the-week/"
         }
       ],
       "fixtures": [
@@ -1190,12 +1190,12 @@
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
-          "checked": "2026-12-21",
+          "checked": "2026-12-22",
           "lineup": null,
           "broadcast": {
-            "name": "SPOTV NOW",
+            "name": "SPOTV Prime · SPOTV NOW",
             "type": "official",
-            "url": "https://www.spotvnow.co.kr/football/"
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9451"
           }
         },
         {
