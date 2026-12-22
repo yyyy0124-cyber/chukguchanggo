@@ -2034,7 +2034,7 @@
           "opponent": "모레이렌스",
           "source": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713",
           "summary": "전반 2분 선제골을 내준 나시오날은 후반 26분 오반도의 골로 따라붙었다. 오른쪽 공격수로 선발 출전한 송민규는 후반 41분 교체됐다.",
-          "rating": 7.4,
+          "rating": 7.3,
           "fotmob": "https://www.fotmob.com/en-GB/matches/moreirense-vs-nacional/2ukt0f#5887713"
         }
       },
@@ -2067,7 +2067,7 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/927102/min-kyu-song",
         "games": [
-          {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.4,"key":"5887713","source":"https://www.fotmob.com/en-GB/matches/moreirense-vs-nacional/2ukt0f#5887713"},
+          {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.3,"key":"5887713","source":"https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"},
           {"date":"2026-12-14","opponent":"카사 피아","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":70,"goals":0,"assists":0,"rating":7.2},
           {"date":"2026-12-06","opponent":"벤피카","competition":"프리메이라리가","score":"0–4","status":"선발","minutes":67,"goals":0,"assists":0,"rating":6.2},
           {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8},
