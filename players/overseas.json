@@ -1199,6 +1199,12 @@
       },
       "news": [
         {
+          "date": "2026-12-23",
+          "title": "레인저스 출신 데릭 퍼거슨, 김민수의 활동량과 공수 가담 호평",
+          "source": "엑스포츠뉴스",
+          "url": "https://www.xportsnews.com/article/2231470"
+        },
+        {
           "date": "2026-12-22",
           "title": "레인저스 출신 홀리데이, 공격진 여러 자리에서 활약한 김민수 호평",
           "source": "OSEN",
@@ -1221,12 +1227,6 @@
           "title": "김민수, 하츠 수비 둘 제치고 리그 2호 골…공식전 두 경기 연속 득점",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261221002300007"
-        },
-        {
-          "date": "2026-12-20",
-          "title": "레인저스 동료 라스킨이 전한 김민수의 리그컵 결승 전후 공원 훈련",
-          "source": "이데일리",
-          "url": "https://www.edaily.co.kr/News/Read?newsId=01426806645680488"
         }
       ],
       "fixtures": [
@@ -1251,6 +1251,20 @@
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/dundee/fixtures",
           "checked": "2026-12-21",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
+        },
+        {
+          "kickoff": "2027-01-03T21:00:00+09:00",
+          "opponent": "셀틱",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
+          "checked": "2026-12-24",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
@@ -1363,6 +1377,20 @@
           "competition": "스코틀랜드 프리미어십",
           "source": "https://spfl.co.uk/clubs/celtic/fixtures",
           "checked": "2026-12-21",
+          "lineup": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+          }
+        },
+        {
+          "kickoff": "2027-01-03T21:00:00+09:00",
+          "opponent": "레인저스",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
+          "checked": "2026-12-24",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
