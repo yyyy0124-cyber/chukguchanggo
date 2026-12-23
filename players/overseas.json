@@ -395,6 +395,12 @@
           "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker"
         },
         {
+          "date": "2026-12-21",
+          "title": "루르24, 이타쿠라 앞에서 공 지킨 황희찬 호평…전반 막판 슈팅엔 아쉬움",
+          "source": "루르24",
+          "url": "https://www.ruhr24.de/s04/fc-schalke-04-noten-borussia-moenchengladbach-einzelkritik-hwang-kurucay-ayhan-bewertung-s04-94648177.html"
+        },
+        {
           "date": "2026-12-20",
           "title": "황희찬의 샬케 첫 골, 함부르크전에서 공을 되찾은 위치가 중요한 이유",
           "source": "축구창고",
@@ -405,12 +411,6 @@
           "title": "샬케 첫 골 넣은 황희찬, 승점 4점 차 묀헨글라트바흐와 홈경기 앞둬",
           "source": "스포츠조선",
           "url": "https://www.sportschosun.com/football/2026-12-15/202612150100090280006995"
-        },
-        {
-          "date": "2026-12-12",
-          "title": "샬케 첫 골을 기록한 황희찬, 고젠스와 함께 전한 함부르크전 소감",
-          "source": "샬케 04 TV",
-          "url": "https://tv.schalke04.de/videos/01M996YQK9NA3DTZN7QBBAQMCM"
         }
       ],
       "fixtures": [
@@ -898,12 +898,12 @@
           "venue": "원정",
           "competition": "EFL 챔피언십",
           "source": "https://www.stokecityfc.com/news/2026/november/24/ticket-information-bristol-city/",
-          "checked": "2026-12-20",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
@@ -1118,12 +1118,12 @@
           "venue": "홈",
           "competition": "EFL 챔피언십",
           "source": "https://www.qpr.co.uk/news/2026/december/15/tickets-swansea/",
-          "checked": "2026-12-20",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
@@ -1456,12 +1456,12 @@
           "venue": "홈",
           "competition": "EFL 챔피언십",
           "source": "https://tickets.cardiffcityfc.co.uk/",
-          "checked": "2026-12-20",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
