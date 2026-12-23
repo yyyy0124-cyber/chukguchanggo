@@ -2,6 +2,11 @@
   "channel": "UCrnWcWwlBUSvYra46zPqK_w",
   "videos": [
     {
+      "id": "v-toU-2-_e0",
+      "title": "월드컵에 두 팀 다 흰옷을 입고 오면 어떻게 될까?",
+      "duration": "5:24"
+    },
+    {
       "id": "h_2RsWfvwNU",
       "title": "축구선수들은 크리스마스에 쉬려고 일부러 경고를 받을까?",
       "duration": "8:31"
@@ -55,14 +60,13 @@
       "id": "jtWah1DmGAs",
       "title": "돌아온 수원삼성, 이정효는 왜 잔류부터 말했을까?",
       "duration": "9:55"
-    },
-    {
-      "id": "smR3Upmpr3o",
-      "title": "9경기 무승 맨유, 이번에도 감독만 바꾸면 끝일까?",
-      "duration": "5:55"
     }
   ],
   "shorts": [
+    {
+      "id": "Dda6SxGOzK8",
+      "title": "프랑스가 월드컵에서 남의 유니폼을 입은 이유"
+    },
     {
       "id": "l7blpe9XsHU",
       "title": "전반엔 빌라가 두 골 후반엔 첼시가 두 번 골망을 흔들면 몇 대 몇?"
@@ -106,10 +110,6 @@
     {
       "id": "eHLLp-ZmCiI",
       "title": "킥오프 7초 만에 실점한 골키퍼를 구한 동료들"
-    },
-    {
-      "id": "Ec3YDwv3mIY",
-      "title": "마지막에 찬 건 엔조인데 왜 홀란드 골일까?"
     }
   ]
 }
