@@ -276,6 +276,12 @@
       "news": [
         {
           "date": "2026-12-23",
+          "title": "김민재가 최근 선발로 뛴 리그 세 경기, 모두 풀타임에 무실점",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612231329003"
+        },
+        {
+          "date": "2026-12-23",
           "title": "독일 빌트, 김민재가 주요 경기에서 요나탄 타를 제치고 선발로 나선 점에 주목",
           "source": "스포츠조선",
           "url": "https://www.sportschosun.com/football/2026-12-23/202612230100132380009912"
@@ -297,12 +303,6 @@
           "title": "김민재의 추격 수비와 퓔크루크가 75분 만에 기록한 첫 슈팅",
           "source": "축구창고",
           "url": "https://chukguchanggo.com/news/2026-12-19-overseas-5881262/"
-        },
-        {
-          "date": "2026-12-19",
-          "title": "김민재, 브레멘전 패스 84개 중 76개 성공하고 공 4차례 가로채",
-          "source": "머니투데이",
-          "url": "https://www.mt.co.kr/sports/2026/12/19/2026121907283319669"
         }
       ],
       "fixtures": [
@@ -487,6 +487,12 @@
           "url": "https://chukguchanggo.com/news/2026-12-23-review-5887712/"
         },
         {
+          "date": "2026-12-22",
+          "title": "황인범, 최근 리그 네 경기 중 산타 클라라전에서만 29분 출전",
+          "source": "인터풋볼",
+          "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=701218"
+        },
+        {
           "date": "2026-12-21",
           "title": "파말리캉전 관전 포인트, 황인범이 사무에게 건넨 두 가지 패스",
           "source": "축구창고",
@@ -503,12 +509,6 @@
           "title": "레이리아전 두 골 넣은 사무, 두 차례 도움을 건넨 황인범에 찬사",
           "source": "SPORT TV",
           "url": "https://www.sporttv.pt/noticias/915097/samu-sinto-me-cada-vez-melhor"
-        },
-        {
-          "date": "2026-12-18",
-          "title": "황인범, 헤더와 수비 뒷공간 패스로 사무의 두 골 모두 도와",
-          "source": "아 볼라",
-          "url": "https://www.abola.pt/noticias/instinto-mortal-de-samu-com-inbeom-hwang-a-assistente-as-notas-do-fc-porto-2026121716223165963"
         }
       ],
       "fixtures": [
@@ -859,6 +859,12 @@
       },
       "news": [
         {
+          "date": "2026-12-23",
+          "title": "배준호, 올 시즌 리그 첫 공격포인트 도전…스토크는 선두와 승점 3점 차",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261223066700007"
+        },
+        {
           "date": "2026-12-22",
           "title": "배준호, 렉섬과 홈 경기 뒤 브리스틀 시티·웨스트 브로미치 원정 2연전",
           "source": "스포츠경향",
@@ -1067,6 +1073,12 @@
       },
       "news": [
         {
+          "date": "2026-12-23",
+          "title": "엄지성 두 경기 연속골에도 스완지는 3경기 무승…다음 상대는 2위 울버햄프턴",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261223066700007"
+        },
+        {
           "date": "2026-12-22",
           "title": "엄지성, KFA 올해의 남자 선수 투표에서 25점으로 이강인에 이어 2위",
           "source": "스포츠조선",
@@ -1089,12 +1101,6 @@
           "title": "엄지성, 12월 네 경기서 네 골…리그 6골 4도움으로 공격포인트 10개",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612200243003"
-        },
-        {
-          "date": "2026-12-19",
-          "title": "엄지성, 프레스턴전 선제골로 두 경기 연속 득점…리그 6호 골",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261219061800007?section=sports%2Fall"
         }
       ],
       "fixtures": [
@@ -1217,10 +1223,10 @@
           "url": "https://www.yna.co.kr/view/AKR20261221002300007"
         },
         {
-          "date": "2026-12-17",
-          "title": "김민수, 리그컵 우승 뒤 20일 하츠전 앞둬…레인저스는 공식전 8연승",
+          "date": "2026-12-20",
+          "title": "레인저스 동료 라스킨이 전한 김민수의 리그컵 결승 전후 공원 훈련",
           "source": "이데일리",
-          "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03526006645679504"
+          "url": "https://www.edaily.co.kr/News/Read?newsId=01426806645680488"
         }
       ],
       "fixtures": [
@@ -1416,6 +1422,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-23",
+          "title": "백승호, 부상 복귀 후 최근 두 경기 모두 후반 막판 교체 출전",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261223066700007"
+        },
         {
           "date": "2026-12-22",
           "title": "리그 13경기 뛴 백승호, 블랙번 원정 뒤 카디프·포츠머스와 홈 2연전",
