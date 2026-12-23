@@ -1,7 +1,10 @@
 {
   "version": 1,
-  "checked": "2026-12-23T08:47+09:00",
+  "checked": "2026-12-23T18:50+09:00",
   "deals": [
+    {"name":"김강산","src":"대구FC","to":"대구FC","type":"재계약","day":"2026-12-23","details":"2029년까지","fee":"금액 미확인","url":"https://daegufc.co.kr/board/view.php?code=clubnews&idx=4605","korean":true,"srcId":"daegu","toId":"daegu"},
+    {"name":"서재원","src":"충북청주","to":"충북청주","type":"재계약","day":"2026-12-23","details":"2027시즌","fee":"금액 미확인","url":"https://www.chfc.kr/bd/bd_v.php?buid=ne&no_seq=917&s_field=title&s_value=","korean":true,"srcId":"cheongju","toId":"cheongju"},
+    {"name":"조주영","src":"충북청주","to":"충북청주","type":"재계약","day":"2026-12-22","details":"2027시즌","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=97081&viewOption=album","korean":true,"srcId":"cheongju","toId":"cheongju"},
     {"name":"디오고","src":"대전하나","to":"대전하나","type":"재계약","day":"2026-12-22","details":"","fee":"금액 미확인","url":"https://www.dhcfc.kr/bd/bd_v.php?buid=g_news&no_seq=28237&s_field=&s_value=","srcId":"daejeon","toId":"daejeon"},
     {"name":"잭 엘리엇","src":"시카고 파이어","to":"오스틴 FC","type":"완전 이적","day":"2026-12-22","details":"오스틴이 2027년 1월과 7월에 일반배분금(GAM) 25만 달러씩을 시카고에 지급한다.","fee":"금액 미확인","url":"https://www.chicagofirefc.com/news/chicago-fire-fc-trades-defender-jack-elliott-to-austin-fc-in-exchange-for-500-000-in-2027-general-allocation-money"},
     {"name":"정하원","src":"FC서울","to":"미트윌란","type":"완전 이적","day":"2026-12-21","details":"","fee":"금액 미확인","url":"https://www.fcm.dk/nyheder/fc-midtjylland-henter-jung-ha-won/","korean":true,"srcId":"fc-seoul","toId":"midtjylland"},
