@@ -46,6 +46,12 @@
       "news": [
         {
           "date": "2026-12-22",
+          "title": "손흥민, KFA 올해의 남자 선수 투표에서 16.7점으로 3위",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261222136400007?section=sports%2Fall"
+        },
+        {
+          "date": "2026-12-22",
           "title": "손흥민의 우즈베키스탄전 프리킥, 팬 투표 38.1%로 KFA 올해의 골 선정",
           "source": "뉴시스",
           "url": "https://files.newsis.com/view/NISX20261222_0003919374"
@@ -67,12 +73,6 @@
           "title": "손흥민, 토트넘과 LAFC에서 함께한 요리스의 은퇴에 작별 인사",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261213013200007?section=sports%2Ffootball"
-        },
-        {
-          "date": "2026-12-04",
-          "title": "손흥민, LAFC가 발표한 2027년 스프린트 시즌 계약 선수 26명에 포함",
-          "source": "LAFC",
-          "url": "https://www.lafc.com/news/lafc-announces-roster-moves-ahead-of-2027-mls-sprint-season"
         }
       ],
       "fixtures": [
@@ -180,9 +180,9 @@
         },
         {
           "date": "2026-12-22",
-          "title": "이강인, 2년 연속 KFA 올해의 남자 선수…기성용·손흥민 이어 세 번째 연속 수상",
-          "source": "SBS",
-          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905053"
+          "title": "이강인, 41.7점으로 2년 연속 KFA 올해의 남자 선수…영상으로 팬들에게 감사 인사",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261222136400007?section=sports%2Fall"
         },
         {
           "date": "2026-12-21",
@@ -275,6 +275,12 @@
       },
       "news": [
         {
+          "date": "2026-12-23",
+          "title": "독일 빌트, 김민재가 주요 경기에서 요나탄 타를 제치고 선발로 나선 점에 주목",
+          "source": "스포츠조선",
+          "url": "https://www.sportschosun.com/football/2026-12-23/202612230100132380009912"
+        },
+        {
           "date": "2026-12-22",
           "title": "김민재, 전반기 리그 9경기서 평균 75분…주전 경쟁 상대 요나탄 타는 82분",
           "source": "스포츠월드",
@@ -297,12 +303,6 @@
           "title": "김민재, 브레멘전 패스 84개 중 76개 성공하고 공 4차례 가로채",
           "source": "머니투데이",
           "url": "https://www.mt.co.kr/sports/2026/12/19/2026121907283319669"
-        },
-        {
-          "date": "2026-12-18",
-          "title": "뮌헨의 브레멘전, 김민재 선발 여부와 함께 볼 상대 왼쪽 측면",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-18-preview-5881262/"
         }
       ],
       "fixtures": [
@@ -481,10 +481,10 @@
       },
       "news": [
         {
-          "date": "2026-12-22",
-          "title": "황인범은 벤치 대기…포르투, 로사리오 결승골로 파말리캉에 4–3 승리",
-          "source": "풋몹",
-          "url": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712"
+          "date": "2026-12-23",
+          "title": "황인범이 벤치에서 마친 파말리캉전, 사무에게 향한 두 패스는 어떻게 달랐나",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-23-review-5887712/"
         },
         {
           "date": "2026-12-21",
@@ -1200,6 +1200,12 @@
         },
         {
           "date": "2026-12-21",
+          "title": "김민수, 아이브록스 뉴스의 하츠전 최우수 선수 팬 투표에서 70% 득표",
+          "source": "머니투데이",
+          "url": "https://www.mt.co.kr/sports/2026/12/21/2026122109382693706"
+        },
+        {
+          "date": "2026-12-21",
           "title": "하츠전 지켜본 크리스 서튼, 경기마다 발전하는 김민수에 호평",
           "source": "스코티시 선",
           "url": "https://www.thescottishsun.co.uk/sport/17225430/rangers-best-display-mcinnes-team-to-beat-celtic-sutton/"
@@ -1215,12 +1221,6 @@
           "title": "김민수, 리그컵 우승 뒤 20일 하츠전 앞둬…레인저스는 공식전 8연승",
           "source": "이데일리",
           "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03526006645679504"
-        },
-        {
-          "date": "2026-12-16",
-          "title": "김민수, 리그컵 우승 다음 날 글래스고 공원에서 개인 훈련",
-          "source": "엑스포츠뉴스",
-          "url": "https://www.xportsnews.com/article/2229531"
         }
       ],
       "fixtures": [
@@ -1341,13 +1341,13 @@
           "opponent": "마더웰",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/clubs/celtic",
-          "checked": "2026-12-17",
+          "source": "https://www.motherwellfc.co.uk/2026/12/21/celtic-boxing-day-football/",
+          "checked": "2026-12-23",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
-            "type": "league",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+            "type": "guide",
+            "url": "https://www.chukppa.com/game/"
           }
         },
         {
