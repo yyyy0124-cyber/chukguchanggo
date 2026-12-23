@@ -148,6 +148,19 @@ DESCRIPTION:스코틀랜드 프리미어십 · 축구창고
 URL:https://chukguchanggo.com/match/?player=yang-hyun-jun&date=2026-12-31
 END:VEVENT
 BEGIN:VEVENT
+UID:match-pb1ad522fbec25b2f1f@chukguchanggo.com
+DTSTAMP:20261223T180632Z
+LAST-MODIFIED:20261223T180632Z
+SEQUENCE:0
+DTSTART:20270103T120000Z
+DURATION:PT2H
+SUMMARY:레인저스 vs 셀틱
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+DESCRIPTION:스코틀랜드 프리미어십 · 축구창고
+URL:https://chukguchanggo.com/match/?player=yang-hyun-jun&date=2027-01-03
+END:VEVENT
+BEGIN:VEVENT
 UID:match-6112298@chukguchanggo.com
 DTSTAMP:20261216T040420Z
 LAST-MODIFIED:20261216T040420Z
