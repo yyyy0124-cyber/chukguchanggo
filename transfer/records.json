@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-12-25T08:44+09:00",
+  "checked": "2026-12-25T08:47+09:00",
   "deals": [
     {"name":"히샬리송","src":"토트넘","to":"트라브존스포르","srcId":"tottenham","type":"완전 이적","day":"2026-12-24","fee":"계약 해지금 800만 유로","details":"2028-29시즌까지 계약했다. 2029-30시즌 연장 옵션이 있다. 토트넘에 계약 해지금을 6년에 걸쳐 12회 분할 지급한다. 조건부 보너스와 기지급·지급 예정액을 공제한 재이적 대금의 20% 조항이 있다.","url":"https://kap.org.tr/tr/Bildirim/1716561"},
     {"name":"마사","src":"대전하나","to":"대전하나","type":"재계약","day":"2026-12-24","details":"","fee":"금액 미확인","url":"https://www.dhcfc.kr/bd/bd_v.php?buid=g_news&no_seq=28239&page=1&s_field=&s_value=","srcId":"daejeon","toId":"daejeon"},
@@ -312,7 +312,8 @@
     {"name":"파울리뇨","src":"수원 삼성","to":"김포","type":"완전 이적","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=95525&viewOption=album","day":"2026-07-01","srcId":"suwon-samsung","toId":"gimpo"},
     {"name":"김현덕","src":"FC서울","to":"김해","type":"임대","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=94090&viewOption=album","day":"2026-01-09","srcId":"fc-seoul","toId":"gimhae","korean":true},
     {"name":"이준규","src":"대전하나","to":"김해","type":"임대","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?category=club&orderBy=seq&page=1&seq=94090&viewOption=album","day":"2026-01-09","srcId":"daejeon","toId":"gimhae","korean":true},
-    {"name":"플로리안 비르츠","src":"레버쿠젠","to":"리버풀","srcId":"leverkusen","toId":"liverpool","type":"완전 이적","latin":"Florian Wirtz","day":"2025-06-20","url":"https://www.bayer04.de/en-us/news/bayer04/florian-wirtz-completes-move-to-liverpool","fee":"금액 미확인","details":""}
+    {"name":"플로리안 비르츠","src":"레버쿠젠","to":"리버풀","srcId":"leverkusen","toId":"liverpool","type":"완전 이적","latin":"Florian Wirtz","day":"2025-06-20","url":"https://www.bayer04.de/en-us/news/bayer04/florian-wirtz-completes-move-to-liverpool","fee":"금액 미확인","details":""},
+    {"name":"디에구 모레이라","src":"스트라스부르","to":"AC 밀란","type":"완전 이적","details":"2031년 6월 30일까지 계약했다.","fee":"금액 미확인","url":"https://www.acmilan.com/en/news/articles/media/2026-08-19/official-statement-diego-moreira","latin":"Diego Moreira","srcId":"strasbourg","toId":"ac-milan","day":"2026-08-19"}
   ],
   "reports": [
     {"name":"니콜로 트레솔디","src":"클럽 브뤼헤","srcId":"club-brugge","to":"AC 밀란","toId":"ac-milan","details":"밀란이 클럽 브뤼헤의 공격수 트레솔디를 꾸준히 관찰하고 있다.","day":"2026-12-25","stage":"이적설","site":"스카이스포츠 이탈리아","url":"https://sport.sky.it/calciomercato/2026/12/24/tresoldi-calciomercato-news-milan-roma"},
