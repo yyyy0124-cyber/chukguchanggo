@@ -180,6 +180,12 @@
         },
         {
           "date": "2026-12-22",
+          "title": "이강인, 아틀레티코 합류 후 모든 대회 합쳐 24경기 3골 4도움",
+          "source": "아틀레티코 마드리드",
+          "url": "https://www.atleticodemadrid.com/noticias/kang-in-jugador-del-ano-de-la-kfa"
+        },
+        {
+          "date": "2026-12-22",
           "title": "이강인, 41.7점으로 2년 연속 KFA 올해의 남자 선수…영상으로 팬들에게 감사 인사",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261222136400007?section=sports%2Fall"
@@ -195,12 +201,6 @@
           "title": "이강인, 셀타 비고전 69분간 기회 3회 창출…드리블 세 번 모두 성공",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261221002700007"
-        },
-        {
-          "date": "2026-12-20",
-          "title": "셀타 비고전 앞둔 이강인, 스페인 매체가 주목한 코너킥과 침투 패스",
-          "source": "더팩트",
-          "url": "https://news.tf.co.kr/read/soccer/2403215.htm"
         }
       ],
       "fixtures": [
@@ -669,6 +669,12 @@
       },
       "news": [
         {
+          "date": "2026-12-24",
+          "title": "오현규, 동료들과 베식타시 농구팀의 페네르바체전 관람",
+          "source": "OSEN",
+          "url": "https://www.osen.co.kr/article/G1112926965"
+        },
+        {
           "date": "2026-12-21",
           "title": "오현규, 리제스포르전 후반 30분 블라호비치 대신 투입",
           "source": "베식타시",
@@ -691,12 +697,6 @@
           "title": "오현규, 교체 투입 뒤 4분 간격으로 두 골…베식타시 3–1 승리",
           "source": "베식타시",
           "url": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536"
-        },
-        {
-          "date": "2026-12-15",
-          "title": "오현규, 멀티골 뒤 “필요할 때 언제나 100% 준비돼 있다”",
-          "source": "베식타시",
-          "url": "https://www.bjk.com.tr/tr/mobil/haber?news_id=95893"
         }
       ],
       "fixtures": [
@@ -1091,16 +1091,16 @@
           "url": "https://sports.khan.co.kr/article/202612221513013"
         },
         {
+          "date": "2026-12-22",
+          "title": "엄지성의 프레스턴전 골, 현지 매체가 짚은 수비수 시야 밖 침투",
+          "source": "스완지 인디펜던트",
+          "url": "https://www.fansnetwork.co.uk/football/swanseacity/news/67499/eom-ji-sung-continues-to-underline-his-importance-to-swansea-city-wolves-beware-"
+        },
+        {
           "date": "2026-12-20",
           "title": "스완지 감독, 엄지성에게 팀 훈련 방식과 경기 운영이 잘 맞는다고 평가",
           "source": "스타뉴스",
           "url": "https://www.starnewskorea.com/sports/2026/12/20/2026122012465110728"
-        },
-        {
-          "date": "2026-12-20",
-          "title": "엄지성, 12월 네 경기서 네 골…리그 6골 4도움으로 공격포인트 10개",
-          "source": "스포츠경향",
-          "url": "https://sports.khan.co.kr/article/202612200243003"
         }
       ],
       "fixtures": [
@@ -1325,6 +1325,12 @@
       },
       "news": [
         {
+          "date": "2026-12-24",
+          "title": "셀틱 오닐 감독, 하산과 포지션이 겹치는 양현준의 활약 호평",
+          "source": "글래스고 월드",
+          "url": "https://www.glasgowworld.com/sport/football/celtic/martin-oneill-issues-injury-update-amid-anxious-rangers-wait-as-plans-for-frozen-out-celtic-star-outlined-9525221"
+        },
+        {
           "date": "2026-12-21",
           "title": "글래스고 월드, 오른쪽에서 애버딘 수비를 줄곧 흔든 양현준에 호평",
           "source": "글래스고 월드",
@@ -1347,12 +1353,6 @@
           "title": "양현준이 돌아본 오모니아전 동점골, 티어니의 크로스에 맞춘 침투",
           "source": "셀틱",
           "url": "https://www.celticfc.com/news/2026/december/10/hyunjun-yang--we-are-very-together-as-a-squad/"
-        },
-        {
-          "date": "2026-12-11",
-          "title": "양현준, 오모니아전 득점에 이어 결승 페널티킥 유도",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261211014451007"
         }
       ],
       "fixtures": [
