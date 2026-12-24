@@ -669,6 +669,12 @@
       },
       "news": [
         {
+          "date": "2026-12-25",
+          "title": "오현규, 에스키셰히르스포르와의 튀르키예컵 5라운드에 선발 출전",
+          "source": "베식타시",
+          "url": "https://bjk.com.tr/tr/mac_merkezi/canli/27177"
+        },
+        {
           "date": "2026-12-24",
           "title": "오현규, 동료들과 베식타시 농구팀의 페네르바체전 관람",
           "source": "OSEN",
@@ -691,12 +697,6 @@
           "title": "오현규의 9분 멀티골, 왜 두 골 모두 ‘두 번째 공’에서 나왔나?",
           "source": "축구창고",
           "url": "https://chukguchanggo.com/news/2026-12-15/"
-        },
-        {
-          "date": "2026-12-15",
-          "title": "오현규, 교체 투입 뒤 4분 간격으로 두 골…베식타시 3–1 승리",
-          "source": "베식타시",
-          "url": "https://www.bjk.com.tr/en/mac_merkezi/canli/25536"
         }
       ],
       "fixtures": [
@@ -706,7 +706,20 @@
           "venue": "홈",
           "competition": "튀르키예컵 5라운드",
           "source": "https://www.tff.org/Default.aspx?macId=376890&pageId=29",
-          "checked": "2026-12-15",
+          "checked": "2026-12-25",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.tff.org/Default.aspx?macId=376890&pageId=29"
+          },
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-18T01:00:00+09:00",
+          "opponent": "괴즈테페",
+          "venue": "원정",
+          "competition": "튀르키예 쉬페르리그",
+          "source": "https://www.tff.org/Default.aspx?hafta=17&pageId=198",
+          "checked": "2026-12-25",
           "lineup": null,
           "broadcast": null
         }
