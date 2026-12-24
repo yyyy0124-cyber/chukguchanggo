@@ -656,7 +656,7 @@
         "opponent": "에스키셰히르스포르",
         "score": "5–0",
         "competition": "튀르키예컵 5라운드",
-        "status": "선발",
+        "status": "선발 75분 · 1골",
         "source": "https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223",
         "review": {
           "date": "2026-12-25",
@@ -727,7 +727,7 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1044299/oh-hyeon-gyu",
         "games": [
-          {"date":"2026-12-25","opponent":"에스키셰히르스포르","competition":"튀르키예컵 5라운드","score":"5–0","status":"선발","minutes":null,"goals":null,"assists":null,"rating":null,"key":"6844223","source":"https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223"},
+          {"date":"2026-12-25","opponent":"에스키셰히르스포르","competition":"튀르키예컵 5라운드","score":"5–0","status":"선발","minutes":75,"goals":1,"assists":0,"rating":null,"key":"6844223","source":"https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223"},
           {"date":"2026-12-21","opponent":"리제스포르","competition":"튀르키예 쉬페르리그","score":"3–0","status":"교체","minutes":15,"goals":0,"assists":0,"rating":6.0,"key":"5904846","source":"https://www.fotmob.com/matches/rizespor-vs-besiktas/19fs49#5904846"},
           {"date":"2026-12-15","opponent":"가지안테프","competition":"튀르키예 쉬페르리그","score":"3–1","status":"교체","minutes":21,"goals":2,"assists":0,"rating":8.5,"source":"https://www.bjk.com.tr/en/mac_merkezi/canli/25536"},
           {"date":"2026-12-11","opponent":"바이어 레버쿠젠","competition":"UEFA 유로파리그","score":"0–4","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6},
