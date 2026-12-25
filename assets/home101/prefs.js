@@ -531,7 +531,8 @@
       for (const entry of value.items) {
         if (!valid(entry?.path) || seen.has(entry.path) || typeof entry.title !== 'string' ||
             !Number.isFinite(entry.time) || entry.time > Date.now() || Date.now() - entry.time >= ttl) continue
-        items.push({path:entry.path, title:entry.title.slice(0,100), time:entry.time,
+        const visits=Number.isSafeInteger(entry.visits)&&entry.visits>0?entry.visits:1
+        items.push({...(entry.path.startsWith('/tools/')?{visits}:{}),path:entry.path, title:entry.title.slice(0,100), time:entry.time,
           progress:Number.isInteger(entry.progress) && entry.progress > 0 && entry.progress <= 100 ? entry.progress : 0})
         seen.add(entry.path)
         if (items.length === limit) break
@@ -596,7 +597,8 @@
     last = resume ? prev.progress : 0
     time = Date.now()
     const title = document.title.split('|')[0].trim().slice(0,100)
-    state.items = [{path,title,time,progress:last}, ...state.items.filter(x => x.path !== path)].slice(0,limit)
+    const visits=path.startsWith('/tools/')?{visits:(prev?.visits||0)+1}:{}
+    state.items = [{path,title,time,progress:last,...visits}, ...state.items.filter(x => x.path !== path)].slice(0,limit)
     if (!save(state)) return
     if (resume) {
       const restore = () => requestAnimationFrame(() => {

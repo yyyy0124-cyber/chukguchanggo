@@ -50,11 +50,15 @@
   }
   update=()=>{
    sync()
-   const q=clean(search.value),set=saved()
+   const q=clean(search.value.normalize('NFKC')),set=saved()
+   const shelf=$('#tools123')
+   if(shelf)shelf.hidden=!!q||!!category||mode!=='tools'
+   const tokens=search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean)
    let n=0
    for(const a of rows){
     const group=a.dataset.category,game=['게임','놀이'].includes(group)
-    const show=q?clean(group+a.textContent+(a.dataset.alias||'')).includes(q):mode==='saved'?set.has(a.pathname.split('/')[2]):mode==='games'?game:!game&&(!category||group===category)
+    const fields=clean((group+a.textContent+(a.dataset.alias||'')).normalize('NFKC'))
+    const show=q?(fields.includes(q)||tokens.every(t=>fields.includes(t))):mode==='saved'?set.has(a.pathname.split('/')[2]):mode==='games'?game:!game&&(!category||group===category)
     a.hidden=!show
     if(a.closest('.unit50'))a.parentElement.hidden=!show
     if(show)n++

@@ -179,21 +179,28 @@ def club_match(tid,fixture,entries):
         candidates[k]=[t,*ids,'x'+code,path,[],[x['name'] for x in teams],league['name']]
     if len(candidates)==1:return next(iter(candidates.items()))
 
-def missing_fixtures(now,games,players,backup=False):
+def pending_fixtures(now,games,players,backup=False,blocked=()):
     # The player feed can skip a cup tie, especially when nextMatch rolls over.
     covered={(g[0],tid) for g in games.values() for tid in clubids(g)}
     clubs={person[3]:person[1] for person in players.values()}
-    lookup={}; extra={}
+    lookup={}
     for file,prefix in [('overseas',''),('coverage','atlas/')]:
         for p in read('players/'+file+'.json')['players']:
             tid=clubs.get(prefix+str(p['id']))
             if not tid or not tid.isdigit():continue
             for f in p.get('fixtures',[]):
+                if str(f.get('key','')) in blocked or any(f.get(flag) for flag in
+                        ('cancelled','postponed','abandoned','matchDateTbd','matchTimeTbd')):continue
                 t=f.get('kickoff','')[:16]
                 if not t or (t,tid) in covered:continue
                 minutes=(now-moment(t)).total_seconds()/60
                 if not (-120<=minutes<=300 if backup else -4320<=minutes<=2160):continue
                 lookup.setdefault(tid,{})[t]=f
+    return lookup
+
+def missing_fixtures(now,games,players,backup=False,blocked=()):
+    lookup=pending_fixtures(now,games,players,backup,blocked)
+    extra={}
     for tid,pending in lookup.items():
         try:
             team=page('/teams/'+tid+'/fixtures','team'+tid)['fallback']['team-'+tid]
@@ -209,7 +216,7 @@ def missing_fixtures(now,games,players,backup=False):
     return extra
 
 def schedule_gaps(now,games,players,backup=False,blocked=()):
-    extra=missing_fixtures(now,games,players,backup)
+    extra=missing_fixtures(now,games,players,backup,blocked)
     try:
         calendar=read('teams/data41/season47/calendar.json')
         clubs={p[1] for p in players.values()}|{tracking97.KOREA}
@@ -668,9 +675,22 @@ def age(now,iso):
 def active_game(now, game):
     return -120 <= (now-moment(game[0])).total_seconds()/60 <= 300
 
-def collection_order(now, due):
-    # Put imminent and live fixtures ahead of backfills and post-match statistics.
-    return sorted(due, key=lambda k: not active_game(now,due[k]))
+def focused(game,clubs):
+    return bool(clubs and set(clubids(game)).intersection(clubs))
+
+def collection_order(now, due, clubs=()):
+    # Keep every active fixture ahead of historical repairs.
+    return sorted(due,key=lambda k: (not active_game(now,due[k]),not focused(due[k],clubs)))
+
+def lineup_pending(now,game,row,clubs):
+    # Only the tracked side matters. The other team may have published its XI first.
+    if not clubs or row.get('state')!='pre':return False
+    to_start=(moment(game[0])-now).total_seconds()/60
+    if not 0<to_start<=75:return False
+    sides=verified_sides(row)
+    return any(tid in clubs and (not sides[i] or not any(str(p[0])==str(i) for p in row.get('kr',[])))
+               for i,tid in enumerate(clubids(game)))
+
 
 def all_active_failed(now,due,fail):
     active={k for k,g in due.items() if active_game(now,g)}
@@ -681,17 +701,42 @@ def retry_delay(now, game):
     if 0<=(now-moment(game[0])).total_seconds()<=18000:return 1
     return 5 if active_game(now,game) else 90
 
-def refresh_due(now,game,row,limit=5):
+def refresh_due(now,game,row,limit=5,clubs=()):
     if not row:return True
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
     since_start=(now-moment(game[0])).total_seconds()/60
     # Shorten only the active backup interval, not the schedule watchdog.
     live=row.get('state')=='in' or (row.get('state')=='pre' and 0<=since_start<=300)
-    if limit==5 and (live or row.get('clockDelayed')):limit=1
+    if limit==5 and (live or row.get('clockDelayed') or lineup_pending(now,game,row,clubs)):limit=1
     if minutes<0 or minutes>=limit:return True
     return row.get('state')=='pre' and 0<=since_start<minutes
 
-def audit(now,games,result,fail,players,due,errors):
+def overseas_audit(now,games,result,players,blocked=()):
+    # A missing row is different from a player explicitly left out of the squad.
+    report={'해외파 일정 미확인(구단 ID)':[], '해외파 경기 누락':[], '해외파 기록 누락':[],
+            '해외파 명단 확인 대기':[], '해외파 실시간 확인 3분 지연':[]}
+    if not players:return report
+    report['해외파 일정 미확인(구단 ID)']=sorted(pending_fixtures(now,games,players,True,blocked))
+    clubs={p[1] for p in players.values()}
+    for k,g in games.items():
+        if not active_game(now,g) or not focused(g,clubs):continue
+        elapsed=(now-moment(g[0])).total_seconds()/60
+        row=result.get(k,{})
+        if tuple(row.get(f) for f in ('t','a','b','c'))!=tuple(g[:4]):
+            report['해외파 경기 누락'].append(k)
+            continue
+        teams=clubids(g)
+        expected={(teams.index(p[1]),str(pid)) for pid,p in players.items() if p[1] in teams}
+        found={(p[0],str(p[1])) for p in row.get('kr',[])}
+        if expected-found:report['해외파 기록 누락'].append(k)
+        if row.get('state')=='post':continue
+        if -20<=elapsed<=150 and any(not verified_sides(row)[side] for side,_ in expected):
+            report['해외파 명단 확인 대기'].append(k)
+        if elapsed>=0 and age(now,row.get('checked'))>=3:
+            report['해외파 실시간 확인 3분 지연'].append(k)
+    return report
+
+def audit(now,games,result,fail,players,due,errors,blocked=()):
     missing=[]; late=[]; incomplete=[]; overdue=[]
     stopped=[];partial=[]
     for k,g in games.items():
@@ -713,6 +758,7 @@ def audit(now,games,result,fail,players,due,errors):
         if -20<=mins<=150 and not any(verified_sides(rec)):incomplete.append(k)
     report={'경기 누락':missing,'15분 이상 지연':late,'시작 확인 대기':overdue,'명단 미제공':incomplete,'재시도':list(fail),'선수 조회 오류':errors}
     report.update({'경기 시계 정체':stopped,'한 팀 선발 확인':partial})
+    report.update(overseas_audit(now,games,result,players,blocked))
     lines=['## 축구창고 경기 수집',now.strftime('%Y-%m-%d %H:%M KST')+' · '+os.getenv('GITHUB_EVENT_NAME','local'),
            f'대상 선수 {len(players)}명 · 전체 일정 {len(games)}경기 · 이번 조회 {len(due)}경기','', '| 점검 | 건수 | 대상 ID |','|---|---:|---|']
     for label,keys in report.items():
@@ -815,7 +861,7 @@ def run(now=None,only=None,supplement=None):
         if only is not None and prev:
             if prev.get('state')=='post':
                 if prev.get('finalChecked') or age(now,prev.get('checked'))<5:continue
-            elif not refresh_due(now,g,prev):continue
+            elif not refresh_due(now,g,prev,clubs=clubs):continue
         # Large cup rounds need live coverage, not a burst of historical requests.
         if g[3].removeprefix('x') in DOMESTIC and not clubs.intersection(g[1:3]):
             if delta < -120 or (delta>300 and not prev):continue
@@ -844,7 +890,7 @@ def run(now=None,only=None,supplement=None):
                 if attempt:raise
                 time.sleep(1)
     with cf.ThreadPoolExecutor(4) as pool:
-        tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due)}
+        tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due,clubs)}
         for k,task in tasks.items():
             try:
                 r,observed,duration_ms=task.result()
@@ -866,7 +912,7 @@ def run(now=None,only=None,supplement=None):
                 if r.get('xiChecked'):r['at']=r['xiChecked']
                 elif verified_sides(previous)==verified_sides(r) and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
                 else:r['at']=at
-                if -120<=delta<0 and r['state']=='pre' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and 0<=age(now,previous['checked'])<5:
+                if -120<=delta<0 and r['state']=='pre' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and 0<=age(now,previous['checked'])<5 and not lineup_pending(now,g,previous,clubs):
                     continue
                 # A later statistics refresh must not reset the spoiler window.
                 if r['state']=='post':
@@ -906,7 +952,7 @@ def run(now=None,only=None,supplement=None):
     sync_form(result,players,only)
     if len(games)<len(CODES)+len(CUPS) or not all(any(g[3]==n for g in games.values()) for n in list(CODES)+list(CUPS)):
         raise ValueError('Partial schedule')
-    audit(now,games,result,fail,players,due,errors)
+    audit(now,games,result,fail,active_players,due,errors,blocked)
     # Ignore ordering alone, including when a backup visits just two rows.
     if json.loads(original)!=result:
         temp=TARGET.with_suffix('.tmp')

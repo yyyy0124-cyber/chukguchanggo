@@ -593,6 +593,67 @@ class MatchTests(unittest.TestCase):
         for state,label in [('pre','벤치'),('in','벤치'),('post','벤치 미출전')]:
             self.assertEqual(participation(c,['1','2'],{'9':['A','1','team','slug']},True,[],state)[0][0][-1],label)
 
+    def test_focus_checks_only_the_correct_side(self):
+        import matchday as m, match_window as w
+        game=['2030-01-02T01:00','123','456','x88','',[]]
+        other=[game[0],'111','222','x88','',[]]
+        row=dict(t=game[0],a='123',b='456',c='x88',state='pre',
+                 kr=[[1,'88','선수','구단','sample','명단 대기']],partialXI=[['home'],None])
+        def action(stamp,clubs):
+            at=m.moment(stamp)
+            row['checked']=(at-m.timedelta(minutes=1)).isoformat()
+            return w.check(at,{'10':game},{'10':row},'backup',clubs)
+        self.assertEqual(action('2030-01-01T23:44',{'456'}),'fresh')
+        self.assertEqual(action('2030-01-01T23:45',{'456'}),'collect')
+        self.assertEqual(action('2030-01-02T00:52',{'111'}),'fresh')
+        row['partialXI']=[None,['away']]
+        self.assertEqual(action('2030-01-02T00:52',{'456'}),'fresh')
+        self.assertEqual(action('2030-01-02T00:52',{'123','456'}),'collect')
+        self.assertEqual(action('2030-01-02T01:00',{'456'}),'collect')
+        now=m.moment('2030-01-02T01:10')
+        self.assertEqual(m.collection_order(now,{'11':other,'10':game},{'456'}),['10','11'])
+        game[5]=[1,0]
+        self.assertEqual(w.check(now,{'10':game},{},'standby',{'456'}),'collect')
+        self.assertEqual(w.check(now,{'10':game},{},'standby',set()),'closed')
+
+    def test_missing_korean_match_and_player_are_distinct(self):
+        import matchday as m
+        from unittest.mock import patch
+        now=m.moment('2030-01-02T01:10')
+        games={'10':['2030-01-02T01:00','123','456','x88','',[]]}
+        players={'88':['선수','456','구단','sample'],'89':['동료','456','구단','atlas/89']}
+        row=dict(t=games['10'][0],a='123',b='456',c='x88',state='in',
+                 checked='2030-01-02T01:07+09:00',partialXI=[['home'],None],
+                 kr=[[1,'88','선수','구단','sample','명단 제외']])
+        with patch.object(m,'read',return_value={'players':[]}):
+            self.assertEqual(m.overseas_audit(now,games,{},players)['해외파 경기 누락'],['10'])
+            audit=m.overseas_audit(now,games,{'10':row},players)
+            for label in ['해외파 기록 누락','해외파 명단 확인 대기','해외파 실시간 확인 3분 지연']:
+                self.assertEqual(audit[label],['10'])
+            row['kr'].append([1,'89','동료','구단','atlas/89','벤치'])
+            row['state']='post'
+            self.assertFalse(any(m.overseas_audit(now,games,{'10':row},players).values()))
+
+    def test_unresolved_fixture_does_not_stop_only_watchdog(self):
+        import matchday as m,match_window as w
+        from unittest.mock import patch
+        now=m.moment('2030-01-02T01:10')
+        players={'88':['선수','456','구단','sample']}
+        f=dict(kickoff='2030-01-02T01:00:00+09:00',venue='원정',key='42')
+        book={'players':[{'id':'sample','fixtures':[f]}]}
+        with patch.object(m,'read',return_value=book):
+            self.assertEqual(list(m.pending_fixtures(now,{},players,True)),['456'])
+            self.assertFalse(m.pending_fixtures(now,{},players,True,{'42'}))
+            with patch.object(w,'datetime') as dt,patch.object(w,'read',return_value={'_meta':{}}), \
+                 patch.object(w,'fixtures',return_value={}),patch.object(w,'roster',return_value=players), \
+                 patch.object(w,'schedule_gaps',return_value={}),patch.object(w,'run') as run, \
+                 patch.dict(w.os.environ,{'GITHUB_EVENT_NAME':'backup'}):
+                dt.now.return_value=now
+                self.assertEqual(w.main(),0)
+                f['postponed']=True
+                self.assertEqual(w.main(),3)
+                run.assert_not_called()
+
     def test_audit(self):
         from matchday import audit, moment
         from unittest.mock import patch

@@ -69,6 +69,12 @@ function priorSteps(records,x){
 }
 // Parse the base field alone. Conditional prices and add-ons belong to details.
 function won(fee,fx){
+ const mixed=/^(\d+)억 (\d{1,3}(?:,\d{3})?|\d{4})만 (유로|파운드)$/.exec(fee)
+ if(mixed){
+  const rest=Number(mixed[2].replace(',',''))
+  if(rest>=10000)return null
+  fee=(Number(mixed[1])*10000+rest)+'만 '+mixed[3]
+ }
  const m=/^(?:(?:임대료|계약 해지금) )?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d+))?(만|억)? (유로|파운드)$/.exec(fee)
  if(!m||!fx)return null
  const value=Number(m[1].replaceAll(',','')+'.'+(m[2]||'0'))*({만:1e4,억:1e8}[m[3]]||1)
@@ -78,6 +84,39 @@ function won(fee,fx){
 function money(n){
  const unit=n>=1e8?1e8:1e4
  return '약 '+(n/unit).toLocaleString('ko-KR',{maximumFractionDigits:unit===1e8?1:0})+(unit===1e8?'억':'만')+' 원'
+}
+function reportedFee(fee,fx){
+ // An explicitly labelled base is independent of contingent bonuses.
+ const base=/^기본 (.+?) · 추가 최대 .+$/.exec(fee)?.[1]
+ const amount=won(base||fee,fx)
+ return amount?fee+' · '+(base?'기본액 ':'')+money(amount)+' ('+fx.date+' 환율)':fee
+}
+const foreignHosts=new Set(['www.tycsports.com','www.goal.com','beinsports.com.tr','www.skysports.com','sport.sky.it','www.thescottishsun.co.uk','www.sportmediaset.mediaset.it','as.com','www.gianlucadimarzio.com','www.footmercato.net'])
+function foreignBriefs(data,now=Date.now(),hidden=[]){
+ const groups=new Map()
+ const live=currentReports(data,now).filter(x=>!hidden.includes(x.site)).sort((a,b)=>b.day.localeCompare(a.day))
+ for(const x of live){
+  let url
+  try{url=new URL(x.url)}catch{continue}
+  if(url.protocol!=='https:'||!foreignHosts.has(url.hostname)||url.pathname.startsWith('/kr/'))continue
+  const k=JSON.stringify([x.url,x.name,x.src])
+  if(!groups.has(k))groups.set(k,[])
+  const group=groups.get(k)
+  if(!group.some(y=>y.to===x.to))group.push(x)
+ }
+ const items=[],seen=new Set()
+ for(const group of groups.values()){
+  const x=group[0],key=JSON.stringify([x.name,x.src])
+  if(seen.has(key))continue
+  seen.add(key)
+  const related=new Map()
+  for(const y of live){
+   if(y.name!==x.name||y.src!==x.src||y.url===x.url||!/^https:\/\//.test(y.url))continue
+   if(!related.has(y.url))related.set(y.url,y)
+  }
+  items.push({group,href:playerHref(x),related:[...related.values()].slice(0,2)})
+ }
+ return items
 }
 function topFees(rows,fx){
  return rows.filter(x=>x.type==='완전 이적'&&/^\d/.test(x.fee)).map(x=>({x,value:won(x.fee,fx)}))
@@ -331,7 +370,11 @@ const winter=[
  {code:'esp.1',start:'2027-01-02',offset:1,url:'https://www.laliga.com/fichajes/laliga-easports?page=2'},
  {code:'kor'}
 ]
-if(typeof module==='object'&&module.exports){module.exports={clubAliases,winter,windowHeadline,leagues,sourceHref,liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus};return}
+if(typeof module==='object'&&module.exports){module.exports={foreignBriefs,reportedFee,clubAliases,winter,windowHeadline,leagues,sourceHref,liveRoutes,playerHref,targetsHref,playerView,clubBoard,marketLookup,validate,currentReports,won,topFees,priorSteps,leagueOf,period,budgets,unpackSeasons,level,mergeRegister,timeline,estimate,normalize,searchIndex,windowStatus};return}
+if(document.getElementById('brief125')){
+ window.ccNewsTransfers={foreignBriefs,priorSteps,validate,won,money}
+ return
+}
 const cache='cc.transfer.register.v1'
 const archives=new Map()
 async function readRegister(file){
@@ -593,7 +636,7 @@ function fillPhotos(){
 }
 document.addEventListener('cc-home-photos',fillPhotos)
 if(document.getElementById('transferDesk8')){
- window.ccTransferDesk8={registerStamp,winter,windowStatus,leagues,currentReports,sourceHref,loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}
+ window.ccTransferDesk8={registerStamp,winter,windowStatus,leagues,currentReports,sourceHref,loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,reportedFee,photoFor,fillPhotos,el,external,normalize,clubAliases}
 }
 function display(root,portrait,records,cached,state={}){
  const items=records.deals.slice().sort((a,b)=>sortDate(b).localeCompare(sortDate(a)))
@@ -1214,13 +1257,13 @@ function display(root,portrait,records,cached,state={}){
    if(known){
     const price=el('strong',/^\d/.test(x.fee)?'공식 이적료 '+x.fee:x.fee,'fee33')
     const amount=won(x.fee,fx)
-    if(amount)price.append(el('span',money(amount)))
+    if(amount)price.append(el('span',money(amount)+' · '+fx.date+' 환율'))
     card.append(price)
    }
    const quoted=estimate(records,x)
    if(quoted){
     const note=el('p',null,'estimate33')
-    note.append('보도 이적료 · '+quoted.fee+' ',external(quoted.url,quoted.site))
+    note.append('보도 이적료 · '+reportedFee(quoted.fee,fx)+' ',external(quoted.url,quoted.site))
     card.append(note)
    }
    if(x.details&&!x.details.endsWith('발표')&&!x.fee.startsWith('계약 해지금')){

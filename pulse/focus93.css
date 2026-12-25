@@ -110,3 +110,16 @@ html body.board28 main#hub39[data-mode=kr]>.hero39 h1{font-size:clamp(23px,2.25v
  #hub39[data-mode=kr] #match-centre{padding:10px}
  #hub39[data-mode=kr] #match-centre .switch39 button{font-size:clamp(12px,3.6vw,14px);padding-inline:0}
 }
+
+.notifyActions125{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+#hub39 .hero39{flex-wrap:wrap;gap:10px}
+#hub39 .hero39 #player-alerts{border:1px solid #ffffff80;background:#f2fff7;color:#034e3e;min-height:44px;padding:7px 12px;border-radius:12px;font:700 14px var(--cc-font);cursor:pointer}
+.picker125{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font-size:14px;margin:12px 0}
+.roster125{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;max-height:clamp(136px,26dvh,228px);overflow:auto;border:1px solid var(--cc-line);border-radius:12px}
+.notify93 .roster125 label{padding:4px 6px;gap:5px;word-break:keep-all;font-size:14px}
+.roster125 label:has(:checked){background:var(--cc-soft);color:var(--cc-key);font-weight:700}
+.notify93 .actions93{flex-wrap:wrap;bottom:-20px}
+
+.notify93 .actions93 [role=status]{flex-basis:100%;font-weight:700;margin:0}
+.notify93 .actions93 button{padding-inline:7px}
+.notify93 .notice125{font-size:13px;color:var(--cc-key);font-weight:700}

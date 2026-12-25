@@ -8,6 +8,7 @@ const digest=s=>createHash('sha256').update(s).digest('hex')
 const fail=()=>{throw Error('invalid subscription')}
 function validate(s){
  if(!s||!engine.validate(s.prefs)||typeof s.mask!=='boolean'||!s.games||Array.isArray(s.games)||Object.keys(s.games).length>40)fail()
+ if(s.players!==undefined&&!engine.validPlayers(s.players))fail()
  const {endpoint,keys}=s.subscription||{}
  if(typeof endpoint!=='string'||endpoint.length>3500)fail()
  const u=new URL(endpoint)
@@ -20,7 +21,9 @@ function validate(s){
   if(!/^\d{1,16}$/.test(id)||!engine.validGame(g)||Math.abs(engine.clock(g.t)-Date.now())>370*86400000)fail()
   games[id]={t:g.t,names:g.names}
  }
- return {subscription:{endpoint,keys:{p256dh:keys.p256dh,auth:keys.auth}},games,mask:s.mask,prefs:s.prefs}
+ const result={subscription:{endpoint,keys:{p256dh:keys.p256dh,auth:keys.auth}},games,mask:s.mask,prefs:s.prefs}
+ if(s.players?.length)engine.selectPlayers(result,s.players,Date.now())
+ return result
 }
 function step(s,records,now){
  const batch=[]
@@ -34,6 +37,13 @@ function step(s,records,now){
   if(!entries.length)continue
   const body=s.mask?'새 경기 소식이 있어요.':r.names.join(' vs ')+' · '+entries.map(x=>x.message).join(' · ')
   batch.push({id,body:body.slice(0,220),url:'/live/?date='+r.t.slice(0,10)})
+ }
+ if(s.players?.length){
+  const trusted=Object.entries(records).filter(([id,r])=>r?.source==='FotMob'&&r.u?.endsWith('#'+id))
+  for(const {id,g,lines} of engine.playerAlerts(s,trusted,now)){
+   const body=s.mask?'새 경기 소식이 있어요.':g.names.join(' vs ')+' · '+lines.join(' · ')
+   batch.push({id,body:body.slice(0,220),url:'/live/?date='+g.t.slice(0,10)})
+  }
  }
  return batch
 }
@@ -58,6 +68,10 @@ function service(store,publicKey){
    const s=validate(payload),old=store.read(key)
    for(const [id,g] of Object.entries(s.games))if(old?.games[id]?.t===g.t){
     g.seen=old.games[id].seen;g.goals96=old.games[id].goals96
+   }
+   if(old?.players&&JSON.stringify(s.players)===JSON.stringify(old.players)){
+    s.playerGames=old.playerGames
+    if(payload.renewPlayers!==true)s.playerSince=old.playerSince
    }
    store.put(key,s)
    reply(200)
@@ -84,7 +98,7 @@ async function dispatch(store,send,feed,now){
   const s=JSON.parse(data)
   try{
    const entries=step(s,feed,now)
-   if(!Object.keys(s.games).length){store.erase(id,rev);continue}
+   if(!Object.keys(s.games).length&&!s.players?.length){store.erase(id,rev);continue}
    for(const message of entries){
     await send(s.subscription,JSON.stringify(message),{TTL:90,timeout:5000})
    }

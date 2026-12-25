@@ -7,7 +7,7 @@
   root.querySelector('p').textContent='이적 자료를 불러오지 못했습니다. 새로고침해 주세요.'
   return
  }
- const {loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,photoFor,fillPhotos,el,external,normalize,clubAliases}=api
+ const {loadRegister,liveRoutes,playerHref,targetsHref,playerView,clubBoard,period,priorSteps,level,estimate,won,money,reportedFee,photoFor,fillPhotos,el,external,normalize,clubAliases}=api
  const byClub=desk.dataset.mode==='targets'
  const directory=window.ccClubs30||{},ids=new Map()
  for(const [id,c] of Object.entries(directory)){
@@ -80,14 +80,14 @@
   const price=estimate(data,x),amount=won(x.fee,data.rates)
   if(x.fee!=='금액 미확인'){
    const fee=el('strong',/^\d/.test(x.fee)?'공식 이적료 '+x.fee:x.fee,'fee8')
-   if(amount)fee.append(el('span',' · '+money(amount)))
+   if(amount)fee.append(el('span',' · '+money(amount)+' ('+data.rates.date+' 환율)'))
    card.append(fee)
   }else if(!['우선지명','자유계약','재계약'].includes(x.type)){
    card.append(el('small',x.type==='임대'?'공식 임대료 미확인':'공식 이적료 미확인'))
   }
   if(x.details)card.append(el('p',x.details))
   if(price){
-   const line=el('p','보도 금액 '+price.fee+' · ','quoted8')
+   const line=el('p','보도 금액 '+reportedFee(price.fee,data.rates)+' · ','quoted8')
    line.append(external(price.url,price.site))
    card.append(line)
   }

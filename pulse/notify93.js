@@ -20,7 +20,7 @@
   if(!r.ok)throw Error()
   return r.json()
  }
- async function sync(o){
+ async function sync(o,renewPlayers){
   const reg=await navigator.serviceWorker.register('/sw.js')
   await navigator.serviceWorker.ready
   const sub=await reg.pushManager.getSubscription()
@@ -31,21 +31,50 @@
    subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
   }
   if(!o.device)o.device=crypto.randomUUID()
-  const payload=o.push?{subscription,prefs:o.prefs,games:o.games,mask:hidden()}:{remove:true}
+  const payload=o.push?{subscription,prefs:o.prefs,games:Object.fromEntries(Object.entries(o.games).map(([k,{names,t}])=>[k,{names,t}])),players:o.players,renewPlayers,mask:hidden()}:{remove:true}
   await api('/subscriptions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+o.device},body:JSON.stringify(payload)})
   if(!o.push&&sub)await sub.unsubscribe()
  }
  const modal=node('dialog',null,'notify93')
  modal.setAttribute('aria-labelledby','alertTitle93');document.body.append(modal)
  function open(id,r){
-  if(!/^\d+$/.test(id)||!engine.validGame(r))return
+  const personal=id===null
+  if(!personal&&(!/^\d+$/.test(id)||!engine.validGame(r)))return
   const o=read(),p=o.prefs
   modal.replaceChildren()
-  const h=node('h2','경기 알림');h.id='alertTitle93'
-  const intro=node('p',r.names.join(' vs ')+' · '+r.t.slice(5).replace('T',' '))
+  const h=node('h2',personal?'관심 선수 알림':'경기 알림');h.id='alertTitle93'
+  const intro=node('p',personal?'저장한 날부터 30일 동안 소속팀 경기를 알려드려요. 득점·도움·평점은 선택한 선수 기록만 받아요.':r.names.join(' vs ')+' · '+r.t.slice(5).replace('T',' '))
   const form=node('div',null,'choices93')
   function check(title,on){
    const label=node('label'),box=node('input');box.type='checkbox';box.checked=on;label.append(box,document.createTextNode(title));form.append(label);return box
+  }
+  const selected=new Set(o.players||[]),picker=node('div',null,'picker125')
+  if(personal){
+   const count=node('strong'),roster=node('div',null,'roster125')
+   const refresh=()=>{count.textContent='선택 '+selected.size+'명'}
+   refresh()
+   picker.append(count,roster)
+   roster.textContent='선수 명단을 불러오는 중…'
+   const favorites=new Set()
+   for(const k of ['cc.favoritePlayers.v1','cc.favoriteAtlas.v1']){
+    try{for(const slug of JSON.parse(localStorage.getItem(k)||'[]'))favorites.add(slug)}catch{}
+   }
+   fetch('/player-photos/catalog.json').then(res=>res.json()).then(catalog=>{
+    const ids=Object.keys(catalog)
+    if(!ids.length||!engine.validPlayers(ids))throw Error()
+    roster.replaceChildren()
+    const rank=k=>selected.has(k)?2:favorites.has(k)?1:0
+    for(const k of ids.sort((a,b)=>rank(b)-rank(a)||catalog[a].name.localeCompare(catalog[b].name,'ko'))){
+     const label=node('label'),box=node('input')
+     box.type='checkbox';box.value=k;box.checked=selected.has(k)
+     box.onchange=()=>{if(box.checked)selected.add(k);else selected.delete(k);refresh()}
+     label.append(box,document.createTextNode(catalog[k].name))
+     roster.append(label)
+    }
+    if(ids.some(k=>favorites.has(k)))picker.insertBefore(action('관심 선수 추가',()=>{
+     for(const box of roster.querySelectorAll('input'))if(favorites.has(box.value)&&!box.checked)box.click()
+    }),roster)
+   }).catch(()=>{roster.textContent='선수 명단을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'})
   }
   const boxes=engine.kinds.map((k,i)=>check(titles[i],p.kinds.includes(k)))
   const lead=node('select');lead.setAttribute('aria-label','경기 시작 전 알림 시간')
@@ -54,40 +83,59 @@
   boxes[0].parentNode.append(lead)
   const quiet=check('밤 11시~오전 7시 알림 끄기 · 한국시간',p.quiet)
   const push=check('사이트를 닫아도 알림 받기',!!o.push)
-  push.disabled=!endpoint||!window.PushManager||!navigator.serviceWorker
-  const note=node('p',!endpoint?'설정은 모든 알림 경기에 적용돼요. 홈·경기센터·해외파 현황판을 열어 둔 동안만 알려드려요. 사이트를 닫으면 알림은 오지 않아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
+  push.disabled=!endpoint||!window.Notification||!window.PushManager||!navigator.serviceWorker
+  const note=node('p',personal&&!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 같은 경기에 두 알림을 켜면 경기별 알림을 우선해요.':!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 홈·경기센터·해외파 현황판을 열어 둔 동안만 알려드려요. 사이트를 닫으면 알림은 오지 않아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
   const status=node('p');status.setAttribute('role','status')
   const controls=node('div',null,'actions93')
   const cancel=action('닫기',()=>modal.close())
-  const save=action(o.games[id]?'변경 저장':'알림 저장',()=>update(false))
+  const existing=personal?o.players?.length:o.games[id]
+  const save=action(existing?'변경 저장':'알림 저장',()=>update(false))
   controls.append(cancel,save)
-  const remove=action('알림 해제',()=>update(true))
-  if(o.games[id])controls.prepend(remove)
+  const remove=action(personal?'선수 알림 해제':'알림 해제',()=>update(true))
+  if(existing)controls.prepend(remove)
   const registered=node('details'),ids=Object.keys(o.games).filter(k=>k!==id)
   registered.append(node('summary','다른 알림 경기 '+ids.length))
   for(const k of ids)registered.append(action(o.games[k].names.join(' vs '),()=>open(k,o.games[k])))
-  modal.append(h,intro,form,note,status,controls)
+  modal.append(h,intro)
+  if(personal){
+   if(existing)modal.append(node('p',new Date(o.playerSince+30*86400000+32400000).toISOString().slice(0,10)+'까지 · 다시 저장하면 30일 연장돼요.'))
+   modal.append(picker)
+  }
+  if(personal&&!endpoint)modal.append(node('p','홈·경기센터·오늘의 해외파를 열어 둔 동안만 알림을 받아요.','notice125'))
+  controls.prepend(status)
+  modal.append(form,note,controls)
   if(ids.length)modal.append(registered)
   if(!modal.open)modal.showModal()
+  modal.scrollTop=0
   async function update(deleting){
    const v=read(),was=v.push
-   if(deleting)delete v.games[id]
+   if(deleting){
+    if(personal)engine.selectPlayers(v,[],Date.now())
+    else delete v.games[id]
+   }
    else{
     const prefs={lead:+lead.value,quiet:quiet.checked,kinds:engine.kinds.filter((_,i)=>boxes[i].checked)}
     if(!engine.validate(prefs)){status.textContent='받을 알림을 하나 이상 골라 주세요.';return}
-    if(!v.games[id]&&Object.keys(v.games).length>=40){status.textContent='알림은 40경기까지 저장할 수 있어요.';return}
     v.prefs=prefs
-    const g={t:r.t,names:r.names,url:r.url||(r.c?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
-    v.games[id]=g
-    const init=engine.step(g,data().get(id),prefs,Date.now(),true)
-    if(init.length)g.seen=g.seen.filter(k=>k!=='start')
+    if(personal){
+     if(!selected.size){status.textContent='알림 받을 선수를 골라 주세요.';return}
+     engine.selectPlayers(v,[...selected],Date.now())
+     engine.playerAlerts(v,data(),Date.now())
+     for(const g of Object.values(v.playerGames||{}))g.seen=g.seen.filter(k=>k!=='start')
+    }else{
+     if(!v.games[id]&&Object.keys(v.games).length>=40){status.textContent='알림은 40경기까지 저장할 수 있어요.';return}
+     const g={t:r.t,names:r.names,url:r.url||(r.c?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
+     v.games[id]=g
+     const init=engine.step(g,data().get(id),prefs,Date.now(),true)
+     if(init.length)g.seen=g.seen.filter(k=>k!=='start')
+    }
    }
-   v.push=!!(!push.disabled&&push.checked&&Object.keys(v.games).length)
+   v.push=!!(!push.disabled&&push.checked&&(Object.keys(v.games).length||v.players?.length))
    if(v.push||was){
     save.disabled=remove.disabled=true
     try{
      if(v.push&&await Notification.requestPermission()!=='granted')throw Error()
-     await sync(v)
+     await sync(v,personal)
     }catch{status.textContent='푸시 설정을 저장하지 못했어요. 연결과 권한을 확인해 주세요.';return}
     finally{save.disabled=remove.disabled=false}
    }
@@ -96,7 +144,8 @@
   }
  }
  function paint(){
-  const ids=read().games
+  const {games:ids,players}=read()
+  if(trigger)trigger.textContent='관심 선수 알림'+(players?.length?' · '+players.length+'명':'')
   for(const b of document.querySelectorAll('[data-alert93]')){
    const on=!!ids[b.dataset.alert93]
    const t=on?'알림 켜짐':'알림 설정'
@@ -106,7 +155,7 @@
  }
  function fire(){
   const o=read(),now=Date.now(),changes=[]
-  if(!Object.keys(o.games).length)return
+  if(!Object.keys(o.games).length&&!o.players?.length)return
   const before=JSON.stringify(o),matches=data()
   for(const [id,g] of Object.entries(o.games)){
    if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
@@ -121,16 +170,24 @@
     if(lines.length)changes.push({id,g,lines})
    }
   }
+  if(o.push&&o.players?.length&&now-o.playerSince>=30*86400000){
+   engine.selectPlayers(o,[],now)
+   if(!Object.keys(o.games).length)o.push=false
+  }
+  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now))
   if(before===JSON.stringify(o)||!write(o))return
   for(const {id,g,lines} of changes){
    const msg=node('a',g.names.join(' vs ')+' · '+(hidden()?'새 경기 소식이 있어요.':lines.join(' · ')))
-   msg.href=route(id,g);tray.append(msg);setTimeout(()=>msg.remove(),20000)
+   const r=matches.get(id)
+   msg.href=!g.url&&r?.c?route(id,{...g,url:day.href(id,r)}):route(id,g)
+   tray.append(msg);setTimeout(()=>msg.remove(),20000)
   }
   paint()
  }
  const tray=node('aside',null,'tray93');tray.setAttribute('aria-live','polite');document.body.append(tray)
  function tick(){
-  if(!Object.keys(read().games).length)return
+  const o=read()
+  if(!Object.keys(o.games).length&&!o.players?.length)return
   if(navigator.locks)navigator.locks.request('cc-events93',{ifAvailable:true},l=>{if(l)fire()})
   else fire()
  }
@@ -153,6 +210,11 @@
  let frame
  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(mount)}
  if(list)new MutationObserver(schedule).observe(list,{childList:true})
+ const trigger=document.getElementById('player-alerts')
+ if(trigger){
+  trigger.onclick=()=>open(null)
+  if(location.hash==='#player-alerts')open(null)
+ }
  window.ccNotify93={open,paint}
  for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,tick)
  window.addEventListener('storage',paint)

@@ -2993,7 +2993,7 @@ window.ccMatchHealth=(()=>{
   loading.add(name)
   const script=document.createElement('script')
   script.async=false
-  script.src='/pulse/'+name+'.js?v='+(name==='focus93'?'99':'93')
+  script.src='/pulse/'+name+'.js?v='+(name==='focus93'?'99':'125')
   script.onerror=()=>{loading.delete(name);script.remove()}
   script.onload=()=>{if(name==='alerts93')activate()}
   document.head.append(script)
@@ -3002,11 +3002,11 @@ window.ccMatchHealth=(()=>{
   const has=k=>{try{return Object.keys(JSON.parse(localStorage.getItem(k))||{}).length>0}catch{return false}}
   const picked=['cc.favoritePlayers.v1','cc.favoriteAtlas.v1','cc.favoriteClubs.v1'].some(has)
   let alerts=false
-  try{alerts=Object.keys(JSON.parse(localStorage.getItem('cc.events93'))?.games||{}).length>0}catch{}
+  try{const o=JSON.parse(localStorage.getItem('cc.events93'));alerts=!!(Object.keys(o?.games||{}).length||o?.players?.length)}catch{}
   if(!picked&&!alerts)return
   if(!document.getElementById('focus93-style')){
    const link=document.createElement('link')
-   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=93'
+   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=125'
    link.onerror=()=>link.remove()
    document.head.append(link)
   }

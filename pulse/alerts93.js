@@ -67,5 +67,50 @@
   g.seen=[...seen].slice(-180)
   return result
  }
- return {clock,kinds,validate,validGame,step,quiet}
+ const validPlayers=ids=>Array.isArray(ids)&&ids.length<=32&&new Set(ids).size===ids.length&&
+  ids.every(id=>typeof id==='string'&&/^(?:[a-z]+(?:-[a-z]+)+|\d{1,12})$/.test(id)&&id.length<=60)
+ function selectPlayers(o,ids,now){
+  if(!validPlayers(ids))throw Error('Invalid player IDs')
+  delete o.playerGames
+  if(!ids.length){delete o.players;delete o.playerSince;return}
+  o.players=ids
+  o.playerSince=now
+ }
+ function playerAlerts(o,records,now){
+  if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs))return []
+  if(now-o.playerSince>=30*86400000){selectPlayers(o,[],now);return []}
+  const games=o.playerGames||={},changes=[]
+  for(const [id,g] of Object.entries(games))if(now-clock(g.t)>86400000)delete games[id]
+  for(const [id,r] of records){
+   if(!/^\d{1,16}$/.test(id)||!validGame(r)||!Array.isArray(r.kr)||!['pre','in','post'].includes(r.state))continue
+   const kr=r.kr.filter(x=>o.players.includes(String(x[4]).replace(/^atlas\//,'')))
+   const time=clock(r.t),age=now-Date.parse(r.checked)
+   if(!kr.length||now-time>=300*60000||time-now>86400000)continue
+   if(games[id]?.t!==r.t)games[id]={t:r.t,names:r.names,counts:{}}
+   const g=games[id],fresh=age>=-60000&&age<=900000
+   // Baseline a game in progress on opt-in, including when its first snapshot arrives late.
+   const init=!g.ready&&(time<=o.playerSince||Date.parse(r.checked)<=o.playerSince)
+   const events=step(g,{...r,kr,events:[]},o.prefs,now,init)
+   if(fresh){
+    g.ready=true
+    if(time<=now&&r.complete!==false&&(!r.fastSource||r.verifiedEvents)){
+     for(const [side,pid,name] of kr){
+      const stat=r.stats?.find(x=>x[0]===side&&String(x[1])===String(pid))
+      if(!stat)continue
+      for(const [index,kind,label] of [[8,'goal','득점'],[9,'assist','도움']]){
+       const n=stat[index],key=kind+pid,old=g.counts[key]??0
+       if(!Number.isInteger(n)||n<0||n===old)continue
+       g.counts[key]=n
+       if(!init&&o.prefs.kinds.includes(kind)&&!quiet(o.prefs,now))
+        events.push({kind,message:name+' '+label+(n<old?' 기록 정정 · '+n+'개':n>1?' · '+n+'개':'')})
+      }
+     }
+    }
+   }
+   // The explicit game subscription already covers both teams.
+   if(!o.games?.[id]&&events.length)changes.push({id,g,lines:events.map(e=>e.message)})
+  }
+  return changes
+ }
+ return {clock,kinds,validate,validGame,step,quiet,validPlayers,selectPlayers,playerAlerts}
 })

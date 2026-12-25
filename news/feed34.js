@@ -18,7 +18,60 @@
  const panel=root.querySelector('.options111')
  if(panel)panel.open=!!(resume?.panel||resume?.settings||resume?.archive||resume?.chosen||new URLSearchParams(location.search).get('mine')==='1')
  const stage=$('stage94')
- let deals=[]
+ let deals=[],register
+ const digest=$('brief125'),market=window.ccNewsTransfers
+ function renderBriefs(filtered){
+  if(!digest||!market)return
+  const stories=register&&!archive&&!filtered&&['all','transfer'].includes(tab)?
+   market.foreignBriefs(register,Date.now(),hidden).slice(0,3):[]
+  digest.hidden=!stories.length
+  if(!stories.length)return
+  const open=digest.dataset.tab===tab?digest.open:tab==='transfer'
+  digest.dataset.tab=tab
+  const summary=reader.el('summary','외신 이적 브리핑')
+  summary.append(reader.el('span',stories.map(({group})=>group[0].name).join(' · ')))
+  const grid=reader.el('div','','briefGrid125')
+  function original(x,title){
+   const a=reader.el('a',title+' ↗')
+   a.href=x.url;a.target='_blank';a.rel='noopener noreferrer'
+   return a
+  }
+  for(const {group,href,related} of stories){
+   const x=group[0],card=reader.el('article'),profile=reader.el('a',x.name+' 이적 기록 →')
+   profile.href=href
+   card.append(reader.el('small',x.day.slice(5).replace('-','.')+' · '+x.site+' · 미확정'),reader.el('h3',x.name))
+   const more=reader.el('details')
+   if(group.length>1)more.append(reader.el('summary','다른 구단 '+(group.length-1)+'곳'))
+   for(const y of group){
+    const target=y===x?card:more
+    target.append(reader.el('strong',y.to+' · '+(y.agreement?'합의 보도':y.stage)),reader.el('p',y.details))
+   }
+   if(group.length>1)card.append(more)
+   card.append(original(x,'원문 보기'),profile)
+   if(related.length){
+    const other=reader.el('div','','related125')
+    other.append(reader.el('strong','관련 기사'))
+    for(const y of related)other.append(original(y,y.site+' · '+y.to+' ('+y.day.slice(5)+')'))
+    card.append(other)
+   }
+   grid.append(card)
+  }
+  digest.replaceChildren(summary,grid)
+  const today=Date.now()
+  for(const x of register.deals){
+   const age=today-Date.parse(x.day+'T00:00:00+09:00')
+   if(!(age>=0&&age<7*86400000)||!/^https:\/\//.test(x.url))continue
+   const reports=market.priorSteps(register,x).filter(y=>!hidden.includes(y.site)&&/^https:\/\//.test(y.url)&&y.url!==x.url)
+   if(!reports.length)continue
+   const outcome=reader.el('div','','outcome125')
+   outcome.append(reader.el('strong','후속 소식 · '+x.name+' → '+x.to+' '+x.type))
+   for(const y of reports.slice(-2))outcome.append(original(y,y.day.slice(5)+' '+y.site+' 보도'))
+   outcome.append(original(x,x.day.slice(5)+(x.registered?' 리그 등록':' 공식 발표')))
+   digest.append(outcome)
+   break
+  }
+  digest.open=open
+ }
  stage.value=resume?.stage||''
  stage.onchange=reset
  let archive=!!resume?.archive,wireRows=[],unavailable=new Set()
@@ -198,6 +251,7 @@
   $('deal94').hidden=tab!=='transfer'
   const level=tab==='transfer'?stage.value:''
   const q=query.value.trim(),filtered=q||mine||press||chosen||hideRead||level
+  renderBriefs(filtered)
   const picked=chosen==='*'?saved:saved.filter(s=>s.id===chosen)
   const seen=new Set(hideRead?reader.reads().map(x=>x.url):[])
   unread.setAttribute('aria-pressed',String(hideRead))
@@ -230,6 +284,8 @@
     const proof=reader.el('a',deal.name+' · '+deal.to+' '+deal.type+' 근거 보기 ↗','proof94')
     proof.target='_blank';proof.rel='noopener noreferrer';proof.href=deal.url
     item.append(proof)
+    const amount=market?.won(deal.fee,register?.rates)
+    if(amount)item.append(reader.el('small',deal.fee+' · '+market.money(amount)+' ('+register.rates.date+' 환율)','newsFee125'))
    }
    if(related.length){
     const d=reader.el('details','','nr-group')
@@ -291,6 +347,7 @@
   load('/transfer/records.json').then(data=>{
    if(!Array.isArray(data.deals))return
    deals=data.deals
+   register=market?.validate(data)?data:null
    if(!busy)render()
   }).catch(()=>{})
   const queries={intl:'해외축구',domestic:'K리그',korean:'축구 (손흥민 OR 이강인 OR 김민재 OR 황희찬 OR 오현규)',transfer:'축구 이적 영입',national:SGNewsFilters.nationalQuery}

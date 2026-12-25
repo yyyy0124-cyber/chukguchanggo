@@ -1,12 +1,12 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
 
-def window(now, games, data):
+def window(now, games, data, clubs=()):
     for key,g in games.items():
         r=data.get(key,{})
         if not same_match(r,g):r={}
@@ -16,23 +16,23 @@ def window(now, games, data):
             if (now-datetime.fromisoformat(r['finishedAt'])).total_seconds()<=3600:yield key
             continue
         # A table can receive the final score before the live record does.
-        if g[5] and not r:continue
+        if g[5] and not r and not focused(g,clubs):continue
         elapsed=(now-moment(g[0])).total_seconds()/60
         if -120<=elapsed<=150 or (150<elapsed<=300 and (r.get('state')=='in' or g[5])):
             yield key
 
-def needs_update(now, game, row, limit):
+def needs_update(now, game, row, limit, clubs=()):
     if not same_match(row,game):return True
-    return refresh_due(now,game,row,limit)
+    return refresh_due(now,game,row,limit,clubs)
 
 def backup_limit(row):
     """Read active matches each minute; keep the five-minute pre-match cadence."""
     return 1 if row.get('state')=='in' else 5
 
-def check(now, games, data, trigger):
-    active=list(window(now,games,data))
+def check(now, games, data, trigger, clubs=()):
+    active=list(window(now,games,data,clubs))
     def stale(k,limit):
-        return needs_update(now,games[k],data.get(k,{}),limit)
+        return needs_update(now,games[k],data.get(k,{}),limit,clubs)
     if not active:return 'closed'
     if trigger in ('backup','standby'):
         return 'collect' if any(stale(k,backup_limit(data.get(k,{}))) for k in active) else 'fresh'
@@ -46,15 +46,25 @@ def main():
     games=fixtures()
     for key,g in data['_meta'].get('extra',{}).items():games.setdefault(key,g)
     trigger=os.getenv('GITHUB_EVENT_NAME','local')
+    players=roster()
+    registered=data['_meta'].get('registrations',{})
+    players={pid:p for pid,p in players.items() if registered.get(pid,{}).get('team',p[1])==p[1]}
+    clubs={p[1] for p in players.values()}
     supplement={}
     if trigger in ('backup','standby'):
-        supplement=schedule_gaps(now,games,roster(),backup=True)
+        supplement=schedule_gaps(now,games,players,backup=True)
         games.update(supplement)
-    action=check(now,games,data,trigger)
+    action=check(now,games,data,trigger,clubs)
+    if action=='closed':
+        # No other game may be open. Keep the watchdog alive while a club feed is missing.
+        pending=pending_fixtures(now,games,players,backup=True)
+        if pending:
+            print('::warning::해외파 일정 재확인 대기 (구단 ID)',','.join(sorted(pending)))
+            action='watch'
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
     if action=='collect':
-        due={k for k in window(now,games,data)
-             if needs_update(now,games[k],data.get(k,{}),backup_limit(data.get(k,{})))}
+        due={k for k in window(now,games,data,clubs)
+             if needs_update(now,games[k],data.get(k,{}),backup_limit(data.get(k,{})),clubs)}
         run(now,only=due,supplement=supplement)
     if action=='closed' and trigger=='backup':return 3
     # A single scheduled run is not evidence that the next one will arrive.
