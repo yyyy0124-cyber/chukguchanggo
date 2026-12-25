@@ -670,6 +670,12 @@
       "news": [
         {
           "date": "2026-12-25",
+          "title": "오현규, 최근 공식전 5경기서 교체로 4골·선발로 1골",
+          "source": "머니투데이",
+          "url": "https://www.mt.co.kr/amp/sports/2026/12/25/2026122510464155827"
+        },
+        {
+          "date": "2026-12-25",
           "title": "이탈리아노 감독, 오현규 등 득점자 세 명 언급하며 베식타시의 집중력 호평",
           "source": "베식타시",
           "url": "https://www.bjk.com.tr/tr/mobil/haber?news_id=95983"
@@ -691,12 +697,6 @@
           "title": "오현규, 리제스포르전 후반 30분 블라호비치 대신 투입",
           "source": "베식타시",
           "url": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552"
-        },
-        {
-          "date": "2026-12-16",
-          "title": "오현규, 리그 5골 모두 교체로 들어가 기록…교체 득점 공동 선두",
-          "source": "GolHat·İHA",
-          "url": "https://golhat.com/haber/d38e70e9-8869-4564-b894-8fe03aa7a2c1"
         }
       ],
       "fixtures": [
@@ -1199,6 +1199,12 @@
       },
       "news": [
         {
+          "date": "2026-12-25",
+          "title": "BBC, 킬마녹전 앞두고 레인저스의 플레이메이커 김민수 호평",
+          "source": "포포투",
+          "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102768"
+        },
+        {
           "date": "2026-12-24",
           "title": "김민수, 16경기에서 기회 43회 창출…스코틀랜드 프리미어십 2위",
           "source": "OSEN",
@@ -1221,12 +1227,6 @@
           "title": "레인저스 출신 홀리데이, 공격진 여러 자리에서 활약한 김민수 호평",
           "source": "OSEN",
           "url": "https://www.osen.co.kr/article/G1112925915"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "김민수, 아이브록스 뉴스의 하츠전 최우수 선수 팬 투표에서 70% 득표",
-          "source": "머니투데이",
-          "url": "https://www.mt.co.kr/sports/2026/12/21/2026122109382693706"
         }
       ],
       "fixtures": [
