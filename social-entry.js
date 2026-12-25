@@ -20,6 +20,45 @@
     return b
   }
   const q = new URLSearchParams(location.search)
+  // Always share the public profile here. The player panel has its own deep link.
+  const profileUrl = document.querySelector('link[rel="canonical"]').href
+  const shareLinks = $('share-links')
+  shareLinks.hidden = false
+  shareLinks.onclick = async () => {
+    const note = $('share-status')
+    note.replaceChildren()
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({title:'축구창고 공식 링크',url:profileUrl})
+        track('share_profile')
+        return
+      } catch (error) {
+        if (error.name === 'AbortError') return
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(profileUrl)
+      note.textContent = '축구창고 링크를 복사했어요.'
+      track('copy_profile')
+    } catch {
+      const field = el('input')
+      field.readOnly = true
+      field.setAttribute('aria-label','축구창고 공식 링크')
+      field.value = profileUrl
+      note.append('아래 주소를 복사해 주세요.',field)
+      field.select()
+    }
+  }
+  const openSection = () => {
+    const target = $(location.hash.slice(1))
+    if (!target) return
+    const panel = target.closest('details')
+    if (panel && !panel.open) {
+      panel.open = true
+      target.scrollIntoView({block:'start'})
+    }
+  }
+  addEventListener('hashchange',openSection)
   const platforms = new Map([['youtube','유튜브'],['instagram','Instagram · 릴스'],['naver_clip','네이버 클립'],['naver_blog','네이버 블로그']])
   let origin = q.get('utm_source')
   if (!q.has('utm_source') && document.referrer) {
@@ -31,7 +70,7 @@
   if (platforms.has(origin)) {
     const blog = origin === 'naver_blog'
     $('origin').textContent = platforms.get(origin)+' · 축구창고'
-    $('desk-title').textContent = blog ? '글에서 본 경기 찾기' : origin === 'instagram' ? '인스타에서 본 경기 찾기' : '영상에서 본 경기 찾기'
+    $('more-stories').querySelector('summary').textContent = blog ? '글에서 본 경기 찾기' : origin === 'instagram' ? '인스타에서 본 경기 찾기' : '영상에서 본 경기 찾기'
     const actions = el('nav',null,'channel-actions')
     actions.setAttribute('aria-label','축구창고 바로가기')
     actions.append(link('/players/compare/','선수 비교','channel_compare'),
@@ -133,6 +172,7 @@
     render()
     if (typeof window.gtag==='function') window.gtag('event','profile_player',{player_id:p.id,placement:source})
     if (source==='video') {
+      $('player-panel').open = true
       $('choose').focus({preventScroll:true})
       $('player-box').scrollIntoView({block:'start'})
     }
@@ -164,6 +204,7 @@
       if(seen.size===4)break
     }
     $('clips').hidden=!seen.size
+    if (location.hash === '#clips' && seen.size) openSection()
     const shortcut = document.querySelector('.channel-actions a[href="#clips"]')
     if (shortcut) shortcut.hidden = !seen.size
   }
@@ -178,7 +219,8 @@
     const direct=players.find(p=>p.id===q.get('player'))
     if (direct) {
       selected=true
-      $('reading').after($('story-desk'))
+      $('player-panel').open = true
+      $('channels').before($('player-panel'))
       document.title=direct.name+' 기록과 다음 경기 | 축구창고'
       $('story-desk').querySelector('a[href="#player-box"]').textContent='선수 찾기 ↑'
     }
@@ -202,21 +244,39 @@
     }},60000)
   }
   share()
-  json('/players/overseas.json').then(data=>init(data.players)).catch(()=>{})
   json('/discovery-index.json').then(data=>{
     const feed=window.ccStories.select(data)
     briefs=feed.briefs
     if(feed.stories.length===3 && feed.stories[0].kind==='brief'){
       const slots=$('story-desk').querySelectorAll('.desk-lead,.desk-list a')
       feed.stories.forEach((item,i)=>window.ccStories.paint(slots[i],item))
+      const photo = slots[0].querySelector('img')
+      // Newly published stories ship with their own cover before homepage thumbnails exist.
+      photo.onerror = () => {
+        photo.onerror = null
+        photo.src = '/icon-192.png?v=23'
+      }
+      photo.src = feed.stories[0].url+'cover.webp'
     }
     renderBrief()
   }).catch(()=>{})
-  json('/news/youtube.json').then(data=>{
-    if(data.channel!=='UCrnWcWwlBUSvYra46zPqK_w')return
-    const row=(item,short)=>item&&/^[\w-]{11}$/.test(item.id)&&typeof item.title==='string'?
-      {id:item.id,title:item.title,short,label:short?'쇼츠 · ':'롱폼 · '}:null
-    videos=Array.from({length:12},(_,i)=>[row(data.videos?.[i],false),row(data.shorts?.[i],true)]).flat().filter(Boolean)
-    if(players.length)renderClips()
-  }).catch(()=>{})
+  // Channel links and the latest story work independently of the two optional panels.
+  let roster,channel
+  function loadPanel() {
+    if ($('player-panel').open || $('more-stories').open || q.has('player')) {
+      roster ??= json('/players/overseas.json').then(data=>init(data.players)).catch(()=>{roster=null})
+    }
+    if ($('more-stories').open) {
+      channel ??= json('/news/youtube.json').then(data=>{
+        if(data.channel!=='UCrnWcWwlBUSvYra46zPqK_w')return
+        const row=(item,short)=>item&&/^[\w-]{11}$/.test(item.id)&&typeof item.title==='string'?
+          {id:item.id,title:item.title,short,label:short?'쇼츠 · ':'롱폼 · '}:null
+        videos=Array.from({length:12},(_,i)=>[row(data.videos?.[i],false),row(data.shorts?.[i],true)]).flat().filter(Boolean)
+        if(players.length)renderClips()
+      }).catch(()=>{channel=null})
+    }
+  }
+  for (const id of ['player-panel','more-stories']) $(id).addEventListener('toggle',loadPanel)
+  openSection()
+  loadPanel()
 })()

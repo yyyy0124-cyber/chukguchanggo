@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="356" viewBox="0 0 900 356" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#deffed" stop-opacity=".52"/>
+      <stop offset=".24" stop-color="#a4ffdb" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#70e8cb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x2=".5" y2="1">
+      <stop stop-color="#c5ffe1" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#aafff6" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="bulbs" width="8" height="7" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="6" height="5" rx="1.2" fill="#f3fff4"/>
+    </pattern>
+    <pattern id="crowd" width="67" height="18" patternUnits="userSpaceOnUse">
+      <path stroke="#69bba0" stroke-width="2" stroke-linecap="round" opacity=".72" d="M4 2h1m3 4h1m5-4h1m9 0h1m12 5h1m4-4h1m13-1h1m3 5h1M7 14h1m17-1h1m4-4h1m13 6h1m9-4h1m9 3h1"/>
+      <path stroke="#ffd270" stroke-width="2" stroke-linecap="round" d="M17 8h1m29-3h1M2 12h1m33 2h1"/>
+    </pattern>
+    <g id="wing">
+      <g transform="translate(200 87) rotate(-12)">
+        <path d="M-14 121-6 0H6L14 121M-7 12 8 27-9 44 10 64-12 87 14 112" stroke="#275b50" stroke-width="4"/>
+        <path d="M-25 0H25L8 20H-8Z" fill="#244f47"/>
+        <path transform="rotate(12)" d="M-26-11 25-14 275 139 39 174Z" fill="url(#beam)"/>
+        <circle r="87" fill="url(#halo)"/>
+        <rect x="-32" y="-14" width="64" height="28" fill="url(#bulbs)"/>
+      </g>
+      <path d="M0 94Q194 187 450 193V324H0" fill="#0b302b"/>
+      <path d="M0 94Q194 187 450 193M0 115Q200 197 450 207" stroke="#42856f" stroke-width="2"/>
+      <path d="M0 125Q194 202 450 214V294H0" fill="url(#crowd)" opacity=".55"/>
+      <path d="M0 164Q184 222 450 235" stroke="#082923" stroke-width="13"/>
+      <path d="M0 169Q184 227 450 240" stroke="#76bea8" stroke-width="2"/>
+      <path d="M0 245Q190 271 450 269V356H0" fill="#104a38"/>
+      <path d="M0 245Q190 271 450 269" stroke="#88cca3" stroke-width="3"/>
+      <path d="M272 181v-35m-54 26v-25m96 40v-24" stroke="#4f957d" stroke-width="1.6"/>
+      <path d="M272 146q11 6 24-1l-3 12q-10 5-21 0Z" fill="#ecba40"/>
+      <path d="M218 147l16 2-2 8-14-1Zm96 16 14 1v7l-14-1Z" fill="#79ba9d"/>
+    </g>
+  </defs>
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(900 0) scale(-1 1)"/>
+</svg>
