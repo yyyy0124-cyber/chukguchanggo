@@ -17,11 +17,14 @@ class Document(HTMLParser):
         self.scripts=[]
         self.styles=[]
         self.views=[]
+        self.channels=[]
         self.html=path.read_text(encoding='utf8')
         self.feed(self.html)
         self.close()
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=='a' and 'channel' in a.get('class','').split():
+            self.channels.append(unquote(a.get('href','')))
         if a.get('id'):self.ids[a['id']]+=1
         if tag=='meta' and a.get('name')=='viewport':self.views.append(a.get('content',''))
         if tag=='script' and a.get('src'):self.scripts.append(a['src'])
@@ -66,11 +69,26 @@ def audit():
         if name=='brand/channels.html' and f not in sites:continue
         count+=1
         check(len(doc.views)==1 and 'viewport-fit=cover' in doc.views[0],'viewport')
-        check(doc.ids['cc-fallback']+doc.ids['cc-head']==1,'header')
-        if not doc.ids['cc-fallback']:
-            for key in ('gsearch','gs-out','main-navigation','sg-bottomnav'):
+        # The public profile uses the channel list as its navigation, even without JS.
+        profile=name=='links.html'
+        if profile:
+            for key in ('channels','share-links','story-desk','player-panel','profile-share'):
                 check(doc.ids[key]==1,key)
+            expected_channels={'/','https://www.youtube.com/@축구창고','https://www.instagram.com/chukguchanggo/',
+                               'https://clip.naver.com/@chukguchanggo','https://blog.naver.com/48975_'}
+            check(Counter(doc.channels)==Counter(expected_channels),'official channel links')
+            for item,urls in (('/social-entry.css',doc.styles),('/social-entry.js',doc.scripts),('/social-share.js',doc.scripts)):
+                check(sum(urlsplit(u).path==item for u in urls)==1,item)
+            check((ROOT/'assets/links-stadium.svg').is_file(),'profile background')
+        else:
+            check(doc.ids['cc-fallback']+doc.ids['cc-head']==1,'header')
+            if not doc.ids['cc-fallback']:
+                for key in ('gsearch','gs-out','main-navigation','sg-bottomnav'):
+                    check(doc.ids[key]==1,key)
         for item in SHARED:
+            if profile and item in ('site-frame.css','site-frame.js'):
+                check(not any(urlsplit(u).path=='/'+item for u in doc.styles+doc.scripts),'unexpected '+item)
+                continue
             if item=='detail-frame.css' and '/detail-frame.css' not in doc.html:continue
             urls=doc.styles if item.endswith('.css') else doc.scripts
             expected='/'+item+'?v='+rev
