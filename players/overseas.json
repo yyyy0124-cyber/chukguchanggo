@@ -657,12 +657,12 @@
         "score": "5–0",
         "competition": "튀르키예컵 5라운드",
         "status": "선발 75분 · 1골",
-        "source": "https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223",
+        "source": "https://bjk.com.tr/tr/mac_merkezi/canli/27177",
         "review": {
           "date": "2026-12-25",
           "opponent": "에스키셰히르스포르",
-          "source": "https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223",
-          "summary": "",
+          "source": "https://www.yna.co.kr/view/AKR20261225013300007",
+          "summary": "선발로 75분을 뛴 오현규는 전반 막판 미레티의 패스를 받아 수비수 다리 사이로 오른발 슛을 보내 2–0을 만들었다. 후반에는 라시차가 세 골을 보태 베식타시가 5–0으로 이기고 16강에 올랐다.",
           "rating": null,
           "fotmob": "https://www.fotmob.com/matches/eskisehirspor-vs-besiktas/2q496t#6844223"
         }
@@ -670,9 +670,9 @@
       "news": [
         {
           "date": "2026-12-25",
-          "title": "오현규, 에스키셰히르스포르와의 튀르키예컵 5라운드에 선발 출전",
-          "source": "베식타시",
-          "url": "https://bjk.com.tr/tr/mac_merkezi/canli/27177"
+          "title": "오현규, 튀르키예컵에서 시즌 9호 골…베식타시 16강 진출",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261225013300007"
         },
         {
           "date": "2026-12-24",
@@ -700,19 +700,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-25T02:30:00+09:00",
-          "opponent": "에스키셰히르스포르",
-          "venue": "홈",
-          "competition": "튀르키예컵 5라운드",
-          "source": "https://www.tff.org/Default.aspx?macId=376890&pageId=29",
-          "checked": "2026-12-25",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.tff.org/Default.aspx?macId=376890&pageId=29"
-          },
-          "broadcast": null
-        },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
           "opponent": "괴즈테페",
