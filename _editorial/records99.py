@@ -3,6 +3,7 @@ import json, re, html
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
+from korean126 import evidence_link
 
 BASE='https://chukguchanggo.com'
 ROOT=Path('records')
@@ -148,8 +149,12 @@ def match_page(key,r,roster,stories):
         people.append(k)
         stat=next((s for s in r.get('stats',[]) if s[0]==side and str(s[1])==str(pid)),None)
         note=' · '.join([club]+role)
-        if stat and stat[4]:note+=f' · {stat[4]}분 · {h(stat[8])}골 · {h(stat[9])}도움'
+        if stat and stat[4]:
+            for i,unit in [(4,'분'),(8,'골'),(9,'도움')]:
+                if stat[i] is not None:note+=f' · {stat[i]}{unit}'
         body+=card('/records/players/'+k+'/',name,note)
+        sheet=evidence_link(r,pid,role[0]) if role else None
+        if sheet:body+=f'<a href="{h(sheet)}" rel="noopener noreferrer">튀르키예축구협회 명단·경기 기록 ↗</a>'
     for story in stories:
         if str(story.get('matchId'))==key and story.get('kickoff')==r['t'] and re.fullmatch('/news/[a-z0-9-]+/',story.get('url','')):
             body+=card(story['url'],story['title'],'축구창고 해설')
@@ -178,6 +183,8 @@ def build():
         matches[key]=summary
         if dirty:changed.add(path)
     write(ROOT/'archive.json',compact(matches)+'\n')
+    from reports127 import build as build_reports
+    build_reports(current)
     related=defaultdict(list)
     listing=''
     for k,(t,pair,league,people) in sorted(matches.items(),key=lambda kv:kv[1][0],reverse=True):

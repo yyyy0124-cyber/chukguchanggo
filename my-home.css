@@ -102,7 +102,7 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #my-home .caps41{min-width:0;display:flex;overflow:auto;gap:7px;flex:1 1 240px;scrollbar-width:none}
 #my-home .capsule41{background:var(--cc-soft);color:var(--cc-fg);min-width:115px;padding:8px 12px;border-radius:11px;white-space:nowrap}
 #my-home .capsule41 small{display:block;font:500 12px/1.65 system-ui;color:var(--cc-sub)}
-#sg-home.personal41 #my-home{order:-1!important}
+#sg-home.personal41 #my-home:not(.summary129){order:-1!important}
 
 #my-home .agenda46{border-top:1px solid var(--cc-line);padding:10px 12px;font-size:13px}
 #my-home .scope46{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -174,3 +174,32 @@ html body #sg-home.hide99-reports #lead42 #matchrail42{grid-column:1/-1}
 #my-home .layout99 small{grid-column:1/-1;color:var(--cc-sub)}
 html body #my-home.first99 .agenda46{order:-1;grid-column:1/-1}
 html body #my-home.first99:has(#my-panel:not([hidden])) .agenda46{display:none!important}
+
+#my-home [data-action=more129]{display:none}
+#sg-home.personal41 #my-home{margin-block-end:16px}
+@media(max-width:760px){
+ #my-home .my-feed:has(+[data-action=more129]):not(.all129) .my-story~.my-story{display:none}
+ #my-home [data-action=more129]{display:inline-flex;min-height:44px;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;color:var(--cc-sub);font-size:13px;font-weight:650;padding:0 12px 0 0}
+ #my-home .my-games30:not(.all129):has([data-action=more129]) .my-next30~.my-next30{display:none}
+}
+
+#sg-home.personal41 #my-home.summary129{scroll-margin-block-start:90px}
+#kr121 .feed129:not([hidden]){
+ width:min(var(--cc-shell),100%);margin-inline:auto;padding-inline:var(--cc-edge);
+ display:flex;align-items:center;gap:14px;min-height:46px
+}
+#kr121:has(.feed129:not([hidden])) .krWrap{padding-bottom:5px}
+#kr121 .feed129 .my-story{
+ display:flex;align-items:center;flex:1;min-width:0;gap:12px;min-height:44px;
+ font-size:14px;font-weight:600;line-height:1.45
+}
+#kr121 .feed129 .my-story b{color:#09654c;font-weight:780;flex:none}
+#kr121 .feed129 .my-story span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kr121 .feed129 .my-story small{font-size:12px;color:#586a63;flex:none;font-weight:500}
+#kr121 .feed129 button{flex:none;min-height:44px;font-size:13px;font-weight:710;color:#00644b}
+#kr121 .feed129 :is(a,button):hover{text-decoration:underline}
+@media(max-width:760px){
+ #kr121 .feed129 .my-story{gap:8px;font-size:13px}
+ #kr121 .feed129 .my-story small{display:none}
+ #kr121 .feed129 button{font-size:12px}
+}

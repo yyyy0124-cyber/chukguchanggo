@@ -4,6 +4,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
+from korean126 import TEAMS, LEAGUES, evidence_link
 from matchday import clubids, compact, fixtures, read, roster, TARGET
 
 PRIMARY = Path('players/overseas.json')
@@ -98,7 +99,8 @@ def apply_final(p, key, record, who, atlas):
     if not record['league'] or re.search('friendl|친선',record['league'],re.I):return
     score=record['score'][::-1] if side else record['score']
     if len(score)!=2 or any(type(n)!=int or not 0<=n<100 for n in score):raise ValueError('점수 범위')
-    source='https://www.fotmob.com'+record['u']
+    sheet=evidence_link(record,pid,label)
+    source=sheet or 'https://www.fotmob.com'+record['u']
     game=dict(same or {})
     if same and same['status'] in ('선발','교체') and role=='출전':role=same['status']
     game.update(date=day,opponent=game.get('opponent') or record['names'][1-side],
@@ -108,7 +110,7 @@ def apply_final(p, key, record, who, atlas):
         if value is None and same and same['status'] in PLAYED and role in PLAYED:
             value=same.get(field)
         game[field]=value
-    if not same or game!=same or (atlas and not game.get('source')):
+    if not same or game!=same or sheet or (atlas and not game.get('source')):
         game.update(key=key,source=source)
     games[:]=sorted([game]+[x for x in games if x['date']!=day],key=lambda x:x['date'],reverse=True)[:5]
     if atlas:
@@ -129,6 +131,12 @@ def apply_final(p, key, record, who, atlas):
 def update(feed, schedule, registry, primary, pool):
     people={p['id']:p for p in primary}
     people.update({'atlas/'+p['id']:p for p in pool if p['kr']})
+    # Translate display text only. Retain competition IDs and raw roster fields used for matching.
+    for slug,p in people.items():
+        if not slug.startswith('atlas/'):continue
+        for game in p.get('form',{}).get('games',[]):
+            if game.get('opponent') in TEAMS:game['opponent']=TEAMS[game['opponent']]
+            if game.get('competition') in LEAGUES:game['competition']=LEAGUES[game['competition']]
     meta=feed['_meta']
     for pid,(name,tid,club,slug) in registry.items():
         p=people.get(slug)

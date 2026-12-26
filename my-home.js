@@ -40,6 +40,16 @@
   for (const b of [pick,team,league,recent]) b.setAttribute('aria-controls',panel.id)
   const note = el('span','내 선수의 일정과 소식을 홈에서 만나보세요.','my-note')
   const news = el('div',null,'my-news')
+  const spotlight=el('div',null,'feed129')
+  spotlight.hidden=true
+  document.getElementById('kr121')?.append(spotlight)
+  const jump=button('맞춤 홈 ↓','panel129')
+  jump.setAttribute('aria-controls','my-home')
+  jump.onclick=()=>{
+    const target=root.querySelector('.scope46 button[aria-pressed=true]:not([hidden])')
+    ;(target?.offsetHeight?target:pick).focus({preventScroll:true})
+    root.scrollIntoView({block:'start',behavior:'instant'})
+  }
   const status = el('p',null,'my-status')
   status.setAttribute('role','status')
   const schedule = link('/players/today/?mine=1','경기 일정 ↗','my-schedule')
@@ -127,7 +137,15 @@
     if(list.childElementCount){cupBlock.append(head,list);cupBlock.hidden=false}
    }catch{if(version===cupVersion){cupBlock.append(link('/live/?cup=all&mine=1','관심 구단 컵대회 일정 확인 →'));cupBlock.hidden=false}}
   }
-  let highlighted=new Set()
+  let highlighted=new Set(),expanded129=false
+  const showGames=button('일정 더 보기','more129')
+  showGames.setAttribute('aria-expanded','false')
+  showGames.onclick=()=>{
+   expanded129=!expanded129
+   games.classList.toggle('all129',expanded129)
+   showGames.setAttribute('aria-expanded',String(expanded129))
+   showGames.textContent=expanded129?'일정 접기':'일정 더 보기'
+  }
   function matches(saved,teams){
     games.replaceChildren()
     const names=new Set(saved.map(p=>p.club))
@@ -164,6 +182,7 @@
       row.append(badge,info);if(g.mid)window.ccLineups?.mark(row,g.mid);list.append(row)
       if(seen.size===3)break
     }
+    if(list.childElementCount>1)games.append(showGames)
     if(!seen.size&&highlighted.size){games.hidden=true;return}
     if(!seen.size)list.append(link('/teams/','다음 일정이 등록되면 여기에 표시돼요. 구단 보기 →'))
   }
@@ -171,8 +190,15 @@
     const sources=[...saved,...teams.map(id=>({name:clubs[id].name,news:follow.stories(clubs[id],players)}))]
 
     news.replaceChildren()
+    spotlight.hidden=true
+    spotlight.replaceChildren()
+    queueMicrotask(()=>document.dispatchEvent(new Event('cc-home-headlines')))
     news.hidden = !sources.length
     if (!sources.length) return
+    let hidden=false
+    try{hidden=!!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{}
+    if(hidden){news.append(link('/my/#players128','관심 선수 소식 · 스포일러 방지 중 ›'));return}
+    const muted=window.ccReader?.pref('hidden')||[]
     const stories = []
     const used=new Set()
     for(const id of new Set([...teams,...Object.keys(clubs).filter(i=>clubs[i].players.some(k=>saved.some(p=>p.id===k)))])){
@@ -183,7 +209,7 @@
     }
     for (const player of sources) {
       for (const n of player.news || []) {
-        if (!n?.title || window.SGNewsFilters?.blocked(n) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
+        if (!n?.title || muted.includes(n.source) || window.SGNewsFilters?.blocked(n) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
         let url
         try { url = new URL(n.url,location.origin) } catch { continue }
         if (url.protocol !== 'https:' || url.username || url.password) continue
@@ -202,6 +228,7 @@
     const head = el('div',null,'my-heading')
     head.append(el('h2',teams.length?'최근 결과와 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
     news.append(head,feed,link('/news/?mine=1','MY 관심 뉴스 전체 보기 →'))
+    const showTop=personal&&saved.length&&['news','all'].includes(root.dataset.display)
     for (const story of [...first,...more]) {
       if (urls.has(story.url.href)||window.SGNewsFilters?.duplicate(titles48,story.title)) continue
       urls.add(story.url.href)
@@ -209,10 +236,27 @@
       const external = story.url.origin !== location.origin
       if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer' }
       a.append(el('b',story.name),el('span',window.ccNewsTitle(story.title)),el('small',story.date.slice(5).replace('-','.')+' · '+(window.ccNewsSource?.(story.source || story.url.hostname)||story.source||story.url.hostname)+(external?' ↗':'')))
-      feed.append(a)
-      if (urls.size === 3) break
+      // Surface one current headline alongside the fixture, never twice on this page.
+      const age=Date.now()-Date.parse(story.date+'T00:00:00+09:00')
+      if(showTop&&spotlight.hidden&&external&&age>=0&&age<7*86400000&&saved.some(p=>p.name===story.name)){
+        a.querySelector('b').textContent='관심 뉴스'
+        spotlight.append(a,jump)
+        spotlight.hidden=false
+      }else feed.append(a)
+      if (feed.childElementCount === 3) break
     }
+    if(spotlight.childElementCount&&!feed.childElementCount)news.hidden=true
     if (!urls.size) feed.append(el('p','새 소식을 확인하고 있어요.'))
+    if(feed.children.length>1){
+      const toggle=button('소식 더 보기','more129')
+      toggle.setAttribute('aria-expanded','false')
+      toggle.onclick=()=>{
+        const on=feed.classList.toggle('all129')
+        toggle.setAttribute('aria-expanded',String(on))
+        toggle.textContent=on?'소식 접기':'소식 더 보기'
+      }
+      feed.after(toggle)
+    }
   }
   function choose() {
     const intro = el('div',null,'my-heading')
@@ -253,6 +297,7 @@
     personal=!personal
     try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
     favorites();toggle.focus();track('personal_home')
+    document.dispatchEvent(new Event('cc-home-priority'))
   }
   const agenda=el('section',null,'agenda46')
   agenda.hidden=true;choice.after(agenda)
@@ -339,6 +384,7 @@
   menu48.onchange=()=>{
    root.dataset.display=menu48.value
    try{localStorage.setItem('cc.preference48',menu48.value)}catch{}
+   headlines(picked(),follow?.chosen()||[])
   }
   prefs.append(menu48,links48);choice.after(prefs)
   const layoutKey='cc.homeLayout99'
@@ -370,7 +416,10 @@
    const value=Object.fromEntries([...inputs].map(([k,v])=>[k,v.checked]))
    arrange(value)
    scheduleForMe()
-   try{localStorage.setItem(layoutKey,JSON.stringify(value));notice.textContent='이 브라우저에 저장했어요.'}
+   try{
+    localStorage.setItem(layoutKey,JSON.stringify(value));notice.textContent='이 브라우저에 저장했어요.'
+    promote(picked(),follow?.chosen()||[])
+   }
    catch{notice.textContent='이번 화면에만 적용했어요.'}
   }
   for(const [key,name] of areas){
@@ -384,7 +433,14 @@
   options.append(sp,reset,notice)
   panel.after(layout)
   arrange(readLayout())
-  addEventListener('storage',e=>{if(!e.key||e.key===layoutKey){arrange(readLayout());scheduleForMe()}})
+  addEventListener('storage',e=>{
+   if(!e.key||e.key===layoutKey){arrange(readLayout());promote(picked(),follow?.chosen()||[]);scheduleForMe()}
+   if(!e.key||e.key==='cc.preference48'){
+    try{menu48.value=localStorage.getItem('cc.preference48')||'all'}catch{}
+    if(!menu48.value)menu48.value='all'
+    favorites()
+   }
+  })
   function promote(saved,teams){
     const selected=saved.length+teams.length+selectedLeagues().length>0,on=selected&&personal
     choice.hidden=!selected
@@ -416,7 +472,9 @@
     }
     // Reordering the parent while selecting detaches the focused control.
     if(active)return
-    const anchor=on?(home.querySelector('#lead42')||home.querySelector('.press')):original
+    const compact=!!(on&&saved.length&&home.querySelector('#kr121')&&readLayout().agenda!==true)
+    root.classList.toggle('summary129',compact)
+    const anchor=on&&!compact?(home.querySelector('#lead42')||home.querySelector('.press')):original
     if(anchor&&anchor.parentNode===home&&root.nextElementSibling!==anchor)anchor.before(root)
     home.classList.toggle('personal41',!!on)
   }
@@ -525,7 +583,7 @@
       return
     }
     const action = b.dataset.action
-    if(['selected61','personal41','agenda46'].includes(action))return
+    if(['selected61','personal41','agenda46','more129'].includes(action))return
     if(action==='league-star'){
       const id=b.dataset.competition
       status.textContent=fan.toggle(id)?fan.names[id]+(selectedLeagues().includes(id)?' 저장 완료':' 해제 완료'):'저장 공간을 확인해 주세요.'
@@ -547,6 +605,7 @@
       const result = window.ccFavorites.toggle(b.dataset.id,'home')
       status.textContent = result===null?'저장할 수 없어요. 브라우저의 사이트 데이터 설정을 확인하세요.':
         b.lastChild.textContent+(result?' 선수를 해제했어요.':' 선수를 저장했어요.')
+      if(result===false&&window.ccFavorites.alertChoice)status.append(window.ccFavorites.alertChoice(b.dataset.id,b.lastChild.textContent))
       return
     }
     if (action==='cancel' || action==='clear' || (action==='toggle' && window.ccHistory.read().items.length)) {
@@ -572,6 +631,10 @@
     favorites()
   })
   document.addEventListener('cc-favorites',favorites)
+  document.addEventListener('cc-spoiler',()=>headlines(picked(),follow?.chosen()||[]))
+  window.addEventListener('storage',e=>{
+    if(!e.key||['cc.spoiler.v1','cc.news.hidden'].includes(e.key))headlines(picked(),follow?.chosen()||[])
+  })
   document.addEventListener('cc-clubs',favorites)
   document.addEventListener('cc-leagues',favorites)
   window.addEventListener('pageshow',favorites)
@@ -636,7 +699,13 @@
   document.addEventListener('cc-history',render)
   window.addEventListener('pageshow',render)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
-  window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.recent.v1')render()})
+  window.addEventListener('storage',e=>{
+    if(!e.key||e.key==='cc.personal41'){
+      try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
+      favorites()
+    }
+    if(!e.key||e.key==='cc.recent.v1')render()
+  })
 })()
 // Keep the first homepage visit free of requests for unused personal features.
 ;(()=>{
@@ -648,7 +717,7 @@
   loading.add(name)
   const script=document.createElement('script')
   script.async=false
-  script.src='/pulse/'+name+'.js?v='+(name==='focus93'?'99':'125')
+  script.src='/pulse/'+name+'.js?v=128'
   script.onerror=()=>{loading.delete(name);script.remove()}
   script.onload=()=>{if(name==='alerts93')activate()}
   document.head.append(script)
@@ -661,7 +730,7 @@
   if(!picked&&!alerts)return
   if(!document.getElementById('focus93-style')){
    const link=document.createElement('link')
-   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=125'
+   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=128'
    link.onerror=()=>link.remove()
    document.head.append(link)
   }

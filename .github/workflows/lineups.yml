@@ -7,7 +7,7 @@ on:
     branches: [main, preflight/site]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/reports127.py', '_editorial/reports127_test.py', '_editorial/korean126.py', '_editorial/appearance_reviews.json', '_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:
@@ -34,6 +34,7 @@ jobs:
             match
       - run: python3 -B _editorial/matchday_test.py
       - run: python3 -B _editorial/player_results_test.py
+      - run: python3 -B _editorial/reports127_test.py
       - run: bash -n _editorial/refresh_open_matches.sh
       - name: Exercise standby without publishing
         if: github.ref == 'refs/heads/preflight/site'

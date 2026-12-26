@@ -20,19 +20,20 @@
     .sort((x,y)=>x[0]-y[0]||x[1]-y[1])
   if(goals.length!==a+b)return ''
   const tally=[0,0],winner=a>b?0:1
-  let moment
+  let moment,trailed=false
   for(const e of goals){
    const side=e[2]
-   if(![0,1].includes(side)||!Number.isInteger(e[0])||e[0]<0)return ''
+   if(![0,1].includes(side)||!Number.isInteger(e[0])||e[0]<0||!Number.isInteger(e[1]??0)||(e[1]??0)<0)return ''
    tally[side]++
+   if(tally[winner]<tally[1-winner])trailed=true
    if(a===b?tally[0]===tally[1]:side===winner&&tally[side]===tally[1-side]+1)moment=[e,tally.join('–')]
   }
   if(!moment||tally[0]!==a)return ''
   const [[min,extra,side,type,name,assist],score]=moment
   const who=type==='자책골'?'상대 자책골':(name?ko(name):'')+(type==='PK 득점'?' (PK)':'')
-  const label=a===b?'마지막 동점골':a+b===1?'결승골':Math.min(a,b)===0?'선제골':'결승골'
+  const label=a===b?'마지막 동점골':moment[0]===goals.at(-1)?'결승골':moment[0]===goals[0]?'선제골':trailed?'역전골':'다시 앞선 골'
   const minute=min+(extra?'+'+extra:'')+'분'
-  const later=goals.find(e=>e[0]>min&&e[2]===side)
+  const later=goals.slice(goals.indexOf(moment[0])+1).find(e=>e[2]===side)
   const tail=a!==b&&later?' · '+later[0]+(later[1]?'+'+later[1]:'')+'분 추가골':''
   return minute+' '+label+' ('+score+') · '+ko(r.names[side])+' '+who+
    (assist&&type==='득점'?' · 도움 '+ko(assist):'')+tail

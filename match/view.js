@@ -154,8 +154,10 @@
   else if(c===away.code)panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>'+date(home.day||'2026-12-15')+' 정규리그 기준</small>'])
   if(detail.h?.length){
    const records=detail.h.map(([d,isHome,x,y])=>[d,isHome?x:y,isHome?y:x])
+   if(done&&score.length===2&&!records.some(([d])=>d===t.slice(0,10)))records.unshift([t.slice(0,10),...score])
    const wins=records.filter(([,x,y])=>x>y).length,draw=records.filter(([,x,y])=>x===y).length
-   panels.push(['상대 전적',line(wins+'승',draw+'무',records.length-wins-draw+'승')+records.map(([d,x,y])=>line(x,date(d),y)).join('')])
+   const scope=(done?'이 경기 포함 ':'이 경기 전 ')+'최근 '+records.length+'경기'
+   panels.push(['상대 전적',line(home.name,scope,away.name)+line(wins+'승',draw+'무',records.length-wins-draw+'승')+records.map(([d,x,y])=>line(x,date(d),y)).join('')])
   }else panels.push(['상대 전적','<p>이 경기 전 두 팀의 맞대결 기록을 확인하지 못했습니다.</p>'])
   if(detail.prior?.length)panels.push(['경기 전 최근 5경기','<div class="pairs33">'+detail.prior.map((v,j)=>'<div><h3>'+esc((j?away:home).name)+'</h3>'+form(v.slice().reverse().map(([d,i,x,y])=>[d,clubs[i].name,x,y]))+'</div>').join('')+'</div>'])
   if(detail.l)panels.push(['선발 명단','<div class="squad33">'+detail.l.map(([shape,players],j)=>'<div><h3>'+esc((j?away:home).name)+'</h3><strong>'+esc(shape)+'</strong>'+players.map(([no,name])=>'<div><b>'+esc(no)+'</b>'+esc(window.ccPlayerName?.(name)||name)+'</div>').join('')+'</div>').join('')+'</div>'])
@@ -164,6 +166,15 @@
   content+=panels.map(([label,html],i)=>'<section id="panel'+i+'" class="box"><h2>'+label+'</h2>'+html+'</section>').join('')
   content+='<p class="note33">'+date(window.ccPulse?.games[key]?ccPulse.days[c]:'2026-12-15')+' 기준 · '+[url('https://www.fotmob.com'+path,'풋몹 경기 정보'),...(detail.sources||[]).map(([n,u])=>url(u,n))].join(' · ')+'</p>'
   main.insertAdjacentHTML('beforeend',content+links)
+  // Some fixtures lack team stats, so the head-to-head panel has no fixed number.
+  const h2h=main.querySelector('#panel'+panels.findIndex(([label])=>label==='상대 전적')+' h2')
+  if(h2h){
+   h2h.id='h2h'
+   h2h.style.scrollMarginTop='110px'
+   if(location.hash==='#h2h')requestAnimationFrame(()=>{
+    if(h2h.getClientRects().length)h2h.scrollIntoView({block:'start'})
+   })
+  }
   if(!done)window.ccFan51?.preview(key,main)
   if(done&&detail.goals){
    const note=window.ccDay?.review?.([home.name,away.name],score,detail.goals.map(([minute,side,name,kind])=>[minute+'′',side,window.ccPlayerName?.(name)||name,kind]),detail.s?.['슈팅'])

@@ -228,6 +228,7 @@
     detail.append(a,node('small',hide?'스포일러 방지 중':activity(x)))
     if(r.state==='pre'&&!day.waiting(r)&&watch(key,r))detail.append(node('small',watch(key,r)))
     if(r.state!=='post'&&/^\d+$/.test(key))detail.append(alarm(key,r))
+    if(r.state==='post'&&!hide&&who[3]!=='대한민국'&&day.hasReport?.(p.id,key))detail.append(link('/players/analysis/?player='+encodeURIComponent(p.id)+'&game='+encodeURIComponent(key),'개인 분석 →','next93'))
    }else{
     const [apps,g,a,m]=p.stats||[p.starts+p.subs,p.goals,p.assists,p.minutes]
     const line=tab===2?[x.n+'경기',x.g+'골',x.a+'도움',x.m+'분',x.rating?'평점 '+x.rating.toFixed(1):''].filter(Boolean).join(' · '):
@@ -250,7 +251,7 @@
  }
  function personal(all,people,clubs){
   const head=node('div',null,'head93')
-  head.append(node('h2','내 선수와 구단'),link('/players/today/','해외파 현황판 →'))
+  head.append(node('h2','내 선수와 구단'),people.length?link('/my/#players128','관심 선수 소식 →'):link('/players/today/','해외파 현황판 →'))
   root.append(head)
   const cards=node('div',null,'cards93')
   const matches=day.shortlist().unique
@@ -334,6 +335,7 @@
  }
  if(home)new MutationObserver(queue).observe(home.parentNode,{attributes:true,attributeFilter:['class']})
  for(const event of ['cc-day','cc-live-tick','cc-favorites','cc-clubs','cc-spoiler','cc-fixtures67'])document.addEventListener(event,()=>{if(event==='cc-favorites'||event==='cc-clubs')load();queue()})
+ document.addEventListener('cc-report-links',()=>draw(true))
  window.addEventListener('storage',queue)
  document.addEventListener('change',e=>{if(e.target.closest('#sp-dialog,[id^=sp-]'))requestAnimationFrame(()=>draw(true))})
  document.querySelector('#refresh39')?.addEventListener('click',()=>load(true))

@@ -5,10 +5,27 @@ import json,os,re
 from matchday import KST, fixtures, read, roster, moment, clubids, age, compact
 from player_results import ROLES
 
+def season_break(player, form, team, now):
+    """MLS cumulative totals include playoffs. Never roll a regular-season check forward."""
+    league=form.get('league') or {}
+    if (player.get('league')!='MLS' or league.get('id')!=130 or league.get('team')!=team
+            or not team or player.get('season')!=league.get('season')
+            or not 0<=age(now,form.get('at'))<=540):return False
+    games=(player.get('form') or {}).get('games') or []
+    fixtures=player.get('fixtures') or []
+    if not games or not fixtures:return False
+    last=games[0]
+    if not last.get('competition','').startswith('MLS컵 플레이오프'):return False
+    if not last['date']<=player['checked']<=now.date().isoformat():return False
+    if any(row[0]>last['date'] for row in form.get('rows',{}).values()):return False
+    first=min(fixtures,key=lambda v:v.get('kickoff',''))
+    return first.get('competition')=='프리시즌' and first.get('kickoff','')[:10]>now.date().isoformat()
+
 def check(now=None):
     now=now or datetime.now(KST)
     feed=read('pulse/lineups.json')
     meta=feed['_meta']
+    reviews=read(Path(__file__).with_name('appearance_reviews.json'))
     games=fixtures()
     games.update({k:g for k,g in meta['extra'].items() if k not in games})
     ids=read('_editorial/korean_ids.json')
@@ -18,6 +35,7 @@ def check(now=None):
     profiles={**{ids[p['id']][0]:p for p in primary if p['id'] in ids},
               **{str(p['id']):p for p in other}}
     flags=[]
+    breaks=[]
     def warn(label,key):
         row=[label,str(key)[:50]]
         if row not in flags:flags.append(row)
@@ -45,14 +63,18 @@ def check(now=None):
         if k in ids and ids[k][1]!=p['club']:warn('소속팀 변경',name)
         if pid not in meta.get('form',{}):warn('선수 수집 누락',name)
         if actual and meta.get('registrations',{}).get(pid,{}).get('team',actual[1])!=actual[1]:warn('소속팀 변경 확인',name)
-        if (now.date()-datetime.fromisoformat(p['checked']).date()).days not in range(3):warn('선수 기록 확인일',name)
+        form=meta.get('form',{}).get(pid,{})
+        if season_break(p,form,actual[1] if actual else None,now):
+            breaks.append(name)
+        elif (now.date()-datetime.fromisoformat(p['checked']).date()).days not in range(3):
+            warn('선수 기록 확인일',name)
         last=p.get('latest');recent=(p.get('form') or {}).get('games') or []
         if last and recent and any(last.get(f)!=recent[0].get(f) for f in ['date','opponent','score']):warn('최근 결과 불일치',name)
         if any((a['date']<=b['date']) for a,b in zip(recent,recent[1:])):warn('경기 기록 날짜 순서',name)
         for r in recent:
             if r.get('status') in ('미출전','명단 제외','벤치','결장') and any(r.get(f) for f in ('minutes','rating','goals','assists')):
                 warn('미출전 기록 대조',name)
-            key=next((key for key,v in meta.get('form',{}).get(pid,{}).get('rows',{}).items() if v[0]==r['date']),None)
+            key=str(r.get('key') or '') or next((key for key,v in form.get('rows',{}).items() if v[0]==r['date']),None)
             match=feed.get(key,{})
             if match.get('state')=='post' and match['t'][:10]==r['date']:
                 row=next((x for x in match['stats'] if x[1]==pid),None)
@@ -109,6 +131,13 @@ def check(now=None):
             if pid not in reg or reg[pid][1]!=clubids(g)[side]:
                 warn('선수·팀 불일치',name);continue
             if r['state']!='post' or re.search('friendl|친선',r.get('league',''),re.I):continue
+            proof=reviews.get(k,{}).get('players',{}).get(pid)
+            if proof and (proof.get('team')!=clubids(g)[side] or proof.get('date')!=r['t'][:10]
+                          or proof.get('role')!=role or reviews[k].get('score')!=r['score']):
+                warn('공식 명단과 경기 기록 불일치',name+' · '+k)
+            if role in ('벤치 미출전','명단 제외') and any(
+                    stat[:2]==[side,pid] and any(stat[i] for i in (4,8,9)) for stat in r['stats']):
+                warn('미출전 선수 기록 확인',name+' · '+k)
             if role not in ROLES:
                 warn('경기 종료 후 출전 미확인',name);continue
             games5=profiles.get(pid,{}).get('form',{}).get('games',[])
@@ -134,7 +163,7 @@ def check(now=None):
     for key,v in meta.get('form',{}).items():
         if age(now,v.get('at'))>540:warn('선수 수집 지연',v['name'])
     for label,who in flags:print('::warning::',label,who)
-    return dict(at=now.isoformat(timespec='minutes'),players=len(reg),matches=len(feed)-1,fixtures=len(games),checked=meta['discovered'],flags=flags)
+    return dict(at=now.isoformat(timespec='minutes'),players=len(reg),matches=len(feed)-1,fixtures=len(games),checked=meta['discovered'],flags=flags,seasonBreak=breaks)
 
 if __name__=='__main__':
     from audit_stamp56 import snapshot

@@ -8,7 +8,7 @@
  if(typeof module!=='undefined'&&module.exports){module.exports={due,offset,kst};return}
  if(window.ccKickoff)return
  const read=()=>{try{const a=JSON.parse(localStorage.getItem(key));if(a&&typeof a==='object'&&!Array.isArray(a))return a}catch{}return {}}
- const write=a=>{try{localStorage.setItem(key,JSON.stringify(a));return true}catch{return false}}
+ const write=a=>{try{localStorage.setItem(key,JSON.stringify(a));document.dispatchEvent(new Event('cc-kickoffs128'));return true}catch{return false}}
  const lead=()=>{try{return offset(localStorage.getItem('cc.leadMinutes'))}catch{return 60}}
  function choose(n){try{localStorage.setItem('cc.leadMinutes',offset(n))}catch{}}
  function selector(value=lead()){

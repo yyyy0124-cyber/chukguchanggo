@@ -36,3 +36,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 }
 .broadcast-panel .broadcast-actions:not(:has(select)) time{flex-basis:auto}
 #alarm34[hidden]{display:none!important}
+
+.tvChanges126{position:fixed;z-index:9999;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,460px);max-height:38dvh;overflow:auto}
+.tvChanges126 a{display:block;border-radius:12px;margin:6px;padding:13px;background:#073f32;color:white;font:600 14px/1.55 var(--cc-font,system-ui);word-break:keep-all;box-shadow:0 3px 10px #001d1420}
+.broadcast-actions button[data-watch-for][aria-pressed=true]{background:#075743;color:white}

@@ -2,12 +2,19 @@ import datetime as dt
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest, json
-from club_calendar import reconcile, calendar, KST, run
+from club_calendar import reconcile, calendar, KST, run, home_schedule
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
         self.now=dt.datetime(2026,12,16,11,tzinfo=KST)
         self.row=['2026-12-20T01:00','1','2','47','','가 vs 나','/match/?fixture=123']
+    def test_followed_team_after_break(self):
+        def event(t,flag=''):
+            return [t,*self.row[1:4],flag,*self.row[5:]]
+        doc=dict(players={'one':'1'},leagues={},events={
+            'late':event('2027-01-21T12:00'),'next':event('2027-01-17T05:00'),
+            'onhold':event('2027-01-10T06:00','pending'),'old':event('2026-12-15T18:30')})
+        self.assertEqual(set(home_schedule(doc,self.now)['events']),{'old','next'})
     def test_change(self):
         old,h=reconcile({'123':self.row},{},self.now)
         for i,(t,flag) in enumerate([('2026-12-20T04:30',''),('2026-12-20T04:30','postponed'),('2026-12-26T01:00',''),('2026-12-26T01:00','cancelled')],1):
@@ -55,8 +62,17 @@ class Fixtures(unittest.TestCase):
             short=json.loads((root/'home.json').read_text())
             day=dt.date.fromisoformat(short['day'])
             self.assertEqual(short['players'],doc['players'])
-            self.assertEqual(short['events'],{k:v[:7] for k,v in doc['events'].items()
-                if -2<=(dt.date.fromisoformat(v[0][:10])-day).days<=10})
+            expected={k:v[:7] for k,v in doc['events'].items()
+                if -2<=(dt.date.fromisoformat(v[0][:10])-day).days<=10}
+            # Outside the usual home window, keep exactly one confirmed fixture per team.
+            for team in set(doc['players'].values())-{None,''}:
+                later=[(key,row) for key,row in doc['events'].items()
+                    if team in row[1:3] and not row[4] and row[5] and row[6]
+                    and (dt.date.fromisoformat(row[0][:10])-day).days>10]
+                if later:
+                    key,row=min(later,key=lambda entry:entry[1][0])
+                    expected[key]=row[:7]
+            self.assertEqual(short['events'],expected)
             self.assertEqual(len(doc['players']),32)
             self.assertGreater(len(doc['teams']),150)
             self.assertEqual(len(doc['leagues']),18)

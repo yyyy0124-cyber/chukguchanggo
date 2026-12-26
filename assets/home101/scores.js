@@ -517,6 +517,39 @@ window.ccMatchHealth=(()=>{
  window.ccLineups.ready=tick()
 })()
 ;
+/* pulse/priority129.js */
+// The home strip and the daily match panel follow the same clock (KST).
+;(()=>{
+ 'use strict'
+ const phase=(state,minutes,live=false)=>{
+  if(live)return 'live'
+  // Count from kickoff: archived data often lacks a reliable final-whistle timestamp.
+  if(state==='post')return minutes>=0&&minutes<360?'result':'past'
+  if(minutes>=0)return minutes<180||state==='in'&&minutes<300?'waiting':'past'
+  return minutes>=-90?'soon':'next'
+ }
+ const order={live:0,soon:1,waiting:2,result:3,next:4,past:5}
+ function compare(a,b){
+  const byTime=a.t.localeCompare(b.t)
+  return order[a.phase]-order[b.phase]||Number(!!b.favorite)-Number(!!a.favorite)||
+   (a.phase==='result'?-byTime:byTime)||(a.name||'').localeCompare(b.name||'','ko')
+ }
+ function select(rows,today,tomorrow){
+  const sorted=rows.filter(x=>x.phase!=='past').sort(compare)
+  const picks=new Set(),seen=new Set()
+  const close=sorted.filter(g=>g.phase!=='next'||g.t.startsWith(today)||g.t.startsWith(tomorrow))
+  for(const g of sorted){
+   if(g.favorite&&g.phase==='next'&&!seen.has(g.id)){picks.add(g);seen.add(g.id)}
+  }
+  const pool=new Set([...(close.length?close:sorted),...picks])
+  // The next match for each favorite takes precedence over their later dates.
+  return [...pool].sort((a,b)=>a.phase==='next'&&b.phase==='next'?
+    Number(picks.has(b))-Number(picks.has(a))||compare(a,b):compare(a,b)).slice(0,12)
+ }
+ if(typeof module==='object'&&module.exports)module.exports={phase,compare,select}
+ else window.ccHomePriority={phase,compare,select}
+})()
+;
 /* pulse/day.js */
 (()=>{
  'use strict'
@@ -534,6 +567,7 @@ window.ccMatchHealth=(()=>{
  const fresh=r=>Date.parse(r.checked)<=Date.now()+60000&&Date.now()-Date.parse(r.checked)<5*60000
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const translations=new Map(Object.entries({
+  'Eskişehirspor':'에스키셰히르스포르','Gil Vicente':'질 비센트','Famalicão':'파말리캉','Moreirense':'모레이렌스','Greuther Fürth':'그로이터 퓌르트','VfB Stuttgart II':'슈투트가르트 2군',
   'Taça de Portugal':'포르투갈컵','Taca de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
   'South Korea':'대한민국','Benfica':'벤피카','FC Porto':'FC 포르투','Asian Cup':'아시안컵',
   'Hajduk Split':'하이두크 스플리트','Trabzonspor':'트라브존스포르',
@@ -737,7 +771,7 @@ window.ccMatchHealth=(()=>{
   const winner=Number(score[1]>score[0])
   for(const [minute,side,who,kind] of goals){
    if(![0,1].includes(side))return
-   if(counts[0]===counts[1]||tie)decisive=[minute,side,who,kind]
+   if(counts[0]===counts[1]||tie)decisive=[minute,side,who,kind,counts[0]+counts[1]]
    counts[side]++
    if(counts[winner]<counts[1-winner])behind=true
   }
@@ -745,9 +779,10 @@ window.ccMatchHealth=(()=>{
   const p=node('p','auto47')
   p.append(node('b','','자동 리뷰 · '+(tie?score[0]?'무승부':'무득점 무승부':names[winner]+(behind?' 역전승':' 승리'))))
   if(decisive){
-   const [at,side,who,kind]=decisive
+   const [at,side,who,kind,index]=decisive
+   const label=tie?'동점골':index===goals.length-1?'결승골':index===0?'선제골':behind?'역전골':'다시 앞선 골'
    const play=kind==='자책골'?'상대 자책골':(who||names[side])+(kind==='PK 득점'?' 페널티킥':'')
-   p.append(node('span','',at+' '+play+' · '+(tie?'동점골':'결승골')))
+   p.append(node('span','',at+' '+play+' · '+label))
   }
   if(shots?.length===2&&shots.every(n=>Number.isInteger(n)&&n>=0))p.append(node('small','','슈팅  '+names[0]+' '+shots[0]+' – '+shots[1]+' '+names[1]))
   return p
@@ -766,7 +801,9 @@ window.ccMatchHealth=(()=>{
   top.append(head)
   if(r.state==='post'&&(r.complete||r.decision?.shootout)){
    const shots=r.teamStats?.['슈팅']
-   const note=review(r.names,r.score,r.events.filter(goal).map(e=>[minute(e),e[2],e[4],e[3]]),shots)
+   const goals=r.events.filter(goal)
+   const valid=goals.every(e=>Number.isInteger(e[0])&&e[0]>=0&&Number.isInteger(e[1]??0)&&(e[1]??0)>=0)
+   const note=valid&&!r.fastSource&&review(r.names,r.score,goals.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(e=>[minute(e),e[2],e[4],e[3]]),shots)
    if(r.decision?.shootout){
     const pens=r.decision.pens
     const text=pens?r.names[Number(pens[1]>pens[0])]+' 승부차기 승리 · '+pens.join(' – '):'승부차기 점수 확인 중'
@@ -1167,6 +1204,44 @@ window.ccMatchHealth=(()=>{
   return panel
  }
  let offset91=0
+ // Keep the user's chosen date and match through automatic refreshes.
+ const homePriority=window.ccHomePriority
+ function spotlight(games){
+  if(!homePriority)return
+  const rank=([key,r])=>({
+   key,phase:homePriority.phase(r.state,mins(r),live(r)),t:r.t,
+   favorite:favorite(r),kr:!!r.kr?.length
+  })
+  const sorted=games.map(rank).filter(g=>['live','soon','waiting','result'].includes(g.phase))
+  sorted.sort((a,b)=>a.phase===b.phase?
+   Number(b.favorite)-Number(a.favorite)||Number(b.kr)-Number(a.kr)||homePriority.compare(a,b):homePriority.compare(a,b))
+  return sorted[0]?.key
+ }
+ function quietHome(quiet){
+  const home=$('#sg-home')
+  if(!home||!homePriority||home.classList.contains('quiet129')===quiet)return
+  if(quiet&&document.readyState==='loading')return
+  home.classList.toggle('quiet129',quiet)
+  // Move existing sections together so keyboard order matches the presentation.
+  const lead=$('#lead42')
+  if(!lead)return
+  const sections=['sg-newslinks-sec','analysis21','moreHome42','sg-videos-sec','sg-mag-sec','sg-tools-sec']
+   .map(id=>document.getElementById(id)).filter(x=>x?.parentNode===home)
+  if(!sections.length)return
+  if(quiet){
+   for(const section of sections){
+    const anchor=document.createComment('home section')
+    section.before(anchor)
+    section._place129=anchor
+   }
+   lead.after(...sections)
+  }else{
+   for(const section of sections){
+    section._place129?.replaceWith(section)
+    delete section._place129
+   }
+  }
+ }
  function dateStrip(entries,selected){
   const region=$('#ticker91')
   if(!region)return
@@ -1174,10 +1249,11 @@ window.ccMatchHealth=(()=>{
   date.setUTCDate(date.getUTCDate()+offset91)
   const iso=date.toISOString().slice(0,10)
   const games=entries.filter(([,r])=>r.t.startsWith(iso))
-  const signature=JSON.stringify([iso,games.map(([k,r])=>[k,r.names,r.league,r.t,status(r),score(r),penalties(r),r.kr,r.scheduled,live(r)||waiting(r)?stamp(r):null,r.complete,r.events?.length,r.shots?.length,r.l?.[0]?.[0]])])
+  const best=spotlight(games)
+  const signature=JSON.stringify([iso,best,games.map(([k,r])=>[k,r.names,r.league,r.t,status(r),score(r),penalties(r),r.kr,r.scheduled,live(r)||waiting(r)?stamp(r):null,r.complete,r.events?.length,r.shots?.length,r.l?.[0]?.[0]])])
   if(!selected&&region.dataset.date===iso&&region._signature===signature)return
   const remembered=selected||(region.dataset.date===iso?region.dataset.pick:'')
-  const match=games.find(([id])=>String(id)===remembered)||games.find(([,r])=>live(r))||
+  const match=games.find(([id])=>String(id)===remembered)||games.find(([id])=>id===best)||games.find(([,r])=>live(r))||
    games.find(([,r])=>r.state==='pre'&&!waiting(r))||games.find(([,r])=>r.state==='post'&&!r.c.startsWith('x'))||games[0]
   if(selected)region.dataset.pick=selected
   else if(!games.some(([id])=>String(id)===remembered))delete region.dataset.pick
@@ -1196,7 +1272,7 @@ window.ccMatchHealth=(()=>{
    b.type='button';b.dataset.by=by
    b.setAttribute('aria-label',by<0?'이전 날짜':'다음 날짜')
    b.disabled=Math.abs(offset91+by)>2
-   b.onclick=()=>{offset91+=by;dateStrip(shortlist().unique)}
+   b.onclick=()=>{offset91+=by;lists()}
    return b
   }
   const label=node('time','',iso.slice(5).replace('-','.')+' ('+'일월화수목금토'[date.getUTCDay()]+')')
@@ -1281,8 +1357,15 @@ window.ccMatchHealth=(()=>{
  }
  function lists(){
   for(const row of document.querySelectorAll('[data-day-cup]'))cup(row)
-  const {on,next,recent,waiting,korean,unique,nextCup}=shortlist()
+  const {on,next,recent,waiting:delayed,korean,unique,nextCup}=shortlist()
   dateStrip(unique)
+  if(homePriority){
+   const date=today()
+   const available=unique.length>0||!!api.records()._meta?.form
+   const quiet=available&&!unique.some(([,r])=>r.t.startsWith(date)||live(r)||waiting(r)||
+    r.kr.length&&['soon','result'].includes(homePriority.phase(r.state,mins(r))))
+   quietHome(quiet)
+  }
   if(!unique.length&&!focusPlayers.length){
    for(const id of ['#top38','#board38','#korean38'])$(id)?.remove()
    return
@@ -1293,9 +1376,9 @@ window.ccMatchHealth=(()=>{
    if(!top){
     top=node('div','day38');top.id='top38';rail.before(top)
    }
-   const pinned=[...on,...waiting,...next,...recent].filter(([,r])=>favorite(r))
+   const pinned=[...on,...delayed,...next,...recent].filter(([,r])=>favorite(r))
    pinned.push(...later(pinned))
-   const upcoming=!on.length&&!pinned.length&&!waiting.length&&next.length>=4
+   const upcoming=!on.length&&!pinned.length&&!delayed.length&&next.length>=4
    let picks
    if(upcoming){
     // Show different competitions and overseas players in the next 24 hours.
@@ -1307,12 +1390,19 @@ window.ccMatchHealth=(()=>{
     picks=[...new Map(priority)].slice(0,4).sort((a,b)=>a[1].t.localeCompare(b[1].t))
    }else picks=[...new Map([...pinned,...unique])].slice(0,3)
    if(!picks.length){top.remove();$('#board38')?.remove();$('#korean38')?.remove();return}
-   if(picks.length===3&&!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length&&!live(picks[2][1])&&!waiting.length)picks[2]=korean[0]
+   if(picks.length===3&&!pinned.length&&!picks.some(([,r])=>r.kr.length)&&korean.length&&!live(picks[2][1])&&!delayed.length)picks[2]=korean[0]
+   // The date panel already shows these kickoffs. Retain live, saved and cup coverage.
+   if(!pinned.length&&!on.length&&$('#ticker91')?.dataset.date){
+    const dayShown=$('#ticker91').dataset.date
+    picks=picks.filter(([k,r])=>!r.t.startsWith(dayShown)||r.state!=='pre'||waiting(r)||r.cupUrl||k===nextCup?.[0])
+   }
+   const matchRail=$('#matchrail42')
+   if(matchRail)matchRail.classList.toggle('duplicate129',!picks.length)
    const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+penalties(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
    if(signature!==top._key){
     top._key=signature
     const heading=node('div','head38'),go=node('a','jump38',upcoming?'일정 보기 ›':'실시간 경기 ›')
-    go.href=upcoming?'/live/?date='+picks[0][1].t.slice(0,10):'/live/'
+    go.href=upcoming&&picks.length?'/live/?date='+picks[0][1].t.slice(0,10):'/live/'
     if(!on.length&&!pinned.length&&window.ccIcon42)heading.append(window.ccIcon42('live'))
     heading.append(node('b',on.length?'live38':'',on.length?'● LIVE  '+on.length+'경기':pinned.length?'★ 관심 경기':upcoming?'다가오는 경기':'주요 경기 · 해외파'),go)
     const strip=node('div','rail38')
@@ -1332,7 +1422,7 @@ window.ccMatchHealth=(()=>{
     board=node('div','day38');board.id='board38'
     ;(match.querySelector('#games42')||match.querySelector('.head21'))?.after(board)
    }
-   feed(board,[[...on,...waiting,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
+   feed(board,[[...on,...delayed,...next],korean,recent,pinned],['진행·예정','해외파','최근 결과','★ 관심'])
   }
   const target=$('.extra112 #analysis102')||$('.rank-tools')||$('section.fx[aria-label="해외파 일정과 결과"]')
   if(target&&!korean.length)$('#korean38')?.remove()
@@ -1356,7 +1446,21 @@ window.ccMatchHealth=(()=>{
   detail();lists()
  }
  window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,uniqueFixtures,snapshot,cupFailed:()=>cupFailed,refreshCups:()=>checkCups(true),preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
- Object.assign(window.ccDay,{role97,calendar97})
+ let reportLinks={},reportsChecked=-Infinity
+ function hasReport(player,key){
+  if(Date.now()-reportsChecked>=180000){
+   reportsChecked=Date.now()
+   fetch('/records/report-links127.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
+    .then(res=>{if(!res.ok)throw Error();return res.json()})
+    .then(data=>{
+     if(!data||typeof data!=='object')return
+     reportLinks=data
+     document.dispatchEvent(new Event('cc-report-links'))
+    }).catch(()=>{})
+  }
+  return Array.isArray(reportLinks[player])&&reportLinks[player].includes(String(key))
+ }
+ Object.assign(window.ccDay,{role97,calendar97,hasReport})
  let cupCheck=0,cupFailed=false,cupLoading=false
  function dueCup(){
   for(const [key,r] of cupGames){
@@ -1417,6 +1521,7 @@ window.ccMatchHealth=(()=>{
  const clock=t=>Date.parse(t+':00+09:00')
  const iso=t=>new Date(t+32400000).toISOString().slice(0,10)
  const slug=id=>String(id).replace(/^atlas\//,'')
+ const priority=window.ccHomePriority
  const schedule='/players/schedule/'
  const guideUrl='/watch/'
  let scheduleData,tv,saved=false,photos={},current=[],sig,frame,failed=false
@@ -1427,7 +1532,7 @@ window.ccMatchHealth=(()=>{
  function link(url,label,cls){
   const a=el('a',cls,label)
   a.href=url
-  if(url.startsWith('https://')){a.target='_blank';a.rel='noopener'}
+  if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer'}
   return a
  }
  function avatar(id){
@@ -1440,20 +1545,36 @@ window.ccMatchHealth=(()=>{
  }
  function collect(){
   const now=Date.now(),today=iso(now),tomorrow=iso(now+86400000)
-  const picked=new Map(),done=new Set()
+  const picked=new Map()
   function add(key,t,id,name,pair,url,info,r,p){
    const when=clock(t),token=id+'@'+t
-   if(!Number.isFinite(when)||!name||!pair||when<now-18000000||done.has(token)||picked.has(token))return
-   if(r?.state==='post'){done.add(token);return}
-   const live=!!r&&day.live(r)
-   if(!live&&when<now-10800000&&r?.state!=='in')return
-   const role=p?.[5],waiting=!live&&when<=now
-   const tag=live?[r.clock,role&&role!=='명단 대기'?role:'경기 중'].filter(Boolean).join(' '):
-    waiting?'상황 확인 중':role==='선발'?'선발 확정':(['벤치','명단 제외'].includes(role)?role:'')
-   const stamp=live?'진행 중':waiting?'시작 확인 중':(t.startsWith(today)?'':t.startsWith(tomorrow)?'내일 ':t.slice(5,10).replace('-','.')+' ')+t.slice(11)
-   const official=info?.type==='official'&&!saved&&!info.withdrawn&&info.source
-   const provider=official?info.name:info?.withdrawn?'편성 취소':info?.type==='guide'&&!saved?'편성 대기':'중계 미정'
-   picked.set(token,{token,key,t,id,name,pair,url,live,tag,stamp,official,provider,score:live?r.score.join(' : '):'',role,waiting,meta:live?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
+   if(!Number.isFinite(when)||!name||!pair||picked.has(token))return
+   const live=!!r&&day.live(r),minutes=(now-when)/60000
+   const phase=priority.phase(r?.state||'pre',minutes,live)
+   if(phase==='past')return
+   const role=p?.[5],waiting=phase==='waiting',post=phase==='result'
+   if(post&&r.score?.length!==2)return
+   const stats=(live||post)&&r.stats?.find(x=>x[0]===p[0]&&x[1]===p[1])
+   const rating=post&&Number.isFinite(stats?.[3])&&stats[3]>0?stats[3].toFixed(1):''
+   const action=role==='벤치'&&live?'교체 대기':role==='벤치 미출전'?'미출전':role
+   const tag=live?[r.clock,action&&action!=='명단 대기'?action:'경기 중'].filter(Boolean).join(' '):
+    post?rating?'평점 '+rating:action||'경기 종료':
+    waiting?'상황 확인 중':role==='선발'?'선발 확정':(['벤치','명단 제외'].includes(role)?role:phase==='soon'?'명단 대기':'')
+   const stamp=post?'종료':live?'진행 중':waiting?day.pending(t):(t.startsWith(today)?'':t.startsWith(tomorrow)?'내일 ':t.slice(5,10).replace('-','.')+' ')+t.slice(11)
+   const analysis=post&&day.hasReport(id,key)?'/players/analysis/?'+new URLSearchParams({player:id,game:key}):''
+   const duration=Number.isFinite(stats?.[4])?stats[4]+'분':''
+   const xi=r?.l||r?.partialXI
+   const lineup=!post&&Array.isArray(xi)&&xi.length===2?xi.map((side,i)=>{
+    if(!Array.isArray(side?.[1])||side[1].length!==11||!side[1].every(x=>typeof x?.[1]==='string'&&x[1].trim()))return null
+    return {team:r.names[i],shape:side[0],names:side[1].map(x=>window.ccPlayerName?.(x[1])||x[1])}
+   }).filter(Boolean):[]
+   const official=info?.type==='official'&&!saved&&!info.withdrawn&&info.target
+   const brand=!saved&&(official||info?.type==='guide')?info.id:''
+   const provider=saved?'저장된 일정':info?window.ccBroadcast.description(info):'중계 확인 중'
+   const channel=brand?info.name:''
+   const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
+   const note=info&&!saved?[info.notice,window.ccBroadcast.reviewText(info)].filter(Boolean).join(' · '):''
+   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]
   for(const [k,r] of games){
@@ -1478,12 +1599,15 @@ window.ccMatchHealth=(()=>{
      add(key,t,id,photos[id].name,window.ccBroadcast.title(pair),url,tv.get(key))
    }
   }
-  const sorted=[...picked.values()].sort((a,b)=>Number(b.live)-Number(a.live)||a.t.localeCompare(b.t)||a.name.localeCompare(b.name,'ko'))
-  const soon=sorted.filter(g=>g.live||g.waiting||g.t.startsWith(today)||g.t.startsWith(tomorrow))
-  return (soon.length?soon:sorted).slice(0,12)
+  const rows=[...picked.values()]
+  let prefer=true
+  try{prefer=localStorage.getItem('cc.personal41')!=='off'}catch{}
+  const chosen=new Set(prefer?window.ccFavorites?.chosen(rows).map(g=>g.id)||[]:[])
+  for(const g of rows)g.favorite=chosen.has(g.id)
+  return priority.select(rows,today,tomorrow)
  }
  function blocked(g){
-  if(!g.live)return false
+  if(!g.live&&!g.post)return false
   if(window.ccSpoiler)return window.ccSpoiler.protects(g.key,g.meta)
   try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}
  }
@@ -1498,11 +1622,31 @@ window.ccMatchHealth=(()=>{
   text.append(name,el('p','',title(g)))
   player.append(avatar(g.id),text)
   box.append(head,player)
-  for(const [k,v] of [['경기 시작',g.t.slice(5).replace('-','.').replace('T',' ')],['출전 상황',blocked(g)?'결과 가림':g.tag||'명단 대기'],['국내 중계',g.provider]]){
+  const lines=[['경기 시작',g.t.slice(5).replace('-','.').replace('T',' ')]]
+  if(g.post){
+   lines.push(['출전 기록',blocked(g)?'결과 가림':[g.role,g.duration,g.rating&&'평점 '+g.rating].filter(Boolean).join(' · ')||'기록 확인 중'])
+  }else lines.push(['출전 상황',blocked(g)?'결과 가림':g.tag||'명단 대기'],['국내 중계',g.provider])
+  for(const [k,v] of lines){
    const row=el('div','kTv')
    row.append(el('span','',k),el('b','',v));box.append(row)
   }
-  box.append(link(g.url,'경기 상세 보기 ›','kGo'),link(g.official||guideUrl,g.official?g.provider+' 공식 편성 ↗':'중계표 보기 ›','kMore'))
+  if(g.lineup.length&&!blocked(g)){
+   const xi=el('details','xi129')
+   xi.open=dialog.open&&dialog.dataset.token===g.token&&!!dialog.querySelector('.xi129[open]')
+   xi.append(el('summary','',g.lineup.length===1?'한 팀 선발 명단':'선발 명단'))
+   for(const team of g.lineup){
+    xi.append(el('strong','',[team.team,team.shape].filter(Boolean).join(' · ')),el('p','',team.names.join(', ')))
+   }
+   box.append(xi)
+  }
+  if(g.note&&!g.post)box.append(el('p','kNote',g.note))
+  if(g.post){
+   box.append(link(g.url,'경기 상세 보기 ›','kGo'))
+   if(g.analysis)box.append(link(g.analysis,g.name+' 경기 분석 ›','kMore'))
+  }else{
+   box.append(link(g.url,'경기 상세 보기 ›','kGo'),link(guideUrl+'?date='+g.t.slice(0,10)+'&player='+encodeURIComponent(g.id),'중계표 보기 ›','kMore'))
+   if(g.official)box.append(link(g.official,g.channel+(g.direct?' 중계 보기 ↗':' 공식 사이트 ↗'),'kMore'))
+  }
   dialog.dataset.token=g.token
   dialog.replaceChildren(box)
   if(!dialog.open)dialog.showModal()
@@ -1511,18 +1655,40 @@ window.ccMatchHealth=(()=>{
   const item=el('article','krCard'+(g.live?' playing':'')),main=el('button','krMain')
   const info=el('span','krInfo'),head=el('span','krFirst')
   head.append(el('strong','',g.name))
-  const tag=blocked(g)?'경기 중':g.tag
+  if(g.favorite){
+   item.classList.add('follow128')
+   main.setAttribute('aria-label','관심 선수 '+g.name+' · '+title(g)+' 경기 안내')
+  }
+  item.dataset.phase=g.phase
+  const hide=blocked(g)
+  const tag=hide?(g.post?'결과 가림':'경기 중'):g.tag
   if(tag)head.append(el('em',g.live?'on':g.role==='선발'?'start':'',tag))
-  const teams=el('span','krMatch',title(g))
+  const teams=el('span','krMatch',g.pair.replace(' vs ',' · '))
   teams.title=teams.textContent
   info.append(head,teams);main.append(avatar(g.id),info)
   main.onclick=()=>detail(g)
   main.setAttribute('aria-haspopup','dialog')
+  if(g.post||g.live){
+   const url=g.post?g.analysis||g.url:g.official||g.url
+   const jump=link(url,'','krRight score129')
+   const value=hide?g.stamp:g.score
+   const label=g.post?g.analysis?'경기 분석 ›':'경기 상세 ›':g.official?g.direct?'중계 보기 ↗':'중계 안내 ↗':'경기 현황 ›'
+   jump.append(el('strong','',value),el('span','',label))
+   jump.setAttribute('aria-label',[g.name,g.stamp,hide?'결과 가림':value,label].join(' '))
+   item.append(main,jump)
+   return item
+  }
   const right=g.official?link(g.official,'','krRight'):el('button','krRight')
   if(!g.official)right.onclick=main.onclick
   right.setAttribute('aria-label',g.name+' '+g.stamp+' '+g.provider+(g.official?' 공식 편성 열기':' 경기 안내'))
-  if(g.live&&g.official)right.append(el('span','now','중계 보기 ↗'),el('span','brand118',g.provider))
-  else right.append(el('time','',g.stamp),el('span',g.official?'channel':'',g.provider+(g.official?' ↗':'')))
+  const short=g.brand?(g.official?(g.access||'확정')+' ↗':'예상'):g.provider
+  const channel=el('span',g.official?'channel':'',short)
+  if(g.brand){
+   const mark=el('b','krBrand',({spotv:'SPOTV NOW',coupang:'쿠팡플레이',apple:'Apple TV',tvn:'tvN SPORTS',tving:'TVING'})[g.brand])
+   mark.dataset.provider=g.brand
+   channel.prepend(mark)
+  }
+  right.append(el('time','',g.stamp),channel)
   item.append(main,right)
   return item
  }
@@ -1547,12 +1713,22 @@ window.ccMatchHealth=(()=>{
   current=rows
   if(dialog.open){
    const match=rows.find(r=>r.token===dialog.dataset.token)
-   if(match){detail(match);dialog.querySelector('button').focus({preventScroll:true})}
+   if(match){
+    const controls='button,a,summary',index=[...dialog.querySelectorAll(controls)].indexOf(document.activeElement)
+    detail(match)
+    ;(dialog.querySelectorAll(controls)[index]||dialog.querySelector('button')).focus({preventScroll:true})
+   }
    else dialog.close()
   }
-  const today=first&&(first.live||first.waiting||first.t.startsWith(iso(Date.now())))
-  strip.querySelector('h2').textContent=today?'오늘의 해외파':'해외파 일정'
-  strip.querySelector('small').textContent=saved?'저장된 일정':today?'한국시간':'다음 경기 · 한국시간'
+  const today=first&&first.t.startsWith(iso(Date.now()))
+  const phase=first?.phase||'empty'
+  const labels={live:'해외파 실시간',soon:'곧 시작하는 경기',waiting:'해외파 경기',result:'해외파 경기 결과'}
+  strip.dataset.phase=phase
+  strip.querySelector('h2').textContent=labels[phase]||(first?.favorite?'관심 해외파':today?'오늘의 해외파':'해외파 일정')
+  const sub=strip.querySelector('small')
+  const hint=phase==='soon'?(first.lineup.length===2?'선발 발표':first.lineup.length?'한 팀 발표':'한국시간'):saved?'저장된 일정':'한국시간'
+  sub.replaceChildren(hint)
+  if(rows.some(g=>g.favorite))sub.append(' · ',link('/my/?tab=news#players128','관심 소식 ›','my129'))
   list.replaceChildren(...rows.map(card))
   strip.setAttribute('aria-busy','false')
   if(!first)list.append(link(schedule,failed?'해외파 일정 확인하기 ›':'해외파 전체 일정 보기 ›','krEmpty'))
@@ -1575,10 +1751,11 @@ window.ccMatchHealth=(()=>{
   scheduleData=g.data;tv=g.guide;saved=g.saved;failed=g.failed
   names();queue()
  })
- for(const event of ['cc-live-tick','cc-fixtures67','cc-day','cc-spoiler','visibilitychange'])document.addEventListener(event,queue)
+ for(const event of ['cc-live-tick','cc-fixtures67','cc-day','cc-report-links','cc-home-priority','cc-spoiler','visibilitychange'])document.addEventListener(event,queue)
  window.ccLineups?.ready.then(queue)
+ document.addEventListener('cc-favorites',()=>{list.scrollLeft=0;queue()})
  window.addEventListener('pageshow',queue)
- window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1')queue()})
+ window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.spoiler.v1'||e.key==='cc.personal41')queue()})
  setInterval(()=>{if(!document.hidden)queue()},60000)
  setTimeout(()=>{if(!scheduleData){failed=true;queue()}},10000)
  names();queue()
@@ -2385,6 +2562,16 @@ window.ccMatchHealth=(()=>{
   for (const b of [pick,team,league,recent]) b.setAttribute('aria-controls',panel.id)
   const note = el('span','내 선수의 일정과 소식을 홈에서 만나보세요.','my-note')
   const news = el('div',null,'my-news')
+  const spotlight=el('div',null,'feed129')
+  spotlight.hidden=true
+  document.getElementById('kr121')?.append(spotlight)
+  const jump=button('맞춤 홈 ↓','panel129')
+  jump.setAttribute('aria-controls','my-home')
+  jump.onclick=()=>{
+    const target=root.querySelector('.scope46 button[aria-pressed=true]:not([hidden])')
+    ;(target?.offsetHeight?target:pick).focus({preventScroll:true})
+    root.scrollIntoView({block:'start',behavior:'instant'})
+  }
   const status = el('p',null,'my-status')
   status.setAttribute('role','status')
   const schedule = link('/players/today/?mine=1','경기 일정 ↗','my-schedule')
@@ -2472,7 +2659,15 @@ window.ccMatchHealth=(()=>{
     if(list.childElementCount){cupBlock.append(head,list);cupBlock.hidden=false}
    }catch{if(version===cupVersion){cupBlock.append(link('/live/?cup=all&mine=1','관심 구단 컵대회 일정 확인 →'));cupBlock.hidden=false}}
   }
-  let highlighted=new Set()
+  let highlighted=new Set(),expanded129=false
+  const showGames=button('일정 더 보기','more129')
+  showGames.setAttribute('aria-expanded','false')
+  showGames.onclick=()=>{
+   expanded129=!expanded129
+   games.classList.toggle('all129',expanded129)
+   showGames.setAttribute('aria-expanded',String(expanded129))
+   showGames.textContent=expanded129?'일정 접기':'일정 더 보기'
+  }
   function matches(saved,teams){
     games.replaceChildren()
     const names=new Set(saved.map(p=>p.club))
@@ -2509,6 +2704,7 @@ window.ccMatchHealth=(()=>{
       row.append(badge,info);if(g.mid)window.ccLineups?.mark(row,g.mid);list.append(row)
       if(seen.size===3)break
     }
+    if(list.childElementCount>1)games.append(showGames)
     if(!seen.size&&highlighted.size){games.hidden=true;return}
     if(!seen.size)list.append(link('/teams/','다음 일정이 등록되면 여기에 표시돼요. 구단 보기 →'))
   }
@@ -2516,8 +2712,15 @@ window.ccMatchHealth=(()=>{
     const sources=[...saved,...teams.map(id=>({name:clubs[id].name,news:follow.stories(clubs[id],players)}))]
 
     news.replaceChildren()
+    spotlight.hidden=true
+    spotlight.replaceChildren()
+    queueMicrotask(()=>document.dispatchEvent(new Event('cc-home-headlines')))
     news.hidden = !sources.length
     if (!sources.length) return
+    let hidden=false
+    try{hidden=!!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{}
+    if(hidden){news.append(link('/my/#players128','관심 선수 소식 · 스포일러 방지 중 ›'));return}
+    const muted=window.ccReader?.pref('hidden')||[]
     const stories = []
     const used=new Set()
     for(const id of new Set([...teams,...Object.keys(clubs).filter(i=>clubs[i].players.some(k=>saved.some(p=>p.id===k)))])){
@@ -2528,7 +2731,7 @@ window.ccMatchHealth=(()=>{
     }
     for (const player of sources) {
       for (const n of player.news || []) {
-        if (!n?.title || window.SGNewsFilters?.blocked(n) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
+        if (!n?.title || muted.includes(n.source) || window.SGNewsFilters?.blocked(n) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) continue
         let url
         try { url = new URL(n.url,location.origin) } catch { continue }
         if (url.protocol !== 'https:' || url.username || url.password) continue
@@ -2547,6 +2750,7 @@ window.ccMatchHealth=(()=>{
     const head = el('div',null,'my-heading')
     head.append(el('h2',teams.length?'최근 결과와 소식':'관심 선수 소식'),teams.length?link('/teams/','구단 보기 →'):link('/players/korean/?saved=1','기록·소식 전체 ↗'))
     news.append(head,feed,link('/news/?mine=1','MY 관심 뉴스 전체 보기 →'))
+    const showTop=personal&&saved.length&&['news','all'].includes(root.dataset.display)
     for (const story of [...first,...more]) {
       if (urls.has(story.url.href)||window.SGNewsFilters?.duplicate(titles48,story.title)) continue
       urls.add(story.url.href)
@@ -2554,10 +2758,27 @@ window.ccMatchHealth=(()=>{
       const external = story.url.origin !== location.origin
       if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer' }
       a.append(el('b',story.name),el('span',window.ccNewsTitle(story.title)),el('small',story.date.slice(5).replace('-','.')+' · '+(window.ccNewsSource?.(story.source || story.url.hostname)||story.source||story.url.hostname)+(external?' ↗':'')))
-      feed.append(a)
-      if (urls.size === 3) break
+      // Surface one current headline alongside the fixture, never twice on this page.
+      const age=Date.now()-Date.parse(story.date+'T00:00:00+09:00')
+      if(showTop&&spotlight.hidden&&external&&age>=0&&age<7*86400000&&saved.some(p=>p.name===story.name)){
+        a.querySelector('b').textContent='관심 뉴스'
+        spotlight.append(a,jump)
+        spotlight.hidden=false
+      }else feed.append(a)
+      if (feed.childElementCount === 3) break
     }
+    if(spotlight.childElementCount&&!feed.childElementCount)news.hidden=true
     if (!urls.size) feed.append(el('p','새 소식을 확인하고 있어요.'))
+    if(feed.children.length>1){
+      const toggle=button('소식 더 보기','more129')
+      toggle.setAttribute('aria-expanded','false')
+      toggle.onclick=()=>{
+        const on=feed.classList.toggle('all129')
+        toggle.setAttribute('aria-expanded',String(on))
+        toggle.textContent=on?'소식 접기':'소식 더 보기'
+      }
+      feed.after(toggle)
+    }
   }
   function choose() {
     const intro = el('div',null,'my-heading')
@@ -2598,6 +2819,7 @@ window.ccMatchHealth=(()=>{
     personal=!personal
     try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
     favorites();toggle.focus();track('personal_home')
+    document.dispatchEvent(new Event('cc-home-priority'))
   }
   const agenda=el('section',null,'agenda46')
   agenda.hidden=true;choice.after(agenda)
@@ -2684,6 +2906,7 @@ window.ccMatchHealth=(()=>{
   menu48.onchange=()=>{
    root.dataset.display=menu48.value
    try{localStorage.setItem('cc.preference48',menu48.value)}catch{}
+   headlines(picked(),follow?.chosen()||[])
   }
   prefs.append(menu48,links48);choice.after(prefs)
   const layoutKey='cc.homeLayout99'
@@ -2715,7 +2938,10 @@ window.ccMatchHealth=(()=>{
    const value=Object.fromEntries([...inputs].map(([k,v])=>[k,v.checked]))
    arrange(value)
    scheduleForMe()
-   try{localStorage.setItem(layoutKey,JSON.stringify(value));notice.textContent='이 브라우저에 저장했어요.'}
+   try{
+    localStorage.setItem(layoutKey,JSON.stringify(value));notice.textContent='이 브라우저에 저장했어요.'
+    promote(picked(),follow?.chosen()||[])
+   }
    catch{notice.textContent='이번 화면에만 적용했어요.'}
   }
   for(const [key,name] of areas){
@@ -2729,7 +2955,14 @@ window.ccMatchHealth=(()=>{
   options.append(sp,reset,notice)
   panel.after(layout)
   arrange(readLayout())
-  addEventListener('storage',e=>{if(!e.key||e.key===layoutKey){arrange(readLayout());scheduleForMe()}})
+  addEventListener('storage',e=>{
+   if(!e.key||e.key===layoutKey){arrange(readLayout());promote(picked(),follow?.chosen()||[]);scheduleForMe()}
+   if(!e.key||e.key==='cc.preference48'){
+    try{menu48.value=localStorage.getItem('cc.preference48')||'all'}catch{}
+    if(!menu48.value)menu48.value='all'
+    favorites()
+   }
+  })
   function promote(saved,teams){
     const selected=saved.length+teams.length+selectedLeagues().length>0,on=selected&&personal
     choice.hidden=!selected
@@ -2761,7 +2994,9 @@ window.ccMatchHealth=(()=>{
     }
     // Reordering the parent while selecting detaches the focused control.
     if(active)return
-    const anchor=on?(home.querySelector('#lead42')||home.querySelector('.press')):original
+    const compact=!!(on&&saved.length&&home.querySelector('#kr121')&&readLayout().agenda!==true)
+    root.classList.toggle('summary129',compact)
+    const anchor=on&&!compact?(home.querySelector('#lead42')||home.querySelector('.press')):original
     if(anchor&&anchor.parentNode===home&&root.nextElementSibling!==anchor)anchor.before(root)
     home.classList.toggle('personal41',!!on)
   }
@@ -2870,7 +3105,7 @@ window.ccMatchHealth=(()=>{
       return
     }
     const action = b.dataset.action
-    if(['selected61','personal41','agenda46'].includes(action))return
+    if(['selected61','personal41','agenda46','more129'].includes(action))return
     if(action==='league-star'){
       const id=b.dataset.competition
       status.textContent=fan.toggle(id)?fan.names[id]+(selectedLeagues().includes(id)?' 저장 완료':' 해제 완료'):'저장 공간을 확인해 주세요.'
@@ -2892,6 +3127,7 @@ window.ccMatchHealth=(()=>{
       const result = window.ccFavorites.toggle(b.dataset.id,'home')
       status.textContent = result===null?'저장할 수 없어요. 브라우저의 사이트 데이터 설정을 확인하세요.':
         b.lastChild.textContent+(result?' 선수를 해제했어요.':' 선수를 저장했어요.')
+      if(result===false&&window.ccFavorites.alertChoice)status.append(window.ccFavorites.alertChoice(b.dataset.id,b.lastChild.textContent))
       return
     }
     if (action==='cancel' || action==='clear' || (action==='toggle' && window.ccHistory.read().items.length)) {
@@ -2917,6 +3153,10 @@ window.ccMatchHealth=(()=>{
     favorites()
   })
   document.addEventListener('cc-favorites',favorites)
+  document.addEventListener('cc-spoiler',()=>headlines(picked(),follow?.chosen()||[]))
+  window.addEventListener('storage',e=>{
+    if(!e.key||['cc.spoiler.v1','cc.news.hidden'].includes(e.key))headlines(picked(),follow?.chosen()||[])
+  })
   document.addEventListener('cc-clubs',favorites)
   document.addEventListener('cc-leagues',favorites)
   window.addEventListener('pageshow',favorites)
@@ -2981,7 +3221,13 @@ window.ccMatchHealth=(()=>{
   document.addEventListener('cc-history',render)
   window.addEventListener('pageshow',render)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
-  window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.recent.v1')render()})
+  window.addEventListener('storage',e=>{
+    if(!e.key||e.key==='cc.personal41'){
+      try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
+      favorites()
+    }
+    if(!e.key||e.key==='cc.recent.v1')render()
+  })
 })()
 // Keep the first homepage visit free of requests for unused personal features.
 ;(()=>{
@@ -2993,7 +3239,7 @@ window.ccMatchHealth=(()=>{
   loading.add(name)
   const script=document.createElement('script')
   script.async=false
-  script.src='/pulse/'+name+'.js?v='+(name==='focus93'?'99':'125')
+  script.src='/pulse/'+name+'.js?v=128'
   script.onerror=()=>{loading.delete(name);script.remove()}
   script.onload=()=>{if(name==='alerts93')activate()}
   document.head.append(script)
@@ -3006,7 +3252,7 @@ window.ccMatchHealth=(()=>{
   if(!picked&&!alerts)return
   if(!document.getElementById('focus93-style')){
    const link=document.createElement('link')
-   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=125'
+   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=128'
    link.onerror=()=>link.remove()
    document.head.append(link)
   }
@@ -3858,7 +4104,8 @@ window.ccMatchHealth=(()=>{
   const related=rows.filter(v=>seen.has(v.url))
   const themes=['이강인','오현규','해외축구','K리그','챔스','전술','승점','선수 소식','직관','축구화','시청','평점','판정','월드컵','경기 기록','맨유','라리가'].map(norm)
   const recent=themes.filter(t=>related.some(x=>norm([x.title,x.desc,x.category].join(' ')).includes(t)))
-  const matches=rows.filter(v=>!seen.has(v.url)).map(v=>{
+  const shown=new Set([...document.querySelectorAll('#lead42 .press a,#reports91 .stories91 a,#special77 a')].map(a=>a.getAttribute('href')))
+  const matches=rows.filter(v=>!seen.has(v.url)&&!shown.has(v.url)).map(v=>{
    const content=norm([v.title,v.desc,v.home,v.away,v.category,v.alias].join(' '))
    const interest=words.some(w=>content.includes(w)),competition=league.some(w=>content.includes(w))
    const topic=recent.some(t=>content.includes(t))||related.some(x=>x.category&&v.category===x.category)

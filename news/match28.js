@@ -38,7 +38,7 @@
   nav.before(details)
   details.append(summary,nav)
  }
- const edition=import('/insights/edition98.js?v=98').then(()=>window.ccEdition98).catch(()=>null)
+ const edition=import('/insights/edition98.js?v=126').then(()=>window.ccEdition98).catch(()=>null)
  const show=(path,label)=>{
    if([...document.querySelectorAll('main a')].some(a=>a.getAttribute('href')===path))return
    const a=document.createElement('a')

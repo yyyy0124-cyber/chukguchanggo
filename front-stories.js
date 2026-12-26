@@ -23,7 +23,7 @@
   async function specials(){
     const area=document.getElementById('analysis21'),list=document.getElementById('briefs')
     if(!area&&!list)return
-    const {briefs}=await published()
+    const {briefs,stories}=await published()
     // On the home page the search index may be an offline copy. Wait for
     // the cover's successful retry before filling the other news sections.
     if(area&&document.querySelector('#lead42 .press[data-cover="error"]')){
@@ -34,7 +34,8 @@
     const reports=document.getElementById('reports91')
     if(reports){
       const lead=document.querySelector('#lead42 a.feature')?.getAttribute('href')
-      const cards=briefs.filter(b=>b!==briefs[0]&&b.url!==lead&&/^\/news\/[\w-]+\/cover\.webp$/.test(b.image)).slice(0,4)
+      const covers=new Set([lead,...(stories||[]).map(b=>b.url)])
+      const cards=briefs.filter(b=>!covers.has(b.url)&&/^\/news\/[\w-]+\/cover\.webp$/.test(b.image)).slice(0,4)
       for(const b of cards){
         const link=el('a'),img=el('img'),copy=el('div')
         link.href=b.url
@@ -56,9 +57,10 @@
       const more=head.parentElement.querySelector('a')
       if(more)more.href='/news/#columns-title'
       box.id='special77'
-      const featured=new Set([...document.querySelectorAll('#lead42 .stories91 a,#lead42 a.feature')].map(a=>a.getAttribute('href')))
+      const featured=new Set([...document.querySelectorAll('#lead42 .stories91 a,#lead42 .press a')].map(a=>a.getAttribute('href')))
+        for(const item of stories||[])featured.add(item.url)
         const remaining=briefs.filter(b=>!featured.has(b.url))
-        for(const b of (remaining.length?remaining:briefs).slice(0,3)){
+        for(const b of remaining.slice(0,3)){
         const a=el('a'),time=el('time',b.date.slice(5).replace('-','.'))
         a.href=b.url
         time.dateTime=b.date
@@ -312,7 +314,7 @@
     if(!document.querySelector('#feed34,#detail33,#results[data-id]:not([data-id="korean"]),#atlas34[data-player],main[data-team]:not([data-team="directory"])'))return
     const css=document.createElement('link'),js=document.createElement('script')
     css.rel='stylesheet';css.href='/features94.css?v=1'
-    js.src='/features94.js?v=1'
+    js.src='/features94.js?v=126'
     document.head.append(css,js)
   },{once:true})
 })()

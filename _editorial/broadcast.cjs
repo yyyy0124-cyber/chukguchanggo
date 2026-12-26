@@ -13,12 +13,17 @@ function validate(row,now){
  assert(tv.stamp(t)&&t.length===16&&tv.stamp(checked),'Invalid KST timestamp')
  assert(checked.length===10?checked<=tv.date(now):tv.kick(checked)<=now,'Future check')
  assert(typeof title==='string'&&title.split(' vs ').length===2,'Missing team names')
- assert(['official','guide','withdrawn'].includes(type),'Invalid evidence type')
- assert(tv.evidence(type==='withdrawn'?'official':type,provider,source,checked),'Invalid provider or source')
+ // Only a provider statement can establish that a fixture is not being shown.
+ assert(['official','guide','withdrawn','unlisted'].includes(type),'Invalid evidence type')
+ assert(tv.evidence(type==='guide'?'guide':'official',provider,source,checked),'Invalid provider or source')
  if(type==='guide')assert(['www.my-team-calendar.com','www.chukppa.com'].includes(new URL(source).hostname),'Unknown guide')
 }
 function matches(event,row){
- return event&&!event[4]&&event[0]===row[0]&&event[5]===row[5]
+ return event&&!event[4]&&event[0]===(row.t??row[0])&&event[5]===(row.title??row[5])
+}
+function reviewWindow(t,now){
+ const left=tv.kick(t)-now
+ return left>0?[1,6,24].find(h=>left<=h*hour):undefined
 }
 function merge(data,rules,batch,now){
  const updates=new Map(),changes={...rules.changes}
@@ -49,6 +54,14 @@ function merge(data,rules,batch,now){
  for(const id of Object.keys(changes))if(!next.matches[id])delete changes[id]
  if(Object.keys(changes).length)next.changes=changes
  else delete next.changes
+ if(rules.reviews){
+  const reviews={...rules.reviews}
+  for(const [id,r] of Object.entries(reviews)){
+   if(updates.has(id)||tv.kick(r.t)<=now||!matches(data.events[id],r))delete reviews[id]
+  }
+  if(Object.keys(reviews).length)next.reviews=reviews
+  else delete next.reviews
+ }
  return next
 }
 function queue(data,rules,players,now){
@@ -56,15 +69,16 @@ function queue(data,rules,players,now){
  const items=tv.select(data,guide,{view:'week'},now).filter(g=>g.time>now)
  const counts={},overseas={}
  for(const {info} of items){
-  const type=info.withdrawn?'withdrawn':info.type
+  const type=info.withdrawn?'withdrawn':info.unlisted?'unlisted':info.type
   counts[type]=(counts[type]||0)+1
   if(info.names.length)overseas[type]=(overseas[type]||0)+1
  }
- const priority=g=>(g.time<=now+6*hour?0:2)+(g.info.names.length?0:1)
+ const priority=g=>(reviewWindow(g.t,now)||48)+(g.info.names.length?0:1)
  const review=items.filter(g=>{
-  const last=g.info.checked
-  const recent=last?.length===16&&now-tv.kick(last)<(g.time-now<=6*hour?2:12)*hour
-  return !recent&&(g.time-now<=6*hour||g.info.names.length||g.info.type!=='official')
+  const last=g.info.checked,window=reviewWindow(g.t,now)
+  const recent=last?.length===16&&now-tv.kick(last)<(g.time-now<=6*hour?2:12)*hour&&
+   (!window||tv.kick(last)>=g.time-window*hour)
+  return !recent&&(window||g.info.names.length||g.info.type!=='official')
  }).sort((a,b)=>priority(a)-priority(b)||a.time-b.time)
  return {counts,overseas,review}
 }
@@ -74,7 +88,8 @@ function serialize(rules){
  const games=rows.map(([id,row])=>JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n  ')
  const airtimes=rules.airtimes?',\n "airtimes":'+JSON.stringify(rules.airtimes):''
  const changes=rules.changes?',\n "changes":'+JSON.stringify(rules.changes):''
- return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+airtimes+'\n}\n'
+ const reviews=rules.reviews?',\n "reviews":'+JSON.stringify(rules.reviews):''
+ return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+airtimes+reviews+'\n}\n'
 }
 if(require.main===module){
  const file=require.resolve('../watch/listings.json'),rules=require(file)
@@ -94,4 +109,4 @@ if(require.main===module){
  for(const g of review)console.log(g.id,g.t,g.title,g.league,g.info.names.join('/'),g.info.type,g.info.checked||'-')
  if(apply&&!process.exitCode)fs.writeFileSync(file,serialize(next))
 }
-module.exports={validate,merge,queue,serialize}
+module.exports={validate,merge,queue,serialize,reviewWindow}

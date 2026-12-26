@@ -8,6 +8,7 @@ from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract
 from update_leagues import CODES, KST, compact, page, stamp
 import tracking97
 import coverage101
+from korean126 import localize
 
 SIDES = ('homeTeam','awayTeam')
 def read(path):
@@ -292,7 +293,7 @@ def timeline(c,score):
         events=[e for e in events if e[3] not in ('득점','PK 득점','자책골')]
     return events, total==score
 
-def player_rows(c,ids):
+def player_rows(c,ids,tracked=()):
     rows=[]; seen=set()
     for p in (c.get('playerStats') or {}).values():
         tid=str(p.get('teamId'));pid=str(p.get('id'))
@@ -306,14 +307,24 @@ def player_rows(c,ids):
         if minutes is None and not rating:continue
         seen.add(pid)
         rows.append([ids.index(tid),pid,text(p['name']),float(Decimal(str(rating)).quantize(Decimal('0.1'),rounding=ROUND_HALF_UP)) if rating else None,minutes,pct,val('total_shots'),val('touches'),val('goals',40),val('assists',40),val('expected_goals',40),val('touches_opp_box'),passes,attempts])
+        if pid in tracked:
+            # Optional trailing columns for tracked players only. Absence is not zero.
+            accurate=stats.get('shot_accuracy',{})
+            on_target=val('ShotsOnTarget',90)
+            if on_target is None and accurate.get('type')=='fractionWithPercentage':
+                on_target=val('shot_accuracy',90)
+            shots=rows[-1][6]
+            if shots is None or on_target is not None and on_target>shots:on_target=None
+            chances=val('chances_created',90)
+            if on_target is not None or chances is not None:rows[-1].extend([on_target,chances])
     return sorted(rows,key=lambda row:(row[0],-(row[3] or 0),row[2]))
 
 def participation(c,ids,players,confirmed,rows,state):
     lineup=c.get('lineup') or {}
     result=[];absent=[]
-    swaps={str(e['swap'][0].get('id')) for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or [])
-           if e.get('type')=='Substitution' and len(e.get('swap') or [])==2
-           and not any(e.get(k) for k in ('cancelled','isCancelled','isOverturned'))}
+    swaps={(int(not e['isHome']),str(e['swap'][0].get('id'))) for e in (((c.get('matchFacts') or {}).get('events') or {}).get('events') or [])
+           if e.get('type')=='Substitution' and type(e.get('isHome')) is bool and len(e.get('swap') or [])==2
+           and not any(e.get(k) for k in ('cancelled','isCancelled','isOverturned','isPenaltyShootoutEvent'))}
     for i,side in enumerate(SIDES):
         team=lineup.get(side) or {}
         if str(team.get('id'))!=ids[i]:team={}
@@ -335,9 +346,13 @@ def participation(c,ids,players,confirmed,rows,state):
                 club='대한민국'
             elif tid!=ids[i]:continue
             if pid in starts:label='선발'
-            elif pid in swaps or stat and stat[4]:label='교체 출전' if pid in bench or pid in swaps else '출전'
+            elif (i,pid) in swaps or stat and stat[4]:label='교체 출전' if pid in bench or (i,pid) in swaps else '출전'
+            elif state=='post' and stat and (stat[3] or any(stat[8:10])):label='출전 미확인'
             elif pid in bench:label='벤치 미출전' if state=='post' else '벤치'
-            elif verified and len(bench)>=5 and len(bench)==len(team['subs']):label='명단 제외'
+            # A starter list alone says nothing about the bench. A missing
+            # incoming substitute is also evidence that this roster is partial.
+            elif (verified and len(bench)>=5 and len(bench)==len(team['subs'])
+                  and all(player in bench for side,player in swaps if side==i)):label='명단 제외'
             elif reason:label=reason
             else:label='명단 대기' if state=='pre' else '출전 미확인'
             result.append([i,pid,name,club,slug,label])
@@ -359,7 +374,7 @@ def parse(k,g,d,players):
         goals=list(map(int,found.groups()))
         if score and goals!=list(map(int,re.findall(r'\d+',str(score))[:2])):raise ValueError('Score mismatch')
         events,ok=timeline(c,goals)
-        rows=player_rows(c,ids)
+        rows=player_rows(c,ids,players)
     elif score:raise ValueError('Result regressed')
     xi=extract(k,g[:6],d)
     sides=verified_sides(xi or {})
@@ -532,12 +547,13 @@ def appearance(k,g,score,side,pid,data):
     ids=clubids(g)
     if str(data['id'])!=pid or (ids[side]!=tracking97.KOREA and str(data['primaryTeam']['teamId'])!=ids[side]):return
     for entry in data.get('recentMatches') or []:
-        if str(entry['id'])!=k or not entry.get('playedInMatch'):continue
+        if str(entry['id'])!=k or entry.get('playedInMatch') is not True:continue
         if (str(entry['teamId'])!=ids[side] or str(entry['opponentTeamId'])!=ids[1-side]
             or entry.get('isHomeTeam') is not (side==0)
             or stamp(entry['matchDate']['utcTime'])!=g[0]
             or [entry.get('homeScore'),entry.get('awayScore')]!=score):continue
         minutes,goals,assists=[entry.get(x) for x in ('minutesPlayed','goals','assists')]
+        if not all(type(n) is int for n in (minutes,goals,assists)):continue
         if not number(minutes,160) or any(number(v,score[side]) is None for v in (goals,assists)):continue
         if goals+assists>score[side]:continue
         # Only supplement confirmed totals. Zero is the provider's missing rating.
@@ -545,6 +561,69 @@ def appearance(k,g,score,side,pid,data):
         if isinstance(rating,str) and re.fullmatch(r'\d{1,2}(?:\.\d+)?',rating):rating=float(rating)
         rating=number(rating,10) or None
         return [side,pid,text(data['name']),rating,minutes,None,None,None,goals,assists,None,None,None,None]
+
+PLAYED=('선발','교체 출전','출전')
+PENDING=('출전 미확인','명단 대기')
+
+def apply_review(key,row,reviews):
+    """Use a reviewed match sheet, never a guess based on a headline or XI alone."""
+    review=reviews.get(key)
+    if not review or row.get('state')!='post':return
+    fixture=[row.get(f) for f in ('t','a','b','c')]
+    if (fixture!=[review.get(f) for f in ('kickoff','home','away','competition')]
+            or row.get('score')!=review.get('score') or not row.get('u','').endswith('#'+key)):return
+    teams=clubids(fixture)
+    for player in row.get('kr',[]):
+        side,pid=player[:2]
+        proof=review['players'].get(pid)
+        if not proof or proof.get('team')!=teams[side]:continue
+        if (proof.get('source')!='튀르키예축구협회' or proof.get('role') not in ('벤치 미출전','명단 제외')
+                or proof.get('date')!=fixture[0][:10]
+                or not re.fullmatch(r'https://www\.tff\.org/Default\.aspx\?macId=[1-9]\d*&pageId=528',proof.get('url',''))):continue
+        if player[5] not in (*PENDING,proof['role']) or any(
+                v[:2]==[side,pid] and (any(v[3:5]) or any(v[8:10])) for v in row.get('stats',[])):
+            print('::warning::Conflicting match sheet',key,pid)
+            continue
+        player[5]=proof['role']
+        row.setdefault('krEvidence',{})[pid]={f:proof[f] for f in ('source','url','role','date')}
+
+    # The federation and live feed can round a goal to different minutes.
+    # Keep the observation log intact. Only reconcile an exact scoring event.
+    if not row.get('complete'):return
+    goals=[e for e in row.get('events',[]) if e[3] in ('득점','PK 득점','자책골')]
+    if [sum(e[2]==side for e in goals) for side in (0,1)]!=row['score']:return
+    for change in review.get('goalMinutes',[]):
+        url=change.get('source')
+        if not url or not any(x['url']==url for x in row.get('krEvidence',{}).values()):continue
+        old,new=change['fromMinute'],change['minute']
+        if not (1<=new<=120 and abs(new-old)==1):continue
+        hits=[e for e in goals if e[:5]==[old,0,change['side'],'득점',change['scorer']]]
+        if len(hits)==1:
+            hits[0][0]=new
+            row['events'].sort(key=lambda e:(e[0],e[1] or 0))
+            row['goalSource']=url
+
+def retain_final_players(previous,rec):
+    """An incomplete repeat read must not erase confirmed individual appearances."""
+    if previous.get('state')!='post' or previous.get('score')!=rec['score']:return
+    if any(previous.get(key)!=rec.get(key) for key in ('t','a','b','c','u')):return
+    prior={(p[0],p[1]):p[5] for p in previous.get('kr',[])}
+    for p in rec['kr']:
+        role=prior.get((p[0],p[1]))
+        if not role:continue
+        if p[5] in PENDING and role not in PLAYED and any(
+                v[:2]==p[:2] and (any(v[3:5]) or any(v[8:10])) for v in rec['stats']):continue
+        if p[5] in PENDING or (p[5]=='출전' and role in ('선발','교체 출전')):
+            p[5]=role
+        if role not in PLAYED:continue
+        old=next((v for v in previous.get('stats',[]) if v[:2]==p[:2]),None)
+        if not old:continue
+        if p[5] not in PLAYED and old[4]:
+            print('::warning::Retaining verified appearance over conflicting roster',rec.get('t'),p[1])
+            p[5]=role
+        cur=next((v for v in rec['stats'] if v[:2]==p[:2]),None)
+        if not cur and p[5] in PLAYED:
+            rec['stats'].append(old.copy())
 
 def verify_reduction(k,g,players,previous,rec,now):
     """Require an independent read before publishing a lower score, including at full time."""
@@ -598,10 +677,10 @@ def fetch(k,g,players,previous,now=None):
             for x in rec['kr']:
                 if not current[x[0]] and before[x[0]] and x[1] in prior:
                     prior_label=prior[x[1]][5]
-                    if prior_label=='선발' or x[5] in ('출전 미확인','명단 대기'):
+                    if prior_label=='선발' or (x[5] in PENDING and prior_label not in ('벤치','명단 대기')):
                         x[5]=prior_label
+                    elif x[5] in PENDING and prior_label=='벤치' and rec['state']!='post':x[5]='벤치'
                     elif x[5]=='출전' and prior_label in ('벤치','교체 출전'):x[5]='교체 출전'
-                if rec['state']=='post' and x[5]=='벤치':x[5]='벤치 미출전'
         if previous.get('score')==rec['score'] and rec['state']!='pre':
             if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
             for field in ('stats','events'):
@@ -615,17 +694,24 @@ def fetch(k,g,players,previous,now=None):
         elif (now-moment(g[0])).total_seconds()>=6600:
             video=tracking97.official_video(data.get('content') or {},g[3])
             if video:rec['highlight97']=video
-        for side,pid,_,_,_,status in rec.get('kr',[]):
-            if status not in ('선발','교체 출전','출전'):continue
+        retain_final_players(previous or {},rec)
+        for player in rec.get('kr',[]):
+            side,pid=player[:2]
+            status=player[5]
+            if status not in (*PLAYED,*PENDING,'벤치 미출전','명단 제외'):continue
             stat=next((s for s in rec['stats'] if s[:2]==[side,pid]),None)
             final_before=(previous or {}).get('state')=='post'
-            if final_before and stat and all(stat[i] is not None for i in (3,4,8,9)):continue
+            if final_before and status in PLAYED and stat and all(stat[i] is not None for i in (3,4,8,9)):continue
             try:
                 data=page('/players/'+pid,'p'+pid)['data']
                 row=appearance(k,g,rec['score'],side,pid,data)
                 league=league_snapshot(data,now) if row else None
                 if league and str(league['id'])==str(CODES.get(g[3],g[3].removeprefix('x'))):
                     rec.setdefault('_leagues',{})[pid]=league
+                # A player profile may be the first complete source after a cup
+                # match. Missing minutes never establish an absence.
+                if row and status not in PLAYED:
+                    player[5]='교체 출전' if status=='벤치 미출전' else '출전'
                 if row and not stat:rec['stats'].append(row)
                 elif row:
                     for index in (3,4,8,9):
@@ -642,6 +728,12 @@ def fetch(k,g,players,previous,now=None):
 def final_interval(row, elapsed):
     """Recheck the first ratings promptly, then allow for later corrections."""
     if not row.get('kr'):return 180 if elapsed<=1440 else None
+    minutes={(v[0],v[1]) for v in row.get('stats',[]) if v[4] is not None}
+    if any(p[5] in (*PENDING,'출전') or (p[5] in PLAYED and (p[0],p[1]) not in minutes) for p in row['kr']):
+        if elapsed<=300:return 10
+        if elapsed<=720:return 30
+        if elapsed<=1440:return 90
+        if elapsed<=5760:return 360
     if elapsed<=240:return 15
     if elapsed<=480:return 60
     if elapsed<=1440:return 180
@@ -778,6 +870,7 @@ def run(now=None,only=None,supplement=None):
     players=roster()
     old=read(TARGET)
     original=compact(old)
+    reviews=read(Path(__file__).with_name('appearance_reviews.json'))
     meta=old.get('_meta',{})
     clubs={p[1] for p in players.values()}|{tracking97.KOREA}
     extra={k:v for k,v in meta.get('extra',{}).items() if clubs.intersection(v[1:3])}
@@ -791,6 +884,9 @@ def run(now=None,only=None,supplement=None):
         r['kr']=[x for x in r['kr'] if x[1] in players]
         for x in r['kr']:
             if x[5]=='교체 미출전':x[5]='벤치 미출전'
+        if only is None or k in only:
+            apply_review(k,r,reviews)
+            localize(r)
     retry=meta.get('retry',{})
     errors=[]
     discovered=meta.get('discovered')
@@ -897,6 +993,8 @@ def run(now=None,only=None,supplement=None):
                 if not r:
                     result.pop(k,None);continue
                 g=due[k];label(g,r)
+                apply_review(k,r,reviews)
+                localize(r)
                 previous=result.get(k,{})
                 delta=(now-moment(g[0])).total_seconds()/60
                 if r['state']=='pre' and delta>20:raise ValueError('Waiting for kickoff update')

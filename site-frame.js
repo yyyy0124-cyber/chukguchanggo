@@ -304,8 +304,8 @@ window.ccReturn66=(()=>{
   })
   function bindSearch(input,out,wrap){
     if(!input||!out||!wrap)return
-    input.placeholder=innerWidth<=370?'축구 검색':'선수·구단·도구 검색'
-    input.setAttribute('aria-label','선수, 구단, 경기 해설과 도구 검색')
+    input.placeholder=innerWidth<=370?'축구 검색':'선수·구단·경기 검색'
+    input.setAttribute('aria-label','선수, 구단, 일정, 중계, 기록과 도구 검색')
     input.setAttribute('aria-controls',out.id)
     const placeholder=input.placeholder
     const key='cc.searchRecent.v1',frequentKey='cc.searchPlayers.v1'
@@ -478,7 +478,7 @@ window.ccReturn66=(()=>{
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=105'
+        script70.src='/finder70.js?v=130'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
@@ -1337,7 +1337,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   try{
    if(window.ccKickoff||document.querySelector('script[src^="/pulse/remind.js"]'))return
    if(!Object.values(JSON.parse(localStorage.getItem('cc.matchAlerts.v1')||'{}')).some(x=>x?.kick))return
-   const s=document.createElement('script');s.src='/pulse/remind.js?v=1';document.head.append(s)
+   const s=document.createElement('script');s.src='/pulse/remind.js?v=128';document.head.append(s)
   }catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)

@@ -26,6 +26,21 @@
    b.onclick=()=>{protect(false);results.tabIndex=-1;results.focus({preventScroll:true})}
    results.before(b)
   }
+  // A season search can land directly on the requested career statistic.
+  const bars=[...document.querySelectorAll('#book99 details.bars99')]
+  const metrics=['apps','goals','assists']
+  function openMetric(){
+   const selected=metrics.indexOf(location.hash.slice(1))
+   if(!bars[selected])return
+   bars.forEach((bar,i)=>{bar.open=i===selected})
+   const panel=bars[selected]
+   panel.style.scrollMarginTop='90px'
+   if(!root.classList.contains('cover99'))panel.scrollIntoView({block:'start'})
+  }
+  if(bars.length){
+   openMetric()
+   addEventListener('hashchange',openMetric)
+  }
   const bar=document.querySelector('#recent99 .switch99')
   if(!bar)return
   const groups=[...document.querySelectorAll('#recent99 [data-period]')]

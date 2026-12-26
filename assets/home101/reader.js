@@ -293,8 +293,8 @@
   document.querySelector('#sg-mag-sec .sg-more').setAttribute('href','/mag/');
   document.querySelectorAll('#sg-mag-grid > a').forEach((a,i) => { const slug=['watch','boots','xg'][i]; if(slug) a.setAttribute('href','/mag/'+slug+'/'); });
   const input = document.getElementById('gsearch');
-  input.placeholder = '선수·도구·글 검색';
-  input.setAttribute('aria-label', '선수, 도구, 글, 영상 검색');
+  input.placeholder = innerWidth<=370?'축구 검색':'선수·구단·경기 검색';
+  input.setAttribute('aria-label', '선수, 구단, 일정, 중계, 기록과 도구 검색');
   const settings = document.createElement('button');
   settings.id = 'hr-settings'; settings.type = 'button'; settings.textContent = '설정 · 블랙 / 화이트 모드';
   settings.onclick = event => { event.stopPropagation(); window.sgSheetClose(false); window.scrollTo({top:0,behavior:'instant'}); toggleCfg(); const first = document.querySelector('#cfg-panel button'); if (first) first.focus(); };
@@ -344,7 +344,8 @@
   }
   function renderNews() {
     const blocked=window.ccReader?.pref('hidden')||[]
-    const all = currentNews().filter(n=>!blocked.includes(n.source));
+    const mine = new Set([...home.querySelectorAll('#kr121 .my-story,#my-home:not([data-display=games]):not([data-display=compact]) .my-story')].map(a=>a.href))
+    const all = currentNews().filter(n=>!blocked.includes(n.source) && (selected!=='all'||!mine.has(n.href)));
     roundup?.querySelectorAll('a[data-source]').forEach(a=>{a.hidden=blocked.includes(a.dataset.source)})
     const sorted = all.map(n=>({...n,topics:filters.classify(n)})).sort((a,b)=>b.d-a.d);
     if (roundup) roundup.hidden = !all.some(n=>n.world);
@@ -396,6 +397,7 @@
       reader.repaint()
     }
   }
+  document.addEventListener('cc-home-headlines',renderNews)
   window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.news.hidden')renderNews()})
   home.querySelectorAll('[data-news-filter]').forEach(button => button.addEventListener('click', () => {
     selected = button.dataset.newsFilter;

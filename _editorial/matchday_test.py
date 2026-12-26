@@ -163,6 +163,101 @@ class MatchTests(unittest.TestCase):
         for bad in [dict(id=1),dict(awayScore=3),dict(assists=3),dict(isHomeTeam=True),dict(opponentTeamId=1),dict(playedInMatch=False)]:
             self.assertIsNone(load(**bad))
 
+    def test_confirmed_appearance_requires_the_same_cup_match(self):
+        import matchday as m
+        from copy import deepcopy
+        from unittest.mock import patch
+        key='6844215'
+        proof=m.read('_editorial/appearance_reviews.json')
+        row=dict(t='2026-12-24T01:00',a='4678',b='468166',c='x151',score=[3,2],state='post',
+                 u='/matches/alanyaspor-vs-duzyurtspor/1fctqahg#6844215',
+                 kr=[[0,'433677','황의조','알라니아스포르','atlas/433677','출전 미확인']])
+        def reviewed(reviews=proof,**changes):
+            record=dict(deepcopy(row),**changes)
+            m.apply_review(key,record,reviews)
+            return record
+        good=reviewed()
+        self.assertEqual(good['kr'][0][-1],'명단 제외')
+        self.assertIn('macId=376883',good['krEvidence']['433677']['url'])
+        goals=[[29,0,1,'득점','Naim Doenmez','']]+[[t,0,i,'득점','',''] for t,i in [(50,0),(59,0),(61,0),(69,1)]]
+        fixed=reviewed(events=deepcopy(goals),complete=True)
+        self.assertEqual(fixed['events'][0][0],30)
+        m.apply_review(key,fixed,proof)
+        self.assertEqual(fixed['events'][0][0],30)
+        self.assertEqual(reviewed(events=deepcopy(goals),complete=False)['events'][0][0],29)
+        goals[0][4]='Another player'
+        self.assertEqual(reviewed(events=goals,complete=True)['events'][0][0],29)
+        for mutation in (dict(a='123'),dict(b='456'),dict(c='x71'),dict(t='2026-12-25T01:00'),
+                         dict(u='/matches/a#999'),dict(score=[3,1]),dict(state='in')):
+            self.assertNotIn('krEvidence',reviewed(**mutation))
+        bad=deepcopy(proof)
+        bad[key]['players']['433677']['url']='https://example.org/Default.aspx?macId=376883&pageId=528'
+        self.assertNotIn('krEvidence',reviewed(bad))
+        with patch('builtins.print') as warn:
+            self.assertNotIn('krEvidence',reviewed(stats=[[0,'433677','A',7.1,42]]))
+            self.assertTrue(warn.called)
+        row['kr'][0][-1]='교체 출전'
+        with patch('builtins.print'):
+            self.assertEqual(reviewed()['kr'][0][-1],'교체 출전')
+
+    def test_korean_bench_with_missing_substitute_or_other_team_event(self):
+        players={'77':['선수','1','팀','slug']}
+        home=dict(id=1,starters=[dict(id=i) for i in range(100,111)])
+        swap=dict(type='Substitution',isHome=True,swap=[{'id':77},{'id':100}])
+        def role(subs,events=()):
+            team=dict(home,subs=[dict(id=s) for s in subs])
+            content=dict(lineup=dict(homeTeam=team),matchFacts=dict(events=dict(events=events)))
+            return participation(content,['1','2'],players,[True,False],[],'post')[0][0][5]
+        self.assertEqual(role([]),'출전 미확인')
+        self.assertEqual(role([1,2,3,4,5]),'명단 제외')
+        self.assertEqual(role([1,2,3,4,77]),'벤치 미출전')
+        self.assertEqual(role([1,2,3,4,77],[swap]),'교체 출전')
+        self.assertEqual(role([1,2,3,4,5],[dict(swap,swap=[{'id':99},{'id':101}])]),'출전 미확인')
+        self.assertEqual(role([],[dict(swap,isHome=False)]),'출전 미확인')
+        self.assertEqual(role([],[dict(swap,isCancelled=True)]),'출전 미확인')
+
+    def test_delayed_player_confirmation_and_incomplete_rechecks(self):
+        import matchday as m
+        from unittest.mock import patch
+        key='6739518'
+        g=['2026-12-18T04:00','9771','9773','x186','/matches/cup#6739518',[]]
+        players={'623698':['황인범','9773','팀','hwang-in-beom']}
+        when='2026-12-17T19:00:00Z'
+        match=dict(general=dict(matchId=key,matchTimeUTCDate=when,leagueId=186,
+                   homeTeam=dict(id=9771),awayTeam=dict(id=9773)),
+                   header=dict(status=dict(finished=True,scoreStr='0 - 2')),content={})
+        entry=dict(id=6739518,teamId=9773,opponentTeamId=9771,isHomeTeam=False,homeScore=0,awayScore=2,
+                   playedInMatch=True,matchDate=dict(utcTime=when),minutesPlayed=54,
+                   goals=0,assists=1,ratingProps=dict(rating=7.1))
+        def refresh(previous,**changes):
+            player=dict(data=dict(id=623698,name='In-Beom Hwang',primaryTeam=dict(teamId=9773),
+                                 recentMatches=[dict(entry,**changes)]))
+            with patch('matchday.page',side_effect=[match,player]):
+                return m.fetch(key,g,players,previous,now=m.moment('2026-12-18T07:01'))
+        pending=refresh(None,playedInMatch=False)
+        self.assertEqual(pending['kr'][0][5],'출전 미확인')
+        self.assertEqual([m.final_interval(pending,t) for t in (180,500,1200,5000,5800)],[10,30,90,360,None])
+        bench=dict(pending,state='in',partialXI=[None,['team']],kr=[[1,'623698','황인범','팀','hwang-in-beom','벤치']])
+        self.assertEqual(refresh(bench,playedInMatch=False)['kr'][0][5],'출전 미확인')
+        for invalid in (dict(playedInMatch='false'),dict(minutesPlayed=0),dict(id=12),dict(isHomeTeam=True)):
+            self.assertEqual(refresh(pending,**invalid)['kr'][0][5],'출전 미확인')
+        verified=refresh(pending)
+        self.assertEqual(verified['kr'][0][5],'출전')
+        self.assertEqual(verified['stats'][0][4],54)
+        partial=dict(pending,stats=[[0,'10','Other',7.5,90]])
+        m.retain_final_players(verified,partial)
+        self.assertEqual(partial['kr'][0][5],'출전')
+        self.assertEqual(partial['stats'][1][4],54)
+        mismatch=dict(partial,kr=[[1,'623698','황인범','팀','hwang-in-beom','명단 제외']])
+        with patch('builtins.print') as warn:
+            m.retain_final_players(verified,mismatch)
+            self.assertTrue(warn.called)
+            self.assertEqual(mismatch['kr'][0][5],'출전')
+        starter=dict(mismatch,kr=[[1,'623698','황인범','팀','hwang-in-beom','선발']],stats=[])
+        self.assertEqual(m.final_interval(starter,600),30)
+        starter['stats']=verified['stats']
+        self.assertEqual(m.final_interval(starter,600),180)
+
     def test_simultaneous_j1_kickoffs(self):
         from matchday import collection_order, all_active_failed, retry_delay, moment
         now=moment('2026-12-16T18:00')

@@ -38,22 +38,25 @@
   const pens=g.decision?.pens
   if(validScore(pens)&&pens[0]!==pens[1])lines.push('승부차기 '+pens.join('–')+' · '+(pens[0]>pens[1]?a:b)+' 승리')
   const goals=(g.events||[]).filter(e=>['득점','PK 득점','자책골'].includes(e[3])).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
-  if(g.complete&&goals.length&&goals.every(e=>[0,1].includes(e[2]))&&goals.length===x+y&&goals.filter(e=>e[2]===0).length===x){
+  if(g.complete&&!g.fastSource&&goals.length&&goals.every(e=>[0,1].includes(e[2])&&Number.isInteger(e[0])&&e[0]>=0&&Number.isInteger(e[1]??0)&&(e[1]??0)>=0)&&goals.length===x+y&&goals.filter(e=>e[2]===0).length===x){
    const first=goals[0],last=goals.at(-1)
    const moment=e=>e[0]+(e[1]?'+'+e[1]:'')+'분 '+ko(g.names[e[2]])
    if(x===y)lines.push(moment(first)+' 선제골, '+moment(last)+' 동점골.')
    else{
     const winSide=Number(y>x)
-    let margin=0,winner
+    let margin=0,winner,trailed=false
     for(const e of goals){
      margin+=e[2]===winSide?1:-1
+     if(margin<0)trailed=true
      if(margin===1&&e[2]===winSide)winner=e
     }
-    lines.push((first===winner?'':moment(first)+' 선제골, ')+moment(winner)+(first===winner?' 선제 결승골.':' 결승골.'))
+    const lead=winner===last?'결승골':trailed?'역전골':'다시 앞선 골'
+    lines.push(first===winner?moment(first)+(last===first?' 선제 결승골.':' 선제골.'):
+     moment(first)+' 선제골, '+moment(winner)+' '+lead+'.')
    }
   }
-  for(const [,pid,name,,,role] of kr){
-   const stats=g.stats?.find(p=>p[1]===pid)
+  for(const [side,pid,name,,,role] of kr){
+   const stats=['선발','교체 출전','출전'].includes(role)&&g.stats?.find(p=>p[0]===side&&p[1]===pid)
    const values=[role==='명단 대기'?'':role,stats?.[4]>0?stats[4]+'분':'',stats?.[8]>0?stats[8]+'골':'',stats?.[9]>0?stats[9]+'도움':'',stats?.[3]>0?'평점 '+stats[3]:''].filter(Boolean)
    if(values.length)lines.push(name+'  '+values.join(' · '))
   }

@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 import re
 from pathlib import Path
-from records99 import read, write, compact, h, page, card, final, TODAY, CLUBS
+from records99 import read, write, compact, h, page, card, final, TODAY, CLUBS, seasons
 
 def pair(a,b):
     return '--'.join(sorted([a,b]))
@@ -16,6 +16,26 @@ def history(output,a,b,day,home,score):
     # Source scores are always in home/away order.
     output[pair(a,b)][day]=[a if home else b,*score]
 
+def search_profile(report,career):
+    # The report contains per-game league averages. Season queries instead use
+    # the absolute totals (including cups) from the linked career record.
+    recent=[[g['id'],g['date'],g['opponent'],g['stats'].get('rating')]
+            for g in report['games']]
+    season=None
+    for year,_,totals in seasons(career['rows']):
+        if re.sub(r'^(\d{4})/\d{2}(\d{2})$',r'\1/\2',year)==report['season']:
+            season=[report['season'],*totals[:3],career['day']]
+            break
+    return dict(season=season,recent=recent)
+
+def meeting_summary(rows,first,mid=None):
+    # Scores follow the home / away order. Win counts follow the sorted pair.
+    games=sorted(rows.items(),reverse=True)[:10]
+    day,(club,x,y)=games[0]
+    wins=sum(a!=b and (a>b)==(home==first) for _,(home,a,b) in games)
+    draws=sum(a==b for _,(_,a,b) in games)
+    return [day,club,x,y,wins,draws,len(games)-wins-draws,mid]
+
 def build(current,archive,careers):
     changed=set()
     now=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec='minutes')[:16]
@@ -27,7 +47,8 @@ def build(current,archive,careers):
     clubs=read('records/analysis102/clubs.json')
     playerclubs=defaultdict(list)
     routes={}
-    answers={'players':{},'clubs':{},'duels':{},'matches':{}}
+    reports={p['id']:p for p in read('records/reports127.json')['players']}
+    answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
     def emit(path,title,desc,body):
         if page(path,title,desc,body):changed.add(path)
     def schedule(s):return '/records/schedule/'+s+'/'
@@ -46,12 +67,15 @@ def build(current,archive,careers):
             played=[v for v in games if v['status'] in ('선발','교체','출전')]
             totals=[sum(v[k] for v in played) if all(type(v.get(k))==int for v in played) else None
                     for k in ('minutes','goals','assists')]
-            form[count]=[len(games),len(played),*totals]
+            rated=[v['rating'] for v in played if type(v.get('rating')) in (int,float) and 0<v['rating']<=10]
+            form[count]=[len(games),len(played),*totals,round(sum(rated)/len(rated),2) if rated else None,len(rated)]
         answers['players'][key]=[name,p['club'],{k:g.get(k) for k in
             ('date','opponent','status','minutes','goals','assists','rating')},form]
         team=teams.get(str(feed['players'].get(key)))
         if team:playerclubs[team].append(key)
         rows=careers[key]['rows']
+        if key in reports:
+            answers['profiles'][key]=search_profile(reports[key],careers[key])
         routes[key]=[name,p['club'],[[year,CLUBS.get(c,c),n,g] for year,c,n,g,*_ in rows]]
         title=name+' 경기별 출전 기록'
         body=head(p['club'],title,'최근 공식전에서 뛴 시간과 공격포인트를 상대별로 찾아보세요.')
@@ -72,11 +96,16 @@ def build(current,archive,careers):
     wanted=set(past)
     source={}
     match_teams={}
+    details={}
     for mid,(t,a,b,score,league,*_) in read('match/games.json').items():
         if a not in names or b not in names or a==b:continue
         match_teams[mid]=[a,b]
         if league not in source:source[league]=read('match/'+league+'.json')
-        for d,home,x,y in source[league].get(mid,{}).get('h',[]):
+        prior=source[league].get(mid,{}).get('h',[])
+        if prior and str(mid).isdigit():
+            key=pair(a,b)
+            if key not in details or t>details[key][0]:details[key]=(t,mid)
+        for d,home,x,y in prior:
             if d<t[:10]:history(past,a,b,d,home,[x,y])
         if mid in archive:wanted.add(pair(a,b))
     dates=defaultdict(list)
@@ -131,6 +160,10 @@ def build(current,archive,careers):
                 break
     all_pairs={k:past[k] for k in sorted(wanted) if len(past[k])>=2 and all(s in names for s in k.split('--'))}
     write(stored,compact(all_pairs)+'\n')
+    # Reuse existing match detail pages for pairs without a standalone archive.
+    for k in sorted(set(all_pairs)|set(details)):
+        if past.get(k):
+            answers['meetings'][k]=meeting_summary(past[k],k.split('--')[0],None if k in all_pairs else details[k][1])
     def fixture(mid):
         if mid in archive:return '/records/matches/'+mid+'/'
         if not mid.isdigit() or (mid in feed['events'] and feed['events'][mid][3] not in calendar):return h(feed['events'][mid][6])

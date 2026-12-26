@@ -61,7 +61,8 @@
   const related=rows.filter(v=>seen.has(v.url))
   const themes=['이강인','오현규','해외축구','K리그','챔스','전술','승점','선수 소식','직관','축구화','시청','평점','판정','월드컵','경기 기록','맨유','라리가'].map(norm)
   const recent=themes.filter(t=>related.some(x=>norm([x.title,x.desc,x.category].join(' ')).includes(t)))
-  const matches=rows.filter(v=>!seen.has(v.url)).map(v=>{
+  const shown=new Set([...document.querySelectorAll('#lead42 .press a,#reports91 .stories91 a,#special77 a')].map(a=>a.getAttribute('href')))
+  const matches=rows.filter(v=>!seen.has(v.url)&&!shown.has(v.url)).map(v=>{
    const content=norm([v.title,v.desc,v.home,v.away,v.category,v.alias].join(' '))
    const interest=words.some(w=>content.includes(w)),competition=league.some(w=>content.includes(w))
    const topic=recent.some(t=>content.includes(t))||related.some(x=>x.category&&v.category===x.category)

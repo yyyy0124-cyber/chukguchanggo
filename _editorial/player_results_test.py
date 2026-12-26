@@ -97,4 +97,32 @@ class PlayerResults(unittest.TestCase):
         self.assertIsNone(m.final_interval(self.row,4321))
 
 
+    def test_offseason_requires_fresh_source_and_no_new_games(self):
+        from check41 import season_break
+        now=m.datetime.fromisoformat('2026-12-26T12:30+09:00')
+        form=dict(at='2026-12-26T12:00+09:00',league=dict(id=130,team='9',season='2026'),rows={})
+        player=dict(league='MLS',season='2026',checked='2026-12-18',
+            form=dict(games=[dict(date='2026-12-03',competition='MLS컵 플레이오프')]),
+            fixtures=[dict(kickoff='2027-02-07T08:00:00+09:00',competition='프리시즌')])
+        self.assertTrue(season_break(player,form,'9',now))
+        self.assertFalse(season_break(player,dict(form,at='2026-12-25T12:00+09:00'),'9',now))
+        self.assertFalse(season_break(player,dict(form,rows={'4':['2026-12-23']}),'9',now))
+        self.assertFalse(season_break(player,form,'4',now))
+        self.assertFalse(season_break(dict(player,fixtures=[]),form,'9',now))
+
+    def test_confirmed_cup_absence_and_stable_labels(self):
+        from korean126 import localize
+        self.who[5]='명단 제외'
+        self.row.update(stats=[],league='Cup Qualification',c='x151',names=['Eskişehirspor','포르투'],
+            krEvidence={'623698':dict(role='명단 제외',date='2026-12-18',
+                url='https://www.tff.org/Default.aspx?macId=376883&pageId=528')})
+        self.game[3]='x151'
+        localize(self.row)
+        self.run_sync()
+        game=self.player['form']['games'][0]
+        self.assertEqual((game['status'],game['opponent'],game['competition']),('명단 제외','에스키셰히르스포르','튀르키예컵 예선'))
+        self.assertIn('www.tff.org',game['source'])
+        self.assertEqual(localize(dict(league='Cup Qualification',c='x1',names=['A','B']))['league'],'Cup Qualification')
+
+
 if __name__=='__main__':unittest.main()

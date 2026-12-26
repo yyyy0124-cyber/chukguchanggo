@@ -1,0 +1,24 @@
+/* Desktop keeps the full lists. */
+#sg-home .fold129{display:none}
+@media(max-width:760px){
+ html body.cc-site #sg-home #sg-newslinks-sec .hr-filters{
+  display:grid;gap:2px;grid-template-columns:1fr 1.1fr repeat(3,1.35fr) 1fr
+ }
+ html body.cc-site #sg-home #sg-newslinks-sec .hr-filters button{padding-inline:1px!important}
+ html body #sg-home :is(#hr-news-list,#sg-videos-grid).folded129>.extra129,
+ html body #sg-home #hr-news-list.folded129>.extra129+.nr-save,
+ html body #sg-home #analysis21 .read21.folded129{display:none!important}
+ html body #sg-home button.fold129:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;
+  margin:12px 0 0;padding:9px 14px;cursor:pointer;
+  color:var(--cc-key);background:var(--cc-card);border:1px solid var(--cc-line);border-radius:10px;
+  font:650 14px/1.45 var(--cc-font);letter-spacing:-.03em
+ }
+ #sg-home button.fold129:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+ #sg-home button.fold129[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+ html body #sg-home button.fold129:is(:hover,:focus-visible){background:var(--cc-soft)}
+ #sg-home button.fold129:focus-visible{outline:2px solid var(--cc-key);outline-offset:2px}
+}
+@media(max-width:374px){
+ html body.cc-site #sg-home #sg-newslinks-sec .hr-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

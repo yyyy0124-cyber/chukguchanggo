@@ -76,11 +76,19 @@ def reconcile(rows,old,now):
     return events,[v for v in history if v[0] in events][-2000:]
 
 def home_schedule(doc,now):
-    # Only the broadcast labels near today use this feed. Subscription
-    # calendars and reminder reconciliation always need all events.
+    # Keep the normal window plus one future fixture per overseas club.
+    # Fans following a team on a winter break still need its next match.
     start=(now.date()-dt.timedelta(days=2)).isoformat()
     end=(now.date()+dt.timedelta(days=10)).isoformat()
     events={key:row[:7] for key,row in doc['events'].items() if start<=row[0][:10]<=end}
+    upcoming={}
+    teams=set(doc['players'].values())-{None,''}
+    for key,row in doc['events'].items():
+        if row[4] or row[0][:10]<=end or not row[5] or not row[6]:continue
+        for team in row[1:3]:
+            if team in teams and (team not in upcoming or row[0]<upcoming[team][0]):
+                upcoming[team]=(row[0],key)
+    for _,key in upcoming.values():events[key]=doc['events'][key][:7]
     return dict(day=now.date().isoformat(),players=doc['players'],leagues=doc['leagues'],events=events)
 
 def run(dest=OUT):

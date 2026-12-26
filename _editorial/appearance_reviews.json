@@ -1,0 +1,30 @@
+{
+  "6844215": {
+    "kickoff": "2026-12-24T01:00",
+    "home": "4678",
+    "away": "468166",
+    "competition": "x151",
+    "score": [
+      3,
+      2
+    ],
+    "players": {
+      "433677": {
+        "team": "4678",
+        "role": "명단 제외",
+        "source": "튀르키예축구협회",
+        "url": "https://www.tff.org/Default.aspx?macId=376883&pageId=528",
+        "date": "2026-12-24"
+      }
+    },
+    "goalMinutes": [
+      {
+        "side": 1,
+        "scorer": "Naim Doenmez",
+        "fromMinute": 29,
+        "minute": 30,
+        "source": "https://www.tff.org/Default.aspx?macId=376883&pageId=528"
+      }
+    ]
+  }
+}

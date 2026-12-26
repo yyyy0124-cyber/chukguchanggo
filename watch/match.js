@@ -68,6 +68,14 @@
   const state=alerts.read()
   document.querySelectorAll('[data-alert-for]').forEach(b=>paintAlert(b,state[b.dataset.alertFor]))
  }
+ function paintWatch(b){
+  const on=Object.hasOwn(tv.subscriptions(),b.dataset.watchFor)
+  b.setAttribute('aria-pressed',String(on))
+  b.textContent=on?'편성 알림 해제':'편성 알림'
+  b.setAttribute('aria-label',b.dataset.pair+' '+b.textContent)
+ }
+ function syncWatch(){document.querySelectorAll('[data-watch-for]').forEach(paintWatch)}
+ addEventListener('storage',e=>{if(!e.key||e.key===tv.watchKey)syncWatch()})
  function actions(game,detail=false){
   const title=tv.title(game.title),row=node('div',null,'broadcast-actions')
   const msg=node('small',null,'broadcast-msg');msg.setAttribute('role','status')
@@ -93,6 +101,14 @@
     paintAlert(b,alerts.read()[game.id])
     row.append(b)
    }
+   const watch=button('편성 알림',()=>{
+    const ok=tv.toggleWatch(game)
+    syncWatch()
+    msg.textContent=!ok?'이 브라우저에 저장할 수 없어요.':watch.getAttribute('aria-pressed')==='true'?
+     '홈, 경기센터, 중계표나 경기 상세를 열어 두면 편성 확정·변경·취소를 알려드려요.':'편성 알림을 껐어요.'
+   })
+   watch.dataset.watchFor=game.id;watch.dataset.pair=title
+   paintWatch(watch);row.append(watch)
   }
   const send=button('공유',()=>share(game,send))
   send.setAttribute('aria-label',title+' 공유')
@@ -106,6 +122,7 @@
    if(!val){
     const row=el.parentElement
     row.querySelector('[data-alert-for]')?.remove()
+    row.querySelector('[data-watch-for]')?.remove()
     row.querySelector('select')?.remove()
     row.querySelector('.broadcast-msg').textContent=''
     el.remove()
@@ -134,11 +151,12 @@
    const top=node('div',null,'broadcast-row')
    top.append(node('strong',warning||tv.description(info)))
    if(!warning&&info.target){
-    const go=link(info.id==='spotv'?'공식 편성표 ↗':info.name+' 열기 ↗',info.target)
+    const go=link(tv.actionLabel(info),info.target)
     go.className='broadcast-go';top.append(go)
    }
    box.append(top)
    if(!warning&&info.notice)note(info.notice)
+   if(!warning&&tv.reviewText(info))note(tv.reviewText(info))
    if(!warning&&info.airtime&&info.airtime!==t)note('방송 시작 '+info.airtime.slice(5).replace('T',' '))
    const refs=node('div',null,'broadcast-row')
    if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.source))

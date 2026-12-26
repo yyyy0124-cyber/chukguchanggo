@@ -436,11 +436,66 @@
     if (typeof window.gtag === 'function') window.gtag('event','favorite_player_change',{action:remove?'remove':'add',placement})
     return remove
   }
-  window.ccFavorites = {chosen,toggle}
+  function styles(){
+    if(document.querySelector('link[href^="/pulse/focus93.css"]'))return
+    const l=document.createElement('link')
+    l.rel='stylesheet';l.href='/pulse/focus93.css?v=128'
+    l.onerror=()=>l.remove();document.head.append(l)
+  }
+  function script(name,ready){
+    if(window[ready])return Promise.resolve()
+    return new Promise((resolve,reject)=>{
+      const loaded=document.querySelector('script[src^="/pulse/'+name+'.js"]')
+      const s=loaded||document.createElement('script')
+      s.addEventListener('load',()=>window[ready]?resolve():reject(),{once:true})
+      s.addEventListener('error',()=>{s.remove();reject()},{once:true})
+      if(!loaded){s.src='/pulse/'+name+'.js?v=128';document.head.append(s)}
+    })
+  }
+  function paintAlert(b){
+    let enabled=false
+    try{
+      const saved=JSON.parse(localStorage.getItem('cc.events93'))
+      enabled=!!(saved?.players?.includes(b.dataset.alertPlayer)&&Date.now()-saved.playerSince<30*86400000)
+    }catch{}
+    b.textContent=enabled?'선수 알림 켜짐':'선수 알림 설정'
+    b.setAttribute('aria-pressed',String(enabled))
+    b.setAttribute('aria-label',b.dataset.name+' '+b.textContent)
+  }
+  function alertChoice(id,name){
+    styles()
+    const b=document.createElement('button')
+    b.type='button';b.dataset.alertPlayer=id;b.dataset.name=name
+    b.setAttribute('aria-haspopup','dialog')
+    paintAlert(b)
+    b.onclick=async()=>{
+      b.disabled=true
+      try{
+        await script('alerts93','ccAlerts93')
+        await script('notify93','ccNotify93')
+        b.disabled=false
+        window.ccNotify93.openPlayer(id,name)
+      }catch{
+        b.disabled=false
+        b.textContent='다시 시도'
+        b.setAttribute('aria-label','알림 설정을 불러오지 못했어요. 다시 시도')
+      }
+    }
+    return b
+  }
+  function paintAlerts(){
+    document.querySelectorAll('[data-alert-player]').forEach(paintAlert)
+  }
+  document.addEventListener('cc-alerts128',paintAlerts)
+  addEventListener('storage',e=>{if(!e.key||e.key==='cc.events93')paintAlerts()})
+  addEventListener('pageshow',paintAlerts)
+  window.ccFavorites = {chosen,toggle,alertChoice}
 
-  const root = document.querySelector('#results[data-id]')
+  const atlasProfile=document.querySelector('#atlas34[data-player]')
+  const root = atlasProfile||document.querySelector('#results[data-id]')
   if (!root) return
-  const hub = root.dataset.id === 'korean'
+  const profileId=atlasProfile?root.dataset.player:root.dataset.id
+  const hub = profileId === 'korean'
   const bar = document.createElement('section')
   bar.className = 'cc-fav'
   bar.setAttribute('aria-label', '관심 선수')
@@ -470,7 +525,7 @@
   }
   function build(ps) {
     players = ps
-    const list = hub ? ps.slice().sort((a,b) => a.name.localeCompare(b.name, 'ko')) : ps.filter(p => p.id === root.dataset.id)
+    const list = hub ? ps.slice().sort((a,b) => a.name.localeCompare(b.name, 'ko')) : ps.filter(p => p.id === profileId)
     if (!list.length) return
     const open = bar.querySelector('details')?.open
     bar.innerHTML = hub ?
@@ -492,7 +547,10 @@
       panel.open = !!open || new URLSearchParams(location.search).get('edit') === '1'
       bar.prepend(panel)
       document.querySelector('.rank-tools').before(bar)
-    } else root.querySelector('.hero').after(bar)
+    } else {
+      buttons[0].after(alertChoice(profileId,list[0].name))
+      root.querySelector(atlasProfile?'.cc-title':'.hero').after(bar)
+    }
     status.textContent = ''
     bar.append(status)
     update()
@@ -509,8 +567,11 @@
     }
     const message = p.name + (remove ? ' 선수를 해제했어요.' : ' 선수를 이 브라우저에 저장했어요.')
     status.textContent = message
+    if(hub&&!remove)status.append(alertChoice(p.id,p.name))
+    if(remove&&bar.querySelector('[data-alert-player][aria-pressed=true]'))status.append(' 선수 알림은 따로 해제할 수 있어요.')
   })
-  document.addEventListener('cc-players', e => build(e.detail))
+  if(atlasProfile)document.addEventListener('cc-profile40',e=>build([{id:profileId,name:e.detail.name}]))
+  else document.addEventListener('cc-players', e => build(e.detail))
   document.addEventListener('cc-favorites', () => {status.textContent = ''; update()})
   document.addEventListener('cc-scope', update)
 })()

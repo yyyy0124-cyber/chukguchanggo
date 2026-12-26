@@ -79,7 +79,7 @@
    teams.set(tid,{tid,slug,name,terms,item,games:[],players:[]})
   }
   for(const [id,g] of Object.entries(book.events||{})){
-   if(g[4]||!/^\/(?:match|live)\/\?[a-z0-9=&-]+$/i.test(g[6]))continue
+   if(!Array.isArray(g)||g[4]||typeof g[5]!=='string'||!/^\/(?:match|live)\/\?[a-z0-9=&-]+$/i.test(g[6]))continue
    const ms=Date.parse(g[0]+':00+09:00')
    if(!Number.isFinite(ms))continue
    const item={kind:'match',id:'match-'+id,title:g[5],url:g[6],category:g[0].replace('T',' ')+' · '+(book.leagues[g[3]]||g[3]),ms,stamp:g[0],mid:id}
@@ -240,22 +240,22 @@
   }
   for(const team of data.teams.values()){
    const id=team.slug,info=records.clubs[id]
-   if(!info)continue
+   if(!Array.isArray(info)||!info[0])continue
    const entity={id,team,name:info[0],last:info[1],item:team.item}
    clubs.set(id,entity)
    register(entity,[team.name,info[0],id,...team.terms,...nicknames[id]||[]])
   }
   for(const person of data.people.values()){
    const id=person.profile?.id.slice(7),info=records.players[id]
-   if(!info||players.has(id))continue
+   if(!Array.isArray(info)||!info[0]||players.has(id))continue
    const [name,club,last,form]=info,team=data.teams.get(String(book.players?.[id]))||person.team
-   const entity={id,name,club,last,form,team,item:person.item,player:true}
+   const entity={id,name,club,last,form,team,item:person.item,player:true,profile:records.profiles?.[id]}
    players.set(id,entity)
    const en=person.profile.alias?.match(/^[a-zÀ-ž.' -]+/i)?.[0].trim()||''
    register(entity,[name,en,en.split(/\s+/).reverse().join(' '),id,...person.main,...nicknames[id]||[]])
   }
-  const matches=Object.entries(records.matches).sort((a,b)=>b[1][0].localeCompare(a[1][0]))
-  return {names,spellings,clubs,players,matches,duels:records.duels,guide,saved:records.saved||book.saved}
+  const matches=Object.entries(records.matches).filter(([id,row])=>/^\d+$/.test(id)&&Array.isArray(row)&&typeof row[0]==='string'&&Array.isArray(row[3])&&Array.isArray(row[4])).sort((a,b)=>b[1][0].localeCompare(a[1][0]))
+  return {names,spellings,clubs,players,matches,duels:records.duels,meetings:records.meetings,guide,calendar:!!book.events,saved:records.saved||book.saved}
  }
  function closeEnough(a,b){
   if(Math.abs(a.length-b.length)>1)return false
@@ -286,13 +286,115 @@
   }
   return hits.size===1?{who:[...hits][0],corrected:true}:{}
  }
+ // Dates and dayparts always follow Korean kickoff time, even for visitors abroad.
+ const dayMs=86400000
+ const kst=ms=>new Date(ms+32400000).toISOString().slice(0,10)
+ const bands={새벽:[0,6],아침:[6,9],오전:[0,12],오후:[12,18],저녁:[18,21],밤:[18,24]}
+ function windowFor(raw,now){
+  const date=raw.match(/(?:(\d{4})\s*[년./-]\s*)?(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?/)
+  const rest=norm(date?raw.replace(date[0],''):raw)
+  const relative=rest.match(/그제|어제|오늘|내일|모레/)?.[0]
+  const week=rest.match(/지난주|이번주|다음주/)?.[0]
+  const part=rest.match(/새벽|아침|오전|오후|저녁|밤/)?.[0]
+  let target='',endDate=''
+  if(week&&!relative&&!date){
+   const weekday=(new Date(now+32400000).getUTCDay()+6)%7
+   const monday=now+dayMs*({지난주:-7,이번주:0,다음주:7}[week]-weekday)
+   target=kst(monday);endDate=kst(monday+6*dayMs)
+  }else if(date){
+   const year=Number(kst(now).slice(0,4))
+   const days=date[1]?[Number(date[1])]:[year,year-1,year+1]
+   const nearest=days.map(y=>Date.UTC(y,+date[2]-1,+date[3]))
+    .sort((a,b)=>Math.abs(a-now)-Math.abs(b-now))[0]
+   if(new Date(nearest).getUTCMonth()+1!==+date[2]||new Date(nearest).getUTCDate()!==+date[3])return
+   target=kst(nearest)
+  }else if(relative||part){
+   target=kst(now+dayMs*({그제:-2,어제:-1,오늘:0,내일:1,모레:2}[relative]||0))
+  }
+  const text=(part?rest.replace(part,''):rest).replace(/지난주|이번주|다음주/,'')
+  const [start,end]=bands[part]||[0,24]
+  const inRange=t=>endDate?t.slice(0,10)>=target&&t.slice(0,10)<=endDate:t.startsWith(target)
+  const fits=t=>inRange(t)&&(!part||(+t.slice(11,13)>=start&&+t.slice(11,13)<end))
+  const label=target+(endDate?' ~ '+endDate:'')+(part?' '+part+' ('+String(start).padStart(2,'0')+'–'+String(end).padStart(2,'0')+'시)':'')
+  return {text,target,endDate,part,label,fits}
+ }
+ function channelFor(index,g){
+  const tv=g&&index.guide.get(g.mid)
+  if(!tv)return '중계 미확인'
+  return window.ccBroadcast.description(tv)+(tv.type==='league'?' · 개별 편성 미확인':'')
+ }
+ function overseas(index,period){
+  const byMatch=new Map()
+  for(const p of index.players.values()){
+   for(const g of p.team?.games||[]){
+    if(!period.fits(g.stamp))continue
+    if(!byMatch.has(g.url))byMatch.set(g.url,{game:g,players:new Set()})
+    byMatch.get(g.url).players.add(p.name)
+   }
+  }
+  const items=[...byMatch.values()].sort((a,b)=>a.game.ms-b.game.ms)
+  if(!items.length)return [{id:'kr-'+period.target,kind:'match',url:'/watch/?date='+period.target,
+   category:period.label+' · 한국시간',title:'해외파 소속팀 일정',
+   detail:index.calendar?'이 시간대에 등록된 경기가 없어요.':'일정 확인 중 · 중계표 보기',saved:index.saved}]
+  return items.map(({game,players})=>({...game,saved:index.saved,
+   category:game.stamp.replace('T',' ')+' 한국시간'+(period.part?' · '+period.part:''),
+   title:[...players].join(' · ')+' 소속팀 경기',detail:game.title+' · '+channelFor(index,game)}))
+ }
+ function duelRow(index,key,who,other){
+  const info=index.meetings?.[key],standalone=index.duels[key]
+  if(!standalone&&(!Array.isArray(info)||!/^\d+$/.test(info[7])))return
+  const [first,last]=key.split('--')
+  const [day,home,x,y,a,d,b,mid]=info||[standalone[0],...standalone[1]]
+  if(![first,last].includes(home)||![x,y].every(Number.isInteger))return
+  const left=who.team.name,right=other.team.name
+  const homeName=home===who.id?left:right
+  const awayName=home===who.id?right:left
+  const score=day+' · '+homeName+' '+x+'–'+y+' '+awayName
+  const counted=[a,d,b].every(n=>Number.isInteger(n)&&n>=0)&&a+d+b>0
+  const category=counted?left+' 기준 · 최근 '+(a+d+b)+'경기':'맞대결'
+  const summary=counted?(who.id===first?a:b)+'승 '+d+'무 '+(who.id===first?b:a)+'패 · ':''
+  return {kind:'record',id:'duel-'+key,url:standalone?'/records/duels/'+key+'/':'/match/?game='+mid+'#h2h',
+   title:left+' vs '+right+' 상대 전적',category,detail:summary+score,sensitive:true}
+ }
+ function seasonAnswer(who,intent,row){
+  if(/평점/.test(intent))return {...row,detail:'시즌 평균 평점 미제공 · 최근 경기 평점 보기',url:row.url+'#recent99'}
+  const field=/공격포인트/.test(intent)?'points':/득점|골/.test(intent)?'goals':/도움/.test(intent)?'assists':/출전/.test(intent)?'apps':''
+  const season=who.profile?.season
+  if(!Array.isArray(season)||season.length!==5||!season[0])return {...row,detail:'이번 시즌 기록 미확인 · 시즌별 기록 보기'}
+  const [year,apps,goals,assists,checked]=season
+  const stats={apps:[apps,'경기 출전'],goals:[goals,'골'],assists:[assists,'도움']}
+  const values=[...new Set([field,...Object.keys(stats)])].filter(k=>k&&k!=='points')
+   .map(k=>Number.isInteger(stats[k][0])?stats[k].join(''):'').filter(Boolean)
+  if(field==='points'&&Number.isInteger(goals)&&Number.isInteger(assists))values.unshift('공격포인트 '+(goals+assists)+'개')
+  return {...row,url:row.url+(field&&field!=='points'?'#'+field:''),sensitive:true,
+   category:year+' 공식전 합계 · '+checked+' 기준',detail:values.join(' · ')||'기록 미확인'}
+ }
+ function reportAnswer(who,intent,date){
+  const wanted=/평점/.test(intent)
+  const rows=who.profile?.recent
+  if(!Array.isArray(rows))return
+  const games=rows.filter(g=>Array.isArray(g)&&g[1]&&g[2]&&/^(?:\d+|\d{4}-\d\d-\d\d)$/.test(g[0]))
+  const rated=games.filter(g=>Number.isFinite(g[3])&&g[3]>0&&g[3]<=10)
+  const g=date?games.find(g=>g[1]===date):wanted?rated[0]||games[0]:games[0]
+  if(!g)return
+  let detail=rated.includes(g)?'평점 '+g[3]:'평점 미제공'
+  if(wanted&&!date&&rated.length>1){
+   const avg=rated.reduce((sum,x)=>sum+x[3],0)/rated.length
+   detail+=' · 최근 '+games.length+'경기 중 '+rated.length+'경기 평균 '+avg.toFixed(2)
+  }
+  return {kind:'record',id:'analysis-'+who.id,url:'/players/analysis/?player='+who.id+'&game='+g[0],
+   title:who.name+' · '+g[2]+'전',category:g[1]+' · 경기 분석',detail,sensitive:true}
+ }
  function answer(raw,index){
-  const text=norm(raw.slice(0,100))
-  if(!text||/(뉴스|기사|해설|매거진|이적|영상|쇼츠|하이라이트|분석)$/.test(text))return []
+  const now=Date.now(),dates=windowFor(raw.slice(0,100),now)
+  if(!dates)return []
+  const {text,target}=dates
+  if(!text||/(뉴스|기사|해설|매거진|이적|영상|쇼츠|하이라이트)$/.test(text))return []
   if(/^(기록실|축구기록실|해외파기록실)$/.test(text))return [{kind:'record',title:'축구 기록실',category:'선수·구단·상대 전적',id:'book',url:'/records/'}]
-  const prefix=text.match(/^(오늘밤|오늘|내일|어제|다음|최근|이번주)/)?.[0]||''
+  if(target&&/^(?:한국)?해외파(?:선수|경기|중계|축구|일정|결과|시간|누구|알려줘|보여줘)*$/.test(text.replace(/그제|어제|오늘|내일|모레/,'')))return overseas(index,dates)
+  const prefix=text.match(/^(오늘|내일|어제|모레|그제|다음|최근|이번주|이번시즌)/)?.[0]||''
   const body=text.slice(prefix.length)
-  const suffix=body.match(/(?:의|은|는|이|가)?(?:오늘밤|오늘|내일|어제|다음|최근|지난|이번|마지막|시즌별|시즌|월별|상대별|이적전후|전체|경기력변화|소속팀|경기별|경기|5경기|10경기|몇시에|몇시|몇분|시간|언제|어디서|어디|볼수있어|볼수있나요|보여줘|알려줘|하나요|해요|인가요|하니|하지|해|야|일정|중계|방송|채널|킥오프|출전|선발|기록|결과|성적|스탯|통계|평점|득점|도움|골|공격포인트|스코어|상대전적|전적|맞대결|전적비교|h2h|stats|score|schedule|record)+$/)?.[0]||''
+  const suffix=body.match(/(?:의|은|는|이|가)?(?:오늘|내일|모레|그제|어제|다음|최근|지난|이번|마지막|시즌별|시즌|월별|상대별|이적전후|전체|경기력변화|소속팀|경기별|경기|5경기|10경기|몇시에|몇시|몇분|몇개|몇|시간|언제|어디서|어디|봐요|봐|볼수있어|볼수있나요|보여줘|알려줘|하나요|해요|인가요|하니|하지|해|야|이야|일정|중계|방송|채널|킥오프|선수|출전|선발|기록|결과|성적|스탯|통계|평점|평균|득점수|득점|도움|골수|골|공격포인트|스코어|상대전적|전적|맞대결|전적비교|분석|리포트|h2h|stats|score|schedule|record)+$/)?.[0]||''
   // Prefer the full name before interpreting a final syllable as a particle.
   let entity=body.slice(0,body.length-suffix.length)
   let match=identify(body,index)
@@ -306,48 +408,52 @@
   const {who,other,corrected}=match.who?match:identify(entity,index,true)
   if(!who)return []
   const period=intent.match(/(5|10)경기/)?.[1]
-  const showLog=period||/기록|출전|몇분|선발|평점|득점|도움|골|공격포인트|통계|성적|스탯|stats|record/.test(intent)
-  const result=/결과|스코어|지난|어제|최근|score/.test(intent)
-  const schedule=/일정|중계|방송|채널|언제|몇시|어디|킥오프|내일|오늘|다음|schedule/.test(intent)||(!showLog&&!result&&intent.includes('경기'))
+  const analysis=/평점|분석|리포트/.test(intent)
+  const showLog=analysis||period||/기록|출전|몇분|선발|득점|도움|골|공격포인트|통계|성적|스탯|stats|record/.test(intent)
+  const result=/결과|스코어|지난|최근|score/.test(intent)
+  const broadcast=/중계|방송|채널|어디|볼수/.test(intent)
+  const schedule=target||broadcast||/일정|언제|몇시|킥오프|다음|schedule/.test(intent)||(!showLog&&!result&&intent.includes('경기'))
   if(!other&&/상대전적|맞대결|h2h/.test(intent)&&who.player)return []
-  const rows=[],now=Date.now()
-  const date=n=>new Date(now+32400000+n*86400000).toISOString().slice(0,10)
-  const when=/내일/.test(intent)?1:/어제/.test(intent)?-1:/오늘/.test(intent)?0:null
-  const target=when===null?'':date(when)
+  const rows=[]
   const record=(path,title,category,detail='',sensitive=false)=>({kind:'record',id:'record-'+path,url:'/records/'+path+'/',title,category,detail,sensitive})
   const name=who.name,team=who.team
   const pair=other?[who.id,other.id].sort().join('--'):''
-  const meeting=pair&&index.duels[pair]
   const games=(team?.games||[]).filter(g=>!other||other.team.games.includes(g)).sort((a,b)=>a.ms-b.ms)
   const next=games.find(g=>g.ms>=now)
-  const specific=target&&games.find(g=>g.stamp.startsWith(target))
-  const fixture=specific||next
-  const tv=fixture&&index.guide.get(fixture.mid)
-  const channel=tv?window.ccBroadcast.description(tv):'중계 미확인'
+  const matching=target?games.filter(g=>dates.fits(g.stamp)):[]
+  const fixture=target?matching.find(g=>g.ms>=now)||matching[0]:next
+  const channel=channelFor(index,fixture)
   const description=fixture?fixture.title+' · '+channel:''
-  const focus=target&&!specific?(['어제','오늘','내일'][when+1]+' 등록 경기 없음 · '):''
-  const label=fixture?(fixture.ms<now?'경기 시간':'다음 경기')+' · '+fixture.stamp.replace('T',' ')+' 한국시간':'등록된 다음 경기 없음'
-  const game=fixture?{...fixture,category:focus+label,detail:channel}:null
+  const missing=!index.calendar?'일정 확인 중':target?dates.label+' · 등록 경기 없음':'등록된 다음 경기 없음'
+  const label=fixture?(target?'경기 시간':'다음 경기')+' · '+fixture.stamp.replace('T',' ')+' 한국시간':missing
+  const game=fixture?{...fixture,category:label,detail:channel}:null
   if(other){
-   if(schedule&&game)rows.push(game)
-   if(meeting){
-    const [day,[home,x,y]]=meeting,away=home===who.id?other:who
-    rows.push(record('duels/'+pair,name+' vs '+other.name+' 상대 전적','맞대결',day+' · '+index.clubs.get(home)?.name+' '+x+'–'+y+' '+away.name,true))
-   }
-   if(game&&!schedule)rows.push(game)
-   if(!rows.length&&games.length)rows.push(games.at(-1))
+   const meeting=duelRow(index,pair,who,other)
+   if(schedule&&game&&!/상대전적|맞대결|h2h/.test(intent))rows.push(game)
+   if(meeting)rows.push(meeting)
+   if(game)rows.push(game)
+   if(!rows.length&&games.length&&!target)rows.push(games.at(-1))
   }else{
    const club=who.player?index.clubs.get(team?.slug):who
    const clubLink=club&&record('schedule/'+club.id,club.name+' 경기 일정과 결과','구단 일정')
    const last=club?.last
    const latest=last&&record('schedule/'+club.id,club.name+' 최근 경기 결과',last[0].slice(0,10),last[1]+' · '+last[2].join('–'),true)
-   if(!intent)rows.push(who.item)
+   if(!intent&&!target)rows.push(who.item)
    if(schedule&&!showLog&&!result){
     if(who.player){
      const link=/^\d+$/.test(who.id)?who.item.url:'/players/schedule/?player='+who.id
-     rows.push({kind:'match',id:'next-'+who.id,url:link,title:name+' 소속팀 일정·중계',category:focus+label,detail:description||who.club})
+     const calendar={kind:'match',id:'next-'+who.id,url:link,title:name+' 소속팀 일정·중계',category:label,detail:description||who.club}
+     if(game&&broadcast){
+      const day=fixture.stamp.slice(0,10)
+      const tv={...calendar,id:'watch-'+who.id,url:'/watch/?date='+day+'&player='+who.id,title:name+' 중계 정보'}
+      if(channel==='중계 미확인')rows.push(calendar)
+      rows.push(tv)
+     }else if(game&&intent.includes('다음')){
+      rows.push({...game,title:name+' · '+game.title})
+     }
+     if(!game||!broadcast)rows.push(calendar)
     }else{
-     rows.push({...clubLink,category:focus+label,detail:description})
+     rows.push({...clubLink,category:label,detail:description||club.name})
     }
     if(game)rows.push({...game,category:fixture.category,detail:'경기 상세 보기'})
    }
@@ -355,30 +461,35 @@
     const center={kind:'record',id:'season-'+who.id,url:'/players/season/?player='+encodeURIComponent(who.id),title:name+' 시즌 전체 경기',category:'월별·상대별 기록과 이적 전후 비교'}
     const deep=/월별|상대별|이적전후|전체|경기력변화/.test(intent)
     if(deep)rows.unshift(center)
-    const g=who.last
-    const detail=[g.date,window.ccKo44?.(g.opponent)||g.opponent,g.status,g.minutes!=null?g.minutes+'분':'',g.goals!=null?g.goals+'골':'',g.assists!=null?g.assists+'도움':'',g.rating!=null?'평점 '+g.rating:''].filter(Boolean).join(' · ')
+    const g=who.last||{}
+    const detail=[g.date,g.opponent&&(window.ccKo44?.(g.opponent)||g.opponent),g.status,g.minutes!=null?g.minutes+'분':'',g.goals!=null?g.goals+'골':'',g.assists!=null?g.assists+'도움':'',g.rating!=null?'평점 '+g.rating:''].filter(Boolean).join(' · ')
     const log=record('appearances/'+who.id,name+' 경기별 출전 기록',who.club,detail,true)
-    const season=record('players/'+who.id,name+' 시즌 기록','출전·골·도움')
+    let season=record('players/'+who.id,name+' 시즌 기록','출전·골·도움')
+    if(/시즌/.test(intent)&&!deep)season=seasonAnswer(who,intent,season)
+    if(analysis&&!/시즌/.test(intent)&&period!=='10'){
+     const report=reportAnswer(who,intent,target)
+     if(report)rows.push(report)
+    }
     if(period&&who.form?.[period]){
-     const [n,apps,minutes,goals,assists]=who.form[period]
+     const [n,apps,minutes,goals,assists,avg,rated]=who.form[period]
      log.title=name+' 최근 '+n+'경기'
-     log.detail=[apps+'경기 출전',minutes!=null?minutes+'분':'',goals!=null?goals+'골':'',assists!=null?assists+'도움':''].filter(Boolean).join(' · ')
+     log.detail=[apps+'경기 출전',minutes!=null?minutes+'분':'',goals!=null?goals+'골':'',assists!=null?assists+'도움':'',analysis&&rated?'평균 평점 '+avg+' ('+rated+'경기)':''].filter(Boolean).join(' · ')
     }else if(target&&g.date!==target){
      log.detail=target+' 출전 기록 미확인 · 최근 기록 '+detail
     }
-    if(result&&!showLog&&latest&&(!target||last[0].startsWith(target)))rows.push(latest)
-    if(!intent&&game)rows.push(log,game,season)
+    if(result&&!showLog&&latest&&(!target||dates.fits(last[0])))rows.push(latest)
+    if(!intent&&!target&&game)rows.push(log,game,season)
     else rows.push(...(/시즌/.test(intent)?[season,log]:[log,season]))
     if(!deep)rows.push(center)
    }
-   if((result||!intent||showLog)&&latest&&(!target||last[0].startsWith(target)))rows.push(latest)
+   if((result||!intent||showLog)&&latest&&(!target||dates.fits(last[0])))rows.push(latest)
    if(!schedule&&game)rows.push(game)
-   if(clubLink)rows.push(target&&result&&(!last||!last[0].startsWith(target))?
-    {...clubLink,detail:target+' 종료 기록 미확인'}:clubLink)
+   if(clubLink)rows.push(target&&result&&(!last||!dates.fits(last[0]))?
+    {...clubLink,detail:dates.label+' 종료 기록 미확인'}:clubLink)
    rows.push(who.item)
   }
   const archived=index.matches.filter(([, [t,,,clubs,people]])=>
-    (!target||t.startsWith(target))&&(who.player?people.includes(who.id):clubs.includes(who.id)&&(!other||clubs.includes(other.id))))
+    (!target||dates.fits(t))&&(who.player?people.includes(who.id):clubs.includes(who.id)&&(!other||clubs.includes(other.id))))
   for(const [id,[t,title,league]] of archived.slice(0,5)){
    const item=record('matches/'+id,title,t.slice(0,10)+' · '+league)
    if(target&&result&&!rows[0]?.detail)rows.unshift(item)

@@ -82,7 +82,7 @@
   panel.append(el('small','진행 중인 경기 반영 · 승점, 득실차, 기존 순위순으로 계산한 예상 순위예요.'))
   return panel
  }
- function selection(r){
+ function selection(r,key){
   const lines=el('div',null,'players97')
   for(const p of r.kr||[]){
    const row=r.stats?.find(s=>s[0]===p[0]&&s[1]===p[1])
@@ -94,7 +94,16 @@
    const name=el('b',p[2])
    if(/^(atlas\/)?[a-z0-9-]+$/.test(p[4]))name.replaceChildren(link(p[2],'/players/'+p[4]+'/'))
    line.append(name,el('span',info.join(' · ')))
+   const proof=r.krEvidence?.[p[1]]
+   if(proof?.role===p[5]&&proof.date===r.t.slice(0,10)&&
+      /^https:\/\/www\.tff\.org\/Default\.aspx\?macId=[1-9]\d*&pageI[dD]=528$/.test(proof.url)){
+    line.append(link(r.goalSource===proof.url?'협회 기록 ↗':'협회 명단 ↗',proof.url))
+   }
    lines.append(line)
+   const slug=String(p[4]).replace(/^atlas\//,'')
+   if(r.state==='post'&&r.complete&&p[3]!=='대한민국'&&/^(?:[a-z-]+|\d+)$/.test(slug)&&day.hasReport?.(slug,key)){
+    lines.append(link(p[2]+' 경기 분석 →','/players/analysis/?player='+slug+'&game='+key))
+   }
   }
   return lines
  }
@@ -153,7 +162,7 @@
   }
   const table=live?ranks(key,r,records):null
   const graph=(phase==='post'||live)?flow(r):null
-  const people=phase==='in'&&root.querySelector('#report38 .person38')?el('div'):selection(r)
+  const people=phase==='in'&&root.querySelector('#report38 .person38')?el('div'):selection(r,key)
   const title=phase==='pre'?'경기 전':phase==='in'?'경기 중':'경기 종료'
   const headline=waiting?day.status(r):phase==='pre'?(r.l?'선발 명단 발표':r.partialXI?'한 팀 선발 발표':'선발 발표 전'):
     live?day.status(r):'최종 기록'
@@ -187,7 +196,7 @@
   pending=true
   requestAnimationFrame(()=>{pending=false;draw()})
  }
- for(const type of ['cc-match-hero','cc-day','cc-live-tick','cc-live-final'])document.addEventListener(type,queue)
+ for(const type of ['cc-match-hero','cc-report-links','cc-day','cc-live-tick','cc-live-final'])document.addEventListener(type,queue)
  new MutationObserver(queue).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
  queue()
 })()

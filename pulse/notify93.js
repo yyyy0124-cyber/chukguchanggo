@@ -1,19 +1,25 @@
 ;(()=>{
  'use strict'
  const engine=window.ccAlerts93,day=window.ccDay
- if(!engine||!day)return
+ if(!engine||window.ccNotify93)return
  const key='cc.events93',titles=['경기 시작 전','선발 명단 발표','한국 선수 선발·교체 출전','득점','도움','경기 종료','한국 선수 평점 공개']
  const endpoint=document.querySelector('meta[name="cc-push-api"]')?.content
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
  const action=(title,fn)=>{const b=node('button',title);b.type='button';b.onclick=fn;return b}
  const read=()=>{
-  try{const o=JSON.parse(localStorage.getItem(key));if(engine.validate(o?.prefs)&&o.games)return o}catch{}
+  try{
+   const o=JSON.parse(localStorage.getItem(key))
+   if(engine.validate(o?.prefs)&&o.games){
+    if(!day&&o.players?.length&&(!engine.validPlayers(o.players)||!Number.isFinite(o.playerSince)||Date.now()-o.playerSince>=30*86400000))engine.selectPlayers(o,[],Date.now())
+    return o
+   }
+  }catch{}
   return {games:{},prefs:{lead:30,quiet:false,kinds:[...engine.kinds]}}
  }
  const write=o=>{try{localStorage.setItem(key,JSON.stringify(o));return true}catch{return false}}
  const hidden=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
  const route=(id,g)=>/^\/(?:match|live)\/\?/.test(g.url)?g.url:'/live/?date='+g.t.slice(0,10)
- const data=()=>day.snapshot()
+ const data=()=>day?.snapshot()||new Map()
  const api=async (path,options)=>{
   if(!/^https:\/\/[^/]+(?:\/[^?#]*)?$/.test(endpoint))throw Error()
   const r=await fetch(endpoint+path,{...options,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
@@ -37,19 +43,20 @@
  }
  const modal=node('dialog',null,'notify93')
  modal.setAttribute('aria-labelledby','alertTitle93');document.body.append(modal)
- function open(id,r){
+ function open(id,r,single){
+  if(single&&(!engine.validPlayers([single.id])||!single.name))return
   const personal=id===null
   if(!personal&&(!/^\d+$/.test(id)||!engine.validGame(r)))return
   const o=read(),p=o.prefs
   modal.replaceChildren()
-  const h=node('h2',personal?'관심 선수 알림':'경기 알림');h.id='alertTitle93'
-  const intro=node('p',personal?'저장한 날부터 30일 동안 소속팀 경기를 알려드려요. 득점·도움·평점은 선택한 선수 기록만 받아요.':r.names.join(' vs ')+' · '+r.t.slice(5).replace('T',' '))
+  const h=node('h2',single?single.name+' 알림':personal?'관심 선수 알림':'경기 알림');h.id='alertTitle93'
+  const intro=node('p',single?'소속팀 경기와 '+single.name+' 선수의 출전·득점 등 선택한 소식을 알려드려요.':personal?'저장한 날부터 30일 동안 소속팀 경기를 알려드려요. 득점·도움·평점은 선택한 선수 기록만 받아요.':r.names.join(' vs ')+' · '+r.t.slice(5).replace('T',' '))
   const form=node('div',null,'choices93')
   function check(title,on){
    const label=node('label'),box=node('input');box.type='checkbox';box.checked=on;label.append(box,document.createTextNode(title));form.append(label);return box
   }
   const selected=new Set(o.players||[]),picker=node('div',null,'picker125')
-  if(personal){
+  if(personal&&!single){
    const count=node('strong'),roster=node('div',null,'roster125')
    const refresh=()=>{count.textContent='선택 '+selected.size+'명'}
    refresh()
@@ -88,29 +95,38 @@
   const status=node('p');status.setAttribute('role','status')
   const controls=node('div',null,'actions93')
   const cancel=action('닫기',()=>modal.close())
-  const existing=personal?o.players?.length:o.games[id]
+  const existing=single?o.players?.includes(single.id):personal?o.players?.length:o.games[id]
   const save=action(existing?'변경 저장':'알림 저장',()=>update(false))
   controls.append(cancel,save)
-  const remove=action(personal?'선수 알림 해제':'알림 해제',()=>update(true))
+  const remove=action(personal&&!single?'선수 알림 해제':'알림 해제',()=>update(true))
   if(existing)controls.prepend(remove)
   const registered=node('details'),ids=Object.keys(o.games).filter(k=>k!==id)
   registered.append(node('summary','다른 알림 경기 '+ids.length))
   for(const k of ids)registered.append(action(o.games[k].names.join(' vs '),()=>open(k,o.games[k])))
   modal.append(h,intro)
   if(personal){
-   if(existing)modal.append(node('p',new Date(o.playerSince+30*86400000+32400000).toISOString().slice(0,10)+'까지 · 다시 저장하면 30일 연장돼요.'))
-   modal.append(picker)
+   if(existing)modal.append(node('p',new Date(o.playerSince+30*86400000+32400000).toISOString().slice(0,10)+'까지'+(single?'':' · 다시 저장하면 오늘부터 30일간 이어져요.')))
+   if(!single)modal.append(picker)
+   else modal.append(node('p','이 설정을 저장하면 같은 기기의 선수 알림이 모두 30일간 유지돼요. 관심 목록은 그대로예요.'))
   }
   if(personal&&!endpoint)modal.append(node('p','홈·경기센터·오늘의 해외파를 열어 둔 동안만 알림을 받아요.','notice125'))
   controls.prepend(status)
   modal.append(form,note,controls)
-  if(ids.length)modal.append(registered)
+  if(ids.length&&!single)modal.append(registered)
+  if(!document.getElementById('alerts128')){
+   const manage=node('a','전체 알림 관리 →','allAlerts128')
+   manage.href='/my/#alerts128';modal.append(manage)
+  }
   if(!modal.open)modal.showModal()
   modal.scrollTop=0
   async function update(deleting){
    const v=read(),was=v.push
    if(deleting){
-    if(personal)engine.selectPlayers(v,[],Date.now())
+    if(single){
+     const rest=(v.players||[]).filter(k=>k!==single.id)
+     if(rest.length)v.players=rest
+     else engine.selectPlayers(v,[],Date.now())
+    }else if(personal)engine.selectPlayers(v,[],Date.now())
     else delete v.games[id]
    }
    else{
@@ -118,13 +134,22 @@
     if(!engine.validate(prefs)){status.textContent='받을 알림을 하나 이상 골라 주세요.';return}
     v.prefs=prefs
     if(personal){
-     if(!selected.size){status.textContent='알림 받을 선수를 골라 주세요.';return}
-     engine.selectPlayers(v,[...selected],Date.now())
-     engine.playerAlerts(v,data(),Date.now())
-     for(const g of Object.values(v.playerGames||{}))g.seen=g.seen.filter(k=>k!=='start')
+     const next=single?[...new Set([...(v.players||[]),single.id])]:[...selected]
+     if(!next.length){status.textContent='알림 받을 선수를 골라 주세요.';return}
+     if(!engine.validPlayers(next)){status.textContent='선수 목록을 다시 확인해 주세요.';return}
+     const before=v.playerGames||{}
+     const same=next.length===v.players?.length&&next.every(k=>v.players.includes(k))
+     engine.selectPlayers(v,next,Date.now())
+     if(same)v.playerGames=before
+     else{
+      engine.playerAlerts(v,data(),Date.now())
+      for(const [key,g] of Object.entries(v.playerGames||{})){
+       if(!before[key]?.seen?.includes('start'))g.seen=g.seen.filter(k=>k!=='start')
+      }
+     }
     }else{
      if(!v.games[id]&&Object.keys(v.games).length>=40){status.textContent='알림은 40경기까지 저장할 수 있어요.';return}
-     const g={t:r.t,names:r.names,url:r.url||(r.c?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
+     const g={t:r.t,names:r.names,url:r.url||(r.c&&day?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
      v.games[id]=g
      const init=engine.step(g,data().get(id),prefs,Date.now(),true)
      if(init.length)g.seen=g.seen.filter(k=>k!=='start')
@@ -135,12 +160,13 @@
     save.disabled=remove.disabled=true
     try{
      if(v.push&&await Notification.requestPermission()!=='granted')throw Error()
-     await sync(v,personal)
+     await sync(v,personal&&!deleting)
     }catch{status.textContent='푸시 설정을 저장하지 못했어요. 연결과 권한을 확인해 주세요.';return}
     finally{save.disabled=remove.disabled=false}
    }
    if(!write(v)){status.textContent='이 브라우저에서 저장할 수 없어요.';return}
    modal.close();paint();tick()
+   document.dispatchEvent(new Event('cc-alerts128'))
   }
  }
  function paint(){
@@ -186,6 +212,7 @@
  }
  const tray=node('aside',null,'tray93');tray.setAttribute('aria-live','polite');document.body.append(tray)
  function tick(){
+  if(!day)return
   const o=read()
   if(!Object.keys(o.games).length&&!o.players?.length)return
   if(navigator.locks)navigator.locks.request('cc-events93',{ifAvailable:true},l=>{if(l)fire()})
@@ -215,8 +242,9 @@
   trigger.onclick=()=>open(null)
   if(location.hash==='#player-alerts')open(null)
  }
- window.ccNotify93={open,paint}
+ window.ccNotify93={open,paint,openPlayer:(id,name)=>open(null,null,{id,name}),settings:read}
  for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,tick)
  window.addEventListener('storage',paint)
- setInterval(tick,15000);mount();tick()
+ if(day)setInterval(tick,15000)
+ mount();tick()
 })()

@@ -34,3 +34,5 @@ html body.cc-site #detail33 nav.jump44{flex-wrap:nowrap!important;justify-conten
 #detail33 .media97 a{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--cc-key);font-weight:700;overflow-wrap:anywhere}
 #detail33 .media97 a:hover{text-decoration:underline}
 @media(max-width:480px){#detail33 .stage97{padding:14px;gap:10px}.legend97{font-size:12px}.players97>div{flex-wrap:wrap;gap:4px}.players97 span{font-size:12px}}
+
+.stage97 .players97>a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;color:var(--cc-key);font-size:14px;font-weight:750;text-decoration:underline;text-underline-offset:3px}

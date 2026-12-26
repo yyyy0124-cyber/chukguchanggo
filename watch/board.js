@@ -151,6 +151,8 @@
     data.events[game.id].slice(1,3).includes(data.players[p.id]))
   if(marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
   if(info.notice)body.append(el('small','notice107',info.notice))
+  const review=api.reviewText(info)
+  if(review)body.append(el('small','review126',review))
   if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
   if(info.source){
    const proof=link(info.source,api.proof(info)+' ↗','tv-proof')
@@ -159,7 +161,7 @@
   }
   row.append(clock,body)
   if(info.target){
-   const go=link(info.target,info.id==='spotv'?'편성표 ↗':'플랫폼 열기 ↗','tv-go')
+   const go=link(info.target,api.actionLabel(info),'tv-go')
    go.setAttribute('aria-label',title+' · '+info.name+' 열기')
    row.append(go)
   }
@@ -191,15 +193,15 @@
    b.setAttribute('aria-pressed',String(status.value===key))
    b.textContent=title+' '+api.select(data,guide,{...f,type:key},now).length
   }
-  const n=type=>games.filter(g=>(g.info.withdrawn?'withdrawn':g.info.type)===type).length
-  get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 미확인 '+n('unknown')+(n('withdrawn')?' · 편성 취소 '+n('withdrawn'):'')
+  const n=type=>games.filter(g=>(g.info.withdrawn?'withdrawn':g.info.unlisted?'unlisted':g.info.type)===type).length
+  get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 확인 중 '+n('unknown')+(n('unlisted')?' · 미편성 '+n('unlisted'):'')+(n('withdrawn')?' · 편성 취소 '+n('withdrawn'):'')
   const list=document.createDocumentFragment()
   if(!games.length){
    const empty=el('div','tv-empty')
    if(isMine&&!f.clubs.size&&!f.leagues.length){
     empty.append(el('p','','관심 선수·구단·대회를 고르면 여기에 모아 볼 수 있어요.'),link('/?favorites=1','관심 설정 →','tv-go'))
    }else{
-    const note=f.type==='free'?'선택한 기간에 무료 시청이 확인된 경기가 없어요.':f.type==='changed'?'선택한 기간에 변경된 편성이 없어요.':'이 조건에 맞는 중계 일정이 없어요.'
+    const note=f.type==='paid'?'선택한 기간에 유료 시청이 확인된 경기가 없어요.':f.type==='free'?'선택한 기간에 무료 시청이 확인된 경기가 없어요.':f.type==='changed'?'선택한 기간에 변경된 편성이 없어요.':'이 조건에 맞는 중계 일정이 없어요.'
     empty.append(el('p','',note))
     if(view!=='week'&&(f.type||player))empty.append(action('이 조건으로 7일 보기',()=>change('week')))
     empty.append(action('7일 전체 보기',()=>reset('week')))

@@ -16,6 +16,10 @@
   const metrics=[['출전',apps],['선발',f.starts],...(f.pos==='GK'?[['무실점',f.shut],['실점',f.conceded]]:[['골',g],['도움',a]])]
   const bio=[{GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'}[f.pos],f.no?'등번호 '+f.no:'',f.height?f.height+'cm':'',({left:'왼발',right:'오른발',both:'양발'})[f.foot]].filter(Boolean)
   const next=!p.kr&&f.next&&Date.parse(f.next[0]+':00+09:00')>Date.now()&&digits(f.next[3])?'<h2>다음 경기</h2><a class="next36" href="https://www.fotmob.com/match/'+f.next[3]+'"><b>'+text(f.next[1])+' vs '+text(f.next[2])+'</b><small>'+text(f.next[0].replace('T',' '))+' 한국시간 · 경기 정보 ↗</small></a>':''
+  const competitions={'Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Major League Soccer':'MLS',
+   '2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Premier League 2':'프리미어리그 2',
+   Bundesliga:Number(f.team)===10011?'오스트리아 분데스리가':'분데스리가'}
+  const league=p.kr&&Object.hasOwn(competitions,p.league)?competitions[p.league]:p.league
   const games=p.kr&&p.form?.games?.slice(0,5)
   const recent=games?.length?games.map(game=>{
    const [x,y]=game.score.split(/[-–:]/).map(Number)
@@ -29,7 +33,7 @@
    const [x,y]=score,rate=Number(f.ratings[id])
    return '<div class="appearance36"><b data-result="'+(x>y?'W':x===y?'D':'L')+'">'+(x>y?'승':x===y?'무':'패')+'</b><span><strong>'+text(window.ccKo44?.(r)||r)+'</strong><small>'+text(date.slice(5).replace('-','.'))+' · '+text(min)+'분'+(goals?' · '+text(goals)+'골':'')+(assists?' · '+text(assists)+'도움':'')+'</small></span><b>'+score.map(text).join(' – ')+'</b><strong>'+(rate>0?rate.toFixed(1):'–')+'</strong></div>'
   }).join('')
-  host.innerHTML='<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+' · '+text(p.league)+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>'+(games?.length?'최근 '+games.length+'경기 · 소속팀 공식전':'최근 출전')+'</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
+  host.innerHTML='<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+(league?' · '+text(league):'')+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>'+(games?.length?'최근 '+games.length+'경기 · 소속팀 공식전':'최근 출전')+'</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
   if(p.kr){
    if(more){
     const section=document.createElement('section')
@@ -55,7 +59,7 @@
    a.href='/players/schedule/?player='+key
    a.textContent='일정·중계'
    const review=document.createElement('a')
-   review.href='/players/reviews/?player='+key;review.textContent='경기 리뷰'
+   review.href='/players/analysis/?player='+key;review.textContent='경기 분석'
    nav.append(a,review)
    const last=p.form?.games?.[0]
    if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last.date)){

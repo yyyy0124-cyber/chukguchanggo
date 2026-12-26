@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict')
 const tv=require('../pulse/broadcast.js'),rest=require('../watch/rest107.js')
 const {merge,serialize}=require('../_editorial/broadcast.cjs')
-const {schedule,importListings,sources}=require('../_editorial/broadcast107.cjs')
+const {schedule,importListings,sources,reviewWindow}=require('../_editorial/broadcast107.cjs')
 const now=tv.kick('2026-12-30T09:00'),t='2027-01-01T00:15',pair='킬마녹 vs 레인저스'
 const event=[t,'1','','cup','',pair,'/match/']
 const data={players:{a:'1',b:'2'},leagues:{},events:{k:event}}
@@ -74,4 +74,61 @@ test('Wake times cross years in Korea and calendar events skip past alarms',()=>
  assert.ok(ics.includes('DTSTART:20261231T144500Z'))
  assert.equal(rest.calendar('k',times,times.bed).match(/BEGIN:VEVENT/g).length,1)
  assert.equal(rest.plan(tv.kick(t),-1,60),null)
+})
+const hour=3600000, before=h=>tv.kick(t)-h*hour
+const full={spottable:['2026-12-01','2027-01-01'],tvn:['2026-12-31','2027-01-02']}
+test('A new KST window rechecks an unchanged listing despite the normal six-hour cooldown',()=>{
+ for(const [left,w] of [[25,undefined],[24,24],[6.1,24],[6,6],[1.1,6],[1,1],[0,undefined],[-1,undefined]]){
+  assert.equal(reviewWindow(t,before(left)),w)
+ }
+ let current=rules
+ for(const h of [24,6,1]){
+  current=importListings(data,current,read(),before(h),full)
+  const review=current.reviews.k
+  assert.equal(review.status,'matched')
+  assert.equal(review.window,h)
+  assert.equal(current.matches.k[4],review.checked)
+  assert.equal(tv.kick(review.checked),before(h))
+  assert.deepEqual(JSON.parse(serialize(current)),current)
+  assert.equal(importListings(data,current,read(),before(h)+60000,full),current)
+ }
+ assert.equal(importListings(data,current,[],before(0),full).reviews,undefined)
+})
+test('Missing, incomplete and out-of-range tables do not cancel or downgrade a broadcast',()=>{
+ const prev=importListings(data,rules,read(),before(24),full)
+ for(const [coverage,status] of [[{},'unavailable'],[{tvn:['2026-12-20','2026-12-28']},'unavailable'],
+   [{tvn:full.tvn},'partial'],[full,'not_found']]){
+  const next=importListings(data,prev,[],before(6),coverage)
+  assert.equal(next.reviews.k.status,status)
+  assert.equal(next.matches.k,prev.matches.k)
+  assert.equal(compile(next).type,'official')
+  assert.equal(importListings(data,next,[],before(5),coverage),next)
+ }
+ const absent=importListings(data,rules,[],before(24),full)
+ assert.equal(absent.matches.k[1],'guide')
+ assert.equal(absent.reviews.k.status,'not_found')
+ const moved={...data,events:{k:['2027-01-01T00:30',...event.slice(1)]}}
+ assert.equal(merge(moved,absent,[],before(1)).reviews,undefined)
+ const recovered=importListings(data,absent,read(),before(20),full)
+ assert.equal(recovered.reviews.k.status,'matched')
+ assert.equal(compile(recovered).type,'official')
+})
+test('Only provider-backed manual non-coverage is unlisted. Unrelated hits and duplicate fixtures stay unresolved',()=>{
+ const record=['k',t,'unlisted','spotv',sources.spottable,'2026-12-31T00:15',pair]
+ const prev=merge(data,rules,[record],before(6))
+ const next=importListings(data,prev,read(),before(1),full)
+ assert.equal(next.matches.k[1],'unlisted')
+ assert.throws(()=>merge(data,rules,[[...record.slice(0,4),'https://www.my-team-calendar.com/',...record.slice(5)]],before(6)))
+ const ambiguous=importListings({...data,events:{k:event,j:event.slice()}},rules,read(),before(24),full)
+ assert.equal(ambiguous.reviews.k.status,'partial')
+ assert.equal(ambiguous.matches.k[1],'guide')
+})
+test('Determine published dates from the full schedule, including non-live entries',()=>{
+ const coverage={}
+ const records=schedule('spottable',nuxt('simpleSchedules',[live,{...live,action:null,beginDate:'2026-12-23 09:00'}]),coverage)
+ assert.equal(records.length,1)
+ assert.deepEqual(coverage.spottable,['2026-12-23','2027-01-01'])
+ const empty={}
+ schedule('spottable',nuxt('simpleSchedules',[]),empty)
+ assert.deepEqual(empty,{})
 })
