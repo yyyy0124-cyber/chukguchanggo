@@ -46,6 +46,17 @@ with sync_playwright() as pw:
     assert (root/'assets/Changgo-extra132.woff2').stat().st_size<36000
     assert (root/'assets/Changgo-96.woff2').stat().st_size<560000
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
+    # A name outside the home subsets must not fetch the entire common font.
+    p.evaluate('''async()=>{
+        const probe=document.createElement('div')
+        probe.className='info144'
+        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span>'
+        document.querySelector('#ticker91').append(probe)
+        probe.getBoundingClientRect()
+        await document.fonts.ready
+        probe.remove()
+    }''')
+    assert not requests['/assets/Changgo-96.woff2']
     for i in [2,1]:
         p.click('#slide42 [aria-label="다음 기사"]' if i==2 else '#slide42 [aria-label="이전 기사"]')
         p.wait_for_function('i=>document.querySelectorAll("#lead42 .press a")[i-1].getAttribute("aria-hidden")==="false"',arg=i)
