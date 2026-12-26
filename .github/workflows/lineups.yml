@@ -163,7 +163,7 @@ jobs:
           deadline=$((SECONDS+20400))
           failures=0
           while (( SECONDS < deadline )); do
-            # One full pass per minute. The script also checks running games at +30s.
+            # One full pass per minute. Extra live reads at +15, +30 and +45 seconds.
             next=$((SECONDS+60))
             rc=0
             if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then

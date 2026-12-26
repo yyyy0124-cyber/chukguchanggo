@@ -14,6 +14,7 @@ from korean126 import localize
 SIDES = ('homeTeam','awayTeam')
 MAX_OPEN_READS=8
 MATCH_SECONDS=16
+LIVE_INTERVAL=15
 GAP_SECONDS=8
 _deadline=ContextVar('match_read_deadline',default=None)
 
@@ -768,7 +769,8 @@ def fetch(k,g,players,previous,now=None):
     url=g[4]
     # The plain page can still serve a predicted XI or an outdated final.
     if active_game(now,g) and ((previous or {}).get('state')!='post' or final_needs_check(g,previous)):
-        url=url.split('#')[0]+'?live='+str(int(now.timestamp()//60))+'#'+k
+        seconds=LIVE_INTERVAL if previous and playing_now(now,previous) else 60
+        url=url.split('#')[0]+'?live='+str(int(now.timestamp()//seconds))+'#'+k
     try:
         data=page(url,'m'+k)
     except Exception:
@@ -964,7 +966,7 @@ def retry_delay(now, game):
 
 def playing_now(now,row):
     # Only confirmed, running games qualify for the additional read.
-    return (row.get('state')=='in' and row.get('clock')!='HT' and
+    return (row.get('state')=='in' and row.get('t') and row.get('clock')!='HT' and
             not row.get('lastAttempt') and not row.get('clockDelayed') and
             0<=(now-moment(row['t'])).total_seconds()<=18000)
 
@@ -975,7 +977,7 @@ def midpoint_due(now,row):
     elapsed=60*age(now,row['collectedAt'])
     latency=(row.get('timing101') or {}).get('requestMs',0)
     seconds=max(0,min(latency/1000,4)) if isinstance(latency,(int,float)) else 0
-    return 25<=elapsed<300 and elapsed+seconds>=28
+    return LIVE_INTERVAL-4<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
 
 def refresh_due(now,game,row,limit=5,clubs=()):
     if not row:return True

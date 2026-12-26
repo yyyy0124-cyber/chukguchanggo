@@ -162,7 +162,7 @@ test('skip extra paths outside the live window, refresh the base and retain a fi
  assert.equal(b.read()[123].state,'post')
 })
 
-test('30s data-only branch handles consecutive samples in one minute, main slots cover downtime',async()=>{
+test('Data-only branch handles consecutive samples in one minute, main slots cover downtime',async()=>{
  const b=await browser()
  const at=start+30000
  b.batch=slot(at,{123:row(123,at,[0,0])})
@@ -190,32 +190,39 @@ test('before kickoff, rotation stays on the established main branch',async()=>{
  assert.ok(!b.requests.some(url=>url.includes('live-scores-147')))
 })
 
-test('check around the 30s sample only, stop immediately on success and keep the regular timer independent',async()=>{
+test('check around the 15s sample only, stop immediately on success and keep the regular timer independent',async()=>{
  const b=await browser()
- assert.equal(b.nextTimer(),start+30100)
+ assert.equal(b.nextTimer(),start+15100)
  b.next=slot(start,{123:row()})
  await b.wake()
- b.next=slot(start+31000,{123:row(123,start+30000,[1,0])})
+ b.next=slot(start+16000,{123:row(123,start+15000,[1,0])})
  await b.wake()
  const calls=b.requests.filter(burst)
  assert.equal(calls.length,2)
- assert.equal(calls[0].endsWith('/live148/'+String((start/1000+30)%600).padStart(3,'0')+'.json'),true)
+ assert.equal(calls[0].endsWith('/live148/'+String((start/1000+15)%600).padStart(3,'0')+'.json'),true)
  assert.notEqual(calls[0],calls[1])
  assert.equal(b.read()[123].score.join('-'),'1-0')
- assert.equal(b.nextTimer(),start+60100)
+ assert.equal(b.nextTimer(),start+30100)
  assert.equal(b.read()._meta.form.club,1)
  await b.advance(9000)
  assert.equal(b.read()[123].score.join('-'),'1-0')
  assert.ok(b.requests.some(path))
- b.next=slot(start+60000,{123:row(123,start+60000,[0,0])})
+ b.next=slot(start+30000,{123:row(123,start+30000,[0,0])})
  await b.wake()
  assert.equal(b.read()[123].score.join('-'),'0-0')
+ for(const offset of [45000,60000]){
+  assert.equal(b.nextTimer(),start+offset+100)
+  b.next=slot(start+offset,{123:row(123,start+offset,[0,0])})
+  await b.wake()
+  assert.equal(b.read()[123].collectedAt,iso(start+offset))
+ }
+ assert.equal(b.nextTimer(),start+75100)
 })
 test('extra lookups reject mismatched games, expire, and never wake while hidden or at half-time',async()=>{
  const b=await browser()
- b.next=slot(start+30000,{123:row(123,start+30000,[5,5],{b:'other'})})
+ b.next=slot(start+15000,{123:row(123,start+15000,[5,5],{b:'other'})})
  await b.wake()
- b.next=slot(start-20000,{123:row(123,start+30000,[8,0])})
+ b.next=slot(start-35000,{123:row(123,start+15000,[8,0])})
  await b.wake()
  b.next=null
  for(let i=0;i<7;i++)await b.wake()

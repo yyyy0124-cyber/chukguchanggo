@@ -606,7 +606,7 @@ function participants(g,personal=false){
  let a=games([p]),up=a.find(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>=now-24*3600000).pop()
  if(!window.ccLineups&&a.some(g=>g.t-now<=7200000&&g.t-now>=-86400000)&&!document.querySelector('script[src^="/pulse/lineups.js"]')){
   const script=document.createElement('script')
-  script.src='/pulse/lineups.js?v=148'
+  script.src='/pulse/lineups.js?v=149'
   script.onerror=()=>script.remove()
   document.head.append(script)
  }

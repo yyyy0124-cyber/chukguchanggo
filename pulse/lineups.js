@@ -251,16 +251,17 @@
   }
   return result
  }
- // One clock per page. Only look more often around the next 30s sample.
+ // One clock per page. Only look more often around the next 15s sample.
  // Use a new path per second so a pre-publication CDN hit cannot pin a
  // whole ten-second window. The regular feed and its fallback stay independent.
+ const collectionSeconds=15,probeWindowMs=(collectionSeconds+9)*1000
  let timer148,reading148=false,lastSecond148=-1
  function anchor148(){
   const times=[]
   for(const row of Object.values(records)){
    if(row?.state!=='in'||row.clock==='HT'||row.lastAttempt||row.clockDelayed)continue
    const t=Date.parse(row.collectedAt)
-   if(Number.isFinite(t)&&t<=Date.now()+1000&&Date.now()-t<39000)times.push(t)
+   if(Number.isFinite(t)&&t<=Date.now()+1000&&Date.now()-t<probeWindowMs)times.push(t)
   }
   // One delayed match must not prevent the others from moving forward.
   return times.sort((a,b)=>a-b)[Math.floor(times.length/2)]
@@ -271,16 +272,16 @@
   if(document.hidden||reading148)return
   const anchor=anchor148()
   if(!anchor)return
-  const next=Math.max(Math.floor(anchor/1000)+30,lastSecond148+1)
+  const next=Math.max(Math.floor(anchor/1000)+collectionSeconds,lastSecond148+1)
   const target=Math.max(next,Math.floor(Date.now()/1000))*1000+100
-  if(target>=anchor+39000)return
+  if(target>=anchor+probeWindowMs)return
   timer148=window.setTimeout(probe148,Math.max(0,target-Date.now()))
  }
  async function probe148(){
   timer148=null
   const started=Date.now(),second=Math.floor(started/1000),anchor=anchor148()
   if(document.hidden||reading148||!anchor)return
-  if(started-anchor<30000||second<=lastSecond148){schedule148();return}
+  if(started-anchor<collectionSeconds*1000||second<=lastSecond148){schedule148();return}
   lastSecond148=second
   reading148=true
   try{

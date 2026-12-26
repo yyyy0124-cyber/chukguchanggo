@@ -395,10 +395,13 @@ class MatchTests(unittest.TestCase):
         now=m.moment('2030-06-01T05:15')+m.timedelta(seconds=10)
         game=['2030-06-01T05:00','474525','9906','x138','',[]]
         row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='in',clock="15′",
-                 checked='2030-06-01T05:14+09:00',collectedAt='2030-06-01T05:14:41+09:00',
+                 checked='2030-06-01T05:14+09:00',collectedAt='2030-06-01T05:14:56+09:00',
                  timing101={'requestMs':1100})
         self.assertTrue(m.midpoint_due(now,row))
         self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=6),row))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=4),dict(row,timing101={'requestMs':5000})))
+        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=2),row))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=2),dict(row,timing101={'requestMs':250})))
         self.assertFalse(m.midpoint_due(now+m.timedelta(minutes=5),row))
         self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='invalid')))
         self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='2030-06-01T05:16:00+09:00')))
@@ -437,17 +440,20 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(load('05:00')[key]['score'],[0,0])
             base=m.moment('2030-06-01T05:00')
             self.assertEqual(m.run(base+m.timedelta(seconds=10),only={key},midpoint=True)[key]['score'],[0,0])
-            self.assertEqual(m.run(base+m.timedelta(seconds=30),only={key},midpoint=True)[key]['score'],[0,1])
-            self.assertEqual(get.call_count,2)
+            for step in (15,30,45):
+                refreshed=m.run(base+m.timedelta(seconds=step),only={key},midpoint=True)[key]
+                self.assertEqual(refreshed['score'],[0,1])
+                self.assertEqual(m.datetime.fromisoformat(refreshed['collectedAt']).second,step)
+            self.assertEqual(get.call_count,4)
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
-            self.assertEqual(get.call_count,5)
+            self.assertEqual(get.call_count,7)
             self.assertEqual(data[key]['finalChecked'],'2030-06-01T07:55+09:00')
             self.assertEqual(load('08:00')[key]['score'],[1,2])
-            self.assertEqual(get.call_count,5)
+            self.assertEqual(get.call_count,7)
             self.assertEqual(data[key]['finishedAt'],'2030-06-01T07:50+09:00')
             self.assertEqual(data['99988007002'],other)
             self.assertEqual(data['_meta'],meta)

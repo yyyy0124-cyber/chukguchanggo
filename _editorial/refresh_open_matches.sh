@@ -20,7 +20,7 @@ restore_outputs() {
 trap 'if (( $? != 0 )); then restore_outputs; fi' EXIT
 trap 'exit 143' TERM
 # The Actions worker pulls main every minute. Keep that outer interval so
-# currently running workers also adopt the extra read without a restart.
+# currently running workers also adopt the extra reads without a restart.
 verify_matches() {
   python3 -B _editorial/player_results.py
   node _editorial/profile133.cjs
@@ -64,21 +64,29 @@ fi
 
 if [[ "$mode" != playing ]]; then exit 0; fi
 
-# Refresh before the midpoint to honor any newer regular or standby update.
-# Skip an overrun instead of bunching two provider requests together.
-if (( SECONDS < start+28 )); then sleep "$((start+28-SECONDS))"; fi
-if (( SECONDS > start+35 )); then exit 0; fi
+# Keep each 15s deadline relative to the minute start. Fetch the current
+# main once before the extra reads, then carry forward the last verified
+# response for clock, score corrections, retries and half-time transitions.
+if (( SECONDS < start+13 )); then sleep "$((start+13-SECONDS))"; fi
 git fetch --no-tags --depth=1 origin main
 git checkout --detach FETCH_HEAD
 git diff --cached --quiet
 git diff --quiet HEAD -- "${outputs[@]}"
-if (( SECONDS < start+30 )); then sleep "$((start+30-SECONDS))"; fi
-if (( SECONDS > start+35 )); then exit 0; fi
-# The extra result must never be staged on main, including on timeout.
+# Only the regular pass stages files on main. Restore on success or failure.
 trap restore_outputs EXIT
 export GITHUB_STEP_SUMMARY=''
-python3 -B _editorial/match_window.py --midpoint
-if ! git diff --quiet -- pulse/lineups.json; then
-  verify_matches
-  publish_fast
-fi
+for offset in 15 30 45; do
+  due=$((start+offset))
+  if (( SECONDS < due )); then sleep "$((due-SECONDS))"; fi
+  # Never catch up by sending a burst of requests after a slow response.
+  if (( SECONDS > due+2 )); then continue; fi
+  before=$(git hash-object pulse/lineups.json)
+  python3 -B _editorial/match_window.py --midpoint
+  after=$(git hash-object pulse/lineups.json)
+  if [[ "$before" != "$after" ]]; then
+    verify_matches
+    publish_fast
+  fi
+  # No extra requests during a break, even if play stopped mid-loop.
+  if [[ "$(python3 -B _editorial/match_window.py --mode)" != playing ]]; then break; fi
+done
