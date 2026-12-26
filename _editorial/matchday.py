@@ -769,7 +769,7 @@ def fetch(k,g,players,previous,now=None):
     url=g[4]
     # The plain page can still serve a predicted XI or an outdated final.
     if active_game(now,g) and ((previous or {}).get('state')!='post' or final_needs_check(g,previous)):
-        seconds=LIVE_INTERVAL if previous and playing_now(now,previous) else 60
+        seconds=LIVE_INTERVAL if previous and (playing_now(now,previous) or awaiting_kickoff(now,previous)) else 60
         url=url.split('#')[0]+'?live='+str(int(now.timestamp()//seconds))+'#'+k
     try:
         data=page(url,'m'+k)
@@ -970,7 +970,16 @@ def playing_now(now,row):
             not row.get('lastAttempt') and not row.get('clockDelayed') and
             0<=(now-moment(row['t'])).total_seconds()<=18000)
 
+def awaiting_kickoff(now,row,*,arm=False):
+    # Arm the loop one minute early if the minute boundary falls just
+    # before kickoff. Only start additional provider reads at kickoff.
+    if row.get('state')!='pre' or not row.get('t') or row.get('lastAttempt') or row.get('clockDelayed'):
+        return False
+    elapsed=(now-moment(row['t'])).total_seconds()
+    return (-60 if arm else 0)<=elapsed<600
+
 def midpoint_due(now,row):
+    if awaiting_kickoff(now,row):return True
     if not playing_now(now,row) or not row.get('collectedAt'):return False
     # Schedule start-to-start. Older rows have second precision. Account
     # for request duration and runner jitter without immediate retries.

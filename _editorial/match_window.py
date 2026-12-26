@@ -1,7 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os,sys
-from matchday import playing_now, midpoint_due
+from matchday import playing_now, midpoint_due, awaiting_kickoff
 from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures, final_needs_check, calendar_gaps
 from tracking97 import KOREA
 
@@ -46,6 +46,9 @@ def live_pass(data,now):
     """Choose the fast publication mode independently of the schedule watchdog."""
     live=[r for k,r in data.items() if k.isdigit() and r.get('state')=='in']
     if any(playing_now(now,r) for r in live):return 'playing'
+    retry=data.get('_meta',{}).get('retry',{})
+    if any(k.isdigit() and k not in retry and awaiting_kickoff(now,r,arm=True) for k,r in data.items()):
+        return 'playing'
     return 'pause' if live else 'idle'
 
 def collect_midpoint(now,data):

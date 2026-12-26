@@ -490,6 +490,35 @@ class MatchTests(unittest.TestCase):
             w.collect_midpoint(now,data)
             collect.assert_called_once_with(now,only={'1','9'},midpoint=True)
 
+    def test_first_live_read_does_not_wait_for_the_next_full_minute(self):
+        import matchday as m, match_window as w
+        from unittest.mock import patch
+        key='99988007001'
+        game=['2030-06-01T05:00','474525','9906','x138','/matches/example#'+key,[]]
+        row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='pre',
+                 checked='2030-06-01T04:59+09:00',score=[])
+        at=lambda s:m.moment(game[0])+m.timedelta(seconds=s)
+        data={key:row}
+        self.assertEqual(w.live_pass(data,at(-61)),'idle')
+        self.assertEqual(w.live_pass(data,at(-15)),'playing')
+        self.assertFalse(m.midpoint_due(at(-1),row))
+        self.assertTrue(m.midpoint_due(at(0),row))
+        self.assertTrue(m.midpoint_due(at(599),row))
+        self.assertFalse(m.midpoint_due(at(600),row))
+        self.assertEqual(w.live_pass(data,at(600)),'idle')
+        self.assertFalse(m.midpoint_due(at(10),dict(row,lastAttempt=row['checked'])))
+        self.assertFalse(m.midpoint_due(at(10),dict(row,clockDelayed=True)))
+        with patch.object(w,'fixtures',return_value={key:game}),patch.object(w,'run') as collect:
+            w.collect_midpoint(at(-5),data)
+            w.collect_midpoint(at(5),{key:row,'_meta':{'retry':{key:row['checked']}}})
+            collect.assert_not_called()
+            w.collect_midpoint(at(15),data)
+            collect.assert_called_once_with(at(15),only={key},midpoint=True)
+        with patch.object(m,'page',return_value={}) as get,patch.object(m,'parse',return_value=None):
+            for tick in [10,20]:
+                m.fetch(key,game,{},row,at(tick))
+                self.assertIn('?live='+str(int(at(tick).timestamp()//10))+'#',get.call_args[0][0])
+
     def test_standby_updates_only_the_due_match_and_preserves_final(self):
         import matchday as m
         from tempfile import TemporaryDirectory
