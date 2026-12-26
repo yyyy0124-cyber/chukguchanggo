@@ -76,7 +76,7 @@
  }
  const refresh=button('refresh6','↻'),more=button('moreNews'),expand=button('unroll6','전체 보기')
  refresh.setAttribute('aria-label','속보 새로고침');refresh.title='속보 새로고침'
- const info=make('div','transferTime','확인 중')
+ const info=make('div','transferTime','')
  info.setAttribute('role','status')
  const box=make('ul','plist')
  box.id='transfer-news-list'
@@ -173,8 +173,8 @@
   const delayed=saved||!lastOK||now-lastOK>45*60000
   const clock=lastOK?root.ccData55.clock(lastOK):''
   panel.classList.toggle('delayed6',delayed)
-  info.textContent=busy?'확인 중':!lastOK?'수집 미확인':delayed?'저장본 '+clock:'수집 '+clock.slice(-5)
-  info.title=clock?'마지막 수집 '+clock+' 한국시간':'수집 시각 미확인'
+  info.hidden=busy||!delayed||!clock
+  info.textContent=info.hidden?'':clock+' 기준 · 최신 소식이 늦어지고 있어요.'
   const frag=document.createDocumentFragment()
   const shown=rows.slice(0,opened?limit:2)
   for(const n of shown){

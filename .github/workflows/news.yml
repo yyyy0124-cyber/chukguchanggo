@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, preflight/site]
-    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json', 'players/coverage.json', 'players/atlas/pool.json', 'pulse/state.js', 'pulse/cups.json']
+    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/youtube78.py', '_editorial/video140.cjs', 'insights/videos103.js', 'tests/video140.test.cjs', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json', 'players/coverage.json', 'players/atlas/pool.json', 'pulse/state.js', 'pulse/cups.json']
 permissions:
   contents: write
 jobs:
@@ -28,11 +28,14 @@ jobs:
             _editorial
             news
             players
+            insights
+            records
+            teams/data41/season47
             tests
           persist-credentials: ${{ github.ref == 'refs/heads/main' }}
       - name: Validate filtering and recovery
         run: |
-          node --test tests/news-filters.test.cjs tests/news-wire.test.cjs tests/operations55.test.cjs
+          node --test tests/news-filters.test.cjs tests/news-wire.test.cjs tests/operations55.test.cjs tests/video140.test.cjs
           python3 -B _editorial/news_wire_test.py
       - name: Collect and publish news snapshot only
         id: refresh
@@ -44,7 +47,7 @@ jobs:
                 "${{ github.event.head_commit.message == 'Request football news recovery' }}" == true ]]; then
             bash _editorial/publish_news.sh --watchdog
           elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" == "$(git rev-parse HEAD^)" ]] &&
-             git diff --quiet HEAD^ HEAD -- .github/workflows/news.yml _editorial/news_wire*.py _editorial/publish_news.sh news-filters.js; then
+             git diff --quiet HEAD^ HEAD -- .github/workflows/news.yml _editorial/news_wire*.py _editorial/publish_news.sh _editorial/youtube78.py _editorial/video140.cjs insights/videos103.js news-filters.js; then
             bash _editorial/publish_news.sh --if-due
           else
             bash _editorial/publish_news.sh
@@ -67,8 +70,11 @@ jobs:
             _editorial
             news
             players
+            insights
+            records
             pulse
             teams
+            watch
             tests
       - name: Recover overdue sources until scheduled collection resumes
         run: |
@@ -99,7 +105,8 @@ jobs:
               # The runner is already awake every five minutes. Only check
               # open, overdue fixtures, with a separate timeout and commit.
               if ! timeout 120 bash _editorial/refresh_open_matches.sh standby; then
-                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json || true
+                mapfile -t profiles < <(node _editorial/profile133.cjs --paths)
+                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json "${profiles[@]}" || true
                 echo '::warning::Match standby check missed. News collection continues.'
               fi
             fi

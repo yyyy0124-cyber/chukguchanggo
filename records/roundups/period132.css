@@ -17,3 +17,6 @@
  #book99 .list132 summary:after{grid-column:2;grid-row:1/span 2}
 }
 @media(max-width:430px){#book99 .counts132{grid-template-columns:1fr 1fr}}
+#book99 .column140{margin:20px 0 14px;padding:4px 0 0;border-top:1px solid var(--cc-line);max-width:66ch}
+#book99 .column140 h3{margin:14px 0 10px;font-size:clamp(19px,3vw,24px);line-height:1.45;text-wrap:pretty;word-break:keep-all}
+#book99 .column140 p{line-height:1.82;font-size:16px;margin:10px 0;color:var(--cc-fg);word-break:keep-all;overflow-wrap:anywhere}

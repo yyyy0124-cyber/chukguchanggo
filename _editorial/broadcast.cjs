@@ -1,6 +1,7 @@
 // Review queue: node _editorial/broadcast.cjs
 // Import vetted public sources: node _editorial/broadcast.cjs --apply < batch.json
-// [id,kickoff,type,provider,source,checked,orderedTitle,access?] in KST.
+// [id,kickoff,type,provider,source,checked,orderedTitle,access?,watchUrl?] in KST.
+// For an official watch URL with no confirmed access terms, supply null for access.
 // Only record free/paid when explicitly stated for this fixture. Absence is not withdrawal.
 'use strict'
 const tv=require('../pulse/broadcast.js')
@@ -26,19 +27,31 @@ function reviewWindow(t,now){
  return left>0?[1,6,24].find(h=>left<=h*hour):undefined
 }
 function merge(data,rules,batch,now){
- const updates=new Map(),changes={...rules.changes}
+ const updates=new Map(),changes={...rules.changes},streams={...rules.streams},bulletins={...rules.bulletins}
+ const touched=new Set()
  for(const [id,...row] of batch){
   assert(typeof id==='string'&&Object.hasOwn(data.events,id)&&!updates.has(id),'Invalid or repeated ID '+id)
+  const aliases=tv.fixtureIds(data,id)
+  assert(!touched.has(aliases[0]),'Repeated fixture '+id)
+  touched.add(aliases[0])
+  if(row.length===8){
+   const target=tv.streamTarget(row[2],row.pop())
+   assert(row[1]==='official'&&target,'Invalid watch URL '+id)
+   if(row[6]===null)row.pop()
+   streams[id]=[row[0],row[5],row[2],target.target]
+  }
   validate(row,now)
   assert(row[4].length===16&&matches(data.events[id],row)&&tv.kick(row[0])>now,'Outdated fixture '+id)
-  const old=rules.matches[id]
+  const oldId=aliases.filter(k=>rules.matches[k]?.[5]===row[5]).sort((a,b)=>
+   (rules.matches[b][4]||'').localeCompare(rules.matches[a][4]||''))[0]||id
+  const old=rules.matches[oldId]
   if(old&&old[5]===row[5]){
    assert(row[4]>=old[4],'Older check '+id)
    assert(row[1]!=='guide'||old[1]==='guide','Cannot downgrade official evidence '+id)
    if(old[1]!=='guide'||row[1]==='official'){
     if(tv.changed(old,row)){
      assert(row[4]>old[4],'Conflicting check '+id)
-     changes[id]=tv.transition(old,row,tv.airtime(rules,id,old))
+     changes[id]=tv.transition(old,row,tv.airtime(rules,oldId,old))
     }
    }
   }else{
@@ -52,6 +65,12 @@ function merge(data,rules,batch,now){
   else if(tv.kick(row[0])>now&&!matches(data.events[id],row))delete next.matches[id]
  }
  for(const id of Object.keys(changes))if(!next.matches[id])delete changes[id]
+ for(const id of Object.keys(streams))if(!tv.streamFor({streams},id,next.matches[id]))delete streams[id]
+ for(const id of Object.keys(bulletins))if(!tv.bulletinFor({bulletins},id,next.matches[id]))delete bulletins[id]
+ if(Object.keys(streams).length)next.streams=streams
+ else delete next.streams
+ if(Object.keys(bulletins).length)next.bulletins=bulletins
+ else delete next.bulletins
  if(Object.keys(changes).length)next.changes=changes
  else delete next.changes
  if(rules.reviews){
@@ -87,9 +106,11 @@ function serialize(rules){
  const comps=rules.competitions.map(x=>JSON.stringify(x)).join(',\n  ')
  const games=rows.map(([id,row])=>JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n  ')
  const airtimes=rules.airtimes?',\n "airtimes":'+JSON.stringify(rules.airtimes):''
+ const streams=rules.streams?',\n "streams":'+JSON.stringify(rules.streams):''
+ const bulletins=rules.bulletins?',\n "bulletins":'+JSON.stringify(rules.bulletins):''
  const changes=rules.changes?',\n "changes":'+JSON.stringify(rules.changes):''
  const reviews=rules.reviews?',\n "reviews":'+JSON.stringify(rules.reviews):''
- return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+airtimes+reviews+'\n}\n'
+ return '{"checked":'+JSON.stringify(rules.checked)+',\n "competitions":[\n  '+comps+'\n ],\n "matches":{\n  '+games+'\n }'+changes+airtimes+streams+bulletins+reviews+'\n}\n'
 }
 if(require.main===module){
  const file=require.resolve('../watch/listings.json'),rules=require(file)
@@ -104,6 +125,8 @@ if(require.main===module){
    process.exitCode=1
   }
  }
+ for(const id of Object.keys(next.streams||{}))assert(tv.streamFor(next,id,next.matches[id]),'Invalid watch URL '+id)
+ for(const id of Object.keys(next.bulletins||{}))assert(tv.bulletinFor(next,id,next.matches[id]),'Invalid bulletin '+id)
  const {counts,overseas,review}=queue(data,next,players,now)
  console.log({counts,overseas})
  for(const g of review)console.log(g.id,g.t,g.title,g.league,g.info.names.join('/'),g.info.type,g.info.checked||'-')

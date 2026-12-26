@@ -78,10 +78,12 @@ test('Countdown rolls over at kickoff without announcing a live result',()=>{
 test('Match evidence is bound to the ordered pair and its own KST check, independent of league checks',()=>{
  const key='5749790',d=make({[key]:event('2026-12-20T02:00')})
  const lookup=()=>api.compile(d,rules,[]).get(key)
- assert.equal(api.proof(lookup()),'SPOTV NOW · 12.16 10:35 확인')
+ assert.equal(api.proof(lookup()),'SPOTV NOW')
+ assert.equal(lookup().checked,'2026-12-16T10:35')
  d.events[key][5]='원정 vs 홈'
  assert.equal(lookup().type,'league')
- assert.equal(api.proof(lookup()),'SPOTV NOW · 12.16 확인')
+ assert.equal(api.proof(lookup()),'SPOTV NOW')
+ assert.equal(lookup().checked,'2026-12-16')
  for(const t of ['2026-02-29','2026-12-16T24:30','2026-12-16T23:65','2026-12-16T12:34Z',null])assert.equal(api.stamp(t),false)
 })
 test('A more recent matching source breaks ties but a guide cannot displace an official source',()=>{

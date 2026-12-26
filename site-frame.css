@@ -1,5 +1,5 @@
 /* Web wordmark (624 x 168). Keep the full warehouse and ball at the left. */
-img[src="/logo-clear.png"]{clip-path:polygon(0 0,100% 0,100% 83%,31% 83%,31% 100%,0 100%)}
+body.cc-detail #cc-head .logo img[src="/logo-clear.png"],img[src="/logo-clear.png"]{clip-path:polygon(0 0,100% 0,100% 83%,31% 83%,31% 100%,0 100%)}
 /* Shared frame. Keep the page width, navigation and typography stable across routes. */
 /* Keep article-wide nav, button and header rules out of the shared controls. */
 body.cc-detail :is([id=cc-head],[id=main-navigation],[id=sg-bottomnav]),
@@ -827,4 +827,15 @@ html body.cc-site.cc-sub main#hub39[data-mode]>.hero39 h1,html body.cc-site.cc-s
  /* A dedicated transparent text surface prevents LCD color fringes on
     Chromium renderers that flatten nested opacity into the white card. */
  :where(.krCard .krInfo){filter:opacity(1)}
+}
+/* The quick menu uses the same safe-area insets as the five primary tabs. */
+@media(max-width:760px){
+ html body.cc-site nav#sg-bottomnav.hasQuick138{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ html body.cc-site nav#sg-bottomnav button.quick138{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:0;min-height:62px;margin:0;padding:6px 0;border:0;background:none;color:#f8faf6;
+  font:620 12px/1.3 var(--cc-font);letter-spacing:-.035em;white-space:nowrap;cursor:pointer
+ }
+ html body.cc-site nav#sg-bottomnav button.quick138:focus-visible{outline:2px solid var(--cc-gold);outline-offset:-3px}
+ html body.cc-site #sg-home :is(#analysis21,#details42,#sg-newslinks-sec){scroll-margin-top:calc(80px + var(--safe68-top))}
 }

@@ -13,7 +13,7 @@
   club:['구단',/구단|선수단|맨유|토트넘|리버풀|아스널|뮌헨/,'구단 찾기','/teams/'],
   other:['기타',/.*/]
  }
- const features={live:'경기센터',match:'경기 상세',watch:'중계 안내',today:'오늘의 해외파',compare:'선수 비교',reviews:'해외파 리뷰',club:'구단 상세',story:'경기 해설',transfer:'이적시장'}
+ const features={live:'경기센터',match:'경기 상세',watch:'중계 안내',today:'오늘의 해외파',compare:'선수 비교',clubs:'구단 비교',reviews:'해외파 리뷰',club:'구단 상세',story:'경기 해설',transfer:'이적시장'}
  const engines={google:'Google',naver:'네이버',daum:'다음',bing:'Bing'}
  function track(name,params={}){
   try{
@@ -440,7 +440,7 @@ window.ccReturn66=(()=>{
           img.onload=()=>face.replaceChildren(img)
           img.src='/player-photos/'+file
         })
-      }else face.textContent=({record:'기록',match:'경기',story:'기사',tools:'도구',brief:'해설',club:'구단',player:'선수',page:'메뉴'})[item.kind]||'읽기'
+      }else face.textContent=({video:'영상',record:'기록',match:'경기',story:'기사',tools:'도구',brief:'해설',club:'구단',player:'선수',page:'메뉴'})[item.kind]||'읽기'
       return face
     }
     function history(){
@@ -473,21 +473,26 @@ window.ccReturn66=(()=>{
     const {topics,track}=window.ccInsights95
     let partial70=false,busy70=false,ready70=0,script70
     function extend(){
-      if(!input.value.trim()||!window.ccSearchIndex||busy70||Date.now()-ready70<300000)return
-      busy70=true;partial70=false
+      if(!input.value.trim()||!window.ccSearchIndex||busy70)return
+      const fresh=Date.now()-ready70<300000
+      if(fresh&&!window.ccFinder70?.needs?.(input.value))return
+      busy70=true
+      if(!fresh)partial70=false
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=130'
+        script70.src='/finder70.js?v=137'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
-      return module.then(()=>window.ccFinder70.load(window.ccSearchIndex)).then(n=>{
-        partial70=n>0
-        ready70=Date.now()
+      return module.then(()=>fresh?null:window.ccFinder70.load(window.ccSearchIndex)).then(n=>{
+        if(!fresh){partial70=n>0;ready70=Date.now()}
+        return window.ccFinder70.prepare?.(input.value)
       }).catch(()=>{partial70=true;ready70=Date.now();script70?.remove()}).finally(()=>{
         busy70=false;out.setAttribute('aria-busy','false')
         if(closed||out.hidden||!input.value.trim())return
+        // The query can change while loading a lineup or the video library.
+        if(window.ccFinder70?.needs?.(input.value))return extend()
         const active=document.activeElement
         const scope=out.querySelector('[data-scope][aria-pressed=true]')?.dataset.scope
         const count=out.querySelectorAll('.discovery-result').length,top=out.scrollTop
@@ -517,7 +522,7 @@ window.ccReturn66=(()=>{
         out.append(retry)
       }
     }
-    const groups={player:'선수',club:'구단',match:'경기',record:'기록',story:'기사',tools:'도구',page:'메뉴'}
+    const groups={video:'영상',player:'선수',club:'구단',match:'경기',record:'기록',story:'기사',tools:'도구',page:'메뉴'}
     function hiddenResults(){
       try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}
     }
@@ -633,7 +638,7 @@ window.ccReturn66=(()=>{
         const row=make('div','','discovery-result'),a=make('a'),copy=make('span','','finder-text30')
         a.href=item.url
         if(item.kind==='story'){a.target='_blank';a.rel='noopener noreferrer'}
-        const kind={record:'기록',player:'선수',club:'구단',match:'경기',story:'기사',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
+        const kind={video:'영상',record:'기록',player:'선수',club:'구단',match:'경기',story:'기사',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
         const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
         const group=item.detail?'':kind+' · '
         copy.append(make('small',group+(item.category||'축구창고')+(item.kind==='brief'?' · '+item.date.replaceAll('-','.'):'')),make('strong',shortTitle))
@@ -860,6 +865,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   rank:'M3 11h5v10H3ZM10 4h5v17h-5ZM17 14h4v7h-4Z',
   ball:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM12 7l5 4-2 5H9l-2-5ZM12 2v5m5 4 4-2m-6 7 3 4m-9-4-3 4m1-9-4-2',
   intl:'M2 12a10 10 0 1020 0 10 10 0 10-20 0ZM2 12h20M12 2q-10 10 0 20 10-10 0-20',
+  grid138:'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
   up63:'M5 4h14M12 20V8m-6 6 6-6 6 6',
   domestic:'M3 20V8l4-4h10l4 4v12H3ZM3 9h18M8 20v-6h8v6',
   national:'M5 21V4q3-3 7 0t8 0v10q-4 3-8 0t-7 0'
@@ -1012,6 +1018,63 @@ window.ccExtraPlayers40=async(raw=false)=>{
     star.title='관심 목록'
    }
   }
+  const quick=make('button',null,'quick138')
+  quick.type='button'
+  quick.setAttribute('aria-haspopup','dialog')
+  quick.setAttribute('aria-controls',box.id)
+  quick.append(icon('grid138',21),make('span','바로가기'))
+  if(bottom?.children.length===5){
+   bottom.append(quick)
+   bottom.classList.add('hasQuick138')
+  }
+  // Reuse the directory's native modal and keyboard fallback, including when
+  // the page is opened in an older embedded browser.
+  let trigger=more
+  const quickGrid=make('div',null,'groups65')
+  function quickLinks(){
+   const items=[
+    ['/watch/','오늘의 중계','live'],['/live/','실시간 경기','ball'],
+    ['/records/','기록실','book65'],['/videos/','영상 모음','live'],
+    ['/players/compare/','선수 비교','compare'],['/teams/compare/','구단 비교','teams'],
+    ['/records/roundups/','해외파 결산','rank'],['/players/season/','시즌 기록','book65'],
+    ['/my/','내 일정','matches'],['/?favorites=1','관심 목록','star']
+   ]
+   const links=make('div',null,'short42')
+   for(const [url,text,key] of items){
+    const a=make('a',text)
+    a.href=url
+    a.prepend(icon(key,18))
+    a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)dismiss()}
+    if(a.pathname===location.pathname&&(a.pathname!=='/'||location.search===a.search))a.setAttribute('aria-current','page')
+    links.append(a)
+   }
+   quickGrid.replaceChildren(links)
+   const home=document.querySelector('#sg-home:not([hidden])')
+   if(!home)return
+   const local=make('div',null,'short42')
+   for(const [id,text,key] of [['match-centre','경기·순위','matches'],['sg-newslinks-sec','축구 뉴스','news'],['analysis21','축구 가이드','book65'],['details42','해외파 기록','players']]){
+    const target=document.getElementById(id)
+    if(!target?.getClientRects().length)continue
+    const a=make('a',text)
+    a.href='#'+id
+    a.prepend(icon(key,18))
+    a.onclick=e=>{
+     e.preventDefault()
+     dismiss()
+     if(target.matches('details'))target.open=true
+     const focus=target.querySelector('summary')||target
+     if(!focus.hasAttribute('tabindex')&&!focus.matches('summary'))focus.tabIndex=-1
+     focus.focus({preventScroll:true})
+     target.scrollIntoView({block:'start',behavior:'instant'})
+    }
+    local.append(a)
+   }
+   if(local.childElementCount){
+    const section=make('div',null,'group65')
+    section.append(make('div','홈에서 이동','caption65'),local)
+    quickGrid.append(section)
+   }
+  }
   const native=typeof box.showModal==='function'&&typeof box.close==='function'
   const veil=native?null:make('div',null,'veil68')
   top.append(title,close);box.append(top,grid)
@@ -1024,7 +1087,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    box.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();dismiss()}
     if(e.key!=='Tab')return
-    const last=rows[rows.length-1]?.a
+    const last=[...box.querySelectorAll('a')].at(-1)
     if(e.shiftKey&&e.target===close){e.preventDefault();last?.focus()}
     else if(!e.shiftKey&&e.target===last){e.preventDefault();close.focus()}
    })
@@ -1034,9 +1097,14 @@ window.ccExtraPlayers40=async(raw=false)=>{
    veil.hidden=true
    box.removeAttribute('open')
    document.documentElement.classList.remove('menuOpen68')
-   more.focus({preventScroll:true})
+   trigger.focus({preventScroll:true})
   }
-  more.onclick=()=>{
+  function openMenu(button){
+   trigger=button
+   if(button===quick)quickLinks()
+   title.textContent=button===quick?'바로가기':'전체 메뉴'
+   box.setAttribute('aria-label',title.textContent)
+   box.replaceChildren(top,button===quick?quickGrid:grid)
    const here=new URL(location.href)
    const active=rows.find(({source})=>source?.getAttribute('aria-current')==='page')
    const exact=here.pathname==='/'?
@@ -1055,6 +1123,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    box.scrollTop=0;close.focus({preventScroll:true})
   }
+  quick.onclick=()=>openMenu(quick)
+  more.onclick=()=>openMenu(more)
   close.onclick=dismiss
   box.onclick=e=>{if(e.target===box)dismiss()}
  }
@@ -1147,7 +1217,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   const send=event=>track('cc57_'+event)
   function entry(){
     const path=location.pathname.replace(/index\.html$/,'')
-    const id=({'/live/':'live','/match/':'match','/watch/':'watch','/players/today/':'today','/players/compare/':'compare','/players/reviews/':'reviews','/transfer/':'transfer'})[path]||
+    const id=({'/live/':'live','/match/':'match','/watch/':'watch','/players/today/':'today','/players/compare/':'compare','/teams/compare/':'clubs','/players/reviews/':'reviews','/transfer/':'transfer'})[path]||
       (/^\/teams\/[\w-]+\/$/.test(path)?'club':/^\/news\/\d[\w-]+\/$/.test(path)?'story':null)
     if(id)track('cc95_view_'+id)
     if(!document.referrer||performance.getEntriesByType('navigation')[0]?.type!=='navigate')return
@@ -1337,7 +1407,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   try{
    if(window.ccKickoff||document.querySelector('script[src^="/pulse/remind.js"]'))return
    if(!Object.values(JSON.parse(localStorage.getItem('cc.matchAlerts.v1')||'{}')).some(x=>x?.kick))return
-   const s=document.createElement('script');s.src='/pulse/remind.js?v=128';document.head.append(s)
+   const s=document.createElement('script');s.src='/pulse/remind.js?v=133';document.head.append(s)
   }catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)
@@ -1348,7 +1418,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
 ;(()=>{
  function attach(){
   const path=location.pathname
-  if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=131').catch(()=>{})
+  if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=135').catch(()=>{})
   const core=()=>import('/insights/hub103.js?v=132')
   const home=document.querySelector('#my-home')
   if(home||path==='/briefing/'){
@@ -1403,7 +1473,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    if(!slot||slot.dataset.checked)return
    slot.dataset.checked='1'
-   const run=()=>core().then(()=>import('/insights/videos103.js?v=131')).catch(()=>{})
+   const run=()=>core().then(()=>import('/insights/videos103.js?v=140')).catch(()=>{})
    if(!window.IntersectionObserver){run();return}
    const observer=new IntersectionObserver(entries=>{
     if(entries.some(x=>x.isIntersecting)){observer.disconnect();run()}

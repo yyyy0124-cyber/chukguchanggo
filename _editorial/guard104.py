@@ -45,6 +45,8 @@ def check(group,load):
         old,new=load('news/wire.json')
         require(new['at']>=old['at'] and new['rows'] and new['sources'],'Stale or empty news')
     elif group=='records':
+        from routes135 import check as check_history
+        check_history(*load('records/archive135.json'))
         old,new=load('records/archive.json')
         require(new and old.keys()<=new.keys(),'Lost match records')
         index=json.loads(Path('records/lookup104.json').read_text(encoding='utf8'))

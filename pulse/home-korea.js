@@ -66,7 +66,7 @@
    const provider=saved?'저장된 일정':info?window.ccBroadcast.description(info):'중계 확인 중'
    const channel=brand?info.name:''
    const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
-   const note=info&&!saved?[info.notice,window.ccBroadcast.reviewText(info)].filter(Boolean).join(' · '):''
+   const note=!saved&&info?.notice||''
    picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]

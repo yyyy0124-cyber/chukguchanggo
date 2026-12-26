@@ -2,7 +2,7 @@
 Reconcile every completed league fixture against its season table first.
 Stay on the configured season until promoted teams have been reviewed.
 """
-import json,re,sys,subprocess,datetime as dt,concurrent.futures as cf,os
+import json,re,sys,subprocess,datetime as dt,concurrent.futures as cf,os,time
 from pathlib import Path
 UTC=dt.timezone.utc
 KST=dt.timezone(dt.timedelta(hours=9))
@@ -12,14 +12,21 @@ ROOT.mkdir(exist_ok=True)
 CODES={'eng.1':47,'esp.1':87,'ger.1':54,'ita.1':55,'fra.1':53,'kor.1':9080,'kor.2':9116}
 MAP={"9825":"arsenal","8669":"coventry","8667":"hull-city","10260":"man-utd","8668":"everton","9826":"crystal-palace","9902":"ipswich","8472":"sunderland","10203":"nottingham-forest","8463":"leeds","9937":"brentford","8586":"tottenham","10204":"brighton","10252":"aston-villa","8456":"man-city","8678":"bournemouth","10261":"newcastle","8650":"liverpool","9879":"fulham","8455":"chelsea","9866":"alaves","8305":"getafe","8302":"sevilla","8370":"rayo-vallecano","8696":"racing-santander","10205":"villarreal","8558":"espanyol","8581":"levante","9783":"deportivo","10268":"elche","9906":"atletico","9864":"malaga","8603":"real-betis","8560":"real-sociedad","8315":"athletic-club","10267":"valencia","9910":"celta-vigo","8633":"real-madrid","8634":"barcelona","8371":"osasuna","9823":"bayern-munich","10269":"stuttgart","8722":"koln","8226":"hoffenheim","8232":"elversberg","8178":"leverkusen","9905":"mainz-05","8460":"paderborn","178475":"leipzig","9788":"gladbach","8149":"union-berlin","9810":"frankfurt","9789":"dortmund","9790":"hamburg","8358":"freiburg","8697":"werder-bremen","8406":"augsburg","10189":"schalke-04","8636":"inter","6504":"monza","8600":"udinese","10171":"como","10233":"genoa","9875":"napoli","10167":"parma","8529":"cagliari","9891":"frosinone","9885":"juventus","7881":"venezia","9888":"lecce","8524":"atalanta","7943":"sassuolo","9804":"torino","8564":"ac-milan","9857":"bologna","8543":"lazio","8686":"roma","8535":"fiorentina","8592":"marseille","9848":"strasbourg","8588":"lens","8583":"auxerre","8682":"le-mans","8521":"brest","9831":"nice","8689":"lorient","9941":"toulouse","9748":"lyon","10242":"troyes","6379":"paris-fc","8121":"angers","8639":"lille","9746":"le-havre","9829":"monaco","9851":"rennes","9847":"psg","133895":"incheon","92630":"fc-seoul","133896":"ulsan","164734":"gangwon","133901":"gimcheon","109373":"pohang","46038":"jeonbuk","429441":"bucheon","133898":"jeju","245905":"gwangju","133900":"daejeon","429440":"anyang","187953":"gimhae","821875":"ansan","88517":"suwon-samsung","616212":"seoul-eland","833651":"cheongju","187951":"suwon-fc","133897":"daegu","739800":"hwaseong","1897657":"yongin","187960":"cheonan","133899":"gyeongnam","109377":"jeonnam","429442":"asan","739803":"paju","6092":"busan","6614":"seongnam","833649":"gimpo"}
 def compact(obj):return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
-def page(url,key):
+def page(url,key,*,deadline=None):
  cache=Path(os.getenv('CC_FIXTURES','__not_cached__'))/key
  def unpack(data):
   return json.loads(re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>',data,re.S)[1])['props']['pageProps']
  if cache.is_file():return unpack(cache.read_text())
  for prefix in ('','/en-GB'):
+  # Match reads share one monotonic deadline across all fallback URLs.
+  # Other importers (including the full seven-league refresh) keep their limit.
+  timeout='22'
+  if deadline is not None:
+   remaining=deadline-time.monotonic()
+   if remaining<0.2:raise TimeoutError('Match read deadline')
+   timeout=f'{min(4,remaining):.3f}'
   try:
-   data=subprocess.check_output(['curl','--compressed','--max-time','22','-fsSL','https://www.fotmob.com'+prefix+url]).decode()
+   data=subprocess.check_output(['curl','--compressed','--max-time',timeout,'-fsSL','https://www.fotmob.com'+prefix+url]).decode()
    value=unpack(data)
    if key.startswith('m') and key[1:].isdigit() and str(value['general']['matchId'])!=key[1:]:raise ValueError('Different fixture')
    if key.startswith('p') and key[1:].isdigit() and str(value['data']['id'])!=key[1:]:raise ValueError('Different player')

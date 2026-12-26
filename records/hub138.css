@@ -1,0 +1,20 @@
+@media(max-width:760px){
+ #book99.mobile138 header{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 15px;flex-wrap:wrap;font-size:0}
+ #book99.mobile138 header :is(small,p,a[href="#clubs104"]){display:none}
+ #book99.mobile138 header a{font-size:14px;margin-left:auto}
+ #book99.mobile138 header h1{font-size:clamp(20px,5.7vw,25px)}
+ #book99.mobile138 .tabs138{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--cc-bg);padding-block:10px;scroll-margin-top:4px}
+ #book99.mobile138 .tabs138 button{color:var(--cc-sub);background:var(--cc-card);font-size:15px;padding-inline:5px}
+ #book99.mobile138 .tabs138 [aria-selected=true]{background:var(--cc-mast);border-color:var(--cc-mast);color:white}
+ #book99.mobile138 section{margin-top:0;scroll-margin-top:68px}
+ #book99.mobile138 h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
+ #book99.mobile138 .count138{font-size:14px;color:var(--cc-sub);font-weight:600}
+ #book99.mobile138 input{width:100%;color:var(--cc-fg);background:var(--cc-bg);border:1px solid var(--cc-line);border-radius:10px;font:inherit;font-size:16px;padding:9px 11px;min-height:44px;margin-bottom:12px}
+ #book99.mobile138 .players99{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ #book99.mobile138 .entry99{min-width:0;gap:4px;padding:10px 2px;scroll-margin-top:65px}
+ #book99.mobile138 .entry99 b{font-size:18px}
+ #book99.mobile138 .entry99 span{min-width:0;overflow-wrap:anywhere}
+ #book99.mobile138 .more138{width:100%;margin-top:6px}
+ #book99.mobile138 .empty138{padding:15px 0;text-align:center}
+ #book99.mobile138 :focus-visible{outline:3px solid var(--cc-key);outline-offset:2px}
+}

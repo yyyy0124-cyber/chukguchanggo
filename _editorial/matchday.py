@@ -1,16 +1,33 @@
 """Collect the match centre and Korean players. Run from the repository root."""
 from decimal import Decimal, ROUND_HALF_UP
+from contextvars import ContextVar
 import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
 import json, math, os, re, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
-from update_leagues import CODES, KST, compact, page, stamp
+from update_leagues import CODES, KST, compact, page as source_page, stamp
 import tracking97
 import coverage101
 from korean126 import localize
 
 SIDES = ('homeTeam','awayTeam')
+MAX_OPEN_READS=8
+MATCH_SECONDS=16
+GAP_SECONDS=8
+_deadline=ContextVar('match_read_deadline',default=None)
+
+def page(url,key):
+    return source_page(url,key,deadline=_deadline.get())
+
+def bounded(deadline,call,*args):
+    # Covers rechecks and optional player profiles on this worker only.
+    token=_deadline.set(deadline)
+    try:
+        return call(*args)
+    finally:
+        _deadline.reset(token)
+
 def read(path):
     return json.loads(Path(path).read_text())
 
@@ -66,6 +83,14 @@ def goal_changes(before,after):
         else:changes.append((e[3],e))
     return [('득점 취소',e) for e in old]+changes
 
+def assists(row):
+    return {event_key(e):e[5] for e in row.get('verifiedGoals',row.get('events',[]))
+            if e[3] in GOALS and e[5]}
+
+def starters(row):
+    # The compact lineup stores shirt number and name. Ignore order and formation.
+    return [sorted(side[1]) for side in row['l']]
+
 def changes(before, after, at, retry=None):
     """Record observations, never infer a wall-clock goal time from a match minute."""
     log=list(before.get('observations',[]))
@@ -77,10 +102,17 @@ def changes(before, after, at, retry=None):
     if after.get('clockDelayed') and not before.get('clockDelayed'):add('시계 지연')
     elif before.get('clockDelayed') and not after.get('clockDelayed'):add('시계 복구')
     if after.get('l') and not before.get('l'):add('선발 확인')
+    elif after.get('l') and starters(before)!=starters(after):add('선발 정정')
     if after['state']=='in' and before.get('state')!='in':add('진행 확인',after.get('clock',''))
     updates=goal_changes(before,after)
+    prior_assists=assists(before)
     seen={event_key(e) for e in before.get('events',[])}
     for e in after.get('events',[]):
+        if e[3] in GOALS and after.get('complete'):
+            prior=prior_assists.get(event_key(e),'')
+            if prior!=e[5]:
+                detail=(prior+' → '+(e[5] or '취소')) if prior else e[5]
+                updates.append(('도움 정정' if prior else '도움',e[:4]+[detail,'']))
         if e[3] not in ('교체','퇴장','경고 누적 퇴장') or event_key(e) in seen:continue
         seen.add(event_key(e))
         updates.append((e[3],e))
@@ -91,7 +123,9 @@ def changes(before, after, at, retry=None):
         if kind in ('교체','퇴장','경고 누적 퇴장') and any(x[1:4]==[kind,minute,detail] for x in log):continue
         add(kind,minute,detail)
     if after['state']=='post' and before.get('state')!='post':add('종료 확인')
-    if after['state']=='post' and before.get('state')=='post' and not before.get('finalChecked') and not after.get('lastAttempt'):
+    if after['state']==before.get('state')=='post' and before.get('score')!=after.get('score'):
+        add('최종 점수 정정','',' → '.join('-'.join(map(str,r['score'])) for r in (before,after)))
+    if after['state']==before.get('state')=='post' and after.get('complete') and not before.get('finalChecked') and not after.get('lastAttempt'):
         add('최종 점수 재확인')
     return log[-40:]
 
@@ -199,12 +233,16 @@ def pending_fixtures(now,games,players,backup=False,blocked=()):
                 lookup.setdefault(tid,{})[t]=f
     return lookup
 
-def missing_fixtures(now,games,players,backup=False,blocked=()):
+def missing_fixtures(now,games,players,backup=False,blocked=(),source=None):
     lookup=pending_fixtures(now,games,players,backup,blocked)
     extra={}
+    if not lookup:return extra
+    # A slow club must not consume all of the backup window by itself.
+    with cf.ThreadPoolExecutor(4) as pool:
+        tasks={tid:pool.submit(source or page,'/teams/'+tid+'/fixtures','team'+tid) for tid in lookup}
     for tid,pending in lookup.items():
         try:
-            team=page('/teams/'+tid+'/fixtures','team'+tid)['fallback']['team-'+tid]
+            team=tasks[tid].result()['fallback']['team-'+tid]
             if str(team['details']['id'])!=tid:raise ValueError('Team mismatch')
             for t,f in pending.items():
                 match=club_match(tid,f,team['fixtures']['allFixtures']['fixtures'])
@@ -217,14 +255,17 @@ def missing_fixtures(now,games,players,backup=False,blocked=()):
     return extra
 
 def schedule_gaps(now,games,players,backup=False,blocked=()):
-    extra=missing_fixtures(now,games,players,backup,blocked)
+    deadline=time.monotonic()+GAP_SECONDS if backup else None
+    def read_team(url,key):
+        return bounded(deadline,page,url,key)
+    extra=missing_fixtures(now,games,players,backup,blocked,read_team)
     try:
         calendar=read('teams/data41/season47/calendar.json')
         clubs={p[1] for p in players.values()}|{tracking97.KOREA}
         current={**games,**extra}
         cases=coverage101.candidates(now,calendar,current,clubs,clubids,backup,blocked)
         if cases:
-            verified=coverage101.confirm(now,cases,page,clubs)
+            verified=coverage101.confirm(now,cases,read_team,clubs)
             extra.update(tracking97.reconcile(current,{},verified,set(blocked),clubids))
     except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
         print('::warning::시즌 대진표 교차 확인 실패',type(exc).__name__)
@@ -625,15 +666,37 @@ def retain_final_players(previous,rec):
         if not cur and p[5] in PLAYED:
             rec['stats'].append(old.copy())
 
+def schedule_score(game):
+    return list(map(int,re.findall(r'\d+',str(game[5]))[:2]))
+
+def final_needs_check(game,row):
+    score=schedule_score(game)
+    return (not row.get('finalChecked') or row.get('complete') is False
+            or len(score)==2 and row.get('score')!=score)
+
 def verify_reduction(k,g,players,previous,rec,now):
-    """Require an independent read before publishing a lower score, including at full time."""
-    if previous.get('state')!='in' or rec['state'] not in ('in','post'):return
-    if not any(n<p for n,p in zip(rec['score'],previous.get('score',[]))):return
+    """Confirm a lower score or a revision to an already published result."""
+    if previous.get('state') not in ('in','post') or rec['state'] not in ('in','post'):return
+    final=previous['state']=='post'
+    if final and previous.get('complete') and not rec['complete']:
+        raise ValueError('Incomplete repeat of a confirmed final')
+    correction=final and previous.get('score')!=rec['score']
+    if correction and schedule_score(g)!=rec['score']:
+        raise ValueError('Final score correction awaiting schedule confirmation')
+    # In a partial response an assist can vanish even when the goals add up.
+    # Keep it during play. At full time require the second read to agree.
+    old=assists(previous)
+    removed=[e for e in rec.get('events',[]) if e[3] in GOALS and not e[5] and event_key(e) in old]
+    if rec['state']=='in':
+        for e in removed:
+            if e[3]!='자책골':e[5]=old[event_key(e)]
+        removed=[]
+    if not (removed or correction or any(n<p for n,p in zip(rec['score'],previous.get('score',[])))):return
     url=g[4].split('#')[0]+'?review='+str(int(now.timestamp()))+'#'+k
     other=parse(k,g,page(url,'m'+k),players)
     if (not other or other['state']!=rec['state'] or other['score']!=rec['score']
             or not rec['complete'] or not other['complete']
-            or goal_changes(rec,other)):
+            or goal_changes(rec,other) or any(event_key(e) in assists(other) for e in removed)):
         raise ValueError('Score correction awaiting confirmation')
 
 def fetch(k,g,players,previous,now=None):
@@ -641,8 +704,8 @@ def fetch(k,g,players,previous,now=None):
         raise ValueError('Unexpected match URL')
     now=now or datetime.now(KST)
     url=g[4]
-    # The plain pre-match page can still serve predicted XIs after publication.
-    if -7200<=(now-moment(g[0])).total_seconds()<=18000 and (previous or {}).get('state')!='post':
+    # The plain page can still serve a predicted XI or an outdated final.
+    if active_game(now,g) and ((previous or {}).get('state')!='post' or final_needs_check(g,previous)):
         url=url.split('#')[0]+'?live='+str(int(now.timestamp()//60))+'#'+k
     try:
         data=page(url,'m'+k)
@@ -653,6 +716,8 @@ def fetch(k,g,players,previous,now=None):
     if not rec:
         if previous and previous.get('state')=='post':
             raise ValueError('Cannot withdraw a verified final result')
+        if previous and previous.get('state')=='in':
+            raise ValueError('Active fixture withdrawal awaiting schedule confirmation')
         return None
     if rec['state'] in ('pre','in'):
         rec=refresh_clock(k,g,players,previous or {},rec,now)
@@ -660,9 +725,7 @@ def fetch(k,g,players,previous,now=None):
         verify_reduction(k,g,players,previous,rec,now)
         if previous.get('state')=='post' and rec['state']!='post' or previous.get('state')=='in' and rec['state']=='pre':
             raise ValueError('Regressed match state')
-        if previous.get('state')=='post' and previous.get('score')!=rec['score']:
-            raise ValueError('Conflicting final score')
-        if previous.get('state')=='post' and previous.get('decision',{}).get('pens') and not rec.get('decision',{}).get('pens'):
+        if previous.get('state')=='post' and previous.get('score')==rec['score'] and previous.get('decision',{}).get('pens') and not rec.get('decision',{}).get('pens'):
             rec['decision']=previous['decision']
         if not rec.get('l') and any(verified_sides(previous)):
             before=verified_sides(previous)
@@ -675,12 +738,31 @@ def fetch(k,g,players,previous,now=None):
                 rec.update(xiUrl=previous['xiUrl'],xiChecked=previous.get('xiChecked'))
             prior={x[1]:x for x in previous.get('kr',[])}
             for x in rec['kr']:
-                if not current[x[0]] and before[x[0]] and x[1] in prior:
+                if sides is before and before[x[0]] and x[1] in prior:
                     prior_label=prior[x[1]][5]
                     if prior_label=='선발' or (x[5] in PENDING and prior_label not in ('벤치','명단 대기')):
                         x[5]=prior_label
                     elif x[5] in PENDING and prior_label=='벤치' and rec['state']!='post':x[5]='벤치'
                     elif x[5]=='출전' and prior_label in ('벤치','교체 출전'):x[5]='교체 출전'
+        if previous.get('state')==rec['state']=='in':
+            # Some refreshes contain cards but omit the substitution block and
+            # minutes. A player who came on cannot return to the unused bench.
+            subs={tuple(p[:2]) for p in previous.get('kr',[]) if p[5]=='교체 출전'}
+            facts=(data.get('content') or {}).get('matchFacts') or {}
+            for event in (facts.get('events') or {}).get('events') or []:
+                if event.get('type')!='Substitution' or type(event.get('isHome')) is not bool:continue
+                if not any(event.get(k) for k in ('cancelled','isCancelled','isOverturned')):continue
+                swap=event.get('swap') or []
+                if swap:subs.discard((int(not event['isHome']),str(swap[0].get('id'))))
+            for p in rec['kr']:
+                if tuple(p[:2]) in subs and p[5] in (*PENDING,'벤치','출전'):
+                    p[5]='교체 출전'
+        if not rec.get('complete') and previous.get('score')==rec['score'] and rec['state']=='in':
+            # A new card may arrive ahead of the existing goals timeline.
+            # Retain verified goals while keeping the feed marked incomplete.
+            goals=[e for e in previous.get('events',[]) if e[3] in GOALS]
+            if goals and not any(e[3] in GOALS for e in rec['events']):
+                rec['events']=sorted(rec['events']+goals,key=lambda e:e[:2])
         if previous.get('score')==rec['score'] and rec['state']!='pre':
             if previous.get('shots') and not rec.get('shots'):rec['shots']=previous['shots']
             for field in ('stats','events'):
@@ -691,7 +773,7 @@ def fetch(k,g,players,previous,now=None):
                     else:rec[field]=previous[field]
     if rec['state']=='post':
         if (previous or {}).get('highlight97'):rec['highlight97']=previous['highlight97']
-        elif (now-moment(g[0])).total_seconds()>=6600:
+        elif (now-moment(g[0])).total_seconds()>=6600 and (_deadline.get() is None or time.monotonic()+4<_deadline.get()):
             video=tracking97.official_video(data.get('content') or {},g[3])
             if video:rec['highlight97']=video
         retain_final_players(previous or {},rec)
@@ -770,9 +852,31 @@ def active_game(now, game):
 def focused(game,clubs):
     return bool(clubs and set(clubids(game)).intersection(clubs))
 
-def collection_order(now, due, clubs=()):
-    # Keep every active fixture ahead of historical repairs.
-    return sorted(due,key=lambda k: (not active_game(now,due[k]),not focused(due[k],clubs)))
+def collection_order(now,due,clubs=(),previous=None):
+    # Start live reads before pending XIs, finished matches and backfills.
+    def priority(k):
+        game=due[k]
+        row=(previous or {}).get(k,{})
+        if not active_game(now,game):phase=3
+        elif row.get('state')=='post':phase=2
+        elif row.get('state')=='in' or moment(game[0])<=now:phase=0
+        else:phase=1
+        return phase,not focused(game,clubs)
+    return sorted(due,key=priority)
+
+def read_match(k,g,players,previous,now,started):
+    requested=time.monotonic()
+    deadline=requested+MATCH_SECONDS if active_game(now,g) else None
+    for attempt in range(2):
+        try:
+            call_time=now+timedelta(seconds=(time.monotonic() if attempt else requested)-started)
+            data=bounded(deadline,fetch,k,g,players,previous,call_time)
+            finished=time.monotonic()
+            observed=now+timedelta(seconds=finished-started)
+            return data,observed.isoformat(timespec='seconds'),round((finished-requested)*1000),attempt
+        except Exception:
+            if attempt or (deadline and deadline-time.monotonic()<1.2):raise
+            time.sleep(1)
 
 def lineup_pending(now,game,row,clubs):
     # Only the tracked side matters. The other team may have published its XI first.
@@ -956,7 +1060,7 @@ def run(now=None,only=None,supplement=None):
         else:prev=None
         if only is not None and prev:
             if prev.get('state')=='post':
-                if prev.get('finalChecked') or age(now,prev.get('checked'))<5:continue
+                if not final_needs_check(g,prev) or age(now,prev.get('checked'))<5:continue
             elif not refresh_due(now,g,prev,clubs=clubs):continue
         # Large cup rounds need live coverage, not a burst of historical requests.
         if g[3].removeprefix('x') in DOMESTIC and not clubs.intersection(g[1:3]):
@@ -968,28 +1072,22 @@ def run(now=None,only=None,supplement=None):
             # Revisit a recent ambiguous appearance once, including records from the old validator.
             repair=not any(verified_sides(prev)) and not prev.get('xiRechecked') and any(
                 x[5] in ('출전','출전 미확인') for x in prev.get('kr',[]))
-            interval=5 if not prev.get('finalChecked') and delta<=300 else final_interval(prev,delta)
+            interval=5 if final_needs_check(g,prev) and delta<=300 else final_interval(prev,delta)
             if interval is None or (elapsed<interval and not repair):continue
         elif delta < -120 and elapsed<360:continue
         elif delta>300 and elapsed<120:continue
-        if k in retry and 0<=age(now,retry[k])<retry_delay(now,g):
+        wait=1 if lineup_pending(now,g,prev or {'state':'pre'},clubs) else retry_delay(now,g)
+        if k in retry and 0<=age(now,retry[k])<wait:
             fail[k]=retry[k];continue
         due[k]=g
-    def load(k,g):
-        requested=time.monotonic()
-        for attempt in range(2):
-            try:
-                data=fetch(k,g,active_players,result.get(k),now)
-                observed=now+timedelta(seconds=time.monotonic()-started)
-                return data,observed.isoformat(timespec='seconds'),round((time.monotonic()-requested)*1000)
-            except Exception:
-                if attempt:raise
-                time.sleep(1)
-    with cf.ThreadPoolExecutor(4) as pool:
-        tasks={k:pool.submit(load,k,due[k]) for k in collection_order(now,due,clubs)}
+    opened=sum(active_game(now,g) for g in due.values())
+    with cf.ThreadPoolExecutor(min(MAX_OPEN_READS,max(4,opened))) as pool:
+        tasks={k:pool.submit(read_match,k,due[k],active_players,result.get(k),now,started)
+               for k in collection_order(now,due,clubs,result)}
         for k,task in tasks.items():
             try:
-                r,observed,duration_ms=task.result()
+                r,observed,duration_ms,retried=task.result()
+                seen_at=datetime.fromisoformat(observed).isoformat(timespec='minutes')
                 if not r:
                     result.pop(k,None);continue
                 g=due[k];label(g,r)
@@ -1009,7 +1107,7 @@ def run(now=None,only=None,supplement=None):
                         for field in ('l','xiUrl','xiChecked'):r.pop(field,None)
                 if r.get('xiChecked'):r['at']=r['xiChecked']
                 elif verified_sides(previous)==verified_sides(r) and previous.get('at') and not previous.get('xiUrl'):r['at']=previous['at']
-                else:r['at']=at
+                else:r['at']=seen_at
                 if -120<=delta<0 and r['state']=='pre' and previous.get('checked') and all(previous.get(i)==v for i,v in r.items()) and 0<=age(now,previous['checked'])<5 and not lineup_pending(now,g,previous,clubs):
                     continue
                 # A later statistics refresh must not reset the spoiler window.
@@ -1018,9 +1116,9 @@ def run(now=None,only=None,supplement=None):
                     if previous.get('finishedAt'):
                         r['finishedAt']=previous['finishedAt']
                     elif previous.get('state')!='post' and 0<=delta<=300:
-                        r['finishedAt']=at
-                if r['state']=='post' and previous.get('state')=='post' and not r.get('lastAttempt'):
-                    r['finalChecked']=previous.get('finalChecked') or at
+                        r['finishedAt']=seen_at
+                if r['state']==previous.get('state')=='post' and r['complete'] and not r.get('lastAttempt'):
+                    r['finalChecked']=seen_at if final_needs_check(g,previous) else previous['finalChecked']
                 if not r['complete']:
                     r['verifiedGoals']=previous.get('verifiedGoals',[e for e in previous.get('events',[]) if e[3] in GOALS])
                 elif not r.get('lastAttempt'):
@@ -1031,9 +1129,9 @@ def run(now=None,only=None,supplement=None):
                 elif previous.get('timing101') and previous.get('collectedAt'):
                     r['timing101']=previous['timing101']
                     r['collectedAt']=previous['collectedAt']
-                history=changes(previous,r,observed,retry.get(k))
+                history=changes(previous,r,observed,retry.get(k) or (at if retried else None))
                 if history:r['observations']=history
-                result[k]=dict(r,checked=previous.get('checked',at) if r.get('lastAttempt') else at)
+                result[k]=dict(r,checked=previous.get('checked',seen_at) if r.get('lastAttempt') else seen_at)
             except Exception as exc:
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at
     # Preserve finished records outside the small rolling feed.

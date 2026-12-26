@@ -1,0 +1,129 @@
+body{margin:0}
+#compare139,#compare139 *{box-sizing:border-box;min-width:0}
+#compare139{width:min(1080px,100%);padding:0 24px 28px;margin:auto;letter-spacing:-.025em;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#compare139 [hidden]{display:none!important}
+#compare139 :is(a,button,select){text-decoration:none;color:inherit;cursor:pointer;touch-action:manipulation}
+#compare139 button,#compare139 select,#url139{border:1px solid var(--cc-line);background:var(--cc-card);font:650 14px/1.3 var(--cc-font);letter-spacing:-.03em;border-radius:10px;min-height:44px;padding:8px 14px}
+#compare139 button:disabled{opacity:.7;cursor:wait}
+#compare139 a:hover,#compare139 button:hover{color:var(--cc-key)}
+#compare139 :is(h1,h2,h3,p){margin:0}
+#compare139 h1{font-size:28px;line-height:1.2}
+#compare139 h2{font-size:21px}
+#compare139 h3{font-size:16px}
+.subnav139{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:680;padding:7px 0}
+.subnav139 a,.title139 a,.caption139 a,.form139 a{display:flex;align-items:center;min-height:44px}
+#compare139 .subnav139 a[aria-current]{color:var(--cc-key);box-shadow:inset 0 -3px}
+.choose139{background:var(--pitch117,var(--cc-mast));color:#fff;border-radius:15px;padding:14px 26px 26px}
+.title139,.caption139,.tools139,.status139,#warning139{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#compare139 .title139 a{font-size:14px;font-weight:650;color:#ffdd8d}
+.pair139{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);align-items:center;gap:28px}
+.pair139 label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 15px;grid-template-rows:auto 1fr;align-items:center}
+.crest139{display:grid;place-items:center;width:72px;height:72px;grid-row:1/3;background:#fff;border-radius:50%}
+#compare139 .crest139 .fixture-mark31{--slot:48px}
+.league139{color:#d6e8e2;font-size:13px;font-weight:540}
+#compare139 .pair139 select{width:100%;font-size:17px;font-weight:740;min-height:46px;background:#ffffff12;color:#fff;border:1px solid #ffffff60;padding:8px 10px;white-space:nowrap;text-overflow:ellipsis}
+#compare139 .pair139 select :is(optgroup,option){color:var(--cc-fg);background:var(--cc-card)}
+#compare139 .pair139 select:focus-visible{outline-color:#ffc331}
+#compare139 #swap{border:1px solid #ffffff52;color:#fff;background:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;margin:auto}
+#compare139 #swap:hover{color:#ffdb84;background:#ffffff19}
+.tools139{margin:16px 0;flex-wrap:wrap;row-gap:10px}
+.seg139,.save139{display:flex;gap:6px}
+#compare139 .seg139 button{padding-inline:20px}
+#compare139 button[aria-pressed=true],#compare139 #reveal{background:var(--cc-key);border-color:var(--cc-key);color:var(--cc-card)}
+#compare139 .save139 button{color:var(--cc-key)}
+#compare139 .save139 button:hover,#compare139 button[aria-pressed=false]:hover{background:var(--cc-soft)}
+#state139,#warning139,#url139{font-size:14px;color:var(--cc-sub);margin:10px 0}
+#state139:empty{margin:0}
+#url139{width:100%}
+.paper139{border-radius:14px;border:1px solid var(--cc-line);background:var(--cc-card);padding:20px 24px}
+#blind139 p{margin-block:6px 18px}
+#results139{display:grid;gap:16px;align-items:start;grid-template-columns:1.18fr 1fr}
+.side139{display:grid;gap:16px}
+.caption139{min-height:44px;margin-bottom:8px}
+.caption139 small,.caption139 a,#compare139 .note139{color:var(--cc-sub);font-size:13px}
+#compare139 .caption139 a{color:var(--cc-key);font-size:14px;font-weight:660}
+.caption139 small{text-align:right}
+#compare139 .note139{margin-top:12px;line-height:1.6}
+#compare139 .twins139{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#compare139 .team139{background:var(--cc-soft);border-radius:11px;padding:14px;display:grid;gap:3px}
+#compare139 .team139.right{background:#bf7a0914}
+#compare139 .team139:hover{box-shadow:inset 0 0 0 1px var(--cc-key)}
+.team139 strong{font-size:17px}
+.team139 small,.form139 small,.fixture139 small{color:var(--cc-sub);font-size:13px;font-weight:500}
+.team139 b{font-size:22px;letter-spacing:-.045em;margin-top:4px}
+.team139 .form139{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.form139 i{width:24px;height:24px;display:grid;place-items:center;font:650 12px var(--cc-font);border-radius:50%;background:#e2e6e4;color:#465f54}
+.form139 i.win{background:#006749;color:#fff}
+.form139 i.loss{background:#fee0d8;color:#97391f}
+.compare-row139{display:grid;grid-template-columns:1fr 105px 1fr;gap:3px;align-items:center;line-height:1.4;font-size:15px;font-weight:680;margin-top:17px}
+.compare-row139 b:last-of-type{text-align:right}
+.compare-row139 span{font-size:14px;color:var(--cc-sub);text-align:center;font-weight:580}
+.bar139{display:flex;gap:3px;height:6px;margin-top:5px}
+.bar139 i{flex:1;background:var(--cc-line);border-radius:3px;overflow:hidden}
+.bar139 em{display:block;height:100%;background:#078562;border-radius:3px}
+.bar139 i+i em{background:#e9a821}
+.bar139 i:first-child{transform:scaleX(-1)}
+#compare139 .score139{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:7px;text-align:center;padding:6px 0 12px}
+.score139 span{display:grid;color:var(--cc-sub);font-size:13px}
+.score139 b{color:var(--cc-fg);font-weight:780;font-size:24px}
+#compare139 .fixture139{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:center;min-height:52px;border-top:1px solid var(--cc-line);padding:7px 0;font-size:14px}
+.fixture139 strong{display:block;font-weight:620}
+.fixture139 b{text-align:center;font-size:16px}
+.fixture139 span:last-child{text-align:right}
+.fixture139 .won139{color:var(--cc-key);font-weight:780}
+#compare139 .next139{background:var(--cc-soft);display:flex;gap:7px;justify-content:space-between;align-items:center;min-height:56px;font-size:14px;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.next139 small{display:block;font-size:13px;color:var(--cc-key);font-weight:600;margin-bottom:3px}
+.next139 b{font-weight:700}
+#compare139 .more139{color:var(--cc-key);font-weight:620;padding-top:3px}
+.more139 summary{cursor:pointer;min-height:44px;line-height:44px;font-size:14px;text-align:center}
+.more139 .fixture139{color:var(--cc-fg)!important}
+#compare139 .recent139{margin-top:16px;padding-top:10px;border-top:1px solid var(--cc-line)}
+#compare139 .recent139 .fixture139{grid-template-columns:74px 26px minmax(0,1fr) 56px}
+.recent139 .fixture139 b{text-align:right}
+#compare139 .recent139 a span{font-size:13px;text-align:center;color:var(--cc-sub)}
+@media(max-width:890px){
+ #compare139{padding-inline:16px}
+ .pair139{gap:15px}
+ .paper139{padding:14px 16px}
+ .team139 b{font-size:18px}
+ .crest139{width:58px;height:58px}
+ #compare139 .crest139 .fixture-mark31{--slot:39px}
+}
+@media(max-width:760px){
+ #compare139{max-width:640px;padding-inline:12px}
+ #results139{grid-template-columns:1fr;gap:12px}
+ .side139{gap:12px}
+ .subnav139{font-size:14px;gap:20px;padding:4px 0}
+ .choose139{padding:6px 14px 15px}
+ #compare139 h1{font-size:22px}
+ #compare139 h2{font-size:18px}
+ .pair139{gap:7px;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);margin-top:4px}
+ #compare139 #swap{width:44px;height:44px}
+ .pair139 label{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;justify-items:center;gap:6px}
+ .crest139{grid-row:auto}
+ #compare139 .pair139 select{font-size:16px;padding:6px 2px;text-align:center;min-height:44px}
+ .tools139{margin:10px 0;gap:6px}
+ .seg139,.save139{width:100%}
+ #compare139 .tools139 button{flex:1;padding:6px 3px}
+ #compare139 .seg139 button:last-child{flex:1.55}
+ #compare139 .save139 button{border:0;background:none;min-height:44px}
+ .caption139{margin-bottom:6px;min-height:36px}
+ #compare139 .team139{padding:11px}
+ .team139 strong{font-size:16px}
+ .team139 b{font-size:19px}
+ .paper139{padding:10px 14px 16px}
+ .compare-row139{margin-top:15px}
+ .form139 i{width:22px;height:22px}
+}
+@media(max-width:374px){
+ .subnav139{gap:13px;font-size:13px}
+ #compare139 .pair139 select{font-size:14px}
+ .paper139{padding:9px 11px 14px}
+ #compare139 .team139{padding:9px 7px}
+ .form139 i{width:19px;height:20px}
+ .team139 .form139{gap:3px}
+ .team139 b{font-size:17px}
+ .team139 small,.league139,.caption139 small{font-size:12px}
+ #compare139 .fixture139{font-size:13px}
+}
+#report139{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}

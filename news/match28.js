@@ -87,6 +87,11 @@
    show('/players/compare/?left='+id+(other?'&right='+other[1]:'')+'&mode=90',other?a+' · '+other[0]+' 비교':a+' 90분당 기록 비교')
   }
   const current=data.find(x=>x.kind==='brief'&&x.url===location.pathname.replace(/index\.html$/,''))
+  if(current?.kickoff&&/^\d+$/.test(current.matchId))load('/records/rematches140.json').then(data=>{
+   const next=data?.older?.[current.matchId]
+   if(next?.[0]===current.kickoff&&/^\d+$/.test(next[1])&&Date.parse(next[2]+':00+09:00')>Date.now())
+    show('/match/?fixture='+next[1],'다음 맞대결 · '+next[2].slice(0,10).replaceAll('-','.'))
+  }).catch(()=>{})
   for(const id of current?.teamIds||[]){
    const club=links.get(id)
    if(club){

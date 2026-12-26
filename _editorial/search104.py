@@ -29,6 +29,20 @@ def search_profile(report,career):
             break
     return dict(season=season,recent=recent)
 
+def month_totals(games):
+    # Keep a transfer or a season break in the same month as separate links.
+    groups=defaultdict(list)
+    for g in games:
+        groups[g['date'][:7],g['team']+'@'+g['season'],g['club']].append(g)
+    for (month,period,club),rows in sorted(groups.items(),reverse=True):
+        played=[r['stats'] for r in rows if r['status'] in ('선발','교체','출전')]
+        def total(field):
+            if all(type(s.get(field))==int for s in played):
+                return sum(s[field] for s in played)
+        ratings=[s['rating'] for s in played if s.get('rating')]
+        yield [month,period,club,len(played),total('minutes'),total('goals'),total('assists'),
+               round(sum(ratings)/len(ratings),2) if ratings else None]
+
 def meeting_summary(rows,first,mid=None):
     # Scores follow the home / away order. Win counts follow the sorted pair.
     games=sorted(rows.items(),reverse=True)[:10]
@@ -50,6 +64,11 @@ def build(current,archive,careers):
     routes={}
     reports={p['id']:p for p in read('records/reports127.json')['players']}
     answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
+    answers['months']={p['id']:list(month_totals(p['games'])) for p in read('records/archive135.json')['players']}
+    # Only index published periods linked from the current roundup directory.
+    directory=Path('records/roundups/index.html')
+    periods=re.findall(r'href="/records/roundups/(week|month)/([0-9-]+)/"',directory.read_text('utf8')) if directory.exists() else []
+    answers['roundups']={kind:sorted({date for k,date in periods if k==kind},reverse=True) for kind in ('week','month')}
     def emit(path,title,desc,body,indexable=True):
         if page(path,title,desc,body,indexable=indexable):changed.add(path)
     def schedule(s):return '/records/schedule/'+s+'/'
@@ -95,6 +114,18 @@ def build(current,archive,careers):
     stored='records/duels104.json'
     past=defaultdict(dict,read(stored) if Path(stored).exists() else {})
     wanted=set(past)
+    # Season imports use the same numeric IDs and KST dates as the live calendar.
+    # Only include pairs for which both club identities are still registered.
+    historic=set()
+    if Path('records/history139.json').exists():
+        for seasons139 in read('records/history139.json').values():
+            for season in seasons139:
+                for stamp,x,y,score,mid in season['games']:
+                    a,b=teams.get(str(x)),teams.get(str(y))
+                    if not a or not b or a==b or not re.fullmatch(r'\d{1,2}-\d{1,2}',score):continue
+                    history(past,a,b,stamp[:10],True,list(map(int,score.split('-'))))
+                    historic.add(pair(a,b))
+    wanted.update(historic)
     source={}
     match_teams={}
     details={}
@@ -112,6 +143,7 @@ def build(current,archive,careers):
     dates=defaultdict(list)
     future=defaultdict(list)
     fixtures={}
+    league_results={}
     calendar=read('teams/data41/season47/calendar.json')
     for code,season in calendar.items():
         for t,x,y,score,mid in season['games']:
@@ -149,7 +181,10 @@ def build(current,archive,careers):
         if t<=now and not result(points):continue
         if t>now and points:continue
         if key:
-            if points:history(past,a,b,t[:10],True,points)
+            if points:
+                history(past,a,b,t[:10],True,points)
+                if mid.isdigit() and code in calendar and t>league_results.get(key,('',))[0]:
+                    league_results[key]=(t,mid)
             else:future[key].append((t,mid,names[a]+' vs '+names[b]))
         for s in (a,b):
             if s:dates[s].append((t,mid,key,label,feed['leagues'].get(code,code),points))
@@ -167,10 +202,40 @@ def build(current,archive,careers):
     for k in sorted(set(all_pairs)|set(details)):
         if past.get(k):
             answers['meetings'][k]=meeting_summary(past[k],k.split('--')[0],None if k in all_pairs else details[k][1])
+    # A single verified result need not have its own duel page. Point at the
+    # actual completed fixture, not a future leg or an empty H2H panel.
+    answers['recentPairs']={k:meeting_summary(past[k],k.split('--')[0],mid)
+                            for k,(t,mid) in sorted(league_results.items())
+                            if k not in answers['meetings'] and past.get(k) and max(past[k])==t[:10]}
     def fixture(mid):
         if mid in archive:return '/records/matches/'+mid+'/'
         if not mid.isdigit() or (mid in feed['events'] and feed['events'][mid][3] not in calendar):return h(feed['events'][mid][6])
         return '/match/?fixture='+mid
+    # Follow a prior report or match record to the return fixture. Use the
+    # exact two club IDs and both kickoff stamps, never a name or date alone.
+    stories={}
+    for item in read('discovery-index.json'):
+        mid=str(item.get('matchId',''))
+        if item.get('kind')!='brief' or item.get('type') in ('preview','weekly'):continue
+        if mid in fixtures and fixtures[mid][0]==item.get('kickoff') and re.fullmatch(r'/news/[\da-z-]+/',item.get('url','')):
+            stories[mid]=item['url']
+    older={}
+    returns={}
+    for mid,(t,x,y,code,points) in fixtures.items():
+        if not mid.isdigit() or not result(points) or t>now or code not in calendar:continue
+        if x not in teams or y not in teams:continue
+        k=pair(teams[x],teams[y])
+        back=next(((kick,other) for kick,other,_ in sorted(future[k]) if other.isdigit() and other in fixtures and fixtures[other][3] in calendar),None)
+        if not back:continue
+        kick,other=back
+        has_page=mid in archive and archive[mid][0]==t
+        if not has_page and mid not in stories:continue
+        older[mid]=[t,other,kick]
+        rank=(mid in stories,t)
+        if other not in returns or rank>returns[other][0]:
+            link=stories.get(mid) or '/records/matches/'+mid+'/'
+            returns[other]=(rank,[kick,t,link,k])
+    write('records/rematches140.json',compact({'older':older,'current':{k:v[1] for k,v in returns.items()}})+'\n')
     rivals=defaultdict(list)
     for k,matches in all_pairs.items():
         a,b=k.split('--')
@@ -179,6 +244,7 @@ def build(current,archive,careers):
         answers['duels'][k]=games[0]
         body=head('맞대결 기록',title,'확인된 최근 '+str(len(games))+'경기 · 승부차기 제외')
         for t,mid,label in sorted(future[k])[:1]:body+=card(fixture(mid),label,t.replace('T',' ')+' 한국시간 · 경기 일정')
+        body+=card('/teams/compare/?left='+a+'&amp;right='+b,'두 구단 성적 비교','이번 시즌 홈·원정 기록과 지난 맞대결')
         body+=duel_section(games,a,names[a])
         lines=''
         for d,(home,x,y) in games:

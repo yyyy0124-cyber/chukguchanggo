@@ -24,13 +24,13 @@ gtag('config','G-TKC505GRGB');
 <meta name="theme-color" content="#0b1918">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "오늘의 축구 중계 | 국내 방송사와 새벽 경기 일정 · 축구창고", "description": "오늘과 내일 새벽 축구 중계를 한국시간으로 확인하세요. 해외파와 주요 리그·컵대회 경기를 플랫폼별로 찾고 공식 편성표에서 확인할 수 있어요.", "url": "https://chukguchanggo.com/watch/", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "url": "https://chukguchanggo.com/", "name": "축구창고"}}</script>
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/watch/board.css?v=74">
+<link rel="stylesheet" href="/watch/board.css?v=136">
 <script defer src="/teams/roster30.js?v=33"></script>
 <script defer src="/pulse/state.js?v=34"></script><script defer src="/pulse/sync.js?v=34"></script>
 <script defer src="/pulse/health56.js?v=56"></script><script defer src="/pulse/lineups.js?v=67j1"></script>
-<script defer src="/pulse/day.js?v=126"></script><script defer src="/pulse/live.js?v=74"></script>
-<link rel="stylesheet" href="/watch/match.css?v=126"><script defer src="/pulse/remind.js?v=128"></script><script defer src="/pulse/broadcast.js?v=126"></script><script defer src="/watch/match.js?v=126"></script>
-<script defer src="/watch/board.js?v=126"></script>
+<script defer src="/pulse/day.js?v=134"></script><script defer src="/pulse/live.js?v=134"></script>
+<link rel="stylesheet" href="/watch/match.css?v=136"><script defer src="/pulse/remind.js?v=133"></script><script defer src="/pulse/broadcast.js?v=136"></script><script defer src="/watch/match.js?v=136"></script>
+<script defer src="/watch/board.js?v=136"></script>
 <link rel="stylesheet" href="/watch/guide107.css?v=126"><script defer src="/watch/rest107.js?v=107"></script></head><body class="cc-site cc-sub">
 <a class="skip55" href="#tv">본문으로 건너뛰기</a><header id="cc-head"><div class="topbar">
   <a href="/" class="logo" aria-label="축구창고 홈"><img src="/logo-clear.png" width="624" height="168" alt="축구창고"></a>
@@ -55,7 +55,7 @@ gtag('config','G-TKC505GRGB');
 <section class="tv-controls" aria-label="중계 조건">
 <div class="tv-tabs" role="group" aria-label="기간"><button data-time="today" aria-pressed="true">오늘</button><button data-time="night" aria-pressed="false">밤·새벽</button><button data-time="week" aria-pressed="false">7일</button><label>날짜<input type="date" id="tv-picker" aria-label="경기 날짜 선택"></label></div>
 <div class="tv-fields"><select id="tv-provider" aria-label="중계 플랫폼"><option value="">모든 플랫폼</option></select>
-<select id="tv-status" aria-label="편성 상태"><option value="">모든 상태</option><option value="official">중계 확정</option><option value="free">무료 중계</option><option value="paid">유료 중계</option><option value="unlisted">미편성</option><option value="changed">편성 변경</option><option value="withdrawn">중계 편성 취소</option><option value="guide">중계 예상</option><option value="league">대회 중계사</option><option value="unknown">확인 중</option></select>
+<select id="tv-status" aria-label="편성 상태"><option value="">모든 상태</option><option value="official">중계 확정</option><option value="free">무료 중계</option><option value="paid">유료 중계</option><option value="feeUnknown">요금 미확인</option><option value="direct">경기별 시청 링크</option><option value="pending">해외파 중계 미확정</option><option value="unlisted">미편성</option><option value="changed">편성 변경</option><option value="withdrawn">중계 편성 취소</option><option value="guide">중계 예상</option><option value="league">대회 중계사</option><option value="unknown">확인 중</option></select>
 <button type="button" id="tv-mine" aria-pressed="false">☆ 관심 경기</button></div>
 <div class="quick107"><select id="tv-player" aria-label="선수별 중계 일정"><option value="">모든 선수</option></select>
 <button type="button" id="tv-free" aria-pressed="false">무료 중계</button>
@@ -63,14 +63,11 @@ gtag('config','G-TKC505GRGB');
 <div id="tv-lead"></div></section>
 <section aria-label="중계 경기 목록"><div class="tv-caption"><h2 id="tv-when">오늘</h2><button type="button" id="tv-reset">초기화</button></div>
 <p role="status" id="tv-count">일정을 불러오고 있어요.</p><div id="tv-warn"></div><div id="tv-results"></div></section>
-<details class="tv-info"><summary>중계 정보는 어떻게 확인하나요?</summary>
-<p>방송사가 해당 경기를 무료로 안내한 경우에만 ‘무료’로 표시해요. 요금 표시가 없으면 무료 여부를 확인하지 못한 경기예요.</p>
-<p>기존 공식 편성과 비교해 시간이나 중계사, 이용 조건이 달라지면 ‘편성 변경’으로 표시해요. ‘중계 편성 취소’는 경기 자체는 예정대로 열릴 수 있다는 뜻이에요.</p>
-<p>한국시간으로 자정부터 하루를 계산해요. 밤·새벽은 저녁 6시부터 다음 날 오전 10시 전까지예요. 오전 10시 전에는 어제 저녁부터 이어진 일정을 보여줘요.</p>
-<p>‘중계 확정’은 공식 경기별 편성을 확인한 경우예요. ‘중계 예상’은 외부 편성 안내를 참고했고, ‘대회 중계사’는 해당 경기의 개별 편성을 확인하기 전이에요. ‘미편성’은 해당 방송사가 직접 안내한 경우에만 표시해요. 편성표에서 찾지 못한 경기는 계속 확인해요.</p>
-<p>출처 옆은 해당 자료를 마지막으로 확인한 한국시간이에요. 날짜만 파악된 경우에는 날짜만 표시해요. 대회 중계사에 표시된 날짜는 중계권 자료를 확인한 날이에요.</p>
-<p>방송사 사정으로 편성이 바뀔 수 있어요. 플랫폼에서 최종 시간과 이용권을 확인하세요. 선수 이름은 소속팀 기준이며 실제 출전 여부와 다를 수 있어요.</p>
-<p>무료·유료는 공식 편성표에서 시청 조건을 확인한 경기만 표시해요. 편성 변경에는 중계 확정과 방송 시간·채널 변경이 포함돼요.</p>
+<details class="tv-info"><summary>중계 표시 안내</summary>
+<p>‘확정’은 방송사가 공지한 경기, ‘예상’은 아직 공식 편성이 나오지 않은 경기입니다. ‘대회 중계사’만 표시된 경기는 개별 중계가 정해지지 않았습니다.</p>
+<p>‘공식 중계 열기’는 해당 경기로, ‘실시간 채널’은 현재 방송으로 연결됩니다. 요금이 표시되지 않으면 시청 전 중계사에서 이용권을 확인하세요.</p>
+<p>편성이 취소돼도 경기는 열릴 수 있습니다. 선수 이름은 소속팀 기준입니다.</p>
+<p>‘밤·새벽’은 한국시간 오후 6시부터 다음 날 오전 10시 전까지입니다.</p>
 <a href="/contact.html">편성 오류 제보 →</a></details>
 <noscript>경기별 중계를 확인하려면 자바스크립트를 켜세요.</noscript>
 </main><footer><a href="/">축구창고</a><a href="/about.html#editing">편집 기준</a><a href="/contact.html">기록 정정 요청</a><a href="/privacy.html">개인정보처리방침</a></footer></body></html>

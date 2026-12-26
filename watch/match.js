@@ -27,7 +27,7 @@
   const {t,league,info}=game,title=tv.title(game.title)
   const date=t.replace('T',' ')+' 한국시간',label=tv.description(info)
   const url=new URL(game.url,'https://chukguchanggo.com').href
-  const text=title+'\n'+league+' · '+date+'\n'+label
+  const text=[title,info.matchup,league+' · '+date,label].filter(Boolean).join('\n')
   const dialog=node('dialog',null,'broadcast-share')
   dialog.setAttribute('aria-label','경기 공유 미리보기')
   dialog.dataset.match=game.id
@@ -36,6 +36,7 @@
   dialog.onclose=close
   top.append(node('strong','경기 공유'),button('닫기',()=>dialog.close?dialog.close():close()))
   const [home,away]=title.split(' vs ')
+  if(info.matchup)card.append(node('span',info.matchup))
   card.append(node('small',league+'  ·  축구창고'),node('b',title),node('strong',date),node('span',label))
   const field=node('input');field.readOnly=true;field.value=url
   field.setAttribute('aria-label','경기 링크')
@@ -69,7 +70,8 @@
   document.querySelectorAll('[data-alert-for]').forEach(b=>paintAlert(b,state[b.dataset.alertFor]))
  }
  function paintWatch(b){
-  const on=Object.hasOwn(tv.subscriptions(),b.dataset.watchFor)
+  const saved=tv.subscriptions()
+  const on=(b.dataset.watchIds||b.dataset.watchFor).split(' ').some(id=>Object.hasOwn(saved,id))
   b.setAttribute('aria-pressed',String(on))
   b.textContent=on?'편성 알림 해제':'편성 알림'
   b.setAttribute('aria-label',b.dataset.pair+' '+b.textContent)
@@ -105,9 +107,10 @@
     const ok=tv.toggleWatch(game)
     syncWatch()
     msg.textContent=!ok?'이 브라우저에 저장할 수 없어요.':watch.getAttribute('aria-pressed')==='true'?
-     '홈, 경기센터, 중계표나 경기 상세를 열어 두면 편성 확정·변경·취소를 알려드려요.':'편성 알림을 껐어요.'
+     '이 화면을 열어 두면 편성 소식을 알려드려요.':'편성 알림을 껐어요.'
    })
    watch.dataset.watchFor=game.id;watch.dataset.pair=title
+   if(game.info.ids)watch.dataset.watchIds=game.info.ids.join(' ')
    paintWatch(watch);row.append(watch)
   }
   const send=button('공유',()=>share(game,send))
@@ -156,10 +159,11 @@
    }
    box.append(top)
    if(!warning&&info.notice)note(info.notice)
-   if(!warning&&tv.reviewText(info))note(tv.reviewText(info))
+   if(!warning&&info.type==='official'&&!info.access)note('요금 미확인')
+   if(!warning&&info.channel)note('실시간 채널에서는 중계 시작 전까지 다른 프로그램이 나올 수 있어요.')
    if(!warning&&info.airtime&&info.airtime!==t)note('방송 시작 '+info.airtime.slice(5).replace('T',' '))
    const refs=node('div',null,'broadcast-row')
-   if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.source))
+   if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.bulletin||info.source))
    refs.append(link('이날의 중계 →','/watch/?date='+t.slice(0,10)))
    if(!warning){
     if(info.type==='league')note('대회 중계사로, 이 경기의 편성은 아직 확인되지 않았어요.')

@@ -832,7 +832,44 @@ window.ccMatchHealth=(()=>{
  const painted96=new Map()
  let visibleSince96=Date.now(),epoch96=0
  document.addEventListener('visibilitychange',()=>{visibleSince96=Date.now();epoch96++})
+ // Local browser timing only. This measures the first painted card or match header
+ // carrying a new snapshot. It cannot date an on-field event or an offscreen panel.
+ const rendered134=new Map()
+ let measures134=0
+ function eventPaint134(element,key,row){
+  if(!row.observations?.length||row.fastSource||row.scheduled||row.lastAttempt||document.hidden||
+     typeof requestAnimationFrame!=='function'||typeof window.performance?.measure!=='function')return
+  const epoch=epoch96,now=Date.now()
+  const pending=row.observations.filter(item=>{
+   if(!Array.isArray(item)||!item[1])return false
+   const at=Date.parse(item[0])
+   return at>=visibleSince96&&at<=now&&!rendered134.has(JSON.stringify([key,...item.slice(0,4)]))
+  })
+  if(!pending.length)return
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!element.isConnected||epoch!==epoch96||document.hidden)return
+   const bounds=element.getBoundingClientRect()
+   if(!bounds.width||!bounds.height||bounds.top>=innerHeight||bounds.bottom<=0||bounds.left>=innerWidth||bounds.right<=0)return
+   const current=api.records()[key]?.observations
+   if(!Array.isArray(current))return
+   const seen=Date.now(),end=performance.now()
+   for(const item of pending){
+    const token=JSON.stringify([key,...item.slice(0,4)])
+    if(rendered134.has(token)||!current.some(e=>Array.isArray(e)&&JSON.stringify([key,...e.slice(0,4)])===token))continue
+    const delay=seen-Date.parse(item[0])
+    if(delay<0||delay>end+1000)continue
+    try{
+     if(rendered134.size>=480)rendered134.delete(rendered134.keys().next().value)
+     if(measures134>=240){performance.clearMeasures('cc-match-update');measures134=0}
+     performance.measure('cc-match-update',{start:Math.max(0,end-delay),end,
+      detail:{id:key,kind:item[1],collected:item[0],painted:seen,delayMs:delay}})
+     rendered134.set(token,seen);measures134++
+    }catch{} // Older browsers may only support mark names.
+   }
+  }))
+ }
  function delivery96(element,key,row){
+  eventPaint134(element,key,row)
   if(!row.collectedAt||row.fastSource||row.scheduled||row.lastAttempt||row.clockDelayed||
      document.hidden||!['in','post'].includes(row.state)||typeof requestAnimationFrame!=='function')return
   const at=Date.parse(row.collectedAt),epoch=epoch96
@@ -1081,7 +1118,7 @@ window.ccMatchHealth=(()=>{
   return a
  }
  function feed(place,sets,labels){
-  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),penalties(r),r.kr,r.checked,r.scheduled,r.cupUrl])))
+  const key=JSON.stringify(sets.map(list=>list.map(([k,r])=>[k,r.t,r.state,status(r),score(r),penalties(r),r.kr,r.checked,r.scheduled,r.cupUrl,r.observations?.at(-1)])))
   if(place._key===key)return
   place._key=key
   const active=place.querySelector('[aria-pressed=true]')
@@ -1250,7 +1287,7 @@ window.ccMatchHealth=(()=>{
   const iso=date.toISOString().slice(0,10)
   const games=entries.filter(([,r])=>r.t.startsWith(iso))
   const best=spotlight(games)
-  const signature=JSON.stringify([iso,best,games.map(([k,r])=>[k,r.names,r.league,r.t,status(r),score(r),penalties(r),r.kr,r.scheduled,live(r)||waiting(r)?stamp(r):null,r.complete,r.events?.length,r.shots?.length,r.l?.[0]?.[0]])])
+  const signature=JSON.stringify([iso,best,games.map(([k,r])=>[k,r.names,r.league,r.t,status(r),score(r),penalties(r),r.kr,r.scheduled,live(r)||waiting(r)?stamp(r):null,r.complete,r.events?.length,r.shots?.length,r.l?.[0]?.[0],r.observations?.at(-1)])])
   if(!selected&&region.dataset.date===iso&&region._signature===signature)return
   const remembered=selected||(region.dataset.date===iso?region.dataset.pick:'')
   const match=games.find(([id])=>String(id)===remembered)||games.find(([id])=>id===best)||games.find(([,r])=>live(r))||
@@ -1398,7 +1435,7 @@ window.ccMatchHealth=(()=>{
    }
    const matchRail=$('#matchrail42')
    if(matchRail)matchRail.classList.toggle('duplicate129',!picks.length)
-   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+penalties(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')).join()+'-'+on.length+'-'+pinned.length
+   const signature=picks.map(([k,r])=>k+r.t+status(r)+score(r)+penalties(r)+r.kr.join()+stamp(r)+(r.cupUrl||'')+JSON.stringify(r.observations?.at(-1))).join()+'-'+on.length+'-'+pinned.length
    if(signature!==top._key){
     top._key=signature
     const heading=node('div','head38'),go=node('a','jump38',upcoming?'일정 보기 ›':'실시간 경기 ›')
@@ -1573,7 +1610,7 @@ window.ccMatchHealth=(()=>{
    const provider=saved?'저장된 일정':info?window.ccBroadcast.description(info):'중계 확인 중'
    const channel=brand?info.name:''
    const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
-   const note=info&&!saved?[info.notice,window.ccBroadcast.reviewText(info)].filter(Boolean).join(' · '):''
+   const note=!saved&&info?.notice||''
    picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]
@@ -2009,14 +2046,17 @@ window.ccMatchHealth=(()=>{
   try{return JSON.parse(localStorage.getItem(alertKey)||'{}')||{}}catch{return {}}
  }
  function notify(k,v){
-  const a=alerts(),sub=a[k]
-  if(!sub)return
+  const reminders=window.ccKickoff,a=reminders?.read()||alerts()
+  const game=games[k],t=game?.[0]
+  const id=reminders?.find?.(k,{t,names:v.names,a:game?.[1],b:game?.[2]},a)||k,sub=a[id]
+  if(!sub||sub.suspended||t&&sub.kick&&sub.kick!==kst(t))return
   const text=[]
   if(v.state!=='post'&&v.lineup&&!sub.lineup){sub.lineup=true;text.push('선발 명단 발표')}
   if(v.state==='in'&&!sub.start){sub.start=true;text.push('경기 시작')}
   if(v.state==='post'&&!sub.done){sub.done=true;text.push(window.ccSpoiler?.protects(k) || (!window.ccSpoiler && document.documentElement.hasAttribute('data-sp-wait'))?'경기 종료':'경기 종료 '+v.score)}
   if(!text.length)return
-  try{localStorage.setItem(alertKey,JSON.stringify(a))}catch{return}
+  if(reminders){if(!reminders.write(a))return}
+  else try{localStorage.setItem(alertKey,JSON.stringify(a))}catch{return}
   const item=document.createElement('a')
   item.href='/match/?game='+k;item.className='toast34';item.setAttribute('role','status');item.textContent=sub.title+' · '+text.join(' · ')
   document.body.append(item);setTimeout(()=>item.remove(),13000)

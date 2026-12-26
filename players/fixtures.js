@@ -16,6 +16,7 @@ function matchReview(game) {
  <div class="mr-links">${link(game.source,'경기 기록')}${summary&&report.source!==game.source&&report.source!==profile?link(report.source,'요약 출처'):''}${link(profile,'풋몹 기록')}</div></section>`
  return {played,rating,html}
 }
+if(typeof module==='object'&&module.exports){module.exports={matchReview};return}
 window.ccMatchReview=matchReview
 let scheduleTV
 function fixtureTools(){

@@ -33,15 +33,22 @@
   }
   return set
  }
+ const calendar=typeof module!=='undefined'&&module.exports?require('./broadcast.js'):window.ccBroadcast
  function collect(data,fav){
   const subscribed=new Set(Object.keys(data.teams).filter(k=>fav.clubs.includes(data.teams[k][1])))
   for(const p of fav.players)if(data.players[p])subscribed.add(data.players[p])
-  const rows=[]
-  for(const [id,[t,a,b,code,state,title,url]] of Object.entries(data.events)){
+  const rows=[],seen=new Set()
+  for(const [key,[t,a,b,code,state,title,url]] of Object.entries(data.events)){
    const personal=subscribed.has(a)||subscribed.has(b)
    if(!personal&&!fav.comps.includes(code))continue
    const ms=t.length===16?Date.parse(t+':00+09:00'):NaN
-   rows.push({id,t,date:t.slice(0,10),ms,a,b,personal,state,title,url,code,league:data.leagues[code]||code})
+   const ids=calendar?.fixtureIds?.(data,key)||[key],id=ids[0]
+   if(seen.has(id))continue
+   seen.add(id)
+   const [,,away]=data.events[id]
+   const teams=[...new Set(ids.flatMap(k=>data.events[k]?.slice(1,3)||[]).filter(Boolean))]
+   rows.push({id,ids,t,date:t.slice(0,10),ms,a:teams[0]||a,b:away||teams[1]||b,personal:teams.some(k=>subscribed.has(k)),state,title,
+    url:data.events[id][6]||url,code,league:data.leagues[code]||code})
   }
   return {subscribed,rows:rows.sort((a,b)=>a.t.localeCompare(b.t))}
  }
@@ -123,7 +130,7 @@
  }
  function item(row){
   const box=el('article','cal-match'),clock=el('strong','cal-time',row.t.slice(11)||'미정'),info=el('div')
-  const status=flag(row.state)|| (changes.some(h=>h[0]===row.id)?'변경':'')
+  const status=flag(row.state)|| (changes.some(h=>row.ids.includes(h[0]))?'변경':'')
   const title=tv?.title(row.title)||row.title,a=link(title,row.url)
   info.append(el('small','',row.league))
   if(row.state&&row.state!=='tbd')info.append(el('b','',title))
@@ -248,7 +255,7 @@
    broadcasts=new Map()
    data=next;window.ccRest107?.check(data);alarms.apply(data);alarms.tick()
    rows=result.rows;mine=result.subscribed
-   const ids=new Set(rows.map(x=>x.id))
+   const ids=new Set(rows.flatMap(x=>x.ids))
    changes=data.history.filter(h=>ids.has(h[0])).reverse()
    conflicts=overlaps(rows)
    if(!initialized){

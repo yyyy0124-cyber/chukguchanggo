@@ -5,9 +5,69 @@
  const kst=t=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t)?Date.parse(t+':00+09:00'):NaN
  const offset=n=>[10,30,60].includes(Number(n))?Number(n):60
  const due=(a,now)=>!!a&&a.kick>now&&a.kick-now<=offset(a.lead)*60000&&a.sent!==a.kick&&!a.suspended&&!a.start&&!a.done
- if(typeof module!=='undefined'&&module.exports){module.exports={due,offset,kst};return}
+ // Resolve aliases only with a verified pair. Equal kickoff times alone are common.
+ function groups(feed,stored,guide,records={}){
+  const ids=new Map()
+  if(!guide?.fixtureIds||!feed?.events)return ids
+  for(const k of Object.keys(stored)){
+   if(ids.has(k))continue
+   let list=guide.fixtureIds(feed,k,records?.[k])
+   // On the calendar and ordinary pages no lineups feed is loaded. A legacy
+   // numerical reminder may still match exactly one verified player fixture.
+   const old=stored[k]
+   if(!records?.[k]&&!feed.events[k]&&/^\d+$/.test(k)&&old?.title&&Number.isFinite(old.kick)){
+    const hits=new Set()
+    for(const [eventId,row] of Object.entries(feed.events)){
+     if(!row[4]&&old.title===row[5]&&kst(row[0])===old.kick)hits.add(guide.fixtureIds(feed,eventId)[0])
+    }
+    if(hits.size===1){
+     const [id]=hits,verified=guide.fixtureIds(feed,id)
+     if(verified.length>1&&verified.every(x=>!/^\d+$/.test(x)))list=[...verified,k]
+    }
+   }
+   if(list.length>1)for(const alias of list)ids.set(alias,list[0])
+  }
+  return ids
+ }
+ function compact(stored,aliases){
+  const out=Object.create(null)
+  // Preserve the reminder already sent and never elevate an opt-out.
+  for(const [key,v] of Object.entries(stored)){
+   if(!v||typeof v!=='object'||!Number.isFinite(v.kick)){out[key]=v;continue}
+   const id=aliases.get(key)||key
+   const old=out[id]
+   if(!old||old.kick!==v.kick){
+    if(!old||id===key)out[id]={...v}
+    continue
+   }
+   const winner=offset(v.lead)>offset(old.lead)?v:old
+   const entry={...winner,os:!!(v.os&&old.os)}
+   if(v.sent===v.kick||old.sent===v.kick)entry.sent=v.kick
+   for(const flag of ['lineup','start','done'])if(old[flag]||v[flag])entry[flag]=true
+   out[id]=entry
+  }
+  return out
+ }
+ function lookup(stored,id,r,feed,guide){
+  const keys=feed&&guide?.fixtureIds?guide.fixtureIds(feed,id,r):[id]
+  const stamp=r?.t?kst(r.t):null
+  for(const key of new Set([id,...keys])){
+   const value=stored[key]
+   if(value&&(!stamp||!value.kick||value.kick===stamp))return key
+  }
+  // Before the calendar arrives a saved reminder may already own this kickoff.
+  if(!stamp||r?.names?.length!==2)return
+  const pair=s=>String(s||'').normalize('NFKC').replace(/\s/g,'').toLowerCase()
+  const title=pair(r.names.join(' vs '))
+  const candidates=Object.keys(stored).filter(k=>stored[k]?.kick===stamp&&pair(stored[k].title)===title)
+  if(candidates.length===1)return candidates[0]
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={due,offset,kst,groups,compact,lookup};return}
  if(window.ccKickoff)return
- const read=()=>{try{const a=JSON.parse(localStorage.getItem(key));if(a&&typeof a==='object'&&!Array.isArray(a))return a}catch{}return {}}
+ const raw=()=>{try{const a=JSON.parse(localStorage.getItem(key));if(a&&typeof a==='object'&&!Array.isArray(a))return a}catch{}return {}}
+ const aliases=a=>groups(feed,a,window.ccBroadcast,window.ccLineups?.records?.())
+ const read=()=>{const a=raw();return compact(a,aliases(a))}
+ const find=(id,r,a=read())=>lookup(a,id,r,feed,window.ccBroadcast)
  const write=a=>{try{localStorage.setItem(key,JSON.stringify(a));document.dispatchEvent(new Event('cc-kickoffs128'));return true}catch{return false}}
  const lead=()=>{try{return offset(localStorage.getItem('cc.leadMinutes'))}catch{return 60}}
  function choose(n){try{localStorage.setItem('cc.leadMinutes',offset(n))}catch{}}
@@ -36,8 +96,8 @@
   feed=data;loaded=Date.now()
  }
  function fire(){
-  const a=read(),now=Date.now(),messages=[]
-  let changed=false
+  const prior=raw(),a=compact(prior,aliases(prior)),now=Date.now(),messages=[]
+  let changed=JSON.stringify(prior)!==JSON.stringify(a)
   for(const [id,v] of Object.entries(a)){
    if(!v||!Number.isFinite(v.kick))continue
    const row=feed?.events?.[id]
@@ -45,7 +105,7 @@
     const suspended=!!row[4]||!Number.isFinite(kst(row[0]))
     if(!!v.suspended!==suspended){v.suspended=suspended;changed=true}
     if(!suspended&&kst(row[0])!==v.kick){
-     v.kick=kst(row[0]);v.url=row[6];v.title=row[5];delete v.start;delete v.done;delete v.sent;changed=true
+     v.kick=kst(row[0]);v.url=row[6];v.title=row[5];delete v.start;delete v.done;delete v.sent;delete v.lineup;changed=true
     }
    }
    if(due(v,now)){
@@ -66,12 +126,17 @@
     }catch{}
     loaded=Date.now()
    }
+   if(!window.ccBroadcast&&Object.keys(raw()).some(id=>/^p[a-z0-9]+$/.test(id))){
+    try{await import('/pulse/broadcast.js?v=136')}catch{}
+   }
    if(navigator.locks)await navigator.locks.request('cc-kickoff',fire)
    else fire()
   }finally{busy=false}
  }
  async function toggle(id,title,kick,url,minutes){
-  const remove=!!read()[id]
+  const current=read()
+  id=aliases({[id]:{kick,title}}).get(id)||id
+  const remove=!!current[id]
   let os=false
   if(!remove&&navigator.serviceWorker&&window.Notification){
    try{os=await Notification.requestPermission()==='granted';if(os)await navigator.serviceWorker.register('/sw.js')}catch{os=false}
@@ -83,7 +148,7 @@
   if(ok)tick()
   return ok
  }
- window.ccKickoff={read,write,lead,choose,selector,tick,apply,toggle,kst}
+ window.ccKickoff={read,write,find,lead,choose,selector,tick,apply,toggle,kst}
  setInterval(tick,15000)
  addEventListener('pageshow',tick)
  addEventListener('storage',e=>{if(e.key===key)tick()})

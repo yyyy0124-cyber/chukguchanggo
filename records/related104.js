@@ -77,6 +77,12 @@ async function attach(){
   const [,headline,slugs=[],day='',fixture,tracked=[],kickoff]=meta.articles?.find(r=>r[0]===path)||[]
   id=fixture;metaTime=kickoff
   articleDay=day.slice(0,10)
+  if(/^\d+$/.test(id)&&kickoff){
+   for(const [key,played] of meta.analysis135?.[id]||[]){
+    if(!data.players[key]||played!==kickoff.slice(0,10))continue
+    add('/players/analysis/?'+new URLSearchParams({player:key,game:id}),data.players[key]+' 이 경기 분석')
+   }
+  }
   for(const k of slugs)if(data.teams[k])teams.add(k)
   const text=article.innerText.replace(/\s/g,'')
   for(const [k,label] of Object.entries(data.players)){

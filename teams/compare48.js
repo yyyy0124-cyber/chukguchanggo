@@ -6,7 +6,7 @@
  const ko=v=>window.ccKo44?.(v)||v
  const title=k=>ko(clubs[k].name)
  const area=make('details','','box');area.id='compare48'
- const head=make('summary','구단 비교'),controls=make('div','','select48'),panel=make('div')
+ const head=make('summary','간단 비교'),controls=make('div','','select48'),panel=make('div')
  const prompt=make('p','두 구단의 시즌 기록과 최근 맞대결을 확인하세요.')
  const q=new URLSearchParams(location.search)
  const keys=Object.keys(clubs).sort((a,b)=>title(a).localeCompare(title(b),'ko'))
@@ -59,7 +59,9 @@
    a.append(make('b',title(id)),make('small',c.league));links.append(a)
   }
   const body=make('div')
-  panel.replaceChildren(links,body)
+  const detailed=make('a','홈·원정 성적과 맞대결 비교 ›','venue139')
+  detailed.href='/teams/compare/?left='+ids[0]+'&right='+ids[1]
+  panel.replaceChildren(links,detailed,body)
   const season=ids.map(id=>state[clubs[id].code]?.table[id])
   function label(t){body.append(make('h3',t))}
   function row(t,vals){

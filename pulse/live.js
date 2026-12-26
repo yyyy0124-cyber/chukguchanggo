@@ -245,14 +245,17 @@
   try{return JSON.parse(localStorage.getItem(alertKey)||'{}')||{}}catch{return {}}
  }
  function notify(k,v){
-  const a=alerts(),sub=a[k]
-  if(!sub)return
+  const reminders=window.ccKickoff,a=reminders?.read()||alerts()
+  const game=games[k],t=game?.[0]
+  const id=reminders?.find?.(k,{t,names:v.names,a:game?.[1],b:game?.[2]},a)||k,sub=a[id]
+  if(!sub||sub.suspended||t&&sub.kick&&sub.kick!==kst(t))return
   const text=[]
   if(v.state!=='post'&&v.lineup&&!sub.lineup){sub.lineup=true;text.push('선발 명단 발표')}
   if(v.state==='in'&&!sub.start){sub.start=true;text.push('경기 시작')}
   if(v.state==='post'&&!sub.done){sub.done=true;text.push(window.ccSpoiler?.protects(k) || (!window.ccSpoiler && document.documentElement.hasAttribute('data-sp-wait'))?'경기 종료':'경기 종료 '+v.score)}
   if(!text.length)return
-  try{localStorage.setItem(alertKey,JSON.stringify(a))}catch{return}
+  if(reminders){if(!reminders.write(a))return}
+  else try{localStorage.setItem(alertKey,JSON.stringify(a))}catch{return}
   const item=document.createElement('a')
   item.href='/match/?game='+k;item.className='toast34';item.setAttribute('role','status');item.textContent=sub.title+' · '+text.join(' · ')
   document.body.append(item);setTimeout(()=>item.remove(),13000)

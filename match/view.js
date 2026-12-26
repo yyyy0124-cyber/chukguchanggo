@@ -21,12 +21,27 @@
  const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
  const layout=(l,t,x,y,score,venue,matchId)=>{
   document.title=x[1]+' vs '+y[1]+' · '+l+' | 축구창고'
-  main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue?' · '+esc(venue==='Stadio Giuseppe Meazza'?'주세페 메아차 스타디움':window.ccKo44?.(venue)||venue):'')+'</small></article>'
+  main.innerHTML='<article class="hero33"><div class="league44">'+esc(l)+'<span id="state44" role="status">'+(score==='VS'?'경기 예정':'경기 종료')+'</span></div><div class="duo33">'+side(...x)+'<b>'+esc(score)+'</b>'+side(...y)+'</div><small>'+date(t)+(t.length>=16?' · '+t.slice(11,16)+' 한국시간':'')+(venue&&!(venue==='한국시간'&&t.length>=16)?' · '+esc(venue==='Stadio Giuseppe Meazza'?'주세페 메아차 스타디움':window.ccKo44?.(venue)||venue):'')+'</small></article>'
   const hero=main.querySelector('.hero33')
   hero.dataset.kick=t
   hero.dataset.pair=x[1]+' vs '+y[1]
   hero.dataset.phase=score==='VS'?'pre':'post'
   if(matchId)hero.dataset.matchId=matchId
+  if(x[0]&&y[0]&&x[0]!==y[0]&&clubs[x[0]]&&clubs[y[0]]){
+   const nav=document.createElement('nav')
+   nav.className='rivals140'
+   nav.setAttribute('aria-label','두 팀의 맞대결')
+   const link=(href,text)=>{const a=document.createElement('a');a.href=href;a.textContent=text;nav.append(a)}
+   link('/teams/compare/?left='+encodeURIComponent(x[0])+'&right='+encodeURIComponent(y[0]),'홈·원정 성적 비교')
+   hero.after(nav)
+   if(matchId)fetchData('/records/rematches140.json').then(data=>{
+    const prior=data.current?.[matchId],next=data.older?.[matchId]
+    if(prior?.[0]===t&&prior[3]===[x[0],y[0]].sort().join('--')&&/^\/(?:news\/[\da-z-]+|records\/matches\/\d+)\/$/.test(prior[2])){
+     link(prior[2],date(prior[1])+' 맞대결 '+(prior[2].startsWith('/news/')?'해설':'기록'))
+    }
+    if(next?.[0]===t&&/^\d+$/.test(next[1])&&Date.parse(next[2]+':00+09:00')>Date.now())link('/match/?fixture='+next[1],'다음 맞대결 · '+date(next[2]))
+   }).catch(()=>{})
+  }
   if(matchId)document.dispatchEvent(new Event('cc-match-hero'))
   if(selected)hero.dataset.roster=selected.id
   if(score==='VS'&&t.length>=16){

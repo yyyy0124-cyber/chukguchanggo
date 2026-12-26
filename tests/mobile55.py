@@ -35,6 +35,9 @@ with sync_playwright() as playwright:
             u=urlsplit(r.request.url)
             if u.netloc!='cc.test' or u.path in offline:return r.abort()
             requests.append(u.path)
+            # Exercise the 72-hour window even if the checked-in archive has aged.
+            if u.path=='/news/feed34.json' and url=='/news/':
+                return r.fulfill(json=fresh_wire()['rows'])
             if u.path=='/news/wire.json' and url in ('/', '/news/'):
                 return r.fulfill(json=fresh_wire())
             f=path_for(u.path)
@@ -68,9 +71,12 @@ with sync_playwright() as playwright:
             page.wait_for_selector('#retry55:visible:enabled')
             page.wait_for_selector('#feed34 li')
             page.click('#feed34 [data-type=korean]')
+            lead_url=page.locator('#recent-items li a').first.get_attribute('href')
             offline.update(['/news/feed34.json','/players/overseas.json'])
             page.click('#retry55')
-            page.wait_for_function("document.getElementById('recent-state').innerText.includes('이전 자료')")
+            page.wait_for_function("ccData55.read('health.centre')?.data.restored > 0")
+            page.wait_for_selector('#retry55:visible:enabled')
+            assert page.locator('#recent-items li a').first.get_attribute('href')==lead_url
             assert page.locator('#feed34 [data-type=korean]').get_attribute('aria-pressed')=='true'
             assert page.locator('#feed34 li').count()>0
             offline.clear()
@@ -80,6 +86,7 @@ with sync_playwright() as playwright:
             assert page.locator('#feed34 [data-type=korean]').get_attribute('aria-pressed')=='true'
             assert page.locator('#recent-items li').count()>0
             assert '/news/wire.json' in requests
+            assert page.evaluate("ccData55.read('health.centre').data.failed === 0 && ccData55.read('health.centre').data.restored === 0")
             assert '이전 자료' not in page.locator('#recent-state').inner_text()
         for w in [320,375,390,768,1366]:
             page.set_viewport_size({'width':w,'height':820})

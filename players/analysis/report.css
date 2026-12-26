@@ -15,7 +15,7 @@
 #choose127 label{white-space:nowrap;position:relative;display:flex;gap:6px;align-items:center;min-width:0;font-size:13px;color:var(--cc-sub)}
 #choose127 select{min-height:44px;min-width:0;max-width:100%;width:100%;flex:1;font-size:15px;font-weight:700;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);padding:8px;border-radius:10px;text-overflow:ellipsis}
 #analysis127 .cover127{position:relative;overflow:hidden;background:linear-gradient(115deg,#082f2a,#005746 80%,#006155);color:#fff;padding:clamp(18px,3vw,32px);border-radius:20px;margin:0 0 18px;isolation:isolate}
-.cover127::before{content:"";position:absolute;inset:0 -20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 70% 50%,transparent 0 93px,#ffffff12 94px 95px,transparent 96px),linear-gradient(90deg,transparent calc(70% - 1px),#ffffff12 calc(70% - 1px) calc(70% + 1px),transparent calc(70% + 1px)),repeating-linear-gradient(115deg,#ffffff03 0 55px,transparent 55px 110px)}
+.cover127::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 70% 50%,transparent 0 93px,#ffffff12 94px 95px,transparent 96px),linear-gradient(90deg,transparent calc(70% - 1px),#ffffff12 calc(70% - 1px) calc(70% + 1px),transparent calc(70% + 1px)),repeating-linear-gradient(115deg,#ffffff03 0 55px,transparent 55px 110px);background-size:140% 100%;background-position:center}
 .identity127{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.65fr);align-items:center;gap:18px}
 .face127{--pd-size:76px;width:var(--pd-size);height:var(--pd-size);border-radius:50%;background:#ffffff24;box-shadow:0 0 0 2px #ffffff5e;display:grid;place-items:center;font-size:26px;font-weight:800}
 #analysis127 .identity127 h2{font-size:clamp(24px,3.2vw,36px);font-weight:800;line-height:1.2;letter-spacing:-.05em}
@@ -123,3 +123,6 @@
  .details127 dt{font-size:12px}
  #analysis127 .details127 dd{font-size:17px}
 }
+#analysis127 .games127 .season135{display:flex;align-items:center;justify-content:center;color:var(--cc-key);font-weight:750;background:var(--cc-soft);border-radius:10px;margin-top:8px;text-align:center}
+#analysis127 .games127 span{min-width:0;overflow-wrap:anywhere}
+#analysis127 #game127{font-variant-numeric:tabular-nums}

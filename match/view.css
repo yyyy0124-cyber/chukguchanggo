@@ -90,3 +90,6 @@ html body.cc-site #detail33 .jump44 a:is([aria-current],:hover,:focus-visible){b
 
 #detail33 .near33.player64{display:flex;flex-wrap:wrap}
 #detail33 .player64 a{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+#detail33 .rivals140{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px}
+html body.cc-site #detail33 .rivals140 a{display:flex;align-items:center;min-height:44px;margin:0;padding:0 3px;color:var(--cc-key);font:700 14px/1.45 var(--cc-font);word-break:keep-all}
+#detail33 .rivals140 a::after{content:"›";margin-left:6px}

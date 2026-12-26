@@ -40,7 +40,61 @@
   ['passPct','패스 성공률','%'],['completed','패스 성공'],['passes','패스 시도'],
   ['touches','볼 터치'],['boxTouches','상대 박스 터치']
  ]
- let data=[],current=null,shown=false,mode='previous'
+ let data=[],current=null,shown=false,mode='previous',archiveEnabled=false
+ const dated=id=>/^\d{4}-\d\d-\d\d$/.test(id)
+ const compactSeason=year=>String(year||'').replace(/\/20/,'/')
+ const allResults=p=>p.archive135||p.games
+ const findGame=(rows,id)=>{
+  const exact=rows.filter(g=>g.id===id||g.aliases?.includes(id))
+  if(exact.length)return exact
+  return dated(id)?rows.filter(g=>g.date===id):[]
+ }
+ async function history135(p){
+  if(p.wait135)return
+  p.wait135=true
+  try{
+   const response=await fetch('/records/players/'+p.id+'/games135.json',{cache:'no-cache',signal:AbortSignal.timeout(6500)})
+   if(!response.ok)throw Error()
+   const book=await response.json()
+   if(book.version!==1||book.id!==p.id||book.name!==p.name||!Array.isArray(book.games))throw Error()
+   const rows=book.games.filter(g=>g&&(/^\d+$/.test(g.id)||dated(g.id))&&dated(g.date)&&g.opponent&&g.status)
+   if(rows.length!==book.games.length)throw Error()
+   // During a publishing rollover the recent panel may be newer than the archive.
+   for(const fresh of p.games){
+    const hits=findGame(rows,fresh.id)
+    if(hits.length===1&&hits[0].date===fresh.date){
+     const item=hits[0]
+     const href=item.href||fresh.href
+     if(item.status===fresh.status&&item.score===fresh.score){
+      // Preserve richer archived statistics when today's short panel is incomplete.
+      Object.assign(item,{...fresh,id:item.id,href,stats:{...item.stats,...fresh.stats},
+       previous:item.previous||fresh.previous,summary:fresh.summary||item.summary,
+       articles:fresh.articles?.length?fresh.articles:item.articles})
+     }else Object.assign(item,{...fresh,id:item.id,href})
+    }else if(!hits.length)rows.push(fresh)
+   }
+   p.archive135=rows.sort((a,b)=>b.date.localeCompare(a.date))
+  }catch{p.failed135=true}
+  finally{p.wait135=false}
+  if(data.includes(p)&&players.value===p.id)render()
+ }
+ function retry135(p){
+  return action('지난 경기 다시 불러오기',()=>{delete p.failed135;render()})
+ }
+ function choices135(rows){
+  const nodes=[],groups=new Map()
+  for(const g of rows){
+   const option=opt(date(g.date).slice(5)+' · '+g.opponent,g.id)
+   if(!g.season){nodes.push(option);continue}
+   const label=compactSeason(g.season)+' · '+g.club
+   if(!groups.has(label)){
+    const group=el('optgroup')
+    group.label=label;groups.set(label,group);nodes.push(group)
+   }
+   groups.get(label).append(option)
+  }
+  return nodes
+ }
  function protectedGame(p,g){
   if(shown)return false
   let prefs
@@ -227,13 +281,19 @@
   return box.children.length>1?box:null
  }
  function list(p,g){
-  const box=block('최근 경기','games127')
-  for(const item of p.games){
+  const rows=allResults(p),start=Math.max(0,Math.min(rows.length-5,rows.indexOf(g)-2))
+  const box=block(start?'전후 경기':'최근 경기','games127')
+  for(const item of rows.slice(start,start+5)){
    const a=link('',page(p.id,item.id))
    a.append(el('time',date(item.date).slice(5)),el('span',item.opponent),el('b',item===g?'선택':'›'))
    if(item===g)a.setAttribute('aria-current','page')
    box.append(a)
   }
+  const query=new URLSearchParams({player:p.id})
+  if(g.team&&g.season)query.set('period',g.team+'@'+g.season)
+  const more=link((g.season?compactSeason(g.season)+' ':'')+'시즌 기록 전체 보기 ›','/players/season/?'+query,'season135')
+  box.append(more)
+  if(p.failed135)box.append(retry135(p))
   return box
  }
  function render(){
@@ -243,9 +303,16 @@
   const active=pid===null&&!gid?data.find(x=>x.games.length):data.find(x=>x.id===pid)
   const p=active||null
   players.value=p?.id||''
-  const matches=p?.games||[]
-  games.replaceChildren(...matches.map(g=>opt(date(g.date).slice(5)+' · '+g.opponent,g.id)))
-  const hits=gid===null?matches.slice(0,1):matches.filter(g=>/^\d{4}-\d\d-\d\d$/.test(gid)?g.date===gid:g.id===gid)
+  if(archiveEnabled&&p&&!p.archive135&&!p.failed135){
+   current=null;games.disabled=true;games.replaceChildren()
+   root.setAttribute('aria-busy','true')
+   message(p.name+' 경기 기록을 불러오는 중입니다.')
+   history135(p)
+   return
+  }
+  const matches=p?allResults(p):[]
+  games.replaceChildren(...choices135(matches))
+  const hits=gid===null?matches.slice(0,1):findGame(matches,gid)
   const g=hits.length===1?hits[0]:null
   games.disabled=!matches.length
   if(!g){games.prepend(opt(matches.length?'경기 선택':'경기 기록 없음',''));games.firstChild.disabled=true}
@@ -253,13 +320,17 @@
   choose.hidden=false;root.setAttribute('aria-busy','false')
   current=p&&g?page(p.id,g.id):null
   if(!p||!g){
-   const msg=!p?'선수를 다시 선택해 주세요.':!matches.length?'아직 분석할 경기가 없어요.':'최근 경기 목록에서 선택한 경기를 찾지 못했어요.'
+   if(p?.failed135){message('지난 경기 기록을 불러오지 못했어요.').append(retry135(p));return}
+   const msg=!p?'선수를 다시 선택해 주세요.':!matches.length?'아직 분석할 경기가 없어요.':'선택한 경기 기록이 없어요.'
    document.title='해외파 한 경기 분석 | 축구창고'
    message(msg).append(p&&matches.length?link(p.name+' 최신 경기 보기',page(p.id)):link('오늘의 해외파 보기','/players/today/'))
    return
   }
   document.title=p.name+' · '+g.opponent+'전 분석 | 축구창고'
-  const hidden=protectedGame(p,g),article=el('div',null,'analysisGrid127')
+  const team=g.club||p.club
+  const sameSeason=(!g.season||compactSeason(g.season)===compactSeason(p.season))&&team===p.club
+  const person={...p,club:team,regular:sameSeason?p.regular:null}
+  const hidden=protectedGame(person,g),article=el('div',null,'analysisGrid127')
   const right=el('div',null,'side127'),next=upcoming(p),body=el('div',null,'body127')
   if(!hidden){
    if(g.summary){
@@ -267,7 +338,7 @@
     summary.append(el('p',g.summary))
     body.append(summary)
    }
-   body.append(comparison(p,g))
+   body.append(comparison(person,g))
    article.append(body)
    if(next)right.append(next)
    const press=articles(g.articles,'경기 관련 보도')
@@ -280,7 +351,7 @@
    if(coverage)(Object.keys(g.stats||{}).length>7?right:body).append(coverage)
   }else article.classList.add('hidden127')
   article.append(right)
-  const cover=hero(p,g,hidden)
+  const cover=hero(person,g,hidden)
   root.replaceChildren(cover,article);face()
  }
  function navigate(href){
@@ -292,7 +363,7 @@
  games.onchange=()=>{if(games.value)navigate(page(players.value,games.value))}
  root.addEventListener('click',e=>{
   const a=e.target.closest('.games127 a')
-  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
+  if(!a||a.pathname!=='/players/analysis/'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
   e.preventDefault();navigate(a.pathname+a.search)
   root.querySelector('h2 a')?.focus({preventScroll:true})
   window.scrollTo(0,0)
@@ -302,6 +373,18 @@
  addEventListener('pageshow',e=>{if(e.persisted)reset()})
  document.addEventListener('cc-spoiler',reset)
  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.spoiler.v1'))reset()})
+ async function requestedArchive(){
+  const requested=new URLSearchParams(location.search)
+  const id=requested.get('player')
+  if(!id||!/^[a-z0-9-]+$/.test(id)||!requested.has('game'))return
+  try{
+   const file=await fetch('/records/players/'+id+'/games135.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})
+   if(!file.ok)return
+   const book=await file.json()
+   if(book.id!==id||book.version!==1||!Array.isArray(book.games)||!book.name)return
+   return {...book,archive135:book.games}
+  }catch{}
+ }
  async function load(){
   root.setAttribute('aria-busy','true')
   message('선수 기록을 불러오는 중입니다.')
@@ -310,13 +393,24 @@
    if(!r.ok)throw Error()
    const feed=await r.json()
    if(feed?.version!==1||!Array.isArray(feed.players))throw Error()
+   archiveEnabled=feed.history135===true
    data=feed.players.filter(p=>/^[a-z0-9-]+$/.test(p?.id)&&p.name&&Array.isArray(p.games))
    if(!data.length)throw Error()
+   const requested=new URLSearchParams(location.search)
+   if(archiveEnabled&&requested.has('game')&&!data.some(p=>p.id===requested.get('player'))){
+    const former=await requestedArchive()
+    if(former)data.push(former)
+   }
    data.sort((a,b)=>(b.games[0]?.kickoff||b.games[0]?.date||'').localeCompare(a.games[0]?.kickoff||a.games[0]?.date||''))
    players.replaceChildren(opt('선수 선택',''),...[...data].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>opt(p.name,p.id)))
    players.firstChild.disabled=true
    render()
   }catch{
+   const book=await requestedArchive()
+   if(book){
+    data=[book];players.replaceChildren(opt(book.name,book.id))
+    render();return
+   }
    data=[];choose.hidden=true;root.setAttribute('aria-busy','false')
    message('경기 기록을 불러오지 못했어요.').append(action('다시 불러오기',load))
   }

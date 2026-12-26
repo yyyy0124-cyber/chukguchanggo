@@ -2,8 +2,9 @@
  'use strict'
  const channel='UCrnWcWwlBUSvYra46zPqK_w'
  const clean=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase()
- const alias={'man-utd':['맨유'],'man-city':['맨시티'],'bayern-munich':['뮌헨'],'barcelona':['바르사'],'crystal-palace':['팰리스'],'schalke-04':['샬케'],
-  'atlas/737066':['홀란드','홀란'],'atlas/1467236':['야말'],'atlas/701154':['음바페']}
+ const alias={'man-utd':['맨유'],'man-city':['맨시티'],'bayern-munich':['뮌헨'],'barcelona':['바르사'],'schalke-04':['샬케'],
+  'crystal-palace':['팰리스','크리스탈 팰리스'],'brentford':['브렌트포드'],'aston-villa':['아스톤 빌라'],
+  'atlas/276791':['퓔크루크'],'atlas/737066':['홀란드','홀란'],'atlas/1467236':['야말'],'atlas/701154':['음바페']}
  function topic(t){
   if(/모레노|국가대표|사우디|우간다|베네수엘라/.test(t))return '대표팀 경기 노트'
   if(/화장실|경기는 멈|골일까|못 뛴 이유|슛을 막/.test(t))return '경기 속 궁금증'
@@ -23,6 +24,7 @@
  function matches(text,term){
   const k=clean(term)
   if(k.length<2||['서울','수원'].includes(k))return false
+  if(k==='레인저스')return clean(text).replaceAll('퀸스파크레인저스','').includes(k)
   // Short club names can occur inside unrelated words (프랑스, 시리즈, 테니스).
   if(['랑스','리즈','니스'].includes(k))return new RegExp('(?:^|[^가-힣])'+k+'(?:[은는이가와과을를의]|[^가-힣]|$)').test(text)
   return clean(text).includes(k)
@@ -38,7 +40,14 @@
   }
   return rows
  }
- const tags=(all,text,id)=>all.filter(e=>exact[id]?.includes(e.id)||e.terms.some(t=>matches(text,t)))
+ const tags=(all,text,id,links)=>{
+  const linked=new Set([...(exact[id]||[])])
+  for(const field of ['title','description','review','clubs']){
+   if(Array.isArray(links?.[field]))for(const value of links[field])linked.add(value)
+  }
+  // Resolve only IDs in the current catalogue. Never use external hrefs from a feed.
+  return all.filter(e=>linked.has(e.id)||e.terms.some(t=>matches(text,t)))
+ }
  function articles(meta,all=entities(meta)){
   return (meta.articles||[]).map(([url,title,clubs=[],date='',match='',players=[],time='',type=''])=>({
    url,title,date,match,time,type,players,ids:new Set([...clubs.map(k=>meta.teams?.[k]||k),...players,...tags(all,title).map(t=>t.id)])
@@ -57,16 +66,21 @@
  function catalog(feed,meta,all=entities(meta),stories=articles(meta,all)){
   if(feed?.channel!==channel)return []
   const seen=new Set(),result=[]
-  for(const [type,list] of [['long',feed.videos],['shorts',feed.shorts]]){
+  for(const [type,list] of [['long',feed.videos],['shorts',feed.shorts],
+    ['long',feed.archive140?.videos],['shorts',feed.archive140?.shorts]]){
    if(!Array.isArray(list))continue
    for(const v of list){
     if(!/^[\w-]{11}$/.test(v?.id)||!key(v.title)||seen.has(v.id)||seen.has(key(v.title)))continue
     seen.add(v.id);seen.add(key(v.title))
-    const people=tags(all,v.title,v.id)
-    const [match,time]=verified[v.id]||[]
+    const links=feed.links140?.[v.id]
+    const people=tags(all,v.title,v.id,links)
+    const event=links?.game
+    const valid=/^\d{1,15}$/.test(event?.id)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(event?.time)
+    const [match,time]=verified[v.id]||(valid?[event.id,event.time]:[])
+    const game=valid&&match===event.id&&time===event.time?event:null
     const priority=a=>sameGame(a,{match,time})?3:people.some(t=>meta.players[t.id]&&a.ids.has(t.id))?2:people.some(t=>a.ids.has(t.id))?1:0
     const relevant=stories.filter(a=>priority(a)&&key(a.title)!==key(v.title)).sort((a,b)=>priority(b)-priority(a))
-    result.push({...v,type,tags:people,topic:topic(v.title),articles:relevant,match,time})
+    result.push({...v,type,tags:people,topic:topic(v.title),articles:relevant,match,time,game})
    }
   }
   return result
@@ -112,7 +126,10 @@
   const score=v=>sameGame(v,context)?100:v.tags.reduce((n,t)=>n+Number(context.ids.has(t.id)),0)
   return items.filter(score).sort((a,b)=>score(b)-score(a))
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend,articles,followups,fixture,related,blogPosts};return}
+ if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend,articles,followups,fixture,related,blogPosts,entities,tags,verified};return}
+ // The finder uses the same tags, channel check and deduplication as the gallery.
+ window.ccVideoCatalog103=(feed,meta)=>catalog(feed,meta,entities(meta),[])
+ if(document.currentScript?.hasAttribute('data-catalog137'))return
  const {el,div,note,link,button,select,load,protect}=window.cc103
  const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club],[data-video-match]')
  const host=main?document.getElementById('body103'):slot
@@ -140,6 +157,11 @@
    }
    const game=archive?.[v.match]
    if(game&&game[0]===v.time)related.append(link('/records/matches/'+v.match+'/',game[1]+' 경기 기록'))
+   else if(!game&&v.game?.route==='player'&&/^[a-z0-9-]+$/.test(v.game.player)&&latest?.players?.[v.game.player]){
+    related.append(link('/players/analysis/?player='+v.game.player+'&game='+v.match,v.time.slice(0,10)+' 경기 분석'))
+   }else if(!game&&v.game?.route==='calendar'){
+    related.append(link('/match/?fixture='+v.match,v.time.slice(0,10)+' 경기 기록'))
+   }
    const pair=v.tags.filter(t=>t.url.startsWith('/teams/')).map(t=>t.id).sort().join('--')
    if(lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
    related.append(link('/videos/series/?series='+encodeURIComponent(v.topic),v.topic))
@@ -198,9 +220,27 @@
   host.replaceChildren(content)
   protect(content)
  }
- async function getFixture(meta,id){
+ async function getFixture(meta,id,items){
   const [archive,lookup,live]=await Promise.all(['/records/archive.json','/records/lookup104.json','/pulse/lineups.json'].map(path=>load(path).catch(()=>({}))))
-  return fixture(meta,id,archive[id],lookup,live[id])
+  const row=archive[id],current=live[id]
+  const game=items.find(v=>v.game?.id===id&&v.game.route)?.game
+  // Once the live feed rotates, verify the fixture again against the season
+  // or the player's retained match log before labelling a clip as this game.
+  if(!row&&!current&&game){
+   if(game.route==='calendar'){
+    const calendar=await load('/teams/data41/season47/calendar.json').catch(()=>({}))
+    for(const league of Object.values(calendar)){
+     const g=league.games?.find(v=>String(v[4])===id&&v[0]===game.time)
+     if(!g||league.interruptions?.[id]||league.tentative?.map(String).includes(id))continue
+     return fixture(meta,id,[g[0],[league.teams[g[1]],league.teams[g[2]]].join(' vs ')],lookup)
+    }
+   }else if(game.route==='player'&&/^[a-z0-9-]+$/.test(game.player)&&meta.players[game.player]){
+    const data=await load('/records/players/'+game.player+'/games135.json').catch(()=>({}))
+    const g=data.games?.find(v=>v.id===id&&Date.parse(v.kickoff)===Date.parse(game.time+':00+09:00'))
+    if(g&&data.id===game.player)return fixture(meta,id,[game.time,(g.home===false?[g.opponent,g.club]:[g.club,g.opponent]).join(' vs '),'',[game.player]],lookup)
+   }
+  }
+  return fixture(meta,id,row,lookup,current)
  }
  async function gallery(items,meta,stories){
   const mode=main.dataset.mode
@@ -215,43 +255,122 @@
    rows=related(rows,stories.find(a=>a.url===article))
    banner='기사와 관련된 영상'
   }else if(/^\d+$/.test(match)){
-   const context=await getFixture(meta,match)
+   const context=await getFixture(meta,match,items)
    rows=related(rows,context)
    banner=context.title||'경기 관련 영상'
   }
-  for(const tab of main.querySelectorAll('.menu103 a[href^="/videos/"]')){
-   const url=new URL(tab.href)
-   for(const name of ['entity','article','match'])if(params.has(name))url.searchParams.set(name,params.get(name))
-   tab.href=url.pathname+url.search
-  }
+  const tabs=[...main.querySelectorAll('.menu103 a[href^="/videos/"]')]
   const search=el('input'),total=el('p',null,'note103'),out=div('library103')
   search.type='search';search.placeholder='선수, 구단, 영상 제목 검색';search.setAttribute('aria-label',search.placeholder)
   search.value=params.get('q')||''
   total.setAttribute('role','status')
   const series=[...new Set(rows.map(v=>v.topic))]
-  const filter=select('주제 선택',[['','모든 주제'],...series.map(s=>[s,s])],params.get('series'),draw)
+  const selected=params.get('series')
+  if(selected&&!series.includes(selected)&&items.some(v=>v.topic===selected))series.push(selected)
+  const filter=select('주제 선택',[['','모든 주제'],...series.map(s=>[s,s])],selected,change)
   const panel=div('library103')
   if(banner)panel.append(link('/videos/',banner+' · 전체 영상으로 돌아가기'))
   panel.append(div('filters103',search,filter),total,out,link('https://www.youtube.com/channel/'+channel,'축구창고 유튜브 채널'))
   host.replaceChildren(panel);protect(panel)
-  function draw(){
+  const groupKey=v=>mode==='series'?v.topic:v.type
+  const label=k=>k==='long'?'롱폼':k==='shorts'?'쇼츠':k
+  const limits=new Map(),previous=window.ccReturn66?.list?.videos138
+  // Restore only this history entry. If new uploads have shifted a row,
+  // include its old last video before the shared scroll restoration runs.
+  function pageSize(){
+   const columns=host.clientWidth>=800?3:host.clientWidth>=520?2:1
+   return columns*(mode==='all'?2:mode==='series'?1:4)
+  }
+  let batch=pageSize()
+  function reach(target){
+   target.focus({preventScroll:true})
+   target.scrollIntoView({block:'start',behavior:'instant'})
+  }
+  function change(){
+   limits.clear()
+   draw()
+  }
+  function draw(restore){
    const term=clean(search.value)
    const list=rows.filter(v=>(!filter.value||filter.value===v.topic)&&clean([v.title,v.topic,...v.tags.flatMap(t=>t.terms)].join(' ')).includes(term))
    const u=new URL(location.href)
    for(const [k,value] of [['q',search.value],['series',filter.value]])if(value)u.searchParams.set(k,value);else u.searchParams.delete(k)
-   history.replaceState(history.state,'',u)
-   total.textContent='최근 수집한 영상 중 '+list.length+'편 · 유튜브에서 재생'
+   if(u.href!==location.href)history.replaceState(history.state,'',u)
+   for(const tab of tabs){
+    const url=new URL(tab.href)
+    for(const name of ['entity','article','match','q','series']){
+     if(u.searchParams.has(name))url.searchParams.set(name,u.searchParams.get(name))
+     else url.searchParams.delete(name)
+    }
+    tab.href=url.pathname+url.search
+   }
+   total.textContent=(term||filter.value?'검색 결과 ':'전체 ')+list.length+'편'
    out.replaceChildren()
    if(!list.length)out.append(note('조건에 맞는 영상이 없어요.'),link('/videos/','전체 영상 보기'))
    const used=new Set(list.map(v=>key(v.title)))
-   for(const key of new Set(list.map(v=>mode==='series'?v.topic:v.type))){
-    const group=list.filter(v=>(mode==='series'?v.topic:v.type)===key)
-    const label=key==='long'?'롱폼':key==='shorts'?'쇼츠':key
-    out.append(el('h2',label+' · '+group.length+'편'),div('videos103',...group.map(v=>tile(v,false,used))))
+   const sections=new Map()
+   const snapshot={}
+   for(const name of new Set(list.map(groupKey))){
+    const group=list.filter(v=>groupKey(v)===name)
+    const saved=restore?.[name]
+    if(Number.isSafeInteger(saved?.count)&&saved.count>0){
+     const tail=group.findIndex(v=>v.id===saved.last)+1
+     if(saved.expanded||tail>batch)limits.set(name,Math.max(tail,saved.count))
+    }
+    const grid=div('videos103'),controls=div('pages138')
+    const title=el('h2',label(name)+' · '+group.length+'편')
+    title.tabIndex=-1
+    const head=div('head138',title)
+    const index=sections.size
+    grid.id='videos138-'+index
+    sections.set(name,{title,head})
+    out.append(head,grid,controls)
+    function append(count){
+     const start=grid.childElementCount
+     const end=Math.min(count,group.length)
+     for(const v of group.slice(start,end))grid.append(tile(v,false,used))
+     snapshot[name]={count:end,last:group[end-1].id,expanded:limits.has(name)}
+     controls.replaceChildren()
+     if(end<group.length){
+      const more=button('더보기 · '+end+'/'+group.length,()=>{
+       const next=end+Math.max(batch,4)
+       limits.set(name,next)
+       append(next)
+       reach(grid.children[end].querySelector('.play103'))
+      })
+      more.className='more138'
+      more.setAttribute('aria-label',label(name)+' 더보기 · '+group.length+'편 중 '+end+'편 표시')
+      more.setAttribute('aria-controls',grid.id)
+      controls.append(more)
+     }
+     if(end>batch){
+      const less=button('접기',()=>{
+       limits.delete(name)
+       draw()
+       reach(out.querySelectorAll('.head138 h2')[index])
+      })
+      less.setAttribute('aria-label',label(name)+' 접기')
+      controls.append(less)
+     }
+     if(end>batch||end>=4)controls.append(button('검색으로 ↑',()=>reach(search)))
+    }
+    append(Math.max(batch,limits.get(name)||0))
    }
+   if(mode==='all'&&sections.size>1){
+    for(const [name,section] of sections){
+     const other=name==='long'?'shorts':'long'
+     section.head.append(button(label(other)+(other==='shorts'?'로 ↓':'으로 ↑'),()=>reach(sections.get(other).title)))
+    }
+   }
+   window.ccReturn66?.bind(()=>({videos138:snapshot}))
   }
-  search.oninput=draw
-  draw()
+  search.oninput=change
+  draw(previous)
+  window.ccReturn66?.ready()
+  if(window.ResizeObserver)new ResizeObserver(()=>{
+   const size=pageSize()
+   if(host.clientWidth&&size!==batch){batch=size;draw()}
+  }).observe(host)
  }
  async function start(){
   try{
@@ -263,7 +382,7 @@
    }else{
     const {videoMatch:match,videoArticle:article}=slot.dataset
     let context=stories.find(x=>x.url===article)
-    if(match)context=await getFixture(meta,match)
+    if(match)context=await getFixture(meta,match,items)
     if(article&&!context){
      const title=document.querySelector('main h1')?.textContent
      context={title,ids:new Set(tags(all,title).map(t=>t.id))}

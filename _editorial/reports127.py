@@ -239,7 +239,7 @@ def build(current):
             if p['club']!=club:raise ValueError('선수 소속 대조 필요 '+key)
         players.append(report(p,pid,team,archived.get(key,{}),current,coverage,by_path))
     if len({p['id'] for p in players})!=32:raise ValueError('해외파 리포트 대상 확인 필요')
-    write(OUT,compact(dict(version=1,players=players))+'\n')
+    write(OUT,compact(dict(version=1,history135=True,players=players))+'\n')
     # Match pages can check whether a player's exact fixture is still in scope
     # without fetching the articles and full statistics for the entire roster.
     links={p['id']:[g['id'] for g in p['games'] if g['id'].isdigit()] for p in players}

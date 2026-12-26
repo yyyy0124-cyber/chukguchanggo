@@ -28,7 +28,7 @@ function candidates(files,now){
       if(r.score.length||r.events.length||kick-ms<30*60000||kick-ms>30*hr||ms-checked>24*hr)continue
       if(r.form?.length===2&&r.form.every(v=>/^[WDL]{3,5}$/.test(v))||r.h2h?.length>=2||r.l?.length===2)types.push('preview')
     }else{
-      if(r.state!=='post'||!r.complete||r.score.length!==2||checked<kick||kick>ms)continue
+      if(r.state!=='post'||!r.complete||r.fastSource||r.score.length!==2||checked<kick||kick>ms)continue
       const count=[0,0],goals=r.events.filter(isGoal77)
       if(goals.some(e=>![0,1].includes(e[2])||!Number.isInteger(e[0])||!e[4]))continue
       for(const e of goals)count[e[2]]++
@@ -48,7 +48,22 @@ function candidates(files,now){
       const age=Date.parse(b.date)-Date.parse(r.t.slice(0,10))
       return age>=0&&age<=3*24*hr&&teams77(b.home)===teams77(r.names[0])&&teams77(b.away)===teams77(r.names[1])
     })
-    if(!used&&types.length)games.push({id,r,types,priority:(r.kr.length?10:0)+(!preview&&index.some(b=>b.type==='preview'&&b.matchId===id)?5:0)})
+    if(!used&&types.length){
+      const reasons=[]
+      let priority=0
+      const add=(points,label)=>{priority+=points;reasons.push(label)}
+      if(r.kr.length)add(10,'한국 선수 소속팀')
+      if(!preview){
+        if(index.some(b=>b.type==='preview'&&b.matchId===id))add(5,'프리뷰 후속')
+        if(types.includes('overseas'))add(5,'한국 선수 출전')
+        const contributions=players.filter(p=>r.kr.some(k=>k[1]===p[1]&&k[0]===p[0])&&(p[8]>0||p[9]>0))
+        if(contributions.length)add(8,'한국 선수 공격포인트')
+        if(types.includes('tactics'))add(2,'교체와 슈팅 기록')
+        if(r.score[0]+r.score[1]>=4)add(2,'4골 이상')
+        if(r.events.some(e=>isGoal77(e)&&e[0]>=85))add(3,'85분 이후 득점')
+      }
+      games.push({id,r,types,priority,reasons})
+    }
   }
   games.sort((a,b)=>b.priority-a.priority||Math.abs(Date.parse(a.r.t+':00+09:00')-ms)-Math.abs(Date.parse(b.r.t+':00+09:00')-ms))
   const monday=new Date(date+'T00:00Z').getUTCDay()===1
@@ -261,3 +276,6 @@ ${recent.map(i=>`<item><title>${esc(i.title)}</title><category>${esc(i.category)
   const sitemap=one(map,'</urlset>',`<url><loc>${url}</loc><lastmod>${date}</lastmod></url>\n</urlset>`).replace(/(<loc>https:\/\/chukguchanggo\.com\/news\/<\/loc><lastmod>)[^<]+/,(_,p)=>p+date);
   return {[path.slice(1)+'index.html']:html,'news/index.html':newsCollection95(list,recent),'news/feed.xml':feed,'discovery-index.json':JSON.stringify([...briefs,...search.filter(x=>x.kind!=='brief')]),'sitemap.xml':sitemap};
 }
+
+// The private desktop console uses the same eligibility rules as publication.
+if(typeof module!=='undefined'&&module.exports){module.exports={candidates}}

@@ -76,7 +76,7 @@
   o.players=ids
   o.playerSince=now
  }
- function playerAlerts(o,records,now){
+ function playerAlerts(o,records,now,deliver=()=>true){
   if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs))return []
   if(now-o.playerSince>=30*86400000){selectPlayers(o,[],now);return []}
   const games=o.playerGames||={},changes=[]
@@ -108,7 +108,10 @@
     }
    }
    // The explicit game subscription already covers both teams.
-   if(!o.games?.[id]&&events.length)changes.push({id,g,lines:events.map(e=>e.message)})
+   if(!o.games?.[id]&&events.length){
+    const lines=events.filter(event=>deliver(id,r,event)).map(e=>e.message)
+    if(lines.length)changes.push({id,g,lines})
+   }
   }
   return changes
  }

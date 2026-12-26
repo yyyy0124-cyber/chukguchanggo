@@ -183,6 +183,23 @@
   const o=read(),now=Date.now(),changes=[]
   if(!Object.keys(o.games).length&&!o.players?.length)return
   const before=JSON.stringify(o),matches=data()
+  const kickoff=window.ccKickoff
+  let reminders={}
+  try{reminders=kickoff?.read()||JSON.parse(localStorage.getItem('cc.matchAlerts.v1'))||{}}catch{}
+  let flagged=false
+  // The calendar owns the kickoff reminder, including its chosen lead time.
+  // For other events, whichever feed confirms it first marks it as delivered.
+  function deliver(id,r,e){
+   const k=kickoff?.find?.(id,r,reminders)||id,sub=reminders[k]
+   if(!sub||r?.t&&sub.kick&&sub.kick!==engine.clock(r.t))return true
+   if(sub.suspended)return false
+   if(e.kind==='start')return false
+   const flag=e.kind==='lineup'?'lineup':e.kind==='final'?'done':null
+   if(!flag)return true
+   if(sub[flag])return false
+   if(kickoff){sub[flag]=true;flagged=true}
+   return true
+  }
   for(const [id,g] of Object.entries(o.games)){
    if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
    const r=matches.get(id)
@@ -190,9 +207,7 @@
    if(o.push)continue
    const events=engine.step(g,r,o.prefs,now)
    if(events.length){
-    let prior
-    try{prior=JSON.parse(localStorage.getItem('cc.matchAlerts.v1'))?.[id]}catch{}
-    const lines=events.filter(e=>e.kind!=='start'||!prior).map(e=>e.message)
+    const lines=events.filter(e=>deliver(id,r||g,e)).map(e=>e.message)
     if(lines.length)changes.push({id,g,lines})
    }
   }
@@ -200,8 +215,9 @@
    engine.selectPlayers(o,[],now)
    if(!Object.keys(o.games).length)o.push=false
   }
-  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now))
+  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now,deliver))
   if(before===JSON.stringify(o)||!write(o))return
+  if(flagged)kickoff.write(reminders)
   for(const {id,g,lines} of changes){
    const msg=node('a',g.names.join(' vs ')+' · '+(hidden()?'새 경기 소식이 있어요.':lines.join(' · ')))
    const r=matches.get(id)

@@ -6,10 +6,16 @@ case "${1:-}" in
   *) exit 2 ;;
 esac
 outputs=(pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json)
+mapfile -t profiles < <(node _editorial/profile133.cjs --paths)
+(( ${#profiles[@]} > 0 ))
+outputs+=("${profiles[@]}")
 git diff --quiet HEAD -- "${outputs[@]}"
 python3 -B _editorial/match_window.py
 if git diff --quiet -- pulse/lineups.json; then exit 0; fi
 python3 -B _editorial/player_results.py
+node _editorial/profile133.cjs
+node _editorial/profile133.cjs --check
+node _editorial/consistency133.cjs
 python3 -B _editorial/check41.py
 python3 -B _editorial/guard104.py matches
 if [[ "$GITHUB_REF" != refs/heads/main ]]; then exit 0; fi

@@ -39,8 +39,9 @@ def check(browser):
             if os.getenv('WATCH_CAPTURE'):
                 q(selector).first.screenshot(path=Path(os.environ['WATCH_CAPTURE'])/(tag+str(w)+'.png'))
     p.goto(base+'/watch/?view=week')
-    q('.review126').wait_for()
-    assert '편성표에 이 경기가 없어요' in q('.review126').inner_text()
+    q('.tv-tag').wait_for()
+    assert '확인 중' in q('.tv-tag').first.inner_text()
+    assert not q('.review126,.plan136').count()
     q('[data-watch-for]').click()
     assert q('[data-watch-for]').get_attribute('aria-pressed')=='true'
     shot('checking','.tv-game')

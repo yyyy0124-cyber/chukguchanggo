@@ -477,6 +477,7 @@ function matchReview(game) {
  <div class="mr-links">${link(game.source,'경기 기록')}${summary&&report.source!==game.source&&report.source!==profile?link(report.source,'요약 출처'):''}${link(profile,'풋몹 기록')}</div></section>`
  return {played,rating,html}
 }
+if(typeof module==='object'&&module.exports){module.exports={matchReview};return}
 window.ccMatchReview=matchReview
 let scheduleTV
 function fixtureTools(){
@@ -900,6 +901,30 @@ function participants(g,personal=false){
  'use strict'
  const home=document.getElementById('sg-home')
  if(!home)return
+ const back=window.ccReturn66
+ const saved=back?.list?.home138
+ const controls=['#games42','#moreHome42','.hr-filters','#video-tabs78']
+ function selected(group){
+  const buttons=[...home.querySelectorAll(group+' button')]
+  return buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+ }
+ back?.bind(()=>home.hidden?null:{home138:{
+  details:!!home.querySelector('#details42')?.open,
+  tabs:controls.map(selected),
+  expanded:[...home.querySelectorAll('.fold129[aria-expanded=true]')].map(b=>b.getAttribute('aria-controls'))
+ }})
+ function restore(){
+  if(!saved||!back.list||home.hidden)return
+  const details=home.querySelector('#details42')
+  if(details)details.open=saved.details===true
+  controls.forEach((group,i)=>{
+   const wanted=saved.tabs?.[i]
+   if(Number.isInteger(wanted)&&wanted>=0&&selected(group)!==wanted)home.querySelectorAll(group+' button')[wanted]?.click()
+  })
+  back.ready()
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true})
+ else queueMicrotask(restore)
  const mobile=matchMedia('(max-width:760px)')
  function preview(list,label,more,extras,filters){
   if(!list)return
@@ -911,6 +936,7 @@ function participants(g,personal=false){
   button.setAttribute('aria-controls',list.id)
   list.after(button)
   let expanded=false,choice,extra=[]
+  let pending=saved?.expanded?.includes(list.id)
   function paint(){
    const active=mobile.matches&&extra.length>0
    list.classList.toggle('folded129',active&&!expanded)
@@ -929,6 +955,10 @@ function participants(g,personal=false){
    const focus=document.activeElement
    if(extra.includes(focus)||focus?.matches('.nr-save')&&extra.includes(focus.previousElementSibling))expanded=true
    if(!extra.length)expanded=false
+   else if(pending&&back.list&&mobile.matches){
+    expanded=true
+    pending=false
+   }
    paint()
   }
   button.onclick=event=>{

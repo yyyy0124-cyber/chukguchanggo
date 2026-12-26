@@ -1,7 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures, final_needs_check
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
@@ -12,13 +12,13 @@ def window(now, games, data, clubs=()):
         if not same_match(r,g):r={}
         if r.get('state')=='post':
             # One independent read after the final, including shootouts and extra time.
-            if not r.get('finishedAt') or r.get('finalChecked'):continue
+            if not r.get('finishedAt') or not final_needs_check(g,r):continue
             if (now-datetime.fromisoformat(r['finishedAt'])).total_seconds()<=3600:yield key
             continue
         # A table can receive the final score before the live record does.
         if g[5] and not r and not focused(g,clubs):continue
         elapsed=(now-moment(g[0])).total_seconds()/60
-        if -120<=elapsed<=150 or (150<elapsed<=300 and (r.get('state')=='in' or g[5])):
+        if -120<=elapsed<=150 or (150<elapsed<=300 and (r.get('state')=='in' or g[5] or focused(g,clubs))):
             yield key
 
 def needs_update(now, game, row, limit, clubs=()):
@@ -54,6 +54,9 @@ def main():
     if trigger in ('backup','standby'):
         supplement=schedule_gaps(now,games,players,backup=True)
         games.update(supplement)
+        # The recovery pass can span a minute boundary. Start the collection
+        # clock after it, so the stored observation times include that wait.
+        now=datetime.now(KST)
     action=check(now,games,data,trigger,clubs)
     if action=='closed':
         # No other game may be open. Keep the watchdog alive while a club feed is missing.

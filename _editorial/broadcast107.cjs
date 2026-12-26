@@ -1,10 +1,12 @@
 'use strict'
 // Read only public, embedded schedules. Never execute page scripts.
 const fs=require('node:fs')
-const {execFileSync}=require('node:child_process')
+const execFile=require('node:util').promisify(require('node:child_process').execFile)
+const platforms=require('./platform136.cjs')
 const tv=require('../pulse/broadcast.js')
 const editor=require('./broadcast.cjs')
 const sources={
+ ...platforms.sources,
  spottable:'https://www.spotvnow.co.kr/football/schedule',
  spotv:'https://www.spotvnow.co.kr/football/',
  tvn:'https://tvnsports.cjenm.com/ko/tvnsports/schedule/'
@@ -29,10 +31,10 @@ function schedule(key,html,coverage={}){
   if(day<range[0])range[0]=day
   if(day>range[1])range[1]=day
  }
- function add(t,teams,start,free){
+ function add(t,teams,start,free,extra={}){
   if(!t||!start||!teams?.every(v=>typeof v==='string'&&v.trim())||teams.length!==2)return
   if(Math.abs(tv.kick(start)-tv.kick(t))>90*60000)return
-  records.push({key,provider:key==='tvn'?'tvn':'spotv',t,teams,start,free:free===true})
+  records.push({key,provider:key==='tvn'?'tvn':'spotv',t,teams,start,free:free===true,...extra})
  }
  if(key==='tvn'){
   const table=Object.values(payload.props.pageProps.fallback).find(o=>Array.isArray(o?.data?.schePgmList))
@@ -63,9 +65,15 @@ function schedule(key,html,coverage={}){
    const t=stamp(field(row,'beginDate'))
    cover(t)
    const action=field(row,'action')
-   if(field(action,'type')!=='reserve'||!field(action,'id')||field(row,'cancelReason')||
+   const cancellation=field(row,'cancelReasonMsg')||field(row,'cancelReason')
+   if(/^(?:생)?중계\s*(?:편성\s*)?취소$/.test(cancellation)){
+    add(t,[field(row,'homeEntryName'),field(row,'awayEntryName')],t,false,{withdrawn:true})
+    continue
+   }
+   if(field(action,'type')!=='reserve'||!field(action,'id')||cancellation||
       field(row,'gameState')||field(row,'liveStatus')!==0)continue
-   add(t,[field(row,'homeEntryName'),field(row,'awayEntryName')],stamp(field(action,'liveBeginDate'))||t,field(row,'isFreeLive'))
+   add(t,[field(row,'homeEntryName'),field(row,'awayEntryName')],stamp(field(action,'liveBeginDate'))||t,field(row,'isFreeLive'),
+       {stream:tv.streamTarget('spotv',field(action,'url'))?.target})
   }else{
    const game=field(row,'gameDesc')
    if(field(game,'typeName')!=='축구'||field(row,'status')!==0||field(game,'gameState'))continue
@@ -78,16 +86,26 @@ function schedule(key,html,coverage={}){
 function team(s){
  const n=s.trim().replace(/^FC\s+|\s+FC$/gi,'').replace(/\s/g,'').toLowerCase()
  return ({아스날:'아스널',인터밀란:'인테르',as로마:'로마',ac밀란:'밀란',at마드리드:'아틀레티코마드리드',파리생제르맹:'psg',토트넘홋스퍼:'토트넘',
+  아스톤빌라:'애스턴빌라',크리스탈팰리스:'크리스털팰리스',브라이튼:'브라이턴',브렌트포드:'브렌트퍼드',
+  맨시티:'맨체스터시티',맨유:'맨체스터유나이티드',노팅엄:'노팅엄포리스트',리즈유나이티드:'리즈',
   울버햄튼:'울버햄프턴',울버햄튼원더러스:'울버햄프턴',울버햄프턴원더러스:'울버햄프턴',버밍엄:'버밍엄시티',
   스완지:'스완지시티',스토크:'스토크시티',블랙번:'블랙번로버스',킬마노크:'킬마녹',글래스고레인저스:'레인저스'})[n]||n
 }
 const {reviewWindow}=editor
 function matchRecords(data,records,now){
  const buckets=new Map()
- for(const [id,[t,,,,state,title]] of Object.entries(data.events)){
+ for(const [id,[t,,,code,state,title]] of Object.entries(data.events)){
   if(state||!stamp(t)||tv.kick(t)<=now||!title.includes(' vs '))continue
+  if(tv.fixtureIds(data,id)[0]!==id)continue
   const pair=title.split(' vs ').map(team)
-  const hits=records.filter(r=>r.t===t&&r.teams.every((name,i)=>team(name)===pair[i]))
+  const hits=records.filter(r=>{
+   if(!r.teams.every((name,i)=>team(name)===pair[i]))return false
+   if(r.t)return r.t===t
+   // A programme may begin shortly before kickoff. Require the competition,
+   // ordered pair and a single match in this narrow half-hour interval.
+   const lead=(tv.kick(t)-tv.kick(r.start))/60000
+   return r.code===code&&lead>=0&&lead<=30&&lead%5===0
+  })
   for(const hit of hits){
    const ids=buckets.get(hit)||[]
    ids.push(id);buckets.set(hit,ids)
@@ -100,28 +118,50 @@ function matchRecords(data,records,now){
    continue
   }
   const id=ids[0],rows=candidates.get(id)||[]
-  rows.push(hit);candidates.set(id,rows)
+  rows.push({...hit,t:data.events[id][0]});candidates.set(id,rows)
  }
  return {candidates,ambiguous}
 }
 function importListings(data,rules,records,now,coverage){
  const {candidates,ambiguous}=matchRecords(data,records,now)
+ const attachments=new Map()
  const batch=[],airtimes={...rules.airtimes},changes={...rules.changes}
  const checked=kst(now)
  for(const [id,hits] of candidates){
   const old=rules.matches[id],title=data.events[id][5]
-  // Parallel services do not demonstrate that a channel has switched.
-  if(new Set(hits.map(h=>h.provider)).size!==1||ambiguous.has(id))continue
-  const match=hits.find(h=>h.key==='spottable')||hits[0]
+  if(ambiguous.has(id))continue
+  const active=hits.filter(h=>!h.withdrawn)
+  const ended=hits.filter(h=>h.withdrawn)
+  // A different service alone is not a switch. Require an explicit withdrawal
+  // from the original service as well, tied to this exact scheduled fixture.
+  const withdrawal=ended.find(h=>old?.[1]==='official'&&old[0]===h.t&&old[2]===h.provider)
+  if(ended.some(e=>active.some(a=>a.provider===e.provider))||new Set(active.map(h=>h.provider)).size>1){
+   ambiguous.add(id);continue
+  }
+  if(active.some(h=>h.code&&(h.start!==active[0].start||h.free!==active[0].free||h.paid!==active[0].paid||h.stream!==active[0].stream))){
+   ambiguous.add(id);continue
+  }
+  const match=active.find(h=>h.key==='spottable')||active[0]||withdrawal
+  if(!match)continue
   const {provider,t,start,key}=match
   if(old&&(old[4]>=checked||['withdrawn','unlisted'].includes(old[1])||old[5]!==title))continue
-  if(old?.[1]==='official'&&old[2]!==provider)continue
-  const row=[t,'official',provider,sources[key],checked,title]
-  if(match.free)row.push('free')
+  if(old?.[1]==='official'&&old[2]!==provider&&!withdrawal)continue
+  // The second player's ID may carry a manual withdrawal or conflicting
+  // broadcaster. An automated refresh must not override that decision.
+  if(tv.fixtureIds(data,id).some(alias=>{
+   const prior=rules.matches[alias]
+   return alias!==id&&prior?.[0]===t&&(!prior[5]||prior[5]===title)&&
+    (['withdrawn','unlisted'].includes(prior[1])||prior[1]==='official'&&(prior[2]!==provider||prior[4]>=checked))
+  }))continue
+  const row=[t,match.withdrawn?'withdrawn':'official',provider,sources[key],checked,title]
+  if(!match.withdrawn&&(match.free||match.paid))row.push(match.free?'free':'paid')
+  const stream=tv.streamTarget(provider,match.stream)?.target
+  const newProof=(stream&&stream!==rules.streams?.[id]?.[3])||
+    (match.bulletin&&match.bulletin!==rules.bulletins?.[id]?.[3])
   const oldStart=tv.airtime(rules,id,old)
   const window=reviewWindow(t,now)
   const due=window&&old?.[4]?.length===16&&tv.kick(old[4])<tv.kick(t)-window*3600000
-  if(!due&&old&&old[1]==='official'&&!tv.changed(old,row)&&oldStart===start&&old[6]===row[6]&&
+  if(!due&&!newProof&&old&&old[1]==='official'&&!tv.changed(old,row)&&oldStart===start&&old[6]===row[6]&&
      now-tv.kick(old[4])<6*3600000)continue
   if(old&&(old[1]==='guide'||tv.changed(old,row)||oldStart!==start||old[6]!==row[6])){
    changes[id]=tv.transition(old,row,oldStart,start)
@@ -129,9 +169,15 @@ function importListings(data,rules,records,now,coverage){
   if(start!==t)airtimes[id]=[t,title,provider,start]
   else delete airtimes[id]
   batch.push([id,...row])
+  attachments.set(id,{stream,bulletin:match.bulletin})
  }
  if(!batch.length)return coverage?reviewFixtures(data,rules,candidates,ambiguous,coverage,now):rules
  const next=editor.merge(data,rules,batch,now)
+ for(const [id,{stream,bulletin}] of attachments){
+  const [t,status,provider,,,title]=next.matches[id]
+  if(stream&&status==='official')(next.streams??={})[id]=[t,title,provider,stream]
+  if(bulletin)(next.bulletins??={})[id]=[t,title,provider,bulletin]
+ }
  for(const [id,row] of Object.entries(next.matches)){
   if(changes[id]) (next.changes??={})[id]=changes[id]
  }
@@ -145,23 +191,27 @@ function reviewFixtures(data,rules,candidates,ambiguous,coverage,now){
  for(const [id,[t,,,,state,title]] of Object.entries(data.events)){
   const window=reviewWindow(t,now)
   if(!window||state||!stamp(t)||!title.includes(' vs '))continue
+  if(tv.fixtureIds(data,id)[0]!==id)continue
   const day=t.slice(0,10),row=rules.matches[id],hits=candidates.get(id)||[]
   const covers=k=>coverage[k]?.[0]<=day&&coverage[k]?.[1]>=day
   const providers=[]
   if(covers('spottable')||hits.some(h=>h.provider==='spotv'))providers.push('spotv')
   if(covers('tvn')||hits.some(h=>h.provider==='tvn'))providers.push('tvn')
+  // Announcements and live bands are not exhaustive. Count only direct matches.
+  for(const key of Object.keys(platforms.sources))if(hits.some(h=>h.key===key))providers.push(key)
+  const missing=(coverage.missing||[]).filter(key=>!providers.includes(key))
   // The list of upcoming games on the landing page supplements the timetable.
   // A missing fixture never withdraws an existing entry, even after multiple checks.
   const confirmed=!ambiguous.has(id)&&row?.[0]===t&&row[5]===title&&row[1]==='official'&&
-   hits.length&&hits.every(h=>h.provider===row[2])
+   hits.some(h=>!h.withdrawn&&h.provider===row[2])
   const status=confirmed?'matched':!providers.length?'unavailable':
-   ambiguous.has(id)||hits.length||providers.length<2?'partial':'not_found'
+   ambiguous.has(id)||hits.length||missing.length||providers.length<2?'partial':'not_found'
   const old=rules.reviews?.[id]
   // Persist one attempt per window and changes in coverage, not a new timestamp
   // on every run. Failed lookups are retried on every scheduled invocation.
   const same=old?.t===t&&old.title===title&&old.checked<=checked&&old.window===window&&
-   old.status===status&&old.providers.join()===providers.join()
-  reviews[id]=same?old:{t,title,checked,window,status,providers}
+   old.status===status&&old.providers.join()===providers.join()&&(old.missing||[]).join()===missing.join()
+  reviews[id]=same?old:{t,title,checked,window,status,providers,...(missing.length?{missing}:{})}
  }
  if(JSON.stringify(reviews)===JSON.stringify(rules.reviews||{}))return rules
  const next={...rules}
@@ -169,22 +219,59 @@ function reviewFixtures(data,rules,candidates,ambiguous,coverage,now){
  else delete next.reviews
  return next
 }
-if(require.main===module){
+async function publicPage(url){
+ const {stdout}=await execFile('curl',['-fsSL','--proto','=https','--max-time','12','--compressed',url],
+  {encoding:'utf8',maxBuffer:8*1024*1024,timeout:14000,windowsHide:true})
+ return stdout
+}
+async function collect(rules,now,load=publicPage){
+ const coverage={},records=[],failed=new Set()
+ // Keep a recent official notice under review even after it leaves the first page.
+ const repeat=new Set()
+ for(const [id,b] of Object.entries(rules.bulletins||{})){
+  if(tv.bulletinFor(rules,id,rules.matches[id])&&reviewWindow(b[0],now))repeat.add(b[3])
+ }
+ async function read(key,url){
+  if(key==='coupang'){
+   const ids=new Set(repeat)
+   try{for(const id of platforms.posts(await load(url)))ids.add(id)}
+   catch{failed.add(key)}
+   const rows=await Promise.all([...ids].slice(0,4).map(async id=>{
+    try{return platforms.bulletin(await load(platforms.announcement(id)),id,now)}
+    catch{failed.add(key);return []}
+   }))
+   const list=rows.flat()
+   if(failed.has(key)||!ids.size){
+    try{
+     const recent=platforms.feed(await load(platforms.feedUrl),now)
+     for(const r of recent)if(!list.some(x=>x.bulletin===r.bulletin&&x.code===r.code&&x.start===r.start&&x.teams.join('|')===r.teams.join('|')))list.push(r)
+    }catch{if(!ids.size)failed.add(key)}
+   }
+   return list
+  }
+  const html=await load(url)
+  if(key==='tving')return platforms.tving(html)
+  const span={}
+  const rows=schedule(key,html,span)
+  Object.assign(coverage,span)
+  return rows
+ }
+ const groups=await Promise.all(Object.entries(sources).map(async ([key,url])=>{
+  try{return await read(key,url)}
+  catch{failed.add(key);return []}
+ }))
+ for(const rows of groups)records.push(...rows)
+ coverage.missing=Object.keys(platforms.sources).filter(key=>failed.has(key))
+ return {records,coverage,failed}
+}
+async function main(){
  const data=require('../teams/data41/subscriptions/index.json')
  const file=require.resolve('../watch/listings.json'),rules=require(file)
- const records=[],coverage={}
- let ok=0
- for(const [key,url] of Object.entries(sources)){
-  try{
-   const html=execFileSync('curl',['-fsSL','--proto','=https','--max-time','14','--compressed',url],{encoding:'utf8',maxBuffer:8*1024*1024})
-   const span={}
-   const rows=schedule(key,html,span)
-   Object.assign(coverage,span)
-   records.push(...rows);ok++
-   console.log(key,rows.length,'live listings')
-  }catch{console.warn('::warning::Could not read official schedule for '+key)}
+ const {records,coverage,failed}=await collect(rules,Date.now())
+ for(const key of Object.keys(sources)){
+  if(failed.has(key))console.warn('::warning::Incomplete public schedule for '+key+'. Previous evidence retained.')
+  console.log(key,records.filter(r=>r.key===key).length,'schedule entries')
  }
- if(!ok)console.warn('::warning::No official schedule could be checked. Previous evidence retained.')
  const next=importListings(data,rules,records,Date.now(),coverage)
  const updated=Object.keys(next.matches).filter(id=>rules.matches[id]!==next.matches[id])
  console.log('Verified updates:',updated.length,updated.join(', '))
@@ -198,4 +285,5 @@ if(require.main===module){
   fs.renameSync(file+'.tmp',file)
  }
 }
-module.exports={sources,schedule,importListings,reviewWindow}
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
+module.exports={sources,schedule,importListings,reviewWindow,collect}

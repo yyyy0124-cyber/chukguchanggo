@@ -91,7 +91,7 @@ function ranking(players,sort,pos,season,h,go,feed){
  <p class="note">최근 평점은 최대 5경기의 풋몹 평점 평균입니다. 기록 미확인 항목은 순위에서 제외합니다. 출전 시간·골·도움은 정규리그 기준입니다.</p>
  ${news.length?'<h2 id="updates112">최근 소식</h2><div class="box">'+feed(news,true)+'</div>':''}`
 }
-function render(players,id,sort='ga',pos='all',season='all'){
+function render(players,id,sort='ga',pos='all',season='all',view=window){
  const h=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
  const href=v=>/^https:\/\/[a-z0-9.-]+\//i.test(v)?h(v):'#'
  const fmt=d=>h(d).replace(/-/g,'.')
@@ -99,7 +99,7 @@ function render(players,id,sort='ga',pos='all',season='all'){
  const go=p=>p.extra?'/players/atlas/'+p.id+'/':'/players/'+h(p.id)+'/'
  const p=players.find(x=>x.id===id)
  const names={FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}
- const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(window.ccNewsTitle(title))} <i>↗</i></strong></a>`).join('')
+ const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(view.ccNewsTitle?.(title)??title)} <i>↗</i></strong></a>`).join('')
  if(!p)return ranking(players,sort,pos,season,h,go,feed)
  const clubId=Object.entries({"lafc":"LAFC","atletico":"아틀레티코 마드리드","bayern-munich":"바이에른 뮌헨","schalke-04":"샬케 04","porto":"FC 포르투","westerlo":"베스테를로","besiktas":"베식타시","mainz-05":"마인츠 05","stoke-city":"스토크 시티","club-brugge":"클럽 브뤼헤","swansea-city":"스완지 시티","rangers":"레인저스","celtic":"셀틱","birmingham-city":"버밍엄 시티","midtjylland":"미트윌란","gladbach":"묀헨글라트바흐","grasshopper":"그라스호퍼","red-star-belgrade":"츠르베나 즈베즈다","augsburg":"아우크스부르크","nacional":"CD 나시오날"}).find(([,name])=>name===p.club)?.[0]
  const g=p.latest
@@ -126,15 +126,17 @@ function render(players,id,sort='ga',pos='all',season='all'){
  <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#fx-slot">다음 경기</a>${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
  ${recentLine}
  <div class="pf-games">
- <div id="fx-slot"></div>
+ <div id="fx-slot"><a class="fx-entry" href="/players/schedule/?player=${h(p.id)}">${h(p.name)} 경기 일정·중계 →</a></div>
  ${g?`<div id="last-game"><div class="pf-heading"><h2>직전 경기</h2><a href="/players/analysis/?player=${h(p.id)}&amp;game=${h(g.date)}">경기 분석 →</a></div>
- <div class="box game" data-kick="${h(g.date)}" data-roster="${h(p.id)}"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${window.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
+ <div class="box game" data-kick="${h(g.date)}" data-roster="${h(p.id)}"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${view.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
  </div>
  ${formView(p,h)}
  <div class="pf-heading" id="news"><h2>${h(p.name)} 소식</h2><a href="/players/schedule/?view=results">전체 결과·평점 →</a></div><div class="box pf-news">${feed(p.news)}</div>`
 
 }
 
+// The static profile and the live profile share the same statistics and markup.
+if(typeof module==='object'&&module.exports){module.exports={render};return}
 (function start10(){
  const root=document.getElementById('results'),id=root.dataset.id,sort=document.getElementById('order'),filter=document.getElementById('position'),season=document.getElementById('season')
  if(id){
@@ -144,6 +146,9 @@ function render(players,id,sort='ga',pos='all',season='all'){
   document.head.append(sheet,script)
  }
  let data,at=0,previous=''
+ let recordDay=root.dataset.checked,matchDay=root.dataset.latest
+ const notice=document.getElementById('notice')
+ const fallback=notice.textContent
  root.addEventListener('click',e=>{
    const toggle=e.target.closest('button[data-metric]')
    if(toggle){
@@ -231,6 +236,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
  if(!stored&&!r.ok)throw Error()
  let value=stored?.raw||await r.text();const json=JSON.parse(value),ps=json.players
  if(!Array.isArray(ps)||!ps.length||new Set(ps.map(p=>p.id)).size!==ps.length||!ps.every(p=>/^[a-z-]+$/.test(p.id)&&Array.isArray(p.news)&&p.news.length&&[p.starts,p.subs,p.goals,p.assists,p.minutes??0].every(n=>Number.isInteger(n)&&n>=0))||(id!=='korean'&&!ps.some(p=>p.id===id)))throw Error()
+ const current=id!=='korean'&&ps.find(p=>p.id===id)
+ if(current&&recordDay){
+  // A cached response can predate the HTML bundled with the last update.
+  if(!current.checked||current.checked<recordDay||matchDay&&(current.latest?.date||'')<matchDay||
+     stored?.cached&&current.checked===recordDay&&(current.latest?.date||'')<=matchDay)throw Error('older roster')
+ }
  let expanded=ps.slice()
  try{
   const pool=await other
@@ -249,7 +260,9 @@ function render(players,id,sort='ga',pos='all',season='all'){
  document.getElementById('date').textContent=ps.map(x=>x.checked).sort().pop().replace(/-/g,'.')
  controls.forEach(el=>el.disabled=false)
  }
- data={players:expanded};paint();previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:sort?expanded:ps}))
+ data={players:expanded};paint()
+ if(current){recordDay=current.checked;matchDay=current.latest?.date||''}
+ previous=value;document.dispatchEvent(new CustomEvent("cc-players",{detail:sort?expanded:ps}))
  if(sort)window.ccReturn66?.ready()
  if(alignHash){
    const target=document.getElementById(location.hash.slice(1))
@@ -259,12 +272,12 @@ function render(players,id,sort='ga',pos='all',season='all'){
    })
  }
  }
- const notice=document.getElementById('notice')
  notice.hidden=!stored?.cached
  if(stored?.cached)notice.textContent='선수 기록 갱신 지연 · '+ccData55.clock(stored.at)+' 저장본'
- }catch(e){at=0;document.getElementById('notice').hidden=false}
+ }catch(e){at=0;notice.textContent=fallback;notice.hidden=false}
  }
  refresh()
  document.addEventListener('visibilitychange',refresh)
+ window.addEventListener('online',refresh)
  setInterval(refresh,60000)
 })();})();

@@ -43,7 +43,9 @@
  }
  const tabs=root.querySelectorAll('[data-time]')
  for(const [key,[label]] of Object.entries(api.providers))provider.add(new Option(label,key))
+ let jump=''
  function restore(){
+  jump=/^#tv-event-[a-z0-9_-]{1,80}$/i.test(location.hash)?location.hash.slice(1):''
   const q=new URLSearchParams(location.search)
   player=q.get('player')||''
   view=api.valid(q.get('date'))?'date':['week','night'].includes(q.get('view'))?q.get('view'):'today'
@@ -57,6 +59,8 @@
   view=mode
   if(view!=='date')picker.value=api.date(Date.now())
   const url=new URL(location.href)
+  if(url.hash.startsWith('#tv-event-'))url.hash=''
+  jump=''
   for(const [key,v] of Object.entries({player,view:['night','week'].includes(view)?view:'',date:view==='date'?picker.value:'',platform:provider.value,status:status.value,mine:mine.matches('[aria-pressed=true]')?'1':''})){
    if(v)url.searchParams.set(key,v)
    else url.searchParams.delete(key)
@@ -137,32 +141,33 @@
   row.dataset.status=info.type
   const clock=el('time','',t.slice(11))
   clock.dateTime=t+':00+09:00'
-  row.dataset.event=game.id
+  row.dataset.event=game.id;row.id='tv-event-'+game.id
+  if(location.hash==='#'+row.id)row.classList.add('linked136')
   row.dataset.kick=t
   clock.append(el('small','tv-phase'),el('b','tv-score'))
   const body=el('div','tv-body')
-  const players=info.names.length?' · '+info.names.join(' · '):''
+  const players=info.matchup?' · 한국 선수 맞대결':info.names.length?' · '+info.names.join(' · '):''
   body.append(el('small','',league+players),link(url,title,'tv-teams'),el('small','tv-checked'))
+  if(info.matchup)body.append(el('strong','tv-duel133',info.matchup))
   const line=el('div','tv-line')
   line.append(el('span','tv-tag',api.description(info,true)))
   if(info.name)line.append(el('b','',info.name))
+  if(info.type==='official'&&!info.access)line.append(el('small','fee136',api.labels.feeUnknown))
   body.append(line)
   const marked=savedPlayers.filter(p=>
-    data.events[game.id].slice(1,3).includes(data.players[p.id]))
+    game.teams.includes(data.players[p.id]))
   if(marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
   if(info.notice)body.append(el('small','notice107',info.notice))
-  const review=api.reviewText(info)
-  if(review)body.append(el('small','review126',review))
   if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
   if(info.source){
-   const proof=link(info.source,api.proof(info)+' ↗','tv-proof')
+   const proof=link(info.bulletin||info.source,api.proof(info)+' ↗','tv-proof')
    proof.setAttribute('aria-label',title+' '+api.description(info)+' 출처 '+api.proof(info))
    body.append(proof)
   }
   row.append(clock,body)
   if(info.target){
    const go=link(info.target,api.actionLabel(info),'tv-go')
-   go.setAttribute('aria-label',title+' · '+info.name+' 열기')
+   go.setAttribute('aria-label',title+' · '+info.name+' · '+api.actionLabel(info).replace(' ↗',''))
    row.append(go)
   }
   if(window.ccMatchTV){
@@ -201,7 +206,10 @@
    if(isMine&&!f.clubs.size&&!f.leagues.length){
     empty.append(el('p','','관심 선수·구단·대회를 고르면 여기에 모아 볼 수 있어요.'),link('/?favorites=1','관심 설정 →','tv-go'))
    }else{
-    const note=f.type==='paid'?'선택한 기간에 유료 시청이 확인된 경기가 없어요.':f.type==='free'?'선택한 기간에 무료 시청이 확인된 경기가 없어요.':f.type==='changed'?'선택한 기간에 변경된 편성이 없어요.':'이 조건에 맞는 중계 일정이 없어요.'
+    const note=f.type==='pending'?'이 기간에는 중계 확인을 기다리는 해외파 경기가 없어요.':
+     f.type==='direct'?'이 기간에는 경기별 시청 링크가 공개된 경기가 없어요.':
+     f.type==='feeUnknown'?'이 기간에는 요금이 확인되지 않은 확정 중계가 없어요.':
+     f.type==='paid'?'선택한 기간에 유료 시청이 확인된 경기가 없어요.':f.type==='free'?'선택한 기간에 무료 시청이 확인된 경기가 없어요.':f.type==='changed'?'선택한 기간에 변경된 편성이 없어요.':'이 조건에 맞는 중계 일정이 없어요.'
     empty.append(el('p','',note))
     if(view!=='week'&&(f.type||player))empty.append(action('이 조건으로 7일 보기',()=>change('week')))
     empty.append(action('7일 전체 보기',()=>reset('week')))
@@ -239,6 +247,10 @@
   }else appendGames(list,games)
   out.replaceChildren(list)
   paintResults()
+  if(jump){
+   const target=document.getElementById(jump)
+   if(target){jump='';target.scrollIntoView({block:'center',behavior:'instant'})}
+  }
  }
  async function refresh(){
   if(busy)return
@@ -272,6 +284,7 @@
  for(const event of ['cc-day','cc-live-tick','cc-fixtures67'])document.addEventListener(event,paintResults)
  addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))render()})
  addEventListener('online',refresh)
+ addEventListener('hashchange',restore)
  addEventListener('popstate',restore)
  addEventListener('pageshow',e=>{if(e.persisted)update()})
  document.addEventListener('visibilitychange',update)

@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         p.wait_for_function("""([t,b,s])=>{
           const nav=document.querySelector('#main-navigation .cc-scroll')
           return document.documentElement.scrollWidth<=innerWidth && nav.scrollWidth<=nav.clientWidth+1 &&
-            ['.logo','#gsearch','.more42','#sg-bottomnav a:first-child','#sg-bottomnav a:last-child'].every(k=>{
+            ['.logo','#gsearch','.more42','#sg-bottomnav a:first-child','#sg-bottomnav a:last-of-type','#sg-bottomnav button.quick138'].every(k=>{
               const r=document.querySelector(k).getBoundingClientRect()
               if(innerWidth>760&&k.startsWith("#sg-bottomnav"))return r.width===0
               return r.width>0&&r.top>=t-1&&r.left>=s-1&&r.right<=innerWidth-s+1&&r.bottom<=innerHeight-b+1

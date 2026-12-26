@@ -25,7 +25,7 @@ jobs:
             teams/data41/subscriptions
             watch
             tests
-      - run: node --test tests/broadcast.test.cjs tests/broadcast107.test.cjs
+      - run: node --test tests/broadcast.test.cjs tests/broadcast107.test.cjs tests/collect136.test.cjs tests/watch136.test.cjs
       - name: Check official listings against the current fixture list
         run: |
           set -eu

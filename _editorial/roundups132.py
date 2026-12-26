@@ -196,7 +196,79 @@ def destination(r,links):
     return r['source']
 
 
-def render(kind,start,rows,links):
+def particle(name,a,b):
+    return name+(a if '가'<=name[-1]<='힣' and (ord(name[-1])-44032)%28 else b)
+
+
+def edition(kind,groups,previous):
+    # Use named performances and measured playing time. A missing value is
+    # never a zero and a partial period never becomes a finished article.
+    week=kind=='week'
+    lead=groups[0]
+    first=lead[0]
+    name=first['name']
+    def points(games):
+        return ' '.join(total(games,k,unit) for k,unit in [('goals','골'),('assists','도움')] if any(g.get(k) for g in games))
+    top=points(lead)
+    if top:
+        other=next((g for g in groups[1:] if volume(g)),None)
+        if not week:
+            headline=f"{name} {len(lead)}경기 {top}"
+            if other:headline+=f", {other[0]['name']} {points(other)}"
+        else:
+            game=max(lead,key=lambda r:(volume([r]),r['date']))
+            headline=f"{name}, {game['opponent']}전 {points([game])}"
+            if other:headline+=f" · {other[0]['name']} {points(other)}"
+    else:
+        rated=[r for g in groups for r in g if r.get('rating')]
+        if rated:
+            game=max(rated,key=lambda g:g['rating'])
+            headline=f"{game['name']}, {game['opponent']}전 평점 {game['rating']:.1f}"
+        else:headline=f"해외파 {len(groups)}명의 출전 기록"
+    # Separate playing time from the goal leaders to include defenders and keepers.
+    timed=[g for g in groups if all(r.get('minutes') for r in g)]
+    timed.sort(key=lambda g:(-sum(r['minutes'] for r in g),g[0]['name']))
+    lines=[]
+    if timed:
+        old=defaultdict(list)
+        for g in previous:old[g['player']].append(g)
+        for games in timed:
+            player=games[0]
+            if any(r['club']!=player['club'] for r in games):continue
+            subject=particle(player['name'],'은','는')
+            minutes=sum(r['minutes'] for r in games)
+            starts=sum(r['status']=='선발' for r in games)
+            before=old.get(player['player'],[])
+            usable=before and all(g.get('minutes') and g['club']==player['club'] for g in before)
+            if not starts:continue
+            if usable and volume(games)==0:
+                prev=sum(g['minutes'] for g in before)
+                if abs(prev-minutes)<15:continue
+                if len(games)==1:
+                    match=games[0]
+                    when=date.fromisoformat(match['date'])
+                    if len(before)==1:
+                        lines.append(f"{before[0]['opponent']}전에서 {prev}분을 뛴 {subject} "
+                                     f"{when.day}일 {match['opponent']}전에 선발로 나서 {minutes}분을 소화했다.")
+                    else:
+                        lines.append(f"{subject} {when.day}일 {match['opponent']}전에서 {minutes}분을 뛰었다. "
+                                     f"전주에는 {len(before)}경기에 걸쳐 {prev}분을 소화했다." if week else
+                                     f"{subject} {match['opponent']}전에 선발로 나서 {minutes}분을 뛰었다.")
+                elif starts==len(games):
+                    opponents=', '.join(g['opponent']+'전' for g in sorted(games,key=lambda g:g['date']))
+                    lines.append(f"{subject} {opponents}에 모두 선발로 나서 총 {minutes}분을 뛰었다.")
+                else:
+                    lines.append(f"{subject} {len(games)}경기 중 {starts}경기에 선발로 출전했다. "
+                                 f"출전 시간은 {'전주' if week else '전월'} {prev}분에서 {minutes}분으로 {'늘었다' if minutes>prev else '줄었다'}.")
+                break
+        if not lines:
+            player=timed[0][0]
+            if len(timed[0])>1:
+                lines.append(f"{particle(player['name'],'은','는')} {len(timed[0])}경기에 출전해 총 {sum(r['minutes'] for r in timed[0])}분을 뛰었다.")
+    return headline,' '.join(lines)
+
+
+def render(kind,start,rows,links,previous=(),articles=None):
     weekly=kind=='week'
     path,label,end=period(kind,start)
     scope='주간' if weekly else '월간'
@@ -211,7 +283,23 @@ def render(kind,start,rows,links):
     for k,v in [('출전 선수',str(len(groups))+'명'),('출전 횟수',str(len(rows))+'회'),('득점',total(rows,'goals','골')),('도움',total(rows,'assists','도움'))]:
         body+=f'<span>{k}<strong>{v}</strong></span>'
     story=narrative(groups,weekly)
-    body+='</div>'+('<p>'+h(story)+'</p>' if story else '')
+    entity=None
+    body+='</div>'
+    if not ongoing and story:
+        headline,extra=edition(kind,groups,previous)
+        title=headline+' | '+title
+        desc=story
+        body+='<article class="column140"><h3>'+h(headline)+'</h3><p>'+h(story)+'</p>'
+        if extra:body+='<p>'+h(extra)+'</p>'
+        body+='</article>'
+        entity={'@type':'Article','headline':headline,'inLanguage':'ko',
+                'author':{'@type':'Organization','name':'축구창고'},
+                'articleBody':' '.join(filter(None,[story,extra])),'temporalCoverage':start.isoformat()+'/'+end.isoformat(),
+                'mainEntityOfPage':'https://chukguchanggo.com'+path}
+        if articles is not None:
+            articles.append(dict(kind=kind,url=path,title=headline,period=label,end=end.isoformat(),
+                                 players=[g[0]['player'] for g in groups]))
+    elif story:body+='<p>'+h(story)+'</p>'
     body+='<small>소속팀에서 출전이 확인된 경기만 집계했습니다. 같은 경기에 한국 선수 두 명이 뛰면 출전 2회로 셉니다. 대표팀 경기와 미출전은 제외했습니다.</small></section>'
     body+='<section><h2>'+('주목할 경기' if weekly else '공격포인트를 올린 경기')+'</h2>'
     notable=sorted((r for r in rows if volume([r]) or weekly),key=lambda g:(volume([g]),g.get('rating',0),g['date']),reverse=True)
@@ -238,23 +326,70 @@ def render(kind,start,rows,links):
         body+=f'<a href="/records/players/{person["player"]}/">{h(name)} 시즌 기록 ›</a></details>'
     body+='</section></div><p>축구창고에서 수집한 풋몹과 구단 등의 경기 자료를 바탕으로 집계했습니다. 일부 경기는 수집 범위에서 빠질 수 있습니다. 평점과 출전 시간은 확인한 경우에만 표시합니다.</p>'
     body+=card(ROOT,'해외파 결산 모아보기','주간 · 월간')
-    return path,page(path,title,desc,body)
+    return path,page(path,title,desc,body,entity=entity)
+
+
+def complete_periods(rows, history):
+    # Preserve the start of the series. Do not publish partial earlier months
+    # simply because a subset of the players has a longer provider history.
+    first=min((row['date'] for row in rows),default=TODAY)
+    first=(date.fromisoformat(first)-timedelta(days=date.fromisoformat(first).weekday())).isoformat()
+    saved=defaultdict(dict)
+    for row in rows:saved[row['player']][row['match']]=row
+    for p in history['players']:
+        who=p['id']
+        for game in p['games']:
+            if game['date']<first:continue
+            mid=game['id']
+            prior=saved[who].get(mid,{})
+            for alias in game.get('aliases',[]):saved[who].pop(alias,None)
+            if game['status'] not in ACTIVE or NATIONAL.search(game['competition']):
+                saved[who].pop(mid,None)
+                continue
+            if not dated(game['date']) or not url(game['source']):continue
+            r={k:game[k] for k in ('date','club','opponent','competition','score','status','source')}
+            r.update(name=p['name'],player=who,match=mid)
+            for k in ('goals','assists','minutes','rating'):
+                v=game['stats'].get(k)
+                if v is not None and (k!='minutes' or v>0):r[k]=v
+            if prior.get('date')==r['date'] and prior.get('score')==r['score']:
+                # Keep the Korean name established by the reviewed profile.
+                for key in ('opponent','competition'):
+                    if re.search('[가-힣]',prior[key]):r[key]=prior[key]
+            saved[who][mid]=r
+    out={who:sorted(group.values(),key=lambda r:(r['date'],r['match']),reverse=True)
+         for who,group in sorted(saved.items())}
+    write(ARCHIVE,compact(out)+'\n')
+    return [row for group in out.values() for row in group]
 
 
 def build():
     players=read('records/reports127.json')['players']
     links={(p['id'],g['id']) for p in players for g in p['games']}
     rows=collect(players)
+    # Collect the latest weekly and monthly results before freezing their links.
+    from archive135 import build as collect_history
+    from routes135 import build as build_routes
+    history=collect_history()
+    links.update(build_routes(history))
+    rows=complete_periods(rows,history)
     changed=set()
     index={'week':[],'month':[]}
-    for (kind,start),games in sorted(intervals(rows).items(),reverse=True):
+    periods=intervals(rows)
+    articles=[]
+    for (kind,start),games in sorted(periods.items(),reverse=True):
         enough=(6,4) if kind=='week' else (25,12)
         if len(games)<enough[0] or len(by_player(games))<enough[1]:continue
-        path,dirty=render(kind,start,games,links)
+        prior=start-timedelta(days=7) if kind=='week' else (start-timedelta(days=1)).replace(day=1)
+        previous=periods.get((kind,prior),[])
+        if len(previous)<enough[0] or len(by_player(previous))<enough[1]:previous=[]
+        path,dirty=render(kind,start,games,links,previous,articles)
         if dirty:changed.add(path)
         _,label,end=period(kind,start)
         index[kind].append((path,label,end,games))
     if not any(index.values()):return changed
+    write('records/roundups/articles140.json',compact(articles)+'\n')
+    by_url={a['url']:a['title'] for a in articles}
     title='한국 해외파 주간·월간 결산'
     desc='한국 해외파의 소속팀 경기를 매주 월요일부터 일요일까지, 또 달력 한 달 단위로 정리합니다. 선수별 출전 시간과 골, 도움을 경기별 기록과 함께 확인하세요.'
     body=f'<header><small>축구창고 기록실</small><h1>{title}</h1><p>주간은 월요일부터 일요일까지, 월간은 매월 1일부터 말일까지 한국시간으로 집계합니다.</p></header>'
@@ -265,7 +400,7 @@ def build():
         body+=f'<section><h2>{heading}</h2>'
         for path,label,end,games in index[kind]:
             state='집계 중 · ' if end.isoformat()>=TODAY else ''
-            body+=card(path,label,state+str(len(by_player(games)))+'명 출전 · '+total(games,'goals','골')+' · '+total(games,'assists','도움'))
+            body+=card(path,label+(' · '+by_url[path] if path in by_url else ''),state+str(len(by_player(games)))+'명 출전 · '+total(games,'goals','골')+' · '+total(games,'assists','도움'))
         body+='</section>'
     body+='</div><p>주간은 출전 선수 4명·합계 6회, 월간은 12명·합계 25회부터 결산을 제공합니다. 그 밖의 기록은 <a href="/records/">선수별 기록실</a>에서 확인하세요.</p>'
     if page(ROOT,title,desc,body):changed.add(ROOT)

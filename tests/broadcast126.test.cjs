@@ -12,10 +12,10 @@ test('no result, unavailable and explicit no broadcast remain separate',()=>{
  const base=guide(null).get('id')
  assert.equal(base.type,'unknown')
  assert.match(tv.description(base),/확인 중/)
- assert.match(tv.reviewText(base),/tvN SPORTS·SPOTV NOW/)
+ assert.deepEqual(base.review.providers,['tvn','spotv'])
  assert.equal(count(guide(null),'unlisted'),0)
  for(const patch of [{title:'B vs A'},{t:checked},{window:2},{checked:'xx'}])assert.equal(guide(null,{...review,...patch}).get('id').review,undefined)
- assert.match(tv.reviewText(guide(null,{...review,status:'unavailable',providers:[]}).get('id')),/불러오지/)
+ assert.equal(guide(null,{...review,status:'unavailable',providers:[]}).get('id').review.status,'unavailable')
  const none=[...official.slice(0,6)];none[1]='unlisted'
  assert.equal(count(guide(none),'unlisted'),1)
  assert.equal(count(guide(none),'unknown'),0)
@@ -30,7 +30,7 @@ test('watching links stay on a verified service and access filters require expli
  assert.equal(count(guide(official.slice(0,6)),'paid'),0)
  assert.equal(info.direct,undefined)
  assert.equal(info.target,official[3])
- assert.equal(tv.reviewText(info),'')
+ assert.doesNotMatch(tv.description(info),/재확인|확인 대기/)
  const direct=[...official];direct[3]='https://www.spotvnow.co.kr/live/abcd'
  assert.equal(guide(direct).get('id').target,direct[3])
  direct[3]='https://example.com/live/abcd'

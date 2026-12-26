@@ -89,3 +89,10 @@
 
 #tv .tv-empty .tv-go{margin:6px 6px 6px 0;display:inline-flex}
 #tv .tv-body{min-width:0}
+
+#tv .tv-duel133{display:block;color:var(--cc-key);font-size:14px;font-weight:750;line-height:1.5;margin-top:4px;overflow-wrap:anywhere;word-break:keep-all}
+
+#tv .tv-body .fee136{font-size:12px;white-space:nowrap}
+@media(max-width:640px){
+ #tv .tv-game .tv-go{min-height:44px;white-space:normal;word-break:keep-all}
+}

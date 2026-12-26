@@ -6,9 +6,13 @@
   spotv:['SPOTV NOW','https://www.spotvnow.co.kr/football/schedule',['spotv.net','spotvnow.co.kr']],
   apple:['Apple TV','https://tv.apple.com/kr/channel/mls/tvs.sbd.7000',['apple.com','mlssoccer.com','lafc.com']],
   tving:['티빙','https://www.tving.com/live/schedule',['tving.com']],
-  tvn:['tvN SPORTS','https://tvnsports.cjenm.com/ko/tvnsports/schedule/',['tvnsports.cjenm.com']]
+  tvn:['tvN SPORTS','https://tvnsports.cjenm.com/ko/tvnsports/schedule/',['tvnsports.cjenm.com']],
+  kbs:['KBS','https://schedule.kbs.co.kr/',['schedule.kbs.co.kr','onair.kbs.co.kr','news.kbs.co.kr','sports.kbs.co.kr']],
+  mbc:['MBC','https://schedule.imbc.com/',['schedule.imbc.com','onair.imbc.com','imnews.imbc.com']],
+  sbs:['SBS','https://www.sbs.co.kr/schedule/index.html',['www.sbs.co.kr','news.sbs.co.kr','play.sbs.co.kr']]
  }
- const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인',free:'무료 중계',paid:'유료 중계',unlisted:'미편성',withdrawn:'중계 편성 취소',changed:'편성 변경'}
+ const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인',free:'무료 중계',paid:'유료 중계',unlisted:'미편성',withdrawn:'중계 편성 취소',changed:'편성 변경',feeUnknown:'요금 미확인',direct:'경기별 시청 링크',pending:'해외파 중계 미확정'}
+ const coupangBulletin='https://www.youtube.com/@CoupangPlaySports/videos'
  const priority=['unknown','league','guide','official']
  const date=t=>new Date(t+32400000).toISOString().slice(0,10)
  const kick=t=>Date.parse(t+':00+09:00')
@@ -28,14 +32,47 @@
   if(/Apple TV|애플 TV/i.test(name))return 'apple'
   if(/티빙|TVING/i.test(name))return 'tving'
   if(/tvN sports/i.test(name))return 'tvn'
+  if(/^KBS(?:[12]| [12]TV)?$/i.test(name))return 'kbs'
+  if(/^MBC$/i.test(name))return 'mbc'
+  if(/^SBS$/i.test(name))return 'sbs'
  }
  function stamp(value){
   return typeof value==='string'&&valid(value.slice(0,10))&&(value.length===10||/^.{10}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))
  }
  function proof(info){
   const domain=new URL(info.source).hostname.replace(/^www\./,'')
-  const source=({'my-team-calendar.com':'마이팀 캘린더','chukppa.com':'축빠닷컴','mlssoccer.com':'MLS','spotvnow.co.kr':'SPOTV NOW','news.coupang.com':'쿠팡 뉴스룸'})[domain]||domain
-  return source+(info.checked?' · '+info.checked.slice(5).replace('-','.').replace('T',' ')+' 확인':'')
+  const source=info.source===coupangBulletin?'쿠팡플레이 공식 공지':({'tving.com':'티빙','coupangplay.com':'쿠팡플레이','tv.apple.com':'Apple TV','tvnsports.cjenm.com':'tvN SPORTS','my-team-calendar.com':'마이팀 캘린더','chukppa.com':'축빠닷컴','mlssoccer.com':'MLS','spotvnow.co.kr':'SPOTV NOW','news.coupang.com':'쿠팡 뉴스룸'})[domain]||domain
+  return source
+ }
+ // A broadcaster home page, its live channel and a fixture player are distinct.
+ // Never synthesize a player address from a game ID or follow a redirect link.
+ function streamTarget(id,url){
+  let u
+  try{u=new URL(url)}catch{return}
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return
+  const host=u.hostname,path=u.pathname
+  if(id==='kbs'&&host==='onair.kbs.co.kr'&&path==='/index.html'&&
+     /^\?sname=onair&stype=live&ch_code=\d{2}&ch_type=globalList$/.test(u.search))
+   return {target:u.href,channel:true}
+  if(u.search)return
+  if(id==='tving'&&host==='www.tving.com'&&/^\/live\/(?:player\/)?C\d+\/?$/.test(path))
+   return {target:u.href,channel:true}
+  if(id==='coupang'&&host==='www.coupangplay.com'&&/^\/(?:play|content)\/[\w-]+\/?$/.test(path)||
+     id==='spotv'&&host==='www.spotvnow.co.kr'&&/^\/(?:live|play)\/[\w-]+\/?$/.test(path)||
+     id==='apple'&&host==='tv.apple.com'&&/^\/kr\/sporting-event\/[^/]+\/[\w.:-]+\/?$/.test(path))
+   return {target:u.href,direct:true}
+ }
+ function streamFor(rules,id,row){
+  const v=rules.streams?.[id]
+  if(row?.[1]!=='official'||!v||!Array.isArray(v)||v.length!==4||v[0]!==row[0]||v[1]!==row[5]||v[2]!==row[2])return
+  return streamTarget(row[2],v[3])
+ }
+ // A public programming announcement is a source, never a live stream.
+ function bulletinFor(rules,id,row){
+  const b=rules.bulletins?.[id]
+  if(!Array.isArray(b)||b.length!==4||row?.[3]!==coupangBulletin||row[2]!=='coupang'||
+     b[0]!==row[0]||b[1]!==row[5]||b[2]!==row[2]||typeof b[3]!=='string'||!/^[\w-]{11}$/.test(b[3]))return
+  return 'https://www.youtube.com/watch?v='+b[3]
  }
  function evidence(type,id,source,checked){
   if(!Object.hasOwn(providers,id)||!priority.slice(1).includes(type))return
@@ -43,13 +80,15 @@
   try{u=new URL(source)}catch{return}
   if(u.protocol!=='https:'||u.username||u.password||u.port)return
   const [name,target,hosts]=providers[id]
-  if(type==='official'&&!hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return
-  return {type,id,name,target,source:u.href,checked:stamp(checked)?checked:''}
+  const notice=id==='coupang'&&source===coupangBulletin
+  if(type==='official'&&!notice&&!hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return
+  return {type,id,name,target,source:u.href,checked:stamp(checked)?checked:'',
+   ...(type==='official'?streamTarget(id,u.href):null)}
  }
  // Compare only verified records for the same ordered pair. A missing listing proves nothing.
  function changed(old,row){
   return old[5]===row[5]&&(old[0]!==row[0]||old[1]!==row[1]||old[2]!==row[2]||
-   !!(old[6]&&row[6]&&old[6]!==row[6]))
+   (old[6]||'')!==(row[6]||''))
  }
 
  function airtime(rules,id,row){
@@ -65,7 +104,9 @@
   const [t,,checked,type,id,prior,status,provider,oldAccess,from,to]=change
   const notes=[]
   if(status==='guide')notes.push('예상 → 중계 확정')
-  if(status==='withdrawn')notes.push('중계 재편성')
+  if(type==='withdrawn')return providers[id][0]+' 편성 취소'
+  if(type==='unlisted')return providers[id][0]+' 미편성'
+  if(status==='withdrawn'||status==='unlisted')notes.push('중계 재편성')
   if(t!==prior)notes.push('킥오프 '+prettyTime(prior)+' → '+prettyTime(t))
   if(provider!==id)notes.push(providers[provider][0]+' → '+providers[id][0])
   if(stamp(from)&&stamp(to)&&from!==to&&(from!==prior||to!==t))notes.push('방송 시작 '+prettyTime(from)+' → '+prettyTime(to))
@@ -77,7 +118,7 @@
   for(const [id,row] of Object.entries(rules.matches||{})){
    const game=data.events[id]
    if(!game||game[4]||game[0]!==row?.[0]||game[5]!==row[5]||!stamp(row[4])||
-      !['official','withdrawn'].includes(row[1])||!evidence('official',row[2],row[3],row[4]))continue
+      !['official','withdrawn','unlisted'].includes(row[1])||!evidence('official',row[2],row[3],row[4]))continue
    const previous=history.get(id),start=airtime(rules,id,row)
    if(previous&&previous.row[5]===row[5]){
     if(previous.row[4]>row[4])continue
@@ -96,21 +137,88 @@
   if(!r||r.t!==t||r.title!==title||![24,6,1].includes(r.window)||!stamp(r.checked)||r.checked.length!==16||
     !['matched','not_found','partial','unavailable'].includes(r.status)||!Array.isArray(r.providers))return
   const ids=[...new Set(r.providers.filter(k=>typeof k==='string'&&Object.hasOwn(providers,k)))]
-  if(ids.length||r.status==='unavailable')return {...r,providers:ids}
+  const missing=Array.isArray(r.missing)?[...new Set(r.missing.filter(k=>typeof k==='string'&&Object.hasOwn(providers,k)&&!ids.includes(k)))]:[]
+  if(ids.length||r.status==='unavailable')return {...r,providers:ids,missing}
  }
- function reviewText(info){
-  const r=info.review
-  if(!r||info.unlisted||info.withdrawn||info.type==='official')return ''
-  const stamp=prettyTime(r.checked),channels=r.providers.map(id=>providers[id][0]).join('·')
-  if(r.status==='not_found')return stamp+' 기준 '+channels+' 편성표에 이 경기가 없어요.'
-  if(r.status==='partial')return stamp+'에 일부 편성표만 확인했어요.'
-  if(r.status==='unavailable')return stamp+'에 편성표를 불러오지 못했어요.'
-  return ''
+ function pendingTV(info){
+  return !!info?.names?.length&&!info.unlisted&&!info.withdrawn&&info.type!=='official'
  }
  function actionLabel(info){
-  return info.direct?'공식 중계 열기 ↗':info.id==='coupang'||info.id==='apple'?info.name+' 열기 ↗':'공식 편성표 ↗'
+  return info.direct?'공식 중계 열기 ↗':info.channel?'실시간 채널 ↗':info.id==='coupang'||info.id==='apple'?info.name+' 열기 ↗':'공식 편성표 ↗'
+ }
+ // A pair of single-club calendars can refer to one fixture. Preserve
+ // every subscription ID for saved links, but give each group one stable key.
+ const aliases=new WeakMap()
+ function buildAliases(data){
+  const buckets=new Map(),groups=new Map()
+  for(const [id,[t,a,b,code,flag,pair,url]] of Object.entries(data.events)){
+   if(flag||!t||!code||!a||!pair?.includes(' vs '))continue
+   const key=JSON.stringify([t,code,pair])
+   if(!buckets.has(key))buckets.set(key,[])
+   buckets.get(key).push(id)
+  }
+  for(const ids of buckets.values()){
+   if(ids.length<2||ids.filter(k=>/^\d+$/.test(k)).length>1)continue
+   const sides=data.events[ids[0]][5].split(' vs ')
+   if(sides.length!==2||!sides[0]||!sides[1]||sides[0]===sides[1])continue
+   const teams=new Set()
+   const safe=ids.every(id=>{
+    const [t,a,b,,,,url]=data.events[id]
+    teams.add(a)
+    if(b){
+     teams.add(b)
+     return /^\d+$/.test(id)&&a!==b
+    }
+    // Restrict merging to real player-calendar URLs, not coincidental
+    // matches with identical names, for example a senior and a youth side.
+    if(!/^\/match\/\?player=/.test(url))return false
+    const q=new URLSearchParams(url.split('?')[1])
+    return q.get('date')===t.slice(0,10)&&data.players?.[q.get('player')]===a
+   })
+   if(!safe||teams.size>2)continue
+   const names=[...teams].map(k=>data.teams?.[k]?.[0]).filter(Boolean)
+   if(names.some(n=>!sides.includes(n))||new Set(names).size!==names.length)continue
+   ids.sort((x,y)=>Number(/^\d+$/.test(y))-Number(/^\d+$/.test(x))||
+    Number(data.events[x][1])-Number(data.events[y][1])||x.localeCompare(y))
+   for(const id of ids)groups.set(id,ids)
+  }
+  aliases.set(data,groups)
+  return groups
+ }
+ function fixtureIds(data,id,record){
+  id=String(id)
+  if(!data?.events)return [id]
+  const groups=aliases.get(data)||buildAliases(data)
+  if(Object.hasOwn(data.events,id)||!record||!/^\d+$/.test(id))return groups.get(id)||[id]
+  // Live feeds can use a FotMob ID absent from the player calendars.
+  const {t,names,a,b}=record
+  if(!t||!a||!b||!Array.isArray(names)||names.length!==2)return [id]
+  const pair=names.join(' vs '),hits=new Set()
+  const same=(tid,k)=>tid===String(k)||!!k&&data.teams?.[tid]?.[1]===k
+  for(const [key,row] of Object.entries(data.events)){
+   if(row[4]||row[0]!==t||row[5]!==pair||row[2]||/^\d+$/.test(key))continue
+   const side=names.indexOf(data.teams?.[row[1]]?.[0])
+   if(side>=0?!same(row[1],side?b:a):!same(row[1],a)&&!same(row[1],b))continue
+   hits.add(groups.get(key)?.[0]||key)
+  }
+  if(hits.size!==1)return [id]
+  const [key]=hits,keys=groups.get(key)||[key]
+  if(keys.some(k=>/^\d+$/.test(k)||!same(data.events[k][1],a)&&!same(data.events[k][1],b)))return [id]
+  return [...keys,id]
+ }
+ function mergedListing(rows){
+  // Explicit withdrawals override estimates; prefer the most recent proof
+  // if a newer confirmation is attached to the other player's calendar.
+  const rank=x=>x.withdrawn||x.unlisted||x.type==='official'?3:priority.indexOf(x.type)
+  const best=rows.slice().sort((a,b)=>rank(b)-rank(a)||(b.checked||'').localeCompare(a.checked||'')||
+   Number(!!(b.withdrawn||b.unlisted))-Number(!!(a.withdrawn||a.unlisted)))[0]
+  const review=rows.map(x=>x.review).filter(Boolean).sort((a,b)=>b.checked.localeCompare(a.checked))[0]
+  if(!review||best.withdrawn||best.unlisted)return best
+  if(review.status==='not_found'&&best.type==='guide'&&review.providers.includes(best.id)&&review.checked>=best.checked)return {type:'unknown',review}
+  return {...best,review}
  }
  function compile(data,rules,players){
+  const groups=buildAliases(data)
   const map=new Map(),byTeam=new Map(),byId=new Map()
   for(const p of players){
    const tid=data.players[p.id]
@@ -137,10 +245,14 @@
     ([6,7].includes(listing.length)&&listing[5]===title&&stamp(listing[4])))?listing:null
    const review=reviewFor(rules,id,t,title)
    // Explicitly ruled out by one broadcaster. A failed scrape cannot set this flag.
+   const bulletin=bulletinFor(rules,id,fixture)
+   const change=rules.changes?.[id]
+   const changedAt=change?.[0]===t&&change[1]===title&&stamp(change[2])&&change[2]<=fixture?.[4]&&
+     change[3]===fixture?.[1]&&change[4]===fixture?.[2]?change[2]:undefined
    if(fixture?.[1]==='unlisted'&&fixture.length===6){
     const ev=evidence('official',fixture[2],fixture[3],fixture[4])
     if(ev){
-     map.set(id,{type:'unknown',unlisted:true,id:ev.id,name:ev.name,names,source:ev.source,checked:ev.checked})
+     map.set(id,{type:'unknown',unlisted:true,id:ev.id,name:ev.name,names,source:ev.source,checked:ev.checked,changed:changedAt,bulletin})
      continue
     }
    }
@@ -148,24 +260,23 @@
    if(fixture?.[1]==='withdrawn'){
     const ev=evidence('official',fixture[2],fixture[3],fixture[4])
     if(ev||fixture.length===2){
-     map.set(id,{type:'unknown',withdrawn:true,names,source:ev?.source,checked:ev?.checked})
+     map.set(id,{type:'unknown',withdrawn:true,id:ev?.id,name:ev?.name,names,source:ev?.source,checked:ev?.checked,changed:changedAt,bulletin})
      continue
     }
    }
    if(fixture&&['official','guide'].includes(fixture[1])){
     const ev=evidence(fixture[1],fixture[2],fixture[3],fixture[4]||rules.checked)
     if(ev?.type==='official'){
-     const u=new URL(ev.source)
-     if(u.hostname==='www.coupangplay.com'&&/^\/(?:play|content)\/[\w-]+\/?$/.test(u.pathname)||
-        u.hostname==='www.spotvnow.co.kr'&&/^\/(?:live|play)\/[\w-]+\/?$/.test(u.pathname)||
-        u.hostname==='tv.apple.com'&&/^\/kr\/sporting-event\/[^/]+\/[\w.:-]+\/?$/.test(u.pathname)){
-      ev.target=ev.source;ev.direct=true
+     if(bulletin)ev.bulletin=bulletin
+     const stream=streamFor(rules,id,fixture)
+     if(stream){
+      delete ev.direct;delete ev.channel
+      Object.assign(ev,stream)
      }
      if(['free','paid'].includes(fixture[6]))ev.access=fixture[6]
      ev.airtime=airtime(rules,id,fixture)
-     const change=rules.changes?.[id]
-     if(change?.[0]===t&&change[1]===title&&stamp(change[2])&&change[2]<=ev.checked&&change[3]===ev.type&&change[4]===ev.id){
-      ev.changed=change[2];ev.notice=notice(change,ev.access)
+     if(changedAt){
+      ev.changed=changedAt;ev.notice=notice(change,ev.access)
      }
     }
     take(ev)
@@ -186,24 +297,50 @@
    if(review)best={...best,review}
    map.set(id,{...best,names})
   }
+  function addMatchup(info,teams){
+   const sides=teams.map(k=>byTeam.get(k)||[])
+   if(sides.length===2&&sides.every(side=>side.length)){
+    info.matchup=sides.map(side=>[...new Set(side)].join(' · ')).join(' vs ')
+   }
+  }
+  for(const [id,info] of map){
+   const ids=groups.get(id)
+   if(!ids){
+    addMatchup(info,data.events[id].slice(1,3))
+    continue
+   }
+   if(ids[0]!==id)continue
+   const teams=[...new Set(ids.flatMap(k=>data.events[k].slice(1,3)).filter(Boolean))]
+   const names=data.events[id][5].split(' vs ')
+   teams.sort((a,b)=>names.indexOf(data.teams?.[a]?.[0])-names.indexOf(data.teams?.[b]?.[0]))
+   const merged={...mergedListing(ids.map(k=>map.get(k))),ids,teams,
+    names:[...new Set(teams.flatMap(k=>byTeam.get(k)||[]))]}
+   addMatchup(merged,teams)
+   for(const key of ids)map.set(key,merged)
+  }
   return map
  }
  function select(data,guide,filters,now){
   const [start,end]=period(filters.view,now,filters.day)
   const result=[]
   for(const [id,info] of guide){
+   if(info.ids&&id!==info.ids[0])continue
    const [t,a,b,code,,title,url]=data.events[id]
+   const teams=info.teams||[a,b]
    const time=kick(t)
    if(time<start||time>=end)continue
-   const match=['free','paid'].includes(filters.type)?info.access===filters.type:filters.type==='changed'?info.changed:
+   const match=filters.type==='pending'?time>now&&pendingTV(info):
+    filters.type==='direct'?info.direct:
+    filters.type==='feeUnknown'?info.type==='official'&&!info.access:
+    ['free','paid'].includes(filters.type)?info.access===filters.type:filters.type==='changed'?info.changed:
     filters.type==='withdrawn'?info.withdrawn:filters.type==='unlisted'?info.unlisted:!info.unlisted&&!info.withdrawn&&filters.type===info.type
    if(filters.provider&&filters.provider!==info.id||filters.type&&!match)continue
    if(filters.player){
     const team=data.players[filters.player]
-    if(!team||team!==a&&team!==b)continue
+    if(!team||!teams.includes(team))continue
    }
-   if(filters.mine&&!filters.clubs.has(a)&&!filters.clubs.has(b)&&!filters.leagues.includes(code))continue
-   result.push({id,t,title,url,time,info,league:data.leagues[code]||code})
+   if(filters.mine&&!teams.some(team=>filters.clubs.has(team))&&!filters.leagues.includes(code))continue
+   result.push({id,ids:info.ids||[id],teams,t,title,url,time,info,league:data.leagues[code]||code})
   }
   return result.sort((a,b)=>a.time-b.time||a.title.localeCompare(b.title,'ko'))
  }
@@ -222,17 +359,20 @@
  }
  // Keep IDs authoritative. For secondary feeds accept only one exact, ordered pairing.
  function resolve(data,id,t,pair,player){
-  if(id&&Object.hasOwn(data.events,id))return id
+  if(id&&Object.hasOwn(data.events,id))return fixtureIds(data,id)[0]
   if(!t||(!pair&&!player))return
   const team=player&&data.players[player]
   const hits=Object.keys(data.events).filter(k=>{
    const row=data.events[k]
    return row[0]===t&&(pair?row[5]===pair:team&&(row[1]===team||row[2]===team))
   })
-  if(hits.length===1)return hits[0]
+  if(hits.length===1)return fixtureIds(data,hits[0])[0]
   // Calendar revisions can keep an older, pending copy of an unchanged fixture.
   const active=hits.filter(k=>!data.events[k][4])
-  if(active.length===1&&hits.every(k=>data.events[k][5]===data.events[active[0]][5]))return active[0]
+  if(active.length&&hits.every(k=>data.events[k][5]===data.events[active[0]][5])){
+   const keys=new Set(active.map(k=>fixtureIds(data,k)[0]))
+   if(keys.size===1)return [...keys][0]
+  }
  }
 
  // Ignore missing evidence. Notify only on explicit listing changes, once per transition.
@@ -241,6 +381,17 @@
  }
  function changesFor(data,guide,subscriptions,now){
   const changes=[]
+  // Coalesce saved watches from either side before comparing listing transitions.
+  // Prefer the latest confirmation so an existing alert is not delivered twice.
+  for(const id of Object.keys(subscriptions)){
+   const keys=guide.get(id)?.ids
+   if(!keys||keys[0]===id)continue
+   const keep=keys[0],old=subscriptions[id],current=subscriptions[keep]
+   if(!old||old.pair!==data.events[id][5]||!stamp(old.t))continue
+   if(!current||current.pair!==old.pair||!stamp(current.t)||(old.checked||'')>(current.checked||'')||
+      old.checked===current.checked&&old.value===observed(guide.get(id)))subscriptions[keep]=old
+   delete subscriptions[id]
+  }
   for(const [id,old] of Object.entries(subscriptions)){
    const row=data.events[id],info=guide.get(id)
    if(!old||!stamp(old.t)||!Number.isFinite(kick(old.t))||now-kick(old.t)>3*3600000){
@@ -258,7 +409,7 @@
   }
   return changes
  }
- const api={reviewText,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
+ const api={streamTarget,streamFor,bulletinFor,fixtureIds,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const watchKey='cc.tvChanges126'
  function subscriptions(){
@@ -273,8 +424,10 @@
  }
  function toggleWatch(game){
   const active=subscriptions()
-  if(Object.hasOwn(active,game.id))delete active[game.id]
-  else{
+  const ids=game.info?.ids||[game.id]
+  if(ids.some(id=>Object.hasOwn(active,id))){
+   for(const id of ids)delete active[id]
+  }else{
    if(!/^[a-z0-9_-]{1,80}$/i.test(game.id)||game.id==='__proto__')return false
    active[game.id]={t:game.t,pair:game.pair||game.title,value:observed(game.info),checked:game.info.type==='official'||game.info.withdrawn||game.info.unlisted?game.info.checked||'':''}
   }
@@ -288,18 +441,23 @@
   if(!tray){
    if(!document.querySelector('link[href^="/watch/match.css"]')){
     const css=document.createElement('link')
-    css.rel='stylesheet';css.href='/watch/match.css?v=126';document.head.append(css)
+    css.rel='stylesheet';css.href='/watch/match.css?v=136';document.head.append(css)
    }
    tray=document.createElement('aside');tray.className='tvChanges126'
    tray.setAttribute('aria-live','polite')
    document.body.append(tray)
   }
-  for(const {t,pair,info} of changes){
-   const a=document.createElement('a')
-   a.href='/watch/?date='+t.slice(0,10)
+  for(const {id,t,pair,info} of changes){
+   const note=document.createElement('div'),a=document.createElement('a'),close=document.createElement('button')
+   a.href='/watch/?date='+t.slice(0,10)+'#tv-event-'+encodeURIComponent(id)
    a.textContent=title(pair)+' · '+description(info)+(info.notice?' · '+info.notice:'')
-   tray.append(a)
-   setTimeout(()=>{if(!a.matches(':focus'))a.remove()},24000)
+   close.type='button';close.textContent='×';close.setAttribute('aria-label',title(pair)+' 편성 알림 닫기')
+   close.onclick=()=>note.remove()
+   note.append(a,close);tray.append(note)
+   setTimeout(()=>{
+    if(!note.matches(':focus-within'))note.remove()
+    else note.addEventListener('focusout',e=>{if(!note.contains(e.relatedTarget))note.remove()})
+   },24000)
   }
  }
  const pending=new Map()
@@ -335,7 +493,10 @@
   const listings=rules&&!rules.saved&&!data.saved?track(data,rules,history):rules||{}
   const people=[...regular,...extra].filter(p=>data.players[p.id]).map(p=>({id:String(p.id),name:p.name}))
   const guide=compile(data,listings,[...regular,...extra])
-  if(rules&&!rules.saved&&!data.saved&&!regular.saved&&!extra.saved)notify(data,guide)
+  if(rules&&!rules.saved&&!data.saved&&!regular.saved&&!extra.saved){
+   if(navigator.locks)await navigator.locks.request('cc-tvChanges126',()=>notify(data,guide)).catch(()=>{})
+   else notify(data,guide)
+  }
   return {people,guide,saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
  }
  function title(pair){

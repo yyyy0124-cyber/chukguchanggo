@@ -305,17 +305,10 @@
   retry.disabled=busy
   list.setAttribute('aria-busy',String(busy))
   state.textContent=rows.length?topics[tab]+' · '+groups.length+'건'+(busy?'　갱신 중':''):busy?'소식을 불러오는 중입니다.':chosen&&!saved.length?'저장한 선수나 구단이 없어요.':filtered?'조건에 맞는 기사가 없어요.':health?.failed?'일부 목록을 확인할 수 없어요.':'이 분야에 등록된 기사가 없습니다.'
-  if(panel){
-   const info=panel.querySelector('.note111')
-   if(info)info.textContent=unavailable.size?'원문 확인 중 '+unavailable.size+'건은 목록에서 제외했습니다.':''
-  }
   if(!busy&&!rows.length&&!archive&&history.length)state.textContent='최근 72시간 기사가 없어요. 지난 기사에서 확인해 보세요.'
   if(rows.length)state.textContent=(archive?'72시간 이전':'최근 72시간')+' · '+state.textContent
   if(hidden.length)state.textContent+=' · 숨긴 매체 '+hidden.length+'곳'
-  if(health&&!busy){
-   state.textContent+=' · '+ccData55.newsStatus(health.wire)
-   if(health.failed)state.textContent+=' · '+ccData55.message({...health,oldest:null})
-  }
+  if(!busy&&health?.failed&&rows.length)state.textContent+=' · 일부 최신 기사를 불러오지 못했어요.'
  }
  const compact={intl:'해외',domestic:'국내',transfer:'이적',national:'대표팀'}
  for(const [id,name] of Object.entries(topics)){

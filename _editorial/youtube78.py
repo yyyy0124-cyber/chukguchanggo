@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
+import subprocess
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -60,16 +61,24 @@ def shelf(html, tab):
 
 def rss(document):
     rows = {tab: [] for tab in TABS}
+    hints = {}
     for entry in ET.fromstring(document).findall('{*}entry'):
         if entry.findtext('{*}channelId') != CHANNEL:
             continue
         item = video(entry.findtext('{*}videoId'), entry.findtext('{*}title'))
         if not item:
             continue
-        link = entry.find('{*}link').get('href')
+        anchor = entry.find('{*}link')
+        link = anchor.get('href') if anchor is not None else None
         for tab, prefix in [('videos', 'watch?v='), ('shorts', 'shorts/')]:
             if link == ROOT+prefix+item['id']:
                 rows[tab].append(item)
+                # Consume the public description transiently. Store only known IDs
+                # and the evidence type, never the full text or outgoing links.
+                hints[item['id']] = dict(published=entry.findtext('{*}published', ''),
+                                          description=entry.findtext('.//{*}description', '')[:5000])
+    if hints:
+        rows['hints'] = hints
     return rows
 
 
@@ -90,30 +99,55 @@ def combine(previous, sources):
     result = {'channel': CHANNEL}
     if previous.get('channel') != CHANNEL:
         previous = {}
+    # A channel can briefly return the same upload on both tabs. In that
+    # case keep the last verified type and never drop it from both archives.
+    kept = {tab: previous.get(tab, [])+previous.get('archive140', {}).get(tab, []) for tab in TABS}
+    owner = {x['id']: tab for tab in TABS for x in kept[tab]}
+    updates = {}
+    incoming = {}
     for tab in TABS:
-        old = previous.get(tab, [])
-        other = 'videos' if tab == 'shorts' else 'shorts'
-        excluded = {x['id'] for x in (sources.get(other) or previous.get(other, []))}
+        old = kept[tab]
         fresh = sources.get(tab) or []
-        # Reject an older shelf when a cache still lists only the previous batch.
         if old and fresh and fresh[0]['id'] in {x['id'] for x in old[1:]} and not any(x['id']==old[0]['id'] for x in fresh):
             fresh = []
-        # If the tab is blocked, only prepend new feed entries, never an older cached list.
         feed = (sources.get('rss') or {}).get(tab, [])
-        # Channel pages can rotate experimental titles on each request.
         titles = {x['id']: x['title'] for x in old+feed}
         fresh = [dict(x, title=titles.get(x['id'], x['title'])) for x in fresh]
         if not fresh and feed:
             known = {x['id'] for x in old}
-            fresh = feed[:next((i for i,x in enumerate(feed) if x['id'] in known),len(feed))]
+            at = next((i for i,x in enumerate(feed) if x['id'] in known),len(feed))
+            # A watch?v= RSS link can represent a Short. An unavailable channel
+            # tab is not a reason to move a known clip to the opposite shelf.
+            fresh = [x for x in feed[:at] if x['id'] not in owner]
+        updates[tab] = fresh
+        for item in fresh:
+            incoming.setdefault(item['id'], set()).add(tab)
+    for vid, types in incoming.items():
+        if len(types)==1:
+            owner[vid] = next(iter(types))
+    for tab in TABS:
         unique = {}
-        for item in fresh+old:
-            if item['id'] not in excluded:
+        for item in updates[tab]+kept[tab]:
+            if owner.get(item['id']) == tab:
                 unique.setdefault(item['id'], item)
-        result[tab] = list(unique.values())[:LIMIT]
-        if not result[tab]:
+        rows = list(unique.values())
+        if not rows:
             raise ValueError('Missing '+tab)
+        result[tab] = rows[:LIMIT]
+        if len(rows)>LIMIT:
+            result.setdefault('archive140', {})[tab] = rows[LIMIT:]
+    if 'links140' in previous:
+        result['links140'] = previous['links140']
     return result
+
+
+def classify(current, sources):
+    request = {'feed': current, 'hints': (sources.get('rss') or {}).get('hints', {})}
+    process = subprocess.run(['node', str(TARGET.parents[1]/'_editorial'/'video140.cjs')],
+                             input=json.dumps(request, ensure_ascii=False), encoding='utf8',
+                             stdout=subprocess.PIPE, timeout=8, check=True)
+    current['links140'] = json.loads(process.stdout)
+    return current
 
 
 def main():
@@ -123,7 +157,7 @@ def main():
         sources = dict(zip(keys, pool.map(collect, keys)))
     if not any(sources.values()):
         raise ValueError('YouTube unavailable')
-    current = combine(previous, sources)
+    current = classify(combine(previous, sources), sources)
     if current != previous:
         temp = TARGET.with_suffix('.tmp')
         temp.write_text(json.dumps(current, ensure_ascii=False, indent=2)+'\n', encoding='utf8')

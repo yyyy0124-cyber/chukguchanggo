@@ -19,7 +19,9 @@ def page(path, title, desc, section, mode, links, code=''):
     if mode == 'league':
         scripts += ['teams/roster30','tables28','pulse/state','pulse/lineups','pulse/day','pulse/project48','pulse/fan51']
     scripts.append('insights/videos103' if section == 'videos' else 'insights/competitions103')
-    tags = '\n'.join(f'<script defer src="/{name}.js?v=103"></script>' for name in scripts)
+    versions = {'insights/hub103':132,'insights/videos103':140} if section=='videos' else {}
+    tags = '\n'.join(f'<script defer src="/{name}.js?v={versions.get(name,103)}"></script>' for name in scripts)
+    library = '\n<link rel="stylesheet" href="/videos/library138.css?v=138">' if section=='videos' else ''
     dst = root/path.strip('/')/'index.html'
     dst.parent.mkdir(exist_ok=True,parents=True)
     dst.write_bytes(f'''<!doctype html>
@@ -30,7 +32,7 @@ def page(path, title, desc, section, mode, links, code=''):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{base}/og-image-v2.png"><meta property="og:type" content="website">
 <script type="application/ld+json">{schema}</script>
-<link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/insights/hub103.css?v=103">
+<link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/insights/hub103.css?v={versions.get('insights/hub103',103)}">{library}
 <script defer src="/front-stories.js?v=69"></script>
 {tags}
 </head><body class="cc-site cc-sub">

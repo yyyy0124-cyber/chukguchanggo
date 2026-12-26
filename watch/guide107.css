@@ -30,7 +30,6 @@ dialog.sleep107::backdrop{background:#001f1ec4}
  .sleep107 select{padding-inline:4px}
 }
 
-#tv .tv-body .review126{display:block;margin-top:6px;line-height:1.5;font-size:13px;color:var(--cc-sub);word-break:keep-all}
 @media(max-width:480px){
  #tv .broadcast-actions:has([data-watch-for]) time{flex-basis:100%;margin-bottom:3px}
  #tv .broadcast-actions:has([data-watch-for]) button{flex:1 0 auto;justify-content:center;min-height:44px;padding-inline:6px}

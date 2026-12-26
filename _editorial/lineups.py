@@ -79,8 +79,14 @@ def extract(key, fixture, data):
     for side,club in [('homeTeam',a),('awayTeam',b)]:
         team = line.get(side) or {}
         expected = str(club if code in CUPS or code.startswith('x') else TEAM_IDS.get(club,''))
-        if not expected or str(team.get('id')) != expected or str(meta[side]['id']) != expected:
+        if not expected or str(meta[side]['id']) != expected:
             return None
+        # The provider can publish only one team's sheet initially. Never
+        # accept a conflicting team ID, or infer the other side's lineup.
+        if not team:
+            teams.append(None)
+            continue
+        if not isinstance(team,dict) or str(team.get('id')) != expected:return None
         verified=verified_side(team)
         if not verified:
             teams.append(None)

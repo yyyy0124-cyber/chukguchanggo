@@ -1,0 +1,47 @@
+#results .more138,
+#results .back138 { display: none; }
+#results .title138 { display: contents; }
+
+@media (width < 1024px) {
+  #rank138 { scroll-margin-top: 136px; }
+  #results .folded138 { display: none !important; }
+  #results .title138 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 17px 0 4px;
+    gap: 8px;
+  }
+  #results .title138 h2 { margin: 0; }
+  #results .back138,
+  #results .more138 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--cc-key);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #results .more138 {
+    width: 100%;
+    border: 1px solid var(--cc-line);
+    border-radius: 12px;
+    background: var(--cc-card);
+    padding: 10px;
+    margin-top: 8px;
+    gap: 10px;
+  }
+  #results .more138::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #results .more138[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+  #results .more138:is(:active,:focus-visible) { background: var(--cc-soft); }
+}

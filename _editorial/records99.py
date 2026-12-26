@@ -62,19 +62,22 @@ def card(path,label,note):
     return f'<a class="entry99" href="{path}"><span>{h(label)}<small>{h(note)}</small></span><b aria-hidden="true">›</b></a>'
 def page(path,title,desc,body,entity=None,indexable=True):
     extra='' if indexable else '<meta name="robots" content="noindex,follow">'
+    if path=='/records/':
+        extra+='<link rel="stylesheet" href="/records/hub138.css?v=138"><script defer src="/records/hub138.js?v=138"></script>'
     if path.startswith('/records/roundups/'):
-        extra+='<link rel="stylesheet" href="/records/roundups/period132.css?v=132">'
+        extra+='<link rel="stylesheet" href="/records/roundups/period132.css?v=140">'
     if path.startswith(('/records/players/','/records/duels/')):
         extra+='<link rel="stylesheet" href="/records/detail132.css?v=132">'
     url=BASE+path
     info={'@context':'https://schema.org','@type':'WebPage','url':url,'name':title,'description':desc}
     if entity:info['mainEntity']=entity
+    kind='article' if entity and entity.get('@type')=='Article' else 'website'
     data=compact(info).replace('<',r'\u003c')
     title=h(title+' | 축구창고')
     return write('.'+path+'index.html',f'''<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{title}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}/og-image-v2.png">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="{kind}"><meta property="og:image" content="{BASE}/og-image-v2.png">
 <script type="application/ld+json">{data}</script>
 <link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/records/book.css?v=99">{extra}
 <script src="/records/book.js?v=99"></script><script defer src="/front-stories.js?v=69"></script></head>
@@ -130,6 +133,7 @@ def player_page(p,career,games,related,reports):
             body+=f'<div class="game99"><small>{h(g["date"][5:].replace("-","."))}</small><span><b>{h(opponent)}</b><small>{h(g["status"])} · {h(minute)}분</small></span><strong>{h(g.get("rating") or None)}</strong><i style="width:{width:.1f}%"></i></div>'
         body+='</div>'
     body+='<p>한국시간 기준 · 막대는 90분 대비 출전 시간입니다. 평점이 없는 경기는 평균에서 제외합니다.</p></section></div>'
+    body+=card('/players/season/?player='+key,name+' 시즌별 경기 내역','월별 출전 시간 · 상대별 성적 · 감독 교체 전후')
     if games:body+=card('/records/appearances/'+key+'/',name+' 경기별 출전 기록','상대와 대회별로 보기')
     if related:body+='<section><h2>출전 명단과 경기 기록</h2>'+''.join(related[:5])+'</section>'
     body+=f'<a href="https://www.fotmob.com/players/{career["id"]}" rel="noopener noreferrer">풋몹 선수 기록 ↗</a>'
@@ -209,7 +213,7 @@ def build():
         a=card('/records/matches/'+k+'/',pair,t[:10]+' · '+league)
         for pid in people:related[pid].append(a)
         listing+=a
-    hub='<header><small>축구창고</small><h1>축구 기록실</h1><p>해외파의 시즌별 기록과 종료된 경기의 주요 장면을 모았습니다.</p></header><section><h2>해외파 시즌 기록</h2><div class="players99">'
+    hub='<header><small>축구창고</small><h1>축구 기록실</h1><p>해외파의 시즌별 기록과 종료된 경기의 주요 장면을 모았습니다.</p></header><section id="players"><h2>해외파 시즌 기록</h2><div class="players99">'
     for key,p in sorted(roster.items(),key=lambda item:item[1]['name']):
         hist=old.get(key,{})
         past=hist.get('games',[]) if hist.get('id')==careers[key]['id'] and hist.get('team')==teams.get(key) else []

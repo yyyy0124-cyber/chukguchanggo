@@ -1,0 +1,14 @@
+/* The gallery starts with a few rows. Contextual recommendations keep their own layout. */
+#center103 .library103 :is(.head138 h2,.play103,.filters103 input){scroll-margin-top:92px}
+#center103 .library103 .head138{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:20px}
+#center103 .library103 .head138 h2{margin:0}
+#center103 .library103 .head138 button{padding:8px 6px;background:transparent!important;border:0;color:var(--key103)!important;white-space:nowrap}
+#center103 .library103 .pages138{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;overflow-anchor:none}
+#center103 .library103 .pages138:not(:empty){margin:14px auto 8px}
+#center103 .library103 .pages138 button{padding-inline:10px;text-align:center}
+#center103 .library103 .pages138 .more138{flex:1 1 auto;max-width:400px;background:var(--bg103)!important;color:var(--key103)!important}
+#center103 .library103 :is(.play103,button):focus-visible{outline:3px solid var(--key103);outline-offset:-3px}
+@container (max-width:340px){
+ #center103 .library103 .pages138 button{font-size:13px;padding-inline:7px}
+ #center103 .library103 .head138 h2{font-size:18px}
+}

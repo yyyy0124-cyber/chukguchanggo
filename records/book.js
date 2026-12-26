@@ -18,6 +18,15 @@
    for(const row of rows)row.hidden=!clean(row.textContent).includes(clean(search.value))
    search.parentNode.nextElementSibling.hidden=rows.some(row=>!row.hidden)
   }
+  const id=location.pathname.match(/^\/records\/matches\/(\d+)\/$/)?.[1]
+  if(id)fetch('/records/rematches140.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+   const next=data?.older?.[id]
+   if(!next||!/^\d+$/.test(next[1])||!(Date.parse(next[2]+':00+09:00')>Date.now()))return
+   const entry=document.createElement('a')
+   entry.href='/match/?fixture='+next[1]
+   entry.textContent='다음 맞대결 · '+next[2].slice(0,10).replaceAll('-','.')+' ›'
+   document.querySelector('#book99 header')?.append(document.createTextNode('　'),entry)
+  }).catch(()=>{})
   const results=document.querySelector('#book99 [data-results]')
   if(results){
    const b=document.createElement('button')
