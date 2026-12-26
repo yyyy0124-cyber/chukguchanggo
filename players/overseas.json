@@ -574,17 +574,17 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-21",
-        "opponent": "헨트",
-        "score": "3–2",
+        "date": "2026-12-27",
+        "opponent": "OH 뢰번",
+        "score": "0–0",
         "competition": "벨기에 프로리그",
         "status": "명단 제외",
-        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730",
+        "source": "https://www.fotmob.com/matches/oh-leuven-vs-westerlo/159sku#5811851",
         "review": {
-          "date": "2026-12-21",
-          "opponent": "헨트",
-          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-kvc-westerlo-vs-kaa-gent-730",
-          "summary": "양민혁은 헨트전 선발과 교체 명단에 없었다. 베스테를로는 후반 26분 사이토의 역습 득점으로 3–0까지 앞선 뒤 두 골을 내주고 한 골 차로 이겼다.",
+          "date": "2026-12-27",
+          "opponent": "OH 뢰번",
+          "source": "https://www.fotmob.com/matches/oh-leuven-vs-westerlo/159sku#5811851",
+          "summary": "",
           "rating": null,
           "fotmob": null
         }
@@ -649,11 +649,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1609329/yang-min-hyeok",
         "games": [
+          {"date":"2026-12-27","opponent":"OH 뢰번","competition":"벨기에 프로리그","score":"0–0","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5811851","source":"https://www.fotmob.com/matches/oh-leuven-vs-westerlo/159sku#5811851"},
           {"date":"2026-12-21","opponent":"헨트","competition":"벨기에 프로리그","score":"3–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5811844","source":"https://www.fotmob.com/matches/gent-vs-westerlo/3azoz7#5811844"},
           {"date":"2026-12-14","opponent":"클럽 브뤼헤","competition":"벨기에 프로리그","score":"1–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si"},
           {"date":"2026-12-05","opponent":"위니옹 생질루아즈","competition":"벨기에컵","score":"2–3","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/en-GB/matches/union-stgilloise-vs-westerlo/2o8hlg"},
-          {"date":"2026-11-29","opponent":"라 루비에르","competition":"벨기에 프로리그","score":"0–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/yang-min-hyeok"},
-          {"date":"2026-11-21","opponent":"세르클 브뤼헤","competition":"벨기에 프로리그","score":"0–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-11-29","opponent":"라 루비에르","competition":"벨기에 프로리그","score":"0–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/yang-min-hyeok"}
         ]
       }
     },
