@@ -146,6 +146,9 @@
   document.querySelectorAll('[data-xi-game]').forEach(paint)
   display()
  }
+ const sample=r=>Date.parse(r.collectedAt)||Date.parse(r.checked)
+ const unnamedGoal=r=>r.events?.some(e=>['득점','PK 득점','자책골'].includes(e[3])&&
+  (!e[4]||window.ccDay?.eventName?.(e[4])===''))
  // Do not let a missing live fixture, incomplete XI or an older mirror erase verified data.
  function usable(r){
   return r&&['pre','in','post'].includes(r.state)&&Number.isFinite(delta([r.t]))&&
@@ -168,10 +171,13 @@
    if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
    const newer=Date.parse(next.checked),before=Date.parse(prev.checked),limit=Date.now()+60000
    // Raw and Pages can contain different revisions stamped in the same minute.
-   if(newer===before&&prev.collectedAt&&next.state===prev.state&&
-      Date.parse(prev.collectedAt)>(Date.parse(next.collectedAt)||newer)){result[key]=prev;continue}
-   if(!Number.isFinite(newer)||newer>limit||(before<=limit&&before>newer)||
-      (before===newer&&prev.clockDelayed&&next.state==='in'&&minute(next)<=minute(prev))||
+   if(newer===before&&(
+      sample(prev)>sample(next)||
+      sample(prev)===sample(next)&&next.state===prev.state&&next.score.join()===prev.score.join()&&
+      prev.complete&&!unnamedGoal(prev)&&unnamedGoal(next)
+   )){result[key]=prev;continue}
+   if(!Number.isFinite(newer)||newer>limit||sample(next)>limit||(before<=limit&&before>newer)||
+      (sample(prev)===sample(next)&&prev.clockDelayed&&next.state==='in'&&minute(next)<=minute(prev))||
       prev.state==='post'&&next.state!=='post'||prev.state==='in'&&next.state==='pre'){
     result[key]=prev;continue
    }
@@ -204,8 +210,8 @@
    for(const [id,r] of Object.entries(saved.rows)){
     const prev=records[id]
     if(!/^\d+$/.test(id)||!prev||!usable(r)||!['a','b','c','t'].every(f=>prev[f]===r[f]))continue
-    const time=Date.parse(r.checked)
-    if(!(time>Date.parse(prev.checked)&&time<=Date.now()+60000&&time>=saved.at-120000))continue
+    const time=sample(r)
+    if(!(time>sample(prev)&&time<=Date.now()+60000&&time>=saved.at-120000))continue
     data[id]=r;changed=true
    }
    if(changed){records=combine(data);document.dispatchEvent(new Event('cc-day'));update()}
@@ -233,7 +239,10 @@
   const upcoming=[...monitor].filter(([id,g])=>near(g)&&records[id]?.state!=='post')
   const playing=upcoming.some(([,g])=>delta(g)>=0)||Object.values(records).some(r=>['in','pre'].includes(r?.state)&&delta([r.t])>=0&&delta([r.t])<=300)
   const urgent=playing||upcoming.length>0||Object.values(records).some(r=>r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
-  if(loaded&&force!==true&&Date.now()-loaded<(playing?14000:urgent?28000:280000))return
+  // Count from request start. A slow response must not skip the next live poll.
+  const started=Date.now()
+  const cadence=playing?10000:urgent?30000:300000
+  if(loaded&&force!==true&&started-loaded<cadence-500)return
   const notice=document.getElementById('match-warning55')
   const health=data=>window.ccMatchHealth?.inspect(data,monitor)
   // Raw can trail Pages for several minutes. Compare again when a live check is due.
@@ -246,10 +255,10 @@
     return !Number.isFinite(checked)||Date.now()-checked>=300000||
      (elapsed>=0&&checked<Date.parse(r.t+':00+09:00'))
    }
-   const age=Date.now()-(Date.parse(r.collectedAt)||Date.parse(r.checked))
+   const age=Date.now()-sample(r)
    return elapsed>=0&&elapsed<=300&&(
     (r.state==='pre'&&elapsed>=minutes)||(r.state==='in'&&
-     (!Number.isFinite(age)||age>=minutes*60000||r.clockDelayed||r.complete===false)))
+     (!Number.isFinite(age)||age>=minutes*60000||r.clockDelayed||r.complete===false||minutes===1&&unnamedGoal(r))))
   })
   const missing=data=>[...monitor].some(([id,g])=>near(g)&&!data[id])
   let fresh=false
@@ -264,14 +273,14 @@
     }
    }catch{}
    // The scheduled writer updates main independently of the Pages build.
-   const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main'
+   const mirror='https://api.github.com/repos/yyyy0124-cyber/chukguchanggo/contents/pulse/lineups.json?ref=main&m='+bucket
    const stale=data=>[...monitor].some(([id,g])=>near(g)&&!data[id])||Object.entries(data).some(([k,r])=>{
     const elapsed=delta([r?.t])
     const age=Date.now()-Date.parse(r?.checked)
     return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-120&&elapsed<=300&&
       (!Number.isFinite(age)||age< -60000||age>=15*60000)
    })
-   const sources=[origin+'?m='+bucket+(playing?'&q='+Math.floor(Date.now()%60000/15000):''),'/pulse/lineups.json']
+   const sources=[origin+'?m='+bucket+(playing?'&q='+Math.floor(started%60000/10000):''),'/pulse/lineups.json']
    // During frequent commits Pages can skip multiple builds. Share the API
    // cooldown across tabs and keep the memory guard if storage is disabled.
    if(urgent)sources.push(mirror)
@@ -308,11 +317,13 @@
       localStorage.setItem(sharedKey,JSON.stringify({at,rows}))
      }catch{}
      if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
-     loaded=Date.now()
+     loaded=started
      document.dispatchEvent(new Event('cc-day'))
      update()
      if(url===sources[0]&&(due(snapshot,1)||missing(snapshot)))continue
-     if(url!==mirror&&(!fresh||due(snapshot,1.5)))continue
+     // Allow the normal one-minute collection plus a short publication margin.
+     // If raw and Pages both trail it, use the shared mirror slot now (still once per 120s).
+     if(url!==mirror&&(!fresh||due(snapshot,playing?1.1:1.5)))continue
      break
     }catch{}
    }
@@ -354,6 +365,6 @@
  document.addEventListener('visibilitychange',tick)
  window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)
- setInterval(tick,15000)
+ setInterval(tick,10000)
  window.ccLineups.ready=tick()
 })()

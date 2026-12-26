@@ -80,9 +80,14 @@ def fixtures():
 
 GOALS=('득점','PK 득점','자책골')
 
+def goal_name(name):
+    # Older feeds may contain the provider's literal placeholder.
+    value=(name or '').strip().upper().replace('&LT;','<').replace('&GT;','>').strip('<> ')
+    return '' if value in ('','TBD','TBA','UNKNOWN','UNKNOWN PLAYER','N/A','NA','NULL','UNDEFINED','트브드','미정','?','-','–','—') else name
+
 def event_key(e):
     # An assist is often filled in after the goal. Both names identify a substitution.
-    return (*e[:3], 'goal' if e[3] in GOALS else e[3], e[4],
+    return (*e[:3], 'goal' if e[3] in GOALS else e[3], goal_name(e[4]) if e[3] in GOALS else e[4],
             e[5] if e[3]=='교체' else '')
 
 def goal_changes(before,after):
@@ -108,7 +113,7 @@ def goal_changes(before,after):
 
 def assists(row):
     return {event_key(e):e[5] for e in row.get('verifiedGoals',row.get('events',[]))
-            if e[3] in GOALS and e[5]}
+            if e[3] in GOALS and goal_name(e[5])}
 
 def starters(row):
     # The compact lineup stores shirt number and name. Ignore order and formation.
@@ -133,6 +138,8 @@ def changes(before, after, at, retry=None):
     for e in after.get('events',[]):
         if e[3] in GOALS and after.get('complete'):
             prior=prior_assists.get(event_key(e),'')
+            # Resolving an unknown scorer does not create a second assist.
+            if not prior and e[4] and e[5]:prior=prior_assists.get((*e[:3],'goal','',''),'')
             if prior!=e[5]:
                 detail=(prior+' → '+(e[5] or '취소')) if prior else e[5]
                 updates.append(('도움 정정' if prior else '도움',e[:4]+[detail,'']))
@@ -144,6 +151,7 @@ def changes(before, after, at, retry=None):
         detail=' → '.join(str(p) for p in reversed(e[4:6]) if p) if kind=='교체' else e[4] or ''
         # Short-lived omissions from the provider do not start a second event.
         if kind in ('교체','퇴장','경고 누적 퇴장') and any(x[1:4]==[kind,minute,detail] for x in log):continue
+        if kind in GOALS or kind in ('득점 정정','득점 취소'):detail=goal_name(detail)
         add(kind,minute,detail)
     if after['state']=='post' and before.get('state')!='post':add('종료 확인')
     if after['state']==before.get('state')=='post' and before.get('score')!=after.get('score'):
@@ -264,8 +272,12 @@ def missing_fixtures(now,games,players,backup=False,blocked=(),source=None):
     extra={}
     if not lookup:return extra
     # A slow club must not consume all of the backup window by itself.
+    ids=list(lookup)
+    if backup and len(ids)>4:
+        start=int(now.timestamp()//60)%len(ids)
+        ids=ids[start:]+ids[:start]
     with cf.ThreadPoolExecutor(4) as pool:
-        tasks={tid:pool.submit(source or page,'/teams/'+tid+'/fixtures','team'+tid) for tid in lookup}
+        tasks={tid:pool.submit(source or page,'/teams/'+tid+'/fixtures','team'+tid) for tid in ids}
     for tid,pending in lookup.items():
         try:
             team=tasks[tid].result()['fallback']['team-'+tid]
@@ -280,16 +292,28 @@ def missing_fixtures(now,games,players,backup=False,blocked=(),source=None):
             print('::warning::Club schedule unavailable',tid,type(exc).__name__)
     return extra
 
-def schedule_gaps(now,games,players,backup=False,blocked=()):
-    deadline=time.monotonic()+GAP_SECONDS if backup else None
-    def read_team(url,key):
-        return bounded(deadline,page,url,key)
-    extra=missing_fixtures(now,games,players,backup,blocked,read_team)
+def calendar_gaps(now,games,clubs,backup=False,blocked=()):
+    # A season fixture is a reason to watch, never sufficient to publish a match.
     try:
         calendar={k:v for k,v in read('teams/data41/season47/calendar.json').items() if not retired_cup(k)}
-        clubs={p[1] for p in players.values()}|{tracking97.KOREA}
+        return coverage101.candidates(now,calendar,games,clubs,clubids,backup,blocked)
+    except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
+        print('::warning::시즌 대진표 교차 확인 실패',type(exc).__name__)
+        return {}
+
+def schedule_gaps(now,games,players,backup=False,blocked=()):
+    deadline=time.monotonic()+GAP_SECONDS if backup else None
+    clubs={p[1] for p in players.values()}|{tracking97.KOREA}
+    cases=calendar_gaps(now,games,clubs,backup,blocked)
+    def read_team(url,key):
+        # Reserve time for the opponent when both player and calendar feeds
+        # point to the same unresponsive club. All workers share the outer cap.
+        until=min(deadline,time.monotonic()+GAP_SECONDS/3) if backup and cases else deadline
+        return bounded(until,page,url,key)
+    extra=missing_fixtures(now,games,players,backup,blocked,read_team)
+    try:
         current={**games,**extra}
-        cases=coverage101.candidates(now,calendar,current,clubs,clubids,backup,blocked)
+        if cases and extra:cases=calendar_gaps(now,current,clubs,backup,blocked)
         if cases:
             verified=coverage101.confirm(now,cases,read_team,clubs)
             extra.update(tracking97.reconcile(current,{},verified,set(blocked),clubids))
@@ -340,13 +364,14 @@ def timeline(c,score):
         kind=e.get('type'); name=text((e.get('player') or {}).get('name')); other=''
         if kind=='Goal':
             label='자책골' if e.get('ownGoal') else 'PK 득점' if e.get('goalDescription')=='Penalty' else '득점'
-            if not e.get('ownGoal'):other=text(e.get('assistInput'))
+            if not e.get('ownGoal'):other=goal_name(text(e.get('assistInput')))
         elif kind=='Card':
             label={'Yellow':'경고','Red':'퇴장','YellowRed':'경고 누적 퇴장'}.get(e.get('card'))
         elif kind=='Substitution' and len(e.get('swap') or [])==2:
             label='교체'; name,other=[text(x.get('name')) for x in e['swap']]
         else:continue
-        if not label or not name:continue
+        if not label or (not name and kind!='Goal'):continue
+        if kind=='Goal':name=goal_name(name)
         token=(minute,added,side,label,name,other)
         key=event_key(token)
         if key in used:
@@ -523,7 +548,8 @@ def clock_issue(now,prev,row):
         if row.get('clock')=='HT' and prev.get('clock')=='HT':
             since=prev.get('htSince') or prev.get('checked')
             if since and age(now,since)>=15:return 'break'
-        return '' if row.get('clock') else 'missing'
+        clock=(row.get('clock') or '').strip().upper()
+        return 'missing' if clock in ('','-','--','–','—','--:--','?','<TBD>','TBD') else ''
     if prev.get('clock')=='HT' and cur[0]<=45:return 'backwards'
     if prior and cur<prior:return 'backwards'
     if prior==cur and age(now,prev.get('clockSince') or prev.get('checked'))>=1.5:return 'stopped'
@@ -568,7 +594,7 @@ def refresh_clock(k,g,players,previous,rec,now):
         retry_sample=None
         print('Clock recheck',k,reason,previous.get('clock'),rec.get('clock'))
         # Request one independent snapshot. Never extrapolate the minute or infer a goal.
-        url=g[4].split('#')[0]+'?check='+str(int(now.timestamp()//60))+'#'+k
+        url=g[4].split('#')[0]+'?check='+str(int(now.timestamp()))+'#'+k
         try:
             updated=parse(k,g,page(url,'m'+k),players)
         except Exception as exc:
@@ -591,7 +617,16 @@ def refresh_clock(k,g,players,previous,rec,now):
             phase=updated.get('clock')
             if phase=='HT' and old and old[0]>45:pass
             elif rec.get('clock')=='HT' and new and new[0]<=45:pass
+            elif (old and new==old and rec.get('complete') and not updated.get('complete')
+                  and rec.get('score')==updated.get('score')):pass
             elif not old or (new and new>=old) or phase in ('HT','ET','PEN'):
+                # A fresh goal can disappear on a different cached response.
+                # If the stored score would not trigger the usual VAR check,
+                # verify the conflicting live reads before accepting the drop.
+                if (reason in ('stopped','lag') and rec.get('complete')
+                        and any(n<p for n,p in zip(updated['score'],rec['score']))
+                        and not any(n<p for n,p in zip(updated['score'],previous.get('score',[])))):
+                    verify_reduction(k,g,players,rec,updated,now)
                 rec=updated
         reason=clock_issue(now,previous,rec)
         if (reason=='lag' and aligned and rec is updated and retry_sample
@@ -600,6 +635,7 @@ def refresh_clock(k,g,players,previous,rec,now):
             reason=''
         if reason in ('backwards','missing') and previous.get('state')=='in':
             return dict(previous,clockDelayed=True,lastAttempt=now.isoformat(timespec='minutes'))
+        if reason=='missing':rec['clock']=''
         if reason:rec['clockDelayed']=True
     rec.pop('_periodOffset',None)
     if rec.get('clock')=='HT':
@@ -887,7 +923,10 @@ def collection_order(now,due,clubs=(),previous=None):
         elif row.get('state')=='post':phase=2
         elif row.get('state')=='in' or moment(game[0])<=now:phase=0
         else:phase=1
-        return phase,not focused(game,clubs)
+        # When more games are live than there are workers, start delayed feeds
+        # and missing or older observations first within each priority group.
+        delayed=bool(row.get('clockDelayed') or row.get('lastAttempt'))
+        return phase,not focused(game,clubs),not delayed,-age(now,row.get('checked'))
     return sorted(due,key=priority)
 
 def read_match(k,g,players,previous,now,started):

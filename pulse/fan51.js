@@ -269,6 +269,8 @@
    comps:selected(),clubs:read('cc.favoriteClubs.v1').filter(k=>Object.hasOwn(clubData,k)),
    players:read('cc.favoritePlayers.v1').concat(read('cc.favoriteAtlas.v1'))
   })
+  let plan,refreshList
+  document.addEventListener('cc-plan145',e=>{plan=e.detail;refreshList?.()})
   const initial=choices(),{comps,clubs,players}=initial
   const pref='cc.scheduleView61'
   // Also listen on the empty screen so the first selection in another tab appears.
@@ -278,10 +280,11 @@
   addEventListener('pageshow',e=>{if(e.persisted)syncChoices()})
   addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))syncChoices()})
   stage.replaceChildren(controls)
-  if(!comps.length&&!clubs.length&&!players.length){
+  if(!comps.length&&!clubs.length&&!players.length&&!window.ccMatchPicks?.any()){
    try{localStorage.removeItem(pref)}catch{}
-   stage.append(el('h2','첫 관심 경기를 골라 보세요'),note('위에서 선수, 구단 또는 대회를 선택하면 이 브라우저에서 일정을 모아 볼 수 있어요.'))
-   return
+   stage.append(el('h2','첫 관심 경기를 골라 보세요'),note('경기 옆 별을 누르거나 관심 선수·구단·대회를 선택해 보세요.'))
+   await new Promise(resolve=>{refreshList=()=>{if(window.ccMatchPicks?.any())resolve()}})
+   stage.replaceChildren(controls)
   }
   const loading=note('관심 경기 확인 중…');stage.append(loading)
   const [all,extra,regular,more]=await Promise.all([calendar(),cups(),load('/players/overseas.json'),load('/players/coverage.json')].map(x=>x.catch(()=>null)))
@@ -299,13 +302,14 @@
   for(const k of clubs)picks.append(link('/teams/'+k+'/',clubData[k].name))
   for(const k of comps)picks.append(link('/tools/table-lab/?league='+k,names[k]))
   stage.append(picks)
-  const entries=new Map(),times=new Map()
+  const entries=new Map(),times=new Map(),scores=new Map()
   for(const [code,d] of Object.entries(all||{})){
    const ids=slugs(code,d,extra?.[code])
    for(const g of d.games){
     const [t,a,b,s,key]=g,teams=[ids.get(String(a)),ids.get(String(b))].filter(Boolean)
+    if(isScore(s))scores.set(String(key),[t,s])
     const personal=teams.some(k=>mine.has(k))||chosen.some(p=>p.team&&[a,b].includes(p.team))
-    if(!personal&&!comps.includes(code))continue
+    if(!personal&&!comps.includes(code)&&!window.ccMatchPicks?.has(String(key)))continue
     const row={t,code,personal,s,title:d.teams[a]+' vs '+d.teams[b],url:url(code,g,extra?.[code]),key,who:teams.flatMap(k=>byTeam.get(k)||[])}
     entries.set(String(key),row)
     for(const team of teams)times.set(team+'/'+t,row)
@@ -319,7 +323,7 @@
     let row=entries.get(k)||(club&&times.get(club+'/'+t))
     if(!row){
      const url='/match/?player='+encodeURIComponent(p.id)+'&date='+t.slice(0,10)
-     row={t,s:'',title:(f.venue==='원정'?[f.opponent,p.club]:[p.club,f.opponent]).join(' vs '),league:f.competition||p.league,personal:true,url,who:[]}
+     row={t,s:'',title:(f.venue==='원정'?[f.opponent,p.club]:[p.club,f.opponent]).join(' vs '),league:f.competition||p.league,personal:true,player:p.id,url,who:[]}
      entries.set(k,row)
     }
     row.personal=true
@@ -341,10 +345,35 @@
     }
    }catch{stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
   }
-  const items=[...entries.values()].sort((a,b)=>a.t.localeCompare(b.t))
-  const options=[['','모든 관심 경기']]
-  if(clubs.length||players.length)options.push(['only','선수·구단만'])
-  options.push(...leagues.filter(([k])=>comps.includes(k)||items.some(x=>x.code===k)))
+  // Use the calendar's canonical IDs and latest kickoffs, keeping scores and
+  // links from the season feed for fixtures outside the subscription window.
+  function agendaRows(){
+   const merged=new Map(),tv=window.ccBroadcast,data=plan?.data
+   for(const [key,x] of entries){
+    const id=data&&x.player?tv?.resolve(data,key,x.t,x.title,x.player):key
+    const ids=data&&id?tv?.fixtureIds(data,id):null
+    if((ids||/^\d+$/.test(key))&&window.ccMatchPicks?.override(ids||key)===false)continue
+    const primary=ids?.[0]||key,old=merged.get(primary)
+    if(!old)merged.set(primary,x)
+    else merged.set(primary,{...old,who:[...new Set([...old.who,...x.who])]})
+   }
+   for(const row of plan?.rows||[]){
+    const {id,t,code,league,title,url,personal}=row
+    if(row.state){merged.delete(id);continue}
+    const old=merged.get(id),score=scores.get(id)
+    if(old?.t===t)continue
+    merged.set(id,{t,code,league,title,url,personal,key:/^\d+$/.test(id)?id:undefined,
+     who:old?.who||[],s:score?.[0]===t?score[1]:''})
+   }
+   return [...merged.values()].sort((a,b)=>a.t.localeCompare(b.t))
+  }
+  let items=agendaRows()
+  function scopes(){
+   const options=[['','모든 관심 경기']]
+   if(clubs.length||players.length)options.push(['only','선수·구단만'])
+   return options.concat(leagues.filter(([k])=>comps.includes(k)||items.some(x=>x.code===k)))
+  }
+  const options=scopes()
   stage.append(el('h2','관심 경기 목록'))
   const sections=['예정','오늘','결과'],buttons=nav(),out=el('div'),info=note('')
   let saved
@@ -404,6 +433,12 @@
     out.append(card)
    }
    if(count<list.length)out.append(btn('12경기 더 보기',()=>{count+=12;render()}))
+  }
+  refreshList=()=>{
+   items=agendaRows()
+   const scope=filter.value
+   filter.replaceChildren(...scopes().map(([id,name])=>new Option(name,id,false,id===scope)))
+   render()
   }
   filter.onchange=update;render()
   setInterval(()=>{if(!document.hidden)render()},60000)

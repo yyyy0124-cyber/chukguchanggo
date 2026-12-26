@@ -32,7 +32,7 @@ function step(s,records,now){
   if(now-engine.clock(g.t)>86400000){delete s.games[id];continue}
   // Trust only a matching provider ID from the collector for message content.
   if(!engine.validGame(r)||r.source!=='FotMob'||!r.u?.endsWith('#'+id))continue
-  if(g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96}
+  if(g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96;delete g.sample145}
   const entries=engine.step(g,r,s.prefs,now,!g.seen)
   if(!entries.length)continue
   const body=s.mask?'새 경기 소식이 있어요.':r.names.join(' vs ')+' · '+entries.map(x=>x.message).join(' · ')
@@ -67,7 +67,7 @@ function service(store,publicKey){
    if(payload.remove===true){store.erase(key);return reply(200)}
    const s=validate(payload),old=store.read(key)
    for(const [id,g] of Object.entries(s.games))if(old?.games[id]?.t===g.t){
-    g.seen=old.games[id].seen;g.goals96=old.games[id].goals96
+    g.seen=old.games[id].seen;g.goals96=old.games[id].goals96;g.sample145=old.games[id].sample145
    }
    if(old?.players&&JSON.stringify(s.players)===JSON.stringify(old.players)){
     s.playerGames=old.playerGames

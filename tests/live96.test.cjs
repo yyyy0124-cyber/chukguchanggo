@@ -11,14 +11,14 @@ function event(score,details){
  const competitors=[{homeAway:'home',id:'1',score},{homeAway:'away',id:'2',score:'0'}]
  return {id:'123',date,status:{type:{state:'in'},displayClock:'6′'},competitions:[{competitors,details}]}
 }
-function simulate(events=[]){
+function simulate(events=[],hooks={}){
  let at=Date.parse(date)+360000
  const ctx={ccPulse:{games:{'7':game}},ccClubs30:{a:{name:'A',uid:'1'},b:{name:'B',uid:'2'}},
-  document:{getElementById(){},createElement(){return {}},addEventListener(){},dispatchEvent(){}},
+  document:{getElementById(){},createElement(){return {}},addEventListener(){},dispatchEvent(e){hooks.dispatch?.(e)}},
   addEventListener(){},setInterval(){},Event,AbortSignal,
   Date:class extends Date{static now(){return at}},
   localStorage:{getItem(){return '{"7":{"start":true}}'}},
-  fetch:async url=>({ok:true,json:async()=>url.includes('/scoreboard')?{events}:{}})
+  fetch:async url=>({ok:true,json:async()=>url.includes('/scoreboard')?{events}:hooks.summary?.()||{}})
  }
  ctx.window=ctx
  vm.runInNewContext(src,ctx)
@@ -48,4 +48,41 @@ test('ambiguous fixtures stay hidden and a stalled clock recovers only with a ne
  await api.tick(true)
  assert.equal(current().time,'8′')
  assert.ok(!current().stalled)
+})
+
+test('unknown scorers stay team-only until a matching named entry arrives',()=>{
+ const {api}=simulate()
+ const blank={...goal,athletesInvolved:[{displayName:'<TBD>'}]}
+ const log=details=>api.parse(event(1,details),game).log
+ for(const first of [blank,{...goal,athletesInvolved:[]}]){
+  assert.equal(log([first])[0][2],'')
+  assert.equal(log([first])[0][3],0)
+  for(const list of [[first,goal],[goal,first]]){
+   const rows=log(list)
+   assert.equal(rows.length,1)
+   assert.equal(rows[0][2],'A')
+  }
+ }
+ assert.equal(log([{...blank,isGoalDisallowed:true}]).length,0)
+})
+
+test('publish goals before slow summaries and retry after reconnecting mid-request',async()=>{
+ let release,calls=0
+ const delayed=new Promise(resolve=>{release=resolve})
+ const match=event(1,[goal]),scores=[]
+ const {api}=simulate([match],{
+  dispatch(e){if(e.type==='cc-live-tick')scores.push(api.active.get('7')?.score)},
+  summary(){calls++;return calls===1?delayed:{}}
+ })
+ const pending=api.tick(true)
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.deepEqual(scores,['1 – 0'])
+ assert.equal(calls,1)
+ match.competitions[0].competitors[0].score='0'
+ api.tick(true)
+ release({})
+ await pending
+ assert.equal(calls,2)
+ assert.equal(scores.at(-1),'0 – 0')
+ assert.equal(api.active.get('7').log.length,0)
 })

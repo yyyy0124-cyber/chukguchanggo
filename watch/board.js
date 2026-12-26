@@ -25,7 +25,7 @@
   const slugs=read('Clubs')
   const clubs=new Set(Object.keys(data.teams).filter(tid=>slugs.includes(data.teams[tid][1])))
   for(const id of [...read('Players'),...read('Atlas')])if(data.players[id])clubs.add(data.players[id])
-  return {clubs,leagues:read('Leagues')}
+  return {clubs,leagues:read('Leagues'),picks:window.ccMatchPicks}
  }
  let people=[],savedPlayers=[],player='',data,guide,view='today',busy=false,last=0
  const picker=get('picker'),provider=get('provider'),status=get('status'),mine=get('mine'),out=get('results')
@@ -147,7 +147,11 @@
   clock.append(el('small','tv-phase'),el('b','tv-score'))
   const body=el('div','tv-body')
   const players=info.matchup?' · 한국 선수 맞대결':info.names.length?' · '+info.names.join(' · '):''
-  body.append(el('small','',league+players),link(url,title,'tv-teams'),el('small','tv-checked'))
+  const heading=el('div','tv-title145')
+  heading.append(link(url,title,'tv-teams'))
+  const star=window.ccMatchPicks?.button(game.ids,game.inherited,title)
+  if(star)heading.append(star)
+  body.append(el('small','',league+players),heading,el('small','tv-checked'))
   if(info.matchup)body.append(el('strong','tv-duel133',info.matchup))
   const line=el('div','tv-line')
   line.append(el('span','tv-tag',api.description(info,true)))
@@ -156,7 +160,7 @@
   body.append(line)
   const marked=savedPlayers.filter(p=>
     game.teams.includes(data.players[p.id]))
-  if(marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
+  if(game.mine&&marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
   if(info.notice)body.append(el('small','notice107',info.notice))
   if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
   if(info.source){
@@ -203,8 +207,8 @@
   const list=document.createDocumentFragment()
   if(!games.length){
    const empty=el('div','tv-empty')
-   if(isMine&&!f.clubs.size&&!f.leagues.length){
-    empty.append(el('p','','관심 선수·구단·대회를 고르면 여기에 모아 볼 수 있어요.'),link('/?favorites=1','관심 설정 →','tv-go'))
+   if(isMine&&!f.clubs.size&&!f.leagues.length&&!f.picks?.any()){
+    empty.append(el('p','','경기 옆 별을 누르거나 관심 선수·구단·대회를 선택해 보세요.'),action('전체 경기 보기',()=>reset(view)),link('/?favorites=1','관심 설정 →','tv-go'))
    }else{
     const note=f.type==='pending'?'이 기간에는 중계 확인을 기다리는 해외파 경기가 없어요.':
      f.type==='direct'?'이 기간에는 경기별 시청 링크가 공개된 경기가 없어요.':
@@ -282,7 +286,12 @@
   if(Date.now()-last>300000)refresh()
  }
  for(const event of ['cc-day','cc-live-tick','cc-fixtures67'])document.addEventListener(event,paintResults)
- addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))render()})
+ document.addEventListener('cc-match-picks',()=>{
+  const selected=mine.matches('[aria-pressed=true]')&&out.contains(document.activeElement)&&document.activeElement.matches('[data-match-pick]')
+  render()
+  if(selected)mine.focus({preventScroll:true})
+ })
+ if(!window.ccMatchPicks)addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))render()})
  addEventListener('online',refresh)
  addEventListener('hashchange',restore)
  addEventListener('popstate',restore)

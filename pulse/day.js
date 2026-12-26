@@ -21,12 +21,20 @@
   'Gaziantep FK':'가지안테프','Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Estrela da Amadora':'에스트렐라 아마도라','Championship':'EFL 챔피언십','West Bromwich Albion':'웨스트브로미치','First Division A':'벨기에 프로리그','Charlton Athletic':'찰턴 애슬레틱','League Cup':'리그컵','Hibernian':'히버니언','Portsmouth':'포츠머스','DBU Pokalen':'덴마크컵','FC København':'FC 코펜하겐','FC Zürich':'FC 취리히','Super League':'슈퍼리그','Casa Pia AC':'카사 피아','2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Hertha BSC':'헤르타 베를린','Samsunspor':'삼순스포르','Würzburger Kickers':'뷔르츠부르크','Bangkapi FC':'방카피 FC','Thai League':'태국 리그','Buriram United':'부리람 유나이티드','Chonburi FC':'촌부리 FC','Sisaket United':'시사껫 유나이티드','Nakhon Phanom United':'나콘파놈 유나이티드','Lamphun Warrior':'람푼 워리어','J. League 3':'J3리그','FC Osaka':'FC 오사카','Zweigen Kanazawa':'츠에겐 가나자와','Ehime FC':'에히메 FC','Thespa Gunma':'더스파 군마','Eintracht Braunschweig':'브라운슈바이크'
  }))
  const ko=v=>translations.get(v)||window.ccKo44?.(v)||v
- const person=v=>window.ccPlayerName?.(v)||v
+ const eventName=value=>{
+  const name=typeof value==='string'?value.trim():''
+  return /^(?:<|&lt;)?\s*(?:TBD|TBA|unknown(?: player)?|N\/?A|null|undefined|트브드|미정|[?–—-]+)\s*(?:>|&gt;)?$/i.test(name)?'':name
+ }
+ const person=v=>eventName(v)?window.ccPlayerName?.(v)||v:''
  const translate=r=>{
   const kr=r.kr.map(p=>p[5]==='교체 미출전'?[...p.slice(0,5),'벤치 미출전']:p)
-  const players=new Map(r.stats.map(p=>[p[2],r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])]))
+  const players=new Map(r.stats.map(p=>[eventName(p[2]),r.kr.find(x=>x[1]===p[1])?.[2]||person(p[2])]))
+  const actor=v=>{
+   const name=eventName(v)
+   return name?players.get(name)||window.ccPlayerName?.(name)||name:''
+  }
   const league=window.ccCupBook?.titles?.[String(r.c).replace(/^x/,'')]||(r.c==='x11023'?'태국 FA컵':ko(r.league))
-  return {...r,kr,names:r.names.map(ko),league,events:r.events.map(e=>[...e.slice(0,4),players.get(e[4])||person(e[4]),players.get(e[5])||person(e[5])])}
+  return {...r,kr,names:r.names.map(ko),league,events:r.events.map(e=>[...e.slice(0,4),actor(e[4]),actor(e[5])])}
  }
  const cupGames=new Map()
  const same=(r,g)=>r.t===g[0]&&r.a===g[1]&&r.b===g[2]&&r.c===g[4]
@@ -163,7 +171,7 @@
    for(const e of groups[i]){
     const line=node('div'),type=goal(e)?'goal':e[3]==='교체'?'sub':e[3]==='경고'?'yellow':'red'
     line.dataset.event=type
-    line.append(node('time','',minute(e)),node('b','',e[3]),node('span','',r.names[e[2]]+' · '+e[4]+(e[5]?(type==='sub'?' 투입 / '+e[5]+' 교체 아웃':' · 도움 '+e[5]):'')))
+    line.append(node('time','',minute(e)),node('b','',e[3]),node('span','',r.names[e[2]]+(e[4]?' · '+e[4]:'')+(e[5]?(type==='sub'?' 투입 / '+e[5]+' 교체 아웃':' · 도움 '+e[5]):'')))
     read.append(line)
    }
   }
@@ -265,7 +273,7 @@
     for(const e of r.events.filter(goal)){
      tally[e[2]]++
      const line=node('div','scorer38')
-     line.append(node('time','',minute(e)),node('strong','',tally.join('–')),node('span','',e[4]+(e[3]==='득점'?'':' · '+e[3])),node('small','',r.names[e[2]]))
+     line.append(node('time','',minute(e)),node('strong','',tally.join('–')),node('span','',e[4]?(e[4]+(e[3]==='득점'?'':' · '+e[3])):e[3]),node('small','',r.names[e[2]]))
      top.append(line)
     }
    }else top.append(node('p','muted38','득점 세부 기록 확인 중'))
@@ -284,7 +292,7 @@
  const rendered134=new Map()
  let measures134=0
  function eventPaint134(element,key,row){
-  if(!row.observations?.length||row.fastSource||row.scheduled||row.lastAttempt||document.hidden||
+  if(!row.observations?.length||row.fastSource&&!row.verifiedEvents||row.scheduled||row.lastAttempt||row.clockDelayed||document.hidden||
      typeof requestAnimationFrame!=='function'||typeof window.performance?.measure!=='function')return
   const epoch=epoch96,now=Date.now()
   const pending=row.observations.filter(item=>{
@@ -297,7 +305,9 @@
    if(!element.isConnected||epoch!==epoch96||document.hidden)return
    const bounds=element.getBoundingClientRect()
    if(!bounds.width||!bounds.height||bounds.top>=innerHeight||bounds.bottom<=0||bounds.left>=innerWidth||bounds.right<=0)return
-   const current=api.records()[key]?.observations
+   const latest=api.records()[key]
+   if(!latest||latest.state!==row.state||String(latest.score)!==String(row.score)||latest.clockDelayed||latest.lastAttempt)return
+   const current=latest.observations
    if(!Array.isArray(current))return
    const seen=Date.now(),end=performance.now()
    for(const item of pending){
@@ -350,6 +360,7 @@
   if(!hero||!digits)return
   if(newer||r.score.length)digits.textContent=newer?fast.score:score(r)
   if(!newer)delivery96(digits,key,r)
+  else if(fast.state===r.state&&fast.score===score(r))eventPaint134(digits,key,r)
   if(r.state!=='pre'){
    $('#expected34')?.remove()
    if(r.state==='post')$('#alarm34')?.remove()
@@ -412,7 +423,7 @@
  }
  let focusPlayers=[]
  document.addEventListener('cc-home-players',e=>{focusPlayers=e.detail;lists()})
- function later(pinned){
+ function later(pinned,all){
   const fallback=[]
   for(const p of window.ccFavorites?.chosen(focusPlayers)||[]){
    if(pinned.some(([,r])=>r.kr.some(x=>x[4]===p.id)))continue
@@ -432,9 +443,12 @@
   // A player on either side and the followed club can point to one kickoff.
   const keyFor=r=>[r.t,...r.names.map(n=>n.replace(/\s+/g,''))].join('|')
   const known=new Set(pinned.map(([,r])=>keyFor(r)))
+  const picks=window.ccMatchPicks
+  if(picks)for(const [k,r] of all)if(picks.override(picks.ids(k,r))===false)known.add(keyFor(r))
   const grouped=new Map()
   for(const pair of fallback){
-   const [,r]=pair,id=keyFor(r)
+   const [key,r]=pair,id=keyFor(r)
+   if(window.ccMatchPicks?.override(key)===false)continue
    if(known.has(id))continue
    const existing=grouped.get(id)
    if(!existing)grouped.set(id,pair)
@@ -442,7 +456,9 @@
   }
   return [...grouped.values()].sort((a,b)=>a[1].t.localeCompare(b[1].t))
  }
- function favorite(r){
+ function favorite(r,key){
+  const picks=window.ccMatchPicks
+  if(picks&&key!=null)return picks.override(picks.ids(key,r))??picks.inherited(key,r)
   try{
    const ids=JSON.parse(localStorage.getItem('cc.favoriteLeagues.v1')||'[]')
    const code=({'eng.1':'47','esp.1':'87','ger.1':'54','ita.1':'55','fra.1':'53','kor.1':'9080','kor.2':'9116'})[r.c]||String(r.c).replace(/^x/,'')
@@ -459,15 +475,16 @@
   if(x.stalled)return false
   if(!r)return true
   if(r.state==='post')return false
+  const checked=Date.parse(r.collectedAt)||Date.parse(r.checked)
+  if(x.stamp<checked&&r.state==='in')return false
   // Let a confirmed cancellation propagate before accepting a conflicting score.
   if(x.score&&r.score?.length===2&&x.score!==score(r)){
-   if(r.observations?.some(([at,kind])=>kind==='득점 취소'&&Date.now()-Date.parse(at)<90000))return false
+   if(r.observations?.some(([at,kind])=>kind==='득점 취소'&&(x.stamp||Date.now())-Date.parse(at)<90000))return false
    if(live(r)&&x.score.split(' – ').some((n,i)=>Number(n)<Number(r.score[i])))return false
   }
   if(x.state==='post')return true
   if(x.state==='pre')return r.state==='pre'&&!!x.lineup
   if(r.state!=='in')return true
-  if(x.stamp<(Date.parse(r.collectedAt)||Date.parse(r.checked))&&live(r))return false
   const minute=v=>{
    const s=String(v||'').replace(/[\s\u200e\u200f]/g,'')
    if(s==='HT'||s==='하프타임')return 4599
@@ -496,13 +513,20 @@
    const late=Date.now()-x.stamp>=100000&&x.state!=='post'
    if(late&&(x.state!=='in'||r&&live(r)))continue
    const names=x.names||g.slice(1,3).map(id=>ko(window.ccClubs30[id].short||window.ccClubs30[id].name))
-   const fastEvents=[]
+   let fastEvents=[]
    for(const [m,type,who,side,off] of x.log||[]){
     const stamp=/^(\d+)(?:\+(\d+))?/.exec(m)
     if(stamp)fastEvents.push([+stamp[1],+stamp[2]||0,side,type,person(who)||'',person(off)||''])
    }
    const verifiedEvents=!!r&&x.state===r.state&&x.score===score(r)
-   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,fastSource:true,verifiedEvents,scheduled:false,clockDelayed:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
+   // The minute can differ across providers. Prefer confirmed goal details if both agree on the score.
+   if(verifiedEvents&&r.complete){
+    const goals=r.events.filter(goal)
+    if(r.score.every((n,i)=>goals.filter(e=>e[2]===i).length===Number(n))){
+     fastEvents=fastEvents.filter(e=>!goal(e)).concat(goals).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+    }
+   }
+   merged.set(k,{fastEvents,late,a:g[1],b:g[2],t:g[0],c:g[4],names,league:x.league||window.ccClubs30[g[1]].league,kr:[],stats:[],...r,fastSource:true,verifiedEvents,eventChecked:r?.checked,scheduled:false,clockDelayed:false,...(r&&x.state!=='pre'&&x.score!==score(r)?{events:[],stats:[],complete:false}:{}),l:r?.l||x.lineup,score:x.state==='pre'?[]:x.score.split(' – '),state:x.state,clock:x.time,checked:new Date(x.stamp).toISOString()})
   }
   return merged
  }
@@ -637,8 +661,8 @@
    if(!top){
     top=node('div','day38');top.id='top38';rail.before(top)
    }
-   const pinned=[...on,...delayed,...next,...recent].filter(([,r])=>favorite(r))
-   pinned.push(...later(pinned))
+   const pinned=[...on,...delayed,...next,...recent].filter(([k,r])=>favorite(r,k))
+   pinned.push(...later(pinned,unique))
    const upcoming=!on.length&&!pinned.length&&!delayed.length&&next.length>=4
    let picks
    if(upcoming){
@@ -693,7 +717,7 @@
     list=node('section','day38');list.id='korean38';target.before(list)
    }
    const query=new URLSearchParams(location.search).get('player')
-   const fix=korean.filter(([,r])=>!query||(query==='saved'?favorite(r):r.kr.some(x=>x[4]===query||x[4]==='atlas/'+query)))
+   const fix=korean.filter(([k,r])=>!query||(query==='saved'?favorite(r,k):r.kr.some(x=>x[4]===query||x[4]==='atlas/'+query)))
    list.hidden=!fix.length
    feed(list,[fix.filter(([,r])=>r.state!=='post'),fix.filter(([,r])=>r.state==='post')],['출전 현황·예정','최근 출전 결과'])
   }
@@ -706,7 +730,7 @@
   }
   detail();lists()
  }
- window.ccDay={record,status,waiting,pending,stamp,review,favorite,shortlist,uniqueFixtures,snapshot,cupFailed:()=>cupFailed,refreshCups:()=>checkCups(true),preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
+ window.ccDay={record,eventName,status,waiting,pending,stamp,review,favorite,shortlist,uniqueFixtures,snapshot,cupFailed:()=>cupFailed,refreshCups:()=>checkCups(true),preferFast,cupRecord,registerResults,card,href,live,byPlayer,lookup,bind,cup,hasScore:k=>{const r=record(k);return r?.state==='post'||r&&live(r)}}
  let reportLinks={},reportsChecked=-Infinity
  function hasReport(player,key){
   if(Date.now()-reportsChecked>=180000){
@@ -758,7 +782,7 @@
  setInterval(checkCups,60000)
  document.addEventListener('cc-day',render)
  document.addEventListener('cc-fixtures67',lists)
- for(const event of ['cc-favorites','cc-clubs'])document.addEventListener(event,lists)
+ for(const event of ['cc-favorites','cc-clubs','cc-match-picks'])document.addEventListener(event,lists)
  document.addEventListener('cc-live-tick',render)
  document.addEventListener('DOMContentLoaded',render)
  api.ready.then(render)

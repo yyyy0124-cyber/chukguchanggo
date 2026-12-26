@@ -74,6 +74,59 @@ class Collector(unittest.TestCase):
             with self.assertRaises(TimeoutError):m.read_match('7',game(),{},sample(),self.now,10)
         read.assert_called_once()
 
+    def test_delayed_and_missing_matches_lead_simultaneous_reads(self):
+        due={k:game(k) for k in ('1','2','3','4','5')}
+        due['5'][2]='1234'
+        old={'1':sample(),'3':sample(checked='2030-06-01T05:01+09:00'),
+             '4':sample(clockDelayed=True),'5':sample(clockDelayed=True)}
+        self.assertEqual(m.collection_order(self.now,due,{'9906'},old),['4','2','3','1','5'])
+
+    def test_missing_clock_rechecks_then_preserves_the_last_known_minute(self):
+        for placeholder in ('—','--:--','<TBD>'):
+            previous=sample(clock='3′')
+            pending=sample(clock=placeholder)
+            with patch.object(m,'page',return_value={}),patch.object(m,'parse',return_value=pending):
+                kept=m.refresh_clock('7',game(),{},previous,pending,self.now)
+            self.assertTrue(kept['clockDelayed'])
+            self.assertEqual(kept['clock'],'3′')
+            self.assertEqual(kept['checked'],previous['checked'])
+            self.assertTrue(m.refresh_due(self.now+m.timedelta(minutes=1),game(),kept))
+            with patch.object(m,'page',return_value={}),patch.object(m,'parse',return_value=sample()):
+                recovered=m.refresh_clock('7',game(),{},kept,pending,self.now)
+            self.assertFalse(recovered.get('clockDelayed'))
+            self.assertEqual(m.changes(kept,recovered,self.at)[-1][1],'시계 복구')
+
+    def test_stalled_recheck_does_not_erase_a_complete_goal_or_infer_var(self):
+        goal=[4,0,0,'득점','A','']
+        previous=sample(clockSince='2030-06-01T05:02:00+09:00')
+        first=sample(goals=[goal])
+        partial=sample(score=[1,0],complete=False)
+        with patch.object(m,'page',return_value={}),patch.object(m,'parse',return_value=partial):
+            kept=m.refresh_clock('7',game(),{},previous,first,self.now)
+            self.assertEqual(kept['events'],[goal])
+            self.assertTrue(kept['clockDelayed'])
+        with patch.object(m,'page',return_value={}),patch.object(m,'parse',side_effect=[sample(),first]):
+            with self.assertRaisesRegex(ValueError,'correction'):
+                m.refresh_clock('7',game(),{},previous,sample(goals=[goal]),self.now)
+        with patch.object(m,'page',return_value={}),patch.object(m,'parse',side_effect=[sample(),sample()]):
+            corrected=m.refresh_clock('7',game(),{},previous,sample(goals=[goal]),self.now)
+            self.assertEqual(corrected['score'],[0,0])
+
+    def test_pending_scorer_is_resolved_without_duplicate_goal_or_assist(self):
+        goal=dict(type='Goal',isHome=True,time=4,player={'name':'<TBD>'},assistInput='TBD')
+        events,complete=m.timeline(dict(matchFacts=dict(events=dict(events=[goal]))),[1,0])
+        self.assertTrue(complete)
+        self.assertEqual(events,[[4,0,0,'득점','','']])
+        for player in (None,{},dict(name='&lt;TBD&gt;'),dict(name='Unknown Player')):
+            goal['player']=player
+            facts=dict(matchFacts=dict(events=dict(events=[goal])))
+            self.assertEqual(m.timeline(facts,[1,0]),(events,True))
+            self.assertEqual(m.timeline(facts,[0,0]),([],False))
+        old=sample(goals=[[4,0,0,'득점','<TBD>','B']])
+        named=sample(goals=[[4,0,0,'득점','A','B']])
+        self.assertEqual([entry[1:4] for entry in m.changes(old,named,self.at)],[['득점 정정','4′','A']])
+        self.assertEqual(m.changes(old,sample(),self.at)[0][1:4],['득점 취소','4′',''])
+
     def test_final_correction_needs_schedule_and_matching_recheck(self):
         goal=[4,0,0,'득점','A','']
         old=sample('post')

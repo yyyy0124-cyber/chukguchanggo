@@ -29,7 +29,7 @@ for source in ('players/overseas.json','players/atlas/pool.json'):
 # 500 KB global file for one missing syllable would undo the smaller preload.
 extra='--extra' in sys.argv
 if extra:
-    chars=set(map(ord,'갔같검겼곳귀균금깊꺾꾸꿉뀌난남났넣녀누눌눠닉닌닥닫당델된됩둘따떤떻뛴랐래랫량러런려련렸례롬류률릅릭립링막맞맥맷먼몹못뭘뮤뮬및받밸벌법벽북붉붙빠살색션셨속숫슬슴신싣싶쏟쓰쓴씩안았액앱없엇었엘역열올옮운율음응잔잘좋좌줍즉즐참책청첼쳤초층칙캉켓켜큐킨택탯튼틸팔팬폰품풋필항핵했허험협홉활횟빅춘퉁흡'))
+    chars=set(map(ord,'곧림짐탭돼얀홋힐갔같검겼곳귀균금깊꺾꾸꿉뀌난남났넣녀누눌눠닉닌닥닫당델된됩둘따떤떻뛴랐래랫량러런려련렸례롬류률릅릭립링막맞맥맷먼몹못뭘뮤뮬및받밸벌법벽북붉붙빠살색션셨속숫슬슴신싣싶쏟쓰쓴씩안았액앱없엇었엘역열올옮운율음응잔잘좋좌줍즉즐참책청첼쳤초층칙캉켓켜큐킨택탯튼틸팔팬폰품풋필항핵했허험협홉활횟빅춘퉁흡'))
 opts=subset.Options()
 opts.name_IDs=['*']
 opts.name_languages=['*']
@@ -46,6 +46,6 @@ if extra:out=assets/"Changgo-extra132.woff2"
 font.flavor="woff2"
 font.save(out)
 check=TTFont(out)
-sample='검색팬첼' if extra else '축구창고 경기 이한범 클럽 브뤼헤 0123456789'
+sample='검색팬첼곧림짐' if extra else '축구창고 경기 이한범 클럽 브뤼헤 0123456789'
 assert 'fvar' in check and all(ord(c) in check.getBestCmap() for c in sample)
 print(len(check.getBestCmap()),"characters,",out.stat().st_size,"bytes")

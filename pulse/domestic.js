@@ -232,7 +232,7 @@
    if(d.extra&&!d.regular)scores.append(el('p','정규시간 점수는 아직 확인되지 않았습니다.','muted38'))
    host.append(scores)
   }
-  const name=n=>window.ccPlayerName?.(n)||n
+  const name=n=>{const value=window.ccDay?.eventName?.(n)??n;return value?window.ccPlayerName?.(value)||value:""}
   if(window.ccMatch76&&(d.events?.length||g.local?.stats?.length)){
    const local=g.local
    const events=(d.events||[]).map(e=>[...e.slice(0,4),name(e[4]),name(e[5])])

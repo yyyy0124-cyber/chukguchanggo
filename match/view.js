@@ -44,6 +44,7 @@
   }
   if(matchId)document.dispatchEvent(new Event('cc-match-hero'))
   if(selected)hero.dataset.roster=selected.id
+  if(!matchId&&selected)window.ccMatchPicks?.detail?.()
   if(score==='VS'&&t.length>=16){
    const badge=main.querySelector('#state44')
    badge.dataset.start67=t.slice(0,16)

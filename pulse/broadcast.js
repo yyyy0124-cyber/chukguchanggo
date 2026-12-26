@@ -339,8 +339,11 @@
     const team=data.players[filters.player]
     if(!team||!teams.includes(team))continue
    }
-   if(filters.mine&&!teams.some(team=>filters.clubs.has(team))&&!filters.leagues.includes(code))continue
-   result.push({id,ids:info.ids||[id],teams,t,title,url,time,info,league:data.leagues[code]||code})
+   const ids=info.ids||[id]
+   const inherited=teams.some(team=>team&&filters.clubs?.has(team))||!!filters.leagues?.includes(code)
+   const mine=filters.picks?.has(ids,inherited)??inherited
+   if(filters.mine&&!mine)continue
+   result.push({id,ids,teams,t,title,url,time,info,inherited,mine,league:data.leagues[code]||code})
   }
   return result.sort((a,b)=>a.time-b.time||a.title.localeCompare(b.title,'ko'))
  }
@@ -478,6 +481,7 @@
  }
  const history=new Map()
  async function load(data){
+  window.ccMatchPicks?.calendar?.(data)
   const players=async key=>{
    if(key==='overseas'&&window.ccData55){
     const current=window.ccData55.read('roster',60000)

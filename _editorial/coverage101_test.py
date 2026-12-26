@@ -41,6 +41,59 @@ class FixtureTests(unittest.TestCase):
         self.assertFalse(self.cases())
         self.assertTrue(c.candidates(self.now,self.calendar,{},set(),m.clubids))
 
+    def test_only_calendar_gap_keeps_watch_but_never_publishes_without_confirmation(self):
+        import match_window as window
+        players={'9':['선수','200','구단','player']}
+        def read(path):
+            return self.calendar if str(path).endswith('calendar.json') else {'players':[]}
+        with patch.object(m,'read',side_effect=read),patch.object(m,'page',side_effect=TimeoutError), \
+             patch.object(window,'datetime') as dt,patch.object(window,'fixtures',return_value={}), \
+             patch.object(window,'roster',return_value=players),patch.object(window,'run') as run, \
+             patch.object(window,'read',return_value={'_meta':{}}), \
+             patch.dict('os.environ',{'GITHUB_EVENT_NAME':'backup'}):
+            dt.now.return_value=self.now
+            self.assertEqual(window.main(),0)
+            players['9'][1]='300'
+            self.assertEqual(window.main(),3)
+            players['9'][1]='200'
+            self.book['tentative']=[123456]
+            self.assertEqual(window.main(),3)
+            run.assert_not_called()
+
+    def test_more_than_eight_simultaneous_gaps_share_the_same_budget(self):
+        cases={'90':('2026-12-20T17:00','900','901','x42')}
+        clubs=set()
+        for i in range(9):
+            clubs.add(str(100+i))
+            cases[str(10+i)]=('2026-12-20T17:00',str(100+i),str(200+i),'x42')
+        observed=set()
+        for minute in range(2):
+            now=self.now+m.timedelta(minutes=minute)
+            with patch.object(c.tracking97,'schedule',return_value=({},set())), \
+                 patch('builtins.print'),patch.object(m,'page',return_value={'fallback':{'team-'+g[1]:{} for g in cases.values()}}) as page:
+                self.assertEqual(c.confirm(now,cases,page,clubs),{})
+            self.assertEqual(page.call_count,16)
+            observed.update(call.args[1][4:] for call in page.call_args_list)
+        self.assertEqual(observed,clubs|{str(200+i) for i in range(9)})
+
+    def test_slow_club_leaves_time_for_the_opponent(self):
+        deadlines=[]
+        def read(url,key):
+            deadlines.append(m._deadline.get())
+            raise TimeoutError
+        with patch.object(m,'read',return_value=self.calendar),patch.object(m,'page',read), \
+             patch.object(m,'missing_fixtures',return_value={}),patch.object(m.time,'monotonic',side_effect=[10,10,17]):
+            self.assertEqual(m.schedule_gaps(self.now,{}, {},True),{})
+        self.assertLess(deadlines[0],deadlines[1])
+        self.assertEqual(deadlines[1],10+m.GAP_SECONDS)
+
+    def test_player_only_lookup_keeps_the_full_backup_budget(self):
+        pending={'100':{'2026-12-20T19:00':{}}}
+        with patch.object(m,'read',return_value={}),patch.object(m,'pending_fixtures',return_value=pending), \
+             patch.object(m,'source_page',side_effect=TimeoutError) as page,patch.object(m.time,'monotonic',return_value=10):
+            self.assertEqual(m.schedule_gaps(self.now,{}, {},True),{})
+        page.assert_called_once_with('/teams/100/fixtures','team100',deadline=10+m.GAP_SECONDS)
+
     def test_live_observations_and_retry(self):
         at='2026-12-20T18:00:05+09:00'
         previous=dict(state='in',collectedAt='2026-12-20T17:58:40+09:00')

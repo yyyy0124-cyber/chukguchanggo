@@ -90,25 +90,16 @@ window.ccToday144=function(feed){
   ['킬마녹','럭비 파크'],['뉴캐슬','세인트 제임스 파크'],['코번트리','코번트리 빌딩 소사이어티 아레나'],
   ['맨유','올드 트래퍼드'],['크리스털 팰리스','셀허스트 파크']
  ])
- const preferences='cc.homeMatches.v1',views=new Map()
+ const picks=window.ccMatchPicks,views=new Map()
  let offset=0,filter='all',guide,revision=0,previous='',frame
- function readSaved(){
-  try{
-   const entries=JSON.parse(localStorage.getItem(preferences)||'[]')
-   if(Array.isArray(entries))return new Map(entries.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='boolean').slice(-150))
-  }catch{}
-  return new Map()
- }
- let saved=readSaved()
  function queue(){
   revision++
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})
  }
  document.addEventListener('cc-home-guide',e=>{guide=e.detail;queue()})
  document.addEventListener('cc-home-photos',queue)
- window.addEventListener('storage',e=>{
-  if(!e.key||e.key===preferences){saved=readSaved();refresh()}
- })
+ document.addEventListener('cc-alerts128',queue)
+ window.addEventListener('storage',e=>{if(!e.key||e.key==='cc.events93')queue()})
  function button(text,key,val,on,run){
   const b=node('button','',text)
   b.type='button';b.dataset[key]=val
@@ -310,9 +301,9 @@ window.ccToday144=function(feed){
   if(r.state!=='pre'&&(r.complete||r.fastSource)&&(!list||!r.kr.length)){
    const events=r.fastSource&&!r.verifiedEvents?r.fastEvents:r.events
    const last=events?.filter(goal).at(-1)
-   if(last&&Number.isInteger(last[0])&&last[4]){
+   if(last&&Number.isInteger(last[0])){
     const event=node('span','goal144')
-    event.append(node('b','',minute(last)),document.createTextNode(' '+last[4]+' '+(last[3]==='득점'?'골':last[3])))
+    event.append(node('b','',minute(last)),document.createTextNode(' '+(last[4]||r.names[last[2]])+' '+(last[4]&&last[3]==='득점'?'골':last[3])))
     info.append(event)
    }
   }
@@ -370,12 +361,7 @@ window.ccToday144=function(feed){
   delivery96(link,key,r)
   link.href=href(key,r);link.dataset.matchId=key
   link.dataset.kick=r.t;link.dataset.phase=r.state;link.dataset.roster=r.kr.map(p=>p[4]).join(' ')
-  const save=button('','save',key,starred,()=>{
-   saved.delete(key);saved.set(key,!starred)
-   if(saved.size>150)saved.delete(saved.keys().next().value)
-   try{localStorage.setItem(preferences,JSON.stringify([...saved]))}catch{}
-   refresh()
-  })
+  const save=button('','save',key,starred,()=>picks.set(picks.ids(key,r),!starred))
   save.setAttribute('aria-label',r.names.join(' 대 ')+' 관심 경기');save.append(icon('star',20))
   const league=node('div','league144',r.league)
   const tv=node('span','tv144',r.state==='pre'?broadcaster(key,r):r.t.slice(11,16)+' 킥오프')
@@ -410,6 +396,10 @@ window.ccToday144=function(feed){
   }
   link.append(node('span','hidden144','경기 결과를 가렸습니다'))
   card.append(link,save)
+  if(starred||picks.alertOn(key)){
+   const alert=picks.alarm(key,r,true)
+   if(alert)card.append(alert)
+  }
   return card
  }
  return function render(entries){
@@ -417,7 +407,7 @@ window.ccToday144=function(feed){
   date.setUTCDate(date.getUTCDate()+offset)
   const iso=date.toISOString().slice(0,10)
   if(region.dataset.date!==iso)filter='all'
-  const games=entries.filter(([,r])=>r.t.startsWith(iso)).map(([id,r])=>[String(id),r,saved.get(String(id))??favorite(r)])
+  const games=entries.filter(([,r])=>r.t.startsWith(iso)).map(([id,r])=>[String(id),r,favorite(r,id)])
   const view=views.get(iso)||(games.length>=5?'list':'grid')
   const shown=games.filter(([,r,picked])=>filter==='all'||(filter==='kr'?r.kr.length:picked))
   // Leave equal kickoffs in the live feed's priority order.
@@ -456,7 +446,7 @@ window.ccToday144=function(feed){
   region.hidden=false
   if(focused){
    const target=[...region.querySelectorAll('a,button:enabled')].find(el=>focused.href?el.href===focused.href:
-    ['view','filter','by','save'].some(k=>focused.dataset[k]!=null&&el.dataset[k]===focused.dataset[k]))
+    ['view','filter','by','save','matchAlert'].some(k=>focused.dataset[k]!=null&&el.dataset[k]===focused.dataset[k]))
    ;(target||region.querySelector('.filter144 [aria-pressed=true],.all117')).focus({preventScroll:true})
   }
  }

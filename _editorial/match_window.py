@@ -1,7 +1,8 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
 import os
-from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures, final_needs_check
+from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures, final_needs_check, calendar_gaps
+from tracking97 import KOREA
 
 def same_match(row, game):
     return tuple(row.get(x) for x in ('t','a','b','c')) == tuple(game[:4])
@@ -49,7 +50,7 @@ def main():
     players=roster()
     registered=data['_meta'].get('registrations',{})
     players={pid:p for pid,p in players.items() if registered.get(pid,{}).get('team',p[1])==p[1]}
-    clubs={p[1] for p in players.values()}
+    clubs={p[1] for p in players.values()}|{KOREA}
     supplement={}
     if trigger in ('backup','standby'):
         supplement=schedule_gaps(now,games,players,backup=True)
@@ -63,6 +64,9 @@ def main():
         pending=pending_fixtures(now,games,players,backup=True)
         if pending:
             print('::warning::해외파 일정 재확인 대기 (구단 ID)',','.join(sorted(pending)))
+            action='watch'
+        elif any(focused(g,clubs) for g in calendar_gaps(now,games,clubs,backup=True).values()):
+            print('::warning::국가대표·해외파 시즌 일정 재확인 대기')
             action='watch'
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
     if action=='collect':

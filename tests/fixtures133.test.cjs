@@ -47,6 +47,37 @@ test('Repeated feeds of the same player are not a head-to-head or two games',()=
  assert.deepEqual(rows[0].info.names,['황인범'])
  assert.equal(rows[0].info.matchup,undefined)
 })
+test('Calendar and broadcast filters share saved matches and per-game exclusions across aliases',()=>{
+ const {collect}=require('../pulse/planner.js')
+ const d=fixture(),selection=new Map([[away,true]])
+ const picks={has:(ids,fallback)=>selection.get(ids.find(id=>selection.has(id)))??fallback}
+ const guide=tv.compile(d,{},people)
+ function check(expected,clubs=[],players=[],comps=[]){
+  const {rows,subscribed}=collect(d,{picks,clubs,players,comps})
+  assert.deepEqual(rows.map(r=>r.id),expected)
+  const f={picks,view:'week',mine:true,clubs:subscribed,leagues:comps}
+  const games=tv.select(d,guide,f,now)
+  assert.deepEqual(games.map(g=>g.id),expected)
+  assert.deepEqual(games.map(g=>g.inherited),rows.map(r=>r.inherited))
+  return {subscribed,f}
+ }
+ assert.equal(check([home]).subscribed.size,0)
+ selection.clear()
+ check([home],['nacional'])
+ check([home],[],['song-min-kyu'])
+ selection.set(home,false)
+ check([],['porto'])
+ check([],[],['song-min-kyu'])
+ const {f}=check(['3456'],['porto'],['song-min-kyu'],['프리메이라리가'])
+ assert.equal(tv.select(d,guide,{...f,mine:false},now).length,2)
+ assert.equal(tv.select(d,guide,{...f,player:'song-min-kyu'},now).length,0)
+ selection.set('3456',true)
+ check(['3456'])
+ const moved=fixture()
+ moved.events[3456][0]='2026-12-30T22:00'
+ assert.equal(collect(moved,{picks,clubs:[],players:[],comps:[]}).rows[0].date,'2026-12-30')
+ assert.equal(tv.select(moved,tv.compile(moved,{},people),{picks,view:'week',mine:true},now)[0].t,'2026-12-30T22:00')
+})
 test('Ambiguous ordering, unrelated IDs, invalid owner, moved fixtures and different leagues stay separate',()=>{
  for(const [index,value] of [[0,'2026-12-29T05:40'],[3,'유럽대항전'],[4,'cancelled'],[5,'CD 나시오날 vs FC 포르투'],[6,'/match/?player=hwang-in-beom&date=2026-12-29']]){
   const d=fixture()

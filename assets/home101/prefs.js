@@ -449,8 +449,13 @@
       const s=loaded||document.createElement('script')
       s.addEventListener('load',()=>window[ready]?resolve():reject(),{once:true})
       s.addEventListener('error',()=>{s.remove();reject()},{once:true})
-      if(!loaded){s.src='/pulse/'+name+'.js?v=128';document.head.append(s)}
+      if(!loaded){s.src='/pulse/'+name+'.js?v=145';document.head.append(s)}
     })
+  }
+  async function loadAlerts(){
+    styles()
+    await script('alerts93','ccAlerts93')
+    await script('notify93','ccNotify93')
   }
   function paintAlert(b){
     let enabled=false
@@ -471,8 +476,7 @@
     b.onclick=async()=>{
       b.disabled=true
       try{
-        await script('alerts93','ccAlerts93')
-        await script('notify93','ccNotify93')
+        await loadAlerts()
         b.disabled=false
         window.ccNotify93.openPlayer(id,name)
       }catch{
@@ -489,7 +493,7 @@
   document.addEventListener('cc-alerts128',paintAlerts)
   addEventListener('storage',e=>{if(!e.key||e.key==='cc.events93')paintAlerts()})
   addEventListener('pageshow',paintAlerts)
-  window.ccFavorites = {chosen,toggle,alertChoice}
+  window.ccFavorites = {chosen,toggle,alertChoice,loadAlerts}
 
   const atlasProfile=document.querySelector('#atlas34[data-player]')
   const root = atlasProfile||document.querySelector('#results[data-id]')

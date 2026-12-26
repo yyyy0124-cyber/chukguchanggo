@@ -68,3 +68,40 @@ test('only authorized push providers are accepted and the simulated dispatcher r
  await server.dispatch(store,async()=>{throw {statusCode:410}},{123:final},now)
  assert.equal(record,null)
 })
+
+test('a late name, retimed goal and identical assist are silent, VAR blocks a stale replay',()=>{
+ const g=game(),r={...row(),score:[1,0],complete:true,events:[[1,0,0,'득점','<TBD>','TBA']]}
+ const step=seconds=>{
+  r.collectedAt=new Date(now+seconds*1000).toISOString()
+  return a.step(g,r,p,now+50000).filter(e=>['goal','assist'].includes(e.kind)).map(e=>e.message)
+ }
+ assert.deepEqual(step(10),['1분 강원 득점'])
+ r.events=[[1,0,0,'득점','A','B']]
+ assert.deepEqual(step(14),['1분 B 도움'])
+ r.events=[[2,0,0,'득점','A','B']]
+ assert.deepEqual(step(18),[])
+ r.events=[[2,0,0,'득점','C','B']]
+ assert.deepEqual(step(21),['2분 C 득점 기록 정정'])
+ r.events=[[2,0,0,'득점','C','D']]
+ assert.deepEqual(step(22),['2분 D 도움 기록 정정'])
+ r.events=[];r.score=[0,0]
+ assert.deepEqual(step(30),['강원 득점 취소 · 0 – 0'])
+ assert.deepEqual(step(32),[])
+ r.events=[[2,0,0,'득점','C','D']];r.score=[1,0]
+ assert.deepEqual(step(29),[])
+ assert.deepEqual(step(40),['2분 C 득점','2분 D 도움'])
+ assert.deepEqual(step(45),[])
+})
+
+test('a fresh scoreboard does not reissue old primary events or delayed player stats',()=>{
+ const g=game(),r={...row(),score:[1,0],complete:true,fastSource:true,verifiedEvents:true,
+  eventChecked:new Date(now-20*60000).toISOString()}
+ assert.deepEqual(a.step(g,r,p,now),[])
+ const o={games:{},players:['kim-min-jae'],playerSince:now-60000,prefs:p}
+ const stats=(seconds,n)=>a.playerAlerts(o,[['123',{...r,fastSource:false,collectedAt:new Date(now+seconds*1000).toISOString(),
+  stats:[[0,'12','김민재',null,0,0,0,0,n,0]]}]],now+50000)
+ assert.match(stats(10,1)[0].lines.join(),/김민재 득점/)
+ assert.match(stats(30,0)[0].lines.join(),/기록 정정/)
+ assert.deepEqual(stats(20,1),[])
+ assert.deepEqual(stats(40,0),[])
+})

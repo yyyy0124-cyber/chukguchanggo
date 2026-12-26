@@ -21,7 +21,11 @@
  const kst=t=>Date.parse(t+':00+09:00')
  const board=document.getElementById('match-centre')
  const browse=!!(board||document.getElementById('hub39')||document.getElementById('tv'))
- const ko=v=>window.ccPlayerName?.(v)||v
+ const eventName=value=>{
+  const name=typeof value==='string'?value.trim():''
+  return /^(?:<|&lt;)?\s*(?:TBD|TBA|unknown(?: player)?|N\/?A|null|undefined|트브드|미정|[?–—-]+)\s*(?:>|&gt;)?$/i.test(name)?'':name
+ }
+ const ko=v=>eventName(v)?window.ccPlayerName?.(v)||v:''
  const clock=t=>{const m=/^(\d+)(?:\+(\d+))?/.exec(t);return m?Number(m[1])*100+Number(m[2]||0):-1}
  function enrich(x,d,g){
   const seen=new Set(x.log.map(([m,t,n,i])=>[clock(m),t,i,n].join()))
@@ -30,7 +34,7 @@
    const t=kind==='substitution'?'교체':['red-card','second-yellow-card','yellow-red-card'].includes(kind)?'퇴장':''
    const m=e.clock?.displayValue,i=g.slice(1,3).findIndex(id=>clubs[id].uid===e.team?.id)
    if(!t||i<0||clock(m)<0||e.shootout||e.cancelled||e.isCancelled||e.isOverturned)continue
-   const [a,b]=(e.participants||[]).map(p=>p.athlete?.displayName?.trim())
+   const [a,b]=(e.participants||[]).map(p=>eventName(p.athlete?.displayName))
    if(!a||t==='교체'&&(!b||a===b))continue
    const id=[clock(m),t,i,a].join()
    if(seen.has(id)||t==='퇴장'&&x.log.some(v=>v[1]===t&&v[2]===a&&v[3]===i))continue
@@ -62,14 +66,21 @@
   for(const item of c.details||[]){
    if(item.shootout||item.isCancelled||item.cancelled||item.isOverturned||item.isGoalDisallowed)continue
    const side=teams.findIndex(t=>t.id===item.team?.id)
-   const minute=item.clock?.displayValue,who=item.athletesInvolved?.[0]?.displayName?.trim()
-   if(side<0||clock(minute)<0||!who||(!item.redCard&&!item.scoringPlay))continue
+   const minute=item.clock?.displayValue,who=eventName(item.athletesInvolved?.[0]?.displayName)
+   if(side<0||clock(minute)<0||item.redCard&&!who||(!item.redCard&&!item.scoringPlay))continue
    const label=item.redCard?'퇴장':item.ownGoal?'자책골':item.penaltyKick?'PK 득점':'득점'
    const key=[side,item.redCard?'red':clock(minute),who].join()
    if(seen.has(key))continue
    seen.add(key)
    if(!item.redCard)goals[side]++
    log.push([minute,label,who,side])
+  }
+  // A named revision can arrive alongside the unnamed goal in a single response.
+  for(let i=log.length-1;i>=0;i--){
+   const [at,type,who,side]=log[i]
+   if(!who&&goals[side]>Number(scores[side])&&log.some(v=>v[2]&&v[3]===side&&v[1]===type&&clock(v[0])===clock(at))){
+    log.splice(i,1);goals[side]--
+   }
   }
   // A score correction can arrive before the provider removes the event.
   for(let i=log.length-1;i>=0;i--){
@@ -80,12 +91,23 @@
  }
  const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
  function notices(){
-  const list=[...active].filter(([k,v])=>v.state==='in'&&Date.now()-v.stamp<100000&&window.ccDay?.preferFast?.(window.ccDay.record(k),v)!==false)
+  const list=[...active].filter(([k,v])=>v.state==='in'&&!v.stalled&&Date.now()-v.stamp<100000&&window.ccDay?.preferFast?.(window.ccDay.record(k),v)!==false)
   area.hidden=!list.length
   if(list.length)area.innerHTML='<div class="pulse34"><b>● LIVE</b> 진행 중인 경기</div>'+list.map(([k,v])=>{
    const [,a,b,,code]=games[k]
    return '<a href="/match/?game='+k+(paths[code]?'&amp;cup='+code:'')+'"><small>'+esc(v.time)+'</small><span>'+esc(name(a))+'</span><b>'+v.score+'</b><span>'+esc(name(b))+'</span></a>'
   }).join('')
+ }
+ // Publish score changes before slower match reports or other leagues finish.
+ let pendingScore=false
+ function publishScore(){
+  if(pendingScore)return
+  pendingScore=true
+  Promise.resolve().then(()=>{
+   pendingScore=false
+   notices()
+   document.dispatchEvent(new Event('cc-live-tick'))
+  })
  }
  async function update(key,g,ev){
   const x=parse(ev,g)
@@ -113,6 +135,7 @@
   x.names=[name(g[1]),name(g[2])]
   x.league=leagues[g[4]]||clubs[g[1]].league
   active.set(key,x)
+  if(x.state!=='pre'&&(previous?.state!==x.state||previous.score!==x.score||previous.stalled))publishScore()
   if(x.state==='post'){
    end.add(key)
    const l=window.ccLeagueData?.leagues.find(v=>v.id===g[4])
@@ -140,7 +163,7 @@
     const squads=['home','away'].map((side,i)=>{
      const r=d.rosters?.find(t=>t.homeAway===side&&t.team?.id===clubs[g[1+i]].uid)
      const names=r?.roster?.filter(p=>p.starter===true).map(p=>{
-      if(/^[1-9]\d*$/.test(p.athlete?.id)&&p.athlete.displayName?.trim())ids.add(String(p.athlete.id))
+      if(/^[1-9]\d*$/.test(p.athlete?.id)&&eventName(p.athlete.displayName))ids.add(String(p.athlete.id))
       return [String(p.jersey||''),p.athlete?.displayName]
      })
      return names?.length===11?[r.formation||'',names]:null
@@ -160,9 +183,9 @@
   }
   notify(key,x)
  }
- let busy=false,retryCups=false,detail
+ let busy=false,retryCups=false,retryOnline=false,detail
  function paint(key,x){
-  if(detail?.key!==key||window.ccLineups?.records()?.[key]?.state==='post')return
+  if(detail?.key!==key||x.stalled||window.ccLineups?.records()?.[key]?.state==='post')return
   if(window.ccDay?.preferFast?.(window.ccDay.record(key),x)===false)return
   const {box,game:g}=detail
   const live=x.state==='in',ended=x.state==='post'
@@ -182,7 +205,7 @@
   const h=document.querySelector('.duo33>b')
   if(h&&(live||ended))h.textContent=x.score
   box.hidden=false
-  const events=x.log.map(([minute,type,who,i,off])=>'<p data-event="'+(type==='교체'?'sub':type==='퇴장'?'red':'goal')+'">'+esc(minute)+' · '+type+'　'+esc(off?ko(off)+' → '+ko(who):ko(who)||'')+' · '+esc(name(g[i+1]))+'</p>').join('')
+  const events=x.log.map(([minute,type,who,i,off])=>'<p data-event="'+(type==='교체'?'sub':type==='퇴장'?'red':'goal')+'">'+esc(minute)+' · '+type+'　'+[off?ko(off)+' → '+ko(who):ko(who),name(g[i+1])].filter(Boolean).map(esc).join(' · ')+'</p>').join('')
   const rows=(x.stats||[]).map(([label,a,b])=>'<div class="compare33"><b>'+esc(a)+'</b>'+label+'<b>'+esc(b)+'</b></div>').join('')
   box.innerHTML='<div class="pulse34"><b>'+(live?'● LIVE　'+esc(x.time):ended?'경기 종료':label)+'</b> ESPN · '+(window.ccLineups?.stamp?.(x.stamp)||'확인 시각 미상')+'</div>'+events+rows
   if(x.lineup&&(!window.ccLineups||Date.now()-kst(g[0])>180*60000)){
@@ -193,7 +216,8 @@
   }
  }
  async function tick(force=false){
-  if(busy||document.hidden)return
+  if(document.hidden)return
+  if(busy){if(force===true)retryOnline=true;return}
   busy=true
   try{
    const now=Date.now(),requests=new Map(),favorites=alerts()
@@ -218,7 +242,7 @@
    document.dispatchEvent(new Event("cc-live-tick"))
    if(detail){
     const x=active.get(detail.key),delta=Date.now()-kst(detail.game[0])
-    if(!window.ccDay?.hasScore(detail.key)&&delta>0&&!detail.game[3].length&&(!x||(x.state!=='post'&&Date.now()-x.stamp>100000))){
+    if(!window.ccDay?.hasScore(detail.key)&&delta>0&&!detail.game[3].length&&(!x||x.stalled||(x.state!=='post'&&Date.now()-x.stamp>100000))){
      const badge=document.getElementById('state44')
      const prev=window.ccLineups?.records()?.[detail.key]
      if(badge){
@@ -228,7 +252,14 @@
      detail.box.hidden=false;detail.box.textContent='실시간 기록을 확인하지 못했습니다. 경기 출처에서 최신 상황을 확인하세요.'
     }
    }
-  }finally{busy=false;if(retryCups){retryCups=false;tick()}}
+  }finally{
+   busy=false
+   if(retryCups||retryOnline){
+    const force=retryOnline
+    retryCups=retryOnline=false
+    return tick(force)
+   }
+  }
  }
  function watch(key,game){
   const hero=document.querySelector('.hero33')

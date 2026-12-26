@@ -31,6 +31,7 @@ html[data-theme=dark] :is(#plan,.cal-subscribe){--cal-green:var(--cc-gold,#ffc72
 #plan .cal-grid .cal-attention:after{position:absolute;top:5px;right:4px;width:5px;height:5px;content:'';border-radius:50%;background:#ee9441}
 #plan .cal-agenda h3{font-weight:800;font-size:16px;margin:0;padding-bottom:8px;border-bottom:1px solid var(--cc-line);color:var(--cc-fg)}
 #plan .cal-match{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--cc-line);margin:0;background:none;border-radius:0}
+#plan .cal-side145{display:grid;justify-items:center;gap:5px}
 #plan .cal-time{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--cal-green)}
 #plan .cal-match small,#plan .cal-change small{display:block;font:550 12px/1.5 var(--cc-font,system-ui);color:var(--cc-sub)}
 #plan .cal-match :is(a,b){display:block;color:inherit;overflow-wrap:anywhere;font:750 15px/1.5 var(--cc-font,system-ui);text-decoration:none;white-space:normal}

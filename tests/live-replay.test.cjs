@@ -138,3 +138,77 @@ test('Cup match: share the newer mirror with existing and newly opened tabs duri
  assert.deepEqual([home(),cup(),detail()],['47′','47′','47′'])
  assert.equal(visits,1)
 })
+
+test('late same-minute mirror corrections win, including when the scoreboard still shows a revoked goal',async()=>{
+ const noop=()=>{},start=Date.parse('2030-04-03T10:00:00Z')
+ const iso=second=>new Date(start+second*1000).toISOString()
+ const now=start+360000+50000
+ const game=['2030-04-03T19:00','a','b',[],'test']
+ const primary={t:game[0],a:'a',b:'b',c:'test',names:['Home','Away'],source:'FotMob',u:'/matches/demo#123',
+  checked:iso(360),collectedAt:iso(370),state:'in',clock:'6′',out:[],kr:[],score:[1,0],complete:true,
+  stats:[[0,'2','<TBD>']],events:[[5,0,0,'득점','<TBD>','&lt;TBD&gt;']]}
+ const fast={state:'in',score:'1 – 0',time:'6′',stamp:now,log:[['5′','득점','<TBD>',0]],names:primary.names,league:'Test'}
+ let storage
+ const box={window:{ccPulse:{games:{123:game}},ccLive:{games:{123:game},active:new Map([['123',fast]])},
+    addEventListener:(key,f)=>{if(key==='storage')storage=f},
+    ccPlayerName:v=>v==='<TBD>'?'<트브드>':v},
+  document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,
+    getElementById:()=>null},setInterval:noop,Event,AbortSignal,
+  Date:class extends Date{static now(){return now}},
+  fetch:async()=>({ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},123:primary})})}
+ for(const name of ['lineups','day'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
+ const {ccLineups:api,ccDay:day}=box.window
+ await api.ready
+ const get=()=>day.snapshot().get('123')
+ assert.equal(get().events[0][4],'')
+ assert.equal(get().events[0][5],'')
+ assert.equal(get().fastEvents[0][4],'')
+ assert.equal(get().eventChecked,primary.checked)
+ const sync=row=>storage({key:'cc.mirrorMatches',newValue:JSON.stringify({at:now,rows:{123:row}})})
+ sync({...primary,collectedAt:iso(385),events:[[5,0,0,'득점','선수 A','']]})
+ assert.equal(get().fastEvents[0][4],'선수 A')
+ const cancel={...primary,collectedAt:iso(395),observations:[[iso(395),'득점 취소','5′','선수 A',1]],score:[0,0],events:[]}
+ sync(cancel)
+ assert.equal(get().score.join('-'),'0-0')
+ assert.equal(day.preferFast(cancel,{...fast,state:'post'}),false)
+ sync(primary)
+ await api.refresh()
+ assert.equal(get().score.join('-'),'0-0')
+ assert.equal(get().events.length,0)
+ assert.equal(day.preferFast(cancel,{...fast,stamp:start+500000,time:'8′'}),true)
+})
+
+test('one live request per ten seconds even after a slow response, none while hidden',async()=>{
+ const noop=()=>{},start=Date.parse('2030-04-03T10:05:00Z')
+ const game=['2030-04-03T19:00','a','b',[],'test']
+ const row={t:game[0],a:'a',b:'b',c:'test',names:['Home','Away'],source:'FotMob',u:'/matches/demo#123',
+  checked:new Date(start).toISOString(),collectedAt:new Date(start).toISOString(),state:'in',
+  clock:'5′',out:[],kr:[],score:[0,0],complete:true,stats:[],events:[]}
+ let now=start,interval
+ const requests=[]
+ const box={window:{ccPulse:{games:{123:game}},addEventListener:noop},
+  document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,getElementById:()=>null},
+  setInterval:(callback,ms)=>{interval=ms},Event,AbortSignal,Date:class extends Date{static now(){return now}},
+  fetch:async url=>{
+   requests.push(url);now+=2100
+   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},123:row})}
+  }}
+ vm.runInNewContext(fs.readFileSync('pulse/lineups.js','utf8'),box)
+ const api=box.window.ccLineups
+ await api.ready
+ assert.equal(interval,10000)
+ now=start+5000;await api.tick()
+ assert.equal(requests.length,1)
+ now=start+10000;await api.tick()
+ assert.equal(requests.length,2)
+ assert.notEqual(requests[0],requests[1])
+ box.document.hidden=true;now=start+20000;await api.tick()
+ assert.equal(requests.length,2)
+ box.document.hidden=false;await api.tick()
+ assert.equal(requests.length,3)
+ now=start+70000;await api.tick()
+ const mirrors=()=>requests.filter(u=>u.startsWith('https://api.github.com/')).length
+ assert.equal(mirrors(),1)
+ now=start+90000;await api.tick()
+ assert.equal(mirrors(),1)
+})

@@ -91,7 +91,7 @@
   const quiet=check('밤 11시~오전 7시 알림 끄기 · 한국시간',p.quiet)
   const push=check('사이트를 닫아도 알림 받기',!!o.push)
   push.disabled=!endpoint||!window.Notification||!window.PushManager||!navigator.serviceWorker
-  const note=node('p',personal&&!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 같은 경기에 두 알림을 켜면 경기별 알림을 우선해요.':!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 홈·경기센터·해외파 현황판을 열어 둔 동안만 알려드려요. 사이트를 닫으면 알림은 오지 않아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
+  const note=node('p',personal&&!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 같은 경기에 두 알림을 켜면 경기별 알림을 우선해요.':!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 홈, 경기센터, 경기 상세, 중계 또는 해외파 현황판을 열어 두면 알림을 받아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
   const status=node('p');status.setAttribute('role','status')
   const controls=node('div',null,'actions93')
   const cancel=action('닫기',()=>modal.close())
@@ -109,7 +109,7 @@
    if(!single)modal.append(picker)
    else modal.append(node('p','이 설정을 저장하면 같은 기기의 선수 알림이 모두 30일간 유지돼요. 관심 목록은 그대로예요.'))
   }
-  if(personal&&!endpoint)modal.append(node('p','홈·경기센터·오늘의 해외파를 열어 둔 동안만 알림을 받아요.','notice125'))
+  if(personal&&!endpoint)modal.append(node('p','홈, 경기센터, 경기 상세, 중계 또는 오늘의 해외파를 열어 둔 동안만 알림을 받아요.','notice125'))
   controls.prepend(status)
   modal.append(form,note,controls)
   if(ids.length&&!single)modal.append(registered)
@@ -149,7 +149,8 @@
      }
     }else{
      if(!v.games[id]&&Object.keys(v.games).length>=40){status.textContent='알림은 40경기까지 저장할 수 있어요.';return}
-     const g={t:r.t,names:r.names,url:r.url||(r.c&&day?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:v.games[id]?.seen||[]}
+     const saved=v.games[id]?.t===r.t?v.games[id]:null
+     const g={...saved,t:r.t,names:r.names,url:r.url||(r.c&&day?day.href(id,r):'/live/?date='+r.t.slice(0,10)),seen:saved?.seen||[]}
      v.games[id]=g
      const init=engine.step(g,data().get(id),prefs,Date.now(),true)
      if(init.length)g.seen=g.seen.filter(k=>k!=='start')
@@ -203,7 +204,7 @@
   for(const [id,g] of Object.entries(o.games)){
    if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
    const r=matches.get(id)
-   if(r&&g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96}
+   if(r&&g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96;delete g.sample145}
    if(o.push)continue
    const events=engine.step(g,r,o.prefs,now)
    if(events.length){

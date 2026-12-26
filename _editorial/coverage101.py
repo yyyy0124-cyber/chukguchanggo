@@ -5,6 +5,9 @@ import re
 import tracking97
 from update_leagues import KST, CODES
 
+def priority(now,game,clubs):
+    return (not clubs.intersection(game[1:3]),game[0]>now.isoformat(timespec='minutes')[:16])
+
 def candidates(now,calendar,games,clubs,clubids,backup=False,blocked=()):
     existing=set()
     for game in games.values():
@@ -39,15 +42,29 @@ def candidates(now,calendar,games,clubs,clubids,backup=False,blocked=()):
             sign=(t,home,away,'x'+code)
             if key in pending and pending[key]!=sign:conflicts.add(key)
             pending[key]=sign
-    keys=sorted(set(pending)-conflicts,key=lambda k:(
-        not clubs.intersection(pending[k][1:3]),pending[k][0]>now.isoformat(timespec='minutes')[:16],pending[k][0],k))
+    keys=sorted(set(pending)-conflicts,key=lambda k:(priority(now,pending[k],clubs),pending[k][0],k))
     return {k:pending[k] for k in keys}
+
+def confirmation_batch(now,cases,clubs):
+    # Rotate within each priority group. Otherwise an unavailable opening
+    # batch can permanently hide the ninth simultaneous fixture.
+    groups={}
+    for key,game in cases.items():
+        groups.setdefault(priority(now,game,clubs),[]).append((key,game))
+    batch=[]
+    for rank in sorted(groups):
+        group=groups[rank]
+        start=int(now.timestamp()//60)%len(group) if len(group)>min(3,8-len(batch)) else 0
+        batch.extend((group[start:]+group[:start])[:8-len(batch)])
+        if len(batch)==8:break
+    return batch
 
 def confirm(now,cases,source,clubs):
     # Limit extra requests on a large cup round. Never fabricate a fixture URL,
     # borrow the opponent's results or infer a kick-off from a local date.
     found={}
     blocked=set()
+    batch=confirmation_batch(now,cases,clubs)
     def read(tid):
         data=source('/teams/'+tid+'/fixtures','team'+tid)
         return tracking97.schedule(tid,data['fallback']['team-'+tid],now)
@@ -55,7 +72,7 @@ def confirm(now,cases,source,clubs):
         for alternate in (False,True):
             tasks={}
             owners={}
-            for k,(_,a,b,_) in list(cases.items())[:8]:
+            for k,(_,a,b,_) in batch:
                 if k in found or k in blocked:continue
                 tid=(b if b in clubs and a not in clubs else a)
                 if alternate:tid=b if tid==a else a

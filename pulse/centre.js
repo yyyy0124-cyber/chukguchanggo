@@ -11,7 +11,10 @@
  const important=e=>['득점','자책골','PK 득점','교체','퇴장','경고 누적 퇴장'].includes(e[3])
  const kind=e=>e[3]==='교체'?'sub':e[3].includes('퇴장')?'red':'goal'
  const describe=e=>e[0]+(e[1]?'+'+e[1]:'')+'′ '+e[3]
- const eventKey=e=>JSON.stringify(e.slice(0,5))
+ // Scorer, minute and goal type can be corrected after the score changes.
+ const eventKey=(e,i,events)=>kind(e)==='goal'&&important(e)
+  ?'goal:'+e[2]+':'+events.slice(0,i+1).filter(x=>important(x)&&kind(x)==='goal'&&x[2]===e[2]).length
+  :JSON.stringify(e.slice(0,5))
  const announcements=node('div',null,'announce46')
  announcements.setAttribute('role','status');announcements.setAttribute('aria-atomic','true')
  list.before(announcements)
@@ -21,13 +24,16 @@
    if(!day.live(r)||window.ccSpoiler?.protects(key,r))continue
    const events=(r.fastEvents?.length?r.fastEvents:r.events||[]).filter(important)
    const old=known.get(key),keys=events.map(eventKey)
-   const fresh=old?events.filter(e=>!old.has(eventKey(e))):[]
+   const fresh=old?events.filter((e,i)=>!old.has(keys[i])):[]
    if(fresh.length){
     const last=fresh.at(-1)
-    highlights.set(key,{until:Date.now()+45000,id:eventKey(last)})
-    messages.push(r.names[last[2]]+' '+describe(last)+' '+last[4])
+    highlights.set(key,{until:Date.now()+45000,id:keys[events.indexOf(last)]})
+    messages.push(r.names[last[2]]+' '+describe(last)+(last[4]?' '+last[4]:''))
    }
-   known.set(key,new Set([...(old||[]),...keys]))
+   const history=old?[...old]:[]
+   // A verified rollback frees that goal number for a later, legitimate goal.
+   const confirmed=r.complete&&(!r.fastSource||r.verifiedEvents)
+   known.set(key,new Set([...history.filter(id=>!confirmed||!id.startsWith('goal:')),...keys]))
   }
   if(messages.length)announcements.textContent=messages.join(' · ')
  }
@@ -63,7 +69,7 @@
     line.append(node('b',describe(last)),node('span',r.names[last[2]]+(who?' · '+who:'')))
     if(day.live(r)){
      const h=highlights.get(k)
-     if(h&&h.until>Date.now()&&h.id===eventKey(last)){
+     if(h&&h.until>Date.now()&&h.id===eventKey(last,history.indexOf(last),history)){
       box.dataset.change=action
       const tag=node('small','새 소식','new46')
       line.prepend(tag)
@@ -85,7 +91,13 @@
     }
    }
    if(!kr){box.dataset.match101=k;pinGame(box,k,r)}
-   else if(!a.querySelector('.stale44')&&r.checked)box.append(node('small',day.stamp(r)))
+   else{
+    const foot=node('div',null,'foot101')
+    if(!a.querySelector('.stale44')&&r.checked)foot.append(node('small',day.stamp(r)))
+    const picks=window.ccMatchPicks
+    if(picks)foot.append(picks.button(picks.ids(k,r),day.favorite(r,k),r.names.join(' 대 ')))
+    if(foot.childElementCount)box.append(foot)
+   }
    group.append(box)
   }
   list.append(group)
@@ -207,6 +219,8 @@
   }
   const foot=node('div',null,'foot101')
   if(r.checked&&!box.querySelector('.stale44'))foot.append(node('small',day.stamp(r)))
+  const picks=window.ccMatchPicks
+  if(picks)foot.append(picks.button(picks.ids(k,r),day.favorite(r,k),r.names.join(' 대 ')))
   foot.append(b)
   box.append(foot)
  }
@@ -382,7 +396,7 @@
    filter.dataset.names=key
   }
   filter.value=league
-  const rows=data.filter(([,r])=>(!league||league===r.league)&&(!only||day.favorite(r)))
+  const rows=data.filter(([k,r])=>(!league||league===r.league)&&(!only||day.favorite(r,k)))
   observe(rows)
   const sets=[rows.filter(([,r])=>day.live(r)),rows,rows.filter(([,r])=>r.state==='pre'&&!day.waiting(r)),rows.filter(([,r])=>r.state==='post')]
   const selectedPins=sets[active].filter(([k])=>pins.has(k))
@@ -418,7 +432,10 @@
    clear.onclick=()=>{if(only||league){league='';only=false;active=1;remember();render()}else choose(active===1?'':chosen,active!==1&&night)}
    list.append(clear)
   }
-  if(focused){
+  if(focused?.dataset.matchPick){
+   const star=[...list.querySelectorAll('[data-match-pick]')].find(b=>b.dataset.matchPick===focused.dataset.matchPick)
+   ;(star||mine).focus({preventScroll:true})
+  }else if(focused){
    const next=[...list.querySelectorAll('a,button')].find(a=>focused.href?a.href===focused.href:focused.dataset.pin?a.dataset.pin===focused.dataset.pin:a.dataset.league===focused.dataset.league)
    next?.focus({preventScroll:true})
   }
@@ -434,7 +451,7 @@
    if(leagues.includes(old))filter.value=old
    filter.dataset.names=JSON.stringify(leagues)
   }
-  const records=data.filter(([,r])=>(!filter.value||filter.value===r.league)&&(!only||day.favorite(r)))
+  const records=data.filter(([k,r])=>(!filter.value||filter.value===r.league)&&(!only||day.favorite(r,k)))
   observe(records)
   const sets=[records.filter(([,r])=>day.live(r)),records.filter(([,r])=>r.t.startsWith(today)).sort((a,b)=>a[1].t.localeCompare(b[1].t)),records.filter(([,r])=>r.state==='pre'&&Date.parse(r.t+':00+09:00')>Date.now()),records.filter(([,r])=>r.state==='post')]
   const delayed=active===0?records.filter(pair=>feed.waiting.includes(pair)):[]
@@ -478,7 +495,8 @@
   try{await Promise.allSettled([api.refresh(),window.ccLive?.tick(true),!kr&&loadCalendar(),!kr&&day.refreshCups()]);render(true)}
   finally{reload.disabled=false;reload.textContent='새로고침'}
  }
- for(const e of ['cc-day','cc-live-tick','cc-fixtures67','cc-clubs','cc-favorites'])document.addEventListener(e,()=>render())
+ for(const e of ['cc-day','cc-live-tick','cc-fixtures67'])document.addEventListener(e,()=>render())
+ for(const e of ['cc-match-picks','cc-favorites','cc-clubs'])document.addEventListener(e,()=>render(true))
  api.ready.then(()=>{loaded=true;render()})
  setInterval(()=>{if(!document.hidden)render()},60000)
  render()

@@ -37,18 +37,16 @@
  function collect(data,fav){
   const subscribed=new Set(Object.keys(data.teams).filter(k=>fav.clubs.includes(data.teams[k][1])))
   for(const p of fav.players)if(data.players[p])subscribed.add(data.players[p])
-  const rows=[],seen=new Set()
+  const rows=[]
   for(const [key,[t,a,b,code,state,title,url]] of Object.entries(data.events)){
-   const personal=subscribed.has(a)||subscribed.has(b)
-   if(!personal&&!fav.comps.includes(code))continue
-   const ms=t.length===16?Date.parse(t+':00+09:00'):NaN
    const ids=calendar?.fixtureIds?.(data,key)||[key],id=ids[0]
-   if(seen.has(id))continue
-   seen.add(id)
-   const [,,away]=data.events[id]
-   const teams=[...new Set(ids.flatMap(k=>data.events[k]?.slice(1,3)||[]).filter(Boolean))]
-   rows.push({id,ids,t,date:t.slice(0,10),ms,a:teams[0]||a,b:away||teams[1]||b,personal:teams.some(k=>subscribed.has(k)),state,title,
-    url:data.events[id][6]||url,code,league:data.leagues[code]||code})
+   if(id!==key)continue
+   const teams=ids.length===1?[a,b]:[...new Set(ids.flatMap(k=>data.events[k].slice(1,3)).filter(Boolean))]
+   const personal=teams.some(k=>subscribed.has(k)),inherited=personal||fav.comps.includes(code)
+   if(!(fav.picks?.has(ids,inherited)??inherited))continue
+   const ms=t.length===16?Date.parse(t+':00+09:00'):NaN
+   rows.push({id,ids,t,date:t.slice(0,10),ms,a,b:b||teams[1],personal,inherited,state,title,
+    url,code,league:data.leagues[code]||code})
   }
   return {subscribed,rows:rows.sort((a,b)=>a.t.localeCompare(b.t))}
  }
@@ -71,7 +69,7 @@
  const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
  const selected=k=>{try{const arr=JSON.parse(read('cc.favorite'+k+'.v1'));return Array.isArray(arr)?arr:[]}catch{return []}}
- const fav={clubs:selected('Clubs'),players:[...selected('Players'),...selected('Atlas')],comps:selected('Leagues')}
+ const favorites=()=>({clubs:selected('Clubs'),players:[...selected('Players'),...selected('Atlas')],comps:selected('Leagues'),picks:window.ccMatchPicks})
  function subscription(tid,name){
   const wrap=el('div','cal-subscribe'),desc=el('p','cal-muted')
   if(!/^\d+$/.test(tid))return wrap
@@ -101,7 +99,7 @@
  let cursor=valid(url.get('date'))?url.get('date'):today(),data,rows=[],mine=new Set(),changes=[],conflicts=new Set(),initialized=false
  const board=el('section','cal-board'),bottom=el('div','cal-bottom'),note=el('p','cal-muted'),history=el('details','cal-changes'),subscribe=el('details','cal-clubs')
  const title=el('h2','','내 경기 달력'),top=el('header','cal-top'),tabs=el('div','cal-tabs')
- let broadcasts=new Map(),people=[],savedTV=false
+ let broadcasts=new Map(),people=[],savedTV=false,fav,guideSource,savedCalendar=false
  const watch=link('오늘의 중계 →','/watch/')
  watch.className='cal-watch'
  const manage=el('div','cal-links')
@@ -156,7 +154,11 @@
    const sleep=window.ccRest107?.button(row)
    if(sleep)info.append(sleep)
   }
-  box.append(clock,info)
+  const side=el('div','cal-side145')
+  side.append(clock)
+  const star=fav.picks?.button(row.ids,row.inherited,title)
+  if(star)side.append(star)
+  box.append(side,info)
   const prior=alarms.read()[row.id]
   if((!row.state&&row.ms>Date.now())||prior&&row.state){
    const toggle=btn(prior?'해제':'알림',async()=>{
@@ -201,7 +203,7 @@
   start.disabled=!rows.some(r=>r.ms>Date.now()&&!r.state)
   dayHeading.textContent=fmt(cursor)+' · '+set.length+'경기'
   matches.replaceChildren(...set.map(item))
-  if(!set.length)matches.append(el('p','cal-muted',rows.length?'이날은 등록된 경기가 없어요.':'관심 선수나 구단을 선택하면 리그와 컵 일정을 함께 볼 수 있어요.'))
+  if(!set.length)matches.append(el('p','cal-muted',rows.length?'이날은 등록된 경기가 없어요.':'경기 옆 별을 누르거나 관심 선수·구단·대회를 선택하면 일정이 여기에 표시돼요.'))
   controls.hidden=help.hidden=!matches.querySelector('.cal-alarm')
   note.textContent='한국시간 기준 · 경기당 2시간으로 겹침을 계산해요. 소속팀 일정이며 선수 출전은 미정이에요.'
  }
@@ -237,6 +239,35 @@
   subscribe.replaceChildren(el('summary','','아이폰·구글 캘린더 구독'),menu,out)
   if(location.hash==='#subscribe'||url.has('team'))subscribe.open=true
  }
+ function refreshFavorites(){
+  if(!data)return
+  const focused=matches.contains(document.activeElement)&&document.activeElement.matches('[data-match-pick]')
+  const firstSelection=!initialized||!rows.length
+  fav=favorites()
+  const result=collect(data,fav)
+  const changedClubs=mine.size!==result.subscribed.size||[...mine].some(k=>!result.subscribed.has(k))
+  rows=result.rows;mine=result.subscribed
+  const ids=new Set(rows.flatMap(x=>x.ids))
+  changes=(data.history||[]).filter(h=>ids.has(h[0])).reverse()
+  conflicts=overlaps(rows)
+  if(firstSelection&&!valid(url.get('date'))&&!rows.some(x=>x.date===today())){
+   const first=rows.find(x=>x.ms>Date.now()&&!x.state)
+   if(first)cursor=first.date
+  }
+  if(!initialized||changedClubs)clubs()
+  if(!initialized){root.replaceChildren(board,bottom);initialized=true}
+  showHistory();draw()
+  document.dispatchEvent(new CustomEvent('cc-plan145',{detail:{data,rows}}))
+  if(focused)(grid.querySelector('[aria-pressed=true]')||tabs.querySelector('[aria-pressed=true]')).focus({preventScroll:true})
+  if(tv&&rows.length&&guideSource!==data){
+   const source=guideSource=data
+   tv.load(source).then(({guide,saved,people:roster})=>{
+    if(data!==source)return
+    savedTV=saved||savedCalendar
+    people=roster;broadcasts=guide;showHistory();draw()
+   }).catch(()=>{if(guideSource===source)guideSource=undefined})
+  }
+ }
  let busy=false,loaded=0
  async function reload(){
   if(busy)return
@@ -244,26 +275,13 @@
   try{
    const res=await fetch(base+'index.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)})
    if(!res.ok)throw Error()
-   const next=await res.json(),result=collect(next,fav)
-   if(tv&&result.rows.length)tv.load(next).then(({guide,saved,people:roster})=>{
-    if(data===next){
-     savedTV=saved||res.headers.get('X-CC-Saved')==='1'
-     people=roster;broadcasts=guide;showHistory()
-     draw()
-    }
-   }).catch(()=>{})
+   const next=await res.json()
    broadcasts=new Map()
+   savedCalendar=res.headers.get('X-CC-Saved')==='1'
    data=next;window.ccRest107?.check(data);alarms.apply(data);alarms.tick()
-   rows=result.rows;mine=result.subscribed
-   const ids=new Set(rows.flatMap(x=>x.ids))
-   changes=data.history.filter(h=>ids.has(h[0])).reverse()
-   conflicts=overlaps(rows)
-   if(!initialized){
-    const first=rows.find(x=>x.ms>Date.now()&&!x.state)
-    if(first&&!valid(url.get('date'))&&!rows.some(x=>x.date===today()))cursor=first.date
-    root.replaceChildren(board,bottom);clubs();initialized=true
-   }
-   showHistory();draw()
+   // Registering each fresh calendar emits cc-match-picks synchronously.
+   if(window.ccMatchPicks?.calendar)window.ccMatchPicks.calendar(data)
+   else refreshFavorites()
    loaded=Date.now()
   }catch{
    const p=el('p','cal-muted','달력을 갱신하지 못했어요. 아래 일정 목록도 확인해 주세요. ')
@@ -276,6 +294,7 @@
  reload()
  setInterval(()=>{if(!document.hidden){if(Date.now()-loaded>300000)reload();else if(initialized&&!root.contains(document.activeElement))draw()}},60000)
  document.addEventListener('cc-kickoffs128',()=>{if(initialized)draw()})
+ for(const event of ['cc-match-picks','cc-favorites','cc-clubs','cc-leagues'])document.addEventListener(event,refreshFavorites)
  addEventListener('storage',e=>{if(initialized&&e.key==='cc.matchAlerts.v1')draw()})
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loaded>300000)reload()})
 })()
