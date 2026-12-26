@@ -46,19 +46,30 @@ with sync_playwright() as pw:
           return document.documentElement.scrollWidth<=innerWidth && rect('#slide42').left>=rect('.press .go21').right && hero.bottom<=day.top && day.bottom<=focus.top &&
             Math.abs(hero.width-document.body.getBoundingClientRect().width)<2 && day.bottom<=rect('#reports91').top &&
             (innerWidth>940 ? rect('#reports91').right<focus.left : rect('#reports91').bottom<=focus.top) &&
-            [...document.querySelectorAll('#ticker91 .side38')].every(s=>s.scrollWidth<=s.clientWidth+1)
+            [...document.querySelectorAll('#ticker91 .club144')].every(s=>s.scrollWidth<=s.clientWidth+1)
         }"""), w
     assert page.locator('#slide42 .play117').get_attribute('aria-label')=='자동 전환 재생'
-    first=page.locator('#ticker91 .tickets91 a[data-select]').first
-    if first.count():
-        expected=first.get_attribute('href')
-        first.click()
-        assert page.locator('#ticker91 .pitch117').get_attribute('href')==expected
-    lane = page.locator('#ticker91 .lane91')
-    if lane.count():lane.hover()
-    if lane.count() and lane.locator('.tickets91').evaluate('e=>e.scrollWidth>e.clientWidth+1'):
-        lane.locator('.page91').last.click()
-        page.wait_for_function("document.querySelector('.tickets91').scrollLeft>0")
+    board = page.locator('#ticker91')
+    links = board.locator('a.tile38')
+    def fixtures():
+        return links.evaluate_all('rows=>rows.map(r=>[r.dataset.kick,r.getAttribute("href")])')
+    original = fixtures()
+    initial = 'list' if len(original)>=5 else 'grid'
+    assert board.locator(f'[data-view="{initial}"]').get_attribute('aria-pressed')=='true'
+    for layout in ['list','grid']:
+        board.locator(f'[data-view="{layout}"]').click()
+        assert board.locator(f'.{layout}Board144 a.tile38').count()==len(original)
+        assert fixtures()==original and original==sorted(original, key=lambda f:f[0])
+        page.evaluate("document.dispatchEvent(new Event('cc-day'))")
+        assert board.locator(f'[data-view="{layout}"]').get_attribute('aria-pressed')=='true'
+    star = board.locator('button[data-save]').first
+    star.click()
+    board.locator('[data-filter=saved]').click()
+    assert fixtures()==original[:1]
+    star.click()
+    assert not links.count()
+    board.locator('[data-reset=all]').click()
+    assert fixtures()==original
     for offset,step in [(1,1),(2,1),(1,-1),(0,-1),(-1,-1),(-2,-1),(-1,1),(0,1)]:
         page.click(f'.date91 button[data-by="{step}"]')
         expected = (date.fromisoformat(latest)+timedelta(days=offset)).isoformat()
@@ -74,7 +85,10 @@ with sync_playwright() as pw:
     page.reload()
     page.wait_for_selector('#ticker91 [data-phase=post] .teams38 strong.sp-mask',state='attached')
     assert not page.locator('#ticker91 [data-phase=post] .teams38 strong:visible').count()
-    assert not page.locator('#ticker91 .panel117:has(.sp-game) :is(.note117,.stats117):visible').count()
+    for layout in ['grid','list']:
+        board.locator(f'[data-view="{layout}"]').click()
+        board.locator('.sp-game .hidden144').first.wait_for()
+        assert not board.locator('.sp-game :is(.info144,.metrics144,.state144,.teams38 strong):visible').count()
     assert not errors, errors
     browser.close()
 print('Home layout, KST date controls, score masking, player tabs and reports passed')

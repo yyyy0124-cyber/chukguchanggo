@@ -1145,6 +1145,55 @@
       "basis": "Club identifier from ESPN / no separate permission verified"
     },
     {
+      "file": "/assets/fixtures/espn-3616.svg",
+      "name": "스포르팅 샤를루아",
+      "sha256": "cf80d7ea9685b2012a5c2d42c9d7f3bc848b7c704e0cba04e99c3d9db6ac389b",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/3616.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-5579.svg",
+      "name": "OH 뢰번",
+      "sha256": "497b2537bd67f123b91654f190f25ef28e4eae41deeb7871a307192e7ecb8036",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/5579.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-266.svg",
+      "name": "마더웰",
+      "sha256": "5da3373585d1487323c5b2bab5c4c86bda95bbb8e833e070c8f5f1d55056b136",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/266.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-260.svg",
+      "name": "킬마녹",
+      "sha256": "8685afc33519fb9ef72efbfbed56f9a83d0fe4cda39f89624916ad3cac322059",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/260.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-365.svg",
+      "name": "블랙번 로버스",
+      "sha256": "3de7021158694f9ada5f511c92fa0101b3615391c25810fac306b6e255fbed8a",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/365.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-352.svg",
+      "name": "렉섬",
+      "sha256": "a48e43399a0e929ff1ed9a1e78567f4d64be1af9e787a883decd444ebabc8da8",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/352.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
+      "file": "/assets/fixtures/espn-380.svg",
+      "name": "울버햄프턴",
+      "sha256": "b66989475373ba56b7b43c87f9ef954d6160ef9e96eb988ffb915eb28d9d5ff0",
+      "source": "https://a.espncdn.com/i/teamlogos/soccer/500/380.png",
+      "basis": "Club identifier from ESPN / no separate permission verified"
+    },
+    {
       "file": "/assets/fixtures/fm10243.svg",
       "name": "FC 취리히",
       "sha256": "2e2bc92374c65900829ea127ee866dd94345a02b86af2ee2f7f6c7477d6e1605",

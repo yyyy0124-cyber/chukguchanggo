@@ -62,6 +62,8 @@ with sync_playwright() as pw:
     phase('soon')
     assert '선발 확정' in q('#kr121').inner_text()
     size('soon')
+    assert '한 팀 선발 확인' in q('#ticker91 .state144').inner_text()
+    q('#ticker91 [data-view=list]').click()
     q('.krMain').first.click()
     assert '국내 중계' in q('.krSheet').inner_text()
     q('.xi129 summary').click()
@@ -74,9 +76,14 @@ with sync_playwright() as pw:
     assert '2 : 1' in q('.krCard').first.inner_text()
     assert '선발' in q('.krCard').first.inner_text()
     size('live')
+    assert q('#ticker91 .listBoard144 [data-phase=in] .teams38 strong').text_content()=='2 : 1'
+    q('#ticker91 [data-view=grid]').click()
+    assert q('#ticker91 .gridBoard144 .live38').count()==1
     tick(29)
     phase('waiting')
     assert '2 : 1' not in q('.krCard').first.inner_text()
+    assert not q('#ticker91 .live38').count()
+    assert '갱신 대기' in q('#ticker91 .state144').inner_text()
     tick(114)
     feed[key]=dict(match,state='post',score=[3,1],stats=[[0,'1044299','Player',8.2,87,73,3,20,1,0,0.3,6,8,9]],
                    checked='2030-04-03T11:53:00Z',complete=True)
@@ -87,6 +94,7 @@ with sync_playwright() as pw:
     assert slug in dest and key in dest
     assert '평점 8.2' in q('.krCard').first.inner_text()
     size('result')
+    assert q('#ticker91 .gridBoard144 [data-phase=post] .teams38 strong').text_content()=='3 : 1'
     p.evaluate('''()=>{localStorage.setItem('cc.spoiler.v1', JSON.stringify({on:true}))
         document.dispatchEvent(new Event('cc-spoiler'))}''')
     q('.krFirst em:has-text("결과 가림")').first.wait_for()

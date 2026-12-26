@@ -209,27 +209,6 @@ html body #sg-home{gap:28px 24px!important}
 #ticker91 .date91{display:flex;align-items:center;gap:7px;font:740 16px var(--cc-font);white-space:nowrap}
 #ticker91 .date91 button{color:inherit;border:1px solid var(--cc-line);background:none;width:36px;height:36px;border-radius:50%;padding:0;cursor:pointer;font:400 23px/1 var(--cc-font)}
 #ticker91 .date91 button:disabled{opacity:.35;cursor:default}
-#ticker91 .lane91{flex:1;min-width:0;position:relative}
-#ticker91 .page91{display:none}
-@media(min-width:961px) and (hover:hover){
- #ticker91 .lane91:is(:hover,:focus-within) .page91:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);right:-9px;background:var(--cc-card);border:1px solid var(--cc-line);color:var(--cc-key);border-radius:50%;width:32px;height:32px;padding:0;box-shadow:0 2px 10px #092f2622;font-size:22px;cursor:pointer}
- #ticker91 .lane91 .page91:first-of-type{right:auto!important;left:-9px}
-}
-#ticker91 .tickets91{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
-#ticker91 .tile38{flex:0 0 max(20%,182px);min-width:0;box-sizing:border-box;border-left:1px solid var(--cc-line);padding:0 clamp(12px,1.38vw,20px);scroll-snap-align:start}
-#ticker91 .head38{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px;color:var(--cc-sub);white-space:nowrap}
-#ticker91 .head38 :is(small,b){font:540 12px/16px var(--cc-font);letter-spacing:-.03em}
-#ticker91 .head38 small{overflow:hidden;text-overflow:ellipsis}
-#ticker91 .head38 .live38{color:var(--cc-live,#d3392a);font-weight:780}
-#ticker91 .teams38{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:29px 29px;column-gap:5px}
-#ticker91 .side38{grid-column:1;display:flex;align-items:center;gap:8px;min-width:0;font:660 14px/1.25 var(--cc-font);letter-spacing:-.04em}
-#ticker91 .side38>:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ticker91 .side38>:first-child:not(:only-child){--size:21px;--slot:21px!important;flex:0 0 21px;width:21px;height:21px;margin:0;font-size:10px}
-#ticker91 .teams38 strong{grid-area:1/2/3;display:grid;grid-template-rows:1fr 1fr;align-items:center;font:780 17px var(--cc-font);text-align:right}
-#ticker91 .stale44{font-size:11px;color:var(--cc-sub)}
-#ticker91 .tile38:focus-visible{outline-offset:-2px}
-#ticker91 .empty91{padding:15px;color:var(--cc-sub);font-size:14px}
-#ticker91 .tile38:hover,#ticker91 .date91 button:enabled:hover{background:var(--cc-soft)}
 
 /* Lead, player form and today's reports */
 #sg-home #lead42{grid-template-columns:minmax(0,1.94fr) minmax(366px,1fr);gap:28px 24px}
@@ -282,15 +261,6 @@ html body #sg-home #reports91 .stories91 h3{font:750 19px/1.35 var(--cc-font)!im
  #ticker91 .day91{display:flex;justify-content:space-between;padding:0 0 2px}
  #ticker91 .date91{gap:2px;font-size:14px}
  #ticker91 .date91 button{border:none;width:44px;height:44px}
- #ticker91 .tickets91{margin-right:-14px}
- #ticker91 .tile38{flex-basis:157px;padding:0 13px}
- #ticker91 .tile38:first-child{border:0;flex-basis:143px;padding-left:0}
- #ticker91 .teams38{grid-template-rows:25px 25px}
- #ticker91 .teams38 strong{font-size:15px}
- #ticker91 .side38{font-size:13px;gap:6px}
- #ticker91 .side38>:first-child:not(:only-child){--size:18px;--slot:18px!important;width:18px;height:18px;flex-basis:18px}
- #ticker91 .head38{margin-bottom:2px}
- #ticker91 .head38 :is(small,b){font-size:11px}
  html body #sg-home #lead42 .press{min-height:clamp(242px,66vw,340px)}
  html body #sg-home #lead42 .press a :is(strong,b){font-size:clamp(22px,6.5vw,32px)!important}
  html body #sg-home #lead42 #focus24{padding:14px 16px 4px!important}
@@ -319,9 +289,6 @@ html body #sg-home #reports91 .stories91 h3{font:750 19px/1.35 var(--cc-font)!im
  #sg-home #lead42 #top38 .side38:last-child{flex-direction:row;text-align:left}
  #sg-home #lead42 #top38 .teams38 strong{font-size:17px}
 }
-#sg-home #ticker91 .tile38>.tv-chip{display:none}
-#sg-home #ticker91 .teams38>.sp-mask{min-width:37px}
-#sg-home #ticker91 .teams38>.sp-mask:after{font-size:11px!important}
 /* Give the date strip its final footprint before fixtures and badges arrive. */
 #sg-home #ticker91:not([hidden]){box-sizing:border-box;min-height:111px}
 #sg-home #ticker91 .pending96{font:700 14px var(--cc-font);color:var(--cc-key);align-self:center}
@@ -350,9 +317,6 @@ html body #sg-home #lead42 .pending100 :is(a,button){display:inline-flex;align-i
 html body #sg-home #lead42 .pending100 button{padding:10px 16px;color:#10372f;background:#ffcc38}
 html body #sg-home #lead42 .pending100 button[hidden]{display:none!important}
 /* Make each fixture fill its share of the score strip on light match days. */
-#sg-home #ticker91 .tickets91 .tile38{flex-grow:1}
-#sg-home #ticker91 .tickets91 .tile38:only-child{max-width:380px}
-#sg-home #ticker91 .tickets91 .tile38 .head38{gap:8px}
 #sg-home #lead42 #focus24 .person42{text-decoration:none}
 #sg-home #lead42 #focus24 .initial42 svg{width:58%;height:58%;color:var(--cc-sub)}
 #sg-home #focus24 .form91 small{display:flex;align-items:center;justify-content:flex-end;gap:8px}
@@ -391,10 +355,6 @@ html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none
  #sg-home .switch52 .bar52 button{flex:1}
 }
 @media(max-width:640px){
- #sg-home #ticker91 .tickets91 .tile38{flex:0 0 50%;box-sizing:border-box;padding-inline:9px;scroll-snap-align:start}
- #sg-home #ticker91 .tickets91 .tile38:first-child{padding-left:0}
- #sg-home #ticker91 .tickets91 .tile38:only-child{flex-basis:100%}
- #sg-home #ticker91 .tickets91 .tile38 .head38 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  #sg-home #reports91 .stories91 a{min-height:76px;gap:12px}
  #sg-home #reports91 .stories91 img{width:28%;min-height:64px}
  html body #sg-home #reports91 .stories91 a h3{font-size:16px!important}
@@ -404,4 +364,3 @@ html body.cc-site #sg-home .switch52 .nav52 a{background:transparent;border:none
  html body.cc-site #sg-home #sg-videos-sec .links39 a{font-size:13px}
 }
 #sg-home #ticker91 .count111{font:700 12px/20px var(--cc-font);background:var(--cc-soft);color:var(--cc-key);border-radius:10px;min-width:20px;text-align:center;padding-inline:4px}
-#sg-home #ticker91 .tickets91{margin-right:0}
