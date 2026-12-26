@@ -976,8 +976,8 @@ def midpoint_due(now,row):
     # seconds. Account for request duration and runner jitter with a hard floor.
     elapsed=60*age(now,row['collectedAt'])
     latency=(row.get('timing101') or {}).get('requestMs',0)
-    seconds=max(0,min(latency/1000,5)) if isinstance(latency,(int,float)) else 0
-    return LIVE_INTERVAL-5<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
+    seconds=max(0,min(latency/1000,MATCH_SECONDS)) if isinstance(latency,(int,float)) else 0
+    return 4<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
 
 def refresh_due(now,game,row,limit=5,clubs=(),*,backup=False):
     if not row:return True
@@ -1054,22 +1054,24 @@ def audit(now,games,result,fail,players,due,errors,blocked=()):
     return report
 
 def ready_first(tasks,preview=None):
-    # Keep the usual single batch for similar response times. If a provider
-    # stalls, verify the ready rows once while the other requests continue.
+    # Keep normal replies together. After the first batch, release every
+    # newly finished group while the remaining requests are still running.
     if preview is None or len(tasks)<2:
         yield from tasks.items()
         return
-    cf.wait(tasks.values(),return_when=cf.FIRST_COMPLETED)
-    _,waiting=cf.wait(tasks.values(),timeout=.85)
-    if not waiting:
-        yield from tasks.items()
-        return
-    ready=[k for k,t in tasks.items() if t not in waiting]
-    for k in ready:yield k,tasks[k]
-    if any(not task.done() for task in waiting):
-        preview(ready)
-    for k,task in tasks.items():
-        if task in waiting:yield k,task
+    left=dict(tasks)
+    ready=[]
+    while len(left)>1:
+        done,_=cf.wait(left.values(),return_when=cf.FIRST_COMPLETED)
+        if not ready:
+            done,_=cf.wait(left.values(),timeout=.95)
+        for k in list(left):
+            if left[k] in done:
+                ready.append(k)
+                yield k,left.pop(k)
+        if left and any(not task.done() for task in left.values()):
+            preview(ready.copy())
+    yield from left.items()
 
 def preview_live(now,original,result,ready):
     # Only promote healthy in-play rows from the same confirmed fixture.

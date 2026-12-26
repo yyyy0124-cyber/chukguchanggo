@@ -407,6 +407,20 @@ class MatchTests(unittest.TestCase):
         self.assertEqual(list(m.ready_first(tasks,preview)),list(tasks.items()))
         preview.assert_not_called()
 
+    def test_three_groups_do_not_wait_for_the_last_match(self):
+        import matchday as m
+        from unittest.mock import patch
+        one,two,three=m.cf.Future(),m.cf.Future(),m.cf.Future()
+        one.set_result('first')
+        snapshots=[]
+        def preview(keys):
+            snapshots.append(keys)
+            (two if len(keys)==1 else three).set_result('done')
+        tasks={'3':three,'2':two,'1':one}
+        with patch.object(m.cf,'wait',side_effect=[({one},{two,three}),({one},{two,three}),({two},{three})]):
+            self.assertEqual([k for k,_ in m.ready_first(tasks,preview)],['1','2','3'])
+        self.assertEqual(snapshots,[['1'],['1','2']])
+
     def test_early_scores_require_a_verified_live_update(self):
         import matchday as m
         from unittest.mock import patch
@@ -454,7 +468,9 @@ class MatchTests(unittest.TestCase):
                  timing101={'requestMs':1100})
         self.assertTrue(m.midpoint_due(now,row))
         self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=6),row))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=5),dict(row,timing101={'requestMs':5000})))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=7),dict(row,timing101={'requestMs':5000})))
+        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=9),dict(row,timing101={'requestMs':9200})))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=11),dict(row,timing101={'requestMs':15000})))
         self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=4),dict(row,timing101={'requestMs':4937})))
         self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=2),row))
         self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=2),dict(row,timing101={'requestMs':250})))

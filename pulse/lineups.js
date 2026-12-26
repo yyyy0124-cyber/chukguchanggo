@@ -254,7 +254,8 @@
  // One clock per page. Only look more often around the next 15s sample.
  // Use a new path per second so a pre-publication CDN hit cannot pin a
  // whole ten-second window. The regular feed and its fallback stay independent.
- const collectionSeconds=15,probeWindowMs=(collectionSeconds+9)*1000
+ // A slow response can finish after the first group was already shown.
+ const collectionSeconds=15,probeWindowMs=collectionSeconds*2*1000
  let timer148,reading148=false,lastSecond148=-1
  function anchor148(now,at=now){
   let first

@@ -16,10 +16,18 @@ outputs+=("${profiles[@]}")
 verify_matches() {
   python3 -B _editorial/player_results.py
   node _editorial/profile133.cjs
-  node _editorial/profile133.cjs --check
-  node _editorial/consistency133.cjs
-  python3 -B _editorial/check41.py
-  python3 -B _editorial/guard104.py matches
+  # These checks read the completed match and profile files independently.
+  # Wait for every result before publishing or restoring the temporary feed.
+  local pid failed=0
+  local -a checks=()
+  node _editorial/profile133.cjs --check & checks+=("$!")
+  node _editorial/consistency133.cjs & checks+=("$!")
+  python3 -B _editorial/check41.py & checks+=("$!")
+  python3 -B _editorial/guard104.py matches & checks+=("$!")
+  for pid in "${checks[@]}"; do
+    wait "$pid" || failed=1
+  done
+  return "$failed"
 }
 if [[ "$1" == partial ]]; then
   shift

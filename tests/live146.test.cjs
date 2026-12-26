@@ -235,14 +235,23 @@ test('a split publication keeps probing for the later game without rolling back 
  assert.equal(b.nextTimer(),start+30100)
  assert.equal(new Set(b.requests.filter(burst)).size,3)
 })
+test('keep checking for the last of three response groups',async()=>{
+ const b=await browser({games:{123:one,456:two},feed:full({123:row(),456:row(456)})})
+ b.next=slot(start+15000,{123:row(123,start+15000,[1,0])})
+ for(let i=15;i<26;i++)await b.wake()
+ b.next=slot(start+26000,{456:row(456,start+25000,[0,1])})
+ await b.wake()
+ assert.equal(b.read()[456].score.join('-'),'0-1')
+ assert.equal(b.nextTimer(),start+30100)
+})
 test('an expired game yields to the next live window even without another regular poll',async()=>{
  const b=await browser({games:{123:one,456:two},feed:full({123:row(),456:row(456)})})
  b.next=slot(start+15000,{123:row(123,start+15000,[1,0])})
- for(let i=15;i<24;i++){
+ for(let i=15;i<30;i++){
   assert.equal(b.nextTimer(),start+i*1000+100)
   await b.wake()
  }
- assert.equal(b.requests.filter(burst).length,9)
+ assert.equal(b.requests.filter(burst).length,15)
  assert.equal(b.nextTimer(),start+30100)
  b.next=slot(start+30000,{123:row(123,start+30000,[2,0])})
  await b.wake()
@@ -256,9 +265,9 @@ test('extra lookups reject mismatched games, expire, and never wake while hidden
  b.next=slot(start-35000,{123:row(123,start+15000,[8,0])})
  await b.wake()
  b.next=null
- for(let i=0;i<7;i++)await b.wake()
+ for(let i=0;i<13;i++)await b.wake()
  assert.equal(b.nextTimer(),undefined)
- assert.equal(b.requests.filter(burst).length,9)
+ assert.equal(b.requests.filter(burst).length,15)
  assert.equal(b.read()[123].score.join('-'),'0-0')
  const hidden=await browser()
  hidden.document.hidden=true
