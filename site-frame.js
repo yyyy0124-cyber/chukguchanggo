@@ -89,7 +89,9 @@ window.ccReturn66=(()=>{
  const prev=history.state?.ccReturn66
  const back=prev?.route===route()&&performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&enabled()?prev:null
  let snapshot,restored=false,stopped=false
- const find=path=>[...document.querySelectorAll('main a[href]')].filter(a=>a.getAttribute('href')===path&&a.getClientRects().length)
+ // Live player summaries may add or remove links to the same profile
+ // while the rankings are loading. Restore a ranking row within its list.
+ const find=(path,rank)=>[...document.querySelectorAll(rank?'main #results a.rank-row[href]':'main a[href]')].filter(a=>a.getAttribute('href')===path&&a.getClientRects().length)
  document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   const a=e.target.closest?.('a[href]')
@@ -102,7 +104,8 @@ window.ccReturn66=(()=>{
    const href=a.closest('main')?a.getAttribute('href'):null
    const data={route:route(),y:scrollY,height:innerHeight,keyboard:e.detail===0,list:snapshot?.()}
    if(href&&href.length<512){
-    data.anchor={href,index:find(href).indexOf(a),top:a.getBoundingClientRect().top}
+    const rank=a.matches('#results a.rank-row')
+    data.anchor={href,rank,index:find(href,rank).indexOf(a),top:a.getBoundingClientRect().top}
    }
    if(panel){
     data.finder={term:document.getElementById('gsearch').value.slice(0,60),
@@ -126,7 +129,7 @@ window.ccReturn66=(()=>{
   function align(){
    if(!active())return
    const mark=back.anchor
-   const rows=mark?find(mark.href):[]
+   const rows=mark?find(mark.href,mark.rank):[]
    const a=rows[mark?.index]||rows[0]
    const top=a?scrollY+a.getBoundingClientRect().top-mark.top*innerHeight/back.height:back.y
    if(Number.isFinite(top))window.scrollTo({top,behavior:'instant'})

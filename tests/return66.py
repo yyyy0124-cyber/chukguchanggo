@@ -91,6 +91,15 @@ with sync_playwright() as pw:
     else:
         p.wait_for_selector('#trend43 select')
     p.select_option('#order','rating')
+    # Live summaries change while a profile is open. An unrelated occurrence
+    # of the same link must not determine which row is restored on return.
+    p.evaluate('''()=>{
+        const a=document.createElement('a')
+        a.href='/players/oh-hyeon-gyu/'
+        a.textContent='오현규'
+        a.style.cssText='position:absolute;top:0;left:0'
+        document.querySelector('main').prepend(a)
+    }''')
     roundtrip('a.rank-row[href="/players/oh-hyeon-gyu/"]','#order:enabled')
     assert p.input_value('#order')=='rating'
     p.goto(base+'/players/schedule/?view=results&player=1232390')
