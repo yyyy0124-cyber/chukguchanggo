@@ -85,12 +85,16 @@ with sync_playwright() as pw:
     assert p.evaluate("measured.filter(n=>n==='cc96_delay_90').length")==1
     previous=polls[-1]
     polls.clear()
-    advance(6.7)
+    # From 06:30, suppress a premature tick at +9s and change buckets at +10s.
+    advance(6+39/60)
     p.evaluate("()=>ccLineups.tick()")
     assert not polls,polls
-    advance(6.75)
+    advance(6+40/60)
     p.evaluate("()=>ccLineups.tick()")
-    assert len(polls)==1 and polls[0]!=previous and '&q=3' in polls[0],polls
+    assert len(polls)==1 and polls[0]!=previous and '&q=4' in polls[0],polls
+    advance(6+42/60)
+    p.evaluate("()=>ccLineups.tick()")
+    assert len(polls)==1,polls
     p.evaluate("""()=>{
         const row={state:'in',clock:'6′',t:'2030-04-03T19:00',checked:new Date(Date.now()).toISOString(),score:[1,0]}
         const fast={state:'in',time:'7′',stamp:Date.now(),score:'1 – 0'}
