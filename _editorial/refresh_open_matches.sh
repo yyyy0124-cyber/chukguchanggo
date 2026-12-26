@@ -76,10 +76,19 @@ if (( changed )); then
   slots=$(git diff --cached --name-only -- 'pulse/live146/[0-9][0-9].json')
   snapshots=()
   if [[ -n "$slots" ]]; then mapfile -t snapshots <<< "$slots"; fi
+  base=$(git rev-parse HEAD)
   git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit --only -m "Refresh open matches ($GITHUB_EVENT_NAME)" -- "${outputs[@]}" "${snapshots[@]}"
-  # If main advanced, discard the local result and fetch again on the next check.
-  git push origin HEAD:main
+  # The verified scores have their own branch. A concurrent site update
+  # must not cancel the remaining three reads or be overwritten by this one.
+  if ! git push origin HEAD:main; then
+    [[ "$mode" == playing ]] || exit 1
+    git fetch --no-tags --depth=1 origin main
+    # A failed push without a competing write is still an error.
+    [[ "$(git rev-parse FETCH_HEAD)" != "$base" ]] || exit 1
+    echo '::warning::main advanced. Continuing live reads on the updated checkout.'
+    git checkout --detach FETCH_HEAD
+  fi
 fi
 
 if [[ "$mode" != playing ]]; then exit 0; fi
