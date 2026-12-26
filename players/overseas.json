@@ -958,19 +958,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-21",
-        "opponent": "위니옹 생질루아즈",
+        "date": "2026-12-26",
+        "opponent": "스포르팅 샤를루아",
         "score": "2–2",
         "competition": "벨기에 프로리그",
-        "status": "선발 90분",
-        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
+        "status": "선발",
+        "source": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846",
         "review": {
-          "date": "2026-12-21",
-          "opponent": "위니옹 생질루아즈",
-          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729",
-          "summary": "중앙 수비수로 선발 복귀한 이한범은 90분을 뛰었다. 클럽 브뤼헤는 1–2로 뒤진 후반 28분 트레솔디가 비르힐리의 패스를 머리로 받아 동점을 만들었다.",
-          "rating": 7.0,
-          "fotmob": "https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"
+          "date": "2026-12-26",
+          "opponent": "스포르팅 샤를루아",
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846",
+          "summary": "",
+          "rating": 6.0,
+          "fotmob": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"
         }
       },
       "news": [
@@ -1023,11 +1023,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/1232253/lee-han-beom",
         "games": [
+          {"date":"2026-12-26","opponent":"스포르팅 샤를루아","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":null,"goals":0,"assists":0,"rating":6.0,"key":"5811846","source":"https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"},
           {"date":"2026-12-21","opponent":"위니옹 생질루아즈","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.0,"key":"5811841","source":"https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"},
           {"date":"2026-12-14","opponent":"베스테를로","competition":"벨기에 프로리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-09","opponent":"나폴리","competition":"UEFA 챔피언스리그","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.1},
-          {"date":"2026-12-05","opponent":"베베런","competition":"벨기에컵","score":"1–2","status":"선발","minutes":64,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-11-30","opponent":"스탕다르 리에주","competition":"벨기에 프로리그","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-12-05","opponent":"베베런","competition":"벨기에컵","score":"1–2","status":"선발","minutes":64,"goals":0,"assists":0,"rating":null}
         ]
       }
     },
