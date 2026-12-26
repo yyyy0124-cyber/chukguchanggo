@@ -63,7 +63,7 @@
    layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',key)
    main.querySelector('.hero33').dataset.matchId=key
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
-   window.ccLineups?.bind(key,[r.t,r.a,r.b,r.score,r.c,'',r.u],r.names)
+   window.ccLineups?.bind(key,[r.t,r.a,r.b,r.state==='post'?r.score:[],r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
   }
   if(params.has('fixture')){

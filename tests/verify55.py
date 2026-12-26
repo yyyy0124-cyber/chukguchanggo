@@ -120,6 +120,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','tests/fixtures133.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/alarms133.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/delivery134.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','tests/delivery146.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/agenda145.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/match_picks145.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/history135.py'],cwd=root,check=True)

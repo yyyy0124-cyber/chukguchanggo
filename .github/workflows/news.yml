@@ -105,8 +105,7 @@ jobs:
               # The runner is already awake every five minutes. Only check
               # open, overdue fixtures, with a separate timeout and commit.
               if ! timeout 120 bash _editorial/refresh_open_matches.sh standby; then
-                mapfile -t profiles < <(node _editorial/profile133.cjs --paths)
-                git restore --staged --worktree -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json "${profiles[@]}" || true
+                # The publisher restores its own outputs on failure or timeout.
                 echo '::warning::Match standby check missed. News collection continues.'
               fi
             fi

@@ -191,21 +191,26 @@ test('one live request per ten seconds even after a slow response, none while hi
   setInterval:(callback,ms)=>{interval=ms},Event,AbortSignal,Date:class extends Date{static now(){return now}},
   fetch:async url=>{
    requests.push(url);now+=2100
-   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},123:row})}
+   const meta=url.includes('/live146/')?{live146:1,publishedAt:new Date(now).toISOString()}:{form:{}}
+   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:meta,123:row})}
   }}
  vm.runInNewContext(fs.readFileSync('pulse/lineups.js','utf8'),box)
  const api=box.window.ccLineups
  await api.ready
  assert.equal(interval,10000)
  now=start+5000;await api.tick()
- assert.equal(requests.length,1)
+ assert.equal(requests.length,2) // Complete base + live overlay only at startup.
+ assert.equal(requests.filter(url=>url.includes('/lineups.json?')).length,1)
+ const slots=()=>requests.filter(url=>url.includes('/live146/'))
+ assert.equal(slots().length,1)
  now=start+10000;await api.tick()
- assert.equal(requests.length,2)
- assert.notEqual(requests[0],requests[1])
- box.document.hidden=true;now=start+20000;await api.tick()
- assert.equal(requests.length,2)
- box.document.hidden=false;await api.tick()
  assert.equal(requests.length,3)
+ assert.equal(new Set(slots()).size,2)
+ box.document.hidden=true;now=start+20000;await api.tick()
+ assert.equal(requests.length,3)
+ box.document.hidden=false;await api.tick()
+ assert.equal(requests.length,4)
+ assert.equal(new Set(slots()).size,3)
  now=start+70000;await api.tick()
  const mirrors=()=>requests.filter(u=>u.startsWith('https://api.github.com/')).length
  assert.equal(mirrors(),1)

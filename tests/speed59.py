@@ -46,14 +46,20 @@ with sync_playwright() as pw:
     assert (root/'assets/Changgo-extra132.woff2').stat().st_size<36000
     assert (root/'assets/Changgo-96.woff2').stat().st_size<560000
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
-    # A name outside the home subsets must not fetch the entire common font.
+    # Live names and late status messages must not fetch the entire common font.
     p.evaluate('''async()=>{
         const probe=document.createElement('div')
         probe.className='info144'
-        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span>'
+        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span>'
+        const warning=document.getElementById('match-warning55')
+        const old=[warning.hidden,warning.textContent]
+        warning.hidden=false
+        warning.textContent='경기 정보 갱신이 늦어지고 있어요.'
         document.querySelector('#ticker91').append(probe)
         probe.getBoundingClientRect()
         await document.fonts.ready
+        warning.hidden=old[0]
+        warning.textContent=old[1]
         probe.remove()
     }''')
     assert not requests['/assets/Changgo-96.woff2']

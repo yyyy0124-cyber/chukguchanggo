@@ -168,7 +168,8 @@ window.ccMatchHealth=(()=>{
   const kst=new Date(ms+32400000).toISOString()
   return kst.slice(5,10).replace('-','.')+' '+kst.slice(11,16)+' 확인 (한국시간)'
  }
- const origin='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/lineups.json'
+ const feedRoot='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/'
+ const origin=feedRoot+'lineups.json'
  const node=(tag,text,cls)=>{
   const n=document.createElement(tag)
   if(text!=null)n.textContent=text
@@ -184,7 +185,7 @@ window.ccMatchHealth=(()=>{
   const m=String(r.clock||'').replace(/[\s\u200e\u200f'’′]/g,'').match(/^(\d{1,3})(?:\+(\d{1,2}))?$/)
   return m?+m[1]*100+Number(m[2]||0):NaN
  }
- let records={},bound,loaded=0,inFlight,queued,lastMirror=0
+ let records={},bound,loaded=0,inFlight,queued,lastMirror=0,fullAt=0
  function read(key){
   const g=fixtures.get(key)
   const r=records[key]
@@ -316,10 +317,57 @@ window.ccMatchHealth=(()=>{
    [r.events,r.stats,r.out,r.kr].every(Array.isArray)&&r.kr.every(p=>Array.isArray(p)&&typeof p[4]==='string')&&
    r.events.every(e=>Array.isArray(e)&&typeof e[3]==='string')&&r.stats.every(Array.isArray)
  }
- function combine(data){
+ // The raw CDN can return the same object for several minutes despite a
+ // different query. Each ten-second interval has its own path. A writer
+ // populates nine successive paths from one verified batch (live146.py).
+ const interval146=10000
+ const tickNumber=ms=>Math.floor(ms/interval146)
+ const livePath=started=>feedRoot+'live146/'+String(tickNumber(started)%72).padStart(2,'0')+'.json'
+ const identity=(prev,r)=>['t','a','b','c'].every(k=>prev[k]===r[k])
+ const activeRow=r=>r&&['in','pre'].includes(r.state)&&delta([r.t])>=-10&&delta([r.t])<=300
+ function liveRows(data,started,baseline,monitor){
+  const published=Date.parse(data?._meta?.publishedAt)
+  const distance=tickNumber(started)-tickNumber(published)
+  if(data?._meta?.live146!==1||!Number.isFinite(published)||distance<0||distance>=9||published>Date.now()+10000)return
+  const rows={}
+  for(const [id,r] of Object.entries(data)){
+   if(!/^[1-9]\d{0,15}$/.test(id)||typeof r?.t!=='string'||!usable(r)||r.source!=='FotMob'||
+      typeof r.u!=='string'||!/^\/matches\/[^?#\s]+#\d+$/.test(r.u)||!r.u.endsWith('#'+id)||
+      ![r.a,r.b,r.c].every(x=>typeof x==='string'&&x)||r.a===r.b)continue
+   const before=baseline[id],schedule=monitor.get(id)
+   if(before&&!identity(before,r))continue
+   if(schedule&&(r.t!==schedule[0]||r.a!==schedule[1]||r.b!==schedule[2]||r.c!==schedule[4]||
+      schedule[3]?.length&&(r.state!=='post'||String(schedule[3])!==String(r.score))))continue
+   // A recovered overseas fixture can be missing from the full file. Only
+   // admit a new row with its own provider URL and an identified player.
+   if(!before&&!schedule&&!r.kr.some(p=>p[4]&&[0,1].includes(p[0])&&
+      baseline._meta?.registrations?.[p[1]]?.team===[r.a,r.b][p[0]]))continue
+   const elapsed=delta([r.t]),checked=Date.parse(r.checked),time=sample(r)
+   if(r.collectedAt!=null&&!Number.isFinite(Date.parse(r.collectedAt)))continue
+   if(!Number.isFinite(checked)||!Number.isFinite(time)||time>published+10000||checked>published+10000||
+      elapsed< -120||elapsed>(r.state==='post'?360:300))continue
+   if(r.state==='in'&&(elapsed<0||Date.now()-time>120000))continue
+   if(r.state==='pre'&&Date.now()-checked>600000)continue
+   if(r.state==='post'){
+    const final=Math.max(checked,Date.parse(r.finalChecked)||0,Date.parse(r.finishedAt)||0)
+    if(elapsed<0||final>published+10000||Date.now()-final>1800000)continue
+   }
+   rows[id]=r
+  }
+  return Object.keys(rows).length?rows:null
+ }
+ async function readFeed(url,timeout,mirror=false){
+  try{
+   const res=await fetch(url,{headers:mirror?{Accept:'application/vnd.github.raw+json'}:{},
+     cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(timeout)})
+   if(!res.ok||res.headers.has('X-CC-Saved'))return
+   return await res.json()
+  }catch{}
+ }
+ function combine(data,previous=records){
   const result={...data}
   for(const [key,r] of Object.entries(data))if(/^\d+$/.test(key)&&!usable(r))delete result[key]
-  for(const [key,prev] of Object.entries(records)){
+  for(const [key,prev] of Object.entries(previous)){
    if(!/^\d+$/.test(key))continue
    const next=result[key]
    if(!next){
@@ -327,7 +375,10 @@ window.ccMatchHealth=(()=>{
     if((prev.state==='post'&&age<7200)||(age>=-120&&age<=300))result[key]=prev
     continue
    }
-   if(!['a','b','c','t'].every(f=>prev[f]===next[f]))continue
+   if(!identity(prev,next)){
+    if(Date.parse(prev.checked)>Date.parse(next.checked))result[key]=prev
+    continue
+   }
    const newer=Date.parse(next.checked),before=Date.parse(prev.checked),limit=Date.now()+60000
    // Raw and Pages can contain different revisions stamped in the same minute.
    if(newer===before&&(
@@ -368,7 +419,7 @@ window.ccMatchHealth=(()=>{
    let changed=false
    for(const [id,r] of Object.entries(saved.rows)){
     const prev=records[id]
-    if(!/^\d+$/.test(id)||!prev||!usable(r)||!['a','b','c','t'].every(f=>prev[f]===r[f]))continue
+    if(!/^\d+$/.test(id)||!prev||!usable(r)||!identity(prev,r))continue
     const time=sample(r)
     if(!(time>sample(prev)&&time<=Date.now()+60000&&time>=saved.at-120000))continue
     data[id]=r;changed=true
@@ -400,7 +451,7 @@ window.ccMatchHealth=(()=>{
   const urgent=playing||upcoming.length>0||Object.values(records).some(r=>r?.state==='pre'&&Math.abs(Date.parse(r.t+':00+09:00')-Date.now())<=7200000)
   // Count from request start. A slow response must not skip the next live poll.
   const started=Date.now()
-  const cadence=playing?10000:urgent?30000:300000
+  const cadence=playing?interval146:urgent?30000:300000
   if(loaded&&force!==true&&started-loaded<cadence-500)return
   const notice=document.getElementById('match-warning55')
   const health=data=>window.ccMatchHealth?.inspect(data,monitor)
@@ -427,8 +478,11 @@ window.ccMatchHealth=(()=>{
    if(!loaded&&!force)try{
     const saved=JSON.parse(sessionStorage.getItem('cc.day40'))
     if(saved?.bucket===bucket&&saved.fresh===true&&saved.data?._meta?.form&&!missing(saved.data)&&!health(saved.data)?.problem&&!due(saved.data,1)){
-     fresh=true;
-     records=combine(saved.data);loaded=Date.now();document.dispatchEvent(new Event('cc-day'));update();return
+     fresh=true
+     records=combine(saved.data);loaded=started
+     fullAt=Number.isFinite(saved.fullAt)&&saved.fullAt<=started?saved.fullAt:0
+     document.dispatchEvent(new Event('cc-day'));update()
+     if(!playing&&!Object.values(records).some(activeRow))return
     }
    }catch{}
    // The scheduled writer updates main independently of the Pages build.
@@ -439,11 +493,56 @@ window.ccMatchHealth=(()=>{
     return /^\d+$/.test(k)&&['pre','in'].includes(r?.state)&&elapsed>=-120&&elapsed<=300&&
       (!Number.isFinite(age)||age< -60000||age>=15*60000)
    })
-   const sources=[origin+'?m='+bucket+(playing?'&q='+Math.floor(started%60000/10000):''),'/pulse/lineups.json']
+   const primary=origin+'?m='+bucket+(playing?'&q='+Math.floor(started%60000/interval146):'')
+   const sources=[primary,'/pulse/lineups.json']
+   const windowActive=playing||upcoming.some(([,g])=>delta(g)>=-10)||Object.values(records).some(activeRow)
+   const slot=livePath(started)
+   // Keep a complete base for form, registration and calendar metadata.
+   // While live, refresh that base every five minutes and on forced reload.
+   // An invalid or incomplete batch falls through to the existing sources.
+   const needBase=!fullAt||started-fullAt>=300000||force===true
+   // Fetch concurrently on first load, so a slow full feed does not delay the slot request.
+   const pending=windowActive&&needBase?readFeed(slot,2200):null
+   let windowRead=false,covered=false
+   if(windowActive&&!needBase)sources.unshift(slot)
+   const accept=(snapshot,full)=>{
+    fresh=!(health(snapshot)?.problem??stale(snapshot))&&!due(snapshot,5)
+    records=snapshot
+    if(full)fullAt=started
+    if(fullAt&&records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,fullAt,data:records}))}catch{}
+    loaded=started
+    document.dispatchEvent(new Event('cc-day'))
+    update()
+   }
+   const applyWindow=async base=>{
+    windowRead=true
+    const data=await (pending||readFeed(slot,2200))
+    let rows
+    try{rows=liveRows(data,started,base,monitor)}catch{return}
+    if(!rows)return
+    // A different tab may have delivered a newer mirror while this request was in flight.
+    const current=combine(base)
+    covered=Object.entries(current).every(([id,r])=>!activeRow(r)||rows[id])
+    return combine({...current,...rows},current)
+   }
    // During frequent commits Pages can skip multiple builds. Share the API
    // cooldown across tabs and keep the memory guard if storage is disabled.
    if(urgent)sources.push(mirror)
    for(const url of sources){
+    if(url===slot){
+     const snapshot=await applyWindow(records)
+     if(snapshot){
+      accept(snapshot,false)
+      if(covered&&fresh&&!due(snapshot,1)&&!missing(snapshot))break
+     }
+     continue
+    }
+    // Primary failed. Show any independently matched scores before waiting
+    // for Pages or the mirror, and still fetch the missing base metadata.
+    if(url==='/pulse/lineups.json'&&pending&&!windowRead){
+     const snapshot=await applyWindow(records._meta?.form?records:{_meta:{form:{}}})
+     if(snapshot)accept(snapshot,false)
+    }
     if(url===mirror){
      const now=Date.now()
      try{
@@ -459,15 +558,15 @@ window.ccMatchHealth=(()=>{
      try{localStorage.setItem('cc.mirror46',String(now))}catch{}
     }
     try{
-     const res=await fetch(url,{headers:url===mirror?{Accept:'application/vnd.github.raw+json'}:{},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(url.startsWith('/')?7000:3500)})
-     if(!res.ok||res.headers.has("X-CC-Saved"))continue
-     const data=await res.json()
+     const data=await readFeed(url,url.startsWith('/')?7000:3500,url===mirror)
      if(url===mirror&&(!data?._meta?.form||data.type==='file'))continue
      if(!data?._meta?.form||!Object.keys(data).some(k=>/^\d+$/.test(k)))continue
-     const snapshot=combine(data)
+     let snapshot=combine(data)
      if(!Object.keys(snapshot).some(k=>/^\d+$/.test(k)))continue
-     fresh=!(health(snapshot)?.problem??stale(snapshot))&&!due(snapshot,5)
-     records=snapshot
+     if(!windowRead&&(windowActive||Object.values(snapshot).some(activeRow))){
+      snapshot=await applyWindow(snapshot)||combine(snapshot)
+     }
+     accept(snapshot,true)
      if(url===mirror)try{
       const at=Date.now(),rows={}
       for(const [id,r] of Object.entries(records)){
@@ -475,11 +574,7 @@ window.ccMatchHealth=(()=>{
       }
       localStorage.setItem(sharedKey,JSON.stringify({at,rows}))
      }catch{}
-     if(records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,data:records}))}catch{}
-     loaded=started
-     document.dispatchEvent(new Event('cc-day'))
-     update()
-     if(url===sources[0]&&(due(snapshot,1)||missing(snapshot)))continue
+     if(url===primary&&(due(snapshot,1)||missing(snapshot)))continue
      // Allow the normal one-minute collection plus a short publication margin.
      // If raw and Pages both trail it, use the shared mirror slot now (still once per 120s).
      if(url!==mirror&&(!fresh||due(snapshot,playing?1.1:1.5)))continue
