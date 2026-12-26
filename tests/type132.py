@@ -32,17 +32,26 @@ async def check(browser,width,path,selector):
         await page.locator(selector).first.wait_for()
         await page.evaluate('document.fonts.ready')
         if path=='/':
-            # Use the real home card styles even on days with no fixtures.
-            await page.evaluate("""() => {
+            # Real buttons inherit text and font from the match strip. A
+            # button mounted on body gets native platform-specific styling.
+            # Isolate the sample from first-visit overlays without losing CSS.
+            await page.locator('#kr121').wait_for()
+            await page.evaluate("""async () => {
+              const dialog=document.createElement('dialog')
+              dialog.style.cssText='margin:auto;padding:0;border:0;color:inherit;background:white'
               const box=document.createElement('div')
               box.className='krCard'
-              box.style.cssText='position:fixed;top:100px;left:5px;z-index:999999;width:300px;background:white'
+              box.style.width='300px'
               box.innerHTML='<button class="krMain"><span class="krInfo" id="sample132"><span class="krFirst"><strong>이한범</strong></span><span class="krMatch">클럽 브뤼헤</span></span></button>'
-              document.body.append(box)
+              dialog.append(box)
+              document.querySelector('#kr121').append(dialog)
+              dialog.showModal()
+              box.getBoundingClientRect()
+              await document.fonts.ready
             }""")
-            await page.evaluate('document.fonts.ready')
-            png=await page.locator('#sample132').screenshot()
-            fringe=await page.evaluate("""async raw=>{
+            sample=page.locator('#sample132')
+            png=await sample.screenshot(animations='disabled')
+            fringe,ink=await page.evaluate("""async raw=>{
               const im=new Image()
               im.src='data:image/png;base64,'+raw
               await im.decode()
@@ -51,15 +60,20 @@ async def check(browser,width,path,selector):
               const ctx=canvas.getContext('2d')
               ctx.drawImage(im,0,0)
               const data=ctx.getImageData(0,0,im.width,im.height).data
-              let n=0
+              let n=0, ink=0
               for(let i=0;i<data.length;i+=4){
                 const [r,g,b]=data.subarray(i,i+3)
                 if(Math.max(r,g,b)-Math.min(r,g,b)>55)n++
+                if(Math.max(r,g,b)<160)ink++
               }
-              return n
+              return [n,ink]
             }""",base64.b64encode(png).decode('ascii'))
-            assert fringe==0,(width,fringe)
-            await page.evaluate("document.querySelector('#sample132').closest('.krCard').remove()")
+            style=await sample.locator('strong,.krMatch').evaluate_all("""nodes=>nodes.map(n=>{
+              const css=getComputedStyle(n)
+              return [css.fontFamily,css.color,css.opacity]
+            })""")
+            assert ink>60 and fringe==0,(width,fringe,ink,style)
+            await sample.evaluate("s=>{const d=s.closest('dialog');d.close();d.remove()}")
         if path=='/players/schedule/':
             assert 'Changgo' in await page.locator('.fx').first.evaluate('el=>getComputedStyle(el).fontFamily')
         if path=='/players/today/':
