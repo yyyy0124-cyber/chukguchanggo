@@ -47,7 +47,13 @@ with sync_playwright() as pw:
     settled()
     size=p.evaluate('ccFinder70.counts()')
     print('Searchable clubs and individual players:',size,flush=True)
-    assert size['clubs']>=300 and size['players']>3000
+    # The list of cup entrants changes each round. Placeholder winners are
+    # visible in fixtures but are not searchable club identities.
+    calendar=json.loads((root/'teams/data41/subscriptions/index.json').read_bytes())
+    clubs={tid for tid,(name,slug) in calendar['teams'].items()
+           if tid.isdigit() and name and not name.endswith(('승자','패자'))}
+    assert '53' in calendar['leagues'] and '134' not in calendar['leagues']
+    assert size['clubs']==len(clubs) and size['players']>3000
     for term,url in [
         ('ㅅㅎㅁ','/players/son-heung-min/'),('ㅇㄱㅇ','/players/lee-kang-in/'),
         ('ㅁㅇ','/teams/man-utd/'),('아스널','/teams/arsenal/'),

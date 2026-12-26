@@ -30,7 +30,8 @@ with sync_playwright() as pw:
     url='https://cc.test/teams/'
     p.goto(url)
     p.wait_for_selector('.extraGrid71 summary')
-    assert int(p.inner_text('#matches').split('개')[0])>=300
+    teams=json.loads((root/'teams/data41/subscriptions/index.json').read_bytes())['teams']
+    assert int(p.inner_text('#matches').split('개')[0])==len(teams)
     # A standings refresh can change the order embedded in the static directory.
     def verify_rank_order():
         ranks=p.locator('[data-group] .cards').evaluate_all('''groups=>groups.map(group=>
