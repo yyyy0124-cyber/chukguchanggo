@@ -99,6 +99,11 @@ if (( changed )); then
   fi
 fi
 
+# Give a new sparse checkout time to cache the ring before kickoff. Never
+# delay a live publish, or turn a cache miss into a failed schedule refresh.
+if [[ "$mode" == idle && "${CC_PREVIEW_LIVE:-}" == 1 ]] && (( SECONDS < start+40 )); then
+  timeout 12 python3 -B _editorial/fast147.py --warm || echo '::warning::Live cache warm-up skipped.'
+fi
 if [[ "$mode" != playing ]]; then exit 0; fi
 
 # Keep each 10s deadline relative to the minute start. Fetch the current

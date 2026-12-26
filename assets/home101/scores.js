@@ -429,23 +429,37 @@ window.ccMatchHealth=(()=>{
   // A partial update leaves the older games due until their own window ends.
   return first
  }
+ // Before the first live row there is no collection time to anchor to.
+ // Check one shared slot every two seconds near kickoff, then stop if delayed.
+ function kickoff148(now){
+  let first
+  for(const row of Object.values(records)){
+   if(row?.state!=='pre'||row.lastAttempt||row.clockDelayed)continue
+   const t=Date.parse(row.t+':00+09:00')
+   if(!Number.isFinite(t)||now<t-600000||now>=t+600000)continue
+   if(first==null||t<first)first=t
+  }
+  return first
+ }
  function schedule148(){
   if(typeof window.setTimeout!=='function')return
   if(timer148!=null){window.clearTimeout(timer148);timer148=null}
   if(document.hidden||reading148)return
   const now=Date.now(),slot=Math.max(lastSecond148+1,Math.floor(now/1000))*1000+probeOffsetMs
   // Skip rows that expire before the next unused slot so later games stay scheduled.
-  const anchor=anchor148(now,Math.max(now,slot))
-  if(!anchor)return
-  const due=anchor+collectionSeconds*1000
-  const target=Math.max(slot,due,Math.floor(due/1000)*1000+probeOffsetMs)
+  const at=Math.max(now,slot),anchor=anchor148(now,at),kickoff=kickoff148(at)
+  if(!anchor&&!kickoff)return
+  const due=anchor?anchor+collectionSeconds*1000:Infinity
+  const start=kickoff?Math.max(kickoff,Math.ceil((slot-probeOffsetMs)/2000)*2000)+probeOffsetMs:Infinity
+  const target=Math.min(start,Math.max(slot,due,Math.floor(due/1000)*1000+probeOffsetMs))
   timer148=window.setTimeout(probe148,Math.max(0,target-now))
  }
  async function probe148(){
   timer148=null
   const started=Date.now(),second=Math.floor(started/1000),anchor=anchor148(started)
-  if(document.hidden||reading148||!anchor)return
-  if(started-anchor<collectionSeconds*1000||second<=lastSecond148){schedule148();return}
+  if(document.hidden||reading148)return
+  const kickoff=kickoff148(started),opening=kickoff&&started>=kickoff&&second%2===0
+  if((!opening&&(!anchor||started-anchor<collectionSeconds*1000))||second<=lastSecond148){schedule148();return}
   lastSecond148=second
   reading148=true
   try{
@@ -459,7 +473,8 @@ window.ccMatchHealth=(()=>{
    const updates={}
    for(const [id,r] of Object.entries(rows)){
     const prev=records[id]
-    if(prev?.state==='in'&&identity(prev,r)&&r.state!=='pre'&&sample(r)>sample(prev))updates[id]=r
+    const began=prev?.state==='pre'&&r.state==='in'&&Number.isFinite(Date.parse(r.collectedAt))
+    if((prev?.state==='in'||began)&&identity(prev,r)&&r.state!=='pre'&&sample(r)>sample(prev))updates[id]=r
    }
    if(!Object.keys(updates).length)return
    const result=combine({...records,...updates})

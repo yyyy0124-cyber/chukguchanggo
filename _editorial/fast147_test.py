@@ -23,6 +23,22 @@ def feed(at, score=0):
 class Rules(unittest.TestCase):
     at = datetime(2030, 4, 3, 10, 11, 51, tzinfo=timezone.utc)
 
+    def test_preload_once_near_kickoff_even_after_failure(self):
+        kickoff = self.at.replace(minute=0, second=0)
+        before = kickoff - timedelta(minutes=3)
+        rows = feed(before)
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, RUNNER_TEMP=folder), \
+                patch.object(fast, 'parent_tip', side_effect=subprocess.TimeoutExpired('git', 6)) as load:
+            fast.warm(rows, before)
+            rows['123'].update(state='pre', score=[])
+            fast.warm(rows, kickoff - timedelta(minutes=6))
+            fast.warm(rows, kickoff + timedelta(minutes=16))
+            load.assert_not_called()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                fast.warm(rows, before)
+            fast.warm(rows, kickoff)
+            load.assert_called_once()
+
     def test_cli_never_writes_from_other_jobs_or_local_runs(self):
         allowed = {'GITHUB_ACTIONS': 'true', 'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'backup'}
         with patch.object(fast, 'publish') as send, patch.object(fast.sys, 'argv', ['fast147.py']):
@@ -103,6 +119,33 @@ class GitPublisher(unittest.TestCase):
 
     def tip(self):
         return fast.git('ls-remote', '--refs', 'origin', fast.REF).decode().split()[0]
+
+    def test_cold_sparse_runner_fetches_all_snapshots_without_publishing(self):
+        fast.git('--git-dir=../remote.git', 'config', 'uploadpack.allowFilter', 'true')
+        fast.publish(feed(self.at), self.at)
+        later = self.at + timedelta(seconds=10)
+        fast.publish(feed(later, 1), later)
+        tip = self.tip()
+        remote = fast.git('remote', 'get-url', 'origin').decode().strip()
+        cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = Path(tmp)/'runner'
+            fast.git('init', '-q', str(runner))
+            try:
+                os.chdir(runner)
+                fast.git('remote', 'add', 'origin', remote)
+                fast.git('config', 'remote.origin.promisor', 'true')
+                fast.git('config', 'remote.origin.partialclonefilter', 'blob:none')
+                rows = feed(later)
+                rows['123'].update(state='pre', score=[], t='2030-04-03T19:15')
+                with patch.dict(os.environ, RUNNER_TEMP=tmp, GIT_NO_LAZY_FETCH='1'):
+                    fast.warm(rows, later)
+                    self.assertEqual(self.tip(), tip)
+                    self.assertEqual(len(set(fast.read_ring(tip).values())), 2)
+                    self.assertFalse(Path('.git/FETCH_HEAD').exists())
+                    self.assertFalse(fast.git('for-each-ref'))
+            finally:
+                os.chdir(cwd)
 
     def test_orphan_seed_rotation_stale_and_intervening_writer(self):
         state = self.state()

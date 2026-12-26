@@ -19,9 +19,14 @@ BOT = 'github-actions[bot]'
 
 
 def git(*args, payload=None):
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    if args[:2] == ('cat-file', '--batch-check=%(objecttype)'):
+        # This is a local cache check. A promisor remote must not fetch the
+        # commit with its default blob:none filter before the explicit fetch.
+        env['GIT_NO_LAZY_FETCH'] = '1'
     return subprocess.check_output(
         ['git', '-c', 'http.lowSpeedLimit=100', '-c', 'http.lowSpeedTime=4', *args],
-        input=payload, timeout=6, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+        input=payload, timeout=6, env=env)
 
 
 def parent_tip():
@@ -37,7 +42,9 @@ def parent_tip():
     # when the advertised remote tip still matches; a concurrent update
     # causes a fetch here or an ordinary non-fast-forward rejection later.
     if git('cat-file', '--batch-check=%(objecttype)', payload=(sha+'\n').encode()).strip() != b'commit':
-        git('fetch', '--quiet', '--no-tags', '--depth=1', '--no-write-fetch-head',
+        # The Actions checkout is sparse. Read every compact snapshot in
+        # one transfer rather than fetching each missing blob during validation.
+        git('fetch', '--quiet', '--no-tags', '--depth=1', '--no-filter', '--no-write-fetch-head',
             '--refmap=', 'origin', sha)
     return sha
 
@@ -92,6 +99,25 @@ def latest_snapshot(slots):
         elif at == latest[0]:
             raise ValueError('Conflicting live scores snapshots')
     return latest
+
+
+def warm(feed, now=None):
+    # Only the first approaching kickoff on a fresh runner needs a download.
+    # Claim this attempt before touching the network, even if it times out.
+    root = os.getenv('RUNNER_TEMP')
+    if not root:
+        return
+    marker = Path(root) / 'match-window-fast147.warm'
+    now = now or datetime.now(timezone.utc)
+    if marker.exists() or not any(
+            isinstance(row, dict) and row.get('state') == 'pre' and live.include(k, row, now)
+            and -900 <= (datetime.fromisoformat(row['t']).replace(tzinfo=live.KST) - now).total_seconds() <= 300
+            for k, row in feed.items()):
+        return
+    marker.touch(exist_ok=False)
+    parent = parent_tip()
+    if parent:
+        latest_snapshot(read_ring(parent))
 
 
 def observed(row):
@@ -166,6 +192,8 @@ def main():
         raise SystemExit('Only the main match backup may publish live scores')
     if len(sys.argv) == 1:
         return publish(json.loads(Path(live.FEED).read_bytes()))
+    if sys.argv[1:] == ['--warm']:
+        return warm(json.loads(Path(live.FEED).read_bytes()))
     pending = set(sys.argv[2:])
     if (sys.argv[1] != '--partial' or not pending or
             not all(re.fullmatch(r'[1-9][0-9]{0,15}', k) for k in pending)):

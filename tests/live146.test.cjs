@@ -283,3 +283,24 @@ test('extra lookups reject mismatched games, expire, and never wake while hidden
   assert.equal(paused.nextTimer(),undefined)
  }
 })
+test('a visible kickoff uses one shared two-second path until the first verified live update',async()=>{
+ const kickoff=Date.parse(one[0]+':00+09:00'),at=kickoff-2400
+ const pre=row(123,at,[],{state:'pre',clock:'',collectedAt:null})
+ const b=await browser({at,feed:full({123:pre})})
+ assert.equal(b.nextTimer(),kickoff+400)
+ b.next=slot(kickoff,{123:row(123,kickoff,[2,0],{b:'other'})})
+ await b.wake()
+ assert.equal(b.read()[123].state,'pre')
+ assert.equal(b.nextTimer(),kickoff+2400)
+ b.next=slot(kickoff+2000,{123:row(123,kickoff+1200,[0,0])})
+ await b.wake()
+ assert.equal(b.read()[123].state,'in')
+ assert.equal(b.requests.filter(burst).length,2)
+ assert.equal(b.nextTimer(),kickoff+11400)
+ const idle=await browser({at:kickoff+600000,feed:full({123:pre})})
+ assert.equal(idle.nextTimer(),undefined)
+ const hidden=await browser({at,feed:full({123:pre})})
+ hidden.document.hidden=true
+ await hidden.wake()
+ assert.equal(hidden.requests.filter(burst).length,0)
+})
