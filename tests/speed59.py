@@ -42,6 +42,8 @@ with sync_playwright() as pw:
     assert not requests['/assets/Changgo-96.woff2']
     assert requests['/assets/Changgo-home101.woff2']==1
     assert (root/'assets/Changgo-home101.woff2').stat().st_size<110000
+    assert requests['/assets/Changgo-extra132.woff2']<=1
+    assert (root/'assets/Changgo-extra132.woff2').stat().st_size<36000
     assert (root/'assets/Changgo-96.woff2').stat().st_size<560000
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
     for i in [2,1]:

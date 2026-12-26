@@ -2,9 +2,8 @@
  'use strict'
  const channel='UCrnWcWwlBUSvYra46zPqK_w'
  const clean=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase()
- const alias={'man-utd':['맨유'],'man-city':['맨시티'],'bayern-munich':['뮌헨'],'barcelona':['바르사'],'crystal-palace':['팰리스'],
+ const alias={'man-utd':['맨유'],'man-city':['맨시티'],'bayern-munich':['뮌헨'],'barcelona':['바르사'],'crystal-palace':['팰리스'],'schalke-04':['샬케'],
   'atlas/737066':['홀란드','홀란'],'atlas/1467236':['야말'],'atlas/701154':['음바페']}
- const exact={amxpTRqbWHc:['fc-seoul','suwon-samsung']}
  function topic(t){
   if(/모레노|국가대표|사우디|우간다|베네수엘라/.test(t))return '대표팀 경기 노트'
   if(/화장실|경기는 멈|골일까|못 뛴 이유|슛을 막/.test(t))return '경기 속 궁금증'
@@ -12,58 +11,116 @@
   if(/맨유|맨체스터 유나이티드/.test(t))return '맨유 이야기'
   return '그라운드 안팎'
  }
- function catalog(feed,meta){
-  if(feed?.channel!==channel)return []
-  const entities=[]
+ const exact={amxpTRqbWHc:['fc-seoul','suwon-samsung'],l7blpe9XsHU:['aston-villa','chelsea'],'FH-ERCHjXGw':['schalke-04']}
+ // A player, club or derby name alone doesn't identify an individual match.
+ const verified={
+  'FH-ERCHjXGw':['5881267','2026-12-21T03:30'],
+  'l7blpe9XsHU':['5795569','2026-12-22T05:00'],
+  'Fd_Dn1Mk70w':['5881262','2026-12-19T04:30'],
+  'w9iC4xkQZuI':['1000025096','2026-12-17T05:00']
+ }
+ const key=t=>clean(t).replace(/(?:축구창고|#(?:쇼츠|shorts)|[\p{P}\p{S}])/gu,'')
+ function matches(text,term){
+  const k=clean(term)
+  if(k.length<2||['서울','수원'].includes(k))return false
+  // Short club names can occur inside unrelated words (프랑스, 시리즈, 테니스).
+  if(['랑스','리즈','니스'].includes(k))return new RegExp('(?:^|[^가-힣])'+k+'(?:[은는이가와과을를의]|[^가-힣]|$)').test(text)
+  return clean(text).includes(k)
+ }
+ function entities(meta){
+  const rows=[]
   for(const [id,title] of Object.entries(meta.players)){
    const url=id.startsWith('atlas/')?'/players/atlas/?player='+id.slice(6):'/players/'+id+'/'
-   entities.push({id,title,terms:[title,...(alias[id]||[])],url})
+   rows.push({id,title,terms:[title,...(alias[id]||[])],url})
   }
   for(const [id,[name,short]] of Object.entries(meta.clubs)){
-   entities.push({id,title:short,terms:[name,short,...(alias[id]||[])],url:'/teams/'+id+'/'})
+   rows.push({id,title:short,terms:[name,short,...(alias[id]||[])],url:'/teams/'+id+'/'})
   }
-  const tags=(text,id)=>entities.filter(e=>exact[id]?.includes(e.id)||e.terms.some(s=>{
-   const key=clean(s)
-   return key.length>=2&&key!=='서울'&&key!=='수원'&&clean(text).includes(key)
+  return rows
+ }
+ const tags=(all,text,id)=>all.filter(e=>exact[id]?.includes(e.id)||e.terms.some(t=>matches(text,t)))
+ function articles(meta,all=entities(meta)){
+  return (meta.articles||[]).map(([url,title,clubs=[],date='',match='',players=[],time='',type=''])=>({
+   url,title,date,match,time,type,players,ids:new Set([...clubs.map(k=>meta.teams?.[k]||k),...players,...tags(all,title).map(t=>t.id)])
   }))
-  const articles=meta.articles.map(([url,title,clubs])=>({url,title,ids:new Set([...clubs,...tags(title).map(t=>t.id)])}))
+ }
+ function sameGame(a,b){
+  return !!a.match&&a.match===b.match&&!!a.time&&a.time===b.time
+ }
+ function followups(current,stories){
+  if(!current?.date)return []
+  const next=stories.filter(x=>x.url!==current.url&&x.date&&
+   (x.date>current.date||x.date===current.date&&sameGame(x,current)&&current.type==='preview'&&x.type!=='preview'))
+  return next.filter(x=>sameGame(x,current)||x.players.some(id=>current.players.includes(id))&&x.match!==current.match)
+   .sort((a,b)=>Number(sameGame(b,current))-Number(sameGame(a,current))||b.date.localeCompare(a.date))
+ }
+ function catalog(feed,meta,all=entities(meta),stories=articles(meta,all)){
+  if(feed?.channel!==channel)return []
   const seen=new Set(),result=[]
   for(const [type,list] of [['long',feed.videos],['shorts',feed.shorts]]){
    if(!Array.isArray(list))continue
    for(const v of list){
-    if(!/^[\w-]{11}$/.test(v?.id)||!v.title||seen.has(v.id))continue
-    seen.add(v.id)
-    const people=tags(v.title,v.id)
-    result.push({...v,type,tags:people,topic:topic(v.title),articles:articles.filter(a=>people.some(t=>a.ids.has(t.id)))})
+    if(!/^[\w-]{11}$/.test(v?.id)||!key(v.title)||seen.has(v.id)||seen.has(key(v.title)))continue
+    seen.add(v.id);seen.add(key(v.title))
+    const people=tags(all,v.title,v.id)
+    const [match,time]=verified[v.id]||[]
+    const priority=a=>sameGame(a,{match,time})?3:people.some(t=>meta.players[t.id]&&a.ids.has(t.id))?2:people.some(t=>a.ids.has(t.id))?1:0
+    const relevant=stories.filter(a=>priority(a)&&key(a.title)!==key(v.title)).sort((a,b)=>priority(b)-priority(a))
+    result.push({...v,type,tags:people,topic:topic(v.title),articles:relevant,match,time})
    }
   }
   return result
  }
-
+ function choose(rows){
+  const first=rows[0]
+  if(!first)return []
+  const other=rows.find(v=>v.type!==first.type)
+  return [...new Set([first,other,...rows].filter(Boolean))].slice(0,3)
+ }
+ function blogPosts(blogs,terms,now,seen){
+  const posts=[]
+  for(const p of (Array.isArray(blogs)?[...blogs]:[]).sort((a,b)=>Date.parse(b?.published)-Date.parse(a?.published))){
+   if(!key(p?.title)||!terms.some(t=>matches(p.title,t))||!(Date.parse(p.published)<=now)||
+    !/^https:\/\/blog\.naver\.com\/48975_\/\d+$/.test(p.url)||seen.has(p.url)||seen.has(key(p.title)))continue
+   seen.add(p.url);seen.add(key(p.title));posts.push(p)
+  }
+  return posts.slice(0,3)
+ }
  function recommend(items,blogs,meta,id,now){
   const club=meta.clubs[id],player=meta.players[id]
   if(!club&&!player)return {videos:[],posts:[]}
-  const keys=[...(club||[player]),...(alias[id]||[])].map(clean).filter(k=>k.length>=2&&!['서울','수원'].includes(k))
-  const matches=t=>keys.some(k=>clean(t).includes(k))
-  const related=items.filter(v=>v.tags.some(e=>e.id===id)||matches(v.title))
-  const top=['long','shorts'].map(type=>related.find(v=>v.type===type)).filter(Boolean)
-  const videos=[...new Set([...top,...related])].slice(0,3)
-  const seen=new Set(),posts=[]
-  for(const p of (Array.isArray(blogs)?[...blogs]:[]).sort((a,b)=>Date.parse(b?.published)-Date.parse(a?.published))){
-   if(!p?.title||!matches(p.title)||!(Date.parse(p.published)<=now)||!/^https:\/\/blog\.naver\.com\/48975_\/\d+$/.test(p.url)||seen.has(p.url))continue
-   seen.add(p.url);posts.push(p)
-  }
-  return {videos,posts:posts.slice(0,3)}
+  const terms=[...(club||[player]),...(alias[id]||[])]
+  const videos=choose(items.filter(v=>v.tags.some(e=>e.id===id)||terms.some(t=>matches(v.title,t))))
+  const posts=blogPosts(blogs,terms,now,new Set(videos.map(v=>key(v.title))))
+  return {videos,posts}
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend};return}
+ function fixture(meta,match,record,lookup,live){
+  const time=record?.[0]||live?.t
+  if(live&&time!==live.t)live=null
+  const title=record?.[1]||live?.names?.join(' vs ')||''
+  const ids=new Set([...(lookup?.matches?.[match]||[]),...(record?.[3]||[]).map(k=>meta.players[k]?k:'atlas/'+k)])
+  if(live){
+   for(const k of [live.a,live.b])ids.add(meta.teams[k]||k)
+   for(const p of live.kr||[])if(p[4])ids.add(p[4])
+  }
+  for(const a of articles(meta))if(a.match===match&&time&&a.time===time)for(const k of a.ids)ids.add(k)
+  for(const t of tags(entities(meta),title))ids.add(t.id)
+  return {ids,title,match,time}
+ }
+ function related(items,context){
+  if(!context)return []
+  const score=v=>sameGame(v,context)?100:v.tags.reduce((n,t)=>n+Number(context.ids.has(t.id)),0)
+  return items.filter(score).sort((a,b)=>score(b)-score(a))
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend,articles,followups,fixture,related,blogPosts};return}
  const {el,div,note,link,button,select,load,protect}=window.cc103
- const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club]')
+ const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club],[data-video-match]')
  const host=main?document.getElementById('body103'):slot
  if(!host)return
  const params=new URLSearchParams(location.search)
- let latest
- function tile(v,compact=false){
-  const url='https://www.youtube.com/'+(v.type==='long'?'watch?v=':'shorts/')+v.id
+ let latest,archive,lookup
+ function tile(v,compact=false,used=new Set()){
+  const url=videoUrl(v)
   const a=el('a',null,'play103')
   a.href=url;a.target='_blank';a.rel='noopener noreferrer'
   const image=el('img')
@@ -81,32 +138,71 @@
      related.append(link('/players/season/?player='+encodeURIComponent(key),tag.title+' 시즌 기록'))
     }else if(latest?.clubs?.[tag.id])related.append(link('/records/schedule/'+encodeURIComponent(tag.id)+'/',tag.title+' 경기 기록'))
    }
+   const game=archive?.[v.match]
+   if(game&&game[0]===v.time)related.append(link('/records/matches/'+v.match+'/',game[1]+' 경기 기록'))
+   const pair=v.tags.filter(t=>t.url.startsWith('/teams/')).map(t=>t.id).sort().join('--')
+   if(lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
    related.append(link('/videos/series/?series='+encodeURIComponent(v.topic),v.topic))
    card.append(related)
-   for(const x of v.articles.slice(0,2))card.append(link(x.url,x.title,'관련 기사'))
+   let count=0
+   for(const x of v.articles){
+    if(used.has(x.url)||used.has(key(x.title)))continue
+    used.add(x.url);used.add(key(x.title))
+    card.append(link(x.url,x.title,sameGame(x,v)?'이 경기 기사':'관련 기사'))
+    if(++count===2)break
+   }
   }
   return card
  }
 
- function contextual(items,meta,blogs){
-  const id=slot.dataset.videoPlayer,article=slot.dataset.videoArticle,club=slot.dataset.videoClub
+ function videoUrl(v){return 'https://www.youtube.com/'+(v.type==='long'?'watch?v=':'shorts/')+v.id}
+ function contextual(items,meta,blogs,all,stories,context){
+  const {videoPlayer:id,videoArticle:article,videoClub:club,videoMatch:match}=slot.dataset
   const target=club||(/^\d+$/.test(id)?'atlas/'+id:id)
-  const {videos,posts}=target?recommend(items,blogs,meta,target,Date.now()):{videos:items.filter(v=>
-   v.articles.some(a=>a.url===article)||v.tags.some(t=>t.terms.some(s=>clean(s).length>=2&&clean(document.querySelector('h1')?.textContent).includes(clean(s))))).slice(0,3),posts:[]}
-  if(!videos.length&&!posts.length)return
-  const title=target?(meta.players[target]||meta.clubs[target]?.[0])+' 관련 콘텐츠':'함께 볼 축구창고 영상'
-  const content=div('card103',el('h2',title))
-  if(videos.length)content.append(div('videos103',...videos.map(v=>tile(v,true))))
-  for(const p of posts){
-   const a=link(p.url,p.title,'블로그 · '+p.published.slice(0,10))
-   a.target='_blank';a.rel='noopener noreferrer';content.append(a)
+  const seen=new Set()
+  const scope=document.querySelector('main article')||document.querySelector('main')
+  for(const a of scope?.querySelectorAll('a[href]')||[]){
+   const u=new URL(a.href,location.origin)
+   if(a.querySelector('strong'))seen.add(key(a.querySelector('strong').textContent))
+   seen.add(u.origin===location.origin?u.pathname:u.href.split('#')[0])
+   if(u.hostname.endsWith('youtube.com'))seen.add(u.searchParams.get('v')||u.pathname.split('/').pop())
   }
-  if(videos.length)content.append(link('/videos/?'+(target?'entity='+encodeURIComponent(target):'article='+encodeURIComponent(article)),'관련 영상 모아보기'))
-  host.classList.add('hub103')
+  if(article){seen.add(article);seen.add(key(context?.title))}
+  const next=followups(context,stories).filter(x=>{
+   if(seen.has(x.url)||seen.has(key(x.title)))return false
+   seen.add(key(x.title));seen.add(x.url);return true
+  }).slice(0,2)
+  const available=items.filter(v=>!seen.has(v.id)&&!seen.has(key(v.title)))
+  let videos=target?recommend(available,[],meta,target,Date.now()).videos:choose(related(available,context))
+  const squad=!videos.length&&meta.squads?.[target]
+  if(squad)videos=choose(available.filter(v=>v.tags.some(tag=>tag.id===squad)))
+  for(const v of videos)seen.add(key(v.title))
+  const terms=all.filter(t=>target?t.id===target:context?.ids.has(t.id)).flatMap(t=>t.terms)
+  const posts=blogPosts(blogs,terms,Date.now(),seen).slice(0,target?3:2)
+  if(!videos.length&&!posts.length&&!next.length)return
+  const title=target?(meta.players[target]||meta.clubs[target]?.[0])+' 관련 콘텐츠':match?'두 팀과 선수 이야기':'이어서 보기'
+  const content=div('card103',el('h2',title))
+  for(const story of next)content.append(link(story.url,story.title,(sameGame(story,context)?'같은 경기 후속 기사':'선수 후속 기사')+' · '+story.date))
+  if(squad&&videos.length)content.append(note('소속팀 '+meta.clubs[squad][0]+' 관련 영상'))
+  if(videos.length)content.append(div('videos103',...videos.map(v=>{
+   const card=tile(v,true)
+   if(context)card.append(el('small',sameGame(v,context)?'이 경기 영상':'선수·구단 관련 영상','scope131'))
+   return card
+  })))
+  for(const p of posts)content.append(link(p.url,p.title,'블로그 · '+p.published.slice(0,10)))
+  if(videos.length){
+   const query=target?{entity:squad||target}:article?{article}:{match}
+   content.append(link('/videos/?'+new URLSearchParams(query),'관련 영상 모아보기'))
+  }
+  host.classList.add('hub103','content131')
   host.replaceChildren(content)
   protect(content)
  }
- async function gallery(items,meta){
+ async function getFixture(meta,id){
+  const [archive,lookup,live]=await Promise.all(['/records/archive.json','/records/lookup104.json','/pulse/lineups.json'].map(path=>load(path).catch(()=>({}))))
+  return fixture(meta,id,archive[id],lookup,live[id])
+ }
+ async function gallery(items,meta,stories){
   const mode=main.dataset.mode
   let rows=items
   if(['long','shorts'].includes(mode))rows=rows.filter(x=>x.type===mode)
@@ -116,13 +212,17 @@
    rows=rows.filter(x=>x.tags.some(t=>t.id===target))
    banner=meta.players[target]||meta.clubs[target]?.[0]||'관련 영상'
   }else if(article){
-   rows=rows.filter(x=>x.articles.some(a=>a.url===article))
+   rows=related(rows,stories.find(a=>a.url===article))
    banner='기사와 관련된 영상'
   }else if(/^\d+$/.test(match)){
-   const r=(await load('/pulse/lineups.json'))[match]
-   const ids=r?[r.a,r.b,meta.teams[r.a],meta.teams[r.b],...(r.kr||[]).map(p=>p[4])]:[]
-   rows=rows.filter(x=>x.tags.some(t=>ids.includes(t.id))||r?.names?.some(n=>clean(n).length>=2&&clean(x.title).includes(clean(n))))
-   banner=r?.names?.join(' vs ')||'경기 관련 영상'
+   const context=await getFixture(meta,match)
+   rows=related(rows,context)
+   banner=context.title||'경기 관련 영상'
+  }
+  for(const tab of main.querySelectorAll('.menu103 a[href^="/videos/"]')){
+   const url=new URL(tab.href)
+   for(const name of ['entity','article','match'])if(params.has(name))url.searchParams.set(name,params.get(name))
+   tab.href=url.pathname+url.search
   }
   const search=el('input'),total=el('p',null,'note103'),out=div('library103')
   search.type='search';search.placeholder='선수, 구단, 영상 제목 검색';search.setAttribute('aria-label',search.placeholder)
@@ -143,10 +243,11 @@
    total.textContent='최근 수집한 영상 중 '+list.length+'편 · 유튜브에서 재생'
    out.replaceChildren()
    if(!list.length)out.append(note('조건에 맞는 영상이 없어요.'),link('/videos/','전체 영상 보기'))
+   const used=new Set(list.map(v=>key(v.title)))
    for(const key of new Set(list.map(v=>mode==='series'?v.topic:v.type))){
     const group=list.filter(v=>(mode==='series'?v.topic:v.type)===key)
     const label=key==='long'?'롱폼':key==='shorts'?'쇼츠':key
-    out.append(el('h2',label+' · '+group.length+'편'),div('videos103',...group.map(v=>tile(v))))
+    out.append(el('h2',label+' · '+group.length+'편'),div('videos103',...group.map(v=>tile(v,false,used))))
    }
   }
   search.oninput=draw
@@ -155,12 +256,20 @@
  async function start(){
   try{
    const [feed,meta]=await Promise.all([load('/news/youtube.json'),load('/records/links103.json')])
-   const items=catalog(feed,meta)
+   const all=entities(meta),stories=articles(meta,all),items=catalog(feed,meta,all,stories)
    if(main){
-    latest=await load('/records/finder105.json').catch(()=>null)
-    await gallery(items,meta)
+    ;[latest,archive,lookup]=await Promise.all(['/records/finder105.json','/records/archive.json','/records/lookup104.json'].map(p=>load(p).catch(()=>({}))))
+    await gallery(items,meta,stories)
+   }else{
+    const {videoMatch:match,videoArticle:article}=slot.dataset
+    let context=stories.find(x=>x.url===article)
+    if(match)context=await getFixture(meta,match)
+    if(article&&!context){
+     const title=document.querySelector('main h1')?.textContent
+     context={title,ids:new Set(tags(all,title).map(t=>t.id))}
+    }
+    contextual(items,meta,await load('/news/blog.json').catch(()=>[]),all,stories,context)
    }
-   else contextual(items,meta,slot.dataset.videoArticle?[]:await load('/news/blog.json').catch(()=>[]))
   }catch{
    if(main)host.replaceChildren(note('영상 목록을 불러오지 못했어요.'),button('다시 불러오기',start),link('https://www.youtube.com/channel/'+channel,'유튜브에서 보기'))
   }

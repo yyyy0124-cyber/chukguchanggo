@@ -12,7 +12,7 @@
 .sg-result{text-align:center}
 .sg-result div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:10px 0}
 .sg-result span{font-size:16px;font-weight:750;white-space:nowrap}
-.sg-result strong{font:900 clamp(40px,5vw,68px)/1.1 Arial,sans-serif;letter-spacing:-.05em;color:#ffda65}
+.sg-result strong{font:900 clamp(40px,5vw,68px)/1.1 var(--cc-font,Arial,sans-serif);letter-spacing:-.05em;color:#ffda65}
 .sg-result i{font-style:normal;color:#a9c7b6;font-weight:400}
 .sg-quick{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #sg-home .media-heading .sg-quick a{flex:1;text-align:center;padding:15px 2px;font-size:14px;font-weight:700;line-height:1.5;text-decoration:none}

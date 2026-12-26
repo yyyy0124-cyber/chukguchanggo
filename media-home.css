@@ -1,5 +1,5 @@
 /* 뉴스·영상·도구를 위한 편집형 홈. 다른 화면의 기존 레이아웃은 유지. */
-body:has(#sg-home:not([hidden])){--bg:#f8f8f5;--card:#fff;--ink:#202322;--sub:#69706c;--line:#dcdfda;--hr-brand:#334c40;--hr-muted:#69706c;--hr-soft:#f0f1ed;font-family:Arial,'Malgun Gothic',sans-serif}
+body:has(#sg-home:not([hidden])){--bg:#f8f8f5;--card:#fff;--ink:#202322;--sub:#69706c;--line:#dcdfda;--hr-brand:#334c40;--hr-muted:#69706c;--hr-soft:#f0f1ed;font-family:var(--cc-font,Arial,'Malgun Gothic',sans-serif)}
 body:has(#sg-home:not([hidden]))>header{background:#202923;box-shadow:none}
 body:has(#sg-home:not([hidden])) #gsearch{border-radius:3px;background:#ffffff0a;border:1px solid #637068}
 body:has(#sg-home:not([hidden])) #cfg-btn{border-radius:3px}

@@ -20,7 +20,7 @@ main .box:first-of-type{margin-top:0}
 .fixture time{font-size:13px;padding-right:7px;border-right:1px solid var(--line);color:#48665c}
 .fixture b{display:block;color:#0a4536;font-size:26px;letter-spacing:-1px}
 .fixture strong{font-size:18px}
-.fixture i{font:italic 700 14px system-ui;color:#0c7754}
+.fixture i{font:italic 700 14px var(--cc-font,system-ui);color:#0c7754}
 .fixture a,.brief a{color:#075945;text-underline-offset:3px}
 .record{font-size:20px;letter-spacing:-.05em;font-weight:800;margin:12px 0 8px;background:#0b392e;border-radius:12px;padding:14px 17px;color:var(--cc-gold,#ffc722)}
 .record span{color:white;font-size:15px;letter-spacing:-.025em}
@@ -30,7 +30,7 @@ main .box:first-of-type{margin-top:0}
 .score{grid-template-columns:48px 1fr auto 28px;font-weight:720;padding:9px 0 4px}
 .score time{font-size:14px;color:#53645e;font-weight:550}
 .score small{font-weight:450}.score b{font-size:20px;white-space:nowrap}
-.score em{font:700 13px/28px system-ui;text-align:center;border-radius:8px}
+.score em{font:700 13px/28px var(--cc-font,system-ui);text-align:center;border-radius:8px}
 .win{background:#cef2dc;color:#0c5b34}.loss{background:#ffe7df;color:#86371d}.draw{background:#edf1f1;color:#43554f}
 .member{justify-content:flex-start;font-size:14px;padding:7px 0 5px;color:#255748;text-decoration:none}
 .member small{margin-left:auto;color:#125943;font-weight:750}

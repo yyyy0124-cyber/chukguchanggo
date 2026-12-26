@@ -1,6 +1,6 @@
 html body .club-mark{--size:38px;display:inline-grid;place-items:center;width:var(--size);height:calc(var(--size)*1.1);isolation:isolate;vertical-align:middle;flex:none;position:relative;background:var(--base);clip-path:polygon(50% 0,97% 13%,93% 64%,80% 83%,50% 100%,20% 83%,7% 64%,3% 13%);color:white;line-height:1;letter-spacing:0;font-size:calc(var(--size)*.27);padding:0;margin:0}
 html body .club-mark:before{content:"";position:absolute;inset:7%;background:linear-gradient(120deg,var(--trim) 0 18%,var(--base) 18% 37%,var(--trim) 37% 62%,var(--base) 62% 81%,var(--trim) 81%);clip-path:inherit;z-index:-1}
-html body .club-mark i{font:bold 1em/1.55 system-ui,sans-serif;letter-spacing:-.035em;background:#0b1b2bea;color:#fff;width:100%;text-align:center;white-space:nowrap}
+html body .club-mark i{font:bold 1em/1.55 var(--cc-font,system-ui,sans-serif);letter-spacing:-.035em;background:#0b1b2bea;color:#fff;width:100%;text-align:center;white-space:nowrap}
 
 /* Unmodified rectangular SVG viewports, independent of the clipped house shield. */
 html body .fixture-mark31{--slot:28px;position:relative;display:inline-grid;place-items:center;flex:0 0 var(--slot);width:var(--slot);height:var(--slot);isolation:isolate;vertical-align:middle}

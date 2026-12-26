@@ -13,12 +13,31 @@ def build():
     players.update({'atlas/'+str(p['id']):p['name'] for p in read('players/atlas/pool.json')['players']})
     entities=dict(players=players,clubs={slug:[c['name'],c.get('short') or c['name']] for slug,c in clubs.items()})
     entities['teams']={tid:slug for tid,(_,slug) in read('teams/data41/subscriptions/index.json')['teams'].items() if slug in clubs}
+    # Older posts use club slugs, newer cup reports can contain numeric IDs.
+    # The browser matches these identifiers against the same player & club catalogue.
+    korean=read('_editorial/korean_ids.json')
+    player_ids={str(v[0]):slug for slug,v in korean.items() if slug in players}
+    player_ids.update({slug[6:]:slug for slug in players if slug.startswith('atlas/')})
+    def club(k):
+        return entities['teams'].get(str(k),str(k))
+    entities['squads']={slug:club(v[2]) for slug,v in korean.items()
+                        if slug in players and len(v)>2 and club(v[2]) in clubs}
+    entities['squads'].update({'atlas/'+str(p['id']):p['slug'] for p in read('players/atlas/pool.json')['players']
+                               if p.get('slug') in clubs})
     articles=[]
+    # The oldest reports predate fixture IDs. Bind only verified matches.
+    legacy={'/news/2026-12-17/':('1000025096','2026-12-17T05:00',['atletico'])}
     for s in read('discovery-index.json'):
-        if s.get('kind')!='brief' or not s.get('url','').startswith('/news/'):
+        url=s.get('url','')
+        if s.get('kind') not in ('brief','mag') or not url.startswith(('/news/','/mag/')):
             continue
-        articles.append([s['url'],s['title'],s.get('teamIds',[]),s.get('date','')])
-    entities['articles']=sorted(articles,key=lambda r:r[3],reverse=True)[:120]
+        match,kickoff,teams=legacy.get(url,(str(s.get('matchId') or ''),s.get('kickoff',''),s.get('teamIds',[])))
+        tags=list(dict.fromkeys(club(k) for k in teams if club(k) in clubs))
+        text=' '.join(s.get(k) or '' for k in ('title','desc','short'))
+        people=[slug for slug,label in players.items() if label and label in text]
+        people.extend(player_ids[str(k)] for k in s.get('playerIds',[]) if str(k) in player_ids)
+        articles.append([url,s['title'],tags,s.get('date',''),match,list(dict.fromkeys(people)),kickoff,s.get('type','')])
+    entities['articles']=sorted(articles,key=lambda r:r[3],reverse=True)
     write('records/links103.json',compact(entities)+'\n')
 
     history=Path('records/seasons103.json')

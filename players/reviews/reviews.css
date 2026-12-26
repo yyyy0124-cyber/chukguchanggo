@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ink:#112d26;--leaf:#06664b;--muted:#536860;--edge:#dde6df;--paper:#fff}
-body{margin:0;background:#f3f6f3;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+body{margin:0;background:#f3f6f3;color:var(--ink);font:16px/1.55 var(--cc-font,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
 header,main,footer{width:min(960px,calc(100% - 36px));margin:auto}
 header,nav,.meta,.bottom,.identity,.kicker,.picks,.filters,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{padding:21px 0 18px;font-size:14px;font-weight:700}

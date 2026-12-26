@@ -170,7 +170,7 @@ html body #sg-home #hub47 h3{font-size:14px!important;min-height:0!important;lin
  #sg-home #focus24[aria-busy=true]{min-height:258px}
 }
 #sg-home #focus24[aria-busy=true]{display:grid;align-content:center;color:var(--cc-sub);font-size:14px}
-#speed59-run{position:fixed;inset:auto 12px 88px;max-width:400px;margin:auto;padding:6px 8px 6px 16px;border-radius:14px;box-shadow:0 4px 20px #0003;background:#0c3027;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:2147483646;font:600 14px/1.5 system-ui}
+#speed59-run{position:fixed;inset:auto 12px 88px;max-width:400px;margin:auto;padding:6px 8px 6px 16px;border-radius:14px;box-shadow:0 4px 20px #0003;background:#0c3027;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:2147483646;font:600 14px/1.5 var(--cc-font,system-ui)}
 #speed59-run a{padding:11px 14px;color:#0a211d;background:var(--cc-gold,#ffc722);border-radius:10px;white-space:nowrap;text-decoration:none}
 
 /* Reserve the switch row before enhancing the static navigation. */

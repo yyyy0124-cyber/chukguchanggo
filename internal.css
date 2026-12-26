@@ -1,5 +1,5 @@
 /* Shared reading and tool surfaces; the home layout keeps its own stylesheet. */
-body.sg-static{margin:0;background:#f5f7f5;color:#17291f;font-family:system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+body.sg-static{margin:0;background:#f5f7f5;color:#17291f;font-family:var(--cc-font,system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif);line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
 .sg-static *{box-sizing:border-box}
 .sg-static .hd{max-width:1120px;margin:auto;padding:22px 28px;background:transparent;border:0;color:#153c2c}
 .sg-static .hd a{color:inherit;text-decoration:none;font-size:24px;font-weight:850}

@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 import re
 from pathlib import Path
+from records132 import duel_section
 from records99 import read, write, compact, h, page, card, final, TODAY, CLUBS, seasons
 
 def pair(a,b):
@@ -49,8 +50,8 @@ def build(current,archive,careers):
     routes={}
     reports={p['id']:p for p in read('records/reports127.json')['players']}
     answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
-    def emit(path,title,desc,body):
-        if page(path,title,desc,body):changed.add(path)
+    def emit(path,title,desc,body,indexable=True):
+        if page(path,title,desc,body,indexable=indexable):changed.add(path)
     def schedule(s):return '/records/schedule/'+s+'/'
     def duel(k):return '/records/duels/'+k+'/'
     def log(k):return '/records/appearances/'+k+'/'
@@ -149,7 +150,7 @@ def build(current,archive,careers):
         if t>now and points:continue
         if key:
             if points:history(past,a,b,t[:10],True,points)
-            else:future[key].append((t,mid,label))
+            else:future[key].append((t,mid,names[a]+' vs '+names[b]))
         for s in (a,b):
             if s:dates[s].append((t,mid,key,label,feed['leagues'].get(code,code),points))
     for s,games in dates.items():
@@ -158,6 +159,8 @@ def build(current,archive,careers):
             if t>now and len(past.get(k,{}))>=2:
                 wanted.add(k)
                 break
+    # Give established matchups a stable page, even between fixture windows.
+    wanted.update(k for k in details if len(past.get(k,{}))>=5)
     all_pairs={k:past[k] for k in sorted(wanted) if len(past[k])>=2 and all(s in names for s in k.split('--'))}
     write(stored,compact(all_pairs)+'\n')
     # Reuse existing match detail pages for pairs without a standalone archive.
@@ -176,18 +179,17 @@ def build(current,archive,careers):
         answers['duels'][k]=games[0]
         body=head('맞대결 기록',title,'확인된 최근 '+str(len(games))+'경기 · 승부차기 제외')
         for t,mid,label in sorted(future[k])[:1]:body+=card(fixture(mid),label,t.replace('T',' ')+' 한국시간 · 경기 일정')
-        wins=draw=0
+        body+=duel_section(games,a,names[a])
         lines=''
         for d,(home,x,y) in games:
             away=b if home==a else a
-            wins+=int(x!=y and (x>y)==(home==a))
-            draw+=int(x==y)
             lines+=f'<div class="row104"><small>{h(d)} · 홈팀 먼저</small><b>{h(names[home])}　{x} – {y}　{h(names[away])}</b></div>'
-        body+=f'<section data-results><h2>{h(names[a])} 기준 {wins}승 {draw}무 {len(games)-wins-draw}패</h2>{lines}</section>'
+        body+=f'<section data-results><h2>경기별 결과</h2>{lines}</section>'
         for s in (a,b):
             rivals[s].append((games[0][0],k,title))
             body+=card(schedule(s),names[s]+' 경기 일정','다음 상대와 최근 결과')
-        emit(duel(k),title,f'{names[a]}와 {names[b]}의 최근 맞대결을 날짜별로 정리했습니다. 홈팀과 원정팀, 경기별 스코어와 승무패를 확인하세요.',body)
+        desc=f'{games[-1][0]}부터 {games[0][0]}까지 확인된 {names[a]} vs {names[b]} 맞대결 {len(games)}경기입니다. {names[a]} 기준 홈·원정 승무패와 득실점, 경기별 결과를 정리했습니다.'
+        emit(duel(k),title+f' · 최근 {len(games)}경기',desc,body,indexable=len(games)>=3)
     directory='<section><h2>구단별 경기 일정</h2><div class="players99">'
     for s in sorted(names,key=lambda k:names[k]):
         games=dates[s]
@@ -195,7 +197,17 @@ def build(current,archive,careers):
         last=next((g for g in reversed(games) if result(g[-1])),None)
         answers['clubs'][s]=[name,[last[0],last[3],last[-1]] if last else None]
         info=next(v for v in clubs.values() if v['slug']==s)
-        title=name+' 경기 일정과 결과'
+        upcoming=sum(not g[-1] for g in games)
+        played_count=len(games)-upcoming
+        label='경기 일정과 결과' if upcoming and played_count else '최근 경기 결과' if played_count else '경기 일정'
+        title=f'{name} {label}'
+        facts=[]
+        if upcoming:facts.append('다음 경기 킥오프 시각' if upcoming==1 else f'앞으로 열릴 {min(upcoming,8)}경기의 킥오프 시각')
+        if played_count:facts.append(f'최근 {min(played_count,8)}경기 결과')
+        if rivals[s]:facts.append(f'상대 {len(rivals[s])}팀과의 맞대결 전적')
+        desc=f'{info["league"]} {name} {label}입니다. '
+        if facts:desc+='한국시간 기준으로 '+', '.join(facts)+('을' if rivals[s] or not played_count else '를')+' 정리했습니다.'
+        else:desc+='아직 확정된 일정이 없습니다. 구단 정보에서 선수단과 팀 기록을 확인하세요.'
         body=head(info['league']+(' · '+str(info['season']) if info['season'] else ''),title,'한국시간 기준 · 경기 시간은 대회 사정에 따라 바뀔 수 있습니다.')
         body+=card('/teams/'+s+'/',name+' 구단 정보','선수단과 팀 기록')
         for key in playerclubs[s]:body+=card(log(key),players[key]['name']+' 경기 기록','출전 시간과 평점')
@@ -209,8 +221,12 @@ def build(current,archive,careers):
                 body+=card(fixture(mid),label,' · '.join(v for v in [comp,t.replace('T',' '),' – '.join(map(str,points))] if v))
             body+='</section>'
         if rivals[s]:
-            body+='<section><h2>상대 전적</h2>'+''.join(card(duel(k),label,'맞대결 기록') for _,k,label in sorted(rivals[s],reverse=True))+'</section>'
-        emit(schedule(s),title+' · '+info['league'],f'{name}의 경기 일정을 한국시간으로 확인하세요. 대회별 킥오프 시간, 최근 경기 결과와 상대 팀 기록을 모았습니다.',body)
+            cards=[card(duel(k),label,day+' · 최근 '+str(min(len(all_pairs[k]),10))+'경기') for day,k,label in sorted(rivals[s],reverse=True)]
+            body+='<section id="duels"><h2>상대 전적</h2>'+''.join(cards[:5])
+            if len(cards)>5:
+                body+=f'<details><summary>다른 상대 {len(cards)-5}팀 보기</summary>'+''.join(cards[5:])+'</details>'
+            body+='</section>'
+        emit(schedule(s),title+' · '+info['league'],desc,body,indexable=len(games)>=3)
         directory+=card(schedule(s),name,info['league'])
     if not fixtures:raise ValueError('No calendar data')
     # Use the same finalized rows and identities as the linked record pages.

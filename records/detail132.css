@@ -1,0 +1,13 @@
+#book99 .stats132 table{width:100%;border-collapse:collapse;font-size:clamp(13px,2.8vw,16px);line-height:1.45}
+#book99 .stats132 :is(th,td){text-align:right;vertical-align:middle;border-bottom:1px solid var(--cc-line);padding:12px clamp(3px,1vw,10px);white-space:nowrap}
+#book99 .stats132 th:first-child{text-align:left;white-space:normal}
+#book99 .stats132 thead th{font-size:13px;color:var(--cc-sub)}
+#book99 .stats132 tbody:first-of-type tr:first-child,#book99 .stats132 tbody:target tr:first-child{background:var(--cc-soft);font-weight:800;color:var(--cc-key)}
+#book99 .stats132 tbody:target{outline:2px solid var(--cc-key)}
+#book99 .stats132 tbody{scroll-margin-top:112px}
+#book99 .stats132 .split132>*{font-size:13px;font-weight:500;color:var(--cc-sub);padding-block:7px}
+#book99 .stats132 .split132 th{padding-left:14px}
+#book99 .stats132 table+p{margin:14px 0 0}
+#book99 .years132{display:flex;flex-wrap:wrap;gap:2px 6px}
+#book99 .years132 a{padding:0 6px;font-size:13px;border-radius:6px}
+#book99 .years132 a:is(:hover,:focus-visible){background:var(--cc-soft)}

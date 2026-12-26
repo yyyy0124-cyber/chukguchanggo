@@ -16,7 +16,7 @@ assert yt.combine(live,{})==live
 shorts=[dict(id='s'+str(i).zfill(10),title='쇼츠') for i in range(15)]
 feed={'rss':{'videos':[],'shorts':shorts}}
 updated=yt.combine(live,feed)
-assert updated['videos']==live['videos'] and updated['shorts']==shorts[:yt.LIMIT]
+assert updated['videos']==live['videos'] and updated['shorts']==(shorts+live['shorts'])[:yt.LIMIT]
 assert yt.combine(updated,feed)==updated
 new=dict(id='abcdefghijk',title='새 롱폼',duration='12:02')
 latest=yt.combine(updated,{'videos':[new,new]})

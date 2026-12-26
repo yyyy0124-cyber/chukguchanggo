@@ -50,15 +50,16 @@
       if(!a.closest('.press'))frame.hidden=true
     }
     frame.append(img)
+    const hero=()=>a.closest('#sg-home')&&window.ccPreview101?window.ccPreview101(src,'hero'):src
     if(a.closest('.press-list')&&a.getAttribute('aria-hidden')==='true'){
       const viewer=new MutationObserver(()=>{
         if(a.getAttribute('aria-hidden')==='true')return
         viewer.disconnect()
-        img.src=src
+        img.src=hero()
       })
       viewer.observe(a,{attributes:true,attributeFilter:['aria-hidden']})
     }else if(tile&&window.ccNear59)window.ccNear59(img,src)
-    else img.src=a.closest('#sg-home')&&window.ccPreview101?window.ccPreview101(src,'hero'):src
+    else img.src=hero()
     a.prepend(frame)
     return true
   }

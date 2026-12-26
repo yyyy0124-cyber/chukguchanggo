@@ -10,7 +10,7 @@ CHANNEL = 'UCrnWcWwlBUSvYra46zPqK_w'
 ROOT = 'https://www.youtube.com/'
 TABS = ('videos', 'shorts')
 TARGET = Path(__file__).resolve().parents[1] / 'news' / 'youtube.json'
-LIMIT = 12
+LIMIT = 60
 
 
 def video(vid, title, duration=None):

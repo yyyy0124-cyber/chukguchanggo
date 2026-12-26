@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 :root{--green:#0c5941;--line:#d9e3db;--ink:#122f27}
-body{margin:0;background:#f3f6f1;color:var(--ink);font:16px/1.7 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+body{margin:0;background:#f3f6f1;color:var(--ink);font:16px/1.7 var(--cc-font,system-ui,"Malgun Gothic",sans-serif);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
 header,nav,main,footer{width:min(740px,92%);margin:auto}
 header{padding:15px 0 0;font-size:22px;font-weight:950;letter-spacing:-.075em}
 header a:before{content:"";display:inline-block;background:var(--green);box-shadow:7px 0 #dfa914;width:5px;height:17px;transform:skew(-14deg);margin-right:14px}

@@ -86,3 +86,12 @@ html body .hub103 footer a{display:inline-flex;align-items:center;min-height:44p
 }
 html body .hub103 .guide110{word-break:keep-all;overflow-wrap:anywhere}
 html body .hub103 .guide110 p{max-width:66ch;line-height:1.75;margin-bottom:12px}
+
+/* Article, match and player recommendations share the gallery controls. */
+html body .content131{width:min(1080px,calc(100% - 28px));margin:24px auto}
+html body main .content131{width:100%}
+html body .content131 .scope131{display:block;padding:0 14px 14px;color:var(--cc-sub);font-size:13px}
+html body .content131 .card103>h2{margin:0 0 12px}
+html body .content131 .videos103{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+html body .content131 .movie103:only-child{max-width:380px}
+html body .content131 .movie103 strong{word-break:keep-all;overflow-wrap:anywhere}

@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;color:#162d29;background:#f9faf6;font:16px/1.75 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;color:#162d29;background:#f9faf6;font:16px/1.75 var(--cc-font,system-ui,"Malgun Gothic",sans-serif);word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:730px;padding:0 20px 48px;margin:auto}
 nav,footer{display:flex;align-items:center;gap:18px;border-bottom:2px solid #173b31;padding:17px 0;font-size:14px;flex-wrap:wrap}
 nav a:first-child{font-size:21px;letter-spacing:-.06em;font-weight:950;margin-right:auto}

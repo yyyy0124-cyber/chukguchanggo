@@ -1,4 +1,4 @@
-.day38{--ink:var(--cc-fg,#152f29);--sub:var(--cc-sub,#526b62);--line:var(--cc-line,#dce5de);--surface:var(--cc-card,#fff);color:var(--ink);text-align:left;min-width:0;font:14px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.day38{--ink:var(--cc-fg,#152f29);--sub:var(--cc-sub,#526b62);--line:var(--cc-line,#dce5de);--surface:var(--cc-card,#fff);color:var(--ink);text-align:left;min-width:0;font:14px/1.5 var(--cc-font,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif);letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .day38 *{box-sizing:border-box}
 .day38 a{text-decoration:none;color:inherit}
 .day38 button{cursor:pointer;font:inherit;letter-spacing:inherit}

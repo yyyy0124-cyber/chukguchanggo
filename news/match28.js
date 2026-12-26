@@ -38,7 +38,6 @@
   nav.before(details)
   details.append(summary,nav)
  }
- const edition=import('/insights/edition98.js?v=126').then(()=>window.ccEdition98).catch(()=>null)
  const show=(path,label)=>{
    if([...document.querySelectorAll('main a')].some(a=>a.getAttribute('href')===path))return
    const a=document.createElement('a')
@@ -87,13 +86,10 @@
    const [[a,id],other]=players
    show('/players/compare/?left='+id+(other?'&right='+other[1]:'')+'&mode=90',other?a+' · '+other[0]+' 비교':a+' 90분당 기록 비교')
   }
-  const stories=data.filter(x=>x.kind==='brief'&&/^\/news\/\d{4}-\d\d-\d\d(?:-(?:weekly|(?:preview|review|tactics|player|overseas)-[1-9]\d{1,11}))?\/$/.test(x.url)&&x.url!==location.pathname.replace(/index\.html$/,''))
   const current=data.find(x=>x.kind==='brief'&&x.url===location.pathname.replace(/index\.html$/,''))
-  const terms=[...teams,...players.map(p=>p[0]),current?.home,current?.away].filter(Boolean)
   for(const id of current?.teamIds||[]){
    const club=links.get(id)
    if(club){
-    terms.push(club.name)
     show(club.url,club.name+' 구단 정보')
    }
   }
@@ -110,20 +106,6 @@
     }
    }).catch(()=>{})
   }
-  edition.then(async api=>{
-   if(!api||!terms.length)return
-   for(const item of await api.related(terms)){
-    if([...article.querySelectorAll('a')].some(a=>a.href===item.url))continue
-    const a=document.createElement('a')
-    a.textContent=item.kind+' · '+item.title+' ↗'
-    a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.className='related98'
-    nav.append(a)
-   }
-  }).catch(()=>{})
-  const related=stories.find(x=>x.matchId&&x.matchId===current?.matchId&&x.kickoff===current.kickoff)||
-    stories.find(x=>x.playerIds?.some(id=>current?.playerIds?.includes(id)))||
-    stories.find(x=>[x.home,x.away].some(n=>n&&teams.some(t=>key(t)===key(n))))
-  if(related)show(related.url,related.short||related.title)
   return links
  }).catch(()=>null)
  if(teams.length===2&&result&&when&&!nav.querySelector('a[href^="/match/"]')){
@@ -182,10 +164,30 @@
  unit.className='adsbygoogle';unit.style.display='block'
  Object.assign(unit.dataset,{adClient:client,adSlot:slot,adFormat:innerWidth<=600?'horizontal':'auto',fullWidthResponsive:'false'})
  wrapper.append(label,unit);pivot.before(wrapper)
+ // Keep the reader's place. Collapse an empty slot only while it is below the viewport.
+ function empty(){
+  status.disconnect()
+  if(wrapper.getBoundingClientRect().top>=innerHeight)return wrapper.remove()
+  wrapper.classList.add('empty132')
+  wrapper.setAttribute('aria-hidden','true')
+  if(!window.IntersectionObserver)return
+  const cleanup=new IntersectionObserver(entries=>{
+   if(entries.some(e=>!e.isIntersecting&&e.boundingClientRect.top>=innerHeight)){
+    cleanup.disconnect()
+    wrapper.remove()
+   }
+  })
+  cleanup.observe(wrapper)
+ }
+ const status=new MutationObserver(()=>{
+  if(unit.dataset.adStatus==='unfilled')empty()
+  else if(unit.dataset.adStatus==='filled')status.disconnect()
+ })
  function request(){
   if(!wrapper.isConnected)return
-  if(!room())return wrapper.remove()
-  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{wrapper.remove()}
+  if(!room())return empty()
+  status.observe(unit,{attributes:true,attributeFilter:['data-ad-status']})
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{empty()}
  }
  if(!window.IntersectionObserver)return request()
  const observer=new IntersectionObserver(entries=>{

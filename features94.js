@@ -214,7 +214,8 @@
  const playerName=(index,key)=>index.find(x=>x.url===profilePath(key))?.title.split(' 경기 ')[0]
  async function media(host){
   const player=host.id!=='feed34'
-  const [youtube,blog,{index,briefs}]=await Promise.all([load('/news/youtube.json'),load('/news/blog.json'),window.ccStories.published()])
+  // Player video and blog links live in the shared media panel only.
+  const [youtube,blog,{index,briefs}]=await Promise.all([player?null:load('/news/youtube.json'),player?null:load('/news/blog.json'),window.ccStories.published()])
   const key=player&&profileKey(host),name=player&&playerName(index,key)
   if(player&&!name)return
   const pid=player&&index.find(x=>x.url===profilePath(key))?.playerId
@@ -225,12 +226,18 @@
    groups.push(['해설',articles.map(x=>[x.url,x.title,x.date?.replaceAll('-','.')||'매거진'])])
   }
   for(const [type,label] of [['videos','롱폼'],['shorts','쇼츠']]){
-   const items=(youtube?.[type]||[]).filter(x=>/^[\w-]{11}$/.test(x.id)&&relevant(x))
+   const items=(youtube?.channel==='UCrnWcWwlBUSvYra46zPqK_w'?youtube[type]||[]:[]).filter(x=>/^[\w-]{11}$/.test(x.id)&&relevant(x))
    groups.push([label,items.map(x=>['https://www.youtube.com/'+(type==='shorts'?'shorts/':'watch?v=')+x.id,x.title,x.duration||'쇼츠'])])
   }
   groups.push(['블로그',(blog||[]).filter(x=>/^https:\/\/blog\.naver\.com\/48975_\/\d+$/.test(x.url)&&Date.parse(x.published)<=Date.now()&&relevant(x))
    .map(x=>[x.url,x.title,x.published.slice(0,10).replaceAll('-','.')])])
-  const available=groups.filter(([,items])=>items.length)
+  const ids=new Set(),titles=new Set()
+  const available=groups.map(([label,items])=>[label,items.filter(([url,title])=>{
+   const id=url.replace(/^https:\/\/www\.youtube\.com\/(shorts\/|watch\?v=)/,'')
+   const key=title.normalize('NFKC').toLowerCase().replace(/축구창고|#(?:shorts|쇼츠)|[\s\p{P}\p{S}]/gu,'')
+   if(!key||ids.has(id)||titles.has(key))return false
+   ids.add(id);titles.add(key);return true
+  })]).filter(([,items])=>items.length)
   if(!available.length)return
   const section=panel('media94',player?name+' 모아보기':'축구창고 채널'),list=node('div',null,'stories94')
   function draw(label){

@@ -44,7 +44,8 @@ async function recent108(box,people,teams,after){
 async function attach(){
  const path=location.pathname,main=document.querySelector('main')
  if(!main)return
- const article=main.querySelector('article')||(path.startsWith('/mag/')?main:null),club=main.dataset.team
+ const article=/^\/(news|mag)\//.test(path)&&(main.querySelector('article')||(path.startsWith('/mag/')?main:null))
+ const club=main.dataset.team
  const data=await fetch('/records/lookup104.json',{cache:'no-cache'}).then(r=>r.json())
  const box=document.createElement('aside'),heading=document.createElement('strong')
  box.className='related104'
@@ -56,7 +57,7 @@ async function attach(){
   const a=document.createElement('a')
   a.href=url;a.textContent=label+' ›';box.append(a);seen.add(url)
  }
- let articleDay=''
+ let articleDay='',metaTime=''
  const mentioned=[]
  const query=new URLSearchParams(location.search)
  let id=path.match(/^\/records\/matches\/(\d+)/)?.[1]||query.get('game')||query.get('fixture')||query.get('day')
@@ -72,14 +73,17 @@ async function attach(){
  if(club)teams.add(club)
  if(data.players[player])add('/records/appearances/'+player+'/',data.players[player]+' 경기별 출전 기록')
  if(article){
-  const rows=await fetch('/discovery-index.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[])
-  const story=rows.find(r=>r.url===path)
-  id=story?.matchId
-  articleDay=story?.date?.slice(0,10)||''
-  for(const k of story?.teamIds||[])if(data.teams[k])teams.add(k)
+  const meta=await fetch('/records/links103.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({}))
+  const [,headline,slugs=[],day='',fixture,tracked=[],kickoff]=meta.articles?.find(r=>r[0]===path)||[]
+  id=fixture;metaTime=kickoff
+  articleDay=day.slice(0,10)
+  for(const k of slugs)if(data.teams[k])teams.add(k)
   const text=article.innerText.replace(/\s/g,'')
-  for(const [k,label] of Object.entries(data.players))if(text.includes(label)){mentioned.push(k);add('/records/appearances/'+k+'/',label+' 최근 경기')}
-  const title=(story?.title||article.querySelector('h1')?.innerText||'').replace(/\s/g,'')
+  for(const [k,label] of Object.entries(data.players)){
+   if(!tracked.includes(k)&&!tracked.includes('atlas/'+k)&&!text.includes(label))continue
+   mentioned.push(k);add('/records/appearances/'+k+'/',label+' 최근 경기')
+  }
+  const title=(headline||article.querySelector('h1')?.innerText||'').replace(/\s/g,'')
   const short={'man-utd':'맨유','crystal-palace':'팰리스','arsenal':'아스널','man-city':'맨시티'}
   for(const [k,n] of Object.entries({...data.teams,...short}))if(teams.size<2&&n.length>=2&&title.includes(n.replace(/\s/g,'')))teams.add(k)
   const aliases={...data.teams}
@@ -93,9 +97,14 @@ async function attach(){
   }
  }
  for(const k of data.matches[id]||[])if(data.teams[k])teams.add(k)
+ if(article&&id&&/^\d+$/.test(id)){
+  const archive=await fetch('/records/archive.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({}))
+  if(archive[id]?.[0]&&archive[id][0]===metaTime)add('/records/matches/'+id+'/','이 경기 상세 기록')
+ }
  const pair=[...teams].sort().join('--')
  if(data.duels.includes(pair))add('/records/duels/'+pair+'/',[...teams].map(k=>data.teams[k]).join(' vs ')+' 상대 전적')
  for(const k of teams)add('/records/schedule/'+k+'/',data.teams[k]+' 경기 일정')
+ if(article&&mentioned.length)add('/records/roundups/','해외파 주간·월간 결산')
  if(!seen.size&&article)add('/records/','최신 해외파 기록과 구단 일정')
  if(!seen.size)return
  if(article){

@@ -29,15 +29,15 @@ body.cc-site #league33{width:100%;margin:9px 0;padding:11px;border-radius:10px;b
 .club41{padding:16px;min-width:0;overflow-wrap:anywhere;color:var(--cc-fg)}
 .club41 .header41,.club41 .tabs41{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .club41 .header41 h2{margin:0;font-size:17px}
-.club41 .header41 a,.club41 .body41 small,.club41 .body41 p{font:500 12px/1.6 system-ui;color:var(--cc-sub)}
+.club41 .header41 a,.club41 .body41 small,.club41 .body41 p{font:500 12px/1.6 var(--cc-font,system-ui);color:var(--cc-sub)}
 .club41 .tabs41{margin:14px 0 10px}
-.club41 .tabs41 button,.club41 input{flex:1 0 auto;background:var(--cc-soft);border:1px solid var(--cc-line);border-radius:10px;color:var(--cc-fg);padding:10px 6px;cursor:pointer;font:700 13px system-ui;min-height:40px}
+.club41 .tabs41 button,.club41 input{flex:1 0 auto;background:var(--cc-soft);border:1px solid var(--cc-line);border-radius:10px;color:var(--cc-fg);padding:10px 6px;cursor:pointer;font:700 13px var(--cc-font,system-ui);min-height:40px}
 .club41 input{width:100%;box-sizing:border-box;padding-left:12px}
 .club41 .tabs41 [aria-pressed=true]{background:var(--cc-gold,#ffc722);color:#0a251f}
 .club41 .stats41{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:6px;margin-bottom:7px}
 .club41 .stats41 div{padding:9px;border-radius:10px;background:var(--cc-soft)}
-.club41 .stats41 b{display:block;font:800 21px/1.5 system-ui}
-.club41 .row41{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,40%);align-items:center;padding:10px 0;gap:5px;border-bottom:1px solid var(--cc-line);font:500 13px/1.5 system-ui}
+.club41 .stats41 b{display:block;font:800 21px/1.5 var(--cc-font,system-ui)}
+.club41 .row41{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,40%);align-items:center;padding:10px 0;gap:5px;border-bottom:1px solid var(--cc-line);font:500 13px/1.5 var(--cc-font,system-ui)}
 .club41 .row41 span{text-align:right;color:var(--cc-sub);font-size:12px}
 .club41 .body41 h3{font-size:14px;margin-top:15px}
 .club41 .team43{margin-top:14px;border-top:1px solid var(--cc-line);padding:12px 0 0}

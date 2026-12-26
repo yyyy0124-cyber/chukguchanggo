@@ -2182,7 +2182,9 @@ function sgRenderMag(){
     if(!Array.isArray(incoming))continue
     const rows=incoming.filter(v=>{
      if(!valid(v)||seen.has(v.id))return false
-     seen.add(v.id);return true
+     const title=v.title.normalize('NFKC').toLowerCase().replace(/축구창고|#(?:shorts|쇼츠)|[\s\p{P}\p{S}]/gu,'')
+     if(!title||seen.has(title))return false
+     seen.add(v.id);seen.add(title);return true
     }).slice(0,12)
     if(rows.length)data[kind]=rows
    }

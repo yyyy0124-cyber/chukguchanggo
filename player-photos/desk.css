@@ -4,8 +4,8 @@
 .pd-image img{display:block;object-fit:cover;width:100%;height:100%;max-width:none!important;max-height:none!important}
 .pd-face{width:var(--pd-size,44px);height:var(--pd-size,44px);border-radius:50%;background:#143d35;box-shadow:0 0 0 1px #17463717}
 .pd-face>img,.pd-frame>img{position:absolute;left:50%;top:50%;width:auto!important;border-radius:0!important}
-.pd-year{position:absolute;bottom:0;right:0;left:0;text-align:center;background:#021513cb;color:white!important;font:550 10px/1.8 system-ui,sans-serif;letter-spacing:0}
-html body .pd-source,html body #sg-home a.pd-source{font:550 12px/1.55 system-ui,sans-serif;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;color:inherit;display:inline-block;padding:3px 0;margin-left:5px}
+.pd-year{position:absolute;bottom:0;right:0;left:0;text-align:center;background:#021513cb;color:white!important;font:550 10px/1.8 var(--cc-font,system-ui,sans-serif);letter-spacing:0}
+html body .pd-source,html body #sg-home a.pd-source{font:550 12px/1.55 var(--cc-font,system-ui,sans-serif);letter-spacing:-.02em;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;color:inherit;display:inline-block;padding:3px 0;margin-left:5px}
 html body #sg-home .press-top a.pd-source{color:var(--cc-sub);order:2}
 .press-top time{margin-left:auto}
 .pd-cover{position:absolute;inset:0 0 0 46%;z-index:-2}
@@ -32,7 +32,7 @@ html body #sg-home .press a.feature:has(.pd-cover:not([hidden])) .sub21{max-widt
 #results>.hero .metrics{clear:both}
 #results .hero .pd-caption{margin-top:10px;text-align:right;color:#d9ede6;font-size:12px}
 #fx-home .cc-row strong:has(.pd-face){display:flex;gap:8px;align-items:center;--pd-size:32px}
-.pd-byline{display:flex;align-items:center;gap:16px;font:13px/1.6 system-ui,sans-serif;margin:12px 0 20px;--pd-size:78px}
+.pd-byline{display:flex;align-items:center;gap:16px;font:13px/1.6 var(--cc-font,system-ui,sans-serif);margin:12px 0 20px;--pd-size:78px}
 .pd-byline strong{font-size:17px}
 html body .pd-byline a.pd-source{margin:0}
 @media(max-width:600px){
@@ -74,7 +74,7 @@ html body #sg-home .press a.feature:has(.pd-portrait:not([hidden])) strong{width
 .match24-art img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:68% 25%}
 .match24-art[data-art=oh] img{height:111%;object-position:75% 0}
 .match24-art[data-art=gwangju] img{object-position:56% 25%}
-.match24-art :is(.art-label,figcaption){position:absolute;z-index:2;top:10px;right:10px;bottom:auto;left:auto;white-space:nowrap;color:white;background:#021510bb;border-radius:5px;padding:4px 7px;margin:0;letter-spacing:0;font:550 10px/1.2 system-ui,sans-serif}
+.match24-art :is(.art-label,figcaption){position:absolute;z-index:2;top:10px;right:10px;bottom:auto;left:auto;white-space:nowrap;color:white;background:#021510bb;border-radius:5px;padding:4px 7px;margin:0;letter-spacing:0;font:550 10px/1.2 var(--cc-font,system-ui,sans-serif)}
 article figure.match24-art{margin:20px 0 22px;aspect-ratio:2.22;border-radius:14px}
 .match24-art.pd-tile{margin-left:12px;border-radius:9px}
 .match24-art.pd-tile .art-label{top:auto;bottom:3px;right:3px;padding:2px 4px;font-size:10px}

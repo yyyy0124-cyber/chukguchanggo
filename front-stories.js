@@ -314,7 +314,7 @@
     if(!document.querySelector('#feed34,#detail33,#results[data-id]:not([data-id="korean"]),#atlas34[data-player],main[data-team]:not([data-team="directory"])'))return
     const css=document.createElement('link'),js=document.createElement('script')
     css.rel='stylesheet';css.href='/features94.css?v=1'
-    js.src='/features94.js?v=126'
+    js.src='/features94.js?v=132'
     document.head.append(css,js)
   },{once:true})
 })()

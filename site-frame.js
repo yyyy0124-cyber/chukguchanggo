@@ -735,7 +735,7 @@ window.ccReturn66=(()=>{
   if(!host||host.querySelector('.save40'))return
   const b=document.createElement('button')
   b.type='button';b.className='save40';b.textContent='↓ '+card.kind+' 카드 저장'
-  b.style.cssText='display:block;margin:12px auto;padding:11px 19px;border:1px solid #699586;border-radius:999px;font:700 14px system-ui;background:#10342e;color:#d6ff73;cursor:pointer'
+  b.style.cssText='display:block;margin:12px auto;padding:11px 19px;border:1px solid #699586;border-radius:999px;font:700 14px var(--cc-font,system-ui);background:#10342e;color:#d6ff73;cursor:pointer'
   b.onclick=async()=>{
    b.disabled=true
    try{
@@ -1348,8 +1348,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
 ;(()=>{
  function attach(){
   const path=location.pathname
-  if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=108').catch(()=>{})
-  const core=()=>import('/insights/hub103.js?v=103')
+  if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=131').catch(()=>{})
+  const core=()=>import('/insights/hub103.js?v=132')
   const home=document.querySelector('#my-home')
   if(home||path==='/briefing/'){
    const start=()=>{
@@ -1369,8 +1369,16 @@ window.ccExtraPlayers40=async(raw=false)=>{
    box.dataset.videoArticle=path
    document.querySelector('main article').after(box)
   }
+  const params=new URLSearchParams(location.search)
+  const match=path.match(/^\/records\/matches\/(\d+)\/$/)?.[1]||
+   (path==='/match/'&&(params.get('game')||params.get('day')||params.get('fixture')))
+  if(/^\d+$/.test(match)){
+   const box=document.createElement('div')
+   box.dataset.videoMatch=match
+   document.querySelector('main')?.after(box)
+  }
   function watch(){
-   let slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club]')
+   let slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club],[data-video-match]')
    const team=document.querySelector('main[data-team]')
    if(!slot&&team?.dataset.team){
     slot=document.createElement('div')
@@ -1378,6 +1386,14 @@ window.ccExtraPlayers40=async(raw=false)=>{
     const summary=team.querySelector('.season33')
     if(summary)summary.after(slot)
     else team.append(slot)
+   }
+   const player=document.querySelector('#results[data-id]:not([data-id="korean"])')
+   const archive=path.match(/^\/records\/(?:players|appearances)\/([^/]+)\/$/)?.[1]
+   if(!slot&&(player||archive)){
+    slot=document.createElement('div')
+    slot.dataset.videoPlayer=archive||player.dataset.id
+    if(player)player.after(slot)
+    else document.querySelector('main')?.append(slot)
    }
    const atlas=document.querySelector('#atlas34[data-player] #career36')
    if(!slot&&atlas){
@@ -1387,7 +1403,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    if(!slot||slot.dataset.checked)return
    slot.dataset.checked='1'
-   const run=()=>core().then(()=>import('/insights/videos103.js?v=108')).catch(()=>{})
+   const run=()=>core().then(()=>import('/insights/videos103.js?v=131')).catch(()=>{})
    if(!window.IntersectionObserver){run();return}
    const observer=new IntersectionObserver(entries=>{
     if(entries.some(x=>x.isIntersecting)){observer.disconnect();run()}

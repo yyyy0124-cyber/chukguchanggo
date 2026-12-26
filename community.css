@@ -1,4 +1,4 @@
-[data-view=part]{--pitch:#1d503c;--line:#dadbd7;--text:var(--ink);font-family:Arial,'Malgun Gothic',sans-serif;color:var(--text);padding-bottom:24px}
+[data-view=part]{--pitch:#1d503c;--line:#dadbd7;--text:var(--ink);font-family:var(--cc-font,Arial,'Malgun Gothic',sans-serif);color:var(--text);padding-bottom:24px}
 .community-masthead{background:none!important;color:var(--ink);position:static;box-shadow:none}
 [data-view=part] .tool{border:0;border-radius:0;padding:24px;box-shadow:none}
 [data-view=part] .bbs{border-top:1px solid var(--ink)}

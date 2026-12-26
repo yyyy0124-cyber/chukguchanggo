@@ -1,5 +1,5 @@
 html body #sg-home{--mint24:#6bf4c1;--ink24:#031d19;--gap24:clamp(10px,1vw,16px);--curve24:15px;gap:18px 24px!important;padding-top:20px}
-#sg-home :is(#scores24,#focus24){font:15px/1.4 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em;word-break:keep-all;min-width:0}
+#sg-home :is(#scores24,#focus24){font:15px/1.4 var(--cc-font,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif);letter-spacing:-.04em;word-break:keep-all;min-width:0}
 #sg-home :is(#scores24,#focus24) *{box-sizing:border-box}
 #sg-home :is(#scores24,#focus24) a{color:inherit;text-decoration:none}
 html body #sg-home #scores24{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:var(--gap24);color:white}

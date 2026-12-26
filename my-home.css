@@ -1,5 +1,5 @@
 /* Home preferences, scoped to the matchday palette. */
-#sg-home #play100{grid-column:1/-1;min-width:0;margin:26px 0;color:var(--cc-fg);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.03em}
+#sg-home #play100{grid-column:1/-1;min-width:0;margin:26px 0;color:var(--cc-fg);font:500 14px/1.5 var(--cc-font,system-ui,sans-serif);letter-spacing:-.03em}
 #play100 .play-title,#play100 > div:last-child a{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #play100 h2{margin:0;font-size:21px;font-weight:850}
 #play100 a{display:flex;align-items:center;min-height:44px;color:var(--cc-key);font-weight:700;text-decoration:none}
@@ -10,7 +10,7 @@
 #play100 span{font-size:13px;font-weight:500;color:var(--cc-sub)}
 @media(max-width:365px){#play100 > div:last-child a{align-items:flex-start;flex-direction:column;gap:2px}}
 @media(min-width:720px){#play100 > div:last-child{grid-template-columns:repeat(3,1fr)}#play100 > div:last-child a{align-items:flex-start;flex-direction:column;padding:20px}#play100 strong{font-size:18px}}
-#sg-home #my-home{grid-column:1/-1;min-width:0;margin:17px 0 -22px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:17px;color:var(--cc-fg);font:500 14px/1.5 system-ui,sans-serif;letter-spacing:-.03em}
+#sg-home #my-home{grid-column:1/-1;min-width:0;margin:17px 0 -22px;background:var(--cc-card);border:1px solid var(--cc-line);border-radius:17px;color:var(--cc-fg);font:500 14px/1.5 var(--cc-font,system-ui,sans-serif);letter-spacing:-.03em}
 #sg-home #my-home[hidden],#my-home [hidden],#my-home .my-status:empty{display:none!important}
 #my-home :is(button,a){font:inherit;color:var(--cc-key);text-decoration:none;font-weight:700;cursor:pointer}
 #my-home button{background:none;border:0;border-radius:11px;margin:0;min-height:40px;padding:7px 12px;letter-spacing:inherit}
@@ -25,13 +25,13 @@
 #my-home .my-bar button:last-child:after{content:'⌄';display:inline-block;margin-left:7px;transform:translateY(-2px)}
 #my-home .my-bar button[aria-expanded=true]:last-child:after{transform:translateY(2px) rotate(180deg)}
 #my-home .my-panel,#my-home .my-news{border-top:1px solid var(--cc-line);padding:16px 21px}
-#my-home h2{font:800 18px/1.4 system-ui,sans-serif;letter-spacing:-.05em;padding:0;margin:0;border:0;color:inherit}
+#my-home h2{font:800 18px/1.4 var(--cc-font,system-ui,sans-serif);letter-spacing:-.05em;padding:0;margin:0;border:0;color:inherit}
 #my-home p{margin:5px 0 12px;color:var(--cc-sub);font-size:13px}
 #my-home .my-status{margin:0;padding:0 20px 12px}
 #my-home .my-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px}
 #my-home .my-grid button{border:1px solid var(--cc-line);color:inherit;display:flex;align-items:center;gap:6px;line-height:1.35;min-height:44px;text-align:left;word-break:keep-all}
 #my-home .my-grid button[aria-pressed=true]{border-color:var(--cc-key);color:var(--cc-key);background:var(--cc-soft)}
-#my-home i{font:normal 17px/1 system-ui}
+#my-home i{font:normal 17px/1 var(--cc-font,system-ui)}
 #my-home .my-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;margin-top:10px}
 #my-home .my-story{display:flex;flex-direction:column;gap:5px;min-width:0;align-items:start;color:inherit}
 #my-home .my-story span{word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;font-size:15px}
@@ -101,7 +101,7 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #my-home .choice41 button{font-size:13px;min-height:36px}
 #my-home .caps41{min-width:0;display:flex;overflow:auto;gap:7px;flex:1 1 240px;scrollbar-width:none}
 #my-home .capsule41{background:var(--cc-soft);color:var(--cc-fg);min-width:115px;padding:8px 12px;border-radius:11px;white-space:nowrap}
-#my-home .capsule41 small{display:block;font:500 12px/1.65 system-ui;color:var(--cc-sub)}
+#my-home .capsule41 small{display:block;font:500 12px/1.65 var(--cc-font,system-ui);color:var(--cc-sub)}
 #sg-home.personal41 #my-home:not(.summary129){order:-1!important}
 
 #my-home .agenda46{border-top:1px solid var(--cc-line);padding:10px 12px;font-size:13px}
@@ -132,7 +132,7 @@ html body.cc-site #sg-home #my-home{margin:0;width:100%;box-sizing:border-box;ov
 #continue57 small{display:block;color:var(--cc-key);font-size:12px;font-weight:700;line-height:1.6}
 #continue57 strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;line-height:1.6;letter-spacing:-.03em}
 #continue57 b{font-size:14px;white-space:nowrap;color:var(--cc-key)}
-#continue57 button{background:none;border:0;color:var(--cc-sub);font:22px system-ui;min-height:44px;min-width:44px;cursor:pointer;padding:0;border-radius:10px}
+#continue57 button{background:none;border:0;color:var(--cc-sub);font:22px var(--cc-font,system-ui);min-height:44px;min-width:44px;cursor:pointer;padding:0;border-radius:10px}
 #continue57 :is(a,button):focus-visible{outline:2px solid var(--cc-key);outline-offset:2px}
 #continue57 a:hover strong{text-decoration:underline}
 #continue57 button:hover{background:var(--cc-soft)}

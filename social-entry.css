@@ -153,3 +153,15 @@ dl>div:last-child dd{color:var(--key)}
 .channel-actions a{display:grid;place-items:center;flex:1;min-height:42px;background:#0b211ede;color:var(--cc-gold,#ffc722);font-size:14px;font-weight:720;border:1px solid #527766;border-radius:10px}
 #clips{scroll-margin:12px}
 @media(max-width:400px){#player-box:after{width:96px;height:76px}.channel-actions a{font-size:13px}}
+
+/* On standard-density LCDs Chromium can draw coloured fringes against the
+   card background. Keep this on text, not scrolling containers or dialogs.
+   A near-opaque group uses grayscale coverage without changing layout.
+   Zero specificity lets fades, hidden states and theme rules win. */
+@media screen and (max-resolution:1.5dppx),screen and (pointer:fine){
+ :where(.krCard,.person42,.identity,.who38,.row75,.row93,.fx-player,
+        h1,h2,h3,h4,h5,h6,p,small,strong,b,em,time,summary,figcaption,
+        button,a:not(:has(img,svg)),span:not(:has(img,svg))){
+  opacity:.99999
+ }
+}

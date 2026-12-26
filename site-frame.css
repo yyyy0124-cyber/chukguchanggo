@@ -178,7 +178,7 @@ html body.cc-site #cc-head #gs-out .finder-text30 strong{color:var(--cc-fg);disp
 html body.cc-site #cc-head #gs-out .finder30{display:grid;place-items:center;flex:none;position:relative;overflow:hidden;width:42px;height:42px;border-radius:50%;font:bold 13px var(--cc-font);color:var(--cc-key);background:var(--cc-soft)}
 html body.cc-site #cc-head #gs-out .finder30 img{position:absolute;top:50%;left:50%;width:auto!important;min-width:0;max-width:none!important;max-height:none;border-radius:0;margin:0;padding:0;transform-origin:center}
 html body.cc-site #cc-head #gs-out .crest30{background:linear-gradient(120deg,var(--team) 38%,var(--accent) 38% 63%,var(--team) 63%);border-radius:0;clip-path:polygon(50% 0,97% 13%,93% 64%,80% 83%,50% 100%,20% 83%,7% 64%,3% 13%)}
-html body.cc-site #cc-head #gs-out .crest30 i{font:bold 11px/1.6 system-ui;color:white;width:100%;text-align:center;background:#0b1b2bea}
+html body.cc-site #cc-head #gs-out .crest30 i{font:bold 11px/1.6 var(--cc-font,system-ui);color:white;width:100%;text-align:center;background:#0b1b2bea}
 html body.cc-site #cc-head #gs-out button{background:var(--cc-soft);color:var(--cc-key);min-height:40px;min-width:40px;font:700 13px var(--cc-font);padding:5px 9px;border:0;border-radius:9px;cursor:pointer;white-space:nowrap;text-align:center}
 html body.cc-site #cc-head #gs-out :is(.finder-recent30,.finder-head30) button{background:transparent}
 html body.cc-site #cc-head #gs-out .finder-head30 strong{padding:0 8px}
@@ -536,10 +536,10 @@ body.cc-site .nr-notice:not(:empty){position:fixed;z-index:2100;bottom:calc(86px
 /* The shared edition uses a single masthead at all viewport widths. */
 @font-face{
  font-family:"Changgo";src:url("/assets/Changgo-96.woff2") format("woff2");
- font-style:normal;font-weight:100 900;font-display:optional
+ font-style:normal;font-weight:100 900;font-display:swap
 }
 html:root{
- --cc-font:"Changgo",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --cc-font:"Changgo","ChanggoHangul",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
  --cc-width:1248px;--cc-mast:#10372f;--cc-gold:#ffc722;--cc-lime:var(--cc-gold);
  --cc-bg:#f4f7f6;--cc-line:#dce6e2;--cc-key:#007255;--cc-fg:#142823;--cc-sub:#566b64;--cc-soft:#edf6f1;
  --cc-radius:16px;--cc-invert:#d9f0e8
@@ -806,4 +806,22 @@ html body.cc-site.cc-sub main#hub39[data-mode]>.hero39 h1,html body.cc-site.cc-s
 }
 @media(max-width:700px){
  html body.cc-site .tools-index .unit50 .catalog-row:hover{transform:none}
+}
+
+/* Only syllables missing from the compact font need this face. */
+@font-face{
+ font-family:"ChanggoHangul";src:url("/assets/PretendardVariable.woff2") format("woff2");
+ unicode-range:U+AC00-D7A3;font-style:normal;font-weight:100 900;font-display:swap
+}
+
+/* On standard-density LCDs Chromium can draw coloured fringes against the
+   card background. Keep this on text, not scrolling containers or dialogs.
+   A near-opaque group uses grayscale coverage without changing layout.
+   Zero specificity lets fades, hidden states and theme rules win. */
+@media screen and (max-resolution:1.5dppx),screen and (pointer:fine){
+ :where(.krCard,.person42,.identity,.who38,.row75,.row93,.fx-player,
+        h1,h2,h3,h4,h5,h6,p,small,strong,b,em,time,summary,figcaption,
+        button,a:not(:has(img,svg)),span:not(:has(img,svg))){
+  opacity:.99999
+ }
 }

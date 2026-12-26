@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;background:#f4f7f5;color:#142d27;font:16px/1.7 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:#f4f7f5;color:#142d27;font:16px/1.7 var(--cc-font,system-ui,'Malgun Gothic',sans-serif);letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
 main,nav{width:min(930px,94%);margin:auto}
 header{background:#0c201d}
 nav,footer,.links,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}

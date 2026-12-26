@@ -1,4 +1,4 @@
-body.sg-static{font-family:system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.025em;background:#f4f6f2;color:#112c25}
+body.sg-static{font-family:var(--cc-font,system-ui,"Malgun Gothic",sans-serif);letter-spacing:-.025em;background:#f4f6f2;color:#112c25}
 .sg-static .hd{background:#0a342a;padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hd .sub{font-size:13px;color:#d4e6da}.sg-static h1{margin:10px 0}.sg-static main{margin-top:20px}.sg-static .lead{line-height:1.65}
 .sg-static .tool-panel{background:white;padding:clamp(16px,3vw,28px);margin:20px 0 14px;box-shadow:0 6px 30px #16332506}

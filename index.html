@@ -3,10 +3,12 @@
 <meta charset="UTF-8"><script>try{if(JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on){document.documentElement.setAttribute('data-sp-wait','');setTimeout(()=>document.documentElement.removeAttribute('data-sp-wait'),4500)}}catch{}</script><style>html[data-sp-wait] body{visibility:hidden}</style>
 <link rel="preload" href="/assets/Changgo-home101.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:ChanggoHome;src:url('/assets/Changgo-home101.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:optional}
-html:root[data-font]{--cc-font:ChanggoHome,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@font-face{font-family:ChanggoHome;src:url('/assets/Changgo-home101.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:ChanggoExtra;src:url('/assets/Changgo-extra132.woff2') format('woff2');unicode-range:U+AC00-D7A3;font-weight:100 900;font-display:swap}
+@font-face{font-family:ChanggoCommon;src:url('/assets/Changgo-96.woff2') format('woff2');unicode-range:U+AC00-D7A3;font-weight:100 900;font-display:swap}
+html:root[data-font]{--cc-font:ChanggoHome,ChanggoExtra,ChanggoCommon,ChanggoHangul,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 </style>
-<script async fetchpriority="high" src="/player-photos/desk.js?v=101" data-home59></script>
+<script async fetchpriority="high" src="/player-photos/desk.js?v=132" data-home59></script>
 <script defer src="/site-frame.js?v=69"></script>
 <script defer src="/data55.js?v=100"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -189,7 +191,7 @@ html:root[data-font]{--cc-font:ChanggoHome,system-ui,"Apple SD Gothic Neo","Malg
     padding:12px 16px;background:#0c0c0e;color:#fff;border-radius:12px 12px 0 0;
     border-bottom:3px solid #e6002d;margin-top:22px}
   .klmark{background:#e6002d;color:#fff;font-size:12px;font-weight:800;letter-spacing:1px;
-    padding:4px 10px;border-radius:4px;font-family:Arial,sans-serif;font-style:italic}
+    padding:4px 10px;border-radius:4px;font-family:var(--cc-font,Arial,sans-serif);font-style:italic}
   .klcat{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;flex-shrink:0}
   .klcat.kn{background:#e6002d;color:#fff}
   .klcat.kc{background:var(--th-bg);color:var(--brand)}
@@ -365,8 +367,8 @@ html:root[data-font]{--cc-font:ChanggoHome,system-ui,"Apple SD Gothic Neo","Malg
     box-shadow:inset 0 0 0 3px rgba(0,0,0,.1), 0 6px 16px rgba(0,0,0,.15);transition:.2s}
   .jersey::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
     width:90px;height:16px;border-radius:0 0 40px 40px;background:rgba(0,0,0,.15)}
-  .jersey .jname{font-size:20px;font-weight:800;letter-spacing:4px;font-family:Arial,sans-serif}
-  .jersey .jno{font-size:100px;font-weight:800;line-height:1;font-family:Arial,sans-serif}
+  .jersey .jname{font-size:20px;font-weight:800;letter-spacing:4px;font-family:var(--cc-font,Arial,sans-serif)}
+  .jersey .jno{font-size:100px;font-weight:800;line-height:1;font-family:var(--cc-font,Arial,sans-serif)}
 
   .article-body{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;margin-top:14px}
   .article-body h1,.article-body .view-title{font-size:24px;line-height:1.4;margin:10px 0 4px;letter-spacing:-.5px}
@@ -599,7 +601,7 @@ if(GA_ID){
 }
 </script>
 
-<link rel="stylesheet" href="/assets/home101/base.css?v=03e3a03b0c2e">
+<link rel="stylesheet" href="/assets/home101/base.css?v=fa242a2dab22">
 
 
 
@@ -625,7 +627,7 @@ if(GA_ID){
 #sg-home .media-heading .cc-playlinks a:hover,.wrap .cc-playlinks a:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:500px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:13px}}
 @media(max-width:355px){#sg-home .media-heading .cc-playlinks a,.wrap .cc-playlinks a{font-size:12px}}
-</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/assets/home101/extras.css?v=acf3ef3d7662"><style>
+</style><style>@media(max-width:760px){body #sg-bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style><link rel="stylesheet" href="/assets/home101/extras.css?v=316b6903261e"><style>
 html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center;padding:18px 22px;border-radius:17px;border:1px solid var(--cc-line);background:var(--cc-card);color:var(--cc-fg);text-decoration:none;line-height:1.5;min-width:0;word-break:keep-all}
 #sg-home .cc-minute-lead small,#sg-home .cc-minute-lead div:first-child span{font-size:13px;font-weight:700;color:var(--cc-key)}
 #sg-home .cc-minute-lead strong{display:block;font-size:clamp(17px,2vw,21px);margin:4px 0 6px;letter-spacing:-.05em}
@@ -635,21 +637,21 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 #sg-home .cc-bars span+span{margin-top:12px}
 #sg-home .cc-bars i{height:10px;border-radius:8px;background:linear-gradient(to right,var(--cc-key) var(--w),var(--cc-line) var(--w))}
 @media(max-width:670px){html body #sg-home .cc-minute-lead{grid-template-columns:1fr;padding:16px;gap:12px}}
-</style><link rel="stylesheet" href="/assets/home101/teams.css?v=655ee04fce08">
+</style><link rel="stylesheet" href="/assets/home101/teams.css?v=a54fcf16fd47">
 <script defer src="/league-data.js?v=33"></script>
 
-<script defer src="/club-mark.js?v=101"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=a0235954900f"></script>
+<script defer src="/club-mark.js?v=101"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=aeb45b45b893"></script>
 <link rel="stylesheet" href="/site-frame.css?v=69">
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/assets/home101/cover.css?v=9850b5594610">
+<link rel="stylesheet" href="/assets/home101/cover.css?v=959c1cb7068d">
 
 
 <template data-assets59="sections"><link rel="stylesheet" href="/edition26.css?v=33"></template>
 <template data-assets59="market"><link rel="stylesheet" href="/transfer/market33.css?v=69r20"></template><template data-assets59="transfer-news"><script defer src="/transfer-news.js?v=69r15"></script></template><template data-assets59="market"><script defer src="/transfer/market33.js?v=125"></script></template><template data-assets59="sections"><script defer src="/edition26.js?v=69r9"></script></template>
 
-<style>a .tv-chip{display:block;justify-self:center;align-self:center;grid-column:1/-1;width:fit-content;max-width:100%;padding:3px 9px;margin:2px auto;border-radius:8px;background:#e5eeeb;color:#34524b;font:700 12px/1.45 system-ui;white-space:normal;overflow-wrap:anywhere;text-align:center}
+<style>a .tv-chip{display:block;justify-self:center;align-self:center;grid-column:1/-1;width:fit-content;max-width:100%;padding:3px 9px;margin:2px auto;border-radius:8px;background:#e5eeeb;color:#34524b;font:700 12px/1.45 var(--cc-font,system-ui);white-space:normal;overflow-wrap:anywhere;text-align:center}
 a .tv-chip[data-type=official]{background:#ccfc74;color:#14391c}
 a .tv-chip[data-type=guide]{background:#ffe7be;color:#694105}
 a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
@@ -761,7 +763,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
           <section id="my-home" aria-label="나의 축구창고" hidden></section>
         <section id="match-centre" aria-labelledby="match-title" tabindex="-1">
           <div class="head21"><h2 id="match-title">경기 일정·결과와 순위</h2><a href="/watch/">오늘의 중계 →</a></div>
-          <nav class="links39" aria-label="경기 바로가기"><a href="/records/">축구 기록실</a><a href="/live/">실시간 경기</a><a href="/players/schedule/">해외파 일정</a><a href="/live/?cup=all">컵대회</a><a href="/competitions/">리그·대회</a><a href="/players/today/">오늘의 해외파</a></nav><div id="league-choices" role="group" aria-label="리그 선택"></div>
+          <nav class="links39" aria-label="경기 바로가기"><a href="/records/">축구 기록실</a><a href="/records/roundups/">해외파 결산</a><a href="/live/">실시간 경기</a><a href="/players/schedule/">해외파 일정</a><a href="/live/?cup=all">컵대회</a><a href="/competitions/">리그·대회</a><a href="/players/today/">오늘의 해외파</a></nav><div id="league-choices" role="group" aria-label="리그 선택"></div>
           <p class="warn55" id="match-warning55" role="status" hidden></p><div id="score-content"><a href="https://www.premierleague.com/en/matches">프리미어리그 일정 ↗</a> · <a href="https://www.kleague.com/schedule.do?leagueId=1">K리그 일정 ↗</a> · <a href="#national" onclick="return navTo('national')">국가대표 →</a></div>
         </section>
         <details id="install34"><summary>축구창고를 홈 화면에 추가</summary><button type="button" class="action34" hidden>앱 설치</button><p>아이폰은 Safari의 공유 메뉴에서, 안드로이드는 Chrome 메뉴에서 ‘홈 화면에 추가’를 선택하세요.</p></details>
@@ -1241,7 +1243,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 
 <style>
 #video-tabs78{display:flex;gap:6px;margin:0 0 14px;scroll-margin-top:100px}
-#video-tabs78 button,#video-more78{border:1px solid var(--cc-line,#dbe5de);background:var(--cc-card,#fff);color:var(--cc-fg,#172e27);min-height:42px;border-radius:12px;padding:6px 12px;cursor:pointer;font:700 14px/1.35 system-ui}
+#video-tabs78 button,#video-more78{border:1px solid var(--cc-line,#dbe5de);background:var(--cc-card,#fff);color:var(--cc-fg,#172e27);min-height:42px;border-radius:12px;padding:6px 12px;cursor:pointer;font:700 14px/1.35 var(--cc-font,system-ui)}
 #video-tabs78 button{flex:1}
 #video-tabs78 button[aria-pressed=true]{background:#103f34;color:#dcff8d;border-color:#103f34}
 #video-more78{display:block;width:100%;margin-top:12px}
@@ -1257,13 +1259,13 @@ html body #sg-home #sg-videos-sec #sg-videos-grid{display:grid;grid-template-col
 .video78 .thumb78{display:grid;place-items:center;position:relative;flex:none;width:41%;max-width:200px;aspect-ratio:16/9;overflow:hidden;border-radius:9px;color:white;background:#153e34}
 .video78[data-kind=shorts] .thumb78{width:23%;max-width:78px;aspect-ratio:9/14;margin-inline:min(9%,26px)}
 .video78 .thumb78 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.video78 .length78{position:absolute;bottom:4px;right:4px;font:650 11px/1.4 system-ui;padding:1px 5px;border-radius:4px;color:#fff;background:#000c}
+.video78 .length78{position:absolute;bottom:4px;right:4px;font:650 11px/1.4 var(--cc-font,system-ui);padding:1px 5px;border-radius:4px;color:#fff;background:#000c}
 .video78 .caption78{display:grid;gap:5px;min-width:0}
 .video78 .caption78 small{font-size:12px;line-height:1.25;font-weight:750;color:var(--cc-key,#11664d)}
 .video78 .caption78 strong{font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:380px){#sg-videos-grid .video78{gap:10px}.video78 .caption78 strong{font-size:13px}}
 </style>
-<script defer src="/home-runtime-0.js?v=101"></script>
+<script defer src="/home-runtime-0.js?v=132"></script>
 
 
 <script defer src="/assets/home101/reader.js?v=ff4d18a443cc"></script>

@@ -1,7 +1,7 @@
 /* Homepage and national-team desk */
 html body #sg-home{grid-template-columns:minmax(0,1.36fr) minmax(325px,1fr);gap:26px 24px!important;padding-top:20px}
 html body #sg-home>*{grid-column:1/-1;min-width:0}
-html body #sg-home :is(.press,#match-centre,#analysis21,.expats21),.nt21{font:15px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--cc-fg);letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+html body #sg-home :is(.press,#match-centre,#analysis21,.expats21),.nt21{font:15px/1.5 var(--cc-font,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif);color:var(--cc-fg);letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
 #sg-home :is(.press,#match-centre,#analysis21,.expats21) *, .nt21 *{box-sizing:border-box}
 #sg-home :is(.press,#match-centre,#analysis21,.expats21) a,.nt21 a{color:inherit;text-decoration:none}
 #sg-home :is(.press,#match-centre,#analysis21,.expats21) a:hover,.nt21 a:hover{text-decoration:underline;text-underline-offset:4px}

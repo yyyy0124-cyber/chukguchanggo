@@ -70,7 +70,7 @@
  const stamp=t=>Date.parse(t+(t?.length===16?':00+09:00':''))
  if(!document.querySelector('link[href^="/insights/hub103.css"]')){
   const sheet=el('link')
-  sheet.rel='stylesheet';sheet.href='/insights/hub103.css?v=103';document.head.append(sheet)
+  sheet.rel='stylesheet';sheet.href='/insights/hub103.css?v=132';document.head.append(sheet)
  }
  window.cc103={el,add,div,note,card,link,button,select,tabs,load,read,hidden,protect,date,ko,stamp}
 })()

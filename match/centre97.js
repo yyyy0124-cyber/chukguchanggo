@@ -109,7 +109,7 @@
  }
  const panel=el('section',null,'box stage97')
  panel.id='stage97'
- let prior='',pending=false,storyKey='',relatedKey='',related=[],archive
+ let prior='',pending=false,storyKey='',archive
  function draw(){
   const hero=root.querySelector('.hero33'),key=hero?.dataset.matchId
   if(!hero||!/^\d+$/.test(key))return
@@ -128,18 +128,6 @@
   }
   const edition=window.ccEdition98
   const scene=edition?.scene(r,s=>window.ccPlayerName?.(s)||window.ccKo44?.(s)||s)
-  const terms=[...r.names,...(r.kr||[]).map(k=>k[2])]
-  const mediaKey=JSON.stringify([key,phase,terms])
-  if(edition&&relatedKey!==mediaKey){
-   relatedKey=mediaKey;related=[]
-   if(phase==='post'||phase==='pre')edition.related(terms).then(items=>{
-    if(mediaKey!==relatedKey)return
-    related=items;queue()
-   }).catch(()=>{})
-  }
-  if(related.length)mediaLinks.append(el('strong','선수·구단 관련 콘텐츠'))
-  if(related.some(x=>x.kind!=='블로그'))mediaLinks.append(link('두 팀과 선수의 관련 영상 더 보기 ›','/videos/?match='+key))
-  for(const item of related)mediaLinks.append(link(item.kind+' · '+item.title+' ↗',item.url))
   if(phase==='post'&&r.score?.length===2&&!r.fastSource&&storyKey!==key+'-'+r.score.join('-')){
    storyKey=key+'-'+r.score.join('-')
    window.ccStories?.matchStory(root,{matchId:key,t,home:r.names[0],away:r.names[1],score:r.score.join(' – ')})?.catch(()=>{})

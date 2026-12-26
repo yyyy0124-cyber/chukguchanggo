@@ -1,13 +1,13 @@
-.insight40{--sea:#81f6d0;--lime:#d5ff69;--soft:#bad3ce;color:#f6fff9;background:linear-gradient(118deg,#0b3029,#112222);border:1px solid #295247;border-radius:16px;margin:13px auto;padding:15px;font:500 14px/1.55 system-ui,sans-serif;overflow-wrap:anywhere;min-width:0;text-align:left}
+.insight40{--sea:#81f6d0;--lime:#d5ff69;--soft:#bad3ce;color:#f6fff9;background:linear-gradient(118deg,#0b3029,#112222);border:1px solid #295247;border-radius:16px;margin:13px auto;padding:15px;font:500 14px/1.55 var(--cc-font,system-ui,sans-serif);overflow-wrap:anywhere;min-width:0;text-align:left}
 .insight40 summary,.insight40 .form40,#awards40 a{display:flex;align-items:center;gap:9px;justify-content:space-between;color:inherit;font-size:14px}
 .insight40 summary{cursor:pointer;font-size:16px;font-weight:800;list-style:none}
 .insight40 summary::-webkit-details-marker{display:none}
 .insight40 summary:after{content:'＋';color:var(--lime);margin-left:auto}
 .insight40[open] summary:after{content:'−'}
 .insight40 strong,.insight40 b{color:var(--lime)}
-.insight40 small,.insight40 p{color:var(--soft);display:block;font:500 12px/1.65 system-ui,sans-serif;margin:6px 0 0}
+.insight40 small,.insight40 p{color:var(--soft);display:block;font:500 12px/1.65 var(--cc-font,system-ui,sans-serif);margin:6px 0 0}
 .insight40 .toggle40{display:flex;gap:5px;margin:13px 0 8px;flex-wrap:wrap}
-.insight40 .toggle40 button{font:700 13px/1.25 system-ui;color:white;background:#23473e;padding:10px;border-radius:10px;border:0;cursor:pointer;min-height:38px;flex:auto}
+.insight40 .toggle40 button{font:700 13px/1.25 var(--cc-font,system-ui);color:white;background:#23473e;padding:10px;border-radius:10px;border:0;cursor:pointer;min-height:38px;flex:auto}
 .insight40 .toggle40 button[aria-pressed=true]{background:var(--lime);color:#10312b}
 #awards40 summary strong{margin-left:auto;color:var(--sea);font-size:14px}
 #awards40 summary:after{margin-left:0}
@@ -17,7 +17,7 @@
 #awards40 a small{margin:0}
 .insight40 .form40{margin:10px 0;font-weight:700}
 .form40 span{display:flex;gap:3px}
-.form40 i{display:grid;place-items:center;width:22px;height:24px;font:700 12px system-ui;color:white;background:#465f60;border-radius:5px}
+.form40 i{display:grid;place-items:center;width:22px;height:24px;font:700 12px var(--cc-font,system-ui);color:white;background:#465f60;border-radius:5px}
 .form40 i[data-v=W]{background:#136747}
 .form40 i[data-v=L]{background:#823c42}
 .insight40 .pitch40{position:relative;width:100%;aspect-ratio:105/68;background:repeating-linear-gradient(90deg,#125341 0 10%,#155c48 10% 20%);margin:10px 0;isolation:isolate}
@@ -27,7 +27,7 @@
 .pitch40 button.away:after{background:#ffb181}
 .pitch40 button.goal{z-index:1}
 .pitch40 button.goal:after{width:11px;height:11px;border:2px solid white;box-shadow:inset 0 0 0 2px #183b32}
-.insight40 select{width:100%;font:500 13px system-ui;color:white;background:#20493e;border:1px solid #5b8774;border-radius:8px;padding:9px;min-width:0;margin:4px 0 12px}
+.insight40 select{width:100%;font:500 13px var(--cc-font,system-ui);color:white;background:#20493e;border:1px solid #5b8774;border-radius:8px;padding:9px;min-width:0;margin:4px 0 12px}
 .insight40 .flow40{display:flex;gap:4px;font-size:11px;margin:10px 0}
 .flow40 span{flex:1;text-align:center;color:#c3dfda}
 .flow40 i{display:block;background:var(--sea);border-radius:3px;margin:0 auto;width:72%}

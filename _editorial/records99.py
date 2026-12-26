@@ -60,7 +60,12 @@ def final(r):
 def score(a):return '–'.join(map(str,a))
 def card(path,label,note):
     return f'<a class="entry99" href="{path}"><span>{h(label)}<small>{h(note)}</small></span><b aria-hidden="true">›</b></a>'
-def page(path,title,desc,body,entity=None):
+def page(path,title,desc,body,entity=None,indexable=True):
+    extra='' if indexable else '<meta name="robots" content="noindex,follow">'
+    if path.startswith('/records/roundups/'):
+        extra+='<link rel="stylesheet" href="/records/roundups/period132.css?v=132">'
+    if path.startswith(('/records/players/','/records/duels/')):
+        extra+='<link rel="stylesheet" href="/records/detail132.css?v=132">'
     url=BASE+path
     info={'@context':'https://schema.org','@type':'WebPage','url':url,'name':title,'description':desc}
     if entity:info['mainEntity']=entity
@@ -71,7 +76,7 @@ def page(path,title,desc,body,entity=None):
 <title>{title}</title><meta name="description" content="{h(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}/og-image-v2.png">
 <script type="application/ld+json">{data}</script>
-<link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/records/book.css?v=99">
+<link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/records/book.css?v=99">{extra}
 <script src="/records/book.js?v=99"></script><script defer src="/front-stories.js?v=69"></script></head>
 <body class="cc-site cc-sub"><nav id="cc-fallback" aria-label="바로가기" data-section="players"><a href="/">축구창고 홈</a> <a href="/players/korean/">해외파</a></nav>
 <main id="book99"><nav><a href="/records/">기록실</a><a href="/players/compare/">선수 비교</a><a href="/briefing/">브리핑</a></nav>
@@ -79,17 +84,27 @@ def page(path,title,desc,body,entity=None):
 <footer><a href="/">축구창고 홈</a> · <a href="/contact.html">기록 정정 요청</a></footer></main>
 <script src="/site-frame.js?v=69"></script></body></html>
 ''')
-def player_page(p,career,games,related):
+def player_page(p,career,games,related,reports):
+    from records132 import career_section
     key=str(p['id'])
     name=p['name']
     club=p.get('clubKo') or p['club']
     path='/records/players/'+key+'/'
     profile='/players/'+('atlas/' if key.isdigit() else '')+key+'/'
-    title=name+' 시즌별 출전·골·도움과 최근 경기 기록'
-    desc=f'{club} {name}의 시즌별 출전 수와 득점, 도움 변화를 살펴보세요. 최근 공식전은 상대 팀과 출전 시간, 풋몹 평점으로 나눠 볼 수 있습니다.'
-    body=f'<header><small>{h(club)} · {h(p.get("pos") or p.get("profile",{}).get("pos"))}</small><h1>{h(name)} 시즌 기록</h1><a href="{profile}">선수 정보와 경기 일정 ›</a></header>'
-    body+='<div data-results><section><h2>시즌별 추이</h2><p>성인팀 공식 대회 합산 · 같은 시즌에 이적한 경우 두 구단의 기록을 더했습니다.</p>'
     series=list(seasons(career['rows']))
+    latest=series[0][0]
+    title=f'{name} {latest} 시즌 기록 · 출전, 골, 도움'
+    desc=f'{name}({club})의 {latest} 시즌 출전 수와 골, 도움, 경기당 공격포인트를 정리했습니다. '
+    if len(series)>1:
+        desc+=f'최근 {len(series)}시즌의 기록을 한눈에 비교할 수 있습니다.'
+    elif games:
+        desc+='최근 공식전에서 뛴 시간과 풋몹 평점도 살펴보세요.'
+    body=f'<header><small>{h(club)} · {h(p.get("pos") or p.get("profile",{}).get("pos"))}</small><h1>{h(name)} 시즌 기록</h1><a href="{profile}">선수 정보와 경기 일정 ›</a></header>'
+    body+='<div data-results>'+career_section(career,series)
+    if reports:
+        game=reports[0]
+        body+=card(f'/players/analysis/?player={key}&amp;game={h(game["id"])}',name+' 경기 분석',game['date']+' · '+game['opponent'])
+    body+='<section><h2>시즌별 추이</h2><p>같은 시즌에 여러 구단에서 뛴 경우 기록을 합산했습니다.</p>'
     for i,label in enumerate(['출전','득점','도움']):
         maximum=max([v[i] or 0 for _,_,v in series]+[1])
         body+=f'<details class="bars99"{" open" if not i else ""}><summary>{label}</summary>'
@@ -185,6 +200,9 @@ def build():
     write(ROOT/'archive.json',compact(matches)+'\n')
     from reports127 import build as build_reports
     build_reports(current)
+    from roundups132 import build as build_roundups
+    changed.update(build_roundups())
+    reports={p['id']:p['games'] for p in read(ROOT/'reports127.json')['players']}
     related=defaultdict(list)
     listing=''
     for k,(t,pair,league,people) in sorted(matches.items(),key=lambda kv:kv[1][0],reverse=True):
@@ -196,19 +214,23 @@ def build():
         hist=old.get(key,{})
         past=hist.get('games',[]) if hist.get('id')==careers[key]['id'] and hist.get('team')==teams.get(key) else []
         games=recent(p,past)
-        path,dirty=player_page(p,careers[key],games,related[key])
+        path,dirty=player_page(p,careers[key],games,related[key],reports.get(key))
         if dirty:changed.add(path)
         hub+=card(path,p['name'],p.get('clubKo') or p['club'])
     hub+='</div></section><section id="matches"><h2>경기별 기록</h2>'+listing+'</section>'
     from search104 import build as build_search
     updates,directory=build_search(current,matches,careers)
     changed.update(updates)
-    hub=hub.replace('</header>','<a href="#clubs104">구단 일정과 상대 전적 ›</a></header>')+directory.replace('<section>','<section id="clubs104">')
-    if page('/records/','해외파 시즌 기록과 경기별 결과','해외파 선수의 시즌별 출전과 공격포인트, 최근 공식전 평점 추이와 경기별 득점 기록을 찾아보세요.',hub):changed.add('/records/')
+    hub=hub.replace('</header>','<a href="/records/roundups/">주간·월간 결산 ›</a>　<a href="#clubs104">구단 일정과 상대 전적 ›</a></header>')+directory.replace('<section>','<section id="clubs104">')
+    if page('/records/','축구 기록실 · 해외파 시즌 기록과 구단별 상대 전적','해외파 선수의 시즌별 출전과 공격포인트, 구단별 경기 일정과 맞대결 성적을 모았습니다. 주간·월간 결산에서 주요 경기를 돌아보세요.',hub):changed.add('/records/')
     sitemap=Path('sitemap.xml').read_text(encoding='utf8')
     lines=[]
     for f in ROOT.rglob('index.html'):
         path='/'+f.parent.as_posix()+'/'
+        if 'name="robots" content="noindex' in f.read_text(encoding='utf8'):
+            changed.discard(path)
+            sitemap=re.sub('<url><loc>'+re.escape(BASE+path)+r'</loc>.*?</url>\n?', '',sitemap)
+            continue
         if BASE+path+'</loc>' not in sitemap:changed.add(path)
     for path in sorted(changed):
         entry='<url><loc>'+BASE+path+'</loc><lastmod>'+TODAY+'</lastmod></url>'

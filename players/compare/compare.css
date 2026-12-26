@@ -98,8 +98,8 @@ body.cc-site .filter99 select{flex:1;max-width:260px;min-height:44px;padding:7px
 .key39 b:before{content:'';width:16px;height:4px;display:inline-block;background:#139c76;margin-right:7px;vertical-align:middle;border-radius:4px}
 .key39 b+b:before{background:#ec8534}
 .radar39 svg{display:block;width:min(100%,430px);margin:0 auto;overflow:visible}
-.radar39 svg text{text-anchor:middle;fill:var(--cc-fg);font:700 14px system-ui}
-.radar39 svg .max39{font:12px system-ui;fill:var(--cc-sub)}
+.radar39 svg text{text-anchor:middle;fill:var(--cc-fg);font:700 14px var(--cc-font,system-ui)}
+.radar39 svg .max39{font:12px var(--cc-font,system-ui);fill:var(--cc-sub)}
 .wire39{fill:none;stroke:var(--cc-line);stroke-width:1.4}
 .radar39 .side0{color:#12aa82}
 .radar39 .side1{color:#ef8637}
