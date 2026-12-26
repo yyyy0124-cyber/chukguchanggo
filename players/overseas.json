@@ -213,6 +213,16 @@
             "type": "league",
             "url": "https://news.coupang.com/archives/51789/?print=pdf#page=1"
           }
+        },
+        {
+          "kickoff": "2027-01-06T05:00:00+09:00",
+          "opponent": "라요 마하다혼다",
+          "venue": "원정",
+          "competition": "코파 델 레이 16강",
+          "source": "https://rfef.es/es/noticias/la-copa-del-rey-mapfre-pone-fecha-y-hora-sus-octavos-de-final",
+          "checked": "2026-12-27",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
@@ -517,6 +527,16 @@
           "checked": "2026-12-14",
           "lineup": null,
           "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-06T05:15:00+09:00",
+          "opponent": "벤피카",
+          "venue": "중립",
+          "competition": "포르투갈 리그컵 준결승",
+          "source": "https://www.ligaportugal.pt/news/29025/horarios-da-final-four-da-20.a-edicao-da-allianz-cup",
+          "checked": "2026-12-27",
+          "lineup": null,
+          "broadcast": null
         }
       ],
       "form": {
@@ -571,6 +591,12 @@
       },
       "news": [
         {
+          "date": "2026-12-27",
+          "title": "양민혁, OH 뢰번 원정 선발·교체 명단에서 제외",
+          "source": "벨기에 프로리그",
+          "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737"
+        },
+        {
           "date": "2026-12-21",
           "title": "양민혁은 명단 제외, 베스테를로는 헨트에 3–2 승리",
           "source": "벨기에 프로리그",
@@ -593,12 +619,6 @@
           "title": "양민혁, 코 물혹 재수술 위해 귀국…회복 뒤 베스테를로 복귀 준비",
           "source": "인터풋볼",
           "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=700470"
-        },
-        {
-          "date": "2026-10-12",
-          "title": "아시안게임을 마치고 돌아온 양민혁, 벨기에 리그 첫 득점",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261012006700007"
         }
       ],
       "fixtures": [
@@ -607,8 +627,21 @@
           "opponent": "OH 뢰번",
           "venue": "원정",
           "competition": "벨기에 프로리그",
-          "source": "https://ohleuven.com/banqup-academy-2/tickets/",
-          "checked": "2026-12-17",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737",
+          "checked": "2026-12-27",
+          "lineup": {
+            "status": "명단 제외",
+            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737"
+          },
+          "broadcast": null
+        },
+        {
+          "kickoff": "2027-01-17T04:45:00+09:00",
+          "opponent": "코르트레이크",
+          "venue": "홈",
+          "competition": "벨기에 프로리그",
+          "source": "https://www.proleague.be/teams/kvc-westerlo-15/fixtures-results",
+          "checked": "2026-12-27",
           "lineup": null,
           "broadcast": null
         }
@@ -830,11 +863,11 @@
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/players/1386482/bae-jun-ho"
+          "https://www.fotmob.com/ko/players/1386482/bae-jun-ho"
         ],
         [
-          "FotMob 번리전",
-          "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"
+          "풋몹 렉섬전",
+          "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027"
         ]
       ],
       "latest": {
@@ -848,12 +881,18 @@
           "date": "2026-12-27",
           "opponent": "렉섬",
           "source": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027",
-          "summary": "",
+          "summary": "렉섬의 에코미에는 전반 36분 브로드헤드의 선제골을 돕고 6분 뒤 직접 추가골을 넣었다. 스토크는 후반 14분 만후프가 한 골을 만회했고, 교체 명단에 든 배준호는 출전하지 않았다.",
           "rating": null,
           "fotmob": null
         }
       },
       "news": [
+        {
+          "date": "2026-12-27",
+          "title": "배준호는 벤치에서 대기했고 스토크는 렉섬에 1–2 패배",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027"
+        },
         {
           "date": "2026-12-23",
           "title": "배준호, 올 시즌 리그 첫 공격포인트 도전…스토크는 선두와 승점 3점 차",
@@ -880,20 +919,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T00:00:00+09:00",
-          "opponent": "렉섬",
-          "venue": "홈",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.wrexhamafc.co.uk/news/2026/november/27/stoke-city-vs-wrexham-afc-ticket---travel-information/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
         {
           "kickoff": "2026-12-30T04:45:00+09:00",
           "opponent": "브리스틀 시티",
@@ -924,7 +949,7 @@
         }
       ],
       "form": {
-        "source": "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho",
+        "source": "https://www.fotmob.com/ko/players/1386482/bae-jun-ho",
         "games": [
           {"date":"2026-12-27","opponent":"렉섬","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5837027","source":"https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027"},
           {"date":"2026-12-20","opponent":"번리","competition":"EFL 챔피언십","score":"3–3","status":"선발","minutes":63,"goals":0,"assists":0,"rating":7.9,"key":"5837008","source":"https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"},
@@ -950,11 +975,11 @@
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/players/1232253/lee-han-beom"
+          "https://www.fotmob.com/ko/players/1232253/lee-han-beom"
         ],
         [
-          "벨기에 프로리그 위니옹전",
-          "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-15-royale-union-saint-gilloise-vs-club-brugge-729"
+          "벨기에 프로리그 스포르팅 샤를루아전",
+          "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732"
         ]
       ],
       "latest": {
@@ -963,12 +988,12 @@
         "score": "2–2",
         "competition": "벨기에 프로리그",
         "status": "선발 90분",
-        "source": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846",
+        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732",
         "review": {
           "date": "2026-12-26",
           "opponent": "스포르팅 샤를루아",
-          "source": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846",
-          "summary": "",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732",
+          "summary": "이한범은 중앙 수비수로 선발 출전해 끝까지 뛰었다. 클럽 브뤼헤는 트레솔디의 페널티킥과 세이스의 골로 2–0까지 앞섰지만, 후반에 두 골을 내주며 비겼다.",
           "rating": 6.0,
           "fotmob": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"
         }
@@ -976,15 +1001,9 @@
       "news": [
         {
           "date": "2026-12-26",
-          "title": "이한범, 위니옹전에 이어 샤를루아전도 클럽 브뤼헤 선발 명단에 포함",
+          "title": "이한범, 샤를루아전 풀타임…브뤼헤는 두 골 차 리드 놓쳐",
           "source": "벨기에 프로리그",
           "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732"
-        },
-        {
-          "date": "2026-12-25",
-          "title": "이한범, 클럽 브뤼헤의 샤를루아전 소집 명단 21명에 포함",
-          "source": "풋발프리뫼르",
-          "url": "https://www.voetbalprimeur.be/nieuws/2174070/leko-maakt-club-brugge-selectie-bekend-zonder-diakhon.html"
         },
         {
           "date": "2026-12-22",
@@ -1007,21 +1026,18 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-26T21:30:00+09:00",
-          "opponent": "스포르팅 샤를루아",
-          "venue": "홈",
+          "kickoff": "2027-01-16T04:45:00+09:00",
+          "opponent": "베베런",
+          "venue": "원정",
           "competition": "벨기에 프로리그",
-          "source": "https://www.sporting-charleroi.be/live-match-edition/?match=25177908",
-          "checked": "2026-12-26",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732"
-          },
+          "source": "https://www.skbeveren.be/matches/sk-beveren-club-brugge-md17",
+          "checked": "2026-12-27",
+          "lineup": null,
           "broadcast": null
         }
       ],
       "form": {
-        "source": "https://www.fotmob.com/players/1232253/lee-han-beom",
+        "source": "https://www.fotmob.com/ko/players/1232253/lee-han-beom",
         "games": [
           {"date":"2026-12-26","opponent":"스포르팅 샤를루아","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.0,"key":"5811846","source":"https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"},
           {"date":"2026-12-21","opponent":"위니옹 생질루아즈","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.0,"key":"5811841","source":"https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"},
@@ -1047,11 +1063,11 @@
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/players/1107283/eom-ji-sung"
+          "https://www.fotmob.com/ko/players/1107283/eom-ji-sung"
         ],
         [
-          "FotMob 프레스턴 노스 엔드전",
-          "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"
+          "스완지 시티 울버햄프턴전",
+          "https://www.swanseacity.com/fixture/view/58999"
         ]
       ],
       "latest": {
@@ -1060,17 +1076,23 @@
         "score": "2–2",
         "competition": "EFL 챔피언십",
         "status": "선발 90분 · 1도움",
-        "source": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029",
+        "source": "https://www.swanseacity.com/fixture/view/58999",
         "review": {
           "date": "2026-12-27",
           "opponent": "울버햄프턴",
-          "source": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029",
-          "summary": "",
+          "source": "https://www.swanseacity.com/fixture/view/58999",
+          "summary": "후반 27분 엄지성이 올린 코너킥을 로스 스튜어트가 헤더로 연결해 1–1을 만들었다. 스완지는 다시 한 골을 내줬지만 후반 추가시간 오포쿠가 동점골을 넣었다.",
           "rating": 8.1,
           "fotmob": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029"
         }
       },
       "news": [
+        {
+          "date": "2026-12-27",
+          "title": "엄지성, 코너킥으로 리그 5호 도움…스완지는 울버햄프턴과 2–2 무승부",
+          "source": "스완지 시티",
+          "url": "https://www.swanseacity.com/fixture/view/58999"
+        },
         {
           "date": "2026-12-26",
           "title": "울버햄프턴 원정 앞둔 엄지성, 크로스가 올라오기 전 움직임에 주목",
@@ -1094,29 +1116,9 @@
           "title": "엄지성, KFA 올해의 남자 선수 투표에서 25점으로 이강인에 이어 2위",
           "source": "스포츠조선",
           "url": "https://www.sportschosun.com/football/2026-12-22/202612220100129490009710"
-        },
-        {
-          "date": "2026-12-22",
-          "title": "엄지성, 울버햄프턴 원정으로 3연전 시작…새해 첫 경기서 찰턴과 재대결",
-          "source": "스포츠경향",
-          "url": "https://sports.khan.co.kr/article/202612221513013"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T00:00:00+09:00",
-          "opponent": "울버햄프턴",
-          "venue": "원정",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.wolves.co.uk/tickets-hospitality/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
         {
           "kickoff": "2026-12-30T04:45:00+09:00",
           "opponent": "퀸즈 파크 레인저스",
@@ -1198,6 +1200,12 @@
       },
       "news": [
         {
+          "date": "2026-12-27",
+          "title": "김민수, 킬마녹 원정서 나데리·가사마와 선발 공격진에 포함",
+          "source": "레인저스",
+          "url": "https://www.rangers.co.uk/news/team-news-derek-mcinnes-names-side-face-kilmarnock"
+        },
+        {
           "date": "2026-12-26",
           "title": "김민수의 킬마녹전 선택지, 오른쪽 돌파와 왼쪽으로 내주는 패스",
           "source": "축구창고",
@@ -1220,12 +1228,6 @@
           "title": "매킨니스 감독, 김민수의 성실함 높이 평가…과도한 기대는 경계",
           "source": "스포츠조선",
           "url": "https://www.sportschosun.com/football/2026-12-24/202612240100139360010386"
-        },
-        {
-          "date": "2026-12-23",
-          "title": "레인저스 출신 데릭 퍼거슨, 김민수의 활동량과 공수 가담 호평",
-          "source": "엑스포츠뉴스",
-          "url": "https://www.xportsnews.com/article/2231470"
         }
       ],
       "fixtures": [
@@ -1235,8 +1237,11 @@
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
-          "checked": "2026-12-22",
-          "lineup": null,
+          "checked": "2026-12-27",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.rangers.co.uk/news/team-news-derek-mcinnes-names-side-face-kilmarnock"
+          },
           "broadcast": {
             "name": "SPOTV Prime · SPOTV NOW",
             "type": "official",
@@ -1263,12 +1268,12 @@
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
-          "checked": "2026-12-24",
+          "checked": "2026-12-27",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
-            "type": "league",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+            "type": "official",
+            "url": "https://www.spotvnow.co.kr/football/"
           }
         }
       ],
@@ -1290,20 +1295,20 @@
       "league": "스코틀랜드 프리미어십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 10,
+      "starts": 11,
       "subs": 1,
       "goals": 2,
       "assists": 2,
-      "minutes": 811,
+      "minutes": 901,
       "checked": "2026-12-27",
       "sources": [
         [
           "FotMob 리그 기록",
-          "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang"
+          "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang"
         ],
         [
-          "셀틱 애버딘전 공식 기록",
-          "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/"
+          "셀틱 마더웰전",
+          "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/"
         ]
       ],
       "latest": {
@@ -1312,17 +1317,23 @@
         "score": "1–1",
         "competition": "스코틀랜드 프리미어십",
         "status": "선발 90분",
-        "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012",
+        "source": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/",
         "review": {
           "date": "2026-12-27",
           "opponent": "마더웰",
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012",
-          "summary": "",
+          "source": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/",
+          "summary": "양현준은 후반 12분 조타의 크로스를 골문 안으로 밀어 넣었지만 비디오 판독 끝에 오프사이드가 선언됐다. 셀틱은 후반 40분 선제골을 내준 뒤 추가시간 4분 도너번의 동점골로 비겼다.",
           "rating": 7.6,
-          "fotmob": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012"
+          "fotmob": "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang"
         }
       },
       "news": [
+        {
+          "date": "2026-12-27",
+          "title": "양현준, 마더웰전 풀타임…후반 12분 골은 오프사이드로 취소",
+          "source": "셀틱",
+          "url": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/"
+        },
         {
           "date": "2026-12-24",
           "title": "셀틱 오닐 감독, 하산과 포지션이 겹치는 양현준의 활약 호평",
@@ -1346,29 +1357,9 @@
           "title": "9월 애버딘전에서 시즌 첫 골 넣은 양현준, 20일 원정에서 다시 맞대결",
           "source": "아시아뉴스통신",
           "url": "https://www.m.anewsa.com/article_sub3.php?number=3229411"
-        },
-        {
-          "date": "2026-12-11",
-          "title": "양현준이 돌아본 오모니아전 동점골, 티어니의 크로스에 맞춘 침투",
-          "source": "셀틱",
-          "url": "https://www.celticfc.com/news/2026/december/10/hyunjun-yang--we-are-very-together-as-a-squad/"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T00:00:00+09:00",
-          "opponent": "마더웰",
-          "venue": "홈",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://www.motherwellfc.co.uk/2026/12/21/celtic-boxing-day-football/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
         {
           "kickoff": "2026-12-31T04:45:00+09:00",
           "opponent": "던디 유나이티드",
@@ -1389,17 +1380,17 @@
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
           "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
-          "checked": "2026-12-24",
+          "checked": "2026-12-27",
           "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
-            "type": "league",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
+            "type": "official",
+            "url": "https://www.spotvnow.co.kr/football/"
           }
         }
       ],
       "form": {
-        "source": "https://www.fotmob.com/en-GB/players/1232560/hyun-jun-yang",
+        "source": "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang",
         "games": [
           {"date":"2026-12-27","opponent":"마더웰","competition":"스코틀랜드 프리미어십","score":"1–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6,"key":"5794012","source":"https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012"},
           {"date":"2026-12-20","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":84,"goals":0,"assists":1,"rating":7.8,"key":"5794006","source":"https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"},
@@ -1417,10 +1408,10 @@
       "season": "2026/27",
       "pos": "MF",
       "starts": 5,
-      "subs": 8,
+      "subs": 9,
       "goals": 1,
       "assists": 0,
-      "minutes": 507,
+      "minutes": 540,
       "checked": "2026-12-27",
       "sources": [
         [
@@ -1428,8 +1419,8 @@
           "https://www.fotmob.com/players/848102/paik-seung-ho"
         ],
         [
-          "FotMob 웨스트햄 유나이티드전",
-          "https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"
+          "버밍엄 시티 블랙번 로버스전",
+          "https://www.bcfc.com/pages/en/media-article/blues-return-to-winning-ways-with-victory-over-blackburn"
         ]
       ],
       "latest": {
@@ -1438,17 +1429,23 @@
         "score": "2–0",
         "competition": "EFL 챔피언십",
         "status": "교체 출전 33분",
-        "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-birmingham-city/2h8ls3#5837018",
+        "source": "https://www.bcfc.com/pages/en/media-article/blues-return-to-winning-ways-with-victory-over-blackburn",
         "review": {
           "date": "2026-12-27",
           "opponent": "블랙번 로버스",
-          "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-birmingham-city/2h8ls3#5837018",
-          "summary": "",
+          "source": "https://www.bcfc.com/pages/en/media-article/blues-return-to-winning-ways-with-victory-over-blackburn",
+          "summary": "비센테의 선제골로 버밍엄이 1–0으로 앞선 후반 12분 백승호가 솔리스를 대신해 중원에 투입됐다. 후반 39분 바스케스의 패스를 받은 그레이가 한 골을 더 넣었다.",
           "rating": 7.0,
           "fotmob": "https://www.fotmob.com/matches/blackburn-rovers-vs-birmingham-city/2h8ls3#5837018"
         }
       },
       "news": [
+        {
+          "date": "2026-12-27",
+          "title": "백승호, 블랙번 원정서 교체로 33분 소화…버밍엄 2–0 승리",
+          "source": "버밍엄 시티",
+          "url": "https://www.bcfc.com/pages/en/media-article/blues-return-to-winning-ways-with-victory-over-blackburn"
+        },
         {
           "date": "2026-12-23",
           "title": "백승호, 부상 복귀 후 최근 두 경기 모두 후반 막판 교체 출전",
@@ -1475,20 +1472,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T00:00:00+09:00",
-          "opponent": "블랙번 로버스",
-          "venue": "원정",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.rovers.co.uk/news/2026/december/08/ticket-news--rovers-v-birmingham-city/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          }
-        },
         {
           "kickoff": "2026-12-30T05:00:00+09:00",
           "opponent": "카디프 시티",
