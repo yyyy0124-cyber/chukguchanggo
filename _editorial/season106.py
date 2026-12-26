@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,re
 from datetime import date
-from update_leagues import TODAY,stamp,compact
+from update_leagues import TODAY,stamp,compact,retired_cup,retired_fixture
 from records99 import CLUBS,final
 
 # Previously verified European and North American clubs of the current registry.
@@ -30,7 +30,7 @@ LABELS={'MLS':'MLS','Premier League':'프리미어리그','LaLiga':'라리가','
  'Premier League 2':'프리미어리그 2','K League 1':'K리그1','Cup':'컵대회','Major League Soccer':'MLS',
  'Taca de Portugal':'포르투갈컵','EFL Trophy':'EFL 트로피','LaLiga2':'스페인 2부','Ligue 1':'리그 1',
  'K League 2':'K리그2','Eredivisie':'에레디비시','AFC Champions League Elite':'아시아 챔피언스리그 엘리트',
- 'AFC Champions League Two':'아시아 챔피언스리그 2','Coupe de France':'프랑스컵'}
+ 'AFC Champions League Two':'아시아 챔피언스리그 2'}
 ROLES={'선발':'선발','교체 출전':'교체','교체':'교체','출전':'출전','명단 제외':'명단 제외','벤치 미출전':'벤치','벤치':'벤치'}
 
 def read(path):
@@ -87,7 +87,7 @@ def collect(data,team,prior,today=TODAY):
     added=0
     for g in data.get('recentMatches') or []:
         tid=str(g.get('teamId'))
-        if tid not in allowed or 'friendl' in g['leagueName'].lower():continue
+        if retired_fixture(g) or tid not in allowed or 'friendl' in g['leagueName'].lower():continue
         t=stamp(g['matchDate']['utcTime'])
         if t[:10]>=today:continue  # The match centre verifies same-day games.
         status=('교체' if g.get('subbedIn') else '선발') if g.get('playedInMatch') else ('벤치' if g.get('onBench') else '')
@@ -103,7 +103,7 @@ def collect(data,team,prior,today=TODAY):
     return obj
 
 def put(obj,mid,t,season,tid,oid,opponent,league,home,h,a,status,minutes,goals,assists,rating):
-    if (not mid.isdigit() or not oid.isdigit() or tid==oid or not opponent or not league or
+    if (retired_cup(league) or not mid.isdigit() or not oid.isdigit() or tid==oid or not opponent or not league or
         not re.fullmatch(r'20\d\d-\d\d-\d\dT\d\d:\d\d',t) or
         not isinstance(home,bool) or count(h,99) is None or count(a,99) is None or
         status not in ROLES or 'friendl' in league.lower() or '친선' in league):return

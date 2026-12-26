@@ -5,13 +5,15 @@ import json
 from pathlib import Path
 import re
 from cup_reports import outcome
-from update_leagues import KST, MAP, CUP_NAMES, compact, page, stamp
+from update_leagues import KST, MAP, CUP_NAMES, compact, page, retired_cup, stamp
 
-CUPS = (132, 133, 138, 209, 141, 134, 9551)
+CUPS = (132, 133, 138, 209, 141, 9551)
 OUT = Path('teams/data41/domestic.json')
 
 
 def parse(key, data, names, previous):
+    if retired_cup(key):
+        raise ValueError('Unsupported cup')
     details = data['details']
     season = str(details['selectedSeason'])
     if str(details['id']) != key or not re.fullmatch(r'20\d\d(/20\d\d)?', season):
@@ -76,6 +78,10 @@ def run(fetch=page):
     clubs = json.JSONDecoder().raw_decode(raw)[0]
     names = {**CUP_NAMES, **{i:clubs[k]['name'] for i,k in MAP.items() if k in clubs}}
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    # Drop retired competitions even when the other feeds are already current.
+    retired = [key for key in old if retired_cup(key)]
+    for key in retired:
+        del old[key]
     def collect(key):
         data = fetch('/leagues/'+key+'/overview','l'+key)
         return parse(key, data, names, old.get(key,{}))
@@ -88,7 +94,7 @@ def run(fetch=page):
                 print('Cup',key,fresh['season'],len(fresh['games']))
             except Exception as exc:
                 print('::warning::Cup retained',key,str(exc)[:100])
-    if jobs and old:
+    if retired or (jobs and old):
         OUT.parent.mkdir(exist_ok=True, parents=True)
         OUT.write_text(compact(old)+'\n')
 

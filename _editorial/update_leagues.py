@@ -11,6 +11,13 @@ ROOT=Path('pulse')
 ROOT.mkdir(exist_ok=True)
 CODES={'eng.1':47,'esp.1':87,'ger.1':54,'ita.1':55,'fra.1':53,'kor.1':9080,'kor.2':9116}
 MAP={"9825":"arsenal","8669":"coventry","8667":"hull-city","10260":"man-utd","8668":"everton","9826":"crystal-palace","9902":"ipswich","8472":"sunderland","10203":"nottingham-forest","8463":"leeds","9937":"brentford","8586":"tottenham","10204":"brighton","10252":"aston-villa","8456":"man-city","8678":"bournemouth","10261":"newcastle","8650":"liverpool","9879":"fulham","8455":"chelsea","9866":"alaves","8305":"getafe","8302":"sevilla","8370":"rayo-vallecano","8696":"racing-santander","10205":"villarreal","8558":"espanyol","8581":"levante","9783":"deportivo","10268":"elche","9906":"atletico","9864":"malaga","8603":"real-betis","8560":"real-sociedad","8315":"athletic-club","10267":"valencia","9910":"celta-vigo","8633":"real-madrid","8634":"barcelona","8371":"osasuna","9823":"bayern-munich","10269":"stuttgart","8722":"koln","8226":"hoffenheim","8232":"elversberg","8178":"leverkusen","9905":"mainz-05","8460":"paderborn","178475":"leipzig","9788":"gladbach","8149":"union-berlin","9810":"frankfurt","9789":"dortmund","9790":"hamburg","8358":"freiburg","8697":"werder-bremen","8406":"augsburg","10189":"schalke-04","8636":"inter","6504":"monza","8600":"udinese","10171":"como","10233":"genoa","9875":"napoli","10167":"parma","8529":"cagliari","9891":"frosinone","9885":"juventus","7881":"venezia","9888":"lecce","8524":"atalanta","7943":"sassuolo","9804":"torino","8564":"ac-milan","9857":"bologna","8543":"lazio","8686":"roma","8535":"fiorentina","8592":"marseille","9848":"strasbourg","8588":"lens","8583":"auxerre","8682":"le-mans","8521":"brest","9831":"nice","8689":"lorient","9941":"toulouse","9748":"lyon","10242":"troyes","6379":"paris-fc","8121":"angers","8639":"lille","9746":"le-havre","9829":"monaco","9851":"rennes","9847":"psg","133895":"incheon","92630":"fc-seoul","133896":"ulsan","164734":"gangwon","133901":"gimcheon","109373":"pohang","46038":"jeonbuk","429441":"bucheon","133898":"jeju","245905":"gwangju","133900":"daejeon","429440":"anyang","187953":"gimhae","821875":"ansan","88517":"suwon-samsung","616212":"seoul-eland","833651":"cheongju","187951":"suwon-fc","133897":"daegu","739800":"hwaseong","1897657":"yongin","187960":"cheonan","133899":"gyeongnam","109377":"jeonnam","429442":"asan","739803":"paju","6092":"busan","6614":"seongnam","833649":"gimpo"}
+def retired_cup(value):
+ # Only pass competition identifiers or labels here, never club or player IDs.
+ return ''.join(str(value).casefold().split()) in {'134','x134','fra.coupe','fra.cup','coupedefrance','프랑스컵','쿠프드프랑스'}
+
+def retired_fixture(match):
+ return any(retired_cup(match.get(k)) for k in ('leagueId','parentLeagueId','leagueName','competitionId','competition'))
+
 def compact(obj):return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
 def page(url,key,*,deadline=None):
  cache=Path(os.getenv('CC_FIXTURES','__not_cached__'))/key
@@ -155,6 +162,7 @@ def player(row):
  if not stats and row['season']:raise ValueError('missing player season')
  last=[]
  for m in d.get('recentMatches',[]):
+  if retired_fixture(m):continue
   if not m.get('playedInMatch') or m['teamId']!=tm['teamId']:continue
   score=[m['homeScore'],m['awayScore']]
   last.append([stamp(m['matchDate']['utcTime'])[:10],m['opponentTeamName'],score if m['isHomeTeam'] else score[::-1],m['minutesPlayed'],m['goals'],m['assists'],m['id']])
@@ -166,7 +174,7 @@ def player(row):
  pos='GK' if 'keeper' in loc else 'DF' if 'back' in loc or 'defend' in loc else 'MF' if 'midfield' in loc else 'FW' if loc in ['striker','forward','right winger','left winger'] else '–'
  profile=dict(team=tm['teamId'],pos=pos,height=info.get('Height',{}).get('numberValue'),no=info.get('Shirt',{}).get('numberValue'),foot=info.get('Preferred foot',{}).get('key'),starts=stats.get('Started'),shut=stats.get('Clean sheets'),conceded=stats.get('Goals conceded'))
  nxt=d.get('nextMatch') or {};st=nxt.get('status') or {}
- if st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled','matchDateTbd','matchTimeTbd']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
+ if not retired_fixture(nxt) and st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled','matchDateTbd','matchTimeTbd']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
   profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
  if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))
@@ -174,6 +182,7 @@ def player(row):
 def recent_form(d,team,limit=5):
  games=[]
  for m in d.get('recentMatches',[]):
+  if retired_fixture(m):continue
   if m['teamId']!=team or 'friendl' in m['leagueName'].lower():continue
   if not str(m['id']).isdigit() or any(type(m.get(k))!=int for k in ('homeScore','awayScore','minutesPlayed')):continue
   scores=[m['homeScore'],m['awayScore']]

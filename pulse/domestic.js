@@ -21,7 +21,7 @@
  root.querySelector('[href="/live/?cup=all"]').setAttribute('aria-current','page')
  const heading=root.querySelector('h1')
  heading.textContent='컵대회 일정·결과'
- root.querySelector('#day39').textContent='유럽 5대 리그 · 코리아컵'
+ root.querySelector('#day39').textContent='잉글랜드 · 스페인 · 독일 · 이탈리아 · 한국'
  root.querySelector('.info39')?.remove()
  root.querySelector('.guide46')?.remove()
  if(!book){
@@ -30,6 +30,12 @@
   return
  }
  const {titles,ids}=book
+ // Old competition links return to the current cup fixtures.
+ if(params.get('cup')!=='all'&&!ids.includes(params.get('cup'))){
+  params.set('cup','all')
+  params.delete('match')
+  history.replaceState(history.state,'',location.pathname+'?'+params+location.hash)
+ }
  const controls=el('div',null,'tools39'),select=el('select'),search=el('input')
  select.setAttribute('aria-label','컵대회 선택')
  select.add(new Option('전체 컵대회','all'))

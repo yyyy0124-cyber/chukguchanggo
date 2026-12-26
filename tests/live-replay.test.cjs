@@ -57,36 +57,36 @@ test('Dec 18: compare live feeds per match, keep the equalizer and protect HT tr
  assert.equal(status(row('06:25','HT',[0,0])),'하프타임')
  assert.match(status(row('06:25','45+3′',[0,0])),/45\+3/)
  assert.equal(status(api.records()[6112407]),'경기 시간 재확인 중')
- raw=pages={...raw,6839081:{...row('05:46','47′',[1,0]),clockDelayed:true}}
+ raw=pages={...raw,8100011:{...row('05:46','47′',[1,0]),clockDelayed:true}}
  await api.refresh()
- assert.equal(api.records()[6839081].clock,'47′')
- raw=pages={...raw,6839081:{...row('06:26','HT',[1,0]),firstHalfEndMinute:47}}
+ assert.equal(api.records()[8100011].clock,'47′')
+ raw=pages={...raw,8100011:{...row('06:26','HT',[1,0]),firstHalfEndMinute:47}}
  await api.refresh()
- assert.equal(status(api.records()[6839081]),'하프타임')
+ assert.equal(status(api.records()[8100011]),'하프타임')
 })
 
-test('Nice vs Toulouse: compare Pages when pre-match raw data misses the latest XI',async()=>{
+test('Cup kickoff: compare Pages when pre-match raw data misses the latest XI',async()=>{
  const noop=()=>{}
- const row={t:'2026-12-19T02:00',a:'9831',b:'9941',c:'x134',names:['Nice','Toulouse'],
+ const row={t:'2026-12-19T02:00',a:'1',b:'2',c:'x133',names:['Home','Away'],
   state:'pre',events:[],stats:[],out:[],kr:[],score:[],clock:'',checked:'2026-12-19T01:51+09:00'}
  const side=n=>['4-4-2',Array.from({length:11},(_,i)=>[String(i+1),n+i])]
  const fresh={...row,checked:'2026-12-19T01:56+09:00',l:[side('A'),side('B')]}
  const box={window:{addEventListener:noop},document:{querySelector:()=>null,querySelectorAll:()=>[],
   addEventListener:noop,dispatchEvent:noop,getElementById:()=>null},setInterval:noop,Event,AbortSignal,
   Date:class extends Date{static now(){return Date.parse('2026-12-19T01:58:34+09:00')}},
-  fetch:async url=>({ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839081:url.startsWith('/')?fresh:row})})}
+  fetch:async url=>({ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},8100011:url.startsWith('/')?fresh:row})})}
  for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
  await box.window.ccLineups.ready
- assert.equal(box.window.ccLineups.records()[6839081].l?.length,2)
+ assert.equal(box.window.ccLineups.records()[8100011].l?.length,2)
 })
 
-test('Reims: compare main after two delayed minutes even if Pages is not five minutes old',async()=>{
+test('Live cup game: compare main after two delayed minutes even if Pages is not five minutes old',async()=>{
  const noop=()=>{}, at=hm=>'2026-12-19T'+hm+':00+09:00'
- const row={t:'2026-12-19T02:00',a:'1',b:'2',c:'x134',names:['Reims','Rouen'],
+ const row={t:'2026-12-19T02:00',a:'1',b:'2',c:'x133',names:['Home','Away'],
   state:'in',events:[],stats:[],out:[],kr:[],score:[0,0],clock:'4′',checked:at('02:04')}
  const store=new Map(), storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}
  let visits=0, now='02:07'
- const box={window:{addEventListener:noop,ccPulse:{games:{6839099:[row.t,row.a,row.b,[],row.c]}}},
+ const box={window:{addEventListener:noop,ccPulse:{games:{8100012:[row.t,row.a,row.b,[],row.c]}}},
   document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,
   getElementById:()=>null},setInterval:noop,Event,AbortSignal,sessionStorage:storage,localStorage:storage,
   Date:class extends Date{static now(){return Date.parse(at(now))}},
@@ -94,27 +94,27 @@ test('Reims: compare main after two delayed minutes even if Pages is not five mi
    const api=url.startsWith('https://api.github.com/')
    if(api)visits++
    const match=api?{...row,clock:'7′',score:[0,1],checked:at('02:06')}:row
-   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839099:match})}
+   return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},8100012:match})}
   }}
  for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
  const api=box.window.ccLineups
  await api.ready
- assert.equal(api.records()[6839099].score.join('-'),'0-1')
+ assert.equal(api.records()[8100012].score.join('-'),'0-1')
  now='02:08'
  await api.refresh()
  assert.equal(visits,1)
- assert.equal(api.records()[6839099].score.join('-'),'0-1')
+ assert.equal(api.records()[8100012].score.join('-'),'0-1')
 })
 
-test('Nice: share the newer mirror with existing and newly opened tabs during cooldown',async()=>{
+test('Cup match: share the newer mirror with existing and newly opened tabs during cooldown',async()=>{
  const noop=()=>{},at=hm=>'2026-12-19T'+hm+':00+09:00'
- const row={t:'2026-12-19T02:00',a:'9831',b:'9941',c:'x134',names:['Nice','Toulouse'],
+ const row={t:'2026-12-19T02:00',a:'1',b:'2',c:'x133',names:['Home','Away'],
   state:'in',events:[],stats:[],out:[],kr:[],score:[1,0],clock:'HT',checked:at('03:01')}
  const latest={...row,clock:'47′',period:2,checked:at('03:04')}
  const store=new Map(),listeners=[]
  let now='03:02',visits=0
  async function openTab(){
-  const box={window:{ccPulse:{games:{6839081:[row.t,row.a,row.b,[],row.c]}},
+  const box={window:{ccPulse:{games:{8100011:[row.t,row.a,row.b,[],row.c]}},
     addEventListener:(key,f)=>{if(key==='storage')listeners.push(f)}},
    document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,dispatchEvent:noop,
     getElementById:()=>null},setInterval:noop,Event,AbortSignal,
@@ -125,11 +125,11 @@ test('Nice: share the newer mirror with existing and newly opened tabs during co
    fetch:async url=>{
     const api=url.startsWith('https://api.github.com/')
     if(api)visits++
-    return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},6839081:api?latest:row})}
+    return {ok:true,headers:{has:()=>false},json:async()=>({_meta:{form:{}},8100011:api?latest:row})}
    }}
   for(const name of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+name+'.js','utf8'),box)
   await box.window.ccLineups.ready
-  return ()=>box.window.ccLineups.records()[6839081].clock
+  return ()=>box.window.ccLineups.records()[8100011].clock
  }
  const home=await openTab()
  assert.equal(home(),'HT')

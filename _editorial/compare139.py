@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import time
-from update_leagues import compact, page, stamp, TODAY
+from update_leagues import compact, page, stamp, TODAY, retired_fixture
 
 POOL=Path('players/atlas/pool.json')
 DEST=Path('records/international139.json')
@@ -22,7 +22,7 @@ def build(p,data):
         number=float(value or 0)
         return number if 0<number<=10 else None
     for m in data['recentMatches']:
-        if m['teamId']!=team:continue
+        if m['teamId']!=team or retired_fixture(m):continue
         mid=m['id']
         if type(mid)!=int or mid in seen:raise ValueError('match identity')
         seen.add(mid)

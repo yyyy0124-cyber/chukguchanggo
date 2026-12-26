@@ -108,13 +108,14 @@ class MatchTests(unittest.TestCase):
     def test_cup_schedule_and_event_recovery(self):
         import matchday as m, match_window as w
         t='2030-05-02T02:00'
-        rows=[[t,'1','2','',key,'1','/matches/nice-vs-toulouse/abc#'+key] for key in ['40','41','42']]
-        rows[-1][-1]='/matches/nice-vs-toulouse/abc#400'
-        book={'134':dict(teams={'1':['Nice'],'2':['Toulouse']},games=rows,interruptions={'41':['cancelled']})}
-        games=dict(m.domestic_fixtures(book,{'Nice':'니스'}))
+        rows=[[t,'1','2','',key,'1','/matches/arsenal-vs-chelsea/abc#'+key] for key in ['40','41','42']]
+        rows[-1][-1]='/matches/arsenal-vs-chelsea/abc#400'
+        book={'132':dict(teams={'1':['Arsenal'],'2':['Chelsea']},games=rows,interruptions={'41':['cancelled']}),
+              '134':dict(teams={'1':['Nice'],'2':['Toulouse']},games=[[t,'1','2','','43','1','/matches/nice-vs-toulouse/abc#43']])}
+        games=dict(m.domestic_fixtures(book,{'Arsenal':'아스널'}))
         self.assertEqual(list(games),['40'])
-        self.assertEqual(games['40'][3],'x134')
-        self.assertEqual(games['40'][6][0],'니스')
+        self.assertEqual(games['40'][3],'x132')
+        self.assertEqual(games['40'][6][0],'아스널')
         self.assertEqual(w.check(m.moment('2030-05-02T00:00'),games,{},'backup'),'collect')
         self.assertEqual(w.check(m.moment('2030-05-01T23:59'),games,{},'backup'),'closed')
         at='2030-05-02T02:30+09:00'
@@ -124,6 +125,47 @@ class MatchTests(unittest.TestCase):
         self.assertEqual([x[1] for x in log],['재시도 성공','시계 복구','득점','교체','퇴장'])
         self.assertEqual(log[-1][-1],4)
         self.assertEqual(m.changes(dict(new,observations=log),new,at),log)
+
+    def test_retired_fixture_discovery_and_backup(self):
+        import matchday as m
+        from unittest.mock import patch
+        person=['A','134','Club','a']
+        now=m.moment('2030-01-10T02:00')
+        utc='2030-01-09T17:00:00Z'
+        fixture=dict(venue='홈',kickoff='2030-01-10T02:00:00+09:00',competition='프랑스컵')
+        with patch.object(m,'read',return_value=dict(players=[dict(id='a',fixtures=[fixture])])):
+            self.assertFalse(m.pending_fixtures(now,{}, {'9':person},backup=True))
+        event=dict(id=33,home=dict(id=134,name='Club'),away=dict(id=2,name='B'),pageUrl='/matches/a#33',
+                   status=dict(utcTime=utc),tournament=dict(name='Coupe de France',leagueId=134))
+        self.assertIsNone(m.club_match('134',dict(fixture,competition=''),[event]))
+        profile=dict(id=9,primaryTeam=dict(teamId=134),recentMatches=[dict(leagueId=134)],
+                     nextMatch=dict(matchId=33,homeId=134,awayId=2,homeName='Club',awayName='B',leagueId=134,
+                                    leagueName='Coupe de France',matchUrl=event['pageUrl'],status=event['status']))
+        self.assertEqual(m.discover('9',person,now,profile),({},{}))
+        profile['nextMatch'].update(leagueId=53,leagueName='Ligue 1')
+        self.assertEqual(m.discover('9',person,now,profile)[0]['33'][3],'x53')
+
+    def test_retired_live_cache_not_reactivated(self):
+        import matchday as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        cup=['2030-01-10T02:00','134','2','x134','/matches/cup#11',[],['A','B'],'Coupe de France']
+        ligue=[*cup[:3],'x53','/matches/league#12',[],['A','B'],'Ligue 1']
+        meta=dict(extra={'11':cup,'12':ligue},clubGames={'11':cup},retry={'11':'2030-01-10T01:56+09:00'},
+                  form={'9':dict(rows={'11':['2030-01-10',90,0,0],'12':['2030-01-10',90,1,0]})})
+        row=dict(t=cup[0],a='134',b='2',c='x134',kr=[],state='post')
+        with TemporaryDirectory() as tmp,patch.object(m,'TARGET',m.Path(tmp)/'feed.json'), \
+             patch.object(m,'fetch') as fetch,patch('builtins.print'),patch.dict('os.environ',{'GITHUB_STEP_SUMMARY':''}):
+            m.TARGET.write_text(m.compact({'11':row,'_meta':meta}))
+            self.assertEqual(set(m.read(m.TARGET)['_meta']['extra']),{'12'})
+            m.run(m.moment('2030-01-10T02:00'),only={'11'},supplement={'11':cup})
+            fetch.assert_not_called()
+            saved=m.json.loads(m.TARGET.read_text())
+            self.assertNotIn('11',saved)
+            for key in ('extra','clubGames','retry'):
+                self.assertNotIn('11',saved['_meta'][key])
+            self.assertEqual(saved['_meta']['extra'],{'12':ligue})
+            self.assertEqual(set(saved['_meta']['form']['9']['rows']),{'12'})
 
     def test_porto_cup_missing_from_player_schedule(self):
         import matchday as m

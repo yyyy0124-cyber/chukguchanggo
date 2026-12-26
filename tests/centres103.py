@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         }""",value)
 
     visit('/competitions/','.tiles103')
-    assert p.locator('#body103 a[href^="/competitions/"]').count()==19
+    assert p.locator('#body103 a[href^="/competitions/"]').count()==18
     visit('/competitions/47/','button.rank103')
     assert p.locator('button.rank103').count()==20
     p.locator('button.rank103').nth(1).click()

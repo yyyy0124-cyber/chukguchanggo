@@ -3,7 +3,7 @@ import concurrent.futures as futures
 import gzip,json,re,subprocess
 from pathlib import Path
 from datetime import date
-from update_leagues import CODES,MAP,TODAY,compact,page,stamp,recent_form
+from update_leagues import CODES,MAP,TODAY,compact,page,stamp,recent_form,retired_fixture
 
 ROOT=Path('teams/data41/season47')
 METRICS=('goals','goal_assist','_goals_and_goal_assist','rating','clean_sheet')
@@ -97,7 +97,7 @@ def career(pid,team,fetch,prior=None):
         if date.fromisoformat(v['transferDate']).isoformat()<=TODAY:
             moves.append([v['transferDate'],v['fromClub'],v['toClub'],bool(v.get('onLoan'))])
     form=[[v['minutesPlayed'],v['goals'],v['assists']] for v in d.get('recentMatches',[])
-          if str(v['teamId'])==str(team) and v.get('playedInMatch') and
+          if not retired_fixture(v) and str(v['teamId'])==str(team) and v.get('playedInMatch') and
           all(isinstance(v.get(k),int) and v[k]>=0 for k in ('minutesPlayed','goals','assists'))][:5]
     # Today's live fixtures must first go through the verified player result feed.
     history=[g for g in recent_form(d,int(team),12)['games'] if g['date']<TODAY][:10]

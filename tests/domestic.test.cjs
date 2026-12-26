@@ -1,6 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
 const source=fs.readFileSync('site-frame.js','utf8')
+const supported=['132','133','138','209','141','9551']
 const start=source.lastIndexOf(';(()=>',source.indexOf('window.ccKo44=value'))
 const end=source.indexOf('})()',source.indexOf('window.ccPlayerName=value'))+4
 const window={},document={documentElement:{lang:'ko'}}
@@ -32,12 +33,21 @@ test('Squad, transfer and leaderboard player fields render in Hangul',()=>{
 })
 test('Cup model keeps scores separate, resolves club IDs and uses internal detail links',async()=>{
  const begin=source.indexOf('// Domestic cup fixtures share')
- const mocked=async url=>({ok:true,json:async()=>JSON.parse(fs.readFileSync('.'+url))})
+ const mocked=async url=>({ok:true,json:async()=>{
+  const data=JSON.parse(fs.readFileSync('.'+url))
+  if(url.endsWith('domestic.json')){
+   assert.deepEqual(Object.keys(data).sort(),[...supported].sort())
+   data['99999']={teams:{},games:[]}
+  }
+  return data
+ }})
  vm.runInNewContext(source.slice(begin,source.indexOf('})()',begin)+4),{window,fetch:mocked,AbortSignal})
  const book=window.ccCupBook
  const data=await book.load()
  const games=book.fixtures(data)
- assert.equal(book.ids.length,7)
+ assert.deepEqual([...book.ids],supported)
+ assert.deepEqual(Object.keys(data).sort(),[...supported].sort())
+ assert.deepEqual(Object.keys(book.titles).sort(),[...supported].sort())
  assert.ok(games.length>0)
  assert.ok(games.every(g=>g.href==='/live/?cup='+g.id+'&match='+g.mid))
  const example={score:'1-1',names:['가','나'],decision:{extra:true,pens:[3,4]}}
@@ -49,13 +59,12 @@ test('Cup model keeps scores separate, resolves club IDs and uses internal detai
  assert.ok(rows.every(g=>g.names.includes('아스널')))
  assert.equal(window.ccPlayerName('Matthijs de Ligt'),'마테이스 더 리흐트')
 })
-test('Honours use final years, exclude unplayed finals and retain joint leaders',()=>{
+test('Honours cover supported cups, use final years and retain joint leaders',()=>{
  const h=require('../pulse/cup-honours.json')
- assert.equal(Object.keys(h).length,7)
+ assert.deepEqual(Object.keys(h).sort(),[...supported].sort())
  for(const item of Object.values(h)){
   assert.match(item.source,/^https:\/\//)
   assert.ok(item.years.every(([year,team],i)=>/[가-힣]/.test(team)&&(!i||year<=item.years[i-1][0])))
  }
- assert.ok(!h[134].years.some(([year])=>year===1992))
  for(const team of ['포항스틸러스','전북현대'])assert.equal(h[9551].years.filter(([y,n])=>y<=2025&&n===team).length,6)
 })

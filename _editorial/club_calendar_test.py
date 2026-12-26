@@ -30,6 +30,35 @@ class Fixtures(unittest.TestCase):
         after,h=reconcile({},{'events':old},self.now)
         self.assertEqual(after['123'][4],'pending')
         self.assertEqual(h[0][2],'')
+    def test_retired_fixtures_are_not_restored_as_pending(self):
+        def event(code):
+            return [*self.row[:3],code,*self.row[4:]]
+        events={'1':event('134'),'2':event('Coupe de France'),'3':event('53'),'4':event('9551')}
+        old=dict(events={k:v+[0,'20261215T000000Z'] for k,v in events.items()},
+                 leagues={'134':'프랑스컵','53':'리그 1'},players={'player':'1'},history=[['1'],['3']])
+        current,history=reconcile({'5':event('프랑스컵'),'6':event('x134')},old,self.now)
+        self.assertEqual(set(current),{'3','4'})
+        self.assertEqual(history[0],['3'])
+        self.assertEqual(current['3'][4],'pending')
+        self.assertEqual(calendar('가',old['events'].items()).count(b'BEGIN:VEVENT'),2)
+        short=home_schedule(old,self.now)
+        self.assertEqual(short['leagues'],{'53':'리그 1'})
+        self.assertEqual(set(short['events']),{'3','4'})
+
+    def test_retired_only_subscriber_gets_empty_feed(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            old=dict(teams={'99999999':['Archive','']},events={
+                '90000001':['2027-01-10T00:00','99999999','9847','134','','Archive vs PSG','/live/?cup=134',0,'20261215T000000Z']})
+            (root/'index.json').write_text(json.dumps(old))
+            run(root)
+            doc=json.loads((root/'index.json').read_text())
+            self.assertNotIn('99999999',doc['teams'])
+            self.assertNotIn('90000001',doc['events'])
+            self.assertIn('9847',doc['teams'])
+            feed=(root/'99999999.ics').read_bytes()
+            self.assertIn(b'BEGIN:VCALENDAR',feed)
+            self.assertNotIn(b'BEGIN:VEVENT',feed)
     def test_wien_provider_id_replaces_placeholder(self):
         temp='pd5b523883d62349452'
         row=['2027-01-23T03:30','10011','','오스트리아 분데스리가','',
@@ -75,7 +104,11 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(short['events'],expected)
             self.assertEqual(len(doc['players']),32)
             self.assertGreater(len(doc['teams']),150)
-            self.assertEqual(len(doc['leagues']),18)
+            self.assertEqual(len(doc['leagues']),17)
+            self.assertNotIn('134',doc['leagues'])
+            self.assertEqual(doc['leagues']['53'],'리그 1')
+            self.assertTrue(any(v[3]=='53' for v in doc['events'].values()))
+            self.assertFalse(any(v[3]=='134' for v in doc['events'].values()))
             before={f.name:f.read_bytes() for f in root.iterdir()}
             run(root)
             self.assertEqual(before,{f.name:f.read_bytes() for f in root.iterdir()})

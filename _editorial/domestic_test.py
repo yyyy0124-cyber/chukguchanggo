@@ -1,7 +1,22 @@
-import unittest
-from domestic import parse
+import json, unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
+from domestic import CUPS, parse, run
 
 class CupTests(unittest.TestCase):
+    def test_retired_cup_removed_without_refresh(self):
+        self.assertEqual(set(CUPS),{132,133,138,209,141,9551})
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'domestic.json'
+            current={str(k):dict(checked='9999-01-01',decisions={}) for k in CUPS}
+            path.write_text(json.dumps({**current,'134':dict(games=[])}))
+            source=Mock()
+            with patch('domestic.OUT',path):run(source)
+            source.assert_not_called()
+            self.assertEqual(json.loads(path.read_text()),current)
+        self.assertRaises(ValueError,parse,'134',{},{},{})
+
     def test_teams_and_results(self):
         game = dict(id=123,home=dict(id=9825,name='Arsenal'),away=dict(id=99,name='Visitors'),
                     status=dict(utcTime='2026-12-15T20:00:00Z',finished=True,scoreStr='2 - 1'))

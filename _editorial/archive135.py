@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from matchday import clubids
+from update_leagues import retired_cup
 from records99 import TODAY, compact, final, read, write
 from reports127 import ACTIVE, LABEL, competition, game_id, numbers, url
 from roundups132 import LEAGUES, NATIONAL, TEAM_NAMES
@@ -95,6 +96,7 @@ def evidence(link, mid):
 
 def cleaned(g):
     """Reject unconfirmed matches and broken identities before merging anything."""
+    if retired_cup(g.get('competition')):return
     stamp, mid = g.get('date'), g.get('id')
     if not isinstance(stamp,str) or not (numeric(mid) or mid == stamp) or not numeric(g.get('team')):
         return

@@ -6,7 +6,7 @@ import html
 root = Path(__file__).resolve().parents[1]
 base = 'https://chukguchanggo.com'
 names = json.loads((root/'teams/data41/subscriptions/index.json').read_text(encoding='utf8'))['leagues']
-codes = '47 87 54 55 53 9080 9116 42 73 130 223 132 133 138 209 141 134 9551'.split()
+codes = '47 87 54 55 53 9080 9116 42 73 130 223 132 133 138 209 141 9551'.split()
 urls = []
 
 

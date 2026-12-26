@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import json, math, os, re, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
-from update_leagues import CODES, KST, compact, page as source_page, stamp
+from update_leagues import CODES, KST, compact, page as source_page, retired_cup, retired_fixture, stamp
 import tracking97
 import coverage101
 from korean126 import localize
@@ -28,11 +28,34 @@ def bounded(deadline,call,*args):
     finally:
         _deadline.reset(token)
 
+def active_games(games):
+    return {k:g for k,g in games.items()
+            if not retired_cup(g[3]) and not (len(g)>7 and retired_cup(g[7]))}
+
+def prune_snapshot(data):
+    # Backups reuse the last discovery pass even when no new matches are due.
+    # Remove fixtures and references together before a watcher or archive sees them.
+    removed={k for k,row in data.items() if k.isdigit() and
+             (retired_cup(row.get('c')) or retired_cup(row.get('league')))}
+    for k in removed:del data[k]
+    meta=data.get('_meta',{})
+    for field in ('extra','clubGames'):
+        if field not in meta:continue
+        kept=active_games(meta[field])
+        removed.update(meta[field].keys()-kept.keys())
+        meta[field]=kept
+    if removed:
+        for k in removed:meta.get('retry',{}).pop(k,None)
+        for player in meta.get('form',{}).values():
+            for k in removed:player.get('rows',{}).pop(k,None)
+
 def read(path):
-    return json.loads(Path(path).read_text())
+    data=json.loads(Path(path).read_text())
+    if Path(path)==TARGET:prune_snapshot(data)
+    return data
 
 DOMESTIC = {'132':'잉글랜드 FA컵','133':'잉글랜드 리그컵','138':'스페인 국왕컵',
-            '209':'독일 DFB 포칼','141':'코파 이탈리아','134':'프랑스컵','9551':'코리아컵'}
+            '209':'독일 DFB 포칼','141':'코파 이탈리아','9551':'코리아컵'}
 
 def domestic_fixtures(data, translations):
     """Use the same published cup schedule as the home strip and match centre."""
@@ -170,10 +193,10 @@ def discover(pid, person, now, data=None):
             extra[k]=[t,a,b,'x'+code,path,[],names,league]
     n=data.get('nextMatch') or {}
     s=n.get('status') or {}
-    if s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd','matchTimeTbd')):
+    if not retired_fixture(n) and s.get('utcTime') and not any(s.get(c) for c in ('postponed','cancelled','matchDateTbd','matchTimeTbd')):
         add(str(n['matchId']),stamp(s['utcTime']),str(n['homeId']),str(n['awayId']),league_id(n),n.get('matchUrl'),[n['homeName'],n['awayName']],n['leagueName'])
     for m in data.get('recentMatches') or []:
-        if str(m['teamId'])!=person[1]:continue
+        if retired_fixture(m) or str(m['teamId'])!=person[1]:continue
         when=stamp(m['matchDate']['utcTime'])
         if (m.get('playedInMatch') and 0<(now-moment(when)).total_seconds()<=35*86400
             and 'friendly' not in m['leagueName'].lower() and 'friendlies' not in m['leagueName'].lower()
@@ -193,6 +216,7 @@ def discover_profile(pid,person,now,previous=None):
     return extra,form,league_snapshot(data,now),registration
 
 def club_match(tid,fixture,entries):
+    if retired_fixture(fixture):return
     side={'홈':0,'원정':1}.get(fixture.get('venue'))
     if side is None:return
     candidates={}
@@ -206,6 +230,7 @@ def club_match(tid,fixture,entries):
         ids=[str(i.get('id')) for i in teams]
         if ids[side]!=tid or ids[0]==ids[1] or not all(i.isdigit() and int(i)>0 for i in ids):continue
         league=entry.get('tournament') or {}
+        if retired_fixture(league) or retired_cup(league.get('name')):continue
         code=league_id(league)
         k=str(entry.get('id'))
         path=entry.get('pageUrl') or ''
@@ -224,6 +249,7 @@ def pending_fixtures(now,games,players,backup=False,blocked=()):
             tid=clubs.get(prefix+str(p['id']))
             if not tid or not tid.isdigit():continue
             for f in p.get('fixtures',[]):
+                if retired_fixture(f):continue
                 if str(f.get('key','')) in blocked or any(f.get(flag) for flag in
                         ('cancelled','postponed','abandoned','matchDateTbd','matchTimeTbd')):continue
                 t=f.get('kickoff','')[:16]
@@ -260,7 +286,7 @@ def schedule_gaps(now,games,players,backup=False,blocked=()):
         return bounded(deadline,page,url,key)
     extra=missing_fixtures(now,games,players,backup,blocked,read_team)
     try:
-        calendar=read('teams/data41/season47/calendar.json')
+        calendar={k:v for k,v in read('teams/data41/season47/calendar.json').items() if not retired_cup(k)}
         clubs={p[1] for p in players.values()}|{tracking97.KOREA}
         current={**games,**extra}
         cases=coverage101.candidates(now,calendar,current,clubs,clubids,backup,blocked)
@@ -269,7 +295,7 @@ def schedule_gaps(now,games,players,backup=False,blocked=()):
             extra.update(tracking97.reconcile(current,{},verified,set(blocked),clubids))
     except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
         print('::warning::시즌 대진표 교차 확인 실패',type(exc).__name__)
-    return extra
+    return active_games(extra)
 
 def visuals(c,ids,t):
     shots=[]
@@ -972,8 +998,10 @@ def run(now=None,only=None,supplement=None):
     at=now.isoformat(timespec='minutes')
     games=fixtures()
     players=roster()
-    old=read(TARGET)
-    original=compact(old)
+    original=TARGET.read_text()
+    old=json.loads(original)
+    prune_snapshot(old)
+    if supplement:supplement=active_games(supplement)
     reviews=read(Path(__file__).with_name('appearance_reviews.json'))
     meta=old.get('_meta',{})
     clubs={p[1] for p in players.values()}|{tracking97.KOREA}
@@ -1010,6 +1038,7 @@ def run(now=None,only=None,supplement=None):
                 except Exception as exc:
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
         team_rows,blocked,failed=tracking97.scan(now,players,page)
+        team_rows=active_games(team_rows)
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or failed.intersection(v[1:3]) or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
         extra=tracking97.reconcile(games,extra,team_rows,blocked,clubids)
@@ -1028,7 +1057,7 @@ def run(now=None,only=None,supplement=None):
     known[tracking97.KOREA]='대한민국'
     active_players={pid:p for pid,p in players.items() if registrations.get(pid,{}).get('team',p[1])==p[1]}
     kor=read('players/overseas.json')['players']
-    words={(p['club'],f.get('kickoff','')[:16]):(f.get('opponent'),f.get('competition')) for p in kor for f in p.get('fixtures',[])}
+    words={(p['club'],f.get('kickoff','')[:16]):(f.get('opponent'),f.get('competition')) for p in kor for f in p.get('fixtures',[]) if not retired_fixture(f)}
     def label(g,r):
         code=g[3]
         if code in CUPS:

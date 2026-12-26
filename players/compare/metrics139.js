@@ -12,7 +12,7 @@ const fmt=(n,decimal=false)=>Number.isFinite(n)?n.toLocaleString('ko-KR',{minimu
 const ko=text=>globalThis.ccKo44?.(text)||text
 const playerPath=p=>p.international?'/players/atlas/#'+p.id:'/players/'+(p.extra?'atlas/':'')+p.id+'/'
 const leagueNames={'2. Bundesliga':'독일 2부','Liga Portugal':'프리메이라리가','Süper Lig':'튀르키예 쉬페르리그','3. Liga':'독일 3부','Major League Soccer':'MLS','Premier League 2':'프리미어리그 2',Bundesliga:'분데스리가'}
-const competitions={...leagueNames,'Premier League':'프리미어리그',LaLiga:'라리가','Champions League':'챔피언스리그','Serie A':'세리에 A','Ligue 1':'리그 1','Europa League':'유로파리그','DFB Pokal':'DFB 포칼','Conference League':'콘퍼런스리그',MLS:'MLS','EFL Cup':'리그컵','Copa del Rey':'국왕컵','Coupe de France':'쿠프 드 프랑스','Saudi Pro League':'사우디 프로리그',Supercoppa:'수페르코파','FIFA Intercontinental Cup':'FIFA 인터콘티넨털컵','Super Cup':'슈퍼컵','AFC Champions League Elite':'AFC 챔피언스리그 엘리트','Coppa Italia':'코파 이탈리아'}
+const competitions={...leagueNames,'Premier League':'프리미어리그',LaLiga:'라리가','Champions League':'챔피언스리그','Serie A':'세리에 A','Ligue 1':'리그 1','Europa League':'유로파리그','DFB Pokal':'DFB 포칼','Conference League':'콘퍼런스리그',MLS:'MLS','EFL Cup':'리그컵','Copa del Rey':'국왕컵','Saudi Pro League':'사우디 프로리그',Supercoppa:'수페르코파','FIFA Intercontinental Cup':'FIFA 인터콘티넨털컵','Super Cup':'슈퍼컵','AFC Champions League Elite':'AFC 챔피언스리그 엘리트','Coppa Italia':'코파 이탈리아'}
 function internationalGames(p,history){
  if(p.kr||!history?.games?.length||!Array.isArray(history.games)||history.games.length>10)return
  const anchor=[p.profile?.team,p.recent,p.recent.map(row=>p.profile?.ratings?.[row[6]]??null)]

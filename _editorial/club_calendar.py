@@ -2,12 +2,12 @@
 import datetime as dt
 import json, re, hashlib
 from pathlib import Path
-from update_leagues import MAP, KST, compact
+from update_leagues import MAP, KST, compact, retired_cup
 
 ROOT=Path('teams/data41')
 OUT=ROOT/'subscriptions'
-LABELS=dict(zip('47 87 54 55 53 9080 9116 42 73 130 223 132 133 138 209 141 134 9551'.split(),
- '프리미어리그|라리가|분데스리가|세리에 A|리그 1|K리그1|K리그2|챔피언스리그|유로파리그|MLS|J1리그|잉글랜드 FA컵|잉글랜드 리그컵|스페인 국왕컵|독일 DFB 포칼|코파 이탈리아|프랑스컵|코리아컵'.split('|')))
+LABELS=dict(zip('47 87 54 55 53 9080 9116 42 73 130 223 132 133 138 209 141 9551'.split(),
+ '프리미어리그|라리가|분데스리가|세리에 A|리그 1|K리그1|K리그2|챔피언스리그|유로파리그|MLS|J1리그|잉글랜드 FA컵|잉글랜드 리그컵|스페인 국왕컵|독일 DFB 포칼|코파 이탈리아|코리아컵'.split('|')))
 FLAGS={'cancelled':'취소','postponed':'연기','pending':'일정 확인 중','tbd':'시간 미정'}
 def load(p):
     return json.loads(Path(p).read_text())
@@ -28,6 +28,7 @@ def calendar(name, events):
     lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Club Calendar//KO','CALSCALE:GREGORIAN',
            'X-WR-CALNAME:'+escape('축구창고 · '+name),'X-WR-TIMEZONE:Asia/Seoul']
     for mid,(when,a,b,code,state,title,url,seq,at) in sorted(events,key=lambda item:item[1][0]):
+        if retired_cup(code):continue
         label=FLAGS.get(state,'')
         status='CANCELLED' if state in ('cancelled','postponed') else 'TENTATIVE' if state else 'CONFIRMED'
         start=dt.datetime.fromisoformat(when).replace(tzinfo=KST)
@@ -42,10 +43,15 @@ def calendar(name, events):
     lines.append('END:VCALENDAR')
     return ('\r\n'.join(map(fold,lines))+'\r\n').encode()
 
+def active_events(rows):
+    return {mid:row for mid,row in rows.items() if not retired_cup(row[3])}
+
 def reconcile(rows,old,now):
     """ID, not date, identifies a fixture. A missing row cannot prove cancellation."""
     events={}; history=old.get('history',[])[:]
-    before=old.get('events',{})
+    # A retired competition is not a temporary gap in the source schedule.
+    rows=active_events(rows)
+    before=active_events(old.get('events',{}))
     # A player-only placeholder can acquire a provider ID on the next refresh.
     # Require an exact kickoff, club, competition and ordered home/away title.
     def player_key(row):
@@ -80,23 +86,25 @@ def home_schedule(doc,now):
     # Fans following a team on a winter break still need its next match.
     start=(now.date()-dt.timedelta(days=2)).isoformat()
     end=(now.date()+dt.timedelta(days=10)).isoformat()
-    events={key:row[:7] for key,row in doc['events'].items() if start<=row[0][:10]<=end}
+    active=active_events(doc['events'])
+    events={key:row[:7] for key,row in active.items() if start<=row[0][:10]<=end}
     upcoming={}
     teams=set(doc['players'].values())-{None,''}
-    for key,row in doc['events'].items():
+    for key,row in active.items():
         if row[4] or row[0][:10]<=end or not row[5] or not row[6]:continue
         for team in row[1:3]:
             if team in teams and (team not in upcoming or row[0]<upcoming[team][0]):
                 upcoming[team]=(row[0],key)
     for _,key in upcoming.values():events[key]=doc['events'][key][:7]
-    return dict(day=now.date().isoformat(),players=doc['players'],leagues=doc['leagues'],events=events)
+    leagues={code:name for code,name in doc['leagues'].items() if not retired_cup(code)}
+    return dict(day=now.date().isoformat(),players=doc['players'],leagues=leagues,events=events)
 
 def run(dest=OUT):
     now=dt.datetime.now(KST)
     path=dest/'index.json'
     old=load(path) if path.exists() else {}
-    base=load(ROOT/'season47/calendar.json')
-    domestic=load(ROOT/'domestic.json')
+    base={k:v for k,v in load(ROOT/'season47/calendar.json').items() if not retired_cup(k)}
+    domestic={k:v for k,v in load(ROOT/'domestic.json').items() if not retired_cup(k)}
     if not set(LABELS)<=base.keys()|domestic.keys():raise ValueError('Missing competitions')
     ko=load('teams/cup-names.json')
     names={};slugs=dict(MAP); supported=set(); placeholders=set()
@@ -151,12 +159,13 @@ def run(dest=OUT):
         tid=tidByPlayer.get(p['id'])
         if not tid:continue
         for f in p.get('fixtures',[]):
+            comp=f.get('competition') or p.get('league') or '소속팀 일정'
+            if retired_cup(comp) or any(retired_cup(f.get(k)) for k in ('leagueId','parentLeagueId','competitionId')):continue
             when=dt.datetime.fromisoformat(f['kickoff']).astimezone(KST).isoformat()[:16]
             date=when[:10]
             if (tid,date) in index:continue
             m=re.search(r'(?:#|/match/)(\d+)$',f.get('source',''))
             mid=str(f.get('key') or (m and m[1]) or '')
-            comp=f.get('competition') or p.get('league') or '소속팀 일정'
             if not mid.isdigit():
                 stable=tid+'|'+comp+'|'+f['opponent']+'|'+str(f.get('venue'))+'|'+str(f.get('source',''))
                 mid='p'+hashlib.sha256(stable.encode()).hexdigest()[:18]
@@ -167,17 +176,20 @@ def run(dest=OUT):
             index[tid,date]=mid
     events,history=reconcile(rows,old,now)
     teams={tid:[names[tid],slugs.get(tid,'')] for tid in sorted(supported) if tid in names and tid not in placeholders}
-    # Keep previously published URLs alive even during a close season.
-    teams={**old.get('teams',{}),**teams}
-    feeds={tid:[] for tid in teams}
+    # Keep previously published URLs alive. Orphaned teams get an empty feed
+    # so existing subscribers clear removed fixtures without seeing a 404.
+    removed={tid for row in old.get('events',{}).values() if retired_cup(row[3]) for tid in row[1:3]}
+    published={**old.get('teams',{}),**teams}
+    feeds={tid:[] for tid in published}
     for mid,row in events.items():
         for tid in row[1:3]:
             if tid in feeds:feeds[tid].append((mid,row))
-    doc=dict(teams=teams,players=tidByPlayer,events=events,history=history,leagues=LABELS)
+    visible={tid:v for tid,v in published.items() if tid not in removed or tid in teams or feeds[tid]}
+    doc=dict(teams=visible,players=tidByPlayer,events=events,history=history,leagues=LABELS)
     dest.mkdir(parents=True,exist_ok=True)
     for tid,items in feeds.items():
         if not tid.isdigit():raise ValueError('Bad team ID')
-        data=calendar(teams[tid][0],items)
+        data=calendar(published[tid][0],items)
         target=dest/(tid+'.ics')
         if not target.exists() or data!=target.read_bytes():target.write_bytes(data)
     path.write_text(compact(doc)+'\n')

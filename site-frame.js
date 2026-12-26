@@ -1297,8 +1297,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
 })()
 // Domestic cup fixtures share provider IDs with the season calendar.
 ;(()=>{
- const titles={'132':'잉글랜드 FA컵','133':'잉글랜드 리그컵','138':'스페인 국왕컵','209':'독일 DFB 포칼','141':'코파 이탈리아','134':'프랑스컵','9551':'코리아컵'}
- const ids=['132','133','138','209','141','134','9551']
+ const titles={'132':'잉글랜드 FA컵','133':'잉글랜드 리그컵','138':'스페인 국왕컵','209':'독일 DFB 포칼','141':'코파 이탈리아','9551':'코리아컵'}
+ const ids=['132','133','138','209','141','9551']
  const request=async path=>{
   const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(9000)})
   if(!r.ok)throw Error('Cup data unavailable')
@@ -1308,22 +1308,24 @@ window.ccExtraPlayers40=async(raw=false)=>{
  function load(refresh=false){
   if(refresh)task=null
   if(!task)task=Promise.all([request('/teams/data41/domestic.json'),request('/teams/cup-names.json').catch(()=>({}))]).then(([data,names])=>{
+   const cups={}
    for(const id of ids){
     const d=data[id]
     if(!d)continue
+    cups[id]=d
     for(const team of Object.values(d.teams)){
      const n=team[0]
      team[2]=n
      team[0]=Object.hasOwn(names,n)?names[n]:window.ccKo44(n)
     }
    }
-   return data
+   return cups
   }).catch(error=>{task=null;throw error})
   return task
  }
  const stage=(round,id)=>{
   const common={'final':'결승','semi-finals':'준결승','quarter-finals':'8강','round of 16':'16강','round of 32':'32강','round of 64':'64강','round of 128':'128강','preliminary round':'예선'}
-  const mapped={'132':{3:'64강',4:'32강',5:'16강'},'133':{3:'32강',4:'16강'},'138':{16:'32강',8:'16강'},'9551':{8:'16강'},'134':{1:'64강'},'209':{1:'64강',2:'32강'}}
+  const mapped={'132':{3:'64강',4:'32강',5:'16강'},'133':{3:'32강',4:'16강'},'138':{16:'32강',8:'16강'},'9551':{8:'16강'},'209':{1:'64강',2:'32강'}}
   return common[String(round).toLowerCase()]||mapped[id]?.[round]||(/^\d+$/.test(round)&&+round?round+'라운드':'')
  }
  const url=(id,mid)=>'/live/?cup='+encodeURIComponent(id)+'&match='+encodeURIComponent(mid)

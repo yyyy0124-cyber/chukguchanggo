@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         assert cards.last.get_attribute('href')==url
         p.wait_for_function('(y)=>Math.abs([...document.querySelectorAll("#book99 section:not([hidden]) .entry99:not([hidden])")].at(-1).getBoundingClientRect().top-y)<4',arg=before)
 
-    round_trip('matches','프랑스컵',12)
+    round_trip('matches','J1리그',12)
     tabs.last.click()
     assert p.url.endswith('#clubs104') and cards.count()==8
     term.fill('아 스 널')
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     round_trip('clubs104','프리미어리그',16)
     tabs.nth(1).click()
     assert visible.bounding_box()['y']>=tabs.first.bounding_box()['y']+44
-    assert term.input_value()=='프랑스컵' and cards.count()==12
+    assert term.input_value()=='J1리그' and cards.count()==12
     p.goto(base+'#clubs104')
     q('#clubs104').wait_for()
     assert visible.get_attribute('id')=='clubs104'
