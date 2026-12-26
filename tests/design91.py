@@ -31,6 +31,14 @@ with sync_playwright() as pw:
     latest = max(v['t'][:10] for k,v in data.items() if k.isdigit() and v['state']=='post' and v['score'])
     page.clock.set_fixed_time(latest + 'T23:59:00+09:00')
     page.goto('https://cc.test/')
+    # A busy day can put completed matches behind a time heading.
+    page.wait_for_selector('#ticker91 [data-phase=post] .teams38 strong', state='attached')
+    def show_all():
+        folded = page.locator('#ticker91 .fold152 button[aria-expanded=false]')
+        for _ in range(folded.count()):
+            folded.first.click()
+        assert not folded.count()
+    show_all()
     page.wait_for_selector('#ticker91 [data-phase=post] .teams38 strong')
     page.wait_for_selector('#focus24 .person42')
     page.wait_for_selector('#reports91 .stories91 img')
@@ -84,6 +92,7 @@ with sync_playwright() as pw:
     page.evaluate("""localStorage.setItem('cc.spoiler.v1',JSON.stringify({on:true}))""")
     page.reload()
     page.wait_for_selector('#ticker91 [data-phase=post] .teams38 strong.sp-mask',state='attached')
+    show_all()
     assert not page.locator('#ticker91 [data-phase=post] .teams38 strong:visible').count()
     for layout in ['grid','list']:
         board.locator(f'[data-view="{layout}"]').click()

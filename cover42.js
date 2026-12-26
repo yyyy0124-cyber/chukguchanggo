@@ -30,8 +30,8 @@
    return box
  }
  function cover(){
-   const press=find('.press'),rail=find('#scores24')
-   if(!press||!rail||!window.ccIcon42)return
+   const press=find('.press')
+   if(!press||!window.ccIcon42)return
    const lead=find('#lead42')
    if(!lead)return
    const items=[...press.querySelectorAll('a.feature,.press-list a[id]')]
@@ -112,38 +112,58 @@
        touch=null
      },{passive:false})
    }
-   const quick=make('div','quick42');quick.setAttribute('role','navigation')
-   quick.setAttribute('aria-label','축구 바로가기')
-   for(const [label,key,url] of [['일정·순위','matches','#matches'],['해외파','players','/players/today/'],['선수 비교','compare','/players/compare/'],['이적시장','transfer','/transfer/'],['구단 찾기','teams','/teams/']]){
-     const a=make('a',null,label);a.href=url;a.prepend(window.ccIcon42(key,23))
-     if(key==='matches')a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&window.navTo){e.preventDefault();window.navTo('matches')}}
-     quick.append(a)
-   }
-   lead.after(quick)
  }
  function sections(){
-   const centre=find('#match-centre'),league=find('#league-choices')
-   if(centre&&league){
-     const tabs=choices('games42','경기 보기',[['day','주요 경기'],['fixtures','리그 일정'],['table','순위표'],['calendar','달력'],['leaders','개인 순위']],key=>{centre.dataset.mode=key;window.ccSeason47?.(key)})
-     centre.querySelector('.head21').after(tabs)
-     const showFixtures=()=>{if(centre.dataset.mode==='day')tabs.children[1].click()}
-     for(const a of document.querySelectorAll('a[data-nav=matches],#quick42 a[href="#matches"]'))a.addEventListener('click',showFixtures)
-     window.addEventListener('hashchange',()=>{if(location.hash==='#matches')showFixtures()})
-     const view=new URLSearchParams(location.search).get('view')
-     tabs.children[view==='calendar'?3:view==='leaders'?4:location.hash==='#matches'?1:0].click()
+   const centre=find('#match-centre'),bar=find('.short153')
+   if(!centre||!bar)return
+   for(const a of bar.querySelectorAll('[data-icon]')){
+     const icon=window.ccIcon42?.(a.dataset.icon,18)
+     if(icon)a.prepend(icon)
    }
-   const players=find('.expats21')
-   if(players){
-     const fold=make('details','details42'),title=make('summary',null,'해외파 일정과 기록')
-     players.before(fold);fold.append(title,players)
+   const triggers=[...bar.querySelectorAll('[data-panel]')]
+   const modes=[['fixtures','리그 일정'],['table','순위표'],['calendar','달력'],['leaders','개인 순위']]
+   const tabs=choices('games42','경기 보기',modes,key=>{
+     centre.dataset.mode=key
+     for(const a of triggers)a.setAttribute('aria-expanded',String(key===a.dataset.panel))
+     window.ccSeason47?.(key)
+   })
+   const close=centre.querySelector('.close153')
+   centre.querySelector('.head21').after(tabs)
+   let last
+   function hide(restoreFocus){
+     centre.hidden=true
+     for(const a of triggers)a.setAttribute('aria-expanded','false')
+     if(restoreFocus)last?.focus()
    }
-   const videos=find('#sg-videos-sec')
-   if(videos){
-     const room=choices('moreHome42','더 둘러보기',[['video','영상'],['magazine','매거진'],['tools','게임·도구']],key=>{home.dataset.room=key})
-     videos.before(room);room.firstChild.click()
+   function open(key,focus,origin){
+     const i=modes.findIndex(item=>item[0]===key)
+     if(i<0)return
+     last=origin||triggers[Number(key==='calendar')]
+     centre.hidden=false
+     tabs.children[i].click()
+     if(focus){
+       centre.focus({preventScroll:true})
+       centre.scrollIntoView({block:'nearest',behavior:'instant'})
+       if(centre.getBoundingClientRect().top<60)centre.scrollIntoView({block:'start',behavior:'instant'})
+     }
    }
-   const install=find('#install34')
-   if(install)home.append(install)
+   for(const a of triggers)a.onclick=e=>{
+     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+     e.preventDefault()
+     if(!centre.hidden&&centre.dataset.mode===a.dataset.panel)hide(true)
+     else open(a.dataset.panel,true,a)
+   }
+   close.onclick=()=>hide(true)
+   centre.addEventListener('keydown',e=>{
+     if(e.key==='Escape'&&!centre.hidden){e.preventDefault();hide(true)}
+   })
+   const returning=window.ccReturn66?.list?.home138
+   const view=new URLSearchParams(location.search).get('view')
+   if(returning)open(returning.panel,false)
+   else if(modes.some(([key])=>key===view)){
+     open(view,false)
+     requestAnimationFrame(()=>requestAnimationFrame(()=>centre.scrollIntoView({block:'start',behavior:'instant'})))
+   }
  }
  function init(){cover();sections()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init)

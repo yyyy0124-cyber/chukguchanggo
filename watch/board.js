@@ -75,10 +75,10 @@
   if(player)mine.setAttribute('aria-pressed','false')
   change(player&&view==='today'?'week':view)
  }
- for(const key of ['free','changed'])get(key).onclick=()=>{
+ for(const key of ['free','changed','direct'])get(key)?.addEventListener('click',()=>{
   status.value=status.value===key?'':key
   change()
- }
+ })
  mine.onclick=()=>{mine.setAttribute('aria-pressed',String(!mine.matches('[aria-pressed=true]')));change()}
  picker.onchange=()=>change(api.valid(picker.value)?'date':'today')
  function reset(mode='today',type=''){
@@ -154,16 +154,20 @@
   body.append(el('small','',league+players),heading,el('small','tv-checked'))
   if(info.matchup)body.append(el('strong','tv-duel133',info.matchup))
   const line=el('div','tv-line')
-  line.append(el('span','tv-tag',api.description(info,true)))
-  if(info.name)line.append(el('b','',info.name))
-  if(info.type==='official'&&!info.access)line.append(el('small','fee136',api.labels.feeUnknown))
+  line.append(el('span','tv-tag',api.description({...info,access:undefined},true)))
+  if(info.name)line.append(el('b','tv-brand',info.name))
+  if(info.type==='official'){
+   const fee=el('small','fee136',info.access==='free'?'무료':info.access==='paid'?'유료':api.labels.feeUnknown)
+   if(info.access)fee.dataset.access=info.access
+   line.append(fee)
+  }
   body.append(line)
   const marked=savedPlayers.filter(p=>
     game.teams.includes(data.players[p.id]))
   if(game.mine&&marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
   if(info.notice)body.append(el('small','notice107',info.notice))
   if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
-  if(info.source){
+  if(info.source&&(info.bulletin||info.source!==info.target)){
    const proof=link(info.bulletin||info.source,api.proof(info)+' ↗','tv-proof')
    proof.setAttribute('aria-label',title+' '+api.description(info)+' 출처 '+api.proof(info))
    body.append(proof)
@@ -171,6 +175,7 @@
   row.append(clock,body)
   if(info.target){
    const go=link(info.target,api.actionLabel(info),'tv-go')
+   go.dataset.target=info.direct?'fixture':info.channel?'channel':'provider'
    go.setAttribute('aria-label',title+' · '+info.name+' · '+api.actionLabel(info).replace(' ↗',''))
    row.append(go)
   }
@@ -179,6 +184,7 @@
    const sleep=window.ccRest107?.button(game)
    if(sleep)actions.insertBefore(sleep,actions.querySelector('.broadcast-msg'))
    row.append(actions)
+   window.ccMatchTV.compact?.(actions)
   }
   return row
  }
@@ -197,13 +203,23 @@
   fillPeople()
   const f={...favorites(),player,view,day:picker.value,provider:provider.value,type:status.value,mine:isMine}
   const games=api.select(data,guide,f,now)
-  for(const [key,title] of [['free','무료 중계'],['changed','편성 변경']]){
+  for(const [key,title] of [['free','무료 중계'],['changed','편성 변경'],['direct','시청 링크']]){
    const b=get(key)
+   if(!b)continue
    b.setAttribute('aria-pressed',String(status.value===key))
-   b.textContent=title+' '+api.select(data,guide,{...f,type:key},now).length
+   const total=api.select(data,guide,{...f,type:key},now).length
+   b.textContent=title+' '+total
+   if(key==='direct')b.hidden=!total&&status.value!==key
   }
-  const n=type=>games.filter(g=>(g.info.withdrawn?'withdrawn':g.info.unlisted?'unlisted':g.info.type)===type).length
-  get('count').textContent=games.length+'경기 · 확정 '+n('official')+' · 예상 '+n('guide')+' · 대회 중계사 '+n('league')+' · 확인 중 '+n('unknown')+(n('unlisted')?' · 미편성 '+n('unlisted'):'')+(n('withdrawn')?' · 편성 취소 '+n('withdrawn'):'')
+  const counts=new Map()
+  for(const {info} of games){
+   const label=info.retained?'기존 편성':info.withdrawn?'편성 취소':info.unlisted?'미편성':
+    info.type==='official'?'확정':info.type==='guide'?'예상':info.type==='league'?'대회 중계사':
+    api.description(info,true)===api.labels.unknown?'미확인':'확인 중'
+   counts.set(label,(counts.get(label)||0)+1)
+  }
+  const order=['확정','기존 편성','예상','대회 중계사','확인 중','미확인','미편성','편성 취소']
+  get('count').textContent=[games.length+'경기',...order.filter(k=>counts.has(k)).map(k=>k+' '+counts.get(k))].join(' · ')
   const list=document.createDocumentFragment()
   if(!games.length){
    const empty=el('div','tv-empty')

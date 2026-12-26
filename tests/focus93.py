@@ -37,10 +37,13 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),key
             print(key,w,p.url,flush=True)
         visit('/')
-        p.wait_for_selector('#my-home')
+        p.wait_for_selector('#my-home',state='attached')
+        assert p.locator('#my-home').is_hidden()
         assert p.locator('#personal93').is_hidden()
         p.evaluate("""()=>{localStorage.setItem('cc.favoritePlayers.v1',JSON.stringify(['lee-kang-in','hwang-in-beom','kim-min-jae']));localStorage.setItem('cc.favoriteClubs.v1','["man-utd"]')}""")
         visit('/')
+        assert p.locator('#my-home').is_hidden()
+        visit('/?favorites=1')
         p.wait_for_selector('#personal93 .club93')
         assert p.locator('#personal93 .club93').count()==4
         p.evaluate('document.querySelector("#personal93").scrollIntoView()')

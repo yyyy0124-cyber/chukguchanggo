@@ -44,3 +44,11 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 .tvChanges126 :focus-visible{outline:2px solid #ccfc67;outline-offset:-4px}
 #tv .tv-game.linked136{box-shadow:-6px 0 var(--cc-soft),-9px 0 var(--cc-key),6px 0 var(--cc-soft);background:var(--cc-soft);border-radius:8px}
 .broadcast-actions button[data-watch-for][aria-pressed=true]{background:#075743;color:white}
+.broadcast-panel .broadcast-go[data-target=provider]{background:var(--cc-soft);color:var(--cc-key);border-color:var(--cc-line)}
+.broadcast-panel .broadcast-go[data-target=fixture]{font-weight:800}
+.broadcast-panel .broadcast-actions :is(button,select),.broadcast-panel .broadcast-row a{min-height:44px}
+.broadcast-panel a.broadcast-go{min-height:44px}
+.broadcast-panel .broadcast-started .broadcast-go{flex:1 1 auto;justify-content:center}
+@media(max-width:480px){
+ .broadcast-panel .broadcast-row .broadcast-go[data-target=fixture]{flex-basis:100%;justify-content:center}
+}

@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('[data-view=intl]:not([hidden])',state='attached')
     directory('해외축구')
     p.click('#directory65 a[href$="#matches"]')
-    p.wait_for_function("document.activeElement.id==='match-centre'")
+    p.wait_for_function("document.activeElement.id==='ticker91'")
     directory('일정·순위')
     p.click('#directory65 a[href="/players/schedule/"]')
     p.wait_for_url(base+'/players/schedule/')

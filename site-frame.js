@@ -104,6 +104,7 @@ window.ccReturn66=(()=>{
    const href=a.closest('main')?a.getAttribute('href'):null
    const data={route:route(),y:scrollY,height:innerHeight,keyboard:e.detail===0,list:snapshot?.()}
    if(href&&href.length<512){
+    if(a.matches('#ticker91 [data-match-id]'))data.match152=a.dataset.matchId
     const rank=a.matches('#results a.rank-row')
     data.anchor={href,rank,index:find(href,rank).indexOf(a),top:a.getBoundingClientRect().top}
    }
@@ -130,7 +131,8 @@ window.ccReturn66=(()=>{
    if(!active())return
    const mark=back.anchor
    const rows=mark?find(mark.href,mark.rank):[]
-   const a=rows[mark?.index]||rows[0]
+   const fixture=back.match152&&[...document.querySelectorAll('#ticker91 [data-match-id]')].find(n=>n.dataset.matchId===back.match152&&n.getClientRects().length)
+   const a=fixture||rows[mark?.index]||rows[0]
    const top=a?scrollY+a.getBoundingClientRect().top-mark.top*innerHeight/back.height:back.y
    if(Number.isFinite(top))window.scrollTo({top,behavior:'instant'})
    if(a&&back.keyboard)a.focus({preventScroll:true})
@@ -138,6 +140,7 @@ window.ccReturn66=(()=>{
   function settle(){
    if(!active())return
    requestAnimationFrame(()=>requestAnimationFrame(align))
+   if(back.match152)document.addEventListener('cc-day',()=>requestAnimationFrame(align),{signal:abort.signal})
    const main=document.querySelector('main')
    if(main&&window.ResizeObserver){
     const observer=new ResizeObserver(align)
@@ -484,7 +487,7 @@ window.ccReturn66=(()=>{
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=137'
+        script70.src='/finder70.js?v=152'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
@@ -1055,7 +1058,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    const home=document.querySelector('#sg-home:not([hidden])')
    if(!home)return
    const local=make('div',null,'short42')
-   for(const [id,text,key] of [['match-centre','경기·순위','matches'],['sg-newslinks-sec','축구 뉴스','news'],['analysis21','축구 가이드','book65'],['details42','해외파 기록','players']]){
+   for(const [id,text,key] of [['ticker91','오늘의 경기','matches'],['sg-newslinks-sec','축구 뉴스','news'],['analysis21','축구 가이드','book65'],['focus24','해외파 포커스','players'],['sg-videos-sec','영상','live'],['leisure153','게임·도구','ball']]){
     const target=document.getElementById(id)
     if(!target?.getClientRects().length)continue
     const a=make('a',text)
@@ -1412,7 +1415,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   try{
    if(window.ccKickoff||document.querySelector('script[src^="/pulse/remind.js"]'))return
    if(!Object.values(JSON.parse(localStorage.getItem('cc.matchAlerts.v1')||'{}')).some(x=>x?.kick))return
-   const s=document.createElement('script');s.src='/pulse/remind.js?v=133';document.head.append(s)
+   const s=document.createElement('script');s.src='/pulse/remind.js?v=152';document.head.append(s)
   }catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)
@@ -1425,7 +1428,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   const path=location.pathname
   if(/^\/(?:(?:news|mag|teams)\/[^/]+|players\/(?:atlas\/)?[^/]+|match|records\/matches\/\d+)\/$/.test(path))import('/records/related104.js?v=135').catch(()=>{})
   const core=()=>import('/insights/hub103.js?v=132')
-  const home=document.querySelector('#my-home')
+  const home=new URLSearchParams(location.search).get('favorites')==='1'?document.querySelector('#sg-home #my-home'):null
   if(home||path==='/briefing/'){
    const start=()=>{
     if(home){
@@ -1508,6 +1511,8 @@ window.ccExtraPlayers40=async(raw=false)=>{
   const nav=el.querySelector('.legal nav')
   const seen=new Set([...el.querySelectorAll('a')].map(a=>a.href))
   if(old){
+   const channels=old.querySelector('#foot153')
+   if(channels)el.querySelector('.legal').before(channels)
    for(const a of old.querySelectorAll('a[href]')){
     if(!seen.has(a.href)){seen.add(a.href);nav.append(a)}
    }

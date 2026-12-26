@@ -143,6 +143,13 @@
  function pendingTV(info){
   return !!info?.names?.length&&!info.unlisted&&!info.withdrawn&&info.type!=='official'
  }
+ function badge(info){
+  if(!info)return labels.unknown
+  if(info.retained||info.withdrawn||info.unlisted||!info.name)return description(info)
+  if(info.type==='official')return [info.name,info.access==='free'?'무료':info.access==='paid'?'유료':''].filter(Boolean).join(' · ')
+  if(info.type==='guide')return info.name+' 예상'
+  return info.name+' · '+labels[info.type]
+ }
  function actionLabel(info){
   return info.direct?'공식 중계 열기 ↗':info.channel?'실시간 채널 ↗':info.id==='coupang'||info.id==='apple'?info.name+' 열기 ↗':'공식 편성표 ↗'
  }
@@ -211,7 +218,8 @@
   // if a newer confirmation is attached to the other player's calendar.
   const rank=x=>x.withdrawn||x.unlisted||x.type==='official'?3:priority.indexOf(x.type)
   const best=rows.slice().sort((a,b)=>rank(b)-rank(a)||(b.checked||'').localeCompare(a.checked||'')||
-   Number(!!(b.withdrawn||b.unlisted))-Number(!!(a.withdrawn||a.unlisted)))[0]
+   Number(!!(b.withdrawn||b.unlisted))-Number(!!(a.withdrawn||a.unlisted))||
+   Number(!!b.direct)-Number(!!a.direct)||Number(!!b.channel)-Number(!!a.channel))[0]
   const review=rows.map(x=>x.review).filter(Boolean).sort((a,b)=>b.checked.localeCompare(a.checked))[0]
   if(!review||best.withdrawn||best.unlisted)return best
   if(review.status==='not_found'&&best.type==='guide'&&review.providers.includes(best.id)&&review.checked>=best.checked)return {type:'unknown',review}
@@ -231,7 +239,8 @@
     const ev=evidence(f.broadcast.type,id,f.broadcast.url,f.checked)
     if(!ev)continue
     const k=tid+'/'+Date.parse(f.kickoff)
-    byId.set(k,{ev,key:String(f.key||''),opponent:f.opponent,venue:f.venue})
+    if(!byId.has(k))byId.set(k,[])
+    byId.get(k).push({ev,key:String(f.key||''),opponent:f.opponent,venue:f.venue})
    }
   }
   for(const [id,row] of Object.entries(data.events)){
@@ -281,12 +290,16 @@
     }
     take(ev)
    }
-   for(const tid of [a,b]){
-    const rec=byId.get(tid+'/'+kick(t))
-    if(!rec||rec.key&&rec.key!==id)continue
+   for(const tid of [a,b])for(const rec of byId.get(tid+'/'+kick(t))||[]){
+    if(rec.key&&rec.key!==id)continue
     // Single-club entries store the tracked club first even when it plays away.
     const away=a&&b?tid===b:rec.venue==='원정'
-    if(rec.opponent?title.split(' vs ')[away?0:1]===rec.opponent:rec.key===id)take(rec.ev)
+    if(rec.opponent?title.split(' vs ')[away?0:1]!==rec.opponent:rec.key!==id)continue
+    // A profile can point at the same provider home page. Keep the verified
+    // fixture player, airtime and price attached to this exact listing.
+    if(fixture?.[1]==='official'&&best.type==='official'&&best.id===rec.ev.id){
+     if(rec.ev.direct&&!best.direct)best={...best,...streamTarget(best.id,rec.ev.target),channel:undefined}
+    }else take(rec.ev)
    }
    for(const [codes,platform,from,to,url] of rules.competitions||[]){
     if(codes.includes(code)&&t.slice(0,10)>=from&&t.slice(0,10)<=to)take(evidence('league',platform,url,rules.checked))
@@ -348,6 +361,7 @@
   return result.sort((a,b)=>a.time-b.time||a.title.localeCompare(b.title,'ko'))
  }
  function description(info,short=false){
+  if(info.retained)return short?'기존 편성':'기존 편성 · '+info.name
   if(info.withdrawn)return labels.withdrawn
   if(info.unlisted)return short?labels.unlisted:info.name+' 미편성'
   if(info.type==='unknown'&&info.review&&info.review.status!=='unavailable')return '중계 확인 중'
@@ -412,7 +426,29 @@
   }
   return changes
  }
- const api={streamTarget,streamFor,bulletinFor,fixtureIds,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
+ // A provider can remove a game from “upcoming” when the broadcast starts.
+ // Keep only the last confirmed carrier for this fixture. A cached player URL
+ // or price must never survive an absent listing or an explicit cancellation.
+ function keepLive(data,guide,last,now,verified=true){
+  const shown=new Map(guide)
+  for(const [id,info] of guide){
+   const event=data.events[id],time=kick(event[0]),signature=JSON.stringify(event.slice(0,6))
+   if(now>=time+3*3600000||event[4]){last.delete(id);continue}
+   const old=last.get(id)
+   if(old?.signature!==signature||info.withdrawn||info.unlisted)last.delete(id)
+   if(info.type==='official'){
+    if(verified&&info.name&&info.checked&&providers[info.id])last.set(id,{signature,id:info.id,checked:info.checked})
+    continue
+   }
+   if(now<time||!last.has(id)||info.withdrawn||info.unlisted)continue
+   const [name,target]=providers[old.id]
+   shown.set(id,{type:'official',name,id:old.id,target,checked:old.checked,retained:true,
+    names:info.names,ids:info.ids,teams:info.teams,matchup:info.matchup})
+  }
+  for(const id of last.keys())if(!guide.has(id))last.delete(id)
+  return shown
+ }
+ const api={badge,keepLive,streamTarget,streamFor,bulletinFor,fixtureIds,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const watchKey='cc.tvChanges126'
  function subscriptions(){
@@ -436,15 +472,26 @@
   }
   return store(active)
  }
+ function notifyCurrent(){
+  if(document.hidden||!window.ccBroadcast.current)return
+  const run=()=>{
+   const current=window.ccBroadcast.current
+   if(current&&!document.hidden)notify(current.data,current.guide)
+  }
+  if(navigator.locks)return navigator.locks.request('cc-tvChanges126',run).catch(()=>{})
+  run()
+ }
  function notify(data,guide){
   const active=subscriptions(),before=JSON.stringify(active)
-  const changes=changesFor(data,guide,active,Date.now())
-  if(before===JSON.stringify(active)||!store(active)||!changes.length)return
+  const direct=changesFor(data,guide,active,Date.now())
+  const changes=before!==JSON.stringify(active)&&store(active)?direct:[]
+  changes.push(...(window.ccNotify93?.broadcast?.(data,guide,active)||[]))
+  if(!changes.length)return
   let tray=document.querySelector('.tvChanges126')
   if(!tray){
    if(!document.querySelector('link[href^="/watch/match.css"]')){
     const css=document.createElement('link')
-    css.rel='stylesheet';css.href='/watch/match.css?v=136';document.head.append(css)
+    css.rel='stylesheet';css.href='/watch/match.css?v=152';document.head.append(css)
    }
    tray=document.createElement('aside');tray.className='tvChanges126'
    tray.setAttribute('aria-live','polite')
@@ -479,7 +526,7 @@
   pending.set(path,task)
   return task
  }
- const history=new Map()
+ const history=new Map(),carriers=new Map()
  async function load(data){
   window.ccMatchPicks?.calendar?.(data)
   const players=async key=>{
@@ -498,15 +545,17 @@
   const people=[...regular,...extra].filter(p=>data.players[p.id]).map(p=>({id:String(p.id),name:p.name}))
   const guide=compile(data,listings,[...regular,...extra])
   if(rules&&!rules.saved&&!data.saved&&!regular.saved&&!extra.saved){
-   if(navigator.locks)await navigator.locks.request('cc-tvChanges126',()=>notify(data,guide)).catch(()=>{})
-   else notify(data,guide)
+   window.ccBroadcast.current={data,guide}
+   await notifyCurrent()
   }
-  return {people,guide,saved:!!(rules?.saved||regular.saved||extra.saved),partial:!rules||!regular.length||!extra.length}
+  const saved=!!(rules?.saved||regular.saved||extra.saved)
+  return {people,guide:keepLive(data,guide,carriers,Date.now(),!data.saved&&!saved&&!!rules),saved,
+   partial:!rules||!regular.length||!extra.length}
  }
  function title(pair){
   return pair.split(' vs ').map(n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC',PSV:'PSV 에인트호번','Düzyurtspor':'뒤쥐르트스포르'})[n]||window.ccKo44?.(n)||n).join(' vs ')
  }
- window.ccBroadcast={...api,json,load,title,subscriptions,toggleWatch,watchKey}
+ window.ccBroadcast={...api,json,load,title,subscriptions,toggleWatch,watchKey,notifyCurrent}
  if(document.getElementById('sg-home')||document.getElementById('hub39')||document.getElementById('detail33')){
   connect()
  }
@@ -537,6 +586,13 @@
    return {id,t:when,pair,title:title(pair),url:urlPath,time,league:data.leagues[code]||code,info,warning,saved,partial}
   }
   const rail=document.getElementById('kr121')
+  // Filters can remove every card from a board. Keep checking the guide
+  // for opted-in games and players even while those cards are out of view.
+  function subscribed(){
+   if(Object.keys(subscriptions()).length)return true
+   const settings=window.ccNotify93?.settings?.()
+   return settings?.prefs?.broadcast===true&&!!(settings.players?.length||Object.keys(settings.games||{}).length)
+  }
   let near=!!rail||!document.getElementById('sg-home')||!window.IntersectionObserver
   const proximity=near?null:new IntersectionObserver(entries=>{
    if(!entries.some(e=>e.isIntersecting))return
@@ -545,12 +601,15 @@
   function paint(){
    frame=null
    const elements=document.querySelectorAll(selector)
-   if(!elements.length&&!rail)return
+   if(!elements.length&&!rail&&!subscribed())return
    if(!near){proximity.disconnect();for(const e of elements)proximity.observe(e);return}
    if(!data&&!failed){refresh();return}
    for(const el of elements){
     const isDetail=el.matches(hero)
-    const end=el.dataset.phase==='post'||(isDetail&&document.getElementById('state44')?.dataset.kind==='post')
+    // An extra overseas match may already have a score when its header
+    // is built. The live badge knows whether the referee has ended play.
+    const phase=(isDetail&&el.querySelector('#state44')?.dataset.kind)||el.dataset.phase
+    const end=phase==='post'
     const game=data&&match(el)
     if(isDetail){
      window.ccMatchTV?.panel(el,end?null:game,failed,refresh)
@@ -574,7 +633,7 @@
   }
   function queue(){if(!frame)frame=requestAnimationFrame(paint)}
   async function refresh(){
-   if(!near||busy||document.hidden||(!rail&&!document.querySelector(selector)))return
+   if(!near||busy||document.hidden||(!rail&&!document.querySelector(selector)&&!subscribed()))return
    busy=true
    try{
     const home=!!document.getElementById('sg-home')

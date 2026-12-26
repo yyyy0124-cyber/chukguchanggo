@@ -29,6 +29,16 @@ def search_profile(report,career):
             break
     return dict(season=season,recent=recent)
 
+def appearance_rows(games):
+    # Use the analysis archive's canonical IDs, including a date-only ID
+    # if no match number is available. Missing minutes and ratings stay null.
+    for g in games:
+        stats=g['stats']
+        yield [g['id'],(g.get('kickoff') or g['date'])[:16],
+               g['opponent'],g['competition'],g['status'],
+               stats.get('minutes'),stats.get('rating'),
+               stats.get('goals'),stats.get('assists'),g.get('opponentId')]
+
 def month_totals(games):
     # Keep a transfer or a season break in the same month as separate links.
     groups=defaultdict(list)
@@ -64,7 +74,9 @@ def build(current,archive,careers):
     routes={}
     reports={p['id']:p for p in read('records/reports127.json')['players']}
     answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
-    answers['months']={p['id']:list(month_totals(p['games'])) for p in read('records/archive135.json')['players']}
+    history_players=read('records/archive135.json')['players']
+    answers['months']={p['id']:list(month_totals(p['games'])) for p in history_players}
+    answers['appearances']={p['id']:list(appearance_rows(p['games'])) for p in history_players}
     # Only index published periods linked from the current roundup directory.
     directory=Path('records/roundups/index.html')
     periods=re.findall(r'href="/records/roundups/(week|month)/([0-9-]+)/"',directory.read_text('utf8')) if directory.exists() else []

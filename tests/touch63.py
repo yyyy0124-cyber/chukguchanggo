@@ -55,10 +55,10 @@ with sync_playwright() as pw:
     for w in [320,375,390,600,760]:layout(w)
     layout(320)
     p.tap('#sg-bottomnav [data-nav=matches]')
-    p.wait_for_function("document.activeElement.id==='match-centre'")
+    p.wait_for_function("document.activeElement.id==='ticker91'")
     p.wait_for_timeout(180)
     assert p.evaluate("""()=>{
-        const top=document.querySelector('#match-centre').getBoundingClientRect().top
+        const top=document.querySelector('#ticker91').getBoundingClientRect().top
         return top>=document.querySelector('#main-navigation').getBoundingClientRect().bottom&&top<=95
     }""")
     assert p.locator('#sg-bottomnav [data-nav=matches]').get_attribute('aria-current')=='page'

@@ -26,7 +26,7 @@ function reviewWindow(t,now){
  const left=tv.kick(t)-now
  return left>0?[1,6,24].find(h=>left<=h*hour):undefined
 }
-function merge(data,rules,batch,now){
+function merge(data,rules,batch,now,onAir=new Set()){
  const updates=new Map(),changes={...rules.changes},streams={...rules.streams},bulletins={...rules.bulletins}
  const touched=new Set()
  for(const [id,...row] of batch){
@@ -41,7 +41,10 @@ function merge(data,rules,batch,now){
    streams[id]=[row[0],row[5],row[2],target.target]
   }
   validate(row,now)
-  assert(row[4].length===16&&matches(data.events[id],row)&&tv.kick(row[0])>now,'Outdated fixture '+id)
+  // Manual imports stay future-only. An explicit official on-air record
+  // may first appear in the scheduled collector after the match started.
+  const live=onAir.has(id)&&row[1]==='official'&&row[2]==='spotv'&&now-tv.kick(row[0])<3*hour
+  assert(row[4].length===16&&matches(data.events[id],row)&&(tv.kick(row[0])>now||live),'Outdated fixture '+id)
   const oldId=aliases.filter(k=>rules.matches[k]?.[5]===row[5]).sort((a,b)=>
    (rules.matches[b][4]||'').localeCompare(rules.matches[a][4]||''))[0]||id
   const old=rules.matches[oldId]

@@ -10,7 +10,7 @@
 .focus93{container-type:inline-size;min-width:0;margin:16px 0;border:1px solid var(--cc-line);border-radius:16px;background:var(--cc-card);color:var(--cc-fg);overflow:hidden;font:500 14px/1.48 var(--cc-font);letter-spacing:-.025em}
 .focus93[hidden]{display:none}
 #hub39:has(#board93:not([hidden])) .classic93{display:none!important}
-.focus93 *,.notify93 *{box-sizing:border-box}
+.focus93 *,.notify93,.notify93 *{box-sizing:border-box}
 .focus93 .head93,.focus93 .tabs93{display:flex;align-items:center;gap:6px;padding:10px 14px}
 .focus93 .head93{justify-content:space-between;background:var(--cc-mast);color:#fff}
 .focus93 .head93 h2{font-size:18px;letter-spacing:-.04em;color:white;padding:0;margin:0}
@@ -43,7 +43,7 @@
 .notify93{color:var(--cc-fg);background:var(--cc-card);border:1px solid var(--cc-line);border-radius:20px;max-width:min(430px,94vw);width:100%;padding:20px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;font:500 15px/1.5 var(--cc-font);z-index:50010}
 .notify93::backdrop{background:#031d19a8}
 .notify93 h2{font-size:22px;margin:0;color:var(--cc-fg)}
-.notify93 p{font-size:13px;color:var(--cc-sub);margin:6px 0 10px}
+.notify93 p{font-size:13px;color:var(--cc-sub);margin:6px 0 10px;word-break:keep-all;overflow-wrap:anywhere}
 .notify93 p:empty{display:none}
 .notify93 label,.notify93 summary{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--cc-line);gap:8px;cursor:pointer}
 .notify93 label:has(input:disabled){opacity:.65}

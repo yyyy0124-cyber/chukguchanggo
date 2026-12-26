@@ -84,14 +84,13 @@ with sync_playwright() as pw:
     assert requests[market]==2 and requests[style]==1 and requests['/edition26.js']==1
     print('Cover fallback, slow menu switch, market isolation and manual retry passed')
     tab('home')
-    offline.add('/magazine-rotation.js')
-    p.click('#moreHome42 button:nth-child(2)')
-    p.wait_for_selector('#sg-mag-sec .retry60')
-    assert p.locator('#sg-mag-grid a').count()
-    offline.clear()
+    # Home magazine and tool destinations are static, even offline.
+    offline.update(['/magazine-rotation.js','/home-imagery.js'])
+    p.wait_for_selector('#analysis21 a[href="/mag/"]')
+    assert p.locator('#leisure153 a[href="/tools/"]').is_visible()
     p.evaluate("window.dispatchEvent(new Event('online'))")
-    p.wait_for_selector('#sg-mag-grid.mag-rotation',state='attached')
-    assert requests['/magazine-rotation-data.js']==1 and requests['/magazine-rotation.js']==2
+    assert not requests['/magazine-rotation.js'] and not requests['/home-imagery.js']
+    offline.clear()
     offline.add(style)
     p.goto(base+'/?test=style#transfer')
     p.wait_for_selector(retry)
@@ -103,7 +102,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#market33',state='attached')
     assert not p.locator('.load60').count() and requests[market]==3
     assert not errors,errors
-    print('Magazine recovery, failed stylesheet and tab re-entry passed')
+    print('Static guide links, failed stylesheet and tab re-entry passed')
     # A generic white masthead rule once made the unlinked names white on white.
     for path in ['/#transfer','/transfer/']:
         p.goto(base+path)

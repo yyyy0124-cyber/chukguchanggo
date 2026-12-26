@@ -79,6 +79,8 @@ with sync_playwright() as pw:
         p.locator('#my-home [data-action='+action+']').last.click()
         assert not p.inner_text('#my-home .my-status')
     p.goto(base+'/')
+    assert p.locator('#my-home').is_hidden()
+    p.goto(base+'/?favorites=1')
     p.wait_for_selector('#my-home .capsule41[href="/players/atlas/1232390/"]')
     assert p.locator('#my-home .capsule41').count()==3
     assert p.locator('#my-home .leagueLink51').count()==1

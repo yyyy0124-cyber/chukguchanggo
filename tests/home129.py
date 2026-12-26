@@ -79,6 +79,7 @@ with sync_playwright() as pw:
     assert q('#ticker91 .listBoard144 [data-phase=in] .teams38 strong').text_content()=='2 : 1'
     q('#ticker91 [data-view=grid]').click()
     assert q('#ticker91 .gridBoard144 .live38').count()==1
+    assert not q('#sg-home :is(#top38,#board38,#now34,#matchrail42)').count()
     tick(29)
     phase('waiting')
     assert '2 : 1' not in q('.krCard').first.inner_text()
@@ -105,16 +106,29 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.removeItem('cc.spoiler.v1')")
     feed[key]=dict(match,t='2030-04-05T19:00')
     load(-55)
-    q('#sg-home.quiet129').wait_for()
-    assert p.evaluate('''()=>['sg-newslinks-sec','sg-videos-sec'].every(id=>
-        document.getElementById(id).offsetTop<document.getElementById('match-centre').offsetTop)''')
-    # Even outside the three-day match preview, an empty slate keeps all content reachable.
+    # An empty date must not reorder sections or render a second score list.
+    def check_order():
+        ids=['ticker91','sg-newslinks-sec','sg-videos-sec','tools123']
+        assert p.evaluate('''ids=>{
+            const rows=ids.map(id=>document.getElementById(id))
+            return rows.every((el,i)=>el?.offsetHeight&&(!i||
+                el.getBoundingClientRect().top>=rows[i-1].getBoundingClientRect().bottom))
+        }''',ids)
+        assert not q('#sg-home.quiet129,#top38,#board38,#now34,#matchrail42').count()
+    q('#ticker91 .empty91').wait_for()
+    q('#ticker91 .next153').wait_for()
+    assert '04.05 19:00' in q('#ticker91 .next153').inner_text()
+    for w in (320,390,1440):
+        p.set_viewport_size(dict(width=w,height=860))
+        check_order()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     tick(-6*1440)
-    p.wait_for_function("document.querySelector('#sg-home').classList.contains('quiet129') && !!document.querySelector('#ticker91 .empty91')")
+    assert q('#ticker91 .empty91').is_visible() and not q('#ticker91 .next153').count()
+    check_order()
     tick(2*1440-60)
     phase('soon')
-    assert not q('#sg-home.quiet129').count()
-    assert q('#moreHome42').count()==1 and q('#sg-newslinks-sec').count()==1
+    assert q('#ticker91 .match144').count()==1 and not q('#ticker91 .next153').count()
+    check_order()
     assert not errors,errors
     b.close()
     print('Home kickoff, score expiry, result, analysis link, privacy and quiet-day order passed')

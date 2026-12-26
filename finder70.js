@@ -34,7 +34,7 @@
    file('/news/wire.json',v=>Array.isArray(v.rows)),
    file('/records/finder105.json',v=>v.players&&v.clubs&&v.duels&&v.matches),
    file('/watch/listings.json',v=>v.matches&&v.competitions),
-   window.ccBroadcast||import('/pulse/broadcast.js?v=136').then(()=>window.ccBroadcast).catch(()=>null),
+   window.ccBroadcast||import('/pulse/broadcast.js?v=152').then(()=>window.ccBroadcast).catch(()=>null),
    ...leagues.map(g=>file('/teams/data41/'+g+'.json',v=>Object.values(v).some(c=>Array.isArray(c.roster))))
   ])
   const next=build(index,book,translations,wire.rows||[],groups,tv)
@@ -275,7 +275,10 @@
    register(entity,[name,en,en.split(/\s+/).reverse().join(' '),id,...person.main,...nicknames[id]||[]])
   }
   const matches=Object.entries(records.matches).filter(([id,row])=>/^\d+$/.test(id)&&Array.isArray(row)&&typeof row[0]==='string'&&Array.isArray(row[3])&&Array.isArray(row[4])).sort((a,b)=>b[1][0].localeCompare(a[1][0]))
-  return {names,spellings,clubs,players,international,matches,duels:records.duels,meetings:records.meetings,recentPairs:records.recentPairs,months:records.months,roundups:records.roundups,guide,book,tv,calendar:!!book.events,saved:records.saved||book.saved}
+  const playerNames=[...names].filter(([,hits])=>hits.size===1&&hits.values().next().value.player)
+   .map(([name])=>name).sort((a,b)=>b.length-a.length)
+  return {names,spellings,clubs,players,international,matches,playerNames,teams:data.teams,appearances:records.appearances,
+   duels:records.duels,meetings:records.meetings,recentPairs:records.recentPairs,months:records.months,roundups:records.roundups,guide,book,tv,calendar:!!book.events,saved:records.saved||book.saved}
  }
  function closeEnough(a,b){
   if(Math.abs(a.length-b.length)>1)return false
@@ -313,7 +316,8 @@
  function windowFor(raw,now){
   const date=raw.match(/(?:(\d{4})\s*[년./-]\s*)?(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?/)
   const rest=norm(date?raw.replace(date[0],''):raw)
-  const relative=rest.match(/그제|어제|오늘|내일|모레/)?.[0]
+  // 모레이렌스 is a club name, not a request for the day after tomorrow.
+  const relative=rest.match(/그제|어제|오늘|내일|모레(?!이렌스)/)?.[0]
   const week=rest.match(/지난주|이번주|다음주/)?.[0]
   const part=rest.match(/새벽|아침|오전|오후|저녁|밤/)?.[0]
   let target='',endDate=''
@@ -334,9 +338,10 @@
   const text=(part?rest.replace(part,''):rest).replace(/지난주|이번주|다음주/,'')
   const [start,end]=bands[part]||[0,24]
   const inRange=t=>endDate?t.slice(0,10)>=target&&t.slice(0,10)<=endDate:t.startsWith(target)
-  const fits=t=>inRange(t)&&(!part||(+t.slice(11,13)>=start&&+t.slice(11,13)<end))
+  const fits=(t,monthDay=false)=>(monthDay?t.slice(5,10)===target.slice(5,10):inRange(t))&&
+   (!part||(t.length>=16&&+t.slice(11,13)>=start&&+t.slice(11,13)<end))
   const label=target+(endDate?' ~ '+endDate:'')+(part?' '+part+' ('+String(start).padStart(2,'0')+'–'+String(end).padStart(2,'0')+'시)':'')
-  return {text,target,endDate,part,label,fits}
+  return {text,target,endDate,part,label,fits,relative,noYear:!!date&&!date[1]}
  }
  function channelFor(index,g){
   const tv=g&&index.guide.get(g.mid)
@@ -397,6 +402,89 @@
   if(field==='points'&&Number.isInteger(goals)&&Number.isInteger(assists))values.unshift('공격포인트 '+(goals+assists)+'개')
   return {...row,url:row.url+(field&&field!=='points'?'#'+field:''),sensitive:true,
    category:year+' 공식전 합계 · '+checked+' 기준',detail:values.join(' · ')||'기록 미확인'}
+ }
+ // Unlike a club schedule, an appearance follows the player across transfers.
+ // The archive supplies both the match identity and every stat shown below.
+ const leagueAliases={
+  프리미어리그:['epl','잉글랜드프리미어리그'],분데스리가:['독일분데스리가'],
+  리그1:['리그앙','프랑스리그앙'],efl챔피언십:['챔피언십'],mls:['메이저리그사커','미국mls'],
+  uefa챔피언스리그:['챔피언스리그','챔스','ucl'],uefa유로파리그:['유로파리그','유로파','uel'],
+  uefa콘퍼런스리그:['콘퍼런스리그','컨퍼런스리그','uecl'],포르투갈프리메이라리가:['프리메이라리가']
+ }
+ function appearanceMatch(index,who,row,terms){
+  const [id,,opponent,competition,,,,,,tid]=row
+  const league=norm(competition),leagues=[league,...leagueAliases[league]||[]]
+  if(leagues.some(x=>terms.has(x)))return true
+  const team=index.teams.get(String(tid))
+  const opponents=[norm(opponent),norm(team?.name)]
+  // The short report sometimes uses a longer spelling of the same club.
+  const recent=who.profile?.recent?.find(g=>g[0]===id)
+  if(recent)opponents.push(norm(recent[2]))
+  for(const word of team?.terms||[]){
+   const hits=index.names.get(word)
+   if(hits?.size!==1)continue
+   const [club]=hits
+   if(!club.player&&club.team===team)opponents.push(word)
+  }
+  for(const word of unique(opponents)){
+   for(const name of [word,word+'전']){
+    if(terms.has(name)||leagues.some(c=>terms.has(c+name)||terms.has(name+c)))return true
+   }
+  }
+  return false
+ }
+ function appearanceAnswers(index,dates,now){
+  const all=/(?:전체|모든)경기|경기별/.test(dates.text)
+  const text=dates.text.replace(dates.relative||'','').replace(/최근|지난/,'').replace(/(?:전체|모든)경기|경기별/,'')
+  if(/중계|일정|방송|채널|킥오프|다음|시즌|비교|이적|몇시|언제|어디/.test(text))return
+  const suffix=text.match(/(?:평점|출전시간|출전|선발|라인업|명단|여부|몇분|경기|기록|결과|스탯|분석|리포트|공격포인트|득점|도움|골|통계|성적|알려줘|보여줘|stats|record)+$/)?.[0]||''
+  const subject=text.slice(0,text.length-suffix.length)
+  const alias=index.playerNames.find(key=>subject.includes(key))
+  if(!alias)return
+  const [who]=index.names.get(alias)
+  const games=index.appearances?.[who.id]
+  if(!Array.isArray(games))return
+  const query=subject.replace(alias,'')
+  const terms=new Set([query,query.replace(/^(?:의|은|는|이|가|vs|상대|와|과|대)/,'')])
+  const scoped=!terms.has('')
+  if(!scoped&&!dates.target&&!all)return
+  if(/선발|라인업|명단/.test(suffix)&&dates.target>=kst(now))return
+  const asksStat=/평점|출전|몇분|기록|결과|스탯|분석|리포트|공격포인트|득점|도움|골|통계|성적|stats|record/.test(suffix)
+  // Month/day without a year may point to the next calendar year for fixtures.
+  // For stats, only completed games from that month and day can answer.
+  const pastDay=dates.noYear&&asksStat,today=kst(now)
+  let matches=games.filter(row=>{
+   if(!Array.isArray(row)||!/^(\d+|\d{4}-\d\d-\d\d)$/.test(row[0])||typeof row[1]!=='string'||!row[2]||!row[3]||!row[4])return false
+   const stamp=row[1]
+   if(pastDay&&stamp.slice(0,10)>today)return false
+   if(dates.target&&!dates.fits(stamp,pastDay))return false
+   return !scoped||appearanceMatch(index,who,row,terms)
+  })
+  if(pastDay&&matches.length){
+   const day=matches[0][1].slice(0,10)
+   matches=matches.filter(row=>row[1].startsWith(day))
+  }
+  if(!matches.length){
+   if(!dates.target||!asksStat||/선발|라인업|명단/.test(suffix))return
+   // Today's report can be published while the archive is still updating.
+   if(!scoped&&!dates.part&&!dates.endDate){
+    const recent=reportAnswer(who,suffix,dates.target)
+    if(recent)return [{...recent,person:who.name,saved:index.saved}]
+   }
+   return [{kind:'record',id:'season-'+who.id,url:'/players/season/?player='+who.id,title:who.name+' 시즌 전체 경기',
+    category:pastDay?dates.target.slice(5):dates.label,detail:'조건에 맞는 경기 기록이 없어요.',person:who.name,saved:index.saved}]
+  }
+  return matches.map(([id,stamp,opponent,competition,status,minutes,rating,goals,assists])=>{
+   const time=Number.isInteger(minutes)&&minutes>=0?' '+minutes+'분':''
+   const detail=[status+time,Number.isFinite(rating)&&rating>0&&rating<=10?'평점 '+rating:'평점 미제공']
+   if(/골|득점|도움|공격포인트/.test(suffix)){
+    if(Number.isInteger(goals))detail.push(goals+'골')
+    if(Number.isInteger(assists))detail.push(assists+'도움')
+   }
+   return {kind:'record',id:'analysis-'+who.id+'-'+id,url:'/players/analysis/?player='+who.id+'&game='+id,
+    title:who.name+' · '+opponent+'전',category:stamp.slice(0,10)+' · '+competition,detail:detail.join(' · '),
+    sensitive:true,person:who.name,saved:index.saved}
+  })
  }
  function reportAnswer(who,intent,date){
   const wanted=/평점/.test(intent)
@@ -582,6 +670,8 @@
   if(!text||/(뉴스|기사|해설|매거진|이적|영상|쇼츠|하이라이트)$/.test(text))return []
   if(/^(기록실|축구기록실|해외파기록실)$/.test(text))return [{kind:'record',title:'축구 기록실',category:'선수·구단·상대 전적',id:'book',url:'/records/'}]
   if(target&&/^(?:한국)?해외파(?:선수|경기|중계|축구|일정|결과|시간|누구|알려줘|보여줘)*$/.test(text.replace(/그제|어제|오늘|내일|모레/,'')))return overseas(index,dates)
+  const appearances=appearanceAnswers(index,dates,now)
+  if(appearances)return appearances
   const prefix=text.match(/^(오늘|내일|어제|모레|그제|다음|최근|이번주|이번시즌)/)?.[0]||''
   const body=text.slice(prefix.length)
   const suffix=body.match(/(?:의|은|는|이|가)?(?:오늘|내일|모레|그제|어제|다음|최근|지난|이번|마지막|시즌별|시즌|월별|상대별|이적전후|전체|경기력변화|소속팀|경기별|경기|5경기|10경기|몇시에|몇시|몇분|몇개|몇|시간|언제|어디서|어디|봐요|봐|볼수있어|볼수있나요|보여줘|알려줘|하나요|해요|인가요|하니|하지|해|야|이야|일정|중계|방송|채널|킥오프|선수|출전|선발|라인업|명단|여부|확정|기록|결과|성적|스탯|통계|평점|평균|득점수|득점|도움|골수|골|공격포인트|스코어|상대전적|전적|맞대결|전적비교|분석|리포트|h2h|stats|score|schedule|record)+$/)?.[0]||''
@@ -671,7 +761,7 @@
      log.title=name+' 최근 '+n+'경기'
      log.detail=[apps+'경기 출전',minutes!=null?minutes+'분':'',goals!=null?goals+'골':'',assists!=null?assists+'도움':'',analysis&&rated?'평균 평점 '+avg+' ('+rated+'경기)':''].filter(Boolean).join(' · ')
     }else if(target&&g.date!==target){
-     log.detail=target+' 출전 기록 미확인 · 최근 기록 '+detail
+     log.detail=dates.label+' 출전 기록 미확인'
     }
     if(result&&!showLog&&latest&&(!target||dates.fits(last[0])))rows.push(latest)
     if(!intent&&!target&&game)rows.push(log,game,season)

@@ -262,32 +262,39 @@
   }
   league.onchange=draw;draw()
  }
- async function agenda(){
+ function agenda(){
   const clubData=window.ccClubs30||{}
-  const controls=nav(link('/?favorites=1&select=choose','☆ 선수'),link('/?favorites=1&select=teams','☆ 구단'),link('/?favorites=1&select=leagues','☆ 대회'),link('/live/?mine=1','관심 라이브'))
   const choices=()=>({
    comps:selected(),clubs:read('cc.favoriteClubs.v1').filter(k=>Object.hasOwn(clubData,k)),
    players:read('cc.favoritePlayers.v1').concat(read('cc.favoriteAtlas.v1'))
   })
-  let plan,refreshList
-  document.addEventListener('cc-plan145',e=>{plan=e.detail;refreshList?.()})
-  const initial=choices(),{comps,clubs,players}=initial
+  let plan,refreshList,clock,signature,revision=0
   const pref='cc.scheduleView61'
-  // Also listen on the empty screen so the first selection in another tab appears.
+  // Keep the editor, its keyboard focus and the plan intact when picks change.
   function syncChoices(){
-   if(JSON.stringify(initial)!==JSON.stringify(choices()))location.reload()
+   const current=choices(),key=JSON.stringify([current,!!window.ccMatchPicks?.any()])
+   if(signature===key)return
+   signature=key
+   refreshList=clock=null
+   const serial=++revision
+   build(current,serial).catch(()=>{if(serial===revision)fail()})
   }
+  document.addEventListener('cc-plan145',e=>{plan=e.detail;syncChoices();refreshList?.()})
+  for(const type of ['cc-favorites','cc-clubs','cc-leagues'])document.addEventListener(type,syncChoices)
   addEventListener('pageshow',e=>{if(e.persisted)syncChoices()})
   addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.favorite'))syncChoices()})
-  stage.replaceChildren(controls)
+  setInterval(()=>{if(!document.hidden)clock?.()},60000)
+  syncChoices()
+  async function build({comps,clubs,players},serial){
+  stage.replaceChildren()
   if(!comps.length&&!clubs.length&&!players.length&&!window.ccMatchPicks?.any()){
    try{localStorage.removeItem(pref)}catch{}
    stage.append(el('h2','첫 관심 경기를 골라 보세요'),note('경기 옆 별을 누르거나 관심 선수·구단·대회를 선택해 보세요.'))
-   await new Promise(resolve=>{refreshList=()=>{if(window.ccMatchPicks?.any())resolve()}})
-   stage.replaceChildren(controls)
+   return
   }
   const loading=note('관심 경기 확인 중…');stage.append(loading)
   const [all,extra,regular,more]=await Promise.all([calendar(),cups(),load('/players/overseas.json'),load('/players/coverage.json')].map(x=>x.catch(()=>null)))
+  if(serial!==revision)return
   loading.remove()
   if(!all||!extra||!regular||!more)stage.append(note('일부 자료를 불러오지 못해 확인된 경기만 표시해요.'),btn('다시 확인',()=>location.reload()))
   const roster=[...(regular?.players||[]),...(more?.players||[])]
@@ -336,14 +343,16 @@
    try{
     const book=window.ccCupBook
     const tids=new Set(chosen.map(p=>String(p.team||'')))
-    for(const g of book.fixtures(await book.load())){
+    const fixtures=book.fixtures(await book.load())
+    if(serial!==revision)return
+    for(const g of fixtures){
      const ids=g.teams.map(a=>a[1]).filter(Boolean)
      if(!ids.some(id=>mine.has(id))&&!g.row.slice(1,3).some(id=>tids.has(String(id))))continue
      const key=String(g.mid),existing=entries.get(key)||ids.map(id=>times.get(id+'/'+g.t)).find(Boolean)
      if(existing)for(const [k,v] of entries)if(v===existing)entries.delete(k)
      entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,channel:existing?.t===g.t?existing.channel:undefined,who:existing?.who||ids.flatMap(k=>byTeam.get(k)||[])})
     }
-   }catch{stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
+   }catch{if(serial!==revision)return;stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
   }
   // Use the calendar's canonical IDs and latest kickoffs, keeping scores and
   // links from the season feed for fixtures outside the subscription window.
@@ -441,9 +450,9 @@
    render()
   }
   filter.onchange=update;render()
-  setInterval(()=>{if(!document.hidden)render()},60000)
-
+  clock=render
+  }
  }
  if(mode==='table-lab')lab().catch(fail)
- if(mode==='my')agenda().catch(fail)
+ if(mode==='my')agenda()
 })()

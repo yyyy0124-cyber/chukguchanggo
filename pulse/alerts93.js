@@ -7,8 +7,8 @@
  const clock=t=>Date.parse(t+':00+09:00')
  const kinds=['start','lineup','player','goal','assist','final','rating']
  const quiet=(prefs,now)=>{const h=new Date(now+32400000).getUTCHours();return prefs.quiet&&(h<7||h>=23)}
- function validate(p){
-  return !!p&&[10,30,60].includes(p.lead)&&typeof p.quiet==='boolean'&&Array.isArray(p.kinds)&&p.kinds.length>0&&p.kinds.length<=kinds.length&&p.kinds.every(k=>kinds.includes(k))
+ function validate(p,local=false){
+  return !!p&&[10,30,60].includes(p.lead)&&typeof p.quiet==='boolean'&&Array.isArray(p.kinds)&&(p.kinds.length>0||local&&p.broadcast===true)&&p.kinds.length<=kinds.length&&p.kinds.every(k=>kinds.includes(k))
  }
  function validGame(v){
   return v&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v.t)&&Number.isFinite(clock(v.t))&&Array.isArray(v.names)&&v.names.length===2&&v.names.every(s=>typeof s==='string'&&s.length>0&&s.length<=90)
@@ -68,7 +68,7 @@
   g.goals96=goals
  }
  function step(g,r,p,now,init=false){
-  if(!validGame(g)||!validate(p))return []
+  if(!validGame(g)||!validate(p,true))return []
   const result=[],seen=new Set(g.seen||[]),time=clock(g.t)
   if(r&&r.t!==g.t)return []
   const add=(key,kind,message,eligible=true)=>{
@@ -108,7 +108,7 @@
   o.playerSince=now
  }
  function playerAlerts(o,records,now,deliver=()=>true){
-  if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs))return []
+  if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs,true))return []
   if(now-o.playerSince>=30*86400000){selectPlayers(o,[],now);return []}
   const games=o.playerGames||={},changes=[]
   for(const [id,g] of Object.entries(games))if(now-clock(g.t)>86400000)delete games[id]
@@ -146,5 +146,49 @@
   }
   return changes
  }
- return {clock,kinds,validate,validGame,step,quiet,validPlayers,selectPlayers,playerAlerts}
+ // Use the viewing guide's verified transitions and aliases. A saved player
+ // follows their club while the player subscription is active, never a favorite.
+ function broadcastAlerts(o,calendar,guide,tv,history,watched,now,init=false){
+  if(o.prefs?.broadcast!==true||!validate(o.prefs,true)||!calendar?.events||calendar.saved||!guide)return []
+  const until=o.playerSince+30*86400000
+  const players=validPlayers(o.players)&&Number.isFinite(o.playerSince)&&o.playerSince<=now&&now<until?o.players:[]
+  const clubs=new Set(players.map(id=>calendar.players?.[id]).filter(Boolean))
+  const chosen=new Set(),pair=s=>typeof s==='string'?s.normalize('NFKC').replace(/\s/g,'').toLowerCase():''
+  for(const [id,g] of Object.entries(o.games||{})){
+   if(!/^\d{1,16}$/.test(id)||!validGame(g))continue
+   const names=g.names.join(' vs '),key=tv.resolve(calendar,id,g.t,names)
+   const row=calendar.events[key]
+   if(row&&!row[4]&&pair(row[5])===pair(names)&&(row[0]===g.t||history[key]?.pair===row[5]))chosen.add(key)
+  }
+  const active={},verified=new Map()
+  for(const [id,old] of Object.entries(history)){
+   // The smaller home feed may omit a match still present in the full guide.
+   if(!old?.pair||!tv.stamp(old.t)||now-clock(old.t)>=10800000)delete history[id]
+  }
+  for(const [id,info] of guide){
+   if(info.ids&&id!==info.ids[0])continue
+   const row=calendar.events[id]
+   if(!row||row[4]||!row[5]||!tv.stamp(row[0])||!Number.isFinite(clock(row[0])))continue
+   const t=row[0],time=clock(t),teams=info.teams||row.slice(1,3)
+   if(now-time>=10800000||!chosen.has(id)&&!(time<until&&teams.some(team=>clubs.has(team)))){
+    for(const k of info.ids||[id])delete history[k]
+    continue
+   }
+   const previous=(info.ids||[id]).map(k=>history[k]).filter(x=>x?.pair===row[5]).sort((a,b)=>(b.checked||'').localeCompare(a.checked||''))[0]
+   const official=info.type==='official'||info.unlisted||info.withdrawn
+   if(official&&(!tv.stamp(info.checked)||!tv.evidence('official',info.id,info.source,info.checked)))continue
+   if(!previous){
+    history[id]={t,pair:row[5],value:tv.observed(info),checked:info.checked||info.review?.checked||''}
+   }else if(!init&&official){
+    active[id]=previous
+    verified.set(id,info)
+   }
+  }
+  // Keep the baseline current even in quiet hours or when the dedicated
+  // watch already owns this notification. Do not replay it after removal.
+  const changes=tv.changesFor(calendar,verified,active,now)
+  Object.assign(history,active)
+  return quiet(o.prefs,now)?[]:changes.filter(({id,info})=>!(info.ids||[id]).some(k=>watched?.[k]))
+ }
+ return {clock,kinds,validate,validGame,step,quiet,validPlayers,selectPlayers,playerAlerts,broadcastAlerts}
 })

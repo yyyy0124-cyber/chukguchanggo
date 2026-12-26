@@ -126,7 +126,7 @@ function setHash(h){
 function navTo(v){
   if(v==="tools"){location.assign("/tools/");return false;}
   if(v==="matches" || v==="sg-newslinks-sec"){
-    const target=document.getElementById(v==="matches"?"match-centre":v);
+    const target=document.getElementById(v==="matches"?"ticker91":v);
     const silent=NAV_SILENT; NAV_SILENT=true; navTo("home"); NAV_SILENT=silent; setHash(v);
     document.querySelectorAll("nav a[data-nav]").forEach(a=>{const on=a.dataset.nav===v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     requestAnimationFrame(()=>{target.scrollIntoView({behavior:"instant",block:"start"});target.focus({preventScroll:true})}); return false;
@@ -135,7 +135,7 @@ function navTo(v){
   if(v!=="article") setHash(v);
   if(v!=="article") lastListView=v;
   if(LANG==="en") setTimeout(function(){translateView(v);},80); // EN 모드: 새 화면 자동 번역
-  document.querySelectorAll("[data-view]").forEach(el=>{
+  document.querySelectorAll("[data-view]:not(button)").forEach(el=>{
     el.hidden = !el.dataset.view.split(" ").includes(v);
   });
   document.querySelectorAll("nav a[data-nav]").forEach(a=>{
@@ -554,6 +554,10 @@ function renderTransferWindow(){var box=document.getElementById('tw-box');if(box
 // ── 🔀 해시 라우팅(뒤로가기 지원) ──────────────────────
 var VIEW_NAMES=["home","national","matches","sg-newslinks-sec","tools","hot","mag","intl","domestic","transfer","about","privacy","contact"];
 function routeTo(h){
+  if(h==="match-centre"||h==="scores24"||h==="matchrail42")h="matches";
+  if(h==="details42"||h==="fx-home"||h==="roster21"){location.replace("/players/korean/");return;}
+  if(h==="sg-mag-sec"){location.replace("/mag/");return;}
+  if(h==="sg-tools-sec"||h==="purpose-start"){location.replace("/tools/");return;}
   if(h==="tools"){location.replace("/tools/");return;}
   if(h==="part"||h.indexOf("board-")===0){navTo("home");return;}
   if(h.indexOf("article-")===0) return openArticle(h.slice(8));
@@ -2158,8 +2162,8 @@ function sgRenderMag(){
   if(!more.hidden)more.textContent=limit>=data[choice].length?'접기':(choice==='videos'?'롱폼':'쇼츠')+' 더 보기'
   const link=section.querySelector('.sg-more')
   if(link){
-   link.href='https://www.youtube.com/channel/'+channel+(choice==='both'?'':'/'+choice)
-   link.textContent=(choice==='both'?'채널':choice==='videos'?'롱폼':'쇼츠')+' 전체 보기 →'
+   link.href=choice==='both'?'/videos/':choice==='videos'?'/videos/long/':'/videos/shorts/'
+   link.textContent=(choice==='both'?'영상':choice==='videos'?'롱폼':'쇼츠')+' 전체 보기 ›'
   }
  }
  for(const b of tabs.children)b.onclick=()=>{choice=b.dataset.tab;limit=4;draw()}

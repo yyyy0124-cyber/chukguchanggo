@@ -11,7 +11,7 @@
    const history=JSON.parse(localStorage.getItem(store))
    if(history?.enabled!==false&&Array.isArray(history?.items))items=history.items.slice(0,6)
   }catch{}
-  const seen=new Set(),now=Date.now()
+  const seen=new Set([...document.querySelectorAll('#play100 a')].map(a=>a.pathname)),now=Date.now()
   const frequent=items.filter(x=>{
    if(typeof x?.path!=='string'||!/^\/tools\/[a-z0-9-]+\/$/.test(x?.path)||typeof x.title!=='string'||!x.title.trim()||
       !Number.isSafeInteger(x.visits)||x.visits<2||!Number.isFinite(x.time)||now<x.time||now-x.time>=30*86400000||seen.has(x.path))return false

@@ -67,7 +67,8 @@ with sync_playwright() as pw:
         assert p.locator('#storyStatus42').text_content()==p.locator('.press .feature strong').text_content()
         assert p.locator('.press .feature').get_attribute('href').startswith('/news/20')
         assert p.locator('#slide42').is_visible()
-        assert p.locator('#play100 a:visible').count()==4
+        assert p.locator('#play100 .games153 a:visible').count()==4
+        assert p.locator('#play100 a[href="/tools/my-records/"]').is_visible()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         shot('play'+str(width),'#play100')
         print('home',width,'OK',flush=True)

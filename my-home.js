@@ -2,6 +2,24 @@
   'use strict'
   const root = document.getElementById('my-home')
   if (!root) return
+  const front=document.getElementById('sg-home')
+  const settingsPage=!!root.closest('main[data-tool="my"]')
+  const query=new URLSearchParams(location.search)
+  const layoutKey='cc.homeLayout99'
+  function readLayout(){
+    try{return JSON.parse(localStorage.getItem(layoutKey))||{}}catch{return {}}
+  }
+  function applyLayout(settings=readLayout()){
+    for(const key of ['reports','videos'])front?.classList.toggle('hide99-'+key,settings[key]===false)
+  }
+  if(front){
+    applyLayout()
+    window.addEventListener('storage',e=>{if(!e.key||e.key===layoutKey)applyLayout()})
+    window.addEventListener('pageshow',()=>applyLayout())
+    // Existing favorites links open the personal dashboard. An ordinary visit
+    // only needs the display preferences, reading position and alert hooks.
+    if(query.get('favorites')!=='1'){root.hidden=true;return}
+  }
   const el = (tag,text,cls) => {
     const node = document.createElement(tag)
     if (text != null) node.textContent = text
@@ -53,8 +71,11 @@
   const status = el('p',null,'my-status')
   status.setAttribute('role','status')
   const schedule = link('/players/today/?mine=1','경기 일정 ↗','my-schedule')
-  bar.append(pick,team,league,note,link('/my/','내 일정 ↗','my-schedule'),recent)
-  root.append(bar,panel,status,games,news)
+  bar.append(pick,team,league)
+  if(!settingsPage)bar.append(note,link('/my/','내 일정 ↗','my-schedule'))
+  bar.append(recent)
+  root.append(bar,panel,status)
+  if(!settingsPage)root.append(games,news)
   root.hidden = false
 
   // Search stays in this panel. Only the existing favorite buttons write selections.
@@ -293,12 +314,13 @@
   choice.append(toggle,caps);bar.after(choice)
   let personal=true
   try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
-  toggle.onclick=()=>{
-    personal=!personal
+  function updatePriority(on){
+    personal=on
     try{localStorage.setItem('cc.personal41',personal?'on':'off')}catch{}
-    favorites();toggle.focus();track('personal_home')
+    favorites()
     document.dispatchEvent(new Event('cc-home-priority'))
   }
+  toggle.onclick=()=>{updatePriority(!personal);toggle.focus();track('personal_home')}
   const agenda=el('section',null,'agenda46')
   agenda.hidden=true;choice.after(agenda)
   const scope=el('div',null,'scope46'),stack=el('div',null,'stack46')
@@ -387,20 +409,16 @@
    headlines(picked(),follow?.chosen()||[])
   }
   prefs.append(menu48,links48);choice.after(prefs)
-  const layoutKey='cc.homeLayout99'
   const layout=el('details',null,'layout99'),options=el('div'),notice=el('small')
-  const areas=[['agenda','관심 경기를 맨 위에'],['reports','축구창고 리포트'],['videos','영상'],['transfer','이적 소식']]
+  const areas=[['reports','축구창고 리포트'],['videos','축구창고 영상']]
+  if(!settingsPage)areas.unshift(['agenda','관심 경기 먼저 보기'])
   const inputs=new Map()
   layout.append(el('summary','홈 구성'),options)
   notice.setAttribute('role','status')
-  function readLayout(){
-   try{return JSON.parse(localStorage.getItem(layoutKey))||{}}catch{return {}}
-  }
   function arrange(settings){
-   for(const [key,input] of inputs){
-    input.checked=settings[key]!==false
-    home.classList.toggle('hide99-'+key,!input.checked)
-   }
+   for(const [key,input] of inputs)input.checked=settings[key]!==false
+   applyLayout(settings)
+   if(settingsPage)return
    const first=inputs.get('agenda').checked
    root.classList.toggle('first99',first)
    const focus=root.querySelector('#personal93')
@@ -414,6 +432,8 @@
   }
   function saveLayout(){
    const value=Object.fromEntries([...inputs].map(([k,v])=>[k,v.checked]))
+   const previous=readLayout()
+   if(settingsPage&&typeof previous.agenda==='boolean')value.agenda=previous.agenda
    arrange(value)
    scheduleForMe()
    try{
@@ -428,13 +448,29 @@
    label.append(input,el('span',name));options.append(label);inputs.set(key,input)
   }
   const reset=button('기본 구성으로','layout99'),sp=button('스포일러 방지 설정','layout99')
-  reset.onclick=()=>{arrange({});saveLayout()}
+  reset.onclick=()=>{
+   if(settingsPage&&!personal)updatePriority(true)
+   arrange({})
+   saveLayout()
+  }
   sp.onclick=()=>{if(window.ccSpoiler)window.ccSpoiler.open();else document.querySelector('#sp-choice')?.click()}
+  if(settingsPage){
+    // The calendar, results and player news below already own these views.
+    choice.remove()
+    prefs.remove()
+    agenda.remove()
+    options.append(toggle)
+    layout.id='home-settings'
+  }
   options.append(sp,reset,notice)
-  panel.after(layout)
+  status.after(layout)
   arrange(readLayout())
   addEventListener('storage',e=>{
    if(!e.key||e.key===layoutKey){arrange(readLayout());promote(picked(),follow?.chosen()||[]);scheduleForMe()}
+   if(!e.key||e.key==='cc.personal41'){
+    try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
+    favorites()
+   }
    if(!e.key||e.key==='cc.preference48'){
     try{menu48.value=localStorage.getItem('cc.preference48')||'all'}catch{}
     if(!menu48.value)menu48.value='all'
@@ -442,6 +478,11 @@
    }
   })
   function promote(saved,teams){
+    if(settingsPage){
+      toggle.textContent='관심 선수 먼저 보기 · '+(personal?'켜짐':'꺼짐')
+      toggle.setAttribute('aria-pressed',String(personal))
+      return
+    }
     const selected=saved.length+teams.length+selectedLeagues().length>0,on=selected&&personal
     choice.hidden=!selected
     prefs.hidden=!on;links48.replaceChildren()
@@ -504,6 +545,7 @@
     }
     refine()
     promote(saved,teams)
+    if(settingsPage)return
     cupMatches(teams)
     scheduleForMe()
     matches(saved,teams)
@@ -631,29 +673,41 @@
     favorites()
   })
   document.addEventListener('cc-favorites',favorites)
-  document.addEventListener('cc-spoiler',()=>headlines(picked(),follow?.chosen()||[]))
+  if(!settingsPage)document.addEventListener('cc-spoiler',()=>headlines(picked(),follow?.chosen()||[]))
   window.addEventListener('storage',e=>{
-    if(!e.key||['cc.spoiler.v1','cc.news.hidden'].includes(e.key))headlines(picked(),follow?.chosen()||[])
+    if(!settingsPage&&(!e.key||['cc.spoiler.v1','cc.news.hidden'].includes(e.key)))headlines(picked(),follow?.chosen()||[])
   })
   document.addEventListener('cc-clubs',favorites)
   document.addEventListener('cc-leagues',favorites)
   window.addEventListener('pageshow',favorites)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)favorites()})
-  setInterval(()=>{if(!document.hidden&&!games.hidden)matches(picked(),follow?.chosen()||[])},60000)
+  if(!settingsPage)setInterval(()=>{if(!document.hidden&&!games.hidden)matches(picked(),follow?.chosen()||[])},60000)
   const extraLoad=()=>window.ccExtraPlayers40().then(d=>{
     extra=d
     if(active==='choose')choose()
     favorites()
   }).catch(()=>{})
+  if(settingsPage){
+    window.ccPlayers44?.('overseas').then(data=>{
+      players=data
+      if(active==='choose')choose()
+      favorites()
+    })
+    const anchor=()=>{
+      if(location.hash==='#home-settings')layout.open=true
+    }
+    window.addEventListener('hashchange',anchor)
+    anchor()
+  }
   if(window.ccExtraPlayers40)extraLoad();else document.addEventListener('DOMContentLoaded',extraLoad,{once:true})
   open('')
   favorites()
-  if(new URLSearchParams(location.search).get('favorites')==='1'){
-    const focus=()=>requestAnimationFrame(()=>{root.scrollIntoView({block:'start'});(active==='leagues'?league:active==='teams'?team:pick).focus({preventScroll:true})})
+  if(query.get('favorites')==='1'){
+    const focus=()=>requestAnimationFrame(()=>{root.scrollIntoView({block:'start'});(active==='leagues'?league:active==='teams'?team:active==='history'?recent:pick).focus({preventScroll:true})})
     window.addEventListener('load',focus,{once:true})
     document.addEventListener('cc-home-players',focus,{once:true})
-    const section=new URLSearchParams(location.search).get('select')
-    if(['choose','teams','leagues'].includes(section))open(section)
+    const section=query.get('select')
+    if(['choose','teams','leagues','history'].includes(section))open(section)
     focus()
   }
 })()
@@ -685,31 +739,28 @@
   }
   close.onclick=()=>{
     dismissed=current;render()
-    const next=document.querySelector('#quick42 a, #quick42 button')||document.querySelector('#my-home [data-action=history]')
+    const next=document.querySelector('#sg-newslinks-sec .hr-filters [aria-pressed=true],#sg-newslinks-sec .sg-sechead a')
     next?.focus({preventScroll:true})
   }
   function mount(){
-    const lead=home.querySelector('#lead42')
-    if(lead?.parentElement===home)lead.after(card)
-    else home.prepend(card)
+    const news=home.querySelector('#sg-newslinks-sec')
+    if(!news)return
+    const head=news.querySelector('.sg-sechead')
+    if(head)head.after(card)
+    else news.prepend(card)
     render()
   }
-  home.append(card)
-  document.addEventListener('DOMContentLoaded',mount,{once:true})
+  mount()
   document.addEventListener('cc-history',render)
   window.addEventListener('pageshow',render)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
   window.addEventListener('storage',e=>{
-    if(!e.key||e.key==='cc.personal41'){
-      try{personal=localStorage.getItem('cc.personal41')!=='off'}catch{}
-      favorites()
-    }
     if(!e.key||e.key==='cc.recent.v1')render()
   })
 })()
 // Keep the first homepage visit free of requests for unused personal features.
 ;(()=>{
- const root=document.getElementById('my-home')
+ const root=document.querySelector('#sg-home #my-home')
  if(!root)return
  const loading=new Set()
  function load(name){
@@ -717,7 +768,7 @@
   loading.add(name)
   const script=document.createElement('script')
   script.async=false
-  script.src='/pulse/'+name+'.js?v=128'
+  script.src='/pulse/'+name+'.js?v=152'
   script.onerror=()=>{loading.delete(name);script.remove()}
   script.onload=()=>{if(name==='alerts93')activate()}
   document.head.append(script)
@@ -727,16 +778,16 @@
   const picked=['cc.favoritePlayers.v1','cc.favoriteAtlas.v1','cc.favoriteClubs.v1'].some(has)
   let alerts=false
   try{const o=JSON.parse(localStorage.getItem('cc.events93'));alerts=!!(Object.keys(o?.games||{}).length||o?.players?.length)}catch{}
-  if(!picked&&!alerts)return
+  if((!picked||root.hidden)&&!alerts)return
   if(!document.getElementById('focus93-style')){
    const link=document.createElement('link')
-   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=128'
+   link.id='focus93-style';link.rel='stylesheet';link.href='/pulse/focus93.css?v=152'
    link.onerror=()=>link.remove()
    document.head.append(link)
   }
   if(!window.ccAlerts93){load('alerts93');return}
   load('notify93')
-  if(picked)load('focus93')
+  if(picked&&!root.hidden)load('focus93')
  }
  for(const event of ['cc-favorites','cc-clubs','DOMContentLoaded'])document.addEventListener(event,activate)
  for(const event of ['online','storage','pageshow'])window.addEventListener(event,activate)

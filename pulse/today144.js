@@ -1,16 +1,18 @@
 // Render the same deduplicated KST feed in both views. No independent score polling.
 window.ccToday144=function(feed){
  'use strict'
- const {node,today,href,live,status,waiting,stamp,playerText,goal,minute,favorite,delivery96,refresh}=feed
+ const {node,today,href,live,status,waiting,stamp,playerText,goal,minute,favorite,nextSaved,delivery96,refresh}=feed
  const region=document.getElementById('ticker91')
  if(!region)return
  const paths={
+  calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
+  moon:'M20.5 14.1A9 9 0 0 1 9.9 3.5a9 9 0 1 0 10.6 10.6Z',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
   star:'M12 2l3.1 6.6 7.3 1-5.3 5.1 1.3 7.1-6.4-3.5-6.4 3.5 1.3-7.1L1.6 9.6l7.3-1Z',
   tv:'M3 5h18v13H3zM9 21h6M10 9l4 2.5-4 2.5z',
   pin:'M12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0C19.5 15 12 22 12 22ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
-  next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7'
+  down:'M5 9l7 7 7-7',next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7'
  }
  function icon(id,size=16){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -90,8 +92,17 @@ window.ccToday144=function(feed){
   ['킬마녹','럭비 파크'],['뉴캐슬','세인트 제임스 파크'],['코번트리','코번트리 빌딩 소사이어티 아레나'],
   ['맨유','올드 트래퍼드'],['크리스털 팰리스','셀허스트 파크']
  ])
- const picks=window.ccMatchPicks,views=new Map()
- let offset=0,filter='all',guide,revision=0,previous='',frame
+ const picks=window.ccMatchPicks,folds=new Map(),viewKey='cc.matchView152'
+ let offset=0,night=false,krFirst=false,filter='all',guide,revision=0,previous='',frame
+ // Only the layout preference survives a fresh visit. The rest belongs to
+ // the history entry so opening a new home tab never resumes an old date.
+ const validView=value=>value==='grid'||value==='list'
+ let preferred
+ const returning=window.ccReturn66?.list?.home138?.matches
+ try{
+  const value=localStorage.getItem(viewKey)
+  if(validView(value))preferred=value
+ }catch{}
  function queue(){
   revision++
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})
@@ -107,47 +118,147 @@ window.ccToday144=function(feed){
   b.onclick=run
   return b
  }
- function header(iso,date,total){
-  const day=node('div','day91'),h=node('h2','',offset?'주요 경기':'오늘의 경기')
-  if(total)h.append(node('small','count111',total))
+ // The night belongs to its starting date, even after midnight in Korea.
+ const shift=(iso,days)=>new Date(Date.parse(iso+'T00:00Z')+days*86400000).toISOString().slice(0,10)
+ const short=iso=>iso.slice(5,10).replace('-','.')
+ function period(){
+  const day=today()
+  const dawn=new Date(Date.now()+32400000).getUTCHours()<6
+  const date=shift(day,night&&dawn?-1:offset)
+  const end=shift(date,1)
+  const from=date+(night?'T18:00':'T00:00'),to=end+(night?'T06:00':'T00:00')
+  const key=night?'night:'+date:date
+  const url=night?'/live/?night=1'+(krFirst?'&kr=1':''):'/live/?date='+date
+  return {date,end,from,to,key,url}
+ }
+ if(returning){
+  const diff=(Date.parse(returning.date)-Date.parse(today()))/86400000
+  if(Number.isInteger(diff)&&Math.abs(diff)<=2){
+   night=returning.night===true
+   offset=night?0:diff
+   if(period().date===returning.date){
+    krFirst=returning.priority===true
+    if(['kr','saved'].includes(returning.filter))filter=returning.filter
+    if(validView(returning.view))preferred=returning.view
+    if(Array.isArray(returning.folds))for(const item of returning.folds.slice(0,80)){
+     if(Array.isArray(item)&&typeof item[0]==='string'&&typeof item[1]==='boolean')folds.set(item[0],item[1])
+    }
+   }else night=false
+  }
+ }
+ window.ccToday144.snapshot=()=>({
+  date:region.dataset.date,night,priority:krFirst,filter,
+  view:region.querySelector('.view144 [aria-pressed=true]')?.dataset.view,folds:[...folds]
+ })
+ function select(by,evening=false){
+  offset=by;night=evening;filter='all';refresh()
+ }
+ function header(range,total,visible){
+  const {date,end,url}=range
+  const heading=night?'오늘 밤 경기':offset===0?'오늘의 경기':offset===1?'내일의 경기':'주요 경기'
+  const day=node('div','day91'),h=node('h2','',heading)
+  if(total){
+   const count=node('small','count111',filter==='all'?total:visible+' / '+total+'경기')
+   count.setAttribute('aria-label',filter==='all'?total+'경기':'전체 '+total+'경기 중 '+visible+'경기')
+   if(filter!=='all')count.classList.add('filtered152')
+   h.append(count)
+  }
   const controls=node('div','date91')
   const step=by=>{
-   const b=button('', 'by',by,null,()=>{offset+=by;filter='all';refresh()})
+   const b=button('', 'by',by,null,()=>select(offset+by))
    b.append(icon(by<0?'back':'next',18));b.setAttribute('aria-label',by<0?'이전 날짜':'다음 날짜')
    b.disabled=Math.abs(offset+by)>2
    return b
   }
-  const label=node('time','',iso.slice(5).replace('-','.')+' ('+'일월화수목금토'[date.getUTCDay()]+')')
-  label.dateTime=iso;label.setAttribute('aria-live','polite')
-  const dateLink=node('button','fullDate144'),all=node('a','all117','전체 일정 ↗')
-  all.href='/live/?date='+iso
+  const weekday='일월화수목금토'[new Date(date+'T00:00Z').getUTCDay()]
+  const label=node('time','',short(date)+' ('+weekday+')')
+  label.dateTime=date;label.setAttribute('aria-live','polite')
+  const dateLink=node('button','fullDate144'),all=node('a','all117','전체 일정')
+  all.href=url;all.prepend(icon('calendar',17))
   dateLink.type='button'
-  dateLink.onclick=()=>location.assign(all.href)
+  dateLink.onclick=()=>all.click()
   dateLink.setAttribute('aria-label',label.textContent+' 전체 일정')
   dateLink.append(label);controls.append(step(-1),dateLink,step(1))
-  day.append(h,controls,all)
+  const ranges=node('div','range151')
+  ranges.setAttribute('role','group');ranges.setAttribute('aria-label','경기 시간대')
+  for(const [key,text,by] of [['today','오늘',0],['night','오늘 밤',0],['tomorrow','내일',1]]){
+   const evening=key==='night'
+   const active=evening?night:!night&&offset===by
+   const b=button(text,'period',key,active,()=>{if(!active)select(by,evening)})
+   if(evening)b.prepend(icon('moon',16))
+   ranges.append(b)
+  }
+  day.append(h)
+  if(night){
+   const meta=node('div','nightMeta151')
+   const span=node('span','hours151',short(date)+' 18:00 – '+short(end)+' 06:00')
+   span.title='한국시간'
+   const first=button('해외파 우선','priority','kr',krFirst,()=>{krFirst=!krFirst;refresh()})
+   first.className='priority151'
+   first.title='해외파 경기가 있는 시간대를 먼저 보기'
+   first.disabled=filter==='kr'||!total
+   meta.append(span,first)
+   day.append(meta)
+  }else day.append(controls)
+  day.append(ranges,all)
   return day
  }
- function toolbar(iso,view){
+ function toolbar(view){
   const tools=node('div','tools144')
   for(const [key,label,items] of [
-   ['filter','경기 필터',[['all','전체'],['kr','해외파'],['saved','관심','star']]],
+   ['filter','경기 필터',[['all','전체'],['kr',night?'해외파만':'해외파'],['saved','관심','star']]],
    ['view','경기 보기',[['grid','카드','grid'],['list','목록','list']]]
   ]){
    const group=node('div',key+'144')
    group.setAttribute('role','group');group.setAttribute('aria-label',label)
    for(const [val,text,id] of items){
     const b=button(text,key,val,val===(key==='view'?view:filter),()=>{
-     if(key==='view')views.set(iso,val)
-     else filter=val
+     if(key==='view'){
+      preferred=val
+      try{localStorage.setItem(viewKey,val)}catch{}
+     }else filter=val
      refresh()
     })
     if(id)b.prepend(icon(id))
+    if(key==='view')b.setAttribute('aria-label',text+' 보기')
     group.append(b)
    }
    tools.append(group)
   }
   return tools
+ }
+ function countdown(row){
+  if(row.state!=='pre')return ''
+  const minutes=Math.ceil((Date.parse(row.t+':00+09:00')-Date.now())/60000)
+  if(!(minutes>0&&minutes<=1440))return ''
+  const h=Math.floor(minutes/60),m=minutes%60
+  return [h?h+'시간':'',m?m+'분':''].filter(Boolean).join(' ')+' 후'
+ }
+ function nightGroups(shown){
+  const groups=new Map()
+  for(const game of shown){
+   const r=game[1]
+   if(!groups.has(r.t))groups.set(r.t,{kick:r.t,games:[],kr:false,phase:2})
+   const group=groups.get(r.t)
+   group.games.push(game)
+   group.kr||=!!r.kr.length
+   group.phase=Math.min(group.phase,r.state==='in'?0:r.state==='pre'?1:2)
+  }
+  // Keep simultaneous fixtures together. Prioritising a player never hides another game.
+  const sorted=[...groups.values()].sort((a,b)=>a.phase-b.phase||
+    (krFirst&&Number(b.kr)-Number(a.kr))||a.kick.localeCompare(b.kick))
+  if(krFirst)for(const g of sorted)g.games.sort((a,b)=>Number(!!b[1].kr.length)-Number(!!a[1].kr.length))
+  return sorted
+ }
+ function slotHeading({kick,games}){
+  const h=node('h3','slot151')
+  const time=node('time','',short(kick)+' · '+kick.slice(11,16))
+  time.dateTime=kick+':00+09:00'
+  h.append(time)
+  if(games.length>1)h.append(node('span','',games.length+'경기 동시 킥오프'))
+  const next=games.find(([,r])=>countdown(r))
+  if(next)h.append(node('strong','',countdown(next[1])+' 시작'))
+  return h
  }
  function broadcaster(key,r){
   const {data,guide:tv,saved:cached,failed}=guide||{}
@@ -156,6 +267,7 @@ window.ccToday144=function(feed){
   const code=api.resolve(data,key,r.t,r.names.join(' vs '))
   const f=data.events[code],info=tv.get(code)
   if(!f||f[0]!==r.t||f[4]||!info)return '중계 미확인'
+  if(api.badge)return api.badge(info)
   if(info.withdrawn||info.unlisted||!info.name)return api.description(info,true)
   if(info.type==='official')return info.name
   if(info.type==='guide')return info.name+' 예상'
@@ -337,7 +449,7 @@ window.ccToday144=function(feed){
  function centre(r){
   const center=node('div','teams38 center144')
   const label=status(r)
-  const badge=node('span','state144',label==='예정'?'경기 전':label==='종료'?'경기 종료':label==='예정 · 선발 확정'?'선발 공개':label)
+  const badge=node('span','state144',label==='예정'?(!night&&countdown(r)||'경기 전'):label==='종료'?'경기 종료':label==='예정 · 선발 확정'?'선발 공개':label)
   if(live(r))badge.classList.add('live38')
   center.append(badge)
   if(r.score.length===2){
@@ -364,8 +476,11 @@ window.ccToday144=function(feed){
   const save=button('','save',key,starred,()=>picks.set(picks.ids(key,r),!starred))
   save.setAttribute('aria-label',r.names.join(' 대 ')+' 관심 경기');save.append(icon('star',20))
   const league=node('div','league144',r.league)
-  const tv=node('span','tv144',r.state==='pre'?broadcaster(key,r):r.t.slice(11,16)+' 킥오프')
-  if(r.state==='pre')tv.prepend(icon('tv'))
+  const carry=!night&&live(r)&&r.t.slice(0,10)<today()
+  const channel=r.state!=='post'&&broadcaster(key,r)
+  const hasTV=channel&&(r.state==='pre'||!['중계 확인 중','중계 미확인'].includes(channel))
+  const tv=node('span','tv144',(carry?'전날 · ':'')+(hasTV?channel:r.t.slice(11,16)+' 킥오프'))
+  if(hasTV)tv.prepend(icon('tv'))
   const name=r.state==='post'?'결과 보기':r.state==='in'?'경기 기록':r.l||r.partialXI?'선발 명단':'경기 프리뷰'
   const cta=node('span','open144',name)
   cta.append(icon('next',15))
@@ -402,17 +517,75 @@ window.ccToday144=function(feed){
   }
   return card
  }
- return function render(entries){
-  const date=new Date(today()+'T00:00:00Z')
-  date.setUTCDate(date.getUTCDate()+offset)
-  const iso=date.toISOString().slice(0,10)
-  if(region.dataset.date!==iso)filter='all'
-  const games=entries.filter(([,r])=>r.t.startsWith(iso)).map(([id,r])=>[String(id),r,favorite(r,id)])
-  const view=views.get(iso)||(games.length>=5?'list':'grid')
+ function dayGroups(shown){
+  const groups=new Map()
+  for(const game of shown){
+   const t=game[1].t,hour=Number(t.slice(11,13))
+   const part=hour<2?'자정':hour<6?'새벽':hour<12?'오전':hour<18?'오후':hour<22?'저녁':'밤'
+   const id=t.slice(0,10)+'-'+part
+   if(!groups.has(id))groups.set(id,{id,part,kick:t,games:[]})
+   groups.get(id).games.push(game)
+  }
+  return [...groups.values()]
+ }
+ function appendGroup(target,group,view,canFold,preferOpen,date){
+  const {kick,games,part}=group
+  const first=kick.slice(11,16),last=games.at(-1)[1].t.slice(11,16)
+  const heading=night?slotHeading(group):node('h3','slot151')
+  if(!night){
+   const when=(kick.slice(0,10)===date?'':short(kick)+' · ')+part
+   heading.append(node('b','',when),node('span','time152',first+(first===last?'':' – '+last)))
+   heading.append(node('span','',games.length+'경기'))
+  }
+  if(!canFold){
+   target.append(heading)
+   for(const game of games)target.append(fixture(game,view==='list'))
+   return
+  }
+  const id=(night?'night-'+kick:group.id)
+  const section=node('div','games152')
+  section.id='fixtures-'+id.replace(':','')
+  const toggle=button('','slot',id,null,()=>{
+   folds.set(id,!section.hidden)
+   sync()
+  })
+  toggle.setAttribute('aria-controls',section.id)
+  const arrow=icon('next',16)
+  toggle.append(...heading.childNodes,arrow)
+  heading.classList.add('fold152');heading.append(toggle)
+  // Derive defaults from the latest scores. Only explicit choices survive an update.
+  const autoFold=!preferOpen&&games.every(([,r])=>r.state==='post')
+  function sync(){
+   section.hidden=folds.get(id)??autoFold
+   arrow.firstChild.setAttribute('d',section.hidden?paths.next:paths.down)
+   toggle.setAttribute('aria-expanded',String(!section.hidden))
+  }
+  sync()
+  target.append(heading,section)
+  for(const game of games)section.append(fixture(game,view==='list'))
+ }
+ function nextLink([id,r]){
+  const target=node('a','next153')
+  target.href=href(id,r)
+  const label=filter==='saved'?'다음 관심 경기':'다음 경기'
+  const names=r.kr.map(p=>p[2]).join(' · ')
+  target.append(node('b','',label),node('span','',short(r.t)+' '+r.t.slice(11,16)),
+   node('span','',r.names.join(' vs ')+(names?' · '+names:'')),icon('next',16))
+  return target
+ }
+ return function render(entries,next){
+  const range=period(),{date,from,to,key}=range
+  if(region.dataset.periodKey&&region.dataset.periodKey!==key)filter='all'
+  const games=entries.filter(([,r])=>r.t>=from&&r.t<to||(!night&&offset===0&&live(r)))
+    .map(([id,r])=>[String(id),r,favorite(r,id)])
+  const view=preferred||(games.length>=5?'list':'grid')
   const shown=games.filter(([,r,picked])=>filter==='all'||(filter==='kr'?r.kr.length:picked))
-  // Leave equal kickoffs in the live feed's priority order.
   shown.sort((a,b)=>a[1].t.localeCompare(b[1].t))
-  const signature=JSON.stringify([iso,offset,revision,view,filter,games.length,shown.map(([k,r,picked])=>[
+  const fallback=!shown.length&&!night&&offset===0&&(
+    filter==='saved'?nextSaved(entries):!games.length?next:null)
+  const signature=JSON.stringify([key,offset,krFirst,revision,view,filter,games.length,
+   fallback&&[fallback[0],fallback[1].t,fallback[1].names,fallback[1].kr,href(...fallback)],shown.map(([k,r,picked])=>[
+   countdown(r),
    k,r.t,r.c,r.names,r.league,status(r),r.score,r.kr,r.l,r.partialXI,r.form,r.h2h,r.complete,r.teamStats,r.shots?.length,
    r.fastEvents,r.events,r.observations?.at(-1),r.scheduled,r.venue,href(k,r),r.kr.map(p=>playerText(r,p)),waiting(r)||live(r)?stamp(r):'',picked
   ])])
@@ -429,24 +602,36 @@ window.ccToday144=function(feed){
     }
     board.append(head)
    }
-   for(const game of shown)board.append(fixture(game,view==='list'))
+   const busy=shown.length>=8
+   if(night||busy){
+    const groups=night?nightGroups(shown):dayGroups(shown)
+    const openAll=shown.every(([,r])=>r.state==='post')
+    for(const group of groups){
+     const target=!night||view==='list'?board:node('div','batch151'+(group.games.length===1?' single151':''))
+     if(target!==board)board.append(target)
+     appendGroup(target,group,view,busy&&(!night||group.games.length>1),openAll,date)
+    }
+   }else for(const game of shown)board.append(fixture(game,view==='list'))
   }else if(!games.length){
    const empty=node('a','empty91','표시할 주요 경기가 없습니다. 전체 일정 보기 ›')
-   empty.href='/live/?date='+iso;board.append(empty)
+   empty.href=range.url;board.append(empty)
   }else{
    const empty=node('div','empty144',filter==='kr'?'이날은 해외파 경기가 없어요.':'관심 경기가 없어요.')
    empty.append(button('전체 경기 보기','reset','all',null,()=>{filter='all';refresh()}))
    board.append(empty)
   }
-  region.dataset.date=iso
-  region.replaceChildren(header(iso,date,games.length))
-  if(games.length)region.append(toolbar(iso,view))
+  region.dataset.date=date
+  region.dataset.periodKey=key
+  region.toggleAttribute('data-night',night)
+  region.replaceChildren(header(range,games.length,shown.length))
+  if(games.length)region.append(toolbar(view))
   region.append(board)
+  if(fallback)region.append(nextLink(fallback))
   previous=signature
   region.hidden=false
   if(focused){
    const target=[...region.querySelectorAll('a,button:enabled')].find(el=>focused.href?el.href===focused.href:
-    ['view','filter','by','save','matchAlert'].some(k=>focused.dataset[k]!=null&&el.dataset[k]===focused.dataset[k]))
+    ['view','filter','by','save','matchAlert','period','priority','slot'].some(k=>focused.dataset[k]!=null&&el.dataset[k]===focused.dataset[k]))
    ;(target||region.querySelector('.filter144 [aria-pressed=true],.all117')).focus({preventScroll:true})
   }
  }

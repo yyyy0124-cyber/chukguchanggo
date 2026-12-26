@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_selector('#brief103 .totals103')
     assert '지난 방문' in p.inner_text('#brief103')
-    visit('/','#brief103 .totals103')
+    visit('/?favorites=1','#brief103 .totals103')
     p.evaluate("ccHistory.change('clear')")
     assert p.evaluate("localStorage.getItem('cc.brief103')===null")
     p.evaluate("ccHistory.change('toggle')")

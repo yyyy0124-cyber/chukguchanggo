@@ -19,8 +19,11 @@
  }
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const kst=t=>Date.parse(t+':00+09:00')
- const board=document.getElementById('match-centre')
- const browse=!!(board||document.getElementById('hub39')||document.getElementById('tv'))
+ // The home date panel subscribes to cc-live-tick directly. It needs the
+ // live sources, but not the league centre's separate score banner.
+ const home=document.getElementById('ticker91')
+ const board=home?null:document.getElementById('match-centre')
+ const browse=!!(home||board||document.getElementById('hub39')||document.getElementById('tv'))
  const eventName=value=>{
   const name=typeof value==='string'?value.trim():''
   return /^(?:<|&lt;)?\s*(?:TBD|TBA|unknown(?: player)?|N\/?A|null|undefined|트브드|미정|[?–—-]+)\s*(?:>|&gt;)?$/i.test(name)?'':name
@@ -91,6 +94,7 @@
  }
  const name=i=>window.ccKo44?.(clubs[i].short||clubs[i].name)||clubs[i].short||clubs[i].name
  function notices(){
+  if(!area.isConnected)return
   const list=[...active].filter(([k,v])=>v.state==='in'&&!v.stalled&&Date.now()-v.stamp<100000&&window.ccDay?.preferFast?.(window.ccDay.record(k),v)!==false)
   area.hidden=!list.length
   if(list.length)area.innerHTML='<div class="pulse34"><b>● LIVE</b> 진행 중인 경기</div>'+list.map(([k,v])=>{

@@ -21,7 +21,7 @@ def check(browser):
     p.on('pageerror',lambda e:errors.append(str(e)[:230]))
     q=p.locator
     p.goto('https://cc.test/')
-    q('#details42').wait_for(state='attached')
+    q('#focus24').wait_for(state='attached')
     quick=q('#sg-bottomnav .quick138')
     box=q('#directory65')
     for w,h in [(320,650),(390,844),(667,320)]:
@@ -43,28 +43,28 @@ def check(browser):
     q('.more42').tap()
     assert box.get_attribute('aria-label')=='전체 메뉴' and box.locator('a').count()==24
     p.keyboard.press('Escape')
-    q('#moreHome42 button').nth(1).click()
+    q('#video-tabs78 [data-tab=shorts]').click()
     q('[data-news-filter=korean]').click()
     quick.tap()
-    box.locator('a[href="#details42"]').tap()
-    q('#details42[open]').wait_for()
-    assert p.evaluate("document.activeElement.matches('#details42 summary')")
-    link=q('#details42 a[href="/players/minutes/"]').first
+    box.locator('a[href="#focus24"]').tap()
+    q('#focus24 .person42').first.wait_for()
+    assert p.evaluate("document.activeElement.matches('#focus24')")
+    link=q('#focus24 a[href="/players/korean/"]').first
     link.scroll_into_view_if_needed()
     y=link.bounding_box()['y']
     link.click()
-    p.wait_for_url('**/players/minutes/')
+    p.wait_for_url('**/players/korean/')
     p.go_back()
-    q('#details42[open]').wait_for()
-    p.wait_for_function("""y=>Math.abs(document.querySelector('#details42 a[href="/players/minutes/"]').getBoundingClientRect().y-y)<10""",arg=y)
-    assert q('#sg-home').get_attribute('data-room')=='magazine'
+    link.wait_for()
+    p.wait_for_function("""y=>Math.abs(document.querySelector('#focus24 a[href="/players/korean/"]').getBoundingClientRect().y-y)<10""",arg=y)
+    assert q('#video-tabs78 [data-tab=shorts]').get_attribute('aria-pressed')=='true'
     assert q('[data-news-filter=korean]').get_attribute('aria-pressed')=='true'
     quick.tap()
     box.locator('a[href="/records/"]').tap()
     p.wait_for_url('**/records/')
     quick.tap()
     assert box.locator('[aria-current=page]').inner_text()=='기록실'
-    assert not box.locator('a[href="#details42"]').count()
+    assert not box.locator('a[href="#focus24"]').count()
     p.keyboard.press('Escape')
     p.set_viewport_size(dict(width=1366,height=900))
     assert quick.is_hidden() and not errors,errors

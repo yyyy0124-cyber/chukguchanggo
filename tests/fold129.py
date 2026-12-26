@@ -85,10 +85,9 @@ with sync_playwright() as pw:
         assert cards.evaluate_all('(aa,k)=>aa.every(a=>a.dataset.kind===k)', kind)
     q('#video-tabs78 [data-tab=both]').click()
     assert video.is_visible() and cards.count() == 2
-    q('#moreHome42 button').nth(1).click()
-    assert video.is_hidden()
-    q('#moreHome42 button').first.click()
-    assert video.is_visible() and cards.count() == 2
+    assert q('#sg-videos-sec .sg-more').get_attribute('href')=='/videos/'
+    assert q('#analysis21 .head21 a').get_attribute('href')=='/mag/'
+    assert q('#leisure153').is_visible()
     p.evaluate("""()=>document.querySelector('#hr-news-list').replaceChildren()""")
     assert news.is_hidden()
     assert not errors, errors

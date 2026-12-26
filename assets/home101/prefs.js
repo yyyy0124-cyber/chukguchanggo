@@ -439,7 +439,7 @@
   function styles(){
     if(document.querySelector('link[href^="/pulse/focus93.css"]'))return
     const l=document.createElement('link')
-    l.rel='stylesheet';l.href='/pulse/focus93.css?v=128'
+    l.rel='stylesheet';l.href='/pulse/focus93.css?v=152'
     l.onerror=()=>l.remove();document.head.append(l)
   }
   function script(name,ready){
@@ -449,7 +449,7 @@
       const s=loaded||document.createElement('script')
       s.addEventListener('load',()=>window[ready]?resolve():reject(),{once:true})
       s.addEventListener('error',()=>{s.remove();reject()},{once:true})
-      if(!loaded){s.src='/pulse/'+name+'.js?v=145';document.head.append(s)}
+      if(!loaded){s.src='/pulse/'+name+'.js?v=152';document.head.append(s)}
     })
   }
   async function loadAlerts(){

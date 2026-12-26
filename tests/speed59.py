@@ -34,7 +34,9 @@ with sync_playwright() as pw:
     assert p.locator('#speed59-run').count()==0
     assert p.evaluate("sessionStorage.getItem('cc.homeSpeed59')") is None
     assert not errors,errors
-    lazy=['/transfer/market33.js','/edition26.js','/magazine-rotation.js','/home-imagery.js']
+    lazy=['/transfer/market33.js','/edition26.js']
+    retired=['/magazine-rotation.js','/home-imagery.js']
+    assert not any(requests[x] for x in retired)
     assert not any(requests[x] for x in lazy+['/community.css','/board-categories.js','/community-security-config.js'])
     assert sum(n for path,n in requests.items() if path.endswith('.js'))<=17
     assert requests['/transfer-news.js']==0
@@ -48,9 +50,13 @@ with sync_playwright() as pw:
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
     # Live names and late status messages must not fetch the entire common font.
     p.evaluate('''async()=>{
+        for (const selector of ['#lead42 .press strong', '#storyStatus42']) {
+            const el = document.querySelector(selector)
+            if (!el || getComputedStyle(el).fontFamily.includes('ChanggoCommon')) throw Error(selector)
+        }
         const probe=document.createElement('div')
         probe.className='info144'
-        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span><span class="place144">크레이븐 코티지</span>'
+        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span><span class="place144">크레이븐 코티지</span><b>오늘 밤 뉴캐슬</b><span>코번트리 빌딩 소사이어티 아레나</span>'
         const warning=document.getElementById('match-warning55')
         const old=[warning.hidden,warning.textContent]
         warning.hidden=false
@@ -66,17 +72,17 @@ with sync_playwright() as pw:
     for i in [2,1]:
         p.click('#slide42 [aria-label="다음 기사"]' if i==2 else '#slide42 [aria-label="이전 기사"]')
         p.wait_for_function('i=>document.querySelectorAll("#lead42 .press a")[i-1].getAttribute("aria-hidden")==="false"',arg=i)
-    p.click('#games42 button:nth-child(4)')
+    p.click('.short153 [data-panel=calendar]')
     p.wait_for_selector('#hub47 select')
     p.evaluate('()=>ccFan51.calendar().then(()=>true)')
     assert requests['/teams/data41/season47/calendar.json']==1
-    p.click('#games42 button:nth-child(2)')
+    p.click('#games42 button:first-child')
     p.wait_for_selector('#league-choices img[src]')
-    p.click('#moreHome42 button:nth-child(2)')
-    p.wait_for_selector('#sg-mag-grid.mag-rotation',state='attached')
-    p.click('#moreHome42 button:nth-child(3)')
-    p.wait_for_selector('#sg-tools-grid img[src*="editorial-v1"]',state='attached')
-    p.click('#moreHome42 button:nth-child(2)')
+    p.click('#match-centre .close153')
+    assert p.locator('#match-centre').is_hidden()
+    assert p.locator('#analysis21 a[href="/mag/"]').is_visible()
+    assert p.locator('#leisure153 .links123 a').count()==4
+    assert not any(requests[x] for x in retired)
     for name in ['intl','domestic','national','transfer','home','intl']:
         p.click('.more42')
         p.click('#directory65 a[href$="#'+name+'"]')

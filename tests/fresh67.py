@@ -160,9 +160,10 @@ with sync_playwright() as pw:
     clear()
     feed[key]=dict(row,state='in',score=[0,0],clock="4′",checked='2030-04-03T10:04:00Z')
     visit('/')
-    card=p.locator('#top38 .tile38').first
+    card=p.locator('#ticker91 .match144[data-match-id="'+key+'"]')
     card.wait_for()
-    assert 'LIVE' in card.inner_text() and '19:04' in card.inner_text()
+    assert 'LIVE' in card.inner_text() and '19:04' in card.locator('.state144').get_attribute('title')
+    assert not p.locator('#top38,#board38,#now34,#matchrail42').count()
     advance(19)
     assert '갱신 대기' in card.inner_text()
     p.evaluate("""()=>{
@@ -173,8 +174,14 @@ with sync_playwright() as pw:
       window.ccFavorites={chosen:ps=>ps.filter(x=>fixtures.some(v=>v.id===x.id))}
       document.dispatchEvent(new CustomEvent('cc-home-players',{detail:fixtures}))
     }""")
-    pair=p.locator('#top38 .tile38').filter(has_text='샬케')
+    assert not p.locator('#ticker91 .next153').count()
+    p.locator('#ticker91 [data-filter=saved]').click()
+    pair=p.locator('#ticker91 .next153').filter(has_text='샬케')
     assert pair.count()==1 and '황희찬' in pair.inner_text() and '카스트로프' in pair.inner_text()
+    assert '04.08 03:30' in pair.inner_text()
+    assert pair.get_attribute('href')=='/match/?player=hwang-hee-chan&date=2030-04-08'
+    p.locator('#ticker91 [data-filter=all]').click()
+    assert not p.locator('#ticker91 .next153').count()
     clear()
     visit(match)
     p.wait_for_selector('#state44[data-kind=in]')
@@ -320,11 +327,14 @@ with sync_playwright() as pw:
     # The cup book sometimes finishes first. Keep the same final score on all surfaces.
     domestic['138']['games'][0][3]='0-3'
     feed[extra]=pro
-    for path,selector in [('/players/today/','#games39 .tile38'),('/match/?day='+extra,'.hero33'),('/watch/','[data-event=pabc]'),('/','#top38 .tile38')]:
+    for path,selector in [('/players/today/','#games39 .tile38'),('/match/?day='+extra,'.hero33'),('/watch/','[data-event=pabc]'),('/','#ticker91 .match144')]:
         clear()
         visit(path)
         target=p.locator(selector).filter(has_text='아로사').first
-        target.get_by_text('0 – 3',exact=True).wait_for()
+        if path=='/':
+            target.locator('.teams38 strong').filter(has_text='0 : 3').wait_for()
+        else:
+            target.get_by_text('0 – 3',exact=True).wait_for()
         assert '종료' in target.inner_text(),path
     assert not errors,errors
     print('Cup detail and cross-page results stay in sync regardless of feed order')
@@ -332,9 +342,11 @@ with sync_playwright() as pw:
     domestic['138']['games'].append(['2030-04-04T03:00','9906','474525','',upcoming,'16',url.replace(key,upcoming)])
     clear()
     visit('/')
-    tile=p.locator('#top38 .tile38[href*="match='+upcoming+'"]')
+    p.locator('#ticker91 [data-period=tomorrow]').click()
+    tile=p.locator('#ticker91 .match144[href*="match='+upcoming+'"]')
     tile.wait_for()
-    assert '04.04 · 예정' in tile.inner_text() and '03:00' in tile.inner_text()
+    assert tile.get_attribute('data-kick')=='2030-04-04T03:00'
+    assert tile.get_attribute('data-phase')=='pre' and '03:00' in tile.inner_text()
     assert '스페인 국왕컵' in tile.inner_text() and '종료' not in tile.inner_text()
     tile.click()
     hero.wait_for()

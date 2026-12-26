@@ -9,7 +9,7 @@
  const read=()=>{
   try{
    const o=JSON.parse(localStorage.getItem(key))
-   if(engine.validate(o?.prefs)&&o.games){
+   if(engine.validate(o?.prefs,true)&&o.games){
     if(!day&&o.players?.length&&(!engine.validPlayers(o.players)||!Number.isFinite(o.playerSince)||Date.now()-o.playerSince>=30*86400000))engine.selectPlayers(o,[],Date.now())
     return o
    }
@@ -17,6 +17,37 @@
   return {games:{},prefs:{lead:30,quiet:false,kinds:[...engine.kinds]}}
  }
  const write=o=>{try{localStorage.setItem(key,JSON.stringify(o));return true}catch{return false}}
+ // This opt-in is for the open page. It neither requests device permission
+ // nor adds television listings to the separate push subscription.
+ const broadcastKey='cc.broadcast152'
+ function broadcast(calendar,guide,watched,init=false){
+  const tv=window.ccBroadcast,o=read()
+  if(!tv||!engine.broadcastAlerts||o.prefs.broadcast!==true||!init&&document.hidden)return []
+  try{
+   const raw=localStorage.getItem(broadcastKey),history=JSON.parse(raw)||{}
+   const changes=engine.broadcastAlerts(o,calendar,guide,tv,history,watched,Date.now(),init)
+   const next=JSON.stringify(history)
+   if(next!==raw)localStorage.setItem(broadcastKey,next)
+   return changes
+  }catch{return []}
+ }
+ async function primeBroadcast(o){
+  if(!o.prefs.broadcast||!Object.keys(o.games).length&&!o.players?.length){
+   try{localStorage.removeItem(broadcastKey)}catch{}
+   return
+  }
+  const current=window.ccBroadcast?.current
+  if(current){broadcast(current.data,current.guide,{},true);return}
+  // A player profile may not load the viewing guide. Establish its baseline
+  // only after an explicit save. A failed read stays silent until a fresh one.
+  try{
+   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=152')
+   const tv=window.ccBroadcast
+   if(!tv||tv.current)return
+   const data=await tv.json('/teams/data41/subscriptions/index.json')
+   if(!data.saved&&!tv.current&&read().prefs.broadcast)await tv.load(data)
+  }catch{}
+ }
  const hidden=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
  const route=(id,g)=>/^\/(?:match|live)\/\?/.test(g.url)?g.url:'/live/?date='+g.t.slice(0,10)
  const data=()=>day?.snapshot()||new Map()
@@ -37,7 +68,8 @@
    subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes})
   }
   if(!o.device)o.device=crypto.randomUUID()
-  const payload=o.push?{subscription,prefs:o.prefs,games:Object.fromEntries(Object.entries(o.games).map(([k,{names,t}])=>[k,{names,t}])),players:o.players,renewPlayers,mask:hidden()}:{remove:true}
+  const {lead,quiet,kinds}=o.prefs
+  const payload=o.push?{subscription,prefs:{lead,quiet,kinds},games:Object.fromEntries(Object.entries(o.games).map(([k,{names,t}])=>[k,{names,t}])),players:o.players,renewPlayers,mask:hidden()}:{remove:true}
   await api('/subscriptions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+o.device},body:JSON.stringify(payload)})
   if(!o.push&&sub)await sub.unsubscribe()
  }
@@ -88,7 +120,8 @@
   for(const t of [10,30,60])lead.add(new Option(t+'분 전',t))
   lead.value=p.lead
   boxes[0].parentNode.append(lead)
-  const quiet=check('밤 11시~오전 7시 알림 끄기 · 한국시간',p.quiet)
+  const quiet=check('23시~7시 알림 끄기 (한국시간)',p.quiet)
+  const schedule=check('중계 확정·변경 (사이트 이용 중)',p.broadcast===true)
   const push=check('사이트를 닫아도 알림 받기',!!o.push)
   push.disabled=!endpoint||!window.Notification||!window.PushManager||!navigator.serviceWorker
   const note=node('p',personal&&!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 같은 경기에 두 알림을 켜면 경기별 알림을 우선해요.':!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 홈, 경기센터, 경기 상세, 중계 또는 해외파 현황판을 열어 두면 알림을 받아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
@@ -131,7 +164,9 @@
    }
    else{
     const prefs={lead:+lead.value,quiet:quiet.checked,kinds:engine.kinds.filter((_,i)=>boxes[i].checked)}
-    if(!engine.validate(prefs)){status.textContent='받을 알림을 하나 이상 골라 주세요.';return}
+    if(schedule.checked)prefs.broadcast=true
+    if(!engine.validate(prefs,true)){status.textContent='받을 알림을 하나 이상 골라 주세요.';return}
+    if(push.checked&&!push.disabled&&!prefs.kinds.length){status.textContent='중계 소식은 사이트에서만 받아요. 기기 알림을 쓰려면 다른 항목도 골라 주세요.';return}
     v.prefs=prefs
     if(personal){
      const next=single?[...new Set([...(v.players||[]),single.id])]:[...selected]
@@ -166,6 +201,7 @@
     finally{save.disabled=remove.disabled=false}
    }
    if(!write(v)){status.textContent='이 브라우저에서 저장할 수 없어요.';return}
+   primeBroadcast(v)
    modal.close();paint();tick()
    document.dispatchEvent(new Event('cc-alerts128'))
   }
@@ -259,9 +295,12 @@
   trigger.onclick=()=>open(null)
   if(location.hash==='#player-alerts')open(null)
  }
- window.ccNotify93={open,paint,openPlayer:(id,name)=>open(null,null,{id,name}),settings:read}
+ window.ccNotify93={open,paint,openPlayer:(id,name)=>open(null,null,{id,name}),settings:read,broadcast}
  for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,tick)
  window.addEventListener('storage',paint)
  if(day)setInterval(tick,15000)
+ const resumeGuide=()=>{if(!document.hidden&&read().prefs.broadcast)window.ccBroadcast?.notifyCurrent?.()}
+ document.addEventListener('visibilitychange',resumeGuide)
+ resumeGuide()
  mount();tick()
 })()

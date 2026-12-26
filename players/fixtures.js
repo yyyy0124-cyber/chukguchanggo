@@ -213,7 +213,7 @@ function participants(g,personal=false){
  return {home,individual,catalogue,games,combine,calendar,days}
 }
 (function initFixtures(){
- const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
+ const tools=fixtureTools(),home=document.querySelector('#sg-home #focus24'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
  let retry68,refreshing=false
  if(board){
@@ -243,8 +243,8 @@ function participants(g,personal=false){
  for(let tab of tabs)tab.setAttribute('aria-pressed',tab.dataset.fxView===view?'true':'false')
  }
  function paint(){
- if(!ps.length)return
- const now=Date.now(),slot=home||board||document.getElementById('fx-slot')
+ if(home||!ps.length)return
+ const now=Date.now(),slot=board||document.getElementById('fx-slot')
  if(!slot)return
  const id=root?.dataset.id,p=ps.find(x=>x.id===id)
  if(!board&&!home&&!p)return
@@ -260,7 +260,7 @@ function participants(g,personal=false){
      if(active)button?.focus({preventScroll:true})
    }
  }
- const html=home?tools.home(ps,now,saved):board?tools.catalogue(ps,now,player,view,saved,order,dateFilter):tools.individual(p,now)
+ const html=board?tools.catalogue(ps,now,player,view,saved,order,dateFilter):tools.individual(p,now)
  if(html===sig&&slot.childElementCount)return
  const tmp=document.createElement('template');tmp.innerHTML=html
  const labels=Array.from(tmp.content.querySelectorAll('.fx-left'))
@@ -385,7 +385,6 @@ function participants(g,personal=false){
  }
  if(retry68)retry68.hidden=false
  if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
- if(home&&!ps.length&&!home.childElementCount)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
  }finally{
   refreshing=false
   if(board){

@@ -90,7 +90,7 @@
 #tv .tv-empty .tv-go{margin:6px 6px 6px 0;display:inline-flex}
 #tv .tv-body{min-width:0}
 #tv .tv-title145{display:flex;align-items:center;gap:8px;justify-content:space-between}
-#tv .tv-title145 .tv-teams{min-width:0;overflow-wrap:anywhere}
+#tv .tv-title145 .tv-teams{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 #tv .tv-title145 .matchPick145{flex:none}
 
 #tv .tv-duel133{display:block;color:var(--cc-key);font-size:14px;font-weight:750;line-height:1.5;margin-top:4px;overflow-wrap:anywhere;word-break:keep-all}
@@ -98,4 +98,25 @@
 #tv .tv-body .fee136{font-size:12px;white-space:nowrap}
 @media(max-width:640px){
  #tv .tv-game .tv-go{min-height:44px;white-space:normal;word-break:keep-all}
+}
+#tv #tv-direct[hidden]{display:none}
+#tv .tv-line .tv-brand{font-size:14px;letter-spacing:-.025em}
+#tv .tv-body .fee136[data-access]{font-weight:750;color:var(--cc-key);background:var(--cc-soft);border-radius:6px;padding:2px 7px}
+#tv .tv-body .fee136[data-access=paid]{background:var(--cc-bg);color:var(--cc-fg)}
+#tv .tv-game .tv-go[data-target=provider]{background:var(--cc-soft);color:var(--cc-key)}
+#tv .tv-game .tv-go[data-target=fixture]{background:#07634f;color:#fff;font-weight:800}
+#tv .tv-game .tv-go,#tv .tv-game .broadcast-actions button{min-height:44px}
+@media(min-width:641px){
+ #tv .tv-game>.broadcast-actions.broadcast-started{grid-column:3/-1;justify-content:flex-end}
+}
+@media(max-width:640px){
+ #tv .tv-game .tv-go[data-target=fixture]{grid-column:1/-1;justify-self:stretch}
+ #tv .tv-game .broadcast-started .tv-go{flex:1 1 auto}
+ #tv .tv-game .broadcast-started:has(.tv-go) button{flex:0 0 auto}
+ #tv .tv-game .tv-proof{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:370px){
+ #tv .tv-line .tv-brand{font-size:12px}
+ #tv .tv-line{column-gap:4px}
+ #tv .tv-body .fee136[data-access]{padding:2px 5px}
 }

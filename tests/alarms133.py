@@ -38,6 +38,16 @@ with sync_playwright() as pw:
         page.clock.set_fixed_time('2026-12-29T05:35:00+09:00')
         page.goto('https://cc.test/')
         page.evaluate('data=>ccKickoff.apply(data)',calendar)
+        # The displayed link expires after 20s. Count every insertion, including
+        # duplicate links that already disappeared on a busy browser runner.
+        page.evaluate("""()=>{
+          window.kickNotices=[]
+          new MutationObserver(batch=>{
+            for(const record of batch)for(const node of record.addedNodes){
+              if(node.matches?.('[data-kick-notice]'))kickNotices.push(node.dataset.kickNotice)
+            }
+          }).observe(document.body,{childList:true})
+        }""")
     p=tabs[0]
     p.evaluate("""([t,title,a,b])=>{
       const kick=ccKickoff.kst(t),entry={title,kick,lead:30,os:false}
@@ -46,7 +56,10 @@ with sync_playwright() as pw:
     for page in tabs:
         page.evaluate('()=>ccKickoff.tick()')
     p.wait_for_function("()=>ccKickoff.read()['3456']?.suspended",timeout=5000)
-    assert sum(page.locator('[data-kick-notice]').count() for page in tabs)==1
+    for page in tabs:
+        page.evaluate("()=>navigator.locks.request('cc-kickoff',()=>{})")
+    notices=[x for page in tabs for x in page.evaluate('kickNotices')]
+    assert notices==[home],notices
     assert p.evaluate('Object.keys(ccKickoff.read())')==['3456',home]
     p.evaluate("""([t,title])=>{
       localStorage.setItem('cc.events93',JSON.stringify({games:{5887722:{t,names:title.split(' vs ')},3456:{t,names:['A','B']}},

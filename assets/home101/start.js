@@ -2,7 +2,7 @@
 ;
 /* home-proposal.js */
 (()=>{'use strict';const home=document.getElementById('sg-home'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!home)return;
-const tools=document.getElementById('sg-tools-sec');const purpose=document.createElement('section');purpose.id='purpose-start';purpose.innerHTML='<h2>어떤 축구를 즐기러 오셨나요?</h2><div class="purpose-tabs" role="group" aria-label="이용 목적"><button data-purpose="watch" aria-pressed="true">경기 보기</button><button data-purpose="play" aria-pressed="false">함께 뛰기</button><button data-purpose="learn" aria-pressed="false">기록·전술 읽기</button></div><div id="purpose-links"></div>';home.insertBefore(purpose,tools);
+const tools=document.getElementById('tools123');
 function showStories(stories){
   const [item, second, third] = stories
   const lead = home.querySelector('.feature')
@@ -22,15 +22,12 @@ function showStories(stories){
   if(live)live.textContent=lead.querySelector('strong').textContent
   return true
 }
-const choices={watch:[['/tools/kickoff/','한국시간 확인','현지 날짜와 시각 변환'],['/mag/ucl/','챔스 진출 규칙','순위별 다음 상대 확인'],['/mag/kleague/','직관 준비','예매부터 입장·귀가까지']],play:[['/tools/futsal-split/','팀 나누기','명단 배정과 대관비 정산'],['/tools/boot-size/','축구화 사이즈','실측과 US·UK·EU 표 비교'],['/tools/dues-calc/','회비 정산','이번 달 수입과 지출 계산']],learn:[['/mag/xg/','xG 읽기','기회의 질과 결과 구분'],['/tools/formation/','포메이션 보기','선수의 기본 배치 확인'],['/mag/glossary/','축구 용어','장면으로 이해하는 전술 표현']]};
-function purposeRender(key){document.getElementById('purpose-links').innerHTML=choices[key].map(([u,t,d])=>'<a href="'+u+'"><strong>'+t+' <span aria-hidden="true">↗</span></strong><small>'+d+'</small></a>').join('');purpose.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.purpose===key)));}purpose.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>purposeRender(b.dataset.purpose)));purposeRender('watch');
-const saved=document.createElement('section');saved.hidden=true;saved.id='saved-tools';saved.innerHTML='<div class="saved-heading"><h2>저장한 도구</h2><button id="clear-saved" hidden>모두 지우기</button></div><p class="saved-hint">이 브라우저에만 저장됩니다. 아래 도구의 저장 버튼을 눌러 보세요.</p><div id="saved-list"></div><p id="save-status" role="status"></p>';tools.prepend(saved);
+const saved=document.createElement('section');saved.hidden=true;saved.id='saved-tools';saved.innerHTML='<div class="saved-heading"><h2>저장한 도구</h2><button id="clear-saved" hidden>모두 지우기</button></div><p class="saved-hint">이 브라우저에만 저장됩니다. </p><div id="saved-list"></div><p id="save-status" role="status"></p>';tools.append(saved);
 let data=[],chosen=[];const key='sg-saved-tools-v1';try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))chosen=raw.filter(x=>typeof x==='string').slice(0,63);}catch{}
 function saveList(){const valid=chosen.map(id=>data.find(x=>x.kind==='tools'&&x.id===id)).filter(Boolean);document.getElementById('saved-list').innerHTML=valid.length?valid.map(x=>'<div><a href="'+x.url+'">'+esc(x.title)+'</a><button type="button" data-remove="'+esc(x.id)+'" aria-label="'+esc(x.title)+' 저장 해제">×</button></div>').join(''):'<p class="saved-empty">아직 저장한 도구가 없습니다.</p>';saved.hidden=!valid.length;document.getElementById('clear-saved').hidden=!valid.length;document.querySelectorAll('[data-save]').forEach(b=>{const yes=chosen.includes(b.dataset.save);b.setAttribute('aria-pressed',String(yes));b.textContent=yes?'저장됨':'저장';});document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.remove)));}
 function persist(){try{localStorage.setItem(key,JSON.stringify(chosen));document.getElementById('save-status').textContent='저장 목록을 변경했습니다.';}catch{document.getElementById('save-status').textContent='이 브라우저에서는 저장할 수 없습니다. 현재 화면에서만 유지됩니다.';}saveList();}
 function toggle(id){if(chosen.includes(id))chosen=chosen.filter(x=>x!==id);else chosen.push(id);persist();}
 document.getElementById('clear-saved').addEventListener('click',()=>{chosen=[];persist();});
-document.querySelectorAll('#sg-tools-grid>.edition-tool').forEach(a=>{let id=a.getAttribute('href').replace(/^#|^\/tools\//g,'').replace(/\/$/,'');let wrap=document.createElement('div');wrap.className='saved-tool-card';a.before(wrap);wrap.append(a);let button=document.createElement('button');button.type='button';button.className='save-tool';button.dataset.save=id;button.setAttribute('aria-label',a.querySelector('strong').textContent+' 저장');button.setAttribute('aria-pressed','false');button.textContent='저장';button.addEventListener('click',()=>toggle(id));wrap.append(button);});
 const input=document.getElementById('gsearch')
 window.ccSearchTools={has:id=>chosen.includes(id),toggle}
 const press=home.querySelector('#lead42 .press')
@@ -85,7 +82,7 @@ function loadCover(force=false){
 retry.onclick=()=>loadCover(true)
 addEventListener('online',()=>{if(press.dataset.cover==='error')loadCover(true)})
 loadCover()
-document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
+document.getElementById('channels153')?.addEventListener('click',e=>{
   const channel=e.target.closest('a[data-channel]')?.dataset.channel
   if(channel && typeof window.gtag==='function')window.gtag('event','channel_click',{profile_channel:channel,placement:'home'})
 })
@@ -123,53 +120,11 @@ document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
     if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
     return a
   }
-  // Compare the same number of appearances in five completed club matches.
-  function updateMinutes(ps) {
-    const lead=home.querySelector('.cc-minute-lead')
-    if(!lead)return
-    const bars=lead.querySelector('.cc-bars')
-    const heading=lead.querySelector('strong')
-    bars.hidden=true
-    bars.replaceChildren()
-    heading.textContent='같은 출전 횟수, 실제로 뛴 시간은?'
-    lead.querySelector('small').textContent='축구창고 기록 분석'
-    const sample=[]
-    for(const p of ps) {
-      const games=p.form?.games
-      if(!Array.isArray(games)||games.length!==5||!/^\d{4}-\d\d-\d\d$/.test(p.checked)||p.checked>now())continue
-      if(!games.every((g,i)=>g && /^\d{4}-\d\d-\d\d$/.test(g.date) && g.date<=p.checked &&
-        (!i || games[i-1].date>g.date) && ['선발','교체','출전'].includes(g.status) &&
-        Number.isInteger(g.minutes) && g.minutes>=0))continue
-      sample.push({name:p.name,checked:p.checked,mins:games.reduce((sum,g)=>sum+g.minutes,0)})
-    }
-    const checked=sample.map(v=>v.checked).sort().at(-1)
-    const fresh=sample.filter(x=>x.checked===checked)
-    const first=fresh.find(x=>x.name==='이강인') || fresh[0]
-    const second=fresh.find(x=>x.name==='이영준' && x!==first) || fresh.find(x=>x!==first)
-    if(!first||!second)return
-    const pair=[first,second].sort((a,b)=>b.mins-a.mins)
-    const gap=pair[0].mins-pair[1].mins
-    const max=Math.max(450,pair[0].mins)
-    for(const row of pair){
-      const bar=el('i')
-      bar.style.setProperty('--w',(100*row.mins/max).toFixed(3)+'%')
-      const line=el('span',row.name)
-      line.append(bar,row.mins+'분')
-      bars.append(line)
-    }
-    const date=first.checked.replaceAll('-','.')
-    lead.querySelector('small').textContent='최근 공식전 5경기　/　'+date+' 기준'
-    heading.textContent=gap?'둘 다 5경기 출전, 왜 '+gap+'분 차이 났을까?':'두 선수의 최근 5경기 출전 시간은?'
-    bars.setAttribute('aria-label',date+' 기준 소속팀 최근 5경기 출전 시간')
-    bars.hidden=false
-  }
-  // Reuse the fixture loader so this list, the schedule and favorites share one roster.
-  const roster=byId('roster21')
+  // The player panel and match filters share the same roster.
   document.addEventListener('cc-home-players',async({detail})=>{
-    if(!roster||!Array.isArray(detail))return
+    if(!Array.isArray(detail))return
     const ps=detail.filter(p=>p?.name&&/^[a-z0-9-]+$/.test(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
     if(!ps.length)return
-    updateMinutes(ps)
     const pool=await window.ccExtraPlayers40?.().catch(()=>[])||[]
     for(const p of pool){
       if(!Array.isArray(p.stats)||ps.some(x=>x.id===p.id))continue
@@ -178,24 +133,6 @@ document.getElementById('sg-sns-links')?.addEventListener('click',e=>{
     }
     ps.sort((a,b)=>a.name.localeCompare(b.name,'ko'))
     document.dispatchEvent(new CustomEvent('cc-roster42',{detail:ps}))
-    const table=roster.querySelector('tbody')
-    const count=n=>Number.isInteger(n)&&n>=0
-    const cell=n=>count(n)?n:'–'
-    const rows=ps.map(p=>{
-      const tr=el('tr')
-      const a=link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/','')
-      a.append(el('strong',p.name),el('small',p.club))
-      const th=el('th')
-      th.scope='row'
-      th.append(a)
-      const apps=count(p.apps)?p.apps:count(p.starts)&&count(p.subs)?p.starts+p.subs:null
-      const ga=count(p.goals)&&count(p.assists)?p.goals+p.assists:null
-      tr.append(th,...[apps,p.goals,p.assists,ga].map(n=>el('td',cell(n))))
-      return tr
-    })
-    table.replaceChildren(...rows)
-    roster.querySelector('summary').textContent='해외파 '+ps.length+'명 출전·공격포인트'
-    roster.hidden=false
   })
   const key=(label,pressed,action)=>{
     const b=el('button',label)
@@ -674,7 +611,7 @@ function participants(g,personal=false){
  return {home,individual,catalogue,games,combine,calendar,days}
 }
 (function initFixtures(){
- const tools=fixtureTools(),home=document.querySelector('#fx-home'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
+ const tools=fixtureTools(),home=document.querySelector('#sg-home #focus24'),board=home?null:document.querySelector('section.fx #fixture-catalogue'),picker=document.querySelector('#fx-pick'),tabs=document.querySelectorAll('[data-fx-view]'),notice=document.querySelector('#fx-error'),root=document.querySelector('#results[data-id]')
  if(!home&&!board&&!root)return
  let retry68,refreshing=false
  if(board){
@@ -704,8 +641,8 @@ function participants(g,personal=false){
  for(let tab of tabs)tab.setAttribute('aria-pressed',tab.dataset.fxView===view?'true':'false')
  }
  function paint(){
- if(!ps.length)return
- const now=Date.now(),slot=home||board||document.getElementById('fx-slot')
+ if(home||!ps.length)return
+ const now=Date.now(),slot=board||document.getElementById('fx-slot')
  if(!slot)return
  const id=root?.dataset.id,p=ps.find(x=>x.id===id)
  if(!board&&!home&&!p)return
@@ -721,7 +658,7 @@ function participants(g,personal=false){
      if(active)button?.focus({preventScroll:true})
    }
  }
- const html=home?tools.home(ps,now,saved):board?tools.catalogue(ps,now,player,view,saved,order,dateFilter):tools.individual(p,now)
+ const html=board?tools.catalogue(ps,now,player,view,saved,order,dateFilter):tools.individual(p,now)
  if(html===sig&&slot.childElementCount)return
  const tmp=document.createElement('template');tmp.innerHTML=html
  const labels=Array.from(tmp.content.querySelectorAll('.fx-left'))
@@ -846,7 +783,6 @@ function participants(g,personal=false){
  }
  if(retry68)retry68.hidden=false
  if(board&&!ps.length)board.innerHTML='<a class="fx-note" href="/players/korean/">선수별 기록과 최근 소식 보기 →</a>'
- if(home&&!ps.length&&!home.childElementCount)home.innerHTML='<a class="fx-note" href="/players/schedule/">해외파 경기 일정·결과 보기 →</a>'
  }finally{
   refreshing=false
   if(board){
@@ -872,7 +808,7 @@ function participants(g,personal=false){
    const history=JSON.parse(localStorage.getItem(store))
    if(history?.enabled!==false&&Array.isArray(history?.items))items=history.items.slice(0,6)
   }catch{}
-  const seen=new Set(),now=Date.now()
+  const seen=new Set([...document.querySelectorAll('#play100 a')].map(a=>a.pathname)),now=Date.now()
   const frequent=items.filter(x=>{
    if(typeof x?.path!=='string'||!/^\/tools\/[a-z0-9-]+\/$/.test(x?.path)||typeof x.title!=='string'||!x.title.trim()||
       !Number.isSafeInteger(x.visits)||x.visits<2||!Number.isFinite(x.time)||now<x.time||now-x.time>=30*86400000||seen.has(x.path))return false
@@ -903,20 +839,19 @@ function participants(g,personal=false){
  if(!home)return
  const back=window.ccReturn66
  const saved=back?.list?.home138
- const controls=['#games42','#moreHome42','.hr-filters','#video-tabs78']
+ const controls=['.hr-filters','#video-tabs78']
  function selected(group){
   const buttons=[...home.querySelectorAll(group+' button')]
   return buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
  }
  back?.bind(()=>home.hidden?null:{home138:{
-  details:!!home.querySelector('#details42')?.open,
+  panel:home.querySelector('#match-centre:not([hidden])')?.dataset.mode,
   tabs:controls.map(selected),
+  matches:window.ccToday144?.snapshot?.(),
   expanded:[...home.querySelectorAll('.fold129[aria-expanded=true]')].map(b=>b.getAttribute('aria-controls'))
  }})
  function restore(){
   if(!saved||!back.list||home.hidden)return
-  const details=home.querySelector('#details42')
-  if(details)details.open=saved.details===true
   controls.forEach((group,i)=>{
    const wanted=saved.tabs?.[i]
    if(Number.isInteger(wanted)&&wanted>=0&&selected(group)!==wanted)home.querySelectorAll(group+' button')[wanted]?.click()

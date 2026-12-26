@@ -118,6 +118,14 @@
   row.append(send,msg)
   return row
  }
+ // Once the countdown ends, keep watching and sharing in one action row.
+ function compact(row){
+  if(!row||row.querySelector('[data-count-to]'))return
+  row.querySelector('.sleep-btn107')?.remove()
+  const go=row.parentElement?.querySelector('.broadcast-go,.tv-go')
+  if(go&&go.parentElement!==row)row.prepend(go)
+  row.classList.add('broadcast-started')
+ }
  function tick(){
   if(document.hidden)return
   for(const el of document.querySelectorAll('[data-count-to]')){
@@ -129,6 +137,7 @@
     row.querySelector('select')?.remove()
     row.querySelector('.broadcast-msg').textContent=''
     el.remove()
+    compact(row)
    }else if(el.textContent!==val)el.firstChild.nodeValue=val
   }
  }
@@ -155,7 +164,10 @@
    top.append(node('strong',warning||tv.description(info)))
    if(!warning&&info.target){
     const go=link(tv.actionLabel(info),info.target)
-    go.className='broadcast-go';top.append(go)
+    go.className='broadcast-go'
+    go.dataset.target=info.direct?'fixture':info.channel?'channel':'provider'
+    go.setAttribute('aria-label',tv.title(game.title)+' · '+info.name+' · '+tv.actionLabel(info).replace(' ↗',''))
+    top.append(go)
    }
    box.append(top)
    if(!warning&&info.notice)note(info.notice)
@@ -163,19 +175,21 @@
    if(!warning&&info.channel)note('실시간 채널에서는 중계 시작 전까지 다른 프로그램이 나올 수 있어요.')
    if(!warning&&info.airtime&&info.airtime!==t)note('방송 시작 '+info.airtime.slice(5).replace('T',' '))
    const refs=node('div',null,'broadcast-row')
-   if(!warning&&info.source)refs.append(link(tv.proof(info)+' ↗',info.bulletin||info.source))
-   refs.append(link('이날의 중계 →','/watch/?date='+t.slice(0,10)))
+   if(!warning&&info.source&&(info.bulletin||info.source!==info.target))refs.append(link(tv.proof(info)+' ↗',info.bulletin||info.source))
+   refs.append(link('이날의 중계 →','/watch/?date='+t.slice(0,10)+(warning?'':'#tv-event-'+encodeURIComponent(game.id))))
    if(!warning){
     if(info.type==='league')note('대회 중계사로, 이 경기의 편성은 아직 확인되지 않았어요.')
     if(info.type==='guide')note('외부 편성 안내 기준입니다. 플랫폼에서 최종 일정을 확인하세요.')
-    box.append(actions(game,true))
+    const controls=actions(game,true)
+    box.append(controls)
+    compact(controls)
    }
    refs.classList.add('broadcast-refs');box.append(refs)
   }
   if(prev)prev.replaceWith(box)
   else hero.after(box)
  }
- window.ccMatchTV={panel,actions}
+ window.ccMatchTV={panel,actions,compact}
  setInterval(tick,1000)
  addEventListener('storage',e=>{if(!e.key||e.key==='cc.matchAlerts.v1')sync()})
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();sync()}})

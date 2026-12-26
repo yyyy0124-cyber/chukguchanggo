@@ -54,8 +54,6 @@
       if(!head||area.querySelector('#special77'))return
       head.textContent='축구창고 스페셜'
       area.setAttribute('aria-label',head.textContent)
-      const more=head.parentElement.querySelector('a')
-      if(more)more.href='/news/#columns-title'
       box.id='special77'
       const featured=new Set([...document.querySelectorAll('#lead42 .stories91 a,#lead42 .press a')].map(a=>a.getAttribute('href')))
         for(const item of stories||[])featured.add(item.url)
