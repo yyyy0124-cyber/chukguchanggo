@@ -88,7 +88,7 @@ if (( changed )); then
   git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit --only -m "Refresh open matches ($GITHUB_EVENT_NAME)" -- "${outputs[@]}" "${snapshots[@]}"
   # The verified scores have their own branch. A concurrent site update
-  # must not cancel the remaining three reads or be overwritten by this one.
+  # must not cancel the remaining five reads or be overwritten by this one.
   if ! git push origin HEAD:main; then
     [[ "$mode" == playing ]] || exit 1
     git fetch --no-tags --depth=1 origin main
@@ -101,10 +101,10 @@ fi
 
 if [[ "$mode" != playing ]]; then exit 0; fi
 
-# Keep each 15s deadline relative to the minute start. Fetch the current
+# Keep each 10s deadline relative to the minute start. Fetch the current
 # main once before the extra reads, then carry forward the last verified
 # response for clock, score corrections, retries and half-time transitions.
-if (( SECONDS < start+13 )); then sleep "$((start+13-SECONDS))"; fi
+if (( SECONDS < start+8 )); then sleep "$((start+8-SECONDS))"; fi
 git fetch --no-tags --depth=1 origin main
 git checkout --detach FETCH_HEAD
 git diff --cached --quiet
@@ -112,7 +112,7 @@ git diff --quiet HEAD -- "${outputs[@]}"
 # Only the regular pass stages files on main. Restore on success or failure.
 trap restore_outputs EXIT
 export GITHUB_STEP_SUMMARY=''
-for offset in 15 30 45; do
+for offset in 10 20 30 40 50; do
   due=$((start+offset))
   if (( SECONDS < due )); then sleep "$((due-SECONDS))"; fi
   # Never catch up by sending a burst of requests after a slow response.

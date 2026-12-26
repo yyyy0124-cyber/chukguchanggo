@@ -466,14 +466,15 @@ class MatchTests(unittest.TestCase):
         row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='in',clock="15′",
                  checked='2030-06-01T05:14+09:00',collectedAt='2030-06-01T05:14:56+09:00',
                  timing101={'requestMs':1100})
+        # Ten-second request starts allow two seconds for worker jitter.
+        completed=m.datetime.fromisoformat(row['collectedAt'])
+        self.assertEqual(m.LIVE_INTERVAL,10)
         self.assertTrue(m.midpoint_due(now,row))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=6),row))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=7),dict(row,timing101={'requestMs':5000})))
-        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=9),dict(row,timing101={'requestMs':9200})))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=11),dict(row,timing101={'requestMs':15000})))
-        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=4),dict(row,timing101={'requestMs':4937})))
-        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=2),row))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=2),dict(row,timing101={'requestMs':250})))
+        for elapsed,latency,expected in [(9,1100,True),(7,1100,True),(7,250,False),
+                                         (6,1100,False),(5,4937,True),(3,15000,False)]:
+            with self.subTest(elapsed=elapsed,latency=latency):
+                self.assertEqual(m.midpoint_due(completed+m.timedelta(seconds=elapsed),
+                    dict(row,timing101={'requestMs':latency})),expected)
         self.assertFalse(m.midpoint_due(now+m.timedelta(minutes=5),row))
         self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='invalid')))
         self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='2030-06-01T05:16:00+09:00')))
@@ -511,23 +512,23 @@ class MatchTests(unittest.TestCase):
             get.return_value=dict(row,state='in',score=[0,1])
             self.assertEqual(load('05:00')[key]['score'],[0,0])
             base=m.moment('2030-06-01T05:00')
-            self.assertEqual(m.run(base+m.timedelta(seconds=10),only={key},midpoint=True)[key]['score'],[0,0])
-            for step in (15,30,45):
+            self.assertEqual(m.run(base+m.timedelta(seconds=5),only={key},midpoint=True)[key]['score'],[0,0])
+            for step in (10,20,30,40,50):
                 # Simulate a regular update on main just before the first worker tick.
-                refreshed=m.run(base+m.timedelta(seconds=step),only={key},backup=step==15,midpoint=step!=15)[key]
+                refreshed=m.run(base+m.timedelta(seconds=step),only={key},backup=step==10,midpoint=step!=10)[key]
                 self.assertEqual(refreshed['score'],[0,1])
                 self.assertRegex(refreshed['collectedAt'],r'\.\d{3}\+09:00$')
                 self.assertEqual(m.datetime.fromisoformat(refreshed['collectedAt']).second,step)
-            self.assertEqual(get.call_count,4)
+            self.assertEqual(get.call_count,6)
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
-            self.assertEqual(get.call_count,7)
+            self.assertEqual(get.call_count,9)
             self.assertEqual(data[key]['finalChecked'],'2030-06-01T07:55+09:00')
             self.assertEqual(load('08:00')[key]['score'],[1,2])
-            self.assertEqual(get.call_count,7)
+            self.assertEqual(get.call_count,9)
             self.assertEqual(data[key]['finishedAt'],'2030-06-01T07:50+09:00')
             self.assertEqual(data['99988007002'],other)
             self.assertEqual(data['_meta'],meta)

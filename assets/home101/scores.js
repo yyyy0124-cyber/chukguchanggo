@@ -410,11 +410,11 @@ window.ccMatchHealth=(()=>{
   }
   return result
  }
- // One clock per page. Only look more often around the next 15s sample.
+ // One clock per page. Only look more often around the next 10s sample.
  // Use a new path per second so a pre-publication CDN hit cannot pin a
  // whole ten-second window. The regular feed and its fallback stay independent.
  // A slow response can finish after the first group was already shown.
- const collectionSeconds=15,probeWindowMs=collectionSeconds*2*1000
+ const collectionSeconds=10,probeWindowMs=collectionSeconds*2*1000
  // Give the publisher time to land before this second's CDN path is cached.
  const probeOffsetMs=400
  let timer148,reading148=false,lastSecond148=-1

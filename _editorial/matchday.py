@@ -14,7 +14,7 @@ from korean126 import localize
 SIDES = ('homeTeam','awayTeam')
 MAX_OPEN_READS=8
 MATCH_SECONDS=16
-LIVE_INTERVAL=15
+LIVE_INTERVAL=10
 GAP_SECONDS=8
 _deadline=ContextVar('match_read_deadline',default=None)
 
@@ -983,7 +983,7 @@ def refresh_due(now,game,row,limit=5,clubs=(),*,backup=False):
     if not row:return True
     # A full collector can write to main partway through the same minute.
     # The worker's first tick must use the same seconds clock as its other
-    # three ticks, including when a new minute began only a few seconds ago.
+    # five ticks, including when a new minute began only a few seconds ago.
     if backup and playing_now(now,row) and 0<=age(now,row.get('collectedAt'))<5:
         return midpoint_due(now,row)
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
