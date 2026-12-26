@@ -256,30 +256,31 @@
  // whole ten-second window. The regular feed and its fallback stay independent.
  const collectionSeconds=15,probeWindowMs=(collectionSeconds+9)*1000
  let timer148,reading148=false,lastSecond148=-1
- function anchor148(){
-  const times=[]
+ function anchor148(now,at=now){
+  let first
   for(const row of Object.values(records)){
    if(row?.state!=='in'||row.clock==='HT'||row.lastAttempt||row.clockDelayed)continue
    const t=Date.parse(row.collectedAt)
-   if(Number.isFinite(t)&&t<=Date.now()+1000&&Date.now()-t<probeWindowMs)times.push(t)
+   if(!Number.isFinite(t)||t>now+1000||at-t>=probeWindowMs)continue
+   if(first==null||t<first)first=t
   }
-  // One delayed match must not prevent the others from moving forward.
-  return times.sort((a,b)=>a-b)[Math.floor(times.length/2)]
+  // A partial update leaves the older games due until their own window ends.
+  return first
  }
  function schedule148(){
   if(typeof window.setTimeout!=='function')return
   if(timer148!=null){window.clearTimeout(timer148);timer148=null}
   if(document.hidden||reading148)return
-  const anchor=anchor148()
+  const now=Date.now(),slot=Math.max(lastSecond148+1,Math.floor(now/1000))*1000+100
+  // Skip rows that expire before the next unused slot so later games stay scheduled.
+  const anchor=anchor148(now,Math.max(now,slot))
   if(!anchor)return
-  const next=Math.max(Math.floor(anchor/1000)+collectionSeconds,lastSecond148+1)
-  const target=Math.max(next,Math.floor(Date.now()/1000))*1000+100
-  if(target>=anchor+probeWindowMs)return
-  timer148=window.setTimeout(probe148,Math.max(0,target-Date.now()))
+  const target=Math.max(slot,anchor+collectionSeconds*1000+100)
+  timer148=window.setTimeout(probe148,Math.max(0,target-now))
  }
  async function probe148(){
   timer148=null
-  const started=Date.now(),second=Math.floor(started/1000),anchor=anchor148()
+  const started=Date.now(),second=Math.floor(started/1000),anchor=anchor148(started)
   if(document.hidden||reading148||!anchor)return
   if(started-anchor<collectionSeconds*1000||second<=lastSecond148){schedule148();return}
   lastSecond148=second

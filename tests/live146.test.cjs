@@ -218,6 +218,37 @@ test('check around the 15s sample only, stop immediately on success and keep the
  }
  assert.equal(b.nextTimer(),start+75100)
 })
+test('a split publication keeps probing for the later game without rolling back the first',async()=>{
+ const b=await browser({games:{123:one,456:two},feed:full({123:row(),456:row(456)})})
+ const first=row(123,start+15000,[1,0])
+ b.next=slot(start+15000,{123:first,456:row(456)})
+ await b.wake()
+ assert.equal(b.read()[123].score.join('-'),'1-0')
+ assert.equal(b.read()[456].collectedAt,iso(start))
+ assert.equal(b.nextTimer(),start+16100)
+ await b.wake()
+ assert.equal(b.nextTimer(),start+17100)
+ b.next=slot(start+17000,{123:row(),456:row(456,start+17000,[0,1])})
+ await b.wake()
+ assert.equal(b.read()[123].score.join('-'),'1-0')
+ assert.equal(b.read()[456].score.join('-'),'0-1')
+ assert.equal(b.nextTimer(),start+30100)
+ assert.equal(new Set(b.requests.filter(burst)).size,3)
+})
+test('an expired game yields to the next live window even without another regular poll',async()=>{
+ const b=await browser({games:{123:one,456:two},feed:full({123:row(),456:row(456)})})
+ b.next=slot(start+15000,{123:row(123,start+15000,[1,0])})
+ for(let i=15;i<24;i++){
+  assert.equal(b.nextTimer(),start+i*1000+100)
+  await b.wake()
+ }
+ assert.equal(b.requests.filter(burst).length,9)
+ assert.equal(b.nextTimer(),start+30100)
+ b.next=slot(start+30000,{123:row(123,start+30000,[2,0])})
+ await b.wake()
+ assert.equal(b.read()[123].score.join('-'),'2-0')
+ assert.equal(b.nextTimer(),start+45100)
+})
 test('extra lookups reject mismatched games, expire, and never wake while hidden or at half-time',async()=>{
  const b=await browser()
  b.next=slot(start+15000,{123:row(123,start+15000,[5,5],{b:'other'})})
@@ -233,6 +264,8 @@ test('extra lookups reject mismatched games, expire, and never wake while hidden
  hidden.document.hidden=true
  await hidden.wake()
  assert.equal(hidden.requests.filter(burst).length,0)
- const ht=await browser({feed:full({123:row(123,start,[1,0],{clock:'HT'})})})
- assert.equal(ht.nextTimer(),undefined)
+ for(const fields of [{clock:'HT'},{clockDelayed:true},{lastAttempt:iso(start)}]){
+  const paused=await browser({feed:full({123:row(123,start,[1,0],fields)})})
+  assert.equal(paused.nextTimer(),undefined)
+ }
 })

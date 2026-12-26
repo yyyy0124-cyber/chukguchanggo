@@ -125,9 +125,13 @@ def tree(entries):
     return git('mktree', payload=''.join(entries).encode()).decode().strip()
 
 
-def publish(feed, now=None):
+def publish(feed, now=None, *, pending=()):
     """Call only after the normal schedule, match and player checks."""
     now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
+    # A minute-old checkout can lag the live branch. Pending rows must
+    # come only from that branch's validated snapshot, never from main.
+    if pending:
+        feed = {k: row for k, row in feed.items() if k not in pending}
     body = live.snapshot(feed, now)
     if not body:
         return 0
@@ -135,7 +139,11 @@ def publish(feed, now=None):
     slots = {}
     if parent:
         slots = read_ring(parent)
-        check_newer(now, json.loads(body), latest_snapshot(slots))
+        latest = latest_snapshot(slots)
+        if pending:
+            feed.update((k, row) for k, row in latest[1].items() if k in pending)
+            body = live.snapshot(feed, now)
+        check_newer(now, json.loads(body), latest)
     paths = live.paths_for(now, slots) + fast_paths(now, slots)
     blob = git('hash-object', '-w', '--stdin', payload=body).decode().strip()
     slots.update(dict.fromkeys(paths, blob))
@@ -153,10 +161,16 @@ def publish(feed, now=None):
 
 
 def main():
-    if (len(sys.argv) != 1 or os.getenv('GITHUB_ACTIONS') != 'true' or
+    if (os.getenv('GITHUB_ACTIONS') != 'true' or
             os.getenv('GITHUB_REF') != 'refs/heads/main' or os.getenv('GITHUB_EVENT_NAME') != 'backup'):
         raise SystemExit('Only the main match backup may publish live scores')
-    publish(json.loads(Path(live.FEED).read_bytes()))
+    if len(sys.argv) == 1:
+        return publish(json.loads(Path(live.FEED).read_bytes()))
+    pending = set(sys.argv[2:])
+    if (sys.argv[1] != '--partial' or not pending or
+            not all(re.fullmatch(r'[1-9][0-9]{0,15}', k) for k in pending)):
+        raise SystemExit('Expected --partial followed by pending match IDs')
+    publish(json.loads(Path(live.FEED).read_bytes()), pending=pending)
 
 
 if __name__ == '__main__':

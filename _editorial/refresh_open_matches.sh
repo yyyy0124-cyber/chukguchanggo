@@ -3,12 +3,40 @@
 set -euo pipefail
 case "${1:-}" in
   backup|standby) export GITHUB_EVENT_NAME="$1" ;;
+  partial)
+    [[ "${CC_PREVIEW_LIVE:-}" == 1 && "${GITHUB_EVENT_NAME:-}" == backup &&
+       "${GITHUB_ACTIONS:-}" == true && "${GITHUB_REF:-}" == refs/heads/main && $# -gt 1 ]] || exit 2
+    ;;
   *) exit 2 ;;
 esac
 outputs=(pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json pulse/history/absences94.json)
 mapfile -t profiles < <(node _editorial/profile133.cjs --paths)
 (( ${#profiles[@]} > 0 ))
 outputs+=("${profiles[@]}")
+verify_matches() {
+  python3 -B _editorial/player_results.py
+  node _editorial/profile133.cjs
+  node _editorial/profile133.cjs --check
+  node _editorial/consistency133.cjs
+  python3 -B _editorial/check41.py
+  python3 -B _editorial/guard104.py matches
+}
+if [[ "$1" == partial ]]; then
+  shift
+  # This runs synchronously inside the collector. Nothing here is staged.
+  # Save the prior tick, which can be newer than HEAD on the extra passes.
+  saved=$(mktemp)
+  tar -cf "$saved" -- "${outputs[@]}"
+  trap 'tar -xf "$saved" && rm -f -- "$saved"' EXIT
+  export GITHUB_STEP_SUMMARY=''
+  cat >pulse/lineups.json
+  verify_matches
+  timeout 8 python3 -B _editorial/fast147.py --partial "$@"
+  exit 0
+fi
+if [[ "$GITHUB_EVENT_NAME" == backup && "${GITHUB_ACTIONS:-}" == true && "${GITHUB_REF:-}" == refs/heads/main ]]; then
+  export CC_PREVIEW_LIVE=1
+fi
 git diff --cached --quiet
 git diff --quiet HEAD -- "${outputs[@]}"
 # Install recovery only after checking for local changes. This covers standby
@@ -21,14 +49,6 @@ trap 'if (( $? != 0 )); then restore_outputs; fi' EXIT
 trap 'exit 143' TERM
 # The Actions worker pulls main every minute. Keep that outer interval so
 # currently running workers also adopt the extra reads without a restart.
-verify_matches() {
-  python3 -B _editorial/player_results.py
-  node _editorial/profile133.cjs
-  node _editorial/profile133.cjs --check
-  node _editorial/consistency133.cjs
-  python3 -B _editorial/check41.py
-  python3 -B _editorial/guard104.py matches
-}
 publish_fast() {
   if ! timeout 12 python3 -B _editorial/fast147.py; then
     echo '::warning::Live snapshot unavailable. The primary feed remains active.'

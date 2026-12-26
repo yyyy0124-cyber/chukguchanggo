@@ -53,6 +53,21 @@ class Rules(unittest.TestCase):
                 fast.publish(feed(now), now)
             cmd.assert_called_once_with('ls-remote', '--refs', 'origin', fast.REF)
 
+    def test_partial_cli_only_accepts_pending_match_ids_on_backup(self):
+        allowed = {'GITHUB_ACTIONS': 'true', 'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'backup'}
+        with patch.object(fast, 'publish') as send, patch.dict(os.environ, allowed), \
+                patch.object(Path, 'read_bytes', return_value=b'{"123":{}}'):
+            for args in [['123'], ['--partial'], ['--partial', '123', '_meta'], ['--partial', '0']]:
+                with patch.object(fast.sys, 'argv', ['fast147.py', *args]), self.assertRaises(SystemExit):
+                    fast.main()
+            with patch.object(fast.sys, 'argv', ['fast147.py', '--partial', '456', '789']):
+                for key in allowed:
+                    with patch.dict(os.environ, {key: 'other'}), self.assertRaises(SystemExit):
+                        fast.main()
+                send.assert_not_called()
+                fast.main()
+                send.assert_called_once_with({'123': {}}, pending={'456', '789'})
+
 
 class GitPublisher(unittest.TestCase):
     at = Rules.at
@@ -139,6 +154,31 @@ class GitPublisher(unittest.TestCase):
         broken = fast.tree([f'040000 tree {old}\tlive146\n', f'040000 tree {partial}\tlive148\n'])
         with self.assertRaises(ValueError):
             fast.read_ring(fast.tree([f'040000 tree {broken}\tpulse\n']))
+
+    def test_partial_keeps_last_verified_rows_until_full_update(self):
+        first = feed(self.at, 1)
+        first['456'] = dict(first['123'], u='/matches/c-d/demo#456', a='c', b='d')
+        fast.publish(first, self.at)
+        later = self.at + timedelta(seconds=15)
+        ready = feed(later, 2)
+        ready['456'] = dict(first['456'], score=[0, 0], collectedAt=(self.at-timedelta(seconds=30)).isoformat())
+        ready['789'] = dict(first['456'], u='/matches/e-f/demo#789')
+        with self.assertRaises(ValueError):
+            fast.publish(ready, later)
+        self.assertEqual(fast.publish(ready, later, pending={'456', '789'}), 54)
+        head = self.tip()
+        body = fast.git('show', head+':'+fast.fast_paths(later, fast.ALL_SLOTS)[0])
+        self.assertEqual(body, live.snapshot({**feed(later, 2), '456': first['456']}, later))
+        self.assertEqual(ready['456']['score'], [0, 0])
+        final = later + timedelta(seconds=2)
+        with self.assertRaises(ValueError):
+            fast.publish(first, final, pending={'456'})
+        self.assertEqual(self.tip(), head)
+        full = feed(later, 2)
+        full['456'] = dict(first['456'], score=[1, 1], collectedAt=final.isoformat())
+        self.assertEqual(fast.publish(full, final), 54)
+        blob = fast.git('show', self.tip()+':'+fast.fast_paths(final, fast.ALL_SLOTS)[0])
+        self.assertEqual(blob, live.snapshot(full, final))
 
     def test_refuse_to_adopt_unrelated_branch(self):
         fast.git('push', '--quiet', 'origin', 'HEAD:'+fast.REF)

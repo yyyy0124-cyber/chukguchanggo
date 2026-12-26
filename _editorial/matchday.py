@@ -4,7 +4,7 @@ from contextvars import ContextVar
 import concurrent.futures as cf
 from datetime import datetime, timedelta
 from pathlib import Path
-import json, math, os, re, sys, time
+import json, math, os, re, subprocess, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
 from update_leagues import CODES, KST, compact, page as source_page, retired_cup, retired_fixture, stamp
 import tracking97
@@ -976,8 +976,8 @@ def midpoint_due(now,row):
     # seconds. Account for request duration and runner jitter with a hard floor.
     elapsed=60*age(now,row['collectedAt'])
     latency=(row.get('timing101') or {}).get('requestMs',0)
-    seconds=max(0,min(latency/1000,4)) if isinstance(latency,(int,float)) else 0
-    return LIVE_INTERVAL-4<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
+    seconds=max(0,min(latency/1000,5)) if isinstance(latency,(int,float)) else 0
+    return LIVE_INTERVAL-5<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
 
 def refresh_due(now,game,row,limit=5,clubs=(),*,backup=False):
     if not row:return True
@@ -1052,6 +1052,48 @@ def audit(now,games,result,fail,players,due,errors,blocked=()):
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
+
+def ready_first(tasks,preview=None):
+    # Keep the usual single batch for similar response times. If a provider
+    # stalls, verify the ready rows once while the other requests continue.
+    if preview is None or len(tasks)<2:
+        yield from tasks.items()
+        return
+    cf.wait(tasks.values(),return_when=cf.FIRST_COMPLETED)
+    _,waiting=cf.wait(tasks.values(),timeout=.85)
+    if not waiting:
+        yield from tasks.items()
+        return
+    ready=[k for k,t in tasks.items() if t not in waiting]
+    for k in ready:yield k,tasks[k]
+    if any(not task.done() for task in waiting):
+        preview(ready)
+    for k,task in tasks.items():
+        if task in waiting:yield k,task
+
+def preview_live(now,original,result,ready):
+    # Only promote healthy in-play rows from the same confirmed fixture.
+    # Finals, XI changes for upcoming games and retries stay on the full pass.
+    partial=json.loads(original)
+    confirmed=False
+    pending=[]
+    for k,previous in partial.items():
+        if not k.isdigit() or previous.get('state')!='in':continue
+        row=result.get(k,{})
+        if (k in ready and playing_now(now,row) and row.get('collectedAt')
+                and row.get('collectedAt')!=previous.get('collectedAt')
+                and all(previous.get(x)==row.get(x) for x in ('t','a','b','c'))):
+            partial[k]=row
+            confirmed=True
+        else:pending.append(k)
+    if not confirmed or not pending:return
+    # The helper uses the same validation as a full update. It restores
+    # every file before returning, even if the optional publication fails.
+    try:
+        subprocess.run(['bash','_editorial/refresh_open_matches.sh','partial',*pending],
+                       input=(compact(partial)+'\n').encode(),check=True)
+    except (OSError,subprocess.CalledProcessError) as exc:
+        print('::warning::Early snapshot unavailable, continuing full pass:',type(exc).__name__)
 
 def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     if midpoint and only is None:raise ValueError('Midpoint requires explicit live fixtures')
@@ -1177,7 +1219,11 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     with cf.ThreadPoolExecutor(min(MAX_OPEN_READS,max(4,opened))) as pool:
         tasks={k:pool.submit(read_match,k,due[k],active_players,result.get(k),now,started)
                for k in collection_order(now,due,clubs,result)}
-        for k,task in tasks.items():
+        preview=None
+        if (backup or midpoint) and os.getenv('CC_PREVIEW_LIVE')=='1':
+            def preview(ready):
+                preview_live(now,original,result,ready)
+        for k,task in ready_first(tasks,preview):
             try:
                 r,observed,duration_ms,retried=task.result()
                 seen_at=datetime.fromisoformat(observed).isoformat(timespec='minutes')

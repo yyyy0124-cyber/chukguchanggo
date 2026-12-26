@@ -389,6 +389,44 @@ class MatchTests(unittest.TestCase):
         row['t']=game[0]
         self.assertEqual(tick('10:01'),'closed')
 
+    def test_slow_provider_does_not_block_ready_games(self):
+        import matchday as m
+        from unittest.mock import Mock,patch
+        slow,fast=m.cf.Future(),m.cf.Future()
+        fast.set_result('ready')
+        preview=Mock()
+        tasks={'2':slow,'1':fast}
+        with patch.object(m.cf,'wait',side_effect=[({fast},{slow}),({fast},{slow})]):
+            batch=m.ready_first(tasks,preview)
+            self.assertEqual(next(batch),('1',fast))
+            preview.assert_not_called()
+            self.assertEqual(next(batch),('2',slow))
+            preview.assert_called_once_with(['1'])
+        slow.set_result('later')
+        preview.reset_mock()
+        self.assertEqual(list(m.ready_first(tasks,preview)),list(tasks.items()))
+        preview.assert_not_called()
+
+    def test_early_scores_require_a_verified_live_update(self):
+        import matchday as m
+        from unittest.mock import patch
+        now=m.moment('2030-06-01T05:14')
+        row=dict(t='2030-06-01T05:00',a='1',b='2',c='3',state='in',score=[0,0],
+                 collectedAt='2030-06-01T05:13:45+09:00')
+        original=m.compact({'1':row,'2':dict(row,b='3'),'_meta':{}})
+        goal=dict(row,collectedAt=now.isoformat(),score=[0,1])
+        with patch.object(m.subprocess,'run') as send:
+            for r in (row,dict(goal,clockDelayed=True),dict(goal,state='post'),dict(goal,b='4')):
+                m.preview_live(now,original,{'1':r},['1'])
+            send.assert_not_called()
+            m.preview_live(now,original,{'1':goal},['1'])
+            self.assertEqual(send.call_args.args[0][-2:],['partial','2'])
+            snapshot=m.json.loads(send.call_args.kwargs['input'])
+            self.assertEqual(snapshot['1'],goal)
+            self.assertEqual(snapshot['2'],dict(row,b='3'))
+            send.side_effect=m.subprocess.CalledProcessError(1,['bash'])
+            m.preview_live(now,original,{'1':goal},['1'])
+
     def test_worker_first_tick_after_regular_collector(self):
         import matchday as m,match_window as w
         game=['2030-06-01T05:00','474525','9906','x138','',[]]
@@ -416,7 +454,8 @@ class MatchTests(unittest.TestCase):
                  timing101={'requestMs':1100})
         self.assertTrue(m.midpoint_due(now,row))
         self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=6),row))
-        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=4),dict(row,timing101={'requestMs':5000})))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=5),dict(row,timing101={'requestMs':5000})))
+        self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=4),dict(row,timing101={'requestMs':4937})))
         self.assertTrue(m.midpoint_due(now-m.timedelta(seconds=2),row))
         self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=2),dict(row,timing101={'requestMs':250})))
         self.assertFalse(m.midpoint_due(now+m.timedelta(minutes=5),row))
