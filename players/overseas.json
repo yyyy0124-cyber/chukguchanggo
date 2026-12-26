@@ -45,6 +45,12 @@
       },
       "news": [
         {
+          "date": "2026-12-26",
+          "title": "손흥민, 프리미어리그 빅찬스 창출 99회…후스코어드 집계 2009–10시즌 이후 7위",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612260909003"
+        },
+        {
           "date": "2026-12-22",
           "title": "손흥민, KFA 올해의 남자 선수 투표에서 16.7점으로 3위",
           "source": "연합뉴스",
@@ -67,12 +73,6 @@
           "title": "손흥민, 한국갤럽 올해의 스포츠선수 조사에서 10년 연속 1위",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261214111100007?input=1215m"
-        },
-        {
-          "date": "2026-12-13",
-          "title": "손흥민, 토트넘과 LAFC에서 함께한 요리스의 은퇴에 작별 인사",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261213013200007?section=sports%2Ffootball"
         }
       ],
       "fixtures": [
@@ -275,6 +275,12 @@
       },
       "news": [
         {
+          "date": "2026-12-25",
+          "title": "뮌헨 지역지, 우파메카노와 호흡 맞춘 김민재의 일대일 수비 호평",
+          "source": "아벤트차이퉁",
+          "url": "https://www.abendzeitung-muenchen.de/sport/fcbayern/mehrere-stars-enttaeuschen-die-zeugnisse-fuer-die-bayern-abwehr-art-1181453"
+        },
+        {
           "date": "2026-12-23",
           "title": "김민재가 최근 선발로 뛴 리그 세 경기, 모두 풀타임에 무실점",
           "source": "스포츠경향",
@@ -297,12 +303,6 @@
           "title": "김민재가 선발로 뛴 뮌헨과 마인츠·라이프치히의 2–0은 어떻게 달랐나",
           "source": "축구창고",
           "url": "https://chukguchanggo.com/news/2026-12-21-weekly/"
-        },
-        {
-          "date": "2026-12-19",
-          "title": "김민재의 추격 수비와 퓔크루크가 75분 만에 기록한 첫 슈팅",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-19-overseas-5881262/"
         }
       ],
       "fixtures": [
