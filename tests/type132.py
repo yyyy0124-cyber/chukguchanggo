@@ -51,7 +51,7 @@ async def check(browser,width,path,selector):
             }""")
             sample=page.locator('#sample132')
             png=await sample.screenshot(animations='disabled')
-            fringe,ink=await page.evaluate("""async raw=>{
+            fringe,ink,example=await page.evaluate("""async raw=>{
               const im=new Image()
               im.src='data:image/png;base64,'+raw
               await im.decode()
@@ -60,19 +60,22 @@ async def check(browser,width,path,selector):
               const ctx=canvas.getContext('2d')
               ctx.drawImage(im,0,0)
               const data=ctx.getImageData(0,0,im.width,im.height).data
-              let n=0, ink=0
+              let n=0, ink=0, example=[]
               for(let i=0;i<data.length;i+=4){
                 const [r,g,b]=data.subarray(i,i+3)
-                if(Math.max(r,g,b)-Math.min(r,g,b)>55)n++
+                if(Math.max(r,g,b)-Math.min(r,g,b)>55){
+                  n++
+                  if(example.length<6)example.push([r,g,b])
+                }
                 if(Math.max(r,g,b)<160)ink++
               }
-              return [n,ink]
+              return [n,ink,example]
             }""",base64.b64encode(png).decode('ascii'))
             style=await sample.locator('strong,.krMatch').evaluate_all("""nodes=>nodes.map(n=>{
               const css=getComputedStyle(n)
               return [css.fontFamily,css.color,css.opacity]
             })""")
-            assert ink>60 and fringe==0,(width,fringe,ink,style)
+            assert ink>60 and fringe==0,(width,fringe,ink,style,example)
             await sample.evaluate("s=>{const d=s.closest('dialog');d.close();d.remove()}")
         if path=='/players/schedule/':
             assert 'Changgo' in await page.locator('.fx').first.evaluate('el=>getComputedStyle(el).fontFamily')

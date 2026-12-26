@@ -822,6 +822,9 @@ html body.cc-site.cc-sub main#hub39[data-mode]>.hero39 h1,html body.cc-site.cc-s
  :where(.krCard,.person42,.identity,.who38,.row75,.row93,.fx-player,
         h1,h2,h3,h4,h5,h6,p,small,strong,b,em,time,summary,figcaption,
         button,a:not(:has(img,svg)),span:not(:has(img,svg))){
-  opacity:.99999
+  opacity:.995
  }
+ /* A dedicated transparent text surface prevents LCD color fringes on
+    Chromium renderers that flatten nested opacity into the white card. */
+ :where(.krCard .krInfo){filter:opacity(1)}
 }
