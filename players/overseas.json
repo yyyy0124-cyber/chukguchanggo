@@ -11,16 +11,12 @@
       "subs": 2,
       "goals": 7,
       "assists": 15,
-      "minutes": 2552,
-      "checked": "2026-12-20",
+      "minutes": 2550,
+      "checked": "2026-12-26",
       "sources": [
         [
-          "MLS 골·도움",
-          "https://fantasy.mlssoccer.com/playoffs/2026/news/cavan-to-son-10-players-who-will-decide-the-audi-2026-mls-cup-playoffs"
-        ],
-        [
-          "MLS 정규리그 선발·출전 시간",
-          "https://manualoz.com/ko/k-weekly-2026-11-09-ko/"
+          "MLS 공식 정규시즌 출전·선발·시간·골·도움",
+          "https://www.mlssoccer.com/players/son-heung-min/stats/"
         ],
         [
           "연합뉴스 MLS 정규리그 출전·골·도움",
@@ -979,6 +975,12 @@
       },
       "news": [
         {
+          "date": "2026-12-26",
+          "title": "이한범, 위니옹전에 이어 샤를루아전도 클럽 브뤼헤 선발 명단에 포함",
+          "source": "벨기에 프로리그",
+          "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732"
+        },
+        {
           "date": "2026-12-25",
           "title": "이한범, 클럽 브뤼헤의 샤를루아전 소집 명단 21명에 포함",
           "source": "풋발프리뫼르",
@@ -1001,12 +1003,6 @@
           "title": "벨기에 매체가 짚은 이한범의 선발 복귀 과정과 대표팀 일정의 영향",
           "source": "인터풋볼",
           "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=700839"
-        },
-        {
-          "date": "2026-12-14",
-          "title": "이한범, 베스테를로전 교체 명단에 들었지만 출전 기회는 없어",
-          "source": "FotMob",
-          "url": "https://www.fotmob.com/matches/club-brugge-vs-westerlo/2s66si"
         }
       ],
       "fixtures": [
@@ -1016,8 +1012,11 @@
           "venue": "홈",
           "competition": "벨기에 프로리그",
           "source": "https://www.sporting-charleroi.be/live-match-edition/?match=25177908",
-          "checked": "2026-12-17",
-          "lineup": null,
+          "checked": "2026-12-26",
+          "lineup": {
+            "status": "선발",
+            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732"
+          },
           "broadcast": null
         }
       ],
