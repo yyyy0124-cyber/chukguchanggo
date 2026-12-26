@@ -838,19 +838,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-20",
-        "opponent": "번리",
-        "score": "3–3",
+        "date": "2026-12-27",
+        "opponent": "렉섬",
+        "score": "1–2",
         "competition": "EFL 챔피언십",
-        "status": "선발 63분",
-        "source": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008",
+        "status": "벤치 · 미출전",
+        "source": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027",
         "review": {
-          "date": "2026-12-20",
-          "opponent": "번리",
-          "source": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008",
-          "summary": "왼쪽 공격수로 선발 출전한 배준호는 2–2로 맞선 후반 18분 저스틴 데버니와 교체됐다. 스토크는 2분 뒤 라왈의 두 번째 골로 다시 앞섰지만 후반 38분 동점을 허용했다.",
-          "rating": 7.9,
-          "fotmob": "https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"
+          "date": "2026-12-27",
+          "opponent": "렉섬",
+          "source": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027",
+          "summary": "",
+          "rating": null,
+          "fotmob": null
         }
       },
       "news": [
@@ -926,11 +926,11 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/1386482/bae-jun-ho",
         "games": [
+          {"date":"2026-12-27","opponent":"렉섬","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5837027","source":"https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027"},
           {"date":"2026-12-20","opponent":"번리","competition":"EFL 챔피언십","score":"3–3","status":"선발","minutes":63,"goals":0,"assists":0,"rating":7.9,"key":"5837008","source":"https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"},
           {"date":"2026-12-12","opponent":"웨스트 브로미치","competition":"EFL 챔피언십","score":"1–0","status":"선발","minutes":83,"goals":0,"assists":0,"rating":7.6},
           {"date":"2026-12-10","opponent":"링컨 시티","competition":"EFL 챔피언십","score":"0–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-06","opponent":"퀸스 파크 레인저스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":20,"goals":0,"assists":0,"rating":6.3},
-          {"date":"2026-11-29","opponent":"웨스트햄","competition":"EFL 챔피언십","score":"0–1","status":"선발","minutes":76,"goals":0,"assists":0,"rating":6.4}
+          {"date":"2026-12-06","opponent":"퀸스 파크 레인저스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":20,"goals":0,"assists":0,"rating":6.3}
         ]
       }
     },
@@ -1055,19 +1055,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-19",
-        "opponent": "프레스턴 노스 엔드",
-        "score": "1–1",
+        "date": "2026-12-27",
+        "opponent": "울버햄프턴",
+        "score": "2–2",
         "competition": "EFL 챔피언십",
-        "status": "선발 90분 · 1골",
-        "source": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014",
+        "status": "선발 · 1도움",
+        "source": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029",
         "review": {
-          "date": "2026-12-19",
-          "opponent": "프레스턴 노스 엔드",
-          "source": "https://www.yna.co.kr/view/AKR20261219061800007?section=sports%2Fall",
-          "summary": "엄지성은 전반 32분 일라이저 저스트의 낮은 크로스를 문전에서 한 번에 밀어 넣었다. 엄지성이 90분을 뛴 이날 스완지는 후반 9분 동점골을 내줘 1–1로 비겼다.",
-          "rating": 7.5,
-          "fotmob": "https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"
+          "date": "2026-12-27",
+          "opponent": "울버햄프턴",
+          "source": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029",
+          "summary": "",
+          "rating": 8.2,
+          "fotmob": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029"
         }
       },
       "news": [
@@ -1149,11 +1149,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung",
         "games": [
+          {"date":"2026-12-27","opponent":"울버햄프턴","competition":"EFL 챔피언십","score":"2–2","status":"선발","minutes":null,"goals":0,"assists":1,"rating":8.2,"key":"5837029","source":"https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029"},
           {"date":"2026-12-19","opponent":"프레스턴 노스 엔드","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":7.5,"key":"5837014","source":"https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"},
           {"date":"2026-12-13","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
           {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3},
-          {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2},
-          {"date":"2026-11-29","opponent":"카디프 시티","competition":"EFL 챔피언십","score":"3–0","status":"교체","minutes":76,"goals":0,"assists":0,"rating":7.6}
+          {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2}
         ]
       }
     },
