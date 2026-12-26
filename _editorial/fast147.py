@@ -11,6 +11,10 @@ import live146 as live
 
 REF = 'refs/heads/live-scores-147'
 PREFIX = 'pulse/live146/'
+FAST_PREFIX = 'pulse/live148/'
+FAST_SLOTS = tuple(f'{FAST_PREFIX}{i:03}.json' for i in range(600))
+LEGACY = frozenset(live.SLOTS)
+ALL_SLOTS = LEGACY.union(FAST_SLOTS)
 BOT = 'github-actions[bot]'
 
 
@@ -29,31 +33,46 @@ def parent_tip():
     sha, ref = line.split()
     if ref != REF or not re.fullmatch('[a-f0-9]{40}', sha):
         raise ValueError('Unexpected live scores ref')
-    git('fetch', '--quiet', '--no-tags', '--depth=1', '--no-write-fetch-head',
-        '--refmap=', 'origin', sha)
+    # A successful push leaves its objects in this worker. Reuse them only
+    # when the advertised remote tip still matches; a concurrent update
+    # causes a fetch here or an ordinary non-fast-forward rejection later.
+    if git('cat-file', '--batch-check=%(objecttype)', payload=(sha+'\n').encode()).strip() != b'commit':
+        git('fetch', '--quiet', '--no-tags', '--depth=1', '--no-write-fetch-head',
+            '--refmap=', 'origin', sha)
     return sha
 
 
 def read_ring(parent):
     # Do not adopt a pre-existing branch containing other files or symlinks.
     slots = {}
+    has_fast_tree = False
     for line in git('ls-tree', '-r', '-t', '-z', parent).split(b'\0'):
         if not line:
             continue
         entry, name = line.decode().split('\t')
         mode, kind, sha = entry.split()
-        if name in ('pulse', 'pulse/live146') and (mode, kind) == ('040000', 'tree'):
+        if name in ('pulse', 'pulse/live146', 'pulse/live148') and (mode, kind) == ('040000', 'tree'):
+            has_fast_tree |= name == 'pulse/live148'
             continue
-        if name not in live.SLOTS or (mode, kind) != ('100644', 'blob') or name in slots:
+        if name not in ALL_SLOTS or (mode, kind) != ('100644', 'blob') or name in slots:
             raise ValueError('Unexpected live scores path or mode')
         slots[name] = sha
-    if set(slots) != set(live.SLOTS):
+    if slots.keys() != (ALL_SLOTS if has_fast_tree else LEGACY):
         raise ValueError('Incomplete live scores branch')
     return slots
 
 
+def fast_paths(now, slots):
+    # One pathname per UTC second, reused after ten minutes. The first
+    # deployment on a validated legacy-only branch seeds every new path.
+    if FAST_SLOTS[0] not in slots:
+        return list(FAST_SLOTS)
+    start = int(now.timestamp())
+    return [FAST_SLOTS[(start+i) % len(FAST_SLOTS)] for i in range(45)]
+
+
 def latest_snapshot(slots):
-    # The 72 paths usually reference fewer than 25 distinct blobs.
+    # Both rings reference the same compact blobs. Validate each once.
     blobs = sorted(set(slots.values()))
     request = ''.join(sha+'\n' for sha in blobs).encode()
     import io
@@ -117,11 +136,12 @@ def publish(feed, now=None):
     if parent:
         slots = read_ring(parent)
         check_newer(now, json.loads(body), latest_snapshot(slots))
-    paths = live.paths_for(now, slots)
+    paths = live.paths_for(now, slots) + fast_paths(now, slots)
     blob = git('hash-object', '-w', '--stdin', payload=body).decode().strip()
     slots.update(dict.fromkeys(paths, blob))
     ring = tree(f'100644 blob {slots[p]}\t{p.removeprefix(PREFIX)}\n' for p in live.SLOTS)
-    pulse = tree([f'040000 tree {ring}\tlive146\n'])
+    fast_ring = tree(f'100644 blob {slots[p]}\t{p.removeprefix(FAST_PREFIX)}\n' for p in FAST_SLOTS)
+    pulse = tree([f'040000 tree {ring}\tlive146\n', f'040000 tree {fast_ring}\tlive148\n'])
     root = tree([f'040000 tree {pulse}\tpulse\n'])
     parents = ['-p', parent] if parent else []
     commit = git('-c', 'user.name='+BOT, '-c', 'user.email=41898282+'+BOT+'@users.noreply.github.com',

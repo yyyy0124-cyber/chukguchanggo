@@ -410,6 +410,63 @@ window.ccMatchHealth=(()=>{
   }
   return result
  }
+ // One clock per page. Only look more often around the next 30s sample.
+ // Use a new path per second so a pre-publication CDN hit cannot pin a
+ // whole ten-second window. The regular feed and its fallback stay independent.
+ let timer148,reading148=false,lastSecond148=-1
+ function anchor148(){
+  const times=[]
+  for(const row of Object.values(records)){
+   if(row?.state!=='in'||row.clock==='HT'||row.lastAttempt||row.clockDelayed)continue
+   const t=Date.parse(row.collectedAt)
+   if(Number.isFinite(t)&&t<=Date.now()+1000&&Date.now()-t<39000)times.push(t)
+  }
+  // One delayed match must not prevent the others from moving forward.
+  return times.sort((a,b)=>a-b)[Math.floor(times.length/2)]
+ }
+ function schedule148(){
+  if(typeof window.setTimeout!=='function')return
+  if(timer148!=null){window.clearTimeout(timer148);timer148=null}
+  if(document.hidden||reading148)return
+  const anchor=anchor148()
+  if(!anchor)return
+  const next=Math.max(Math.floor(anchor/1000)+30,lastSecond148+1)
+  const target=Math.max(next,Math.floor(Date.now()/1000))*1000+100
+  if(target>=anchor+39000)return
+  timer148=window.setTimeout(probe148,Math.max(0,target-Date.now()))
+ }
+ async function probe148(){
+  timer148=null
+  const started=Date.now(),second=Math.floor(started/1000),anchor=anchor148()
+  if(document.hidden||reading148||!anchor)return
+  if(started-anchor<30000||second<=lastSecond148){schedule148();return}
+  lastSecond148=second
+  reading148=true
+  try{
+   const path=liveRoot+'live148/'+String(second%600).padStart(3,'0')+'.json'
+   const data=await readFeed(path,1450)
+   const age=second-Math.floor(Date.parse(data?._meta?.publishedAt)/1000)
+   if(document.hidden||!(age>=0&&age<45))return
+   const rows=liveRows(data,started,records,new Map([...fixtures,...domestic]))
+   if(!rows)return
+   // Compare at completion: a regular refresh or a second tab can win the race.
+   const updates={}
+   for(const [id,r] of Object.entries(rows)){
+    const prev=records[id]
+    if(prev?.state==='in'&&identity(prev,r)&&r.state!=='pre'&&sample(r)>sample(prev))updates[id]=r
+   }
+   if(!Object.keys(updates).length)return
+   const result=combine({...records,...updates})
+   if(!Object.keys(updates).some(id=>sample(result[id])>sample(records[id])))return
+   records=result
+   document.dispatchEvent(new Event('cc-day'))
+   update()
+   // Reuse this base on navigation, but recheck it before treating it as fresh.
+   if(fullAt&&records._meta?.form)try{
+    sessionStorage.setItem('cc.day40',JSON.stringify({bucket:Math.floor(started/60000),fresh:false,fullAt,data:records}))
+   }catch{}
+  }catch{}finally{reading148=false;schedule148()}
+ }
  // The API throttle covers the whole origin. Share its result for the same
  // two minutes, without replacing fixture identities, metadata or newer rows.
  const sharedKey='cc.mirrorMatches'
@@ -514,6 +571,7 @@ window.ccMatchHealth=(()=>{
     fresh=!(health(snapshot)?.problem??stale(snapshot))&&!due(snapshot,5)
     records=snapshot
     if(full)fullAt=started
+    schedule148()
     if(fullAt&&records._meta?.form)try{sessionStorage.setItem('cc.day40',JSON.stringify({bucket,fresh,fullAt,data:records}))}catch{}
     loaded=started
     document.dispatchEvent(new Event('cc-day'))
@@ -628,7 +686,7 @@ window.ccMatchHealth=(()=>{
   return rows
  }
  window.ccLineups={stamp,scheduled,registerDomestic,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
- document.addEventListener('visibilitychange',tick)
+ document.addEventListener('visibilitychange',()=>{schedule148();tick()})
  window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)
  setInterval(tick,10000)

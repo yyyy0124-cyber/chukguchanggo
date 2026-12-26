@@ -91,16 +91,20 @@ class GitPublisher(unittest.TestCase):
 
     def test_orphan_seed_rotation_stale_and_intervening_writer(self):
         state = self.state()
-        self.assertEqual(fast.publish(feed(self.at), self.at), 72)
+        self.assertEqual(fast.publish(feed(self.at), self.at), 672)
         first = self.tip()
         self.assertEqual(fast.git('rev-list', '--parents', '-1', first).decode().split(), [first])
-        self.assertEqual(fast.git('ls-tree', '-r', '--name-only', first).decode().splitlines(), list(live.SLOTS))
+        self.assertEqual(fast.git('ls-tree', '-r', '--name-only', first).decode().splitlines(), sorted(fast.ALL_SLOTS))
         self.assertEqual(fast.git('show', first+':'+live.SLOTS[0]), live.snapshot(feed(self.at), self.at))
         later = self.at + timedelta(seconds=30)
-        self.assertEqual(fast.publish(feed(later, 1), later), 9)
+        with patch.object(fast, 'git', wraps=fast.git) as cmd:
+            self.assertEqual(fast.publish(feed(later, 1), later), 54)
+            self.assertFalse(any(call.args[0]=='fetch' for call in cmd.call_args_list))
         second = self.tip()
         changed = fast.git('diff', '--name-only', first, second).decode().splitlines()
-        self.assertEqual(changed, live.paths_for(later, set(live.SLOTS)))
+        self.assertEqual(changed, live.paths_for(later, set(live.SLOTS)) +
+                         sorted(fast.fast_paths(later, fast.ALL_SLOTS)))
+        self.assertEqual(fast.git('show', second+':'+changed[-1]), live.snapshot(feed(later, 1), later))
         self.assertEqual(fast.git('rev-parse', second+'^').decode().strip(), first)
         self.assertEqual(json.loads(fast.git('show', second+':'+changed[0]))['123']['score'], [1, 0])
         with self.assertRaises(ValueError):
@@ -111,6 +115,30 @@ class GitPublisher(unittest.TestCase):
         self.assertEqual(self.tip(), second)
         self.assertFalse(Path('pulse/live146').exists())
         self.assertEqual(self.state(), state)
+
+    def test_legacy_migration_and_wrap(self):
+        now = self.at.replace(minute=19, second=55)
+        blob = fast.git('hash-object', '-w', '--stdin', payload=live.snapshot(feed(self.at), self.at)).decode().strip()
+        old = fast.tree(f'100644 blob {blob}\t{i:02}.json\n' for i in range(72))
+        pulse = fast.tree([f'040000 tree {old}\tlive146\n'])
+        root = fast.tree([f'040000 tree {pulse}\tpulse\n'])
+        prev = fast.git('-c', 'user.name=test', '-c', 'user.email=test@example.com',
+                        'commit-tree', root, '-m', 'legacy').decode().strip()
+        fast.git('push', '--quiet', 'origin', prev+':'+fast.REF)
+        self.assertEqual(fast.publish(feed(now), now), 609)
+        head = self.tip()
+        slots = fast.read_ring(head)
+        self.assertEqual(slots.keys(), fast.ALL_SLOTS)
+        self.assertEqual(len({slots[k] for k in fast.FAST_SLOTS}), 1)
+        self.assertEqual(fast.fast_paths(now, slots), list(fast.FAST_SLOTS[-5:] + fast.FAST_SLOTS[:40]))
+        self.assertEqual(fast.git('show', head+':'+fast.FAST_SLOTS[0]), live.snapshot(feed(now), now))
+        for path in set(live.SLOTS) - set(live.paths_for(now, fast.LEGACY)):
+            self.assertEqual(slots[path], blob)
+        # Existing second-resolution trees must be complete, not silently reseeded.
+        partial = fast.tree([f'100644 blob {blob}\t000.json\n'])
+        broken = fast.tree([f'040000 tree {old}\tlive146\n', f'040000 tree {partial}\tlive148\n'])
+        with self.assertRaises(ValueError):
+            fast.read_ring(fast.tree([f'040000 tree {broken}\tpulse\n']))
 
     def test_refuse_to_adopt_unrelated_branch(self):
         fast.git('push', '--quiet', 'origin', 'HEAD:'+fast.REF)

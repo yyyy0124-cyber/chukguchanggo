@@ -15,6 +15,7 @@ function row(id=123,at=start,score=[0,0],extra={}){
 }
 const full=(rows={123:row()})=>({_meta:{form:{club:1},registrations:{88:{team:'45'}}},...rows})
 const slot=(at,rows)=>({_meta:{live146:1,publishedAt:iso(at)},...rows})
+const burst=url=>url.includes("/pulse/live148/")
 const path=url=>url.includes('/pulse/live146/')
 const noop=()=>{}
 async function browser({games={123:one},feed=full(),batch=null,at=start}={}){
@@ -27,11 +28,23 @@ async function browser({games={123:one},feed=full(),batch=null,at=start}={}){
   sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Event,AbortSignal,setInterval:noop,fetch:async(url,opt)=>{
    requests.push(url)
-   const data=path(url)?(url.includes('/main/')?state.backup:state.batch):state.feed
+   const data=burst(url)?state.next:path(url)?(url.includes('/main/')?state.backup:state.batch):state.feed
    if(data instanceof Error)throw data
    if(opt.credentials!=='omit'||opt.referrerPolicy!=='no-referrer')return {ok:false}
    return {ok:!!data,headers:{has:()=>!!data?.saved},json:async()=>data}
   }}
+ let timer
+ box.window.setTimeout=(fn,ms)=>{timer={fn,at:state.now+ms};return 1}
+ box.window.clearTimeout=()=>{timer=null}
+ state.nextTimer=()=>timer?.at
+ state.wake=async()=>{
+  const t=timer
+  timer=null
+  assert.ok(t)
+  state.now=t.at
+  await t.fn()
+ }
+ state.document=box.document
  for(const file of ['health56','lineups'])vm.runInNewContext(fs.readFileSync('pulse/'+file+'.js','utf8'),box)
  const api=box.window.ccLineups
  await api.ready
@@ -175,4 +188,44 @@ test('before kickoff, rotation stays on the established main branch',async()=>{
  const b=await browser({at,feed:full({123:row(123,at,[],{state:'pre'})})})
  assert.ok(b.requests.some(url=>url.includes('/main/pulse/live146/')))
  assert.ok(!b.requests.some(url=>url.includes('live-scores-147')))
+})
+
+test('check around the 30s sample only, stop immediately on success and keep the regular timer independent',async()=>{
+ const b=await browser()
+ assert.equal(b.nextTimer(),start+30100)
+ b.next=slot(start,{123:row()})
+ await b.wake()
+ b.next=slot(start+31000,{123:row(123,start+30000,[1,0])})
+ await b.wake()
+ const calls=b.requests.filter(burst)
+ assert.equal(calls.length,2)
+ assert.equal(calls[0].endsWith('/live148/'+String((start/1000+30)%600).padStart(3,'0')+'.json'),true)
+ assert.notEqual(calls[0],calls[1])
+ assert.equal(b.read()[123].score.join('-'),'1-0')
+ assert.equal(b.nextTimer(),start+60100)
+ assert.equal(b.read()._meta.form.club,1)
+ await b.advance(9000)
+ assert.equal(b.read()[123].score.join('-'),'1-0')
+ assert.ok(b.requests.some(path))
+ b.next=slot(start+60000,{123:row(123,start+60000,[0,0])})
+ await b.wake()
+ assert.equal(b.read()[123].score.join('-'),'0-0')
+})
+test('extra lookups reject mismatched games, expire, and never wake while hidden or at half-time',async()=>{
+ const b=await browser()
+ b.next=slot(start+30000,{123:row(123,start+30000,[5,5],{b:'other'})})
+ await b.wake()
+ b.next=slot(start-20000,{123:row(123,start+30000,[8,0])})
+ await b.wake()
+ b.next=null
+ for(let i=0;i<7;i++)await b.wake()
+ assert.equal(b.nextTimer(),undefined)
+ assert.equal(b.requests.filter(burst).length,9)
+ assert.equal(b.read()[123].score.join('-'),'0-0')
+ const hidden=await browser()
+ hidden.document.hidden=true
+ await hidden.wake()
+ assert.equal(hidden.requests.filter(burst).length,0)
+ const ht=await browser({feed:full({123:row(123,start,[1,0],{clock:'HT'})})})
+ assert.equal(ht.nextTimer(),undefined)
 })

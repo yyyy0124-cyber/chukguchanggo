@@ -36,9 +36,21 @@ publish_fast() {
 }
 start=$SECONDS
 python3 -B _editorial/match_window.py
+changed=0
 if ! git diff --quiet -- pulse/lineups.json; then
   verify_matches
-  if [[ "$GITHUB_REF" != refs/heads/main ]]; then exit 0; fi
+  changed=1
+fi
+if [[ "$GITHUB_REF" != refs/heads/main ]]; then exit 0; fi
+
+# Send the checked public rows first. The general site commit and its push
+# must not stand between a verified observation and the live scoreboard.
+mode=idle
+if [[ "$GITHUB_EVENT_NAME" == backup && "${GITHUB_ACTIONS:-}" == true ]]; then
+  mode=$(python3 -B _editorial/match_window.py --mode)
+  if [[ "$mode" != idle ]]; then publish_fast; fi
+fi
+if (( changed )); then
   git add -- "${outputs[@]}"
   python3 -B _editorial/live146.py --stage
   slots=$(git diff --cached --name-only -- 'pulse/live146/[0-9][0-9].json')
@@ -50,12 +62,6 @@ if ! git diff --quiet -- pulse/lineups.json; then
   git push origin HEAD:main
 fi
 
-# Only one backup worker runs. The independent news standby never publishes
-# a second tick. The fast branch contains public snapshots, not site files.
-if [[ "$GITHUB_EVENT_NAME" != backup || "$GITHUB_REF" != refs/heads/main || "${GITHUB_ACTIONS:-}" != true ]]; then exit 0; fi
-mode=$(python3 -B _editorial/match_window.py --mode)
-if [[ "$mode" == idle ]]; then exit 0; fi
-publish_fast
 if [[ "$mode" != playing ]]; then exit 0; fi
 
 # Refresh before the midpoint to honor any newer regular or standby update.
