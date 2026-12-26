@@ -2,6 +2,11 @@
   "channel": "UCrnWcWwlBUSvYra46zPqK_w",
   "videos": [
     {
+      "id": "AoV9X7GQ8r0",
+      "title": "북런던 더비의 역사｜토트넘은 정말 아스널 때문에 강등됐을까?",
+      "duration": "6:49"
+    },
+    {
       "id": "v-toU-2-_e0",
       "title": "월드컵에 두 팀 다 흰옷을 입고 오면 어떻게 될까?",
       "duration": "5:24"
@@ -55,14 +60,13 @@
       "id": "xliIv-kiP2E",
       "title": "모레노에게 남은 두 경기, 사우디·카타르를 이기면 충분할까?",
       "duration": "9:57"
-    },
-    {
-      "id": "jtWah1DmGAs",
-      "title": "돌아온 수원삼성, 이정효는 왜 잔류부터 말했을까?",
-      "duration": "9:55"
     }
   ],
   "shorts": [
+    {
+      "id": "8ciwQrmdYrc",
+      "title": "아스널이 토트넘을 18 대 8로 이긴 날"
+    },
     {
       "id": "6pYxn2XicOc",
       "title": "축구 보는데 기차가 지나다닌다?"
@@ -106,10 +110,6 @@
     {
       "id": "2llDkT4dN90",
       "title": "챔스 경기장에 쏟아진 인형 3만 1800개는 다 어디로 갈까?"
-    },
-    {
-      "id": "plVzvJw2IjY",
-      "title": "돈나룸마가 발밑에 딱 줬는데 왜 헐시티가 좋아해?"
     }
   ]
 }
