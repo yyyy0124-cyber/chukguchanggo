@@ -415,6 +415,8 @@ window.ccMatchHealth=(()=>{
  // whole ten-second window. The regular feed and its fallback stay independent.
  // A slow response can finish after the first group was already shown.
  const collectionSeconds=15,probeWindowMs=collectionSeconds*2*1000
+ // Give the publisher time to land before this second's CDN path is cached.
+ const probeOffsetMs=400
  let timer148,reading148=false,lastSecond148=-1
  function anchor148(now,at=now){
   let first
@@ -431,11 +433,12 @@ window.ccMatchHealth=(()=>{
   if(typeof window.setTimeout!=='function')return
   if(timer148!=null){window.clearTimeout(timer148);timer148=null}
   if(document.hidden||reading148)return
-  const now=Date.now(),slot=Math.max(lastSecond148+1,Math.floor(now/1000))*1000+100
+  const now=Date.now(),slot=Math.max(lastSecond148+1,Math.floor(now/1000))*1000+probeOffsetMs
   // Skip rows that expire before the next unused slot so later games stay scheduled.
   const anchor=anchor148(now,Math.max(now,slot))
   if(!anchor)return
-  const target=Math.max(slot,anchor+collectionSeconds*1000+100)
+  const due=anchor+collectionSeconds*1000
+  const target=Math.max(slot,due,Math.floor(due/1000)*1000+probeOffsetMs)
   timer148=window.setTimeout(probe148,Math.max(0,target-now))
  }
  async function probe148(){

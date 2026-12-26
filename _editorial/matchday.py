@@ -940,7 +940,7 @@ def read_match(k,g,players,previous,now,started):
             data=bounded(deadline,fetch,k,g,players,previous,call_time)
             finished=time.monotonic()
             observed=now+timedelta(seconds=finished-started)
-            return data,observed.isoformat(timespec='seconds'),round((finished-requested)*1000),attempt
+            return data,observed.isoformat(timespec='milliseconds'),round((finished-requested)*1000),attempt
         except Exception:
             if attempt or (deadline and deadline-time.monotonic()<1.2):raise
             time.sleep(1)
@@ -972,8 +972,8 @@ def playing_now(now,row):
 
 def midpoint_due(now,row):
     if not playing_now(now,row) or not row.get('collectedAt'):return False
-    # Schedule start-to-start. collectedAt is the response time rounded to
-    # seconds. Account for request duration and runner jitter with a hard floor.
+    # Schedule start-to-start. Older rows have second precision. Account
+    # for request duration and runner jitter without immediate retries.
     elapsed=60*age(now,row['collectedAt'])
     latency=(row.get('timing101') or {}).get('requestMs',0)
     seconds=max(0,min(latency/1000,MATCH_SECONDS)) if isinstance(latency,(int,float)) else 0
@@ -1064,7 +1064,7 @@ def ready_first(tasks,preview=None):
     while len(left)>1:
         done,_=cf.wait(left.values(),return_when=cf.FIRST_COMPLETED)
         if not ready:
-            done,_=cf.wait(left.values(),timeout=.95)
+            done,_=cf.wait(left.values(),timeout=.75)
         for k in list(left):
             if left[k] in done:
                 ready.append(k)

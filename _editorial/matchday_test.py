@@ -516,6 +516,7 @@ class MatchTests(unittest.TestCase):
                 # Simulate a regular update on main just before the first worker tick.
                 refreshed=m.run(base+m.timedelta(seconds=step),only={key},backup=step==15,midpoint=step!=15)[key]
                 self.assertEqual(refreshed['score'],[0,1])
+                self.assertRegex(refreshed['collectedAt'],r'\.\d{3}\+09:00$')
                 self.assertEqual(m.datetime.fromisoformat(refreshed['collectedAt']).second,step)
             self.assertEqual(get.call_count,4)
             self.assertEqual(load('05:01')[key]['score'],[0,1])
