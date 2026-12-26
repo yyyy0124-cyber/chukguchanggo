@@ -10,12 +10,6 @@
   [["130","MLS"],"apple","2026-01-01","2027-06-30","https://www.mlssoccer.com/how-to-watch/"]
  ],
  "matches":{
-  "6839081":["2026-12-19T02:00","guide","coupang","https://www.my-team-calendar.com/league/coupe-de-france","2026-12-16T14:23","니스 vs 툴루즈"],
-  "5749794":["2026-12-19T02:30","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-19T00:14","프로시노네 vs 라치오"],
-  "5881262":["2026-12-19T04:30","guide","coupang","https://www.my-team-calendar.com/league/bundesliga","2026-12-16T14:23","바이에른 뮌헨 vs 베르더 브레멘"],
-  "5749796":["2026-12-19T04:45","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-19T04:21","레체 vs 인터밀란"],
-  "6839089":["2026-12-19T04:45","guide","coupang","https://www.my-team-calendar.com/league/coupe-de-france","2026-12-16T14:23","아비롱 바요네 vs 앙제"],
-  "6839092":["2026-12-19T04:45","guide","coupang","https://www.my-team-calendar.com/league/coupe-de-france","2026-12-16T14:23","스타드 보르들레 vs 로리앙"],
   "6835108":["2026-12-19T11:00","official","apple","https://www.mlssoccer.com/playoffs/2026/news/vancouver-whitecaps-vs-new-england-revolution-how-to-watch-stream-mls-cup-2026","2026-12-19T08:19","밴쿠버 vs 뉴잉글랜드"],
   "5795567":["2026-12-19T21:30","guide","coupang","https://www.my-team-calendar.com/team/brentford","2026-12-16T14:23","브렌트퍼드 vs 뉴캐슬"],
   "p454295b1ee43b442ab":["2026-12-19T21:30","guide","coupang","https://www.chukppa.com/game/","2026-12-19T20:20","버밍엄 시티 vs 웨스트햄 유나이티드"],
@@ -80,7 +74,7 @@
   "pecf3c60dcf8d42b448":["2026-12-27T00:00","guide","coupang","https://www.chukppa.com/game/","2026-12-26T00:13","스토크 시티 vs 렉섬"],
   "pf2eba7e70c2f89c3da":["2026-12-27T00:00","guide","coupang","https://www.chukppa.com/game/","2026-12-26T00:13","블랙번 로버스 vs 버밍엄 시티"],
   "5795580":["2026-12-27T02:30","guide","coupang","https://www.my-team-calendar.com/league/epl?round=17","2026-12-26T00:13","헐시티 vs 리버풀"],
-  "p3e725f2fc78fb58ea2":["2026-12-27T02:45","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-26T01:32","킬마녹 vs 레인저스"],
+  "p3e725f2fc78fb58ea2":["2026-12-27T02:45","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-26T10:46","킬마녹 vs 레인저스"],
   "5795583":["2026-12-27T05:00","guide","coupang","https://www.my-team-calendar.com/league/epl?round=17","2026-12-26T00:13","뉴캐슬 vs 맨체스터 시티"],
   "5795576":["2026-12-27T23:00","guide","coupang","https://www.my-team-calendar.com/league/epl?round=17","2026-12-26T00:13","코번트리 vs 첼시"],
   "5795582":["2026-12-28T01:30","guide","coupang","https://www.my-team-calendar.com/league/epl?round=17","2026-12-26T00:13","맨체스터 유나이티드 vs 노팅엄 포리스트"],
@@ -96,7 +90,7 @@
   "5795589":["2026-12-31T04:30","guide","coupang","https://www.my-team-calendar.com/league/epl?round=18","2026-12-26T08:12","풀럼 vs 아스널"],
   "5795592":["2026-12-31T04:30","guide","coupang","https://www.my-team-calendar.com/league/epl?round=18","2026-12-26T08:12","맨체스터 유나이티드 vs 선덜랜드"],
   "5795593":["2026-12-31T04:30","guide","coupang","https://www.my-team-calendar.com/league/epl?round=18","2026-12-26T08:12","뉴캐슬 vs 노팅엄 포리스트"],
-  "pc6f4c9e06d71021ed1":["2026-12-31T04:45","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-26T01:32","던디 유나이티드 vs 셀틱"],
+  "pc6f4c9e06d71021ed1":["2026-12-31T04:45","official","spotv","https://www.spotvnow.co.kr/football/schedule","2026-12-26T10:46","던디 유나이티드 vs 셀틱"],
   "5795585":["2026-12-31T05:15","guide","coupang","https://www.my-team-calendar.com/league/epl?round=18","2026-12-26T08:12","애스턴 빌라 vs 리버풀"],
   "5795591":["2026-12-31T05:15","guide","coupang","https://www.my-team-calendar.com/league/epl?round=18","2026-12-26T08:12","입스위치 vs 첼시"]
  }
