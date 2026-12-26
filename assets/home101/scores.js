@@ -168,7 +168,9 @@ window.ccMatchHealth=(()=>{
   const kst=new Date(ms+32400000).toISOString()
   return kst.slice(5,10).replace('-','.')+' '+kst.slice(11,16)+' 확인 (한국시간)'
  }
- const feedRoot='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/'
+ const repository='https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/'
+ const feedRoot=repository+'main/pulse/'
+ const liveRoot=repository+'live-scores-147/pulse/'
  const origin=feedRoot+'lineups.json'
  const node=(tag,text,cls)=>{
   const n=document.createElement(tag)
@@ -322,7 +324,7 @@ window.ccMatchHealth=(()=>{
  // populates nine successive paths from one verified batch (live146.py).
  const interval146=10000
  const tickNumber=ms=>Math.floor(ms/interval146)
- const livePath=started=>feedRoot+'live146/'+String(tickNumber(started)%72).padStart(2,'0')+'.json'
+ const livePath=(started,root)=>root+'live146/'+String(tickNumber(started)%72).padStart(2,'0')+'.json'
  const identity=(prev,r)=>['t','a','b','c'].every(k=>prev[k]===r[k])
  const activeRow=r=>r&&['in','pre'].includes(r.state)&&delta([r.t])>=-10&&delta([r.t])<=300
  function liveRows(data,started,baseline,monitor){
@@ -496,7 +498,10 @@ window.ccMatchHealth=(()=>{
    const primary=origin+'?m='+bucket+(playing?'&q='+Math.floor(started%60000/interval146):'')
    const sources=[primary,'/pulse/lineups.json']
    const windowActive=playing||upcoming.some(([,g])=>delta(g)>=-10)||Object.values(records).some(activeRow)
-   const slot=livePath(started)
+   // The half-minute feed has no Pages build. Keep the independent main
+   // snapshots for pre-match checks and immediate recovery during play.
+   const primarySlot=livePath(started,feedRoot)
+   const slot=playing||!windowActive?livePath(started,liveRoot):primarySlot
    // Keep a complete base for form, registration and calendar metadata.
    // While live, refresh that base every five minutes and on forced reload.
    // An invalid or incomplete batch falls through to the existing sources.
@@ -517,8 +522,15 @@ window.ccMatchHealth=(()=>{
    const applyWindow=async base=>{
     windowRead=true
     const data=await (pending||readFeed(slot,2200))
-    let rows
-    try{rows=liveRows(data,started,base,monitor)}catch{return}
+    const validate=body=>{
+     try{return liveRows(body,started,base,monitor)}catch{return null}
+    }
+    let rows=validate(data)
+    if(slot!==primarySlot&&(!rows||Object.entries(base).some(([id,r])=>activeRow(r)&&
+       (!rows[id]||r.state==='in'&&started-sample(rows[id])>=45000)))){
+     const backup=validate(await readFeed(primarySlot,1800))
+     if(backup)rows=rows?combine(backup,rows):backup
+    }
     if(!rows)return
     // A different tab may have delivered a newer mirror while this request was in flight.
     const current=combine(base)

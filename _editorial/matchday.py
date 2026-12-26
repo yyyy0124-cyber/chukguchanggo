@@ -962,6 +962,21 @@ def retry_delay(now, game):
     if 0<=(now-moment(game[0])).total_seconds()<=18000:return 1
     return 5 if active_game(now,game) else 90
 
+def playing_now(now,row):
+    # Only confirmed, running games qualify for the additional read.
+    return (row.get('state')=='in' and row.get('clock')!='HT' and
+            not row.get('lastAttempt') and not row.get('clockDelayed') and
+            0<=(now-moment(row['t'])).total_seconds()<=18000)
+
+def midpoint_due(now,row):
+    if not playing_now(now,row) or not row.get('collectedAt'):return False
+    # Schedule start-to-start. collectedAt is the response time rounded to
+    # seconds. Account for request duration and runner jitter with a hard floor.
+    elapsed=60*age(now,row['collectedAt'])
+    latency=(row.get('timing101') or {}).get('requestMs',0)
+    seconds=max(0,min(latency/1000,4)) if isinstance(latency,(int,float)) else 0
+    return 25<=elapsed<300 and elapsed+seconds>=28
+
 def refresh_due(now,game,row,limit=5,clubs=()):
     if not row:return True
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
@@ -1031,7 +1046,8 @@ def audit(now,games,result,fail,players,due,errors,blocked=()):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
 
-def run(now=None,only=None,supplement=None):
+def run(now=None,only=None,supplement=None,*,midpoint=False):
+    if midpoint and only is None:raise ValueError('Midpoint requires explicit live fixtures')
     started=time.monotonic()
     now=now or datetime.now(KST)
     at=now.isoformat(timespec='minutes')
@@ -1126,7 +1142,9 @@ def run(now=None,only=None,supplement=None):
         prev=old.get(k)
         if prev and tuple(prev.get(x) for x in ('t','a','b','c'))==tuple(g[:4]):result[k]=prev
         else:prev=None
-        if only is not None and prev:
+        if midpoint:
+            if not prev or not midpoint_due(now,prev) or k in retry:continue
+        elif only is not None and prev:
             if prev.get('state')=='post':
                 if not final_needs_check(g,prev) or age(now,prev.get('checked'))<5:continue
             elif not refresh_due(now,g,prev,clubs=clubs):continue
@@ -1204,7 +1222,7 @@ def run(now=None,only=None,supplement=None):
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at
     # Preserve finished records outside the small rolling feed.
     for k,r in old.items():
-        if k.isdigit() and k not in result and r.get('state')=='post' and (now-moment(r['t'])).total_seconds()>5*86400:
+        if not midpoint and k.isdigit() and k not in result and r.get('state')=='post' and (now-moment(r['t'])).total_seconds()>5*86400:
             archive=TARGET.parent/'history'/(k+'.json')
             archive.parent.mkdir(exist_ok=True)
             if not archive.exists():archive.write_text(compact(r)+'\n')

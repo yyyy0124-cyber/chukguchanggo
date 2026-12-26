@@ -9,7 +9,7 @@ from verify55 import path_for, root
 
 
 origin = 'https://cc.test'
-slots = 'https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/live146/'
+slots = 'https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/live-scores-147/pulse/live146/'
 start = datetime(2030, 4, 3, 10, 6, 45, tzinfo=timezone.utc)
 game = '980146001'
 home = '클럽 브뤼헤'

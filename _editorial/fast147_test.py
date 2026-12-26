@@ -1,0 +1,124 @@
+"""End-to-end publisher tests using temporary file-only Git remotes."""
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import fast147 as fast
+import live146 as live
+
+
+def feed(at, score=0):
+    return {'_meta': {'private': 'should never be sent'},
+            '123': dict(t='2030-04-03T19:00', a='a', b='b', c='cup', names=['A', 'B'],
+                        source='FotMob', u='/matches/a-b/demo#123', state='in', score=[score, 0],
+                        collectedAt=at.isoformat(), checked=at.replace(second=0).isoformat(),
+                        clock='12′', events=[], stats=[], out=[], kr=[])}
+
+
+class Rules(unittest.TestCase):
+    at = datetime(2030, 4, 3, 10, 11, 51, tzinfo=timezone.utc)
+
+    def test_cli_never_writes_from_other_jobs_or_local_runs(self):
+        allowed = {'GITHUB_ACTIONS': 'true', 'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'backup'}
+        with patch.object(fast, 'publish') as send, patch.object(fast.sys, 'argv', ['fast147.py']):
+            for key in allowed:
+                with patch.dict(os.environ, {**allowed, key: 'other'}), self.assertRaises(SystemExit):
+                    fast.main()
+            send.assert_not_called()
+            with patch.dict(os.environ, allowed), patch.object(Path, 'read_bytes', return_value=b'{"123":{}}'):
+                fast.main()
+            send.assert_called_once_with({'123': {}})
+        with patch.object(fast, 'git') as git:
+            self.assertEqual(fast.publish({'_meta': {}}), 0)
+            git.assert_not_called()
+
+    def test_validation(self):
+        latest = self.at, feed(self.at, 1)
+        now = self.at + timedelta(seconds=30)
+        for new in (feed(self.at - timedelta(seconds=1)), {}, feed(self.at, 0),
+                    {'123': dict(feed(now)['123'], a='wrong')},
+                    {'123': dict(feed(now)['123'], state='pre', score=[])}):
+            with self.assertRaises(ValueError):
+                fast.check_newer(now, new, latest)
+        with self.assertRaises(ValueError):
+            fast.check_newer(self.at, feed(self.at), latest)
+        fast.check_newer(now, feed(now, 0), latest)  # Later VAR correction.
+        with patch.object(fast, 'git', side_effect=subprocess.TimeoutExpired('git', 6)) as cmd:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                fast.publish(feed(now), now)
+            cmd.assert_called_once_with('ls-remote', '--refs', 'origin', fast.REF)
+
+
+class GitPublisher(unittest.TestCase):
+    at = Rules.at
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', GIT_ALLOW_PROTOCOL='file')
+        clean = patch.dict(os.environ, env, clear=True)
+        clean.start()
+        self.addCleanup(clean.stop)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(temp.name)
+        fast.git('init', '--bare', '-q', 'remote.git')
+        Path('source').mkdir()
+        os.chdir('source')
+        fast.git('init', '-q', '-b', 'main')
+        fast.git('remote', 'add', 'origin', (Path(temp.name)/'remote.git').as_uri())
+        Path('unrelated').write_bytes(b'not in data branch')
+        fast.git('add', 'unrelated')
+        fast.git('-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'main')
+        Path('pulse').mkdir()
+        Path(live.FEED).write_bytes(json.dumps(feed(self.at)).encode())
+        fast.git('add', live.FEED)
+        Path('unrelated').write_bytes(b'uncommitted')
+        Path('.git/FETCH_HEAD').write_bytes(b'sentinel')
+
+    def state(self):
+        return [fast.git('rev-parse', 'HEAD'), fast.git('symbolic-ref', 'HEAD'),
+                Path('.git/index').read_bytes(), Path('.git/FETCH_HEAD').read_bytes(),
+                Path(live.FEED).read_bytes(), Path('unrelated').read_bytes()]
+
+    def tip(self):
+        return fast.git('ls-remote', '--refs', 'origin', fast.REF).decode().split()[0]
+
+    def test_orphan_seed_rotation_stale_and_intervening_writer(self):
+        state = self.state()
+        self.assertEqual(fast.publish(feed(self.at), self.at), 72)
+        first = self.tip()
+        self.assertEqual(fast.git('rev-list', '--parents', '-1', first).decode().split(), [first])
+        self.assertEqual(fast.git('ls-tree', '-r', '--name-only', first).decode().splitlines(), list(live.SLOTS))
+        self.assertEqual(fast.git('show', first+':'+live.SLOTS[0]), live.snapshot(feed(self.at), self.at))
+        later = self.at + timedelta(seconds=30)
+        self.assertEqual(fast.publish(feed(later, 1), later), 9)
+        second = self.tip()
+        changed = fast.git('diff', '--name-only', first, second).decode().splitlines()
+        self.assertEqual(changed, live.paths_for(later, set(live.SLOTS)))
+        self.assertEqual(fast.git('rev-parse', second+'^').decode().strip(), first)
+        self.assertEqual(json.loads(fast.git('show', second+':'+changed[0]))['123']['score'], [1, 0])
+        with self.assertRaises(ValueError):
+            fast.publish(feed(self.at), later + timedelta(seconds=30))
+        # Simulate a concurrent publisher advancing the ref after the parent lookup.
+        with patch.object(fast, 'parent_tip', return_value=first), self.assertRaises(subprocess.CalledProcessError):
+            fast.publish(feed(later + timedelta(seconds=30)), later + timedelta(seconds=30))
+        self.assertEqual(self.tip(), second)
+        self.assertFalse(Path('pulse/live146').exists())
+        self.assertEqual(self.state(), state)
+
+    def test_refuse_to_adopt_unrelated_branch(self):
+        fast.git('push', '--quiet', 'origin', 'HEAD:'+fast.REF)
+        before = self.tip()
+        with self.assertRaises(ValueError):
+            fast.publish(feed(self.at), self.at)
+        self.assertEqual(self.tip(), before)
+
+
+if __name__ == '__main__':
+    unittest.main()

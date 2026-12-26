@@ -1,6 +1,7 @@
 """Bounded backup for missed scheduled runs. Only refresh open matches."""
 from datetime import datetime
-import os
+import os,sys
+from matchday import playing_now, midpoint_due
 from matchday import KST, TARGET, fixtures, moment, read, run, refresh_due, schedule_gaps, roster, focused, pending_fixtures, final_needs_check, calendar_gaps
 from tracking97 import KOREA
 
@@ -41,6 +42,22 @@ def check(now, games, data, trigger, clubs=()):
     if trigger=='schedule' and not any(stale(k,15) for k in active):return 'fresh'
     return 'watch'
 
+def live_pass(data,now):
+    """Choose the fast publication mode independently of the schedule watchdog."""
+    live=[r for k,r in data.items() if k.isdigit() and r.get('state')=='in']
+    if any(playing_now(now,r) for r in live):return 'playing'
+    return 'pause' if live else 'idle'
+
+def collect_midpoint(now,data):
+    # Calendar discovery, lineup retries and final rechecks stay on the full pass.
+    games=fixtures()
+    for key,g in data.get('_meta',{}).get('extra',{}).items():games.setdefault(key,g)
+    retry=data.get('_meta',{}).get('retry',{})
+    due={key for key,g in games.items() if key not in retry and key in data
+         and same_match(data[key],g) and midpoint_due(now,data[key])}
+    if due:run(now,only=due,midpoint=True)
+    return 0
+
 def main():
     now=datetime.now(KST)
     data=read(TARGET)
@@ -80,4 +97,10 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('watch=true\n')
     return 0
 
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    if sys.argv[1:]==['--mode']:
+        print(live_pass(read(TARGET),datetime.now(KST)))
+    elif sys.argv[1:]==['--midpoint'] and os.getenv('GITHUB_EVENT_NAME')=='backup':
+        raise SystemExit(collect_midpoint(datetime.now(KST),read(TARGET)))
+    elif not sys.argv[1:]:raise SystemExit(main())
+    else:raise SystemExit('Unexpected match window mode')

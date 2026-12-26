@@ -7,7 +7,7 @@ on:
     branches: [main, preflight/site]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/archive135.py', '_editorial/archive135_test.py', '_editorial/routes135.py', '_editorial/collector134_test.py', '_editorial/live146.py', '_editorial/live146_test.py', '_editorial/profile133.cjs', '_editorial/consistency133.cjs', 'players/fixtures.js', 'players/overseas.js', 'players/atlas/profile.js', 'pulse/broadcast.js', '_editorial/reports127.py', '_editorial/reports127_test.py', '_editorial/korean126.py', '_editorial/appearance_reviews.json', '_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/records99.py', '_editorial/compare139.py', '_editorial/roundups132.py', '_editorial/records132.py', '_editorial/links103.py', '_editorial/search104.py', 'records/history139.json', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/archive135.py', '_editorial/archive135_test.py', '_editorial/routes135.py', '_editorial/collector134_test.py', '_editorial/live146.py', '_editorial/live146_test.py', '_editorial/fast147.py', '_editorial/fast147_test.py', '_editorial/profile133.cjs', '_editorial/consistency133.cjs', 'players/fixtures.js', 'players/overseas.js', 'players/atlas/profile.js', 'pulse/broadcast.js', '_editorial/reports127.py', '_editorial/reports127_test.py', '_editorial/korean126.py', '_editorial/appearance_reviews.json', '_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/records99.py', '_editorial/compare139.py', '_editorial/roundups132.py', '_editorial/records132.py', '_editorial/links103.py', '_editorial/search104.py', 'records/history139.json', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:
@@ -36,6 +36,7 @@ jobs:
       - run: python3 -B _editorial/matchday_test.py
       - run: python3 -B _editorial/collector134_test.py
       - run: python3 -B _editorial/live146_test.py
+      - run: python3 -B _editorial/fast147_test.py
       - run: python3 -B _editorial/player_results_test.py
       - run: python3 -B _editorial/reports127_test.py
       - run: bash -n _editorial/refresh_open_matches.sh
@@ -162,7 +163,7 @@ jobs:
           deadline=$((SECONDS+20400))
           failures=0
           while (( SECONDS < deadline )); do
-            # Check each minute during play, every five minutes before kickoff.
+            # One full pass per minute. The script also checks running games at +30s.
             next=$((SECONDS+60))
             rc=0
             if git fetch --no-tags --depth=1 origin main && git checkout --detach FETCH_HEAD; then

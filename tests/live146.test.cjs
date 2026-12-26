@@ -27,7 +27,7 @@ async function browser({games={123:one},feed=full(),batch=null,at=start}={}){
   sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   Event,AbortSignal,setInterval:noop,fetch:async(url,opt)=>{
    requests.push(url)
-   const data=path(url)?state.batch:state.feed
+   const data=path(url)?(url.includes('/main/')?state.backup:state.batch):state.feed
    if(data instanceof Error)throw data
    if(opt.credentials!=='omit'||opt.referrerPolicy!=='no-referrer')return {ok:false}
    return {ok:!!data,headers:{has:()=>!!data?.saved},json:async()=>data}
@@ -73,7 +73,8 @@ test('missing one game falls back in the same poll without overwriting the other
  b.feed=full({123:row(),456:row(456,at,[0,1])})
  await b.advance()
  assert.ok(path(b.requests[0]))
- assert.ok(b.requests[1].includes('lineups.json'))
+ assert.ok(b.requests[1].includes('/main/pulse/live146/'))
+ assert.ok(b.requests[2].includes('lineups.json'))
  assert.equal(b.read()[123].score.join('-'),'1-0')
  assert.equal(b.read()[456].score.join('-'),'0-1')
 })
@@ -99,7 +100,8 @@ test('reject expired, future, unverified, cached and broken responses, recover i
   b.batch=make(at)
   b.feed=full({123:row(123,at,[1,1])})
   await b.advance()
-  assert.ok(path(b.requests[0])&&b.requests[1].includes('/pulse/lineups.json?'))
+  assert.ok(b.requests[0].includes('/live-scores-147/')&&b.requests[1].includes('/main/pulse/live146/'))
+  assert.ok(b.requests[2].includes('/pulse/lineups.json?'))
   assert.equal(b.read()[123].collectedAt,iso(at))
   assert.equal(b.read()[123].score.join('-'),'1-1')
  }
@@ -145,4 +147,32 @@ test('skip extra paths outside the live window, refresh the base and retain a fi
  await b.advance(300000,true)
  assert.equal(b.read()[123].score.join('-'),'2-1')
  assert.equal(b.read()[123].state,'post')
+})
+
+test('30s data-only branch handles consecutive samples in one minute, main slots cover downtime',async()=>{
+ const b=await browser()
+ const at=start+30000
+ b.batch=slot(at,{123:row(123,at,[0,0])})
+ await b.advance(30000)
+ assert.equal(b.requests.length,1)
+ assert.match(b.requests[0],/\/live-scores-147\/pulse\/live146\//)
+ assert.equal(b.read()[123].collectedAt,iso(at))
+ b.batch=slot(at+30000,{123:row(123,at+30000,[1,0])})
+ await b.advance(30000)
+ assert.equal(b.read()[123].score.join('-'),'1-0')
+ b.batch=new Error('branch offline')
+ b.backup=slot(at+40000,{123:row(123,at+40000,[0,0])})
+ await b.advance(10000)
+ assert.equal(b.requests.length,2)
+ assert.match(b.requests[1],/\/main\/pulse\/live146\//)
+ assert.equal(b.read()[123].score.join('-'),'0-0')
+ b.batch=slot(at+30000,{123:row(123,at+30000,[1,0])})
+ await b.advance()
+ assert.equal(b.read()[123].score.join('-'),'0-0')
+})
+test('before kickoff, rotation stays on the established main branch',async()=>{
+ const at=start-14*60000
+ const b=await browser({at,feed:full({123:row(123,at,[],{state:'pre'})})})
+ assert.ok(b.requests.some(url=>url.includes('/main/pulse/live146/')))
+ assert.ok(!b.requests.some(url=>url.includes('live-scores-147')))
 })

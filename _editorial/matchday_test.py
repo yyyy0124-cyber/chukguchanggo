@@ -389,6 +389,31 @@ class MatchTests(unittest.TestCase):
         row['t']=game[0]
         self.assertEqual(tick('10:01'),'closed')
 
+    def test_extra_pass_only_reads_healthy_in_play_fixtures(self):
+        import matchday as m,match_window as w
+        from unittest.mock import patch
+        now=m.moment('2030-06-01T05:15')+m.timedelta(seconds=10)
+        game=['2030-06-01T05:00','474525','9906','x138','',[]]
+        row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='in',clock="15′",
+                 checked='2030-06-01T05:14+09:00',collectedAt='2030-06-01T05:14:41+09:00',
+                 timing101={'requestMs':1100})
+        self.assertTrue(m.midpoint_due(now,row))
+        self.assertFalse(m.midpoint_due(now-m.timedelta(seconds=6),row))
+        self.assertFalse(m.midpoint_due(now+m.timedelta(minutes=5),row))
+        self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='invalid')))
+        self.assertFalse(m.midpoint_due(now,dict(row,collectedAt='2030-06-01T05:16:00+09:00')))
+        data={'1':row,'2':dict(row,clock='HT'),'3':dict(row,state='pre'),
+              '4':dict(row,state='post'),'5':dict(row,clockDelayed=True),
+              '6':dict(row,lastAttempt=row['checked']),'7':dict(row,b='other'),
+              '8':row,'9':row,'_meta':{'retry':{'8':row['checked']},'extra':{'9':game}}}
+        self.assertEqual(w.live_pass(data,now),'playing')
+        self.assertEqual(w.live_pass({'2':data['2'],'4':data['4']},now),'pause')
+        self.assertEqual(w.live_pass({'3':data['3']},now),'idle')
+        with patch.object(w,'fixtures',return_value={str(i):game for i in range(1,9)}), \
+             patch.object(w,'schedule_gaps',side_effect=AssertionError),patch.object(w,'run') as collect:
+            w.collect_midpoint(now,data)
+            collect.assert_called_once_with(now,only={'1','9'},midpoint=True)
+
     def test_standby_updates_only_the_due_match_and_preserves_final(self):
         import matchday as m
         from tempfile import TemporaryDirectory
@@ -410,15 +435,19 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(load('05:00')[key]['state'],'in')
             get.return_value=dict(row,state='in',score=[0,1])
             self.assertEqual(load('05:00')[key]['score'],[0,0])
+            base=m.moment('2030-06-01T05:00')
+            self.assertEqual(m.run(base+m.timedelta(seconds=10),only={key},midpoint=True)[key]['score'],[0,0])
+            self.assertEqual(m.run(base+m.timedelta(seconds=30),only={key},midpoint=True)[key]['score'],[0,1])
+            self.assertEqual(get.call_count,2)
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             self.assertEqual(load('05:01')[key]['score'],[0,1])
             get.return_value=dict(row,state='post',score=[1,2])
             self.assertEqual(load('07:50')[key]['state'],'post')
             data=load('07:55')
-            self.assertEqual(get.call_count,4)
+            self.assertEqual(get.call_count,5)
             self.assertEqual(data[key]['finalChecked'],'2030-06-01T07:55+09:00')
             self.assertEqual(load('08:00')[key]['score'],[1,2])
-            self.assertEqual(get.call_count,4)
+            self.assertEqual(get.call_count,5)
             self.assertEqual(data[key]['finishedAt'],'2030-06-01T07:50+09:00')
             self.assertEqual(data['99988007002'],other)
             self.assertEqual(data['_meta'],meta)

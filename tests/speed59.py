@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     p.evaluate('''async()=>{
         const probe=document.createElement('div')
         probe.className='info144'
-        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span>'
+        probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span><span class="place144">크레이븐 코티지</span>'
         const warning=document.getElementById('match-warning55')
         const old=[warning.hidden,warning.textContent]
         warning.hidden=false

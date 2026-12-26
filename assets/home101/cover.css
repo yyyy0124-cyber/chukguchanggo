@@ -1340,8 +1340,8 @@ html body #sg-home.quiet129:not(.hide99-reports) #lead42 #ticker91{grid-row:3}
 #ticker91 .badge144>:is(.fixture-mark31,.club-mark){--slot:var(--crest)!important;--size:var(--crest);width:var(--crest);height:var(--crest);margin:0}
 #ticker91 .info144,#ticker91 .info144>span,#ticker91 .tv144,#ticker91 .open144{display:flex;align-items:center;gap:7px;line-height:1.32}
 #ticker91 .info144{justify-content:center;flex-wrap:wrap;gap:7px 12px}
-/* Live names and delay messages can contain syllables outside the home subsets. */
-#ticker91 .info144 .goal144,#ticker91 .state144,#match-centre .head38 b,#match-warning55{font-family:ChanggoHome,ChanggoExtra,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* Live names, venues and delay messages can contain syllables outside the home subsets. */
+#ticker91 .info144 .goal144,#ticker91 .state144,#ticker91 .place144,#ticker91 .club144 b,#match-centre .m-row b,#matchrail42 .head38 b,#match-centre .head38 b,#match-warning55{font-family:ChanggoHome,ChanggoExtra,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 #ticker91 .info144 .pd-face{--pd-size:29px;flex:none;width:var(--pd-size);height:var(--pd-size);border-radius:50%;overflow:hidden}
 #ticker91 .info144 .pd-face img{width:100%;height:100%;object-fit:cover}
 #ticker91 .player144 b{flex-shrink:0;font-weight:760}
