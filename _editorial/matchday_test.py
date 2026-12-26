@@ -389,6 +389,23 @@ class MatchTests(unittest.TestCase):
         row['t']=game[0]
         self.assertEqual(tick('10:01'),'closed')
 
+    def test_worker_first_tick_after_regular_collector(self):
+        import matchday as m,match_window as w
+        game=['2030-06-01T05:00','474525','9906','x138','',[]]
+        row=dict(t=game[0],a=game[1],b=game[2],c=game[3],state='in',clock="15′",
+                 checked='2030-06-01T05:14+09:00',collectedAt='2030-06-01T05:14:06+09:00')
+        now=m.moment('2030-06-01T05:14')+m.timedelta(seconds=39)
+        def check(at,record,trigger='backup'):
+            return w.check(at,{'1':game},{'1':record},trigger)
+        self.assertEqual(check(now,row),'collect')
+        self.assertEqual(check(now,row,'standby'),'fresh')
+        self.assertEqual(check(now,row,'schedule'),'fresh')
+        for fields in [dict(clock='HT'),dict(clockDelayed=True),dict(lastAttempt=row['checked'])]:
+            self.assertEqual(check(now,dict(row,**fields)),'fresh')
+        row['collectedAt']='2030-06-01T05:14:56+09:00'
+        self.assertEqual(check(now+m.timedelta(seconds=23),row),'fresh')
+        self.assertEqual(check(now+m.timedelta(seconds=32),row),'collect')
+
     def test_extra_pass_only_reads_healthy_in_play_fixtures(self):
         import matchday as m,match_window as w
         from unittest.mock import patch
@@ -441,7 +458,8 @@ class MatchTests(unittest.TestCase):
             base=m.moment('2030-06-01T05:00')
             self.assertEqual(m.run(base+m.timedelta(seconds=10),only={key},midpoint=True)[key]['score'],[0,0])
             for step in (15,30,45):
-                refreshed=m.run(base+m.timedelta(seconds=step),only={key},midpoint=True)[key]
+                # Simulate a regular update on main just before the first worker tick.
+                refreshed=m.run(base+m.timedelta(seconds=step),only={key},backup=step==15,midpoint=step!=15)[key]
                 self.assertEqual(refreshed['score'],[0,1])
                 self.assertEqual(m.datetime.fromisoformat(refreshed['collectedAt']).second,step)
             self.assertEqual(get.call_count,4)

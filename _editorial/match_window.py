@@ -23,9 +23,9 @@ def window(now, games, data, clubs=()):
         if -120<=elapsed<=150 or (150<elapsed<=300 and (r.get('state')=='in' or g[5] or focused(g,clubs))):
             yield key
 
-def needs_update(now, game, row, limit, clubs=()):
+def needs_update(now, game, row, limit, clubs=(), *, backup=False):
     if not same_match(row,game):return True
-    return refresh_due(now,game,row,limit,clubs)
+    return refresh_due(now,game,row,limit,clubs,backup=backup)
 
 def backup_limit(row):
     """Read active matches each minute; keep the five-minute pre-match cadence."""
@@ -34,7 +34,7 @@ def backup_limit(row):
 def check(now, games, data, trigger, clubs=()):
     active=list(window(now,games,data,clubs))
     def stale(k,limit):
-        return needs_update(now,games[k],data.get(k,{}),limit,clubs)
+        return needs_update(now,games[k],data.get(k,{}),limit,clubs,backup=trigger=='backup')
     if not active:return 'closed'
     if trigger in ('backup','standby'):
         return 'collect' if any(stale(k,backup_limit(data.get(k,{}))) for k in active) else 'fresh'
@@ -88,8 +88,8 @@ def main():
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)
     if action=='collect':
         due={k for k in window(now,games,data,clubs)
-             if needs_update(now,games[k],data.get(k,{}),backup_limit(data.get(k,{})),clubs)}
-        run(now,only=due,supplement=supplement)
+             if needs_update(now,games[k],data.get(k,{}),backup_limit(data.get(k,{})),clubs,backup=trigger=='backup')}
+        run(now,only=due,supplement=supplement,backup=trigger=='backup')
     if action=='closed' and trigger=='backup':return 3
     # A single scheduled run is not evidence that the next one will arrive.
     # Let the workflow's concurrency group keep one watchdog for the open window.

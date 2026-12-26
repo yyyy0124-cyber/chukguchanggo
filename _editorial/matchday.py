@@ -979,8 +979,13 @@ def midpoint_due(now,row):
     seconds=max(0,min(latency/1000,4)) if isinstance(latency,(int,float)) else 0
     return LIVE_INTERVAL-4<=elapsed<300 and elapsed+seconds>=LIVE_INTERVAL-2
 
-def refresh_due(now,game,row,limit=5,clubs=()):
+def refresh_due(now,game,row,limit=5,clubs=(),*,backup=False):
     if not row:return True
+    # A full collector can write to main partway through the same minute.
+    # The worker's first tick must use the same seconds clock as its other
+    # three ticks, including when a new minute began only a few seconds ago.
+    if backup and playing_now(now,row) and 0<=age(now,row.get('collectedAt'))<5:
+        return midpoint_due(now,row)
     minutes=age(now,row.get('lastAttempt') or row.get('checked'))
     since_start=(now-moment(game[0])).total_seconds()/60
     # Shorten only the active backup interval, not the schedule watchdog.
@@ -1048,7 +1053,7 @@ def audit(now,games,result,fail,players,due,errors,blocked=()):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as output:output.write('\n'.join(lines)+'\n')
     return report
 
-def run(now=None,only=None,supplement=None,*,midpoint=False):
+def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     if midpoint and only is None:raise ValueError('Midpoint requires explicit live fixtures')
     started=time.monotonic()
     now=now or datetime.now(KST)
@@ -1149,7 +1154,7 @@ def run(now=None,only=None,supplement=None,*,midpoint=False):
         elif only is not None and prev:
             if prev.get('state')=='post':
                 if not final_needs_check(g,prev) or age(now,prev.get('checked'))<5:continue
-            elif not refresh_due(now,g,prev,clubs=clubs):continue
+            elif not refresh_due(now,g,prev,clubs=clubs,backup=backup):continue
         # Large cup rounds need live coverage, not a burst of historical requests.
         if g[3].removeprefix('x') in DOMESTIC and not clubs.intersection(g[1:3]):
             if delta < -120 or (delta>300 and not prev):continue
