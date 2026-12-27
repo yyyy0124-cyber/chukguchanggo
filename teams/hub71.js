@@ -151,9 +151,12 @@
       if(!data)return
       for(const a of cards){
        const key=a.pathname.split('/')[2],d=data[key]
-       if(!d||d.id!==clubs[key]?.team166)continue
+       if(!d||d.id!==clubs[key]?.team166||d.line?.[1]!==d.id)continue
        const upcoming=window.ccOverseas166.schedule(d,index,Date.now()).find(g=>!g.state)
-       a.dataset.rank=d.line[0]
+       const rank=[d.line[0],d.line[3],d.line[8],d.line[7]]
+       if(!rank.every(Number.isInteger)||rank[0]<1)continue
+       clubs[key].rank=rank
+       a.dataset.rank=rank[0]
        a.querySelector('.next71')?.remove()
        if(upcoming){
         a.dataset.next=upcoming.t

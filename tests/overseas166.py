@@ -32,6 +32,7 @@ with sync_playwright() as pw:
         anchor=q('a[href="/teams/'+slug+'/"][data-rank="'+str(d['line'][0])+'"]')
         anchor.wait_for()
         assert names[slug] in anchor.inner_text()
+        assert p.evaluate("slug=>window.ccClubs30[slug].rank",slug)==[d['line'][i] for i in (0,3,8,7)]
     p.goto(base+'/news/')
     for slug in clubs:
         q('#gsearch').fill(names[slug])
