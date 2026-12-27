@@ -60,6 +60,7 @@ def check(browser):
         assert card.locator('a[href="/records/matches/5904830/"]').count()==1
         link=card.locator('a[href="/players/analysis/?player=oh-hyeon-gyu&game=5904830"]')
         link.wait_for()
+        assert '오현규 경기 분석' in link.inner_text() and '[object Object]' not in card.inner_text()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if os.getenv('VIDEO140_SCREEN'):
             p.screenshot(path=Path(os.environ['VIDEO140_SCREEN'])/f'game-video-{w}.png',animations='disabled')

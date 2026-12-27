@@ -168,7 +168,8 @@
     related.append(link('/match/?fixture='+v.match,v.time.slice(0,10)+' 경기 기록'))
    }
    if(player&&/^[a-z0-9-]+$/.test(player)&&latest?.players?.[player]){
-    related.append(link('/players/analysis/?player='+player+'&game='+v.match,latest.players[player]+' 경기 분석'))
+    const name=v.tags.find(tag=>tag.id===player||tag.id==='atlas/'+player)?.title
+    related.append(link('/players/analysis/?player='+player+'&game='+v.match,(name||v.time.slice(0,10))+' 경기 분석'))
    }
    const pair=v.tags.filter(t=>t.url.startsWith('/teams/')).map(t=>t.id).sort().join('--')
    if(lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
