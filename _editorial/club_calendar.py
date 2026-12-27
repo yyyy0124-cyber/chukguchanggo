@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit
 from update_leagues import MAP, KST, compact, retired_cup
+from overseas166 import SLUGS as OVERSEAS_CLUBS
 
 ROOT=Path('teams/data41')
 OUT=ROOT/'subscriptions'
@@ -33,6 +34,7 @@ def calendar(name, events):
         if retired_cup(code):continue
         label=FLAGS.get(state,'')
         status='CANCELLED' if state in ('cancelled','postponed') else 'TENTATIVE' if state else 'CONFIRMED'
+        if state in ('pending','tbd'):when=when[:10]
         start=dt.datetime.fromisoformat(when).replace(tzinfo=KST)
         lines+=['BEGIN:VEVENT','UID:match-'+mid+'@chukguchanggo.com','DTSTAMP:'+at,'LAST-MODIFIED:'+at,'SEQUENCE:'+str(seq)]
         if len(when)==10:
@@ -121,18 +123,37 @@ def coalesce(rows,before,names):
                 aliases[k]=target
     return aliases
 
-def mark_uncertain(rows,meta,now):
+def mark_uncertain(rows,meta,now,names,players):
     """A club can withdraw a kickoff before the season snapshot catches up."""
-    today=now.date().isoformat()
+    start=(now.date()-dt.timedelta(days=3)).isoformat()
     end=(now.date()+dt.timedelta(days=30)).isoformat()
     statuses=meta.get('statuses159',{})
+    # A fixture outside our league calendars may first appear without an
+    # announced kickoff. It must never acquire a synthetic midnight start.
+    dates=meta.get('provisional165',{})
+    if dates:
+        from player_calendar159 import COMPETITIONS, OPPONENTS, TEAMS
+        eligible=set(players.values())
+        for mid,(day,a,b,code,pair,label) in dates.items():
+            if (mid not in statuses or not mid.isdigit() or not start<=day<=end
+                or not a.isdigit() or not b.isdigit() or a==b or not eligible.intersection((a,b))
+                or retired_cup(code) or retired_cup(label)):continue
+            prior=rows.get(mid)
+            if prior:
+                if prior[1:3]==[a,b] and prior[4] not in ('cancelled','postponed') and statuses[mid] in ('tbd','pending'):
+                    rows[mid]=[day,*prior[1:]]
+                continue
+            title=' vs '.join(names.get(tid) or OPPONENTS.get(tid) or TEAMS.get(name,name)
+                              for tid,name in zip((a,b),pair))
+            rows[mid]=[day,a,b,COMPETITIONS.get(code,label),'pending',title,'/players/schedule/']
     for mid in statuses:
         row=rows.get(mid)
-        if not row or not today<=row[0][:10]<=end or row[4] in ('cancelled','postponed'):continue
+        if not row or not start<=row[0][:10]<=end or row[4]=='cancelled':continue
         raw=statuses.get(mid)
+        if row[4]=='postponed' and raw not in ('cancelled','abandoned'):continue
         if raw in ('cancelled','abandoned','postponed'):
             state='postponed' if raw=='postponed' else 'cancelled'
-        elif row[4]=='tbd' or raw in ('tbd','matchTimeTbd'):
+        elif raw in ('tbd','matchTimeTbd'):
             state='tbd'
         else:
             state='pending'
@@ -164,8 +185,10 @@ def reconcile(rows,old,now,*,names=None,players=None,aliases=None,bounds=None,me
             rows[mid]=prev[:7]
             if not prev[4] and prev[0]>now.isoformat()[:16]:
                 rows[mid][4]='pending'
-    mark_uncertain(rows,meta or {},now)
+    mark_uncertain(rows,meta or {},now,names or {},players or {})
     for mid,row in rows.items():
+        if mid.isdigit() and row[4] in ('pending','tbd'):
+            row=[row[0][:10],*row[1:]]
         prev=before.get(mid)
         if prev and prev[:7]==row:
             events[mid]=prev
@@ -203,6 +226,34 @@ def home_schedule(doc,now):
     return dict(day=now.date().isoformat(),players=doc['players'],leagues=leagues,events=events,aliases=aliases,
                 playerUntil=doc.get('playerUntil',{}),playerSince=doc.get('playerSince',{}))
 
+def player_schedule(doc,now):
+    """Subset the canonical calendar without putting date-only fixtures in timed reminders."""
+    today=now.date().isoformat()
+    start=(now.date()-dt.timedelta(days=30)).isoformat()
+    end=(now.date()+dt.timedelta(days=30)).isoformat()
+    owners=defaultdict(list)
+    for pid,tid in doc['players'].items():
+        if tid:owners[tid].append(pid)
+    changes=defaultdict(list)
+    for entry in doc.get('history',[]):
+        changes[entry[0]].append(entry)
+    events={}
+    for mid,row in active_events(doc['events']).items():
+        day=row[0][:10]
+        previous=changes.get(mid,())
+        if not (today<=day<=end or any(today<=v[1][:10]<=end for v in previous)
+                or row[4] in ('postponed','cancelled') and
+                (start<=day<today or any(start<=v[5][:10]<=today for v in previous))):
+            continue
+        if any(registered(p,day,doc) for t in row[1:3] for p in owners.get(t,())):
+            events[mid]=row
+    teams=set(owners)|{t for row in events.values() for t in row[1:3]}
+    return dict(day=today,events=events,players=doc['players'],leagues=doc['leagues'],
+                teams={k:v for k,v in doc['teams'].items() if k in teams},
+                aliases={k:v for k,v in doc.get('aliases',{}).items() if v in events},
+                history=[v for v in doc.get('history',[]) if v[0] in events],
+                playerUntil=doc.get('playerUntil',{}),playerSince=doc.get('playerSince',{}))
+
 def run(dest=OUT):
     now=dt.datetime.now(KST)
     path=dest/'index.json'
@@ -212,6 +263,7 @@ def run(dest=OUT):
     if not set(LABELS)<=base.keys()|domestic.keys():raise ValueError('Missing competitions')
     ko=load('teams/cup-names.json')
     names={};slugs=dict(MAP); supported=set(); placeholders=set()
+    slugs.update(OVERSEAS_CLUBS)
     for code,comp in {**domestic,**base}.items():
         for tid,v in comp['teams'].items():
             if not tid.isdigit():continue
@@ -309,6 +361,7 @@ def run(dest=OUT):
         if not target.exists() or data!=target.read_bytes():target.write_bytes(data)
     path.write_text(compact(doc)+'\n')
     (dest/'home.json').write_text(compact(home_schedule(doc,now))+'\n')
+    (dest/'players165.json').write_text(compact(player_schedule(doc,now))+'\n')
     print('Club feeds',len(feeds),'matches',len(events),'changes',len(history))
 
 if __name__=='__main__':run()

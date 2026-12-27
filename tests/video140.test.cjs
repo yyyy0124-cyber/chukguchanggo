@@ -90,3 +90,84 @@ test('every retained clip has a single entry, verified fixture identity and know
  }
  assert.equal(items.find(v=>v.id==='AoV9X7GQ8r0')?.match,undefined)
 })
+
+function roundup(){
+ const d=sample()
+ d.meta.players['kim-min-su']='김민수'
+ d.meta.teams['8548']='rangers'
+ d.history.players.push({id:'kim-min-su',games:[{
+  id:'7777777',kickoff:'2026-12-14T02:45:00+09:00',date:'2026-12-14',team:'8548',opponentId:'8597',opponent:'킬마녹'
+ }]})
+ return d
+}
+test('each featured player needs a distinct opponent and game, never a cross-pairing or a credit',()=>{
+ const clip=feed('이강인과 김민수의 골 장면'),d=roundup()
+ const resolve=description=>classify(clip,{[id]:{published,description}},d)[id]
+ const text='이강인은 발렌시아전에서 선제골을 만들었다.\n김민수는 킬마녹전에서 후반 추가골을 넣었다.'
+ const entry=resolve(text)
+ assert.deepEqual(entry.games.map(g=>[g.id,g.player]),[['5868161','lee-kang-in'],['7777777','kim-min-su']])
+ assert.equal(entry.game,undefined)
+ assert.ok(!JSON.stringify(entry).includes('선제골을'))
+ for(const description of [
+  '이강인이 킬마녹전에서 선제골. 김민수는 발렌시아전에서 후반 교체.',
+  '이강인이 킬마녹전에서 선제골을 넣고 김민수는 발렌시아전에서 후반 교체.',
+  '후반 득점 장면\n#발렌시아 #킬마녹',
+  '출처: '+text,
+  '지난 시즌 '+text,
+  '12월 1일 '+text
+ ]){
+  const result=resolve(description)
+  assert.ok(!result.game&&!result.games,description)
+ }
+ clip.links140={[id]:entry}
+ assert.deepEqual(classify(clip,{},d)[id],entry)
+ const games=d.history.players[1].games
+ games[0].kickoff='2026-12-14T04:45:00+09:00'
+ clip.links140=classify(clip,{},d)
+ assert.equal(clip.links140[id].game.id,'5868161')
+ assert.equal(clip.links140[id].conflict.id,'7777777')
+ d.history.players.pop()
+ assert.deepEqual(classify(clip,{},d)[id],clip.links140[id])
+})
+test('own-domain links must each be verified, repeated IDs dedupe and later RSS may fill a missing match',()=>{
+ const clip=feed('이강인과 김민수'),d=roundup()
+ const resolve=description=>classify(clip,{[id]:{published,description}},d)[id]
+ const one='https://chukguchanggo.com/match/?day=5868161'
+ const two='https://chukguchanggo.com/records/matches/7777777/'
+ assert.equal(resolve(one+' '+one).game.id,'5868161')
+ assert.equal(resolve(one+'&game=7777777').game,undefined)
+ assert.equal(resolve('https://chukguchanggo.com/players/analysis/?player=kim-min-su&game=5868161').game,undefined)
+ assert.equal(resolve(one+' '+two.replace('7777777','9999999')).game,undefined)
+ assert.equal(resolve('https://unrelated.test/?url='+one).game,undefined)
+ clip.links140={[id]:resolve(one)}
+ assert.deepEqual(resolve(one+'\n'+two).games.map(g=>g.id),['5868161','7777777'])
+ assert.equal(resolve(two).game.id,'5868161')
+})
+test('retained uploads and legacy reports resolve to the archived players, scores and exact kickoffs',()=>{
+ const d=data(),source=require('../news/youtube.json')
+ const links=classify(source,{},d)
+ const edition=links.VRwJH7BlCk0
+ assert.deepEqual(edition,source.links140.VRwJH7BlCk0)
+ assert.deepEqual(edition.games.map(g=>[g.id,g.time,g.route]),[
+  ['5837029','2026-12-27T00:00','archive'],['5794016','2026-12-27T02:45','archive']
+ ])
+ // Simulate an unknown upload without a reviewed video ID or retained metadata.
+ const unreviewed=feed('엄지성과 김민수의 두 경기')
+ const description='엄지성은 울버햄튼전에서 동점골을 도왔다.\n김민수는 킬마녹전에서 후반 추가골을 넣었다.\n12월 27일'
+ const fresh=classify(unreviewed,{[id]:{description,published:'2026-12-27T04:30:00Z'}},d)[id]
+ assert.deepEqual(fresh.games.map(g=>g.id),edition.games.map(g=>g.id))
+ const stories=require('../discovery-index.json')
+ for(const [day,vid,pid] of [['14','8jnh6-3Xe7M','lee-kang-in'],['15','-_AsUhlpxQU','oh-hyeon-gyu']]){
+  const story=stories.find(s=>s.url==='/news/2026-12-'+day+'/')
+  const match=links[vid].game
+  assert.equal(story.matchId,match.id)
+  assert.equal(story.kickoff,match.time)
+  const row=d.meta.articles.find(a=>a[0]===story.url)
+  assert.deepEqual([row[4],row[6]],[match.id,match.time])
+  const record=require('../pulse/history/'+match.id+'.json')
+  assert.deepEqual(story.teamIds,[record.a,record.b])
+  assert.equal(story.kickoff,record.t)
+  assert.deepEqual(story.score.match(/\d+/g).map(Number),record.score)
+  assert.ok(d.meta.analysis135[match.id].some(([id,,t])=>id===pid&&t===record.t))
+ }
+})

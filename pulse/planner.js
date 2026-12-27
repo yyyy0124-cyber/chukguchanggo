@@ -8,8 +8,8 @@
  const num=v=>String(v).padStart(2,'0')
  const days='일월화수목금토'
  const fmt=d=>+d.slice(5,7)+'월 '+Number(d.slice(8,10))+'일 '+days[weekday(d.slice(0,10))]+'요일'
- const flag=s=>({cancelled:'취소',postponed:'연기',pending:'일정 확인 중',tbd:'시간 미정'})[s]||''
- const when=(t,state)=>t.slice(0,10).replaceAll('-','.')+' '+(t.slice(11)||'')+(flag(state)?' · '+flag(state):'')
+ const flag=s=>({cancelled:'취소',postponed:'연기',pending:'잠정 일정',tbd:'시간 미정'})[s]||''
+ const when=(t,state)=>t.slice(0,10).replaceAll('-','.')+(flag(state)?' · '+flag(state):' '+t.slice(11))
  function span(day,view){
   if(view==='day')return [day]
   const first=view==='week'?day:day.slice(0,8)+'01'
@@ -129,11 +129,11 @@
   if(focus)grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  function item(row){
-  const box=el('article','cal-match'),clock=el('strong','cal-time',row.t.slice(11)||'미정'),info=el('div')
+  const box=el('article','cal-match'),clock=el('strong','cal-time',row.state?'—':row.t.slice(11)||'미정'),info=el('div')
   const status=flag(row.state)|| (changes.some(h=>row.ids.includes(h[0]))?'변경':'')
   const title=tv?.title(row.title)||row.title,a=link(title,row.url)
   info.append(el('small','',row.league))
-  if(row.state&&row.state!=='tbd')info.append(el('b','',title))
+  if(row.state)info.append(el('b','',title))
   else info.append(a)
   if(status)info.append(el('span','cal-badge',status))
   if(conflicts.has(row.id))info.append(el('span','cal-badge','시간 겹침'))

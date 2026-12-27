@@ -79,23 +79,26 @@ if [[ "$GITHUB_EVENT_NAME" == backup && "${GITHUB_ACTIONS:-}" == true ]]; then
   if [[ "$mode" != idle ]]; then publish_fast; fi
 fi
 if (( changed )); then
+  source _editorial/publish166.sh
   git add -- "${outputs[@]}"
   python3 -B _editorial/live146.py --stage
   slots=$(git diff --cached --name-only -- 'pulse/live146/[0-9][0-9].json')
   snapshots=()
   if [[ -n "$slots" ]]; then mapfile -t snapshots <<< "$slots"; fi
-  base=$(git rev-parse HEAD)
   git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit --only -m "Refresh open matches ($GITHUB_EVENT_NAME)" -- "${outputs[@]}" "${snapshots[@]}"
-  # The verified scores have their own branch. A concurrent site update
-  # must not cancel the remaining five reads or be overwritten by this one.
-  if ! git push origin HEAD:main; then
-    [[ "$mode" == playing ]] || exit 1
-    git fetch --no-tags --depth=1 origin main
-    # A failed push without a competing write is still an error.
-    [[ "$(git rev-parse FETCH_HEAD)" != "$base" ]] || exit 1
-    echo '::warning::main advanced. Continuing live reads on the updated checkout.'
-    git checkout --detach FETCH_HEAD
+  # On overlapping output, poll the newer base. During play use the next
+  # 10-second read rather than restarting the entire collection window.
+  pass=${CC_MATCH_RETRY166:-1}
+  rc=0
+  rebuild166 "$GITHUB_EVENT_NAME" "$pass" _editorial pulse players teams/data41 watch/listings.json || rc=$?
+  if (( rc == 4 )); then
+    if [[ "$mode" != playing ]]; then
+      export CC_MATCH_RETRY166=$((pass + 1))
+      exec bash _editorial/refresh_open_matches.sh "$GITHUB_EVENT_NAME"
+    fi
+  elif (( rc != 0 )); then
+    exit 1
   fi
 fi
 

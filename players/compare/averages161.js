@@ -99,7 +99,7 @@
   }
   return grid
  }
- function renderProfile(host,info,pos,through){
+ function renderProfile(host,info,pos,through,scope='공식전'){
   const title=(positions[pos]?positions[pos]+' ':'')+'경기당 기록'
   host.classList.add('averages161')
   host.append(node(through?'summary':'h3',title+(through?' · 최근 5·10경기와 시즌 평균':'')))
@@ -108,14 +108,14 @@
    return [name,i===2||n<[5,10][i]?n+'경기':null,n]
   })
   host.append(table(title,headers,info.rows))
-  const note=(through?'이 경기까지 ':'')+'같은 시즌에 이 팀에서 뛴 공식전 기준입니다. 항목별로 기록이 있는 경기만 평균에 넣고, 기록이 없으면 ‘—’로 표시합니다.'
+  const note=(through?'이 경기까지 ':'')+'같은 시즌에 이 팀에서 뛴 경기 중 '+scope+' 기준입니다. 항목별로 기록이 있는 경기만 평균에 넣고, 기록이 없으면 ‘—’로 표시합니다.'
   host.append(node('p',note))
  }
  function renderCommon(host,side,data,view){
   const rows=common(side,data,view)
   if(!rows.length)return
   const title=view.rate?'90분당 세부 기록':'경기당 세부 기록'
-  const period=view.count?'각 항목은 기록이 있는 최근 경기 중 같은 수의 경기를 골라 비교합니다.':'선수별 정규리그에서 해당 기록이 있는 경기만 집계합니다.'
+  const period=view.count?'각 항목은 기록이 있는 최근 경기 중 같은 수의 경기를 골라 비교합니다.':'선택한 대회에서 해당 기록이 있는 경기만 집계합니다.'
   const panel=node('section')
   panel.className='averages161'
   panel.append(node('h2',title),table(title,side.map(p=>[p.name]),rows,true),

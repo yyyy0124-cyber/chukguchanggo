@@ -259,43 +259,100 @@
    return text
   }
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match Calendar//KO','CALSCALE:GREGORIAN']
-  for(const g of games)lines.push('BEGIN:VEVENT','UID:match-'+g[4]+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(time(g)),'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape(league+' · 축구창고 · 경기 시간 변경 시 다시 확인해 주세요.'),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT')
+  for(const g of games){
+   const changed=/^\d{8}T\d{6}Z$/.test(g[6])?g[6]:stamp(Date.now())
+   lines.push('BEGIN:VEVENT','UID:match-'+g[4]+'@chukguchanggo.com','DTSTAMP:'+changed,'LAST-MODIFIED:'+changed,
+    'SEQUENCE:'+(Number.isSafeInteger(g[5])&&g[5]>=0?g[5]:0),'STATUS:CONFIRMED','DTSTART:'+stamp(time(g)),
+    'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape(league+' · 축구창고'),
+    'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT')
+  }
   lines.push('END:VCALENDAR')
   return new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'})
  }
- function agenda(d,team,league,out){
+ async function scheduleIndex(){
+  const res=await fetch('/teams/data41/subscriptions/index.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  if(!data?.events||!Object.keys(data.events).length)throw Error()
+  return data
+ }
+ function clubGames(d,team,code,index){
+  const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
+  const pool=[],held=[],season=new Map(d.games.map(g=>[String(g[4]),g]))
+  const flags={tbd:'시간 미정',pending:'잠정 일정',cancelled:'취소',postponed:'연기'}
+  // The season table may still have the earlier clock, or omit a postponed match.
+  for(const [mid,row] of Object.entries(index.events)){
+   if(!/^\d+$/.test(mid)||!Array.isArray(row)||index.aliases?.[mid])continue
+   const [t,a,b,competition,state,,,seq,changed]=row,prev=season.get(mid)
+   if(competition!==code||team!==a&&team!==b||!d.teams[a]||!d.teams[b]||a===b||
+      prev&&(prev[3]||String(prev[1])!==a||String(prev[2])!==b))continue
+   if(typeof t!=='string'||t.slice(0,10)<today||!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(t))continue
+   const g=[t,a,b,'',mid,seq,changed]
+   if(state||t.length===10)held.push([t.slice(0,10),label(d,g),flags[state]||'시간 미정'])
+   else if(time(g)>Date.now())pool.push(g)
+  }
+  const order=(x,y)=>x[0].localeCompare(y[0])
+  return {pool:pool.sort(order),held:held.sort(order)}
+ }
+ function agenda(d,team,code,out,index,update,selection){
   const attach=()=>{
    if(!out.isConnected||out.querySelector('.cal-subscribe')||!window.ccSubscription)return
    out.prepend(window.ccSubscription(team,d.teams[team]))
   }
   if(document.readyState==='loading'||!window.ccSubscription)document.addEventListener('DOMContentLoaded',attach,{once:true})
   else attach()
-  const pool=d.games.filter(g=>!d.tentative?.includes(String(g[4]))&&g.slice(1,3).map(String).includes(team)&&!g[3]&&time(g)>Date.now()).sort((a,b)=>time(a)-time(b))
-  if(!pool.length){out.append(note('이 대회에 등록된 남은 경기가 없어요. 다른 대회나 팀을 선택해 주세요.'));return}
+  const {pool,held}=clubGames(d,team,code,index)
+  if(held.length){
+   const box=el('section',null,'held165')
+   box.append(el('h3','미확정·변경 일정'))
+   for(const [day,title,status] of held){
+    const row=el('div',null,'match50'),detail=el('span')
+    detail.append(el('small',day+' · '+status),el('b',title))
+    row.append(detail);box.append(row)
+   }
+   out.append(box)
+  }
+  if(!pool.length){out.append(note(held.length?'지금은 저장할 수 있는 경기가 없어요.':'이 대회에 등록된 남은 경기가 없어요. 다른 대회나 팀을 선택해 주세요.'));return}
+  if(held.length)out.append(el('h3','시간이 확정된 경기'))
   const list=el('div'),checks=[]
   const delay=select([[10,'10분 전'],[30,'30분 전'],[60,'1시간 전']])
   delay.value=String(window.ccKickoff?.lead()||60)
   delay.onchange=()=>window.ccKickoff?.choose(delay.value)
   out.append(field('저장할 파일의 알림 시간',delay))
   function picked(){return pool.filter((_,i)=>checks[i].checked)}
-  function count(){const n=picked().length;save.disabled=!n;save.textContent=n+'경기 달력에 저장 (.ics)'}
-  const save=btn('',()=>{
-   const games=picked().filter(g=>time(g)>Date.now())
-   if(!games.length){out.replaceChildren(note('경기 시작 시각이 지났어요. 일정을 다시 확인해 주세요.'));return}
-   const a=el('a'),url=URL.createObjectURL(calendar(games,d,league,delay.value))
+  const status=note('')
+  status.setAttribute('role','status')
+  let checking=false
+  function count(){const n=picked().length;save.disabled=checking||!n;save.textContent=checking?'일정 확인 중…':n+'경기 달력에 저장 (.ics)'}
+  const save=btn('',async()=>{
+   checking=true;count()
+   let fresh
+   try{fresh=await scheduleIndex()}
+   catch{status.textContent='최신 일정을 확인하지 못했어요. 다시 시도해 주세요.';return}
+   finally{checking=false;count()}
+   if(!save.isConnected)return
+   const selected=new Set(picked().map(g=>g[4]))
+   const latest=clubGames(d,team,code,fresh),games=latest.pool.filter(g=>selected.has(g[4]))
+   if(JSON.stringify([pool,held])!==JSON.stringify([latest.pool,latest.held])){
+    update(fresh,selected)
+    const message=out.querySelector('[role=status].note49')
+    if(message)message.textContent=games.length?'변경된 일정을 반영했어요.':'선택한 경기 중 지금 저장할 수 있는 경기가 없어요.'
+   }
+   if(!games.length)return
+   const a=el('a'),url=URL.createObjectURL(calendar(games,d,leagues[code],delay.value))
    a.href=url;a.download=d.teams[team]+'-일정.ics';document.body.append(a);a.click();a.remove()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
   },'primary49')
   pool.forEach((g,i)=>{
    const row=el('label',null,'match50'),x=el('input')
-   x.type='checkbox';x.checked=i<3;x.onchange=count;checks.push(x)
+   x.type='checkbox';x.checked=selection?selection.has(g[4]):i<3;x.onchange=count;checks.push(x)
    const detail=el('span')
    detail.append(el('small',g[0].replace('T',' ')+' · '+(String(g[1])===team?'홈':'원정')),el('b',label(d,g)))
    row.append(x,detail);list.append(row)
   })
   count()
   const choose=n=>{checks.forEach((x,i)=>x.checked=i<n);count()}
-  out.append(box(btn('다음 3경기',()=>choose(3)),btn('전체',()=>choose(pool.length)),btn('해제',()=>choose(0))),save,note('선택한 경기만 파일로 저장해요. 경기당 2시간이며 변경 사항은 위의 구단 일정 구독에 반영돼요.'),list)
+  out.append(box(btn('다음 3경기',()=>choose(3)),btn('전체',()=>choose(pool.length)),btn('해제',()=>choose(0))),save,status,note('선택한 경기만 파일로 저장해요. 경기당 2시간이며 변경 사항은 위의 구단 일정 구독에 반영돼요.'),list)
  }
  function compare(d,a,b,n,out){
   const played=d.games.filter(g=>/^\d{1,2}-\d{1,2}$/.test(g[3])&&time(g)<=Date.now()).sort((a,b)=>time(b)-time(a))
@@ -331,9 +388,14 @@
  }
  async function fromSeason(){
   try{
-   const res=await fetch('/teams/data41/season47/calendar.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)})
+   const duel=id==='form-compare'
+   const [res,snapshot]=await Promise.all([
+    fetch('/teams/data41/season47/calendar.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)}),
+    duel?null:scheduleIndex()
+   ])
    if(!res.ok)throw Error()
-   const data=await res.json(),duel=id==='form-compare'
+   const data=await res.json()
+   let index=snapshot
    const choices=Object.keys(leagues).filter(k=>data[k]?.games?.length&&Object.keys(data[k].teams).length>1)
    if(!choices.length)throw Error()
    const league=select(choices.map(k=>[k,leagues[k]])),first=el('select'),second=el('select'),n=select([[5,'최근 5경기'],[10,'최근 10경기'],[10000,'시즌 전체']])
@@ -346,12 +408,12 @@
    stage.replaceChildren(field('대회',league),group)
    if(duel)stage.append(field('비교 범위',n))
    stage.append(meta,out)
-   function render(){
+   function render(selection){
     out.replaceChildren()
     const d=data[league.value]
     meta.textContent=d.season+' 시즌 · '+d.day+' 기준 · 풋몹 경기 기록'
     if(duel)compare(d,first.value,second.value,+n.value,out)
-    else agenda(d,first.value,leagues[league.value],out)
+    else agenda(d,first.value,league.value,out,index,(fresh,chosen)=>{index=fresh;render(chosen)},selection)
    }
    league.onchange=()=>{
     const options=Object.entries(data[league.value].teams).sort((a,b)=>a[1].localeCompare(b[1],'ko'))

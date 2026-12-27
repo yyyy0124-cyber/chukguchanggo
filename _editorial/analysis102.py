@@ -76,6 +76,8 @@ def players(squads, current, feed):
 
 def collect(squads, current, feed):
     from lineups import season_clubs
+    from overseas166 import SLUGS, OUT as overseas_path
+    overseas = read(overseas_path) if overseas_path.is_file() else {}
     path = OUT/'clubs.json'
     prior = read(path) if path.exists() else {}
     clubs = json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text(encoding='utf8').split('window.ccClubs30=', 1)[1])[0]
@@ -94,7 +96,7 @@ def collect(squads, current, feed):
             return
         for i, (shape, xi) in enumerate(line):
             tid = ids.get(sides[i], sides[i])
-            if tid in squads and len(xi) == 11:
+            if (tid in squads or tid in SLUGS) and len(xi) == 11:
                 lineups[tid][mid] = [t, pair[1-i], shape, [x[1] for x in xi]]
     for mid, d in details.items():
         if mid not in games:
@@ -117,11 +119,30 @@ def collect(squads, current, feed):
         if state or t[:10] < TODAY or not url.startswith('/match/?') or len(t) != 16:
             continue
         for side, tid in enumerate((a, b)):
-            if tid in squads:
+            if tid in squads or tid in SLUGS:
                 h = meetings.get(mid, [])
                 scheduled[tid].append([t, feed['leagues'].get(code, code), title, url,
                                        [[y, x] for x, y in h] if side else h])
     result = {}
+    # These competitions have team results, but no full squad or coach feed.
+    for tid, slug in SLUGS.items():
+        c = clubs.get(slug, {})
+        if c.get('team166') != tid or tid in squads:
+            continue
+        d = overseas.get(slug, {})
+        if d.get('id') != tid:
+            d = {}
+        splits = [[], []]
+        for game in d.get('leagueGames', []):
+            splits[int(game['away'])].append([game['t'], *game['score']])
+        lines = sorted(lineups[tid].values(), reverse=True)[:8]
+        data = dict(slug=slug, day=d.get('day'), league=c['league'], season=d.get('season'),
+                    updated=d.get('day'), splits=splits, schedule=sorted(scheduled[tid]),
+                    shapes=[row[:3] for row in lines], xi=lines[0][3] if lines else [], coaches=[])
+        if d:
+            data.update(rank=[d['line'][i] for i in (0, 3, 8)], rankDay=d['day'],
+                        points={row[1]: row[5] for row in d['nearby']})
+        result[tid] = data
     for tid, (slug, squad) in squads.items():
         c = clubs.get(slug, {})
         code = LEAGUES.get(c.get('code'))

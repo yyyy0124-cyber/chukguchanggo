@@ -63,11 +63,27 @@
   const candidates=Object.keys(stored).filter(k=>stored[k]?.kick===stamp&&pair(stored[k].title)===title)
   if(candidates.length===1)return candidates[0]
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={due,offset,kst,groups,compact,lookup};return}
+ function align(stored,feed,statuses){
+  for(const [id,v] of Object.entries(stored)){
+   if(!v||!Number.isFinite(v.kick))continue
+   const row=feed?.events?.[id]||feed?.events?.[feed?.aliases?.[id]]
+   if(!row){if(statuses?.[id])v.suspended=true;continue}
+   const time=kst(row[0])
+   if(row[4]||!Number.isFinite(time)){v.suspended=true;continue}
+   if(feed.saved)continue
+   if(v.suspended)delete v.suspended
+   v.url=row[6];v.title=row[5]
+   if(time!==v.kick){
+    v.kick=time;delete v.start;delete v.done;delete v.sent;delete v.lineup
+   }
+  }
+  return stored
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={due,offset,kst,groups,compact,lookup,align};return}
  if(window.ccKickoff)return
  const raw=()=>{try{const a=JSON.parse(localStorage.getItem(key));if(a&&typeof a==='object'&&!Array.isArray(a))return a}catch{}return {}}
  const aliases=a=>groups(feed,a,window.ccBroadcast,window.ccLineups?.records?.())
- const read=()=>{const a=raw();return compact(a,aliases(a))}
+ const read=(a=raw())=>align(compact(a,aliases(a)),feed,window.ccLineups?.records?.()?._meta?.statuses159)
  const find=(id,r,a=read())=>lookup(a,id,r,feed,window.ccBroadcast)
  const write=a=>{try{localStorage.setItem(key,JSON.stringify(a));document.dispatchEvent(new Event('cc-kickoffs128'));return true}catch{return false}}
  const lead=()=>{try{return offset(localStorage.getItem('cc.leadMinutes'))}catch{return 60}}
@@ -94,24 +110,14 @@
  }
  let feed,loaded=0,busy=false
  function apply(data){
+  if(!data?.events||data.saved&&feed&&!feed.saved)return
   feed=data;loaded=Date.now()
  }
  function fire(){
-  const prior=raw(),a=compact(prior,aliases(prior)),now=Date.now(),messages=[]
+  const prior=raw(),a=read(prior),now=Date.now(),messages=[]
   let changed=JSON.stringify(prior)!==JSON.stringify(a)
   for(const [id,v] of Object.entries(a)){
    if(!v||!Number.isFinite(v.kick))continue
-   const row=feed?.events?.[id]
-   if(row){
-    const suspended=!!row[4]||!Number.isFinite(kst(row[0]))
-    if(!!v.suspended!==suspended){v.suspended=suspended;changed=true}
-    if(!suspended&&(v.url!==row[6]||v.title!==row[5])){
-     v.url=row[6];v.title=row[5];changed=true
-    }
-    if(!suspended&&kst(row[0])!==v.kick){
-     v.kick=kst(row[0]);delete v.start;delete v.done;delete v.sent;delete v.lineup;changed=true
-    }
-   }
    if(due(v,now)){
     v.sent=v.kick;changed=true;messages.push([id,v])
    }
@@ -125,13 +131,20 @@
   try{
    if(Date.now()-loaded>300000){
     try{
-     const res=await fetch(future,{cache:'no-cache',signal:AbortSignal.timeout(6000)})
-     if(res.ok)apply(await res.json())
+     if(window.ccBroadcast?.json)apply(await window.ccBroadcast.json(future))
+     else{
+      const res=await fetch(future,{cache:'no-cache',signal:AbortSignal.timeout(6000)})
+      if(res.ok){
+       const data=await res.json()
+       if(res.headers.get('X-CC-Saved')==='1')data.saved=true
+       apply(data)
+      }
+     }
     }catch{}
     loaded=Date.now()
    }
    if(!window.ccBroadcast&&Object.keys(raw()).some(id=>/^p[a-z0-9]+$/.test(id))){
-    try{await import('/pulse/broadcast.js?v=160')}catch{}
+    try{await import('/pulse/broadcast.js?v=163')}catch{}
    }
    if(navigator.locks)await navigator.locks.request('cc-kickoff',fire)
    else fire()
@@ -152,7 +165,7 @@
   if(ok)tick()
   return ok
  }
- window.ccKickoff={read,write,find,lead,choose,selector,tick,apply,toggle,kst}
+ window.ccKickoff={read,write,find,lead,choose,selector,tick,apply,toggle,kst,get schedule(){return feed}}
  setInterval(tick,15000)
  addEventListener('pageshow',tick)
  addEventListener('storage',e=>{if(e.key===key)tick()})

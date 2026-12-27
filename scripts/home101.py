@@ -8,9 +8,9 @@ groups={
     'teams.css':'edition21 club-mark standings28 pulse/fan51',
     'cover.css':'player-photos/desk edition24 pulse/desk pulse/day cover42 insights/desk matchday117 pulse/home-korea tools/shortcuts pulse/fold129 pulse/today144 pulse/match-picks home153',
     'prefs.js':'daily-entry news-filters players/favorites recent',
-    'scores.js':'pulse/sync pulse/health56 pulse/lineups pulse/priority129 pulse/match-picks pulse/today144 pulse/day pulse/home-korea pulse/live teams/follow30 pulse/fan51 my-home pulse/project48 standings28 edition24 season47 cover42 insights/desk home59',
+    'scores.js':'pulse/sync pulse/health56 pulse/lineups pulse/priority129 pulse/match-picks pulse/tones164 pulse/today144 pulse/day pulse/home-korea pulse/live teams/follow30 pulse/fan51 my-home pulse/project48 standings28 edition24 season47 cover42 insights/desk home59',
     'reader.js':'news/reader homepage internal quality-preview content-navigation',
-    'start.js':'home-proposal edition21 players/fixtures tools/shortcuts pulse/fold129'
+    'start.js':'home-proposal players/league163 edition21 players/fixtures tools/shortcuts pulse/fold129'
 }
 
 def build(check=False):

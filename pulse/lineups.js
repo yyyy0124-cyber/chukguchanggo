@@ -112,10 +112,11 @@
   const time=stamp(r.at)
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
   const official=r.c==='223'&&/^https:\/\/www\.jleague\.jp\/match\/j1\/\d{4}\/\d{6}\/$/.test(r.xiUrl)
+  const tff=r.c==='x151'&&r.state==='post'&&/^https:\/\/www\.tff\.org\/Default\.aspx\?(?:macID=\d+&pageID=29|macId=\d+&pageId=528)$/.test(r.xiUrl)
   const title=full?(r.state==='post'?'선발 기록':'선발 확정'):names[sides[0]?0:1]+' 선발'
   const info=node('small',title+' · ','stamp37')
-  if(official){
-   const link=node('a','J리그 공식 발표 ↗')
+  if(official||tff){
+   const link=node('a',tff?'튀르키예축구협회 명단 ↗':'J리그 공식 발표 ↗')
    link.href=r.xiUrl;link.target='_blank';link.rel='noopener noreferrer'
    info.append(link)
   }else info.append(r.source)

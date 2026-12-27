@@ -6,6 +6,7 @@ import json,re,sys,subprocess,datetime as dt,concurrent.futures as cf,os,time
 from collections import Counter
 from pathlib import Path
 import season161 as seasons
+from overseas166 import SLUGS as OVERSEAS_CLUBS
 UTC=dt.timezone.utc
 KST=dt.timezone(dt.timedelta(hours=9))
 TODAY=dt.datetime.now(KST).date().isoformat()
@@ -202,7 +203,7 @@ def player(row,calendar=None):
   profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
  if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))
- return dict(row,clubKo=row.get("clubKo") if tm["teamName"]==row["club"] else None,profile=profile,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
+ return dict(row,clubKo=row.get("clubKo") if tm["teamName"]==row["club"] else None,profile=profile,alias=d['name'],club=tm['teamName'],slug=MAP.get(str(tm['teamId'])) or OVERSEAS_CLUBS.get(str(tm['teamId'])),league=league.get('leagueName') if stats else '',season=league.get('season') if stats else '',stats=values,recent=sorted(last,reverse=True)[:5],checked=TODAY)
 def recent_form(d,team,limit=5):
  games=[]
  for m in d.get('recentMatches',[]):

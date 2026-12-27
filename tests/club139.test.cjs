@@ -69,15 +69,71 @@ test('an overseas fallback uses only the same club and league, never combines ol
  assert.deepEqual(model.meetings[0].goals,[1,3])
  assert.equal(model.rows[1].stats.rate,null)
 })
+test('record paths distinguish atlas identities and reject malformed or unrelated routes',()=>{
+ assert.equal(api.recordKey('atlas/1328820'),'1328820')
+ assert.equal(api.recordKey('lee-kang-in'),'lee-kang-in')
+ assert.equal(api.recordKey('1328820'),'1328820')
+ for(const key of ['atlas/foo','atlas/12/3','foo/1328820','/atlas/1328820','../123','',null,undefined])
+  assert.equal(api.recordKey(key),undefined)
+})
+test('club totals include non-appearances and only trust verified league finals',()=>{
+ const teams=pair.map(t=>({...t,code:undefined,extended:true}))
+ const game={id:'10',t:kickoff(10),other:'2',name:'구단 B',away:true,state:'final',score:[3,1],competition:'테스트',history:true}
+ const table={id:'1',day:'2026-12-20',season:'2026/2027',line:[1,'1','구단 A',1,1,0,0,2,3,3,1],leagueGames:[game]}
+ const result=(file,extras={})=>api.matches({calendar:{},overseas:{alpha:file},extras},teams,at)
+ const sample=result(table)
+ assert.equal(sample.clubs[0].partial,false)
+ assert.equal(api.compare(sample,'away').rows[0].stats.gf,3)
+ assert.equal(api.compare(sample,'home').rows[0].stats.n,0)
+ assert.deepEqual(sample.meetings,[{date:'2026-12-10',home:1,goals:[1,3],href:'/match/?day=10'}])
+ for(const change of [{score:[0,2]},{score:[null,1]},{competition:'컵'},{state:'live'},{other:'1'},{t:kickoff(27)}]){
+  const invalid=result({...table,leagueGames:[{...game,...change}]})
+  assert.equal(invalid.clubs[0].games.length,0)
+  assert.equal(invalid.clubs[0].partial,true)
+ }
+ assert.equal(result({...table,id:'3'}).clubs[0].games.length,0)
+ const player={id:'10',team:'1',home:false,opponentId:'2',opponent:'구단 B',date:'2026-12-10',score:'3–1',
+  kickoff:kickoff(10)+':00+09:00',competition:'테스트',season:'2026/2027',href:'/records/matches/10/'}
+ const newer={...player,id:'11',date:'2026-12-21',kickoff:kickoff(21)+':00+09:00',href:null}
+ const updated=result(table,{alpha:[player,player,newer,newer]})
+ assert.equal(updated.clubs[0].games.length,2)
+ assert.equal(updated.clubs[0].updated,newer.date)
+ assert.equal(updated.clubs[0].games[1].href,player.href)
+ assert.equal(updated.clubs[0].partial,true)
+})
+test('each extended club matches its league table by venue, including matches absent from player logs',()=>{
+ const window={}
+ vm.runInNewContext(read('teams/roster30.js'),{window})
+ const meta=json('records/links103'),overseas=json('teams/data41/overseas166')
+ const teams=api.teams(window.ccClubs30,meta)
+ for(const slug of ['alanyaspor','arouca','austria-wien','brentford-u21','darmstadt','karlsruhe','saarbrucken']){
+  const club=teams.get(slug),file=overseas[slug]
+  assert.ok(club.extended,slug)
+  const now=Date.parse(file.day+'T23:59:59+09:00')
+  const model=api.matches({calendar:{},overseas},[club,teams.get('arsenal')],now)
+  assert.equal(model.clubs[0].partial,false,slug)
+  const {n,w,d,l,gf,ga}=api.compare(model,'all').rows[0].stats
+  assert.deepEqual([n,w,d,l,gf,ga],[3,4,5,6,9,10].map(k=>file.line[k]),slug)
+  for(const mode of ['home','away']){
+   const games=file.leagueGames.filter(g=>g.away===(mode==='away'))
+   const stats=api.compare(model,mode).rows[0].stats
+   assert.equal(stats.n,games.length,slug)
+   assert.equal(stats.gf,games.reduce((sum,g)=>sum+g.score[0],0),slug)
+   assert.equal(stats.ga,games.reduce((sum,g)=>sum+g.score[1],0),slug)
+  }
+ }
+})
 test('each published club resolves to a valid team and an accessible schedule; venue totals balance',()=>{
  const window={}
  vm.runInNewContext(read('teams/roster30.js'),{window})
- const meta=json('records/links103'),data={calendar:json('teams/data41/season47/calendar'),history:json('records/history139'),duels:json('records/duels104'),pulse:json('pulse/lineups'),extras:{}}
+ const meta=json('records/links103'),data={calendar:json('teams/data41/season47/calendar'),history:json('records/history139'),duels:json('records/duels104'),pulse:json('pulse/lineups'),extras:{},overseas:json('teams/data41/overseas166')}
  const teams=api.teams(window.ccClubs30,meta)
  assert.equal(teams.size,Object.keys(meta.teams).length)
  for(const [player,slug] of Object.entries(meta.squads)){
   if(!teams.has(slug)||teams.get(slug).code)continue
-  ;(data.extras[slug]??=[]).push(...json('records/players/'+player+'/games135').games)
+  const id=api.recordKey(player),file=json('records/players/'+id+'/games135')
+  assert.equal(file.id,id)
+  ;(data.extras[slug]??=[]).push(...file.games)
  }
  const clubList=[...teams.values()]
  for(const [i,club] of clubList.entries()){

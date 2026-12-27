@@ -52,10 +52,12 @@ function selection(players,q){
 }
 function parse(q){
  const mode=q.get('mode')
- return {count:mode==='recent10'?10:mode==='recent'?5:0,rate:mode==='90'||q.get('rate')==='90'}
+ const scope=q.get('scope')
+ return {...(['all','cup'].includes(scope)?{scope}:{}),count:mode==='recent10'?10:mode==='recent'?5:0,rate:mode==='90'||q.get('rate')==='90'}
 }
-function href(side,{count,rate}){
+function href(side,{count,rate,scope}){
  const q=new URLSearchParams(side.map((p,i)=>[slots[i],p.id]))
+ if(!count&&['all','cup'].includes(scope))q.set('scope',scope)
  if(count)q.set('mode',count===10?'recent10':'recent')
  if(rate)q.set(count?'rate':'mode','90')
  return '/players/compare/?'+q
@@ -78,8 +80,8 @@ function historyFor(p,record){
  }
  return [...byDay.values()].sort((a,b)=>b.date.localeCompare(a.date))
 }
-function tally(p,history,count){
- const games=count?history.slice(0,count):history.filter(g=>g.club===p.club&&g.season?.replace(/\/20/,'/')===p.season?.replace(/\/20/,'/')&&p.league&&g.competition?.endsWith(p.league))
+function tally(p,history,count,scopedGames){
+ const games=count?history.slice(0,count):scopedGames||history.filter(g=>g.club===p.club&&g.season?.replace(/\/20/,'/')===p.season?.replace(/\/20/,'/')&&p.league&&g.competition?.endsWith(p.league))
  const apps=games.filter(played)
  const sum=k=>games.length&&apps.every(g=>known(g[k]))?apps.reduce((n,g)=>n+g[k],0):null
  const starters=games.length&&apps.every(g=>['선발','교체'].includes(g.status))?apps.filter(g=>g.status==='선발').length:null

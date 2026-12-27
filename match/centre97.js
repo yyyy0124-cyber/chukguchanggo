@@ -109,13 +109,14 @@
  }
  const panel=el('section',null,'box stage97')
  panel.id='stage97'
- let prior='',pending=false,storyKey='',archive
+ let prior='',pending=false,storyKey='',archive,duelKey='',duelCard
  function draw(){
   const hero=root.querySelector('.hero33'),key=hero?.dataset.matchId
-  if(!hero||!/^\d+$/.test(key))return
+  if(!hero||!/^\d+$/.test(key)){panel.remove();return}
+  if(hero.dataset.held165){panel.remove();return}
   const records=day.snapshot(),match=records.get(key)||day.calendar97(key),g=window.ccPulse?.games?.[key]
   const t=hero.dataset.kick
-  if(match&&match.t!==t)return
+  if(match&&match.t!==t){panel.remove();return}
   const r=match||{c:g?.[4],t,state:hero.dataset.phase,names:hero.dataset.pair.split(' vs ')}
   const phase=r.state,live=phase==='in'&&day.live(r),waiting=day.waiting(r)
   const mediaLinks=media(r,phase)
@@ -150,21 +151,28 @@
   }
   const table=live?ranks(key,r,records):null
   const graph=(phase==='post'||live)?flow(r):null
-  const people=phase==='in'&&root.querySelector('#report38 .person38')?el('div'):selection(r,key)
+  const duel=window.ccDuel164?.plan(key,r,day)
+  const people=duel||phase==='in'&&root.querySelector('#report38 .person38')?el('div'):selection(r,key)
   const title=phase==='pre'?'경기 전':phase==='in'?'경기 중':'경기 종료'
   const headline=waiting?day.status(r):phase==='pre'?(r.l?'선발 명단 발표':r.partialXI?'한 팀 선발 발표':'선발 발표 전'):
     live?day.status(r):'최종 기록'
-  const sig=JSON.stringify([key,t,title,headline,scene,mediaLinks.textContent,people.textContent,table?.textContent,graph?.textContent,r.events,r.shots,r.l,r.stats,r.complete,r.form,r.h2h,live,waiting])
+  const sig=JSON.stringify([key,t,title,headline,scene,mediaLinks.textContent,duel,people.textContent,table?.textContent,graph?.textContent,r.events,r.shots,r.l,r.stats,r.complete,r.form,r.h2h,live,waiting])
   const anchor=root.querySelector('.jump44')||hero
   if(panel.isConnected&&anchor.nextElementSibling!==panel)anchor.after(panel)
   if(panel.isConnected&&prior===sig)return
   prior=sig
   const analyse=!waiting&&(phase==='pre'||phase==='post'||live)
-  if(!analyse&&!scene&&!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
+  if(!duel&&!analyse&&!scene&&!mediaLinks.childElementCount&&!table&&!graph&&!people.childElementCount){panel.remove();return}
+  const focused=duel&&panel.contains(document.activeElement)&&document.activeElement.dataset.duelFocus
   const head=el('div',null,'phase97')
-  head.append(el('h2',title),el('span',headline))
+  head.append(el('h2',duel?'한국 선수 맞대결':title),el('span',headline))
   panel.dataset.phase=phase
   panel.replaceChildren(head)
+  if(duel){
+   const identity=JSON.stringify(duel)
+   if(identity!==duelKey){duelKey=identity;duelCard=window.ccDuel164.mount(duel)}
+   panel.append(duelCard)
+  }else{duelKey='';duelCard=null}
   if(scene){
    const note=el('div',null,'turn98')
    note.append(el('strong','승부처'),el('div',scene))
@@ -178,13 +186,15 @@
   }
   if(mediaLinks.childElementCount)panel.append(mediaLinks)
   if(!panel.isConnected)anchor.after(panel)
+  if(focused)panel.querySelector('[data-duel-focus="'+focused+'"]')?.focus({preventScroll:true})
  }
  function queue(){
   if(pending)return
   pending=true
   requestAnimationFrame(()=>{pending=false;draw()})
  }
- for(const type of ['cc-match-hero','cc-report-links','cc-day','cc-live-tick','cc-live-final'])document.addEventListener(type,queue)
+ for(const type of ['cc-match-hero','cc-match-picks','cc-report-links','cc-day','cc-live-tick','cc-live-final','cc-spoiler'])document.addEventListener(type,queue)
+ addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cc.spoiler.'))queue()})
  new MutationObserver(queue).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
  queue()
 })()

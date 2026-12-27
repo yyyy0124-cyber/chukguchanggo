@@ -2,7 +2,72 @@ import datetime as dt
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest, json
-from club_calendar import reconcile, calendar, KST, run, home_schedule, player_teams, registration_dates
+from club_calendar import reconcile, calendar, KST, run, home_schedule, player_schedule, player_teams, registration_dates
+
+
+class PlayerUpdates(unittest.TestCase):
+    def setUp(self):
+        self.now=dt.datetime(2026,12,27,12,tzinfo=KST)
+        self.row=['2027-01-17T23:00','9906','8560','87','','아틀레티코 마드리드 vs 레알 소시에다드','/match/?fixture=5868201']
+        self.base=dict(players={'lee-kang-in':'9906'},teams={'9906':['아틀레티코 마드리드','atletico']},leagues={'87':'라리가'})
+
+    def test_tentative_confirmation_changes_and_cancellation_share_one_subscription(self):
+        key='5868201'
+        doc=self.base.copy()
+        for seq,(stamp,raw,state) in enumerate([
+            ('2027-01-17T23:00','pending','pending'),('2027-01-18T05:00','tbd','tbd'),
+            ('2027-01-18T05:00','',''),('2027-01-19T01:30','',''),
+            ('2027-01-19T01:30','postponed','postponed'),('2027-01-19T01:30','cancelled','cancelled')]):
+            meta=dict(statuses159={key:raw} if raw else {})
+            rows={key:[stamp,*self.row[1:]]} if state not in ('postponed','cancelled') else {}
+            now=self.now+dt.timedelta(minutes=seq)
+            events,history=reconcile(rows,doc,now,meta=meta)
+            doc=dict(self.base,events=events,history=history)
+            self.assertEqual(reconcile(rows,doc,now,meta=meta),(events,history))
+            self.assertEqual(events[key][7],seq)
+            self.assertEqual(events[key][4],state)
+            self.assertEqual(len(history),seq)
+            data=calendar('아틀레티코',events.items())
+            self.assertEqual(data.count(b'UID:match-5868201@chukguchanggo.com'),1)
+            self.assertIn(('SEQUENCE:'+str(seq)).encode(),data)
+            self.assertIn(('STATUS:'+('TENTATIVE' if seq<2 else 'CONFIRMED' if seq<4 else 'CANCELLED')).encode(),data)
+            self.assertEqual(b'DTSTART;VALUE=DATE:' in data,seq<2)
+            self.assertEqual(b'DTSTART:' in data,seq>=2)
+            self.assertEqual(player_schedule(doc,now)['history'],history)
+        self.assertEqual(history[1][1:5],['2027-01-18','tbd','2027-01-18T05:00',''])
+
+    def test_missing_league_still_gets_a_date_and_only_then_a_time(self):
+        key='777'
+        meta=dict(statuses159={key:'tbd'},provisional165={
+            key:['2027-01-01','9906','123','61',['Club A','Club B'],'Liga Portugal']})
+        teams=self.base['players']
+        self.assertFalse(reconcile({}, {},self.now,meta=meta,players={'one':None})[0])
+        rows,h=reconcile({}, {},self.now,meta=meta,players=teams,names={'9906':'가','123':'나'})
+        self.assertEqual(rows[key][:6],['2027-01-01','9906','123','프리메이라리가','tbd','가 vs 나'])
+        self.assertNotIn(b'DTSTART:',calendar('가',rows.items()))
+        fixed=['2027-01-02T00:00',*rows[key][1:4],'',rows[key][5],'/match/?player=one&date=2027-01-02']
+        current,h=reconcile({key:fixed},{'events':rows},self.now,players=teams)
+        self.assertEqual(h[0][:5],[key,'2027-01-01','tbd','2027-01-02T00:00',''])
+        data=calendar('가',current.items())
+        self.assertIn(b'DTSTART:20270101T150000Z',data)
+        self.assertIn(b'SEQUENCE:1',data)
+        self.assertIn(b'UID:match-777@',data)
+
+    def test_window_boundaries_rescheduled_outside_and_registration(self):
+        def event(date,state=''):
+            return [date,*self.row[1:4],state,*self.row[5:],1,'20261226T235500Z']
+        events={'1':event('2026-12-27','pending'),'2':event('2027-01-26T23:59'),
+                '3':event('2027-01-27T00:00'),'4':event('2026-12-09','postponed'),
+                '5':event('2027-02-03T01:00'),'6':event('2026-12-26T12:00')}
+        changed=[['5','2027-01-19T23:00','','2027-02-03T01:00','','2026-12-27T10:00+09:00']]
+        doc=dict(self.base,events=events,history=changed,aliases={'p1':'1','p2':'3'})
+        small=player_schedule(doc,self.now)
+        self.assertEqual(set(small['events']),{'1','2','4','5'})
+        self.assertEqual(small['aliases'],{'p1':'1'})
+        self.assertEqual(small['history'],changed)
+        doc['playerSince']={'lee-kang-in':'2027-01-01'}
+        doc['playerUntil']={'lee-kang-in':'2027-01-31'}
+        self.assertEqual(set(player_schedule(doc,self.now)['events']),{'2'})
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
@@ -197,6 +262,8 @@ class Fixtures(unittest.TestCase):
             doc=json.loads((root/'index.json').read_text())
             short=json.loads((root/'home.json').read_text())
             day=dt.date.fromisoformat(short['day'])
+            summary=json.loads((root/'players165.json').read_text())
+            self.assertEqual(summary,player_schedule(doc,dt.datetime.fromisoformat(short['day'])))
             self.assertEqual(short['players'],doc['players'])
             self.assertEqual(short['playerUntil'],doc['playerUntil'])
             self.assertEqual(short['playerSince'],doc['playerSince'])

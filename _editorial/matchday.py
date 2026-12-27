@@ -680,6 +680,35 @@ def appearance(k,g,score,side,pid,data):
 PLAYED=('선발','교체 출전','출전')
 PENDING=('출전 미확인','명단 대기')
 
+def apply_reviewed_xi(row,proof):
+    # A lower-division visitor may have eleven named starters but no provider
+    # IDs. Use the separately reviewed federation sheet for display only.
+    # Never manufacture IDs or infer participation from these names.
+    if (not proof or row['c']!='x151' or row.get('state')!='post' or row.get('l')
+            or row.get('source')!='FotMob' or not re.fullmatch(
+                r'https://www\.tff\.org/Default\.aspx\?(?:macID=\d+&pageID=29|macId=\d+&pageId=528)',proof.get('url',''))):return
+    try:
+        if stamp(proof['localKickoff'])!=row['t'] or datetime.fromisoformat(proof['checked'])<moment(row['t']):return
+    except (KeyError,ValueError,TypeError):return
+    sides=proof.get('sides')
+    if not isinstance(sides,list) or len(sides)!=2:return
+    seen=set()
+    for i,side in enumerate(sides):
+        if not isinstance(side,list) or len(side)!=2:return
+        shape,players=side
+        if not isinstance(shape,str) or not re.fullmatch('[1-6](?:-[1-6]){1,5}',shape) or sum(map(int,shape.split('-')))!=10:return
+        if not isinstance(players,list) or len(players)!=11:return
+        numbers=set()
+        for item in players:
+            if (not isinstance(item,list) or len(item)!=2 or not isinstance(item[0],str)
+                    or not re.fullmatch('[1-9][0-9]{0,2}',item[0]) or item[0] in numbers
+                    or not isinstance(item[1],str) or not 1<=len(item[1].strip())<=90 or item[1] in seen):return
+            numbers.add(item[0]);seen.add(item[1])
+        known=verified_sides(row)[i]
+        if known and known!=side:return
+    row.pop('partialXI',None)
+    row.update(l=sides,xiUrl=proof['url'],xiChecked=proof['checked'],at=proof['checked'])
+
 def apply_review(key,row,reviews):
     """Use a reviewed match sheet, never a guess based on a headline or XI alone."""
     review=reviews.get(key)
@@ -687,6 +716,7 @@ def apply_review(key,row,reviews):
     fixture=[row.get(f) for f in ('t','a','b','c')]
     if (fixture!=[review.get(f) for f in ('kickoff','home','away','competition')]
             or row.get('score')!=review.get('score') or not row.get('u','').endswith('#'+key)):return
+    apply_reviewed_xi(row,review.get('lineup'))
     teams=clubids(fixture)
     for player in row.get('kr',[]):
         side,pid=player[:2]
@@ -718,10 +748,26 @@ def apply_review(key,row,reviews):
             row['events'].sort(key=lambda e:(e[0],e[1] or 0))
             row['goalSource']=url
 
+def fill_stat_gaps(target,other):
+    """Fill only absent columns when both rows describe one consistent performance."""
+    if target[:2]!=other[:2] or any(a is not None and b is not None and a!=b
+                                   for a,b in zip(target[3:],other[3:])):return False
+    target.extend([None]*(len(other)-len(target)))
+    for i,value in enumerate(other[3:],3):
+        if target[i] is None:target[i]=value
+    return True
+
 def retain_final_players(previous,rec):
     """An incomplete repeat read must not erase confirmed individual appearances."""
     if previous.get('state')!='post' or previous.get('score')!=rec['score']:return
     if any(previous.get(key)!=rec.get(key) for key in ('t','a','b','c','u')):return
+    # Final pages can temporarily shrink to a single player or drop detail
+    # columns. Never discard recovered rows for the same final on that basis.
+    rows={s[1]:s for s in rec.get('stats',[])}
+    for old in previous.get('stats',[]):
+        cur=rows.get(old[1])
+        if cur is not None:fill_stat_gaps(cur,old)
+        elif not any(p[1]==old[1] for p in rec['kr']):rec['stats'].append(old.copy())
     prior={(p[0],p[1]):p[5] for p in previous.get('kr',[])}
     for p in rec['kr']:
         role=prior.get((p[0],p[1]))
@@ -806,7 +852,8 @@ def fetch(k,g,players,previous,now=None):
             before=verified_sides(previous)
             current=verified_sides(rec)
             # A full XI pair must have passed the same snapshot's cross-team checks.
-            sides=before if all(before) or not any(current) else current
+            sides=before if all(before) or not any(current) or (
+                previous.get('state')=='post' and any(a and not b for a,b in zip(before,current))) else current
             rec.pop('partialXI',None)
             rec['l' if all(sides) else 'partialXI']=sides
             if previous.get('xiUrl'):
@@ -1200,8 +1247,8 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
         scan_players={pid:[p[0],registrations.get(pid,{}).get('team',p[1]),*p[2:]] for pid,p in players.items()
                       if registrations.get(pid,{}).get('status','active')=='active'}
-        states={}
-        team_rows,blocked,failed=tracking97.scan(now,scan_players,page,states)
+        states,provisional={},{}
+        team_rows,blocked,failed=tracking97.scan(now,scan_players,page,states,provisional)
         # A moved league or cup match can arrive before the season feed.
         # Suppress the disputed kickoff until both sources agree on the ID.
         for key,g in team_rows.items():
@@ -1209,11 +1256,13 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
                     and (games[key][0]!=g[0] or clubids(games[key])!=g[1:3])):
                 blocked.add(key)
                 states[key]='pending'
+        tracking97.retain_unconfirmed(meta,now,games,team_rows,states,provisional)
         if failed:
             for key,state in meta.get('statuses159',{}).items():
                 if key not in team_rows:states.setdefault(key,state)
         blocked.update(states)
         meta['statuses159']={key:states.get(key,'pending') for key in sorted(blocked)}
+        meta['provisional165']=provisional
         team_rows=active_games(team_rows)
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or failed.intersection(v[1:3]) or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
@@ -1358,6 +1407,7 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
     if registrations:result['_meta']['registrations']=registrations
     if meta.get('statuses159'):result['_meta']['statuses159']=meta['statuses159']
+    if meta.get('provisional165'):result['_meta']['provisional165']=meta['provisional165']
     if upcoming:result['_meta']['clubGames']=upcoming
     if only is not None and supplement:
         result['_meta']['extra']={**old['_meta'].get('extra',{}),**supplement}

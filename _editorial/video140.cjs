@@ -20,6 +20,11 @@ const reviewed={
  egVRHIog6mY:['5795567','2026-12-19T21:30'],    // Wissa, disallowed goal at Brentford
  '662Z_YnMUPU':['5795574','2026-12-20T23:00'] // Osorio, Sunderland–Palace
 }
+// The Dec 27 upload notes name both opponents and both Korean kickoffs.
+// Check the player against the corresponding match log before exposing either.
+const roundups={
+ VRwJH7BlCk0:[['5837029','2026-12-27T00:00','eom-ji-sung'],['5794016','2026-12-27T02:45','kim-min-su']]
+}
 // The Boxing Day and player-absence series include historical games. Use
 // the clubs and people from the original publishing copy, never a current
 // fixture involving the same opponents.
@@ -41,8 +46,8 @@ const reviewedTags={
  'whbIsnHtBH4':['seoul-eland'],
  'XXySdkOOl4g':['real-madrid']
 }
-function fixtures(meta,archive,lookup,history,calendar){
- const games=new Map(),conflicts=new Set()
+function fixtures(meta,archive,lookup,history,calendar,conflicts=new Set()){
+ const games=new Map()
  function add(id,time,clubs,route){
   id=String(id)
   if(!digits(id)||!kickoff(time)||conflicts.has(id))return
@@ -61,7 +66,7 @@ function fixtures(meta,archive,lookup,history,calendar){
    if(!Number.isFinite(ms)||!/(?:Z|[+-]\d\d:\d\d)$/.test(row.kickoff)||korea(ms).slice(0,10)!==row.date)continue
    const club=meta.teams[row.team],opponent=meta.teams[row.opponentId]
    const game=add(row.id,korea(ms),[club,opponent],'player')
-   if(game)game.players.push({id:p.id,opponent,name:row.opponent})
+   if(game)game.players.push({id:p.id,label:meta.players[p.id],opponent,name:row.opponent})
   }
  }
  for(const league of Object.values(calendar)){
@@ -83,18 +88,38 @@ function pinned(game,via,tags){
  }
  return result
 }
+const normalizeTeam=text=>simple(text).replaceAll('울버햄튼','울버햄프턴')
+function namesOpponent(p,text){
+ const name=normalizeTeam(p.name||'')
+ return name.length>=3&&text.includes(name)
+}
 function resolve(games,text,mentioned,published){
- // Only recognize direct single-fixture links on our own domain. Count unknown
- // IDs too: two different references are ambiguous, even when only one is local.
+ // Require a known fixture and a matching entity for every link, even if
+ // another one in the same description is valid.
  const links=new Set()
- for(const hit of text.matchAll(/https?:\/\/(?:www\.)?chukguchanggo\.com\/(?:records\/matches\/(\d+)\/|(?:match|players\/analysis)\/\?(?:[a-z]+=[\w-]+&)*(?:fixture|game)=(\d+)(?![\w-]))/g)){
-  links.add(hit[1]||hit[2])
+ for(const hit of text.matchAll(/(?:^|\s|[([<])https?:\/\/(?:www\.)?chukguchanggo\.com\/(records\/matches\/\d+\/|(?:match|players\/analysis)\/\?[\w=&%-]+)(?=$|[\s)\]>,.])/g)){
+  const url=new URL(hit[1],'https://chukguchanggo.com/')
+  if(url.pathname.startsWith('/records/'))links.add(url.pathname.split('/')[3])
+  else{
+   const ids=['fixture','game','day'].flatMap(k=>url.searchParams.getAll(k))
+   if(ids.length!==1||!digits(ids[0]))return
+   if(url.pathname==='/players/analysis/'){
+    const players=url.searchParams.getAll('player')
+    if(players.length!==1||!games.get(ids[0])?.players.some(p=>p.id.replace(/^atlas\//,'')===players[0]))return
+   }
+   links.add(ids[0])
+  }
  }
  if(links.size){
-  const game=games.get([...links][0])
-  if(links.size===1&&game&&(game.players.some(p=>mentioned.has(p.id))||game.clubs.some(c=>mentioned.has(c))))
-   return pinned(game,'fixture-link',mentioned)
-  return
+  const rows=[]
+  for(const id of links){
+   const game=games.get(id)
+   if(!game||!(game.players.some(p=>mentioned.has(p.id))||game.clubs.some(c=>mentioned.has(c))))return
+   const ref=pinned(game,'fixture-link',mentioned)
+   if(!ref)return
+   rows.push(ref)
+  }
+  return rows.length===1?rows[0]:rows
  }
  // A retrospective, transfer, or a repeated pairing without timing evidence
  // is never assigned to the most recent meeting.
@@ -102,20 +127,36 @@ function resolve(games,text,mentioned,published){
  const days=distinct([...text.matchAll(/((?:19|20)\d\d)[.년/-]\s*(\d\d?)[.월/-]\s*(\d\d?)(?!\d)/g)]
   .map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')))
  const explicit=days.length===1
- if(days.length>1||!explicit&&(!published||!/(전반|후반|선제골|결승골|멀티골|경기 종료|원정|경기 결과|[0-9]\s*[-–대:]\s*[0-9])/.test(text)))return
+ if(days.length>1||!explicit&&(!published||!/(전반|후반|선제골|결승골|동점골|역전골|멀티골|동점 헤더|경기 종료|원정|경기 결과|[0-9]\s*[-–대:]\s*[0-9])/.test(text)))return
  const years=[...text.matchAll(/((?:19|20)\d\d)\s*년/g)].map(m=>m[1])
- const compact=simple(text)
+ const dates=distinct([...text.matchAll(/(\d\d?)월\s*(\d\d?)일/g)].map(m=>m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')))
+ const compact=normalizeTeam(text)
  const rows=[]
  for(const game of games.values()){
   const age=Date.parse(published+':00+09:00')-Date.parse(game.time+':00+09:00')
   if(explicit?game.time.slice(0,10)!==days[0]:!(age>=0&&age<=60*3600000))continue
-  if(years.some(y=>!game.time.startsWith(y)))continue
+  if(years.some(y=>!game.time.startsWith(y))||dates.some(d=>game.time.slice(5,10)!==d))continue
   const pair=game.clubs.length===2&&game.clubs.every(c=>mentioned.has(c))
-  const player=game.players.some(p=>mentioned.has(p.id)&&
-   (mentioned.has(p.opponent)||simple(p.name||'').length>=3&&compact.includes(simple(p.name))))
+  const player=game.players.some(p=>mentioned.has(p.id)&&(mentioned.has(p.opponent)||namesOpponent(p,compact)))
   if(pair||player)rows.push([game,pair?'clubs':'player-opponent'])
  }
- if(rows.length!==1)return
+ if(!rows.length)return
+ if(rows.length>1){
+  // Refuse accidental cross-pairings in tags, credit lists and ambiguous
+  // accounts. Each player must have their own sentence naming the opponent.
+  const sentences=text.split(/\n+|[,;·]|[.!?]\s+/).filter(s=>!/[#]|https?:/.test(s)).map(normalizeTeam)
+  const players=rows.flatMap(([g])=>g.players).filter(p=>p.label&&mentioned.has(p.id))
+  const used=new Set(),refs=[]
+  for(const [game] of rows){
+   const evidence=game.players.filter(p=>mentioned.has(p.id)&&p.label&&sentences.some(s=>
+    s.includes(simple(p.label))&&namesOpponent(p,s)&&/전(?:에서|을|의|으로)|전반|후반|골|도움|도왔|선발|교체/.test(s)&&
+    !players.some(q=>q.id!==p.id&&s.includes(simple(q.label)))))
+   if(evidence.length!==1||used.has(evidence[0].id))return
+   used.add(evidence[0].id)
+   refs.push(pinned(game,(explicit?'date-':'published-')+'player-opponent',new Set([evidence[0].id])))
+  }
+  return refs.sort((a,b)=>a.time.localeCompare(b.time))
+ }
  const [game,reason]=rows[0]
  return pinned(game,(explicit?'date-':'published-')+reason,mentioned)
 }
@@ -164,7 +205,8 @@ function fullReference(description,films){
 function classify(feed,hints,{meta,archive,lookup,history,calendar}){
  if(feed?.channel!=='UCrnWcWwlBUSvYra46zPqK_w')throw Error('Video channel mismatch')
  const all=entities(meta),known=new Set(ids(all))
- const games=fixtures(meta,archive,lookup,history,calendar)
+ const disputed=new Set()
+ const games=fixtures(meta,archive,lookup,history,calendar,disputed)
  const films=[...(feed.videos||[]),...(feed.archive140?.videos||[])]
  const out={}
  for(const source of [feed,feed.archive140||{}])for(const tab of ['videos','shorts'])for(const clip of source[tab]||[]){
@@ -172,7 +214,7 @@ function classify(feed,hints,{meta,archive,lookup,history,calendar}){
   if(!/^[\w-]{11}$/.test(id)||!title||out[id])throw Error('Invalid or duplicate video ID')
   const hint=hints[id]||{}
   const old=feed.links140?.[id]||{}
-  const description=String(hint.description||'').split(/(?:📌\s*자료 출처|(?:^|\n)\s*(?:자료 )?출처\s*:?\s*\n)/u)[0].trim()
+  const description=String(hint.description||'').split(/(?:📌\s*자료 출처|(?:^|\n)\s*(?:(?:자료 |영상 )?출처\s*(?:[:：]|\n)|경기 영상\s*[:：]?\s*\n))/u)[0].trim()
   const text=title+'\n'+description
   const item={}
   if(tab==='shorts'){
@@ -191,24 +233,40 @@ function classify(feed,hints,{meta,archive,lookup,history,calendar}){
    if(valid.length)item[field]=valid
    for(const key of valid)mentioned.add(key)
   }
-  const review=reviewed[id]
-  const prior=old.game||old.conflict
-  const fixed=review||(prior?[prior.id,prior.time]:null)
-  let game
-  if(fixed){
-   const fixture=games.get(fixed[0])
-   // Never silently redirect an existing clip to a different kickoff.
-   if(fixture?.time===fixed[1])game=pinned(fixture,review?'review':prior.via,mentioned)
-   else if(fixture)item.conflict={id:fixed[0],time:fixed[1],via:review?'review':prior.via}
-   else if(!fixture&&prior&&digits(prior.id)&&kickoff(prior.time)&&prior.id===fixed[0]&&prior.time===fixed[1])
-    game={id:prior.id,time:prior.time,via:prior.via}
-  }else if(!reviewedTags[id]&&(description||(!old.description&&!old.published&&
-   (item.published||title.includes('chukguchanggo.com')||/\d{4}[.년/-]/.test(title))))){
-   game=resolve(games,text,mentioned,item.published)
+  const review=roundups[id]||(reviewed[id]?[reviewed[id]]:null)
+  const missing=[old.conflict,...(old.conflicts||[])].filter(Boolean)
+  const prior=[old.game,...(old.games||[]),...missing].filter(Boolean)
+  const fixed=review?review.map(([id,time,person])=>({id,time,person,via:'review'})):prior
+  const refs=[],conflicts=[]
+  for(const {id,time,via,person} of fixed){
+   if(!digits(id)||!kickoff(time))continue
+   const fixture=games.get(id)
+   // Recheck each kickoff separately. A correction to one fixture must not
+   // redirect the video or hide the other confirmed fixture in a roundup.
+   if(fixture){
+    if(fixture.time!==time||person&&(!mentioned.has(person)||!fixture.players.some(p=>p.id===person))){
+     conflicts.push({id,time,via})
+     continue
+    }
+    const ref=pinned(fixture,via,person?new Set([person]):mentioned)
+    if(ref)refs.push(ref)
+   }else if(disputed.has(id)||missing.some(p=>p.id===id))conflicts.push({id,time,via})
+   else if(prior.some(p=>p.id===id&&p.time===time))refs.push({id,time,via})
   }
-  if(game){
-   item.game=game
-   const clubs=(games.get(game.id)?.clubs||old.clubs||[]).filter(s=>known.has(s)&&!mentioned.has(s))
+  if(!review&&!reviewedTags[id]&&!conflicts.length&&(description||(!old.description&&!old.published&&
+   (item.published||title.includes('chukguchanggo.com')||/\d{4}[.년/-]/.test(title))))){
+   const result=resolve(games,text,mentioned,item.published)
+   const found=Array.isArray(result)?result:result?[result]:[]
+   // A later RSS description can add a second game, never replace an old one.
+   if(refs.every(r=>found.some(f=>r.id===f.id&&r.time===f.time)))
+    for(const f of found)if(!refs.some(r=>r.id===f.id))refs.push(f)
+  }
+  if(conflicts.length===1)item.conflict=conflicts[0]
+  else if(conflicts.length)item.conflicts=conflicts
+  if(refs.length){
+   if(refs.length===1)item.game=refs[0]
+   else item.games=refs
+   const clubs=distinct(refs.flatMap(g=>games.get(g.id)?.clubs||old.clubs||[])).filter(s=>known.has(s)&&!mentioned.has(s))
    if(clubs.length)item.clubs=clubs
   }
   out[id]=item

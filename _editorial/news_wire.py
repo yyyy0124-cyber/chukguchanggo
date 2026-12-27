@@ -312,8 +312,20 @@ def update_desk(wire):
         print('News desk refreshed:',len(rows),'links')
 
 
+def covered(before, candidate):
+    """A transfer sweep alone cannot supersede fresher general news."""
+    return (before['at'] >= candidate['at'] and bool(before.get('rows'))
+            and bool(candidate.get('sources'))
+            and all(key in before['sources'] and
+                    (before['sources'][key].get('lastOK') or 0) >= (source.get('lastOK') or 0)
+                    for key, source in candidate['sources'].items()))
+
+
 def main():
     before = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
+    if len(sys.argv) == 3 and sys.argv[1] == '--covered':
+        candidate = json.loads(subprocess.check_output(['git', 'show', sys.argv[2]+':news/wire.json']))
+        return 0 if covered(before, candidate) else 1
     now = int(time.time()*1000)
     backup = '--backup' in sys.argv
     event = 'backup' if backup else os.getenv('GITHUB_EVENT_NAME','local')

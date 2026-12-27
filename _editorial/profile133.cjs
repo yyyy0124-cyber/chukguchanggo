@@ -3,14 +3,15 @@
 'use strict'
 const {readFileSync, writeFileSync} = require('node:fs')
 const {join} = require('node:path')
-const {render} = require('../players/overseas.js')
+const {render,rankPlayer} = require('../players/overseas.js')
 const {matchReview} = require('../players/fixtures.js')
 const {seasonView,paused} = require('../players/atlas/profile.js')
+const {regular} = require('../players/league163.js')
 const root = join(__dirname, '..')
 const read = path => readFileSync(join(root,path),'utf8')
 const counts = n => Number.isInteger(n) && n>=0
 const date = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d))
-const atlasNav = p => '<p class="links112">'+(paused(p)?'':'<a href="/players/schedule/?player='+p.id+'">일정·중계</a>')+'<a href="/players/analysis/?player='+p.id+'">경기 분석</a></p>'
+const atlasNav = p => '<p class="links112">'+(paused(p)?'':'<a href="/players/schedule/?player='+p.id+'">일정·중계</a>')+'<a href="/players/analysis/?player='+p.id+'">경기 분석</a><a href="/players/season/?player='+p.id+'">대회별 기록</a></p>'
 
 function paths(core,atlas){
  const files = new Map()
@@ -49,10 +50,12 @@ function update(html,p,players){
 function main(mode){
  if(mode&&!['--paths','--check'].includes(mode))throw Error('Unknown profile mode')
  const core=JSON.parse(read('players/overseas.json')).players
- const atlas=JSON.parse(read('players/atlas/pool.json')).players.filter(p=>p.kr)
+ const records=JSON.parse(read('records/season135.json')).players
+ const atlas=JSON.parse(read('players/atlas/pool.json')).players.filter(p=>p.kr).map(p=>regular(p,records))
  const files=paths(core,atlas)
- if(mode==='--paths'){console.log([...files.values()].join('\n'));return}
- const ranking=[...core,...atlas.map(p=>({id:p.id,goals:p.stats[1],assists:p.stats[2]}))]
+ const board='players/korean/index.html'
+ if(mode==='--paths'){console.log([...files.values(),board].join('\n'));return}
+ const ranking=[...core,...atlas.map(rankPlayer)]
  const changes=[]
  // Validate all pages before writing any. Do not put collection timestamps in HTML.
  for(const p of [...core,...atlas]){
@@ -60,6 +63,13 @@ function main(mode){
   const fresh=update(current.replaceAll('\r\n','\n'),p,ranking)
   if(current.replaceAll('\r\n','\n')!==fresh)changes.push([file,fresh])
  }
+ const current=read(board).replaceAll('\r\n','\n')
+ const cards=/<div class="cards28">[\s\S]*?<\/div>(?=\s*<p class="note">)/
+ const rows=render(ranking,'korean','ga','all','all',{}).match(cards)?.[0]
+ if(!rows||!cards.test(current))throw Error('Unexpected ranking template')
+ const day=core.map(p=>p.checked).sort().pop().replaceAll('-','.')
+ const fresh=current.replace(cards,()=>rows).replace(/<span id="date">[\d.]+<\/span>/,'<span id="date">'+day+'</span>')
+ if(current!==fresh)changes.push([board,fresh])
  if(mode==='--check'&&changes.length)throw Error('Stale player pages: '+changes.map(([f])=>f).join(', '))
  for(const [file,html] of changes)writeFileSync(join(root,file),html)
  console.log('Checked',files.size,'player profiles;',changes.length,'updated.')

@@ -14,15 +14,19 @@ const announcement=id=>{
 }
 const day=86400000
 const competitions=[
+ ['프리메이라리가',/프리메이라\s*리가|리가\s*포르투갈|포르투갈\s*1부(?:\s*리그)?/],
+ ['스코틀랜드 프리미어십',/스코(?:틀랜드|티시)\s*프리미어십|\bSPFL\b/i],
+ ['141',/(?<![가-힣])코파\s*이탈리아(?!나)/],
+ ['UEFA 콘퍼런스리그',/UEFA\s*[콘컨]퍼런스리그/i],
  ['EFL 챔피언십',/EFL\s*챔피언십|잉글랜드\s*챔피언십/i],
- ['47',/프리미어리그|\bEPL\b/i],['87',/라리가/],['54',/분데스리가/],
+ ['47',/프리미어리그|\bEPL\b/i],['87',/(?<!프리메이)라리가/],['54',/분데스리가/],
  ['53',/(?<![A-Za-z가-힣])리그\s*1(?!\d)|리그앙/],['133',/카라바오\s*컵|잉글랜드\s*리그컵/],
  ['209',/DFB\s*포칼/i],['9080',/K리그\s*1(?!\d)/i],['9116',/K리그\s*2(?!\d)/i],
  ['130',/\bMLS\b/i],['132',/잉글랜드\s*FA컵/],['42',/UEFA\s*챔피언스리그/i],
  ['73',/UEFA\s*유로파리그/i],['55',/세리에\s*A/i],['9551',/코리아컵/]
 ]
 function league(text){
- if(/하이라이트|다시보기|풋살|야구|농구|여자|청소년|유소년|U-?\d\d|\b2\.?\s*분데스리가/i.test(text))return
+ if(/하이라이트|다시보기|풋살|야구|농구|여자|청소년|유소년|U-?\d\d|\b2\.?\s*분데스리가|포르투갈\s*(?:리그)?컵|(?:리가\s*포르투갈|프리미어리그|라리가)\s*2(?!\d|R|라운드)|오스트리아\s*분데스리가/i.test(text))return
  const codes=competitions.filter(([,pattern])=>pattern.test(text)).map(([code])=>code)
  if(codes.length===1)return codes[0]
 }
@@ -69,11 +73,11 @@ function pair(text){
 function parseTitle(text){
  // Only literal per-game terms qualify. Trials, preview clips and membership banners do not.
  const value=text.trim().replace(/(?:\s*\((?:4K|HD|한국어 해설)\))+$/i,'')
- const label=value.match(/\s+[\[(](무료 중계|무료 생중계|유료 중계|유료 생중계|중계 취소)[\])]$/)
+ const label=value.match(/\s+[\[(]((?:무료|유료)\s*(?:생)?중계|(?:생)?중계\s*(?:편성\s*)?취소)[\])]$/)
  const teams=pair(label?value.slice(0,label.index):value)
  if(!teams||/무료|유료|체험|취소|연기|재방송|다시보기|하이라이트|예정 변경/.test(teams.join(' ')))return
  const hint=label?.[1]
- return {teams,free:hint?.startsWith('무료')===true,paid:hint?.startsWith('유료')===true,withdrawn:hint==='중계 취소'}
+ return {teams,free:hint?.startsWith('무료')===true,paid:hint?.startsWith('유료')===true,withdrawn:hint?.endsWith('취소')===true}
 }
 function bulletin(html,id,now){
  const data=initial(html)
@@ -110,12 +114,12 @@ function announcementRows(description,published,id){
   const line=raw.trim()
   if(/(?:중계|방송)\s*일정/.test(line)){code=league(line);continue}
   if(!code||!line)continue
-  const parts=line.match(/^(\d{1,2})\/(\d{1,2})\s*\(([일월화수목금토])\)\s*(오전|오후)\s*(\d{1,2}):([0-5]\d)\s*[-–]\s*(.+)$/)
+  const parts=line.match(/^(\d{1,2})\/(\d{1,2})\s*\(([일월화수목금토])\)\s*(?:(오전|오후)\s*)?(\d{1,2}):([0-5]\d)\s*[-–]\s*(.+)$/)
   if(!parts){code=null;continue}
   const [,month,date,weekday,period,hour,minute,title]=parts
   const kst=fixtureDate(published,month,date,weekday)
-  if(!kst||Number(hour)<1||Number(hour)>12)continue
-  const start=kst+'T'+two(Number(hour)%12+(period==='오후'?12:0))+':'+minute
+  if(!kst||(period?Number(hour)<1||Number(hour)>12:Number(hour)>23||hour.length!==2))continue
+  const start=kst+'T'+(period?two(Number(hour)%12+(period==='오후'?12:0)):hour)+':'+minute
   const link=title.match(/\s+(https:\/\/www\.coupangplay\.com\/(?:play|content)\/[\w-]+\/?)$/)
   const match=parseTitle(link?title.slice(0,link.index):title)
   if(match)rows.push({key:'coupang',provider:'coupang',code,start,bulletin:id,published,stream:link?.[1],...match})
@@ -158,4 +162,4 @@ function tving(html){
  if(!loaded)throw Error('No public on-air bands')
  return rows
 }
-module.exports={sources,announcement,posts,bulletin,tving,feedUrl,feed}
+module.exports={sources,announcement,posts,bulletin,tving,feedUrl,feed,fixtureDate,league,parseTitle}

@@ -34,6 +34,17 @@ test('every generated player, club and head-to-head page can be reached by name'
  const results=find('맨유')
  assert.equal(new Set(results.map(r=>r.url)).size,results.length)
 })
+test('first team and U21 queries keep separate schedules and head-to-head records',async()=>{
+ const find=await load()
+ for(const q of ['브렌트퍼드 일정','Brentford schedule','ㅂㄹㅌㅍㄷ 일정']){
+  assert.equal(find(q)[0]?.url,'/records/schedule/brentford/',q)
+ }
+ for(const q of ['브렌트퍼드 U21 일정','브렌트퍼드U21 일정','브렌트포드 U21 일정','브렌트퍼드 21세 이하 일정','Brentford U21 schedule','brentford-u21 일정']){
+  assert.equal(find(q)[0]?.url,'/records/schedule/brentford-u21/',q)
+ }
+ assert.equal(find('브렌트퍼드 vs 아스널 상대 전적')[0]?.url,'/records/duels/arsenal--brentford/')
+ assert.equal(find('브렌트퍼드 U21 vs 아스널 상대 전적')[0]?.url,'/teams/compare/?left=brentford-u21&right=arsenal')
+})
 test('Korean dates, withdrawn games, changes of kickoff and unverified listings',async()=>{
  const book=data('teams/data41/subscriptions/index.json')
  const home=book.players['lee-kang-in']

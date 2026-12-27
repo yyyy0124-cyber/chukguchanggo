@@ -190,6 +190,11 @@
    })
    const left=remaining(book,all,Date.now()),details=div('team103')
    const list=div('table103')
+   list.id='standings'
+   list.tabIndex=-1
+   list.setAttribute('role','region')
+   list.setAttribute('aria-label',names[code]+(unranked?' 구단별 일정':' 순위표'))
+   list.style.scrollMarginTop='1rem'
    const head=div('rank103',...['순위','구단','경기','승점','잔여','난도'].map(t=>el('span',t)))
    list.append(head)
    function show(id){
@@ -247,6 +252,13 @@
   if(groups.length>1)wrap.append(area)
   root.replaceChildren(wrap);protect(wrap)
   paint(true)
+  // The browser has already tried to follow the fragment before the data arrived.
+  if(location.hash==='#standings'&&!wrap.hidden)requestAnimationFrame(()=>{
+   const table=area.querySelector('#standings')
+   if(!table||wrap.hidden||location.hash!=='#standings'||document.activeElement!==document.body)return
+   table.scrollIntoView({block:'start',behavior:'instant'})
+   table.focus({preventScroll:true})
+  })
   for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,()=>paint())
   setInterval(()=>{if(!document.hidden)paint()},30000)
  }

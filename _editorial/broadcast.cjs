@@ -22,9 +22,10 @@ function validate(row,now){
 function matches(event,row){
  return event&&!event[4]&&event[0]===(row.t??row[0])&&event[5]===(row.title??row[5])
 }
-function reviewWindow(t,now){
+function reviewWindow(t,now,player=false){
  const left=tv.kick(t)-now
- return left>0?[1,6,24].find(h=>left<=h*hour):undefined
+ if(left<=0)return
+ return [0.25,1,6,24].find(h=>left<=h*hour)??(player&&left<=72*hour?72:undefined)
 }
 // Player schedules may receive an official fixture ID after the broadcaster
 // publishes its listing. A key change alone is not a broadcast transition.
@@ -143,9 +144,9 @@ function queue(data,rules,players,now){
   counts[type]=(counts[type]||0)+1
   if(info.names.length)overseas[type]=(overseas[type]||0)+1
  }
- const priority=g=>(reviewWindow(g.t,now)||48)+(g.info.names.length?0:1)
+ const priority=g=>(reviewWindow(g.t,now,g.info.names.length>0)||168)+(g.info.names.length?0:1)
  const review=items.filter(g=>{
-  const last=g.info.checked,window=reviewWindow(g.t,now)
+  const last=g.info.checked,window=reviewWindow(g.t,now,g.info.names.length>0)
   const recent=last?.length===16&&now-tv.kick(last)<(g.time-now<=6*hour?2:12)*hour&&
    (!window||tv.kick(last)>=g.time-window*hour)
   return !recent&&(window||g.info.names.length||g.info.type!=='official')

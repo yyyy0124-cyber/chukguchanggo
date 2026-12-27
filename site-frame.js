@@ -495,7 +495,7 @@ window.ccReturn66=(()=>{
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=162'
+        script70.src='/finder70.js?v=166'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
@@ -516,7 +516,7 @@ window.ccReturn66=(()=>{
         // A quick Enter should use the finished ranking, not a provisional profile.
         if(submitted&&submitted===input.value&&active===input&&!partial70){
           submitted=''
-          out.querySelector('.discovery-result a')?.click()
+          out.querySelector('.discovery-result a:not([data-suggested])')?.click()
         }
         submitted=''
         if(inside){
@@ -620,6 +620,12 @@ window.ccReturn66=(()=>{
         b.onclick=()=>render(id)
         filters.append(b)
       }
+      if(found.every(item=>item.recommendation)){
+        const msg=make('p',/영상|쇼츠|하이라이트|롱폼/.test(term)?
+          '일치하는 영상이 없어 관련 경기를 모았어요.':'일치하는 결과가 없어 관련 경기를 모았어요.')
+        msg.setAttribute('role','status')
+        out.append(msg)
+      }
       out.append(filters,list)
       if(filters.childElementCount>=6)filters.classList.add('wide62')
       function render(id,limit=8){
@@ -651,6 +657,7 @@ window.ccReturn66=(()=>{
       function result(item,i){
         const row=make('div','','discovery-result'),a=make('a'),copy=make('span','','finder-text30')
         a.href=item.url
+        if(item.recommendation)a.setAttribute('data-suggested','')
         if(item.kind==='story'){a.target='_blank';a.rel='noopener noreferrer'}
         const kind={video:'영상',record:'기록',player:'선수',club:'구단',match:'경기',story:'기사',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
         const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
@@ -736,7 +743,11 @@ window.ccReturn66=(()=>{
       const links=[...out.querySelectorAll('a,.frequent105 button,.finder-recent30 button:first-child')],i=links.indexOf(e.target)
       if(e.key==='Escape'){e.preventDefault();input.focus();closed=true;open(false);return}
       if(!links.length||e.target.closest('.filters62,.more62'))return
-      if(e.key==='Enter'&&e.target===input&&input.value.trim()&&!links[0].matches('.retry62')){e.preventDefault();links[0].click()}
+      if(e.key==='Enter'&&e.target===input&&input.value.trim()&&!links[0].matches('.retry62')){
+        e.preventDefault()
+        if(links[0].hasAttribute('data-suggested'))links[0].focus()
+        else links[0].click()
+      }
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault()
         const next=i+(e.key==='ArrowDown'?1:-1)
@@ -1209,7 +1220,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   seasonLink.className='season106'
   seasonLink.href='/players/season/?player='+encodeURIComponent(key)
   seasonLink.textContent='시즌 전체 경기와 월별 기록 ›'
-  archive.before(seasonLink)
+  if(!document.querySelector('a[href="'+seasonLink.getAttribute('href')+'"]'))archive.before(seasonLink)
   const clips=document.querySelector('[data-video-player]')||document.createElement('div')
   clips.dataset.videoPlayer=key
   analysis.before(clips)
@@ -1430,7 +1441,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   try{
    if(window.ccKickoff||document.querySelector('script[src^="/pulse/remind.js"]'))return
    if(!Object.values(JSON.parse(localStorage.getItem('cc.matchAlerts.v1')||'{}')).some(x=>x?.kick))return
-   const s=document.createElement('script');s.src='/pulse/remind.js?v=152';document.head.append(s)
+   const s=document.createElement('script');s.src='/pulse/remind.js?v=163';document.head.append(s)
   }catch{}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot)
@@ -1463,15 +1474,16 @@ window.ccExtraPlayers40=async(raw=false)=>{
    document.querySelector('main article').after(box)
   }
   const params=new URLSearchParams(location.search)
-  const match=path.match(/^\/records\/matches\/(\d+)\/$/)?.[1]||
-   (path==='/match/'&&(params.get('game')||params.get('day')||params.get('fixture')))
-  if(/^\d+$/.test(match)){
-   const box=document.createElement('div')
-   box.dataset.videoMatch=match
-   document.querySelector('main')?.after(box)
-  }
   function watch(){
    let slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club],[data-video-match]')
+   const match=path.match(/^\/records\/matches\/(\d+)\/$/)?.[1]||
+    (path==='/match/'&&(document.querySelector('#detail33 .hero33')?.dataset.matchId||
+     params.get('game')||params.get('day')||params.get('fixture')))
+   if(!slot&&/^\d+$/.test(match)){
+    slot=document.createElement('div')
+    slot.dataset.videoMatch=match
+    document.querySelector('main')?.after(slot)
+   }
    const team=document.querySelector('main[data-team]')
    if(!slot&&team?.dataset.team){
     slot=document.createElement('div')
@@ -1496,7 +1508,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    if(!slot||slot.dataset.checked)return
    slot.dataset.checked='1'
-   const run=()=>core().then(()=>import('/insights/videos103.js?v=162')).catch(()=>{})
+   const run=()=>core().then(()=>import('/insights/videos103.js?v=165')).catch(()=>{})
    if(!window.IntersectionObserver){run();return}
    const observer=new IntersectionObserver(entries=>{
     if(entries.some(x=>x.isIntersecting)){observer.disconnect();run()}
@@ -1504,6 +1516,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    observer.observe(slot)
   }
   document.addEventListener('cc-video-slot',watch)
+  if(path==='/match/')document.addEventListener('cc-match-hero',watch)
   watch()
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach)

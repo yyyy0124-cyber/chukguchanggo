@@ -10,6 +10,7 @@ from korean126 import TEAMS
 from matchday import read, TARGET
 from player_results import save, PRIMARY, ATLAS
 from update_leagues import KST, MAP, compact, retired_fixture, retired_cup
+from overseas166 import SLUGS as OVERSEAS_CLUBS
 
 COVERAGE = Path('players/coverage.json')
 IDS = Path('_editorial/korean_ids.json')
@@ -26,7 +27,7 @@ OPPONENTS = {
     '7844':'비토리아 기마랑이스','1389162':'노팅엄 포리스트 U21','1796112':'번리 U21',
     '8296':'로트바이스 에센','9912':'아르미니아 빌레펠트','8284':'던디 FC','9938':'던디 유나이티드',
     '8467':'세인트 존스턴','8649':'로스 카운티','9780':'알베르카','10251':'히버니언',
-    '9927':'마더웰','9800':'세인트 미렌','9777':'세르베트','8593':'아약스'
+    '9927':'마더웰','9800':'세인트 미렌','9777':'세르베트','8593':'아약스','7842':'에스토릴'
 }
 
 
@@ -38,7 +39,8 @@ def verified(meta, now):
         if not key.isdigit() or key in blocked or len(game) < 8 or game[5]:
             continue
         t, home, away, code, url, _, names, label = game[:8]
-        if (not re.fullmatch(r'x[1-9]\d*', code) or retired_cup(code) or retired_cup(label)
+        if (not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d', t or '')
+            or not re.fullmatch(r'x[1-9]\d*', code) or retired_cup(code) or retired_cup(label)
             or not re.fullmatch(r'/matches/[A-Za-z0-9/-]+#'+key, url or '')
             or not home.isdigit() or not away.isdigit() or home == away or len(names) != 2
             or not all(isinstance(n,str) and n.strip() for n in [*names,label])):
@@ -131,7 +133,7 @@ def project(people, profiles, ids, feed, names, now):
                 ids[slug] = [pid,p['club'],tid]
             else:
                 p['team'] = int(tid)
-                profile.update(club=raw['name'], clubKo=p['club'], slug=MAP.get(tid))
+                profile.update(club=raw['name'], clubKo=p['club'], slug=MAP.get(tid) or OVERSEAS_CLUBS.get(tid))
                 profile['profile'].update(team=int(tid), no=None)
         p['registration'] = state
         p['fixtures'] = schedule(p,state,rows,blocked,names,now,feed)

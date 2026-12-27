@@ -30,19 +30,28 @@
     return a
   }
   // The player panel and match filters share the same roster.
-  document.addEventListener('cc-home-players',async({detail})=>{
+  let revision163=0,lastRoster163=''
+  async function roster163(detail){
+    const revision=++revision163
     if(!Array.isArray(detail))return
     const ps=detail.filter(p=>p?.name&&/^[a-z0-9-]+$/.test(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
     if(!ps.length)return
-    const pool=await window.ccExtraPlayers40?.().catch(()=>[])||[]
+    const extras=await window.ccExtraPlayers40?.().catch(()=>[])||[]
+    const pool=await window.ccLeague163?.load(extras)||extras
+    if(revision!==revision163)return
     for(const p of pool){
       if(!Array.isArray(p.stats)||ps.some(x=>x.id===p.id))continue
       const [apps,goals,assists]=p.stats
       ps.push({...p,apps,goals,assists})
     }
     ps.sort((a,b)=>a.name.localeCompare(b.name,'ko'))
+    const signature=JSON.stringify(ps.map(p=>[p.id,p.name,p.club,p.latest,p.form?.games?.[0],p.goals,p.assists]))
+    if(lastRoster163===signature)return
+    lastRoster163=signature
     document.dispatchEvent(new CustomEvent('cc-roster42',{detail:ps}))
-  })
+  }
+  document.addEventListener('cc-home-players',e=>roster163(e.detail))
+  document.addEventListener('cc-home-roster-check',e=>roster163(e.detail))
   const key=(label,pressed,action)=>{
     const b=el('button',label)
     b.type='button'

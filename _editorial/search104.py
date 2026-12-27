@@ -152,6 +152,7 @@ def build(current,archive,careers):
     roster.update({p['id']:p for p in read('players/atlas/pool.json')['players'] if p.get('kr')})
     answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
     history_players=read('records/archive135.json')['players']
+    scoped=read('records/season135.json')['players']
     answers['months']={p['id']:list(month_totals(p['games'])) for p in history_players}
     answers['appearances']={p['id']:list(appearance_rows(p['games'])) for p in history_players}
     answers['appearanceSeasons']={p['id']:{g['id']:season_label(g['season']) for g in p['games']} for p in history_players}
@@ -191,7 +192,16 @@ def build(current,archive,careers):
         if team:playerclubs[team].append(key)
         rows=careers[key]['rows']
         if key in reports:
-            answers['profiles'][key]=search_profile(reports[key],careers[key],roster.get(key))
+            profile=search_profile(reports[key],careers[key],roster.get(key))
+            data=scoped.get(key,{}).get('scope163')
+            if data:
+                year=season_label(data['period'].split('@')[1])
+                league,cup=data['league'],data['cup']
+                profile['season']=[year,*data['all']['numbers'],data['day']]
+                profile['currentClub']=p['club']
+                profile['league']=[year,league['name'],*league['numbers'],league.get('minutes'),league.get('starts'),league.get('day',data['day'])]
+                profile['cup']=[year,*cup['numbers'],cup.get('minutes'),cup.get('starts')]
+            answers['profiles'][key]=profile
         routes[key]=[name,p['club'],[[year,CLUBS.get(c,c),n,g] for year,c,n,g,*_ in rows]]
         title=name+' 경기별 출전 기록'
         body=head(p['club'],title,'시즌과 상대 팀을 고르면 출전 시간과 평점을 볼 수 있습니다.')
@@ -285,6 +295,23 @@ def build(current,archive,careers):
             else:future[key].append((t,mid,names[a]+' vs '+names[b]))
         for s in (a,b):
             if s:dates[s].append((t,mid,key,label,feed['leagues'].get(code,code),points))
+    # Club results also cover fixtures without Korean appearances or a match report.
+    from overseas166 import SLUGS, OUT as overseas_path
+    club_links={}
+    for s,d in (read(overseas_path) if overseas_path.is_file() else {}).items():
+        if s not in names or SLUGS.get(d['id'])!=s:continue
+        seen={g[1] for g in dates[s]}
+        for g in d['recent']+d['upcoming']:
+            mid=g['id']
+            if mid in seen or not mid.isdigit() or g['state'] not in ('final',''):continue
+            played=g['state']=='final'
+            if not played and (mid in feed['events'] or g['t']<=now):continue
+            score=g['score'] or []
+            pair_names=[names[s],g['name']]
+            if g['away']:pair_names.reverse();score=score[::-1]
+            dates[s].append((g['t'],mid,'',' vs '.join(pair_names),g['competition'],score))
+            club_links[mid]='/match/?day='+mid if g.get('history') else 'https://www.fotmob.com/match/'+mid
+            seen.add(mid)
     for s,games in dates.items():
         games.sort()
         for t,mid,k,*_ in games:
@@ -306,6 +333,7 @@ def build(current,archive,careers):
                             if k not in answers['meetings'] and past.get(k) and max(past[k])==t[:10]}
     def fixture(mid):
         if mid in archive:return '/records/matches/'+mid+'/'
+        if mid in club_links:return club_links[mid]
         if not mid.isdigit() or (mid in feed['events'] and feed['events'][mid][3] not in calendar):return h(feed['events'][mid][6])
         return '/match/?fixture='+mid
     # Follow a prior report or match record to the return fixture. Use the

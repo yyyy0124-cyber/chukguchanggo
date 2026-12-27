@@ -57,7 +57,8 @@ with sync_playwright() as pw:
     p.evaluate("Object.assign(sample162,{t:'2030-04-04T14:00',state:'pre',score:[]})")
     tick('12:30',False)
     q('#kr121[data-phase=soon]').wait_for()
-    assert '오현규' not in names()
+    # A later fixture must not suppress the player's most recent appearance.
+    assert names()[0]=='오현규'
     p.evaluate("ccDay.snapshot=()=>new Map()")
     tick('17:59',True)
     p.evaluate("""()=>{
@@ -69,6 +70,14 @@ with sync_playwright() as pw:
     tick('18:00',False)
     assert q('#kr121 h2').inner_text()=='오늘 밤 해외파'
     assert q('#kr121 .krFirst strong').all_inner_texts()[:2]==['오현규','김민재']
+    assert names()[0]=='오현규'
+    assert '김민재' not in names()
+    p.evaluate("""()=>{
+      const old=document.querySelector('.krCard[data-kr-player="kim-min-jae"]')
+      old.dataset.resultDay='2030-04-03'
+      document.dispatchEvent(new Event('cc-home-strip'))
+    }""")
+    assert '김민재' in names()
     assert not errors,errors
     b.close()
     print('KST morning, noon, evening and imminent fixtures passed on 5 screen widths.')

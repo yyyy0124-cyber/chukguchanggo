@@ -25,6 +25,95 @@
         "minute": 30,
         "source": "https://www.tff.org/Default.aspx?macId=376883&pageId=528"
       }
-    ]
+    ],
+    "lineup": {
+      "localKickoff": "2026-12-23T19:00:00+03:00",
+      "checked": "2026-12-27T14:25+09:00",
+      "url": "https://www.tff.org/Default.aspx?macId=376883&pageId=528",
+      "sides": [
+        [
+          "4-5-1",
+          [
+            ["23", "Mert Bayram"],
+            ["55", "Baran Gezek"],
+            ["20", "Fatih Aksoy"],
+            ["3", "Nuno Lima"],
+            ["11", "Ruan"],
+            ["12", "Meschack Elia"],
+            ["8", "Enes Keskin"],
+            ["42", "Gaïus Makouta"],
+            ["32", "Arouna Soro"],
+            ["17", "Arda Usluoğlu"],
+            ["19", "Iván Cédric"]
+          ]
+        ],
+        [
+          "4-3-3",
+          [
+            ["1", "Türker Dirdiroglu"],
+            ["94", "Süleyman Yılmaz"],
+            ["23", "Yusuf Örnek"],
+            ["28", "Hamza Özdemir"],
+            ["3", "Emir Tintiş"],
+            ["8", "Ömer Faruk Çalışkan"],
+            ["34", "Naim Doenmez"],
+            ["5", "İshak Çakmak"],
+            ["22", "Zahit Çınar"],
+            ["9", "Enes Karakuş"],
+            ["99", "Yasir Kuduban"]
+          ]
+        ]
+      ]
+    }
+  },
+  "6844223": {
+    "kickoff": "2026-12-25T02:30",
+    "home": "10188",
+    "away": "7966",
+    "competition": "x151",
+    "score": [
+      5,
+      0
+    ],
+    "players": {},
+    "lineup": {
+      "localKickoff": "2026-12-24T20:30:00+03:00",
+      "checked": "2026-12-27T14:25+09:00",
+      "url": "https://www.tff.org/Default.aspx?macID=376890&pageID=29",
+      "sides": [
+        [
+          "4-3-3",
+          [
+            ["80", "Doğan Alemdar"],
+            ["22", "Taylan Bulut"],
+            ["50", "Ümit Akdağ"],
+            ["35", "Tiago Djaló"],
+            ["33", "Rıdvan Yılmaz"],
+            ["8", "Kartal Yılmaz"],
+            ["4", "Wilfred Ndidi"],
+            ["21", "Fabio Miretti"],
+            ["17", "Ernest Poku"],
+            ["9", "Hyeon-Gyu Oh"],
+            ["29", "İlhan Fakılı"]
+          ]
+        ],
+        [
+          "4-3-3",
+          [
+            ["54", "Kaan Çinkaya"],
+            ["22", "Murat Şenel"],
+            ["88", "Emre Sarıkaya"],
+            ["26", "Arda Okumus"],
+            ["3", "Ahmet Kara"],
+            ["80", "Fırat Sarı"],
+            ["8", "Tayfun Tatlı"],
+            ["35", "Emre Tangeldi"],
+            ["17", "İsmail Kulet"],
+            ["97", "Sarper Çaglar"],
+            ["20", "Kerem Baykuş"]
+          ]
+        ]
+      ]
+    }
   }
 }

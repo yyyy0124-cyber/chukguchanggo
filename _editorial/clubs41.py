@@ -83,6 +83,11 @@ if __name__=='__main__':
     import club_calendar
     club_calendar.run()
     try:
+        import overseas166
+        overseas166.refresh()
+    except Exception as exc:
+        print('::warning::Overseas club snapshots retained',str(exc)[:100])
+    try:
         import players75
         players75.run()
     except Exception as exc:

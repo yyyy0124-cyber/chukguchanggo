@@ -52,3 +52,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
 @media(max-width:480px){
  .broadcast-panel .broadcast-row .broadcast-go[data-target=fixture]{flex-basis:100%;justify-content:center}
 }
+.broadcast-panel details.schedule165{width:100%;text-align:left}
+.broadcast-panel .schedule165 summary{cursor:pointer;font-weight:700;line-height:44px;font-size:14px}
+.broadcast-panel .schedule165 summary:focus-visible{outline:2px solid currentColor}
+.broadcast-panel .schedule165 small{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.6}

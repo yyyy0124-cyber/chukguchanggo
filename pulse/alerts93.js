@@ -13,6 +13,32 @@
  function validGame(v){
   return v&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v.t)&&Number.isFinite(clock(v.t))&&Array.isArray(v.names)&&v.names.length===2&&v.names.every(s=>typeof s==='string'&&s.length>0&&s.length<=90)
  }
+ // Only the saved ID or a published replacement may move an existing alert.
+ function booking(calendar,id,statuses){
+  const row=calendar?.events?.[id]||calendar?.events?.[calendar?.aliases?.[id]]
+  if(!row)return statuses?.[id]?{paused:true}:null
+  if(row[4]||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(row[0])||!Number.isFinite(clock(row[0])))return {paused:true}
+  if(!calendar.saved)return {t:row[0],url:row[6]}
+  return null
+ }
+ function reschedule(g,id,r,calendar,statuses){
+  const slot=booking(calendar,id,statuses)
+  if(slot?.paused||g.suspended&&!slot){
+   g.suspended=true
+   // Reserve the old kickoff while paused. Restore only an unsent reminder.
+   if(!g.seen?.includes('start')){g.heldStart=true;g.seen=[...(g.seen||[]),'start']}
+   return false
+  }
+  if(g.heldStart){g.seen=g.seen.filter(k=>k!=='start');delete g.heldStart}
+  delete g.suspended
+  const t=slot?.t||(validGame(r)?r.t:g.t)
+  if(t!==g.t){
+   g.t=t;g.seen=[];delete g.goals96;delete g.sample145
+   if(/^\/(?:live|match)\/\?/.test(slot?.url||''))g.url=slot.url
+   else if(g.url?.startsWith('/live/?date='))g.url='/live/?date='+t.slice(0,10)
+  }
+  return true
+ }
  const eventName=value=>{
   const name=typeof value==='string'?value.trim():''
   return /^(?:<|&lt;)?\s*(?:TBD|TBA|unknown(?: player)?|N\/?A|null|undefined|트브드|미정|[?–—-]+)\s*(?:>|&gt;)?$/i.test(name)?'':name
@@ -68,7 +94,7 @@
   g.goals96=goals
  }
  function step(g,r,p,now,init=false){
-  if(!validGame(g)||!validate(p,true))return []
+  if(!validGame(g)||g.suspended||!validate(p,true))return []
   const result=[],seen=new Set(g.seen||[]),time=clock(g.t)
   if(r&&r.t!==g.t)return []
   const add=(key,kind,message,eligible=true)=>{
@@ -107,13 +133,15 @@
   o.players=ids
   o.playerSince=now
  }
- function playerAlerts(o,records,now,deliver=()=>true,calendar,tv){
+ function playerAlerts(o,records,now,deliver=()=>true,calendar,tv,statuses){
   if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs,true))return []
   if(now-o.playerSince>=30*86400000){selectPlayers(o,[],now);return []}
   const games=o.playerGames||={},changes=[]
   for(const [id,g] of Object.entries(games))if(now-clock(g.t)>86400000)delete games[id]
   for(const [id,r] of records){
    if(!/^\d{1,16}$/.test(id)||!validGame(r)||!Array.isArray(r.kr)||!['pre','in','post'].includes(r.state))continue
+   const slot=booking(calendar,id,statuses)
+   if(slot&&(slot.paused||slot.t!==r.t))continue
    const kr=r.kr.filter(x=>{
     const player=String(x[4]).replace(/^atlas\//,'')
     if(!o.players.includes(player))return false
@@ -186,7 +214,7 @@
    const official=info.type==='official'||info.unlisted||info.withdrawn
    if(official&&(!tv.stamp(info.checked)||!tv.evidence('official',info.id,info.source,info.checked)))continue
    if(!previous){
-    history[id]={t,pair:row[5],value:tv.observed(info),checked:info.checked||info.review?.checked||''}
+    history[id]=tv.baseline(t,row[5],info)
    }else if(!init&&official){
     active[id]=previous
     verified.set(id,info)
@@ -198,5 +226,5 @@
   Object.assign(history,active)
   return quiet(o.prefs,now)?[]:changes.filter(({id,info})=>!(info.ids||[id]).some(k=>watched?.[k]))
  }
- return {clock,kinds,validate,validGame,step,quiet,validPlayers,selectPlayers,playerAlerts,broadcastAlerts}
+ return {clock,kinds,validate,validGame,reschedule,step,quiet,validPlayers,selectPlayers,playerAlerts,broadcastAlerts}
 })

@@ -148,7 +148,15 @@
    selected=player
    record=player.form?.games?.find(g=>g.date===when)||(player.latest?.date===when?player.latest:player.fixtures?.find(g=>g.kickoff.slice(0,10)===when))
    key=null
-   const item=await window.ccDay?.byPlayer(atlas?'atlas/'+player.id:player.id,when)
+   const slug=atlas?'atlas/'+player.id:player.id
+   let item=await window.ccDay?.byPlayer(slug,when)
+   // Before a squad is published, match both registered sides to the player's fixture.
+   if(!item&&record?.key&&record.kickoff&&!record.score){
+    const mid=String(record.key),r=window.ccDay?.calendar97?.(mid)
+    const side=['홈','원정'].indexOf(record.venue)
+    if(r&&side>=0&&r.t===record.kickoff.slice(0,16)&&r.a===String(record.homeId)&&r.b===String(record.awayId)&&
+       r.kr.some(p=>p[0]===side&&p[4]===slug)&&r.kr.some(p=>p[0]===1-side&&p[4]!==slug))item=[mid,r]
+   }
    if(item){
     if(games[item[0]])key=item[0]
     else return watchExtra(...item)

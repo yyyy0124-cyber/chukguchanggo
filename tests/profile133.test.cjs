@@ -4,7 +4,9 @@ const {readFileSync}=require('node:fs')
 const {join}=require('node:path')
 const {paths,update}=require('../_editorial/profile133.cjs')
 const core=require('../players/overseas.json').players
-const atlas=require('../players/atlas/pool.json').players.filter(p=>p.kr)
+const {regular}=require('../players/league163.js')
+const records=require('../records/season135.json').players
+const atlas=require('../players/atlas/pool.json').players.filter(p=>p.kr).map(p=>regular(p,records))
 const roster=[...core,...atlas.map(p=>({id:p.id,goals:p.stats[1],assists:p.stats[2]}))]
 const files=paths(core,atlas)
 const html=p=>readFileSync(join(__dirname,'..',files.get(p.id)),'utf8').replaceAll('\r\n','\n')
@@ -15,6 +17,7 @@ test('Each published overseas profile carries the same league figures, match dat
   const page=html(p),fresh=update(page,p,roster)
   assert.equal(fresh===page,true,'Outdated profile '+p.id+'; run node _editorial/profile133.cjs')
   assert.ok(page.includes('data-checked="'+p.checked+'"'))
+  assert.equal(page.split('/players/season/?player='+p.id+'"').length,2)
   const last=p.form?.games?.[0]?.date||''
   assert.ok(page.includes('data-latest="'+last+'"'))
   if(p.kr){
@@ -27,6 +30,18 @@ test('Each published overseas profile carries the same league figures, match dat
    if(last)assert.ok(page.includes('data-row="'+last+'"'))
   }
  }
+})
+test('MLS playoff totals cannot replace a missing or mismatched regular season',()=>{
+ const player={id:'7',kr:true,profile:{team:42,starts:20},season:'2026',league:'Major League Soccer',checked:'2026-12-27',stats:[29,4,2,1381]}
+ const line={numbers:[25,3,2],minutes:1239,starts:null,source:'games',name:'MLS'}
+ const get=opts=>regular(player,{7:{scope163:{period:'42@2026',day:player.checked,league:line,...opts}}})
+ assert.deepEqual(get().stats,[25,3,2,1239])
+ assert.equal(get().profile.starts,null)
+ for(const bad of [{period:'43@2026'},{period:'42@2025'},{day:'2026-12-26'},{league:null}]){
+  assert.deepEqual(get(bad).stats,[null,null,null,null])
+ }
+ const other={...player,kr:false}
+ assert.equal(regular(other,{}),other)
 })
 test('Rendering is idempotent and leaves titles, footer and surrounding markup intact',()=>{
  const player=core.find(p=>p.id==='hwang-hee-chan')

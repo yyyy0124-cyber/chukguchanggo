@@ -283,8 +283,16 @@
    appendGames(past,games.slice(0,split))
    list.append(past)
   }else appendGames(list,games)
+  // A late TV listing can arrive while someone is using a card by keyboard.
+  const active=document.activeElement,cardId=active?.closest('.tv-game')?.id
+  const label=active?.getAttribute('aria-label')
   out.replaceChildren(list)
   paintResults()
+  if(cardId){
+   const row=document.getElementById(cardId)
+   const same=row&&label&&[...row.querySelectorAll('[aria-label]')].find(el=>el.getAttribute('aria-label')===label)
+   if(row)(same||row.querySelector('.tv-teams'))?.focus({preventScroll:true})
+  }
  }
  async function refresh(){
   if(busy)return
@@ -310,10 +318,13 @@
    get('warn').replaceChildren(el('p','',guide?'새로고침에 실패해 이전 일정을 표시해요.':'연결 상태를 확인해 주세요.'),action('다시 확인',refresh),link('/live/','실시간 경기 →','tv-go'))
   }finally{busy=false}
  }
+ function due(){
+  return Date.now()-last>=api.refreshDelay(data)-5000
+ }
  function update(){
   if(document.hidden)return
   if(guide)render()
-  if(Date.now()-last>300000)refresh()
+  if(due())refresh()
  }
  for(const event of ['cc-day','cc-live-tick','cc-fixtures67'])document.addEventListener(event,paintResults)
  document.addEventListener('cc-match-picks',()=>{
@@ -330,7 +341,7 @@
  // A focused filter must not leave the previous night on screen at 06:00.
  setInterval(()=>{
   const start=api.period(view,Date.now(),picker.value)[0]
-  if(!root.contains(document.activeElement)||Date.now()-last>300000||get('when').dataset.start!==String(start))update()
+  if(!root.contains(document.activeElement)||due()||get('when').dataset.start!==String(start))update()
  },60000)
  restore();refresh()
 })()

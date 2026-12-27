@@ -97,6 +97,37 @@ class RegistrationTests(TestCase):
 
 
 class PersonalCalendarTests(TestCase):
+    def test_unknown_clock_never_enters_timed_player_schedule(self):
+        key='50'
+        entry={'id':50,'home':{'id':11,'name':'A'},'away':{'id':22,'name':'B'},
+               'status':{'utcTime':'2027-01-17'},'tournament':{'leagueId':132,'name':'FA Cup'},
+               'pageUrl':'/matches/team-a-vs-team-b/abc#50'}
+        def source(url,token):
+            tid=token[4:]
+            doc={'details':{'id':tid},'fixtures':{'allFixtures':{'fixtures':[entry]}}}
+            return {'fallback':{'team-'+tid:doc}}
+        players={'1':['선수1','11'],'2':['선수2','22']}
+        states,dates={},{}
+        rows,blocked,failed=tracking97.scan(NOW,players,source,states,dates)
+        self.assertEqual((rows,blocked,failed),({}, {key},set()))
+        self.assertEqual(states,{key:'tbd'})
+        self.assertEqual(dates,{key:['2027-01-17','11','22','132',['A','B'],'FA Cup']})
+        self.assertFalse(verified({'extra':{key:game(key,'2027-01-17')}},NOW))
+        meta=dict(statuses159=states,provisional165=dates)
+        saved,kept={},{}
+        tracking97.retain_unconfirmed(meta,NOW,{}, {},saved,kept)
+        self.assertEqual((saved,kept),(states,dates))
+        entry['status']={'utcTime':'2027-01-17T15:30:00Z','matchTimeTbd':True}
+        state,dates={},{}
+        tracking97.scan(NOW,players,source,state,dates)
+        self.assertEqual(dates[key][0],'2027-01-18')
+        del entry['status']['matchTimeTbd']
+        state,dates={},{}
+        rows,blocked,failed=tracking97.scan(NOW,players,source,state,dates)
+        tracking97.retain_unconfirmed(meta,NOW,{},rows,state,dates)
+        self.assertEqual((blocked,state,dates),(set(),{},{}))
+        self.assertEqual(rows[key][0],'2027-01-18T00:30')
+
     def test_conflicting_player_feed_is_rejected_before_publishing(self):
         p=profile()
         p['registration']=dict(status='active',clubId='11')

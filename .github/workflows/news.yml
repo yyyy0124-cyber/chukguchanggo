@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, preflight/site]
-    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish_news.sh', '_editorial/youtube78.py', '_editorial/video140.cjs', 'insights/videos103.js', 'tests/video140.test.cjs', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json', 'players/coverage.json', 'players/atlas/pool.json', 'pulse/state.js', 'pulse/cups.json']
+    paths: ['.github/workflows/news.yml', '_editorial/news_wire.py', '_editorial/news_wire_test.py', '_editorial/publish166.sh', '_editorial/outputs166.py', '_editorial/guard104.py', '_editorial/blog94.py', '_editorial/publish_news.sh', '_editorial/youtube78.py', '_editorial/video140.cjs', 'insights/videos103.js', 'tests/video140.test.cjs', '_editorial/news_recovery.json', 'news-filters.js', 'news/feed34.json', 'watch/listings.json', 'transfer/records.json', 'players/overseas.json', 'players/coverage.json', 'players/atlas/pool.json', 'pulse/state.js', 'pulse/cups.json']
 permissions:
   contents: write
 jobs:
@@ -30,6 +30,7 @@ jobs:
             players
             insights
             records
+            pulse/history
             teams/data41/season47
             tests
           persist-credentials: ${{ github.ref == 'refs/heads/main' }}
@@ -47,7 +48,7 @@ jobs:
                 "${{ github.event.head_commit.message == 'Request football news recovery' }}" == true ]]; then
             bash _editorial/publish_news.sh --watchdog
           elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" == "$(git rev-parse HEAD^)" ]] &&
-             git diff --quiet HEAD^ HEAD -- .github/workflows/news.yml _editorial/news_wire*.py _editorial/publish_news.sh _editorial/youtube78.py _editorial/video140.cjs insights/videos103.js news-filters.js; then
+             git diff --quiet HEAD^ HEAD -- .github/workflows/news.yml _editorial/news_wire*.py _editorial/publish_news.sh _editorial/publish166.sh _editorial/outputs166.py _editorial/guard104.py _editorial/blog94.py _editorial/youtube78.py _editorial/video140.cjs insights/videos103.js news-filters.js; then
             bash _editorial/publish_news.sh --if-due
           else
             bash _editorial/publish_news.sh

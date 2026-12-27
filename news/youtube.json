@@ -407,6 +407,24 @@
       "title": [
         "eom-ji-sung",
         "kim-min-su"
+      ],
+      "games": [
+        {
+          "id": "5837029",
+          "time": "2026-12-27T00:00",
+          "via": "review",
+          "route": "archive"
+        },
+        {
+          "id": "5794016",
+          "time": "2026-12-27T02:45",
+          "via": "review",
+          "route": "archive"
+        }
+      ],
+      "clubs": [
+        "swansea-city",
+        "rangers"
       ]
     },
     "PPkFE_Fa4WI": {},

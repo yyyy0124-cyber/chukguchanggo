@@ -53,7 +53,15 @@
    b.disabled=false
   }
   root.querySelector('a').onclick=e=>{
-   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match//KO','BEGIN:VEVENT','UID:'+key+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(t),'DTEND:'+stamp(t+7200000),'SUMMARY:'+title,'URL:https://chukguchanggo.com/match/?game='+key,...['-PT'+(select?.value||60)+'M','PT0M'].flatMap((v,i)=>['BEGIN:VALARM','TRIGGER:'+v,'ACTION:DISPLAY','DESCRIPTION:'+(i?'경기 시작':'경기 시작 전 알림'),'END:VALARM']),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+   const book=window.ccMatchPicks?.schedule,id=book?.aliases?.[key]||key,row=book?.events?.[id]
+   const when=row?Date.parse(row[0]+':00+09:00'):t
+   if(row?.[4]||!Number.isFinite(when)||when<=Date.now()){
+    e.preventDefault();msg.textContent='경기 일정을 다시 확인해 주세요.';return
+   }
+   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Match//KO','BEGIN:VEVENT',
+    'UID:match-'+id+'@chukguchanggo.com','DTSTAMP:'+stamp(Date.now()),'SEQUENCE:'+(Number.isInteger(row?.[7])?row[7]:0),
+    'STATUS:CONFIRMED','DTSTART:'+stamp(when),'DTEND:'+stamp(when+7200000),'SUMMARY:'+title,
+    'URL:https://chukguchanggo.com/match/?game='+key,...['-PT'+(select?.value||60)+'M','PT0M'].flatMap((v,i)=>['BEGIN:VALARM','TRIGGER:'+v,'ACTION:DISPLAY','DESCRIPTION:'+(i?'경기 시작':'경기 시작 전 알림'),'END:VALARM']),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
    const url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}))
    e.currentTarget.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000)
   }

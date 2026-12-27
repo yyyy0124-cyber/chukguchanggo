@@ -106,24 +106,31 @@
   get('blind139').hidden=!hidden()
   if(hidden())return
   const extras={}
-  let partial=false,cached=data.saved
+  let overseas,cached=data.saved
+  const failed=new Set()
   const missing=new Set(pair.filter(c=>!c.code).map(c=>c.id))
   if(missing.size){
    info.textContent='경기 기록을 불러오고 있어요.'
-   const people=Object.entries(data.meta.squads||{}).filter(([id,club])=>missing.has(club)&&/^[a-z0-9-]+$/.test(id))
-   await Promise.all(people.map(async([id,club])=>{
+   const people=Object.entries(data.meta.squads||{}).filter(([,club])=>missing.has(club))
+   const league=pair.some(c=>c.extended)?read('/teams/data41/overseas166.json'):null
+   const records=people.map(async([player,club])=>{
+    const id=api.recordKey(player)
+    if(!id)return
     const file=await read('/records/players/'+id+'/games135.json')
-    if(file?.json?.id!==id||!Array.isArray(file.json.games)){partial=true;return}
+    if(file?.json?.id!==id||!Array.isArray(file.json.games)){failed.add(club);return}
     if(file.saved)cached=true
     ;(extras[club]??=[]).push(...file.json.games)
-   }))
+   })
+   const [file]=await Promise.all([league,...records])
+   if(file?.saved)cached=true
+   overseas=file?.json
   }
   if(run!==version||hidden())return
-  const model=api.compare(api.matches({...data,extras},pair),mode)
+  const model=api.compare(api.matches({...data,extras,overseas},pair),mode)
   current=model
   info.textContent=''
   if(cached)warn('저장된 기록을 표시하고 있어요.')
-  else if(partial||pair.some(c=>c.code&&!data.calendar[c.code]))warn('일부 구단의 기록을 불러오지 못했어요.')
+  else if(model.rows.some(c=>c.code?!data.calendar[c.code]:c.partial&&(failed.has(c.id)||c.extended&&!overseas?.[c.id])))warn('일부 구단의 기록을 불러오지 못했어요.')
   else if(!data.history||!data.duels)warn('과거 맞대결 일부를 불러오지 못했어요.')
   results.innerHTML=season(model)+'<div class="side139">'+duels(model)+recent(model)+'</div>'
   get('report139').textContent=model.rows.map(r=>r.name+' '+r.venue+' '+(r.stats.n?r.stats.w+'승 '+r.stats.d+'무 '+r.stats.l+'패':'기록 없음')).join(', ')

@@ -51,7 +51,12 @@
     function render(){
       for(const [i,b] of [...modes.children].entries())b.setAttribute('aria-pressed',String(i===mode))
       const season=mode===2
-      const featured=new Set(mode===0?Array.from(strip?.querySelectorAll('.krCard[data-kr-player]')||[],n=>n.dataset.krPlayer):[])
+      // A future fixture for the same player is not a duplicate result.
+      const featured=new Set()
+      if(mode===0)for(const n of strip?.querySelectorAll('.krCard[data-result-day]')||[]){
+        const {krPlayer,krPlayers,resultDay}=n.dataset
+        for(const id of (krPlayers||krPlayer||'').split(' '))featured.add(id+'@'+resultDay)
+      }
       const signature=mode+'|'+[...featured].sort().join(',')
       if(last===signature)return
       last=signature
@@ -63,7 +68,7 @@
         const value=season?points:rating
         const played=Number(g?.minutes??p.form?.games?.[0]?.minutes??g?.status?.match(/(\d+)분/)?.[1]??0)
         return {p,g,value,played}
-      }).filter(x=>mode===0?x.g?.date&&x.played>0&&!featured.has(String(x.p.id)):Number.isFinite(x.value)&&(season||x.g?.date))
+      }).filter(x=>mode===0?x.g?.date&&x.played>0&&!featured.has(x.p.id+'@'+x.g.date):Number.isFinite(x.value)&&(season||x.g?.date))
       rows.sort((a,b)=>(season?0:b.g.date.localeCompare(a.g.date))||
         (mode===0?b.played-a.played:0)||(b.value||0)-(a.value||0)||b.p.goals-a.p.goals)
       track.replaceChildren()

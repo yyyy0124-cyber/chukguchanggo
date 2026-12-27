@@ -11,6 +11,22 @@ const order=['첫 번째','두 번째','세 번째','네 번째']
 const ranking=[['minutes','출전 시간'],['starts','선발'],['goals','득점'],['assists','도움']]
 const presets=[['손흥민 · 이강인','son-heung-min','lee-kang-in'],['홀란 · 음바페','737066','701154'],['메시 · 호날두','30981','30893']]
 const archives=new Map()
+const picker=el('scope163')
+const labels={all:'공식전 전체',cup:'컵대회',league:'정규리그'}
+const snapshot=p=>p.archive163?.scope163
+function seasonLine(p,scope){
+ const data=snapshot(p)?.[scope]
+ if(!data)return p
+ const [apps,goals,assists]=data.numbers,{minutes,starts}=data
+ const subs=Number.isInteger(starts)&&Number.isInteger(apps)?apps-starts:null
+ return {...p,apps,goals,assists,starts,subs,minutes,checked:data.day||snapshot(p).day}
+}
+function seasonGames(p,games,scope){
+ const data=p.archive163
+ if(!data)return
+ return games.filter(g=>data.scope163.period===g.team+'@'+g.season&&data.dates[g.id]===g.date&&
+  data.classes163[g.id]&&(scope==='all'||scope===data.classes163[g.id]))
+}
 let players=[],side=[],view={},current,revision=0,pending=false,checked=0,revealed=false,metric=0,folded=false
 const visible=()=>revealed||!hidden()
 const byID=id=>players.find(p=>p.id===id)
@@ -104,6 +120,7 @@ function update(part){
  history.replaceState(history.state,'',href(side,view))
  refresh()
 }
+picker.onchange=()=>update({scope:picker.value})
 for(const b of el('period139').children)b.onclick=()=>update({count:Number(b.dataset.count)})
 for(const b of el('rate139').children)b.onclick=()=>update({rate:b.dataset.rate==='1'})
 function paint(){
@@ -111,6 +128,10 @@ function paint(){
  const q=new URLSearchParams(location.search)
  side=selection(players,q)
  view=parse(q)
+ if(view.scope&&(!side.every(snapshot)||view.count)){
+  delete view.scope
+  history.replaceState(history.state,'',href(side,view)+location.hash)
+ }
  if(location.hash==='#recent'&&!q.has('mode'))view.count=5
  if(slots.some((key,i)=>q.has(key)&&q.get(key)!==side[i]?.id))history.replaceState(history.state,'',href(side,view)+location.hash)
  for(const opt of position.options)if(opt.value)opt.disabled=players.filter(p=>p.pos===opt.value).length<2
@@ -148,16 +169,20 @@ async function refresh(){
  el('save139').disabled=el('share139').disabled=true
  el('stats').setAttribute('aria-busy','true')
  el('stats').append(make('p','기록을 불러오고 있어요.','hint'))
+ const scope=view.scope||'league'
+ picker.hidden=!!view.count||!side.every(snapshot)
+ picker.value=scope
  const records=await Promise.all(side.map(lookup))
  if(revision!==token||!visible())return
  const histories=side.map((p,i)=>historyFor(p,records[i]))
  const aligned=window.ccAverages161?.align(side,histories,view.count||5)
  const recent=side.map((p,i)=>tally(p,aligned?.games[i]||histories[i],view.count||5))
- const data=view.count?recent:side.map((p,i)=>tally(p,histories[i],0))
+ const lines=view.count?side:side.map(p=>seasonLine(p,scope))
+ const data=view.count?recent:lines.map((p,i)=>tally(p,histories[i],0,seasonGames(p,histories[i],scope)))
  const rows=mainRows(view.count,view.rate)
  const span=aligned?.n||view.count||5
- const heading=view.count?'최근 '+span+'경기':'시즌 정규리그'
- current={side,data,view,heading,rows,only:aligned?.only,span}
+ const heading=view.count?'최근 '+span+'경기':'시즌 '+labels[scope]
+ current={side:lines,data,view,heading,rows,only:aligned?.only,span}
  renderStats(current)
  window.ccAverages161?.renderCommon(el('stats'),side,data,view)
  renderPosition(data)
@@ -186,7 +211,7 @@ function renderStats({side,data,view,heading,rows,only,span}){
  const note=view.count?
   (span<view.count?'공통으로 확인되는 최근 '+span+'경기만 비교해요. ':'')+
   (only?'모두 직접 뛴 경기만 집계합니다. ':'소속팀 공식전 기준으로 컵대회도 포함합니다. ')+'평점은 풋몹이 제공한 경기만 반영해요.':
-  '리그마다 시즌과 경기 수가 다릅니다.'
+  (view.scope==='cup'?'국내 컵과 대륙 대회 기준입니다.':view.scope==='all'?'현 소속팀 공식전 기준입니다.':'리그마다 시즌과 경기 수가 다릅니다.')
  const rate=view.rate?'골·도움·공격P만 90분 기준으로 환산했어요. ':''
  const stamp=side.map(p=>p.name+' '+(p.checked||'—')).join(' · ')
  const container=el('stats')
@@ -229,10 +254,10 @@ function renderPosition(data){
  const defensive=side.some(p=>p.pos==='DF'||p.pos==='GK')
  host.innerHTML='<h2>포지션별 기록</h2><div class="roles139">'+cards+'</div><p class="hint">경기 수가 붙은 항목은 세부 기록이 있는 경기만 집계했어요.'+(defensive?' 팀 무실점과 실점은 90분 이상 뛴 경기 기준입니다.':'')+'</p>'
  // Rankings are only comparable within the same position and season view.
- if(view.count||view.rate||!positions[side[0].pos]||!side.every(p=>p.pos===side[0].pos))return
+ if(view.count||view.rate||view.scope&&view.scope!=='league'||!positions[side[0].pos]||!side.every(p=>p.pos===side[0].pos))return
  const season=p=>p.season?.replace('/20','/')
  if(!side.every(p=>season(p)===season(side[0])))return
- const pool=players.filter(p=>p.pos===side[0].pos&&season(p)===season(side[0]))
+ const pool=players.filter(p=>p.pos===side[0].pos&&season(p)===season(side[0])).map(p=>seasonLine(p,'league'))
  const rows=ranking.map(([k,text])=>{
   const scores=pool.map(p=>p[k]).filter(Number.isFinite)
   return '<tr><th scope="row">'+text+'</th>'+side.map(p=>'<td>'+(Number.isFinite(p[k])?1+scores.filter(n=>n>p[k]).length+'위':'—')+'</td>').join('')+'</tr>'
@@ -325,7 +350,8 @@ async function load(force=false){
  if(pending||(!force&&Date.now()-checked<900000))return
  pending=true
  try{
-  const [core,pool,international]=await Promise.all([
+  const [archive,core,pool,international]=await Promise.all([
+   fetchJSON('/records/season135.json',4000).catch(()=>null),
    fetchJSON('/players/overseas.json',12000),
    fetchJSON('/players/atlas/pool.json',5500).catch(()=>null),
    fetchJSON('/records/international139.json',5000).catch(()=>({}))
@@ -333,6 +359,12 @@ async function load(force=false){
   const q=new URLSearchParams(location.search)
   if(!pool?.players?.length&&slots.some(k=>/^\d+$/.test(q.get(k))))throw Error('unavailable')
   const next=roster(core.players,pool?.players,international)
+  for(const p of next){
+   const saved=archive?.version===1&&archive.players?.[p.id]
+   const info=saved?.scope163
+   if(!p.international&&saved?.classes163&&info?.period?.split('@')[1]?.replace('/20','/')===p.season.replace('/20','/')&&
+      info.day>=p.checked&&Object.keys(labels).every(k=>Array.isArray(info[k]?.numbers)))p.archive163=saved
+  }
   players=next
   archives.clear()
   el('comparison').hidden=false

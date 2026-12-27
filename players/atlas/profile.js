@@ -13,7 +13,8 @@
   const competitions={'Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Major League Soccer':'MLS',
    '2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Premier League 2':'프리미어리그 2',
    Bundesliga:Number(f.team)===10011?'오스트리아 분데스리가':'분데스리가'}
-  const league=p.kr&&Object.hasOwn(competitions,p.league)?competitions[p.league]:p.league
+  const league=p.kr&&['Major League Soccer','MLS'].includes(p.league)?'MLS 정규리그':
+   p.kr&&Object.hasOwn(competitions,p.league)?competitions[p.league]:p.league
   const games=p.kr&&p.form?.games?.slice(0,5)
   const recent=games?.length?games.map(game=>{
    const [x,y]=game.score.split(/[-–:]/).map(Number)
@@ -45,11 +46,15 @@
  if(busy||previous&&document.hidden)return
  busy=true
  try{
-  const pool=window.ccPlayers44?await window.ccPlayers44('atlas/pool'):(await (await fetch('/players/atlas/pool.json',{cache:'no-cache'})).json()).players,p=pool.find(i=>i.id===key)
+  const pool=window.ccPlayers44?await window.ccPlayers44('atlas/pool'):(await (await fetch('/players/atlas/pool.json',{cache:'no-cache'})).json()).players
+  const raw=pool.find(i=>i.id===key)
+  const p=raw?.kr?(await window.ccLeague163.load([raw]))[0]:raw
   if(!p||recordDay&&(!p.checked||p.checked<recordDay||matchDay&&(p.form?.games?.[0]?.date||'')<matchDay||
      pool.saved&&p.checked===recordDay&&(p.form?.games?.[0]?.date||'')<=matchDay))throw Error('missing or older profile')
   const more=p.kr?(await window.ccExtraPlayers40().catch(()=>[])).find(a=>a.id===key):null
-  const version=JSON.stringify([p,more])
+  const dates=more&&window.ccDates165
+  const view=dates?dates.project(await dates.load(),more):{fixtures:more?.fixtures,waiting:[]}
+  const version=JSON.stringify([p,more,view.fixtures,view.waiting.map(g=>g.event)])
   if(version===previous){warning(Boolean(pool.saved));return}
   const [apps,g,,m]=p.stats,club=p.clubKo||p.club
   const player=more?.registration?{...p,registration:more.registration}:p
@@ -65,11 +70,13 @@
      section.append(n)
     }
     if(!paused(player))add('다음 경기 · 한국시간')
-    if(!paused(player)&&!more.fixtures.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
-    for(const f of paused(player)?[]:more.fixtures){
+    if(!paused(player)&&!view.fixtures.length&&!view.waiting.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
+    for(const f of paused(player)?[]:view.fixtures){
      const name=f.broadcast?.name
-     add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),'/match/?player='+key+'&date='+f.kickoff.slice(0,10),f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
+     const href=f.event?.changes?.length?'/players/schedule/?player='+key+'&date='+f.kickoff.slice(0,10):'/match/?player='+key+'&date='+f.kickoff.slice(0,10)
+     add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),href,f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
     }
+    for(const g of paused(player)?[]:view.waiting)add(g.date.slice(5).replace('-','.')+' · '+g.opponent+'전','/players/schedule/?player='+key+'&view=changes&date='+g.date,g.competition+' · '+dates.stateText(g.event.state))
     if(more.news.length)add('최근 소식')
     for(const n of more.news)add(window.ccNewsTitle(n.title),n.url,n.date+' · '+n.source+' ↗')
     if(section.childElementCount)host.querySelector('.metrics36').after(section)
@@ -82,6 +89,9 @@
    review.href='/players/analysis/?player='+key;review.textContent='경기 분석'
    if(!paused(player))nav.append(a)
    nav.append(review)
+   const season=document.createElement('a')
+   season.href='/players/season/?player='+key;season.textContent='대회별 기록'
+   nav.append(season)
    const last=p.form?.games?.[0]
    if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last.date)){
     const match=document.createElement('a')

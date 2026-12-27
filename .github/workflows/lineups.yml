@@ -7,7 +7,7 @@ on:
     branches: [main, preflight/site]
     # Published listings and transfer updates provide extra runs when cron is delayed.
     # Exclude generated snapshots so a collector push cannot retrigger itself.
-    paths: ['_editorial/archive135.py', '_editorial/archive135_test.py', '_editorial/routes135.py', '_editorial/collector134_test.py', '_editorial/live146.py', '_editorial/live146_test.py', '_editorial/fast147.py', '_editorial/fast147_test.py', '_editorial/profile133.cjs', '_editorial/consistency133.cjs', 'players/fixtures.js', 'players/overseas.js', 'players/atlas/profile.js', 'pulse/broadcast.js', '_editorial/reports127.py', '_editorial/reports127_test.py', '_editorial/korean126.py', '_editorial/appearance_reviews.json', '_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/records99.py', '_editorial/compare139.py', '_editorial/roundups132.py', '_editorial/records132.py', '_editorial/links103.py', '_editorial/search104.py', 'records/history139.json', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', '_editorial/season47.py', '_editorial/season106.py', '_editorial/season161.py', '_editorial/details157.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
+    paths: ['_editorial/archive135.py', '_editorial/archive135_test.py', '_editorial/routes135.py', '_editorial/collector134_test.py', '_editorial/live146.py', '_editorial/live146_test.py', '_editorial/fast147.py', '_editorial/fast147_test.py', '_editorial/profile133.cjs', '_editorial/consistency133.cjs', 'players/fixtures.js', 'players/overseas.js', 'players/atlas/profile.js', 'pulse/broadcast.js', '_editorial/reports127.py', '_editorial/reports127_test.py', '_editorial/korean126.py', '_editorial/appearance_reviews.json', '_editorial/j1_starters.json', '_editorial/match_window.py', '_editorial/publish166.sh', '_editorial/outputs166.py', '_editorial/guard104.py', '_editorial/overseas166.py', '_editorial/club_names166.json', '_editorial/overseas166_test.py', '_editorial/recovery166.py', '_editorial/recovery166_test.py', '_editorial/refresh_open_matches.sh', '_editorial/audit_stamp56.py', '_editorial/news_recovery.json', 'watch/listings.json', 'transfer/records.json', 'discovery-index.json', 'pulse/live.js', 'pulse/lineups.js', 'pulse/centre.js', '_editorial/records99.py', '_editorial/compare139.py', '_editorial/roundups132.py', '_editorial/records132.py', '_editorial/links103.py', '_editorial/search104.py', 'records/history139.json', '_editorial/matchday_test.py', '_editorial/player_results.py', '_editorial/player_results_test.py', '_editorial/clubs41.py', '_editorial/club_calendar.py', '_editorial/club_calendar_test.py', '_editorial/player_calendar159.py', '_editorial/player_calendar159_test.py', '_editorial/tracking97.py', '_editorial/check41.py', 'players/coverage.json', 'players/overseas.json', 'players/atlas/pool.json', '_editorial/update_leagues.py', '_editorial/season47.py', '_editorial/season106.py', '_editorial/reconcile163.py', '_editorial/reconcile163_test.py', '_editorial/scopes163.py', '_editorial/season161.py', '_editorial/details157.py', 'pulse/state.js', 'pulse/cups.json', '_editorial/lineups.py', '_editorial/matchday.py', '_editorial/korean_ids.json', '.github/workflows/lineups.yml']
 permissions:
   contents: write
 jobs:
@@ -36,11 +36,15 @@ jobs:
             news
             transfer
       - run: python3 -B _editorial/matchday_test.py
+      - run: python3 -B _editorial/recovery166_test.py
+      - run: python3 -B _editorial/overseas166_test.py
       - run: python3 -B _editorial/collector134_test.py
       - run: python3 -B _editorial/live146_test.py
       - run: python3 -B _editorial/fast147_test.py
       - run: python3 -B _editorial/player_results_test.py
       - run: python3 -B _editorial/player_calendar159_test.py
+      - run: python3 -B _editorial/club_calendar_test.py PlayerUpdates
+      - run: python3 -B _editorial/reconcile163_test.py
       - run: python3 -B _editorial/reports127_test.py
       - run: bash -n _editorial/refresh_open_matches.sh
       - name: Exercise standby without publishing
@@ -62,6 +66,8 @@ jobs:
             git restore --worktree -- pulse/lineups.json pulse/quality41.json
             python3 -B _editorial/matchday.py
           fi
+      - name: Recheck missing final reports between live matches
+        run: python3 -B _editorial/recovery166.py --refresh "$RUNNER_TEMP/recovery166"
       - name: Sync confirmed results and league totals to player pages
         run: |
           python3 -B _editorial/player_results.py
@@ -76,6 +82,7 @@ jobs:
         if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
+          source _editorial/publish166.sh
           # A concurrent backup may have newer scores. Rebuild on its tip
           # instead of rebasing generated JSON over another snapshot.
           for attempt in 1 2 3; do
@@ -85,6 +92,7 @@ jobs:
             git diff --cached --quiet
             git add -- pulse/lineups.json pulse/quality41.json players/overseas.json players/atlas/pool.json "${profiles[@]}"
             git add -- players/coverage.json _editorial/korean_ids.json teams/data41/subscriptions
+            if [ -f _editorial/recovery166.json ]; then git add -- _editorial/recovery166.json; fi
             history=()
             for file in pulse/history/*.json; do
               if [[ "$file" =~ ^pulse/history/([0-9]+|absences94)\.json$ ]]; then history+=("$file"); fi
@@ -95,14 +103,10 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Update match centre and verified lineups'
-            if git push origin HEAD:main; then exit 0; fi
-            if [ "$attempt" = 3 ]; then exit 1; fi
-            git fetch --no-tags --depth=1 origin main
-            if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)" ]; then exit 0; fi
-            if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD^)" ]; then exit 1; fi
-            echo '::warning::main changed during collection. Rechecking against the latest snapshot.'
-            git checkout --detach FETCH_HEAD
+            if rebuild166 matches "$attempt" _editorial .github/workflows/lineups.yml \
+              pulse players teams/data41 records watch/listings.json; then exit 0; else [[ $? == 4 ]] || exit 1; fi
             python3 -B _editorial/matchday.py
+            python3 -B _editorial/recovery166.py --refresh "$RUNNER_TEMP/recovery166"
             python3 -B _editorial/player_results.py
             python3 -B _editorial/player_calendar159.py
             python3 -B _editorial/club_calendar.py
@@ -116,24 +120,37 @@ jobs:
         if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
-          python3 -B _editorial/clubs41.py
-          python3 -B _editorial/guard104.py calendar
-          git add -- teams/data41 pulse/state.js pulse/cups.json
-          if git diff --cached --quiet; then exit 0; fi
+          source _editorial/publish166.sh
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh team squads, metrics and transfer records'
-          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+          for attempt in 1 2 3; do
+            python3 -B _editorial/clubs41.py
+            if [ "$(python3 -B _editorial/match_window.py --mode)" = idle ]; then
+              python3 -B _editorial/reconcile163.py
+              git add -- _editorial/reconcile163.json
+            fi
+            python3 -B _editorial/guard104.py calendar
+            git add -- teams/data41 pulse/state.js pulse/cups.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Refresh team squads, metrics and transfer records'
+            if rebuild166 clubs "$attempt" _editorial .github/workflows/lineups.yml \
+              teams/data41 players pulse/lineups.json pulse/state.js pulse/cups.json transfer/records.json; then exit 0; else [[ $? == 4 ]] || exit 1; fi
+          done
 
       - name: Refresh the public record book after confirmed results
         if: success() && github.ref == 'refs/heads/main'
         run: |
           set -eu
+          source _editorial/publish166.sh
           for attempt in 1 2 3; do
             if [ "$(python3 -B _editorial/match_window.py --mode)" = idle ]; then
               python3 -B _editorial/details157.py "$RUNNER_TEMP/details161" --limit 8 --refresh
             fi
             python3 -B _editorial/records99.py
+            node _editorial/profile133.cjs
+            node _editorial/profile133.cjs --check
+            mapfile -t profiles < <(node _editorial/profile133.cjs --paths)
+            git add -- "${profiles[@]}"
             # Reuse all histories whose latest player appearances still match.
             python3 -B _editorial/compare139.py
             python3 -B _editorial/guard104.py records
@@ -143,10 +160,8 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Refresh player and match record pages'
-            if git push origin HEAD:main; then exit 0; fi
-            if [ "$attempt" = 3 ]; then exit 1; fi
-            git fetch --no-tags --depth=1 origin main
-            git checkout --detach FETCH_HEAD
+            if rebuild166 records "$attempt" _editorial .github/workflows/lineups.yml \
+              pulse players teams/data41 match records discovery-index.json sitemap.xml; then exit 0; else [[ $? == 4 ]] || exit 1; fi
           done
 
   # Independent of the normal collector: a late cron can still run during this job.
@@ -168,6 +183,7 @@ jobs:
             players
             teams
             watch
+            records
       - name: Check open matches while scheduled updates are late
         shell: bash
         run: |

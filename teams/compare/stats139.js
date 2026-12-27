@@ -6,6 +6,13 @@
  const cups={'42':'챔피언스리그','73':'유로파리그'}
  const slug=/^[a-z0-9-]+$/
  const digits=/^\d+$/
+ // Atlas routes use atlas/<id>, but the record book is indexed by the bare ID.
+ function recordKey(value){
+  if(typeof value!=='string')return
+  if(slug.test(value))return value
+  return /^atlas\/(\d+)$/.exec(value)?.[1]
+ }
+ const leagueName=s=>({'프리메이라리가':'포르투갈 프리메이라리가','독일 2부 분데스리가':'독일 2부','독일 3부 리가':'독일 3부'})[s]||s
  function scores(text){
   if(!/^\d{1,2}[-–]\d{1,2}$/.test(text))return
   return text.split(/[-–]/).map(Number)
@@ -16,12 +23,29 @@
   const row=calendar?.[code]
   return row?.season&&Array.isArray(row.games)?row:null
  }
+ // These league fixtures are scored from the selected club's perspective.
+ // Only use a complete set that agrees with its published league table.
+ function checkedSeason(club,file,at){
+  if(!club.extended||file?.id!==club.tid||file.line?.[1]!==club.tid||
+    !/^\d{4}\/\d{4}$/.test(file.season)||!/^\d{4}-\d\d-\d\d$/.test(file.day)||
+    !Array.isArray(file.leagueGames)||file.leagueGames.length!==file.line[3])return
+  const seen=new Set()
+  for(const g of file.leagueGames){
+   if(g?.state!=='final'||!digits.test(g.id)||seen.has(g.id)||!digits.test(g.other)||g.other===club.tid||
+    !g.name||typeof g.away!=='boolean'||!valid(g.score)||leagueName(g.competition)!==leagueName(club.league)||
+    !/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(g.t)||g.t>at||g.t.slice(0,10)>file.day)return
+   seen.add(g.id)
+  }
+  const {w,d,l,gf,ga}=tally(file.leagueGames.map(({score:[gf,ga]})=>({gf,ga})))
+  if([w,d,l,gf,ga].every((n,i)=>n===file.line[[4,5,6,9,10][i]]))return file
+ }
  function teams(clubs,meta){
   const result=new Map()
   for(const [tid,id] of Object.entries(meta.teams)){
    if(!digits.test(tid)||!slug.test(id)||!Object.hasOwn(clubs,id)||!meta.clubs?.[id])continue
    const {name,code,league}=clubs[id],short=meta.clubs[id][1]
-   result.set(id,{tid,id,league,code:leagues[code],name:name==='아스날'?'아스널':name,short:short||name})
+   result.set(id,{tid,id,league,code:leagues[code],name:name==='아스날'?'아스널':name,short:short||name,
+    extended:clubs[id].team166===tid})
   }
   return result
  }
@@ -58,18 +82,39 @@
    const [gf,ga]=home?goals:goals.slice().reverse()
    club.games.push({t,home,gf,ga,opponent,href})
   }
-  // A few overseas leagues have no full fixture calendar. Use confirmed league
-  // games from the player's current team, excluding cup ties and former clubs.
+  // Some leagues only have player logs. Use those as a fallback for the same
+  // club and competition, or for a newer final since the club's last update.
   for(const [i,club] of clubs.entries()){
    if(!club.partial)continue
-   const league=club.league==='프리메이라리가'?'포르투갈 프리메이라리가':club.league
-   const games=(extras[club.id]||[]).filter(g=>g.team===club.tid&&g.competition===league&&
+   const league=leagueName(club.league)
+   const games=(extras[club.id]||[]).filter(g=>g.team===club.tid&&leagueName(g.competition)===league&&
     g.date<=day&&/^\d{4}(?:\/\d{4})?$/.test(g.season)&&digits.test(g.id)&&typeof g.home==='boolean'&&
     g.opponent&&scores(g.score)&&Date.parse(g.kickoff)<=now).sort((a,b)=>b.date.localeCompare(a.date))
+   const file=checkedSeason(club,data.overseas?.[club.id],at)
    club.season=games[0]?.season||''
    club.updated=games[0]?.date||''
+   if(file&&file.season>=club.season){
+    club.season=file.season
+    club.partial=false
+    club.updated=file.day<=day?file.day:''
+    for(const g of file.leagueGames){
+     const date=g.t.slice(0,10),goals=g.away?g.score.slice().reverse():g.score
+     const linked=games.find(p=>p.id===g.id&&p.season===file.season&&p.home===!g.away&&
+      p.opponentId===g.other&&p.date===date&&scores(p.score).every((v,j)=>v===g.score[j]))
+     const href=linked?.href==='/records/matches/'+g.id+'/'?linked.href:
+      g.history?'/match/?day='+g.id:'https://www.fotmob.com/match/'+g.id
+     add(club,g.t,!g.away,goals,g.name,href,g.id)
+     if(date>club.updated)club.updated=date
+     if(g.other===clubs[1-i].tid)meetings.set(date,{date,home:g.away?1-i:i,goals,href})
+    }
+   }
    for(const g of games){
     if(g.season!==club.season)continue
+    if(file&&file.season===club.season){
+     if(g.date<file.day||seen.has(club.id+'/'+g.id))continue
+     club.partial=true
+     if(g.date>club.updated)club.updated=g.date
+    }
     const goals=scores(g.score)
     if(!g.home)goals.reverse()
     const href=/^\/(?:records\/matches\/\d+\/|players\/analysis\/\?player=[\w-]+&game=\d+)$/.test(g.href)?g.href:'https://www.fotmob.com/match/'+g.id
@@ -131,7 +176,7 @@
   const duel=tally(result.meetings.map(({home,goals})=>({gf:goals[home],ga:goals[1-home]})))
   return {...result,mode,rows,duel}
  }
- const api={teams,matches,tally,compare,modes}
+ const api={teams,matches,tally,compare,modes,recordKey}
  if(typeof module!=='undefined'&&module.exports)module.exports=api
  else window.ccClub139=api
 })()

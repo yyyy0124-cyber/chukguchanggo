@@ -300,10 +300,11 @@ window.ccMatchHealth=(()=>{
   const time=stamp(r.at)
   const tab=panel.querySelector('.switch36 [aria-pressed=true]')?.dataset.side
   const official=r.c==='223'&&/^https:\/\/www\.jleague\.jp\/match\/j1\/\d{4}\/\d{6}\/$/.test(r.xiUrl)
+  const tff=r.c==='x151'&&r.state==='post'&&/^https:\/\/www\.tff\.org\/Default\.aspx\?(?:macID=\d+&pageID=29|macId=\d+&pageId=528)$/.test(r.xiUrl)
   const title=full?(r.state==='post'?'선발 기록':'선발 확정'):names[sides[0]?0:1]+' 선발'
   const info=node('small',title+' · ','stamp37')
-  if(official){
-   const link=node('a','J리그 공식 발표 ↗')
+  if(official||tff){
+   const link=node('a',tff?'튀르키예축구협회 명단 ↗':'J리그 공식 발표 ↗')
    link.href=r.xiUrl;link.target='_blank';link.rel='noopener noreferrer'
    info.append(link)
   }else info.append(r.source)
@@ -782,13 +783,15 @@ window.ccMatchHealth=(()=>{
   const sorted=rows.filter(x=>x.phase!=='past').sort(compare)
   const picks=new Set(),seen=new Set()
   const close=sorted.filter(g=>g.phase!=='next'||g.t.startsWith(today)||g.t.startsWith(tomorrow))
+  const fresh=g=>(g.ids||[g.id]).some(id=>!seen.has(id))
+  const remember=g=>{for(const id of g.ids||[g.id])seen.add(id)}
   for(const g of sorted){
-   if(g.favorite&&g.phase==='next'&&!seen.has(g.id)){picks.add(g);seen.add(g.id)}
+   if(g.favorite&&g.phase==='next'&&fresh(g)){picks.add(g);remember(g)}
   }
   // When no fixture is close, one upcoming date per player is enough.
   const pool=new Set(close)
   if(!close.length){
-   for(const g of sorted)if(!seen.has(g.id)){pool.add(g);seen.add(g.id)}
+   for(const g of sorted)if(fresh(g)){pool.add(g);remember(g)}
   }
   for(const g of picks)pool.add(g)
   // The next match for each favorite takes precedence over their later dates.
@@ -961,7 +964,10 @@ window.ccMatchHealth=(()=>{
    b.setAttribute('aria-busy','true')
    try{
     await alerts()
-    const current=window.ccDay?.snapshot().get(String(id))||r
+    const latest=window.ccDay?.snapshot().get(String(id))||r
+    const slot=calendar?.events?.[ids(id,r)[0]]
+    if(slot&&(slot[4]||slot[0].length===10)){notice('경기 시간이 확정되면 알림을 설정할 수 있어요.');return}
+    const current=slot&&latest.state==='pre'&&slot[0]!==latest.t?{...latest,t:slot[0]}:latest
     if(!window.ccAlerts93.validGame(current)||current.state==='post'){notice('이 경기는 알림을 설정할 수 없어요.');return}
     window.ccNotify93.open(String(id),current)
    }catch{notice('알림 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')}
@@ -970,6 +976,28 @@ window.ccMatchHealth=(()=>{
   return b
  }
  Object.assign(window.ccMatchPicks,{alarm,alertOn})
+ const labels165={pending:'잠정 일정',tbd:'시간 미정',postponed:'경기 연기',cancelled:'경기 취소'}
+ function schedule165(hero,id,r,keys){
+  const row=calendar?.events?.[keys[0]]
+  const pre=r.state==='pre'&&hero.dataset.phase==='pre'
+  const status=pre&&(row?row[4]||(row[0].length===10?'tbd':''):window.ccLineups?.records?.()?._meta?.statuses159?.[id])
+  const flag=status&&Object.hasOwn(labels165,status)?labels165[status]:''
+  const when=row?.[0]||hero.dataset.kick
+  const moved=pre&&row&&row[0]!==hero.dataset.kick?.slice(0,16)
+  const stamp=hero.querySelector(':scope > small'),badge=hero.querySelector('#state44')
+  if(pre&&stamp&&when){
+   if(!stamp.dataset.original165)stamp.dataset.original165=stamp.textContent
+   const date=when.slice(0,10).replaceAll('-','.')
+   const text=flag?date+(status==='pending'?' · 시간 미정':''):moved?date+' · '+when.slice(11,16)+' 한국시간':stamp.dataset.original165
+   if(stamp.textContent!==text)stamp.textContent=text
+   if(badge&&(flag||hero.dataset.held165)&&badge.textContent!==(flag||'경기 예정'))badge.textContent=flag||'경기 예정'
+  }
+  if(flag)hero.dataset.held165=flag
+  else delete hero.dataset.held165
+  const old=document.getElementById('alarm34')
+  if(old&&pre&&old.hidden!==!!(flag||moved))old.hidden=!!(flag||moved)
+  return flag?null:moved?{...r,t:when}:r
+ }
  function detail(){
   const hero=document.querySelector('#detail33 .hero33')
   if(!hero||!window.ccDay)return
@@ -980,13 +1008,14 @@ window.ccMatchHealth=(()=>{
    {t:kick?.slice(0,16),names:pair?.split(' vs '),state:phase,url:location.pathname+location.search}
   if(r.names?.length!==2)return
   const keys=ids(id,r),picked=has(keys,inherited(id,r)),old=hero.querySelector('.matchTools145')
-  const signature=JSON.stringify([keys,picked,r.state,r.t,r.names])
+  const ready=schedule165(hero,id,r,keys)
+  const signature=JSON.stringify([keys,picked,r.state,ready?.t,r.names])
   if(old?.dataset.signature===signature)return
   const tools=document.createElement('div'),star=button(keys,picked,r.names.join(' 대 '))
   tools.className='matchTools145';tools.dataset.signature=signature
   star.append(document.createTextNode(picked?'관심 경기 해제':'관심 경기 추가'))
   tools.append(star)
-  const bell=alarm(id,r)
+  const bell=ready&&alarm(id,ready)
   if(bell)tools.append(bell)
   if(old)old.replaceWith(tools)
   else hero.append(tools)
@@ -1007,30 +1036,9 @@ window.ccMatchHealth=(()=>{
  window.addEventListener('pageshow',resume)
 })()
 ;
-/* pulse/today144.js */
-// Render the same deduplicated KST feed in both views. No independent score polling.
-window.ccToday144=function(feed){
+/* pulse/tones164.js */
+;(()=>{
  'use strict'
- const {node,today,href,live,status,waiting,stamp,playerText,goal,minute,favorite,nextSaved,delivery96,refresh}=feed
- const region=document.getElementById('ticker91')
- if(!region)return
- const paths={
-  calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
-  moon:'M20.5 14.1A9 9 0 0 1 9.9 3.5a9 9 0 1 0 10.6 10.6Z',
-  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
-  star:'M12 2l3.1 6.6 7.3 1-5.3 5.1 1.3 7.1-6.4-3.5-6.4 3.5 1.3-7.1L1.6 9.6l7.3-1Z',
-  tv:'M3 5h18v13H3zM9 21h6M10 9l4 2.5-4 2.5z',
-  pin:'M12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0C19.5 15 12 22 12 22ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
-  down:'M5 9l7 7 7-7',next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7'
- }
- function icon(id,size=16){
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,'aria-hidden':true,fill:'none',stroke:'currentColor','stroke-width':1.85,'stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(key,value)
-  const p=document.createElementNS(svg.namespaceURI,'path')
-  p.setAttribute('d',paths[id]);svg.append(p)
-  return svg
- }
  // Palette uses the homepage's Korean names and the existing club register.
  // Match the displayed name, never a common prefix or a provider-specific numeric ID.
  const tones144=new Map()
@@ -1094,6 +1102,34 @@ window.ccToday144=function(feed){
   const name=club?.short||club?.name||team
   return tones144.get(name.normalize('NFC').replace(/\s+/g,'').toLowerCase())||null
  }
+ window.ccClubTone164=clubTone144
+})()
+;
+/* pulse/today144.js */
+// Render the same deduplicated KST feed in both views. No independent score polling.
+window.ccToday144=function(feed){
+ 'use strict'
+ const {node,today,href,live,status,waiting,stamp,playerText,goal,minute,favorite,nextSaved,delivery96,refresh}=feed
+ const region=document.getElementById('ticker91')
+ if(!region)return
+ const paths={
+  calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
+  moon:'M20.5 14.1A9 9 0 0 1 9.9 3.5a9 9 0 1 0 10.6 10.6Z',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+  star:'M12 2l3.1 6.6 7.3 1-5.3 5.1 1.3 7.1-6.4-3.5-6.4 3.5 1.3-7.1L1.6 9.6l7.3-1Z',
+  tv:'M3 5h18v13H3zM9 21h6M10 9l4 2.5-4 2.5z',
+  pin:'M12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0C19.5 15 12 22 12 22ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
+  down:'M5 9l7 7 7-7',next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7'
+ }
+ function icon(id,size=16){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,'aria-hidden':true,fill:'none',stroke:'currentColor','stroke-width':1.85,'stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(key,value)
+  const p=document.createElementNS(svg.namespaceURI,'path')
+  p.setAttribute('d',paths[id]);svg.append(p)
+  return svg
+ }
+ const clubTone144=window.ccClubTone164||(()=>null)
  const venues=new Map([
   ['클럽 브뤼헤','얀 브레이델 스타디온'],['애스턴 빌라','빌라 파크'],['셀틱','셀틱 파크'],
   ['블랙번 로버스','이우드 파크'],['스토크 시티','베트365 스타디움'],['울버햄프턴','몰리뉴 스타디움'],
@@ -2409,13 +2445,39 @@ window.ccToday144=function(feed){
   if(window.ccIcon42)icon.append(window.ccIcon42('players',24))
   return icon
  }
+ // One key per verified fixture. Two registrations at the same club are
+ // teammates. Only a player on the other side turns it into a duel.
+ function pairOpponents(rows){
+  const groups=new Map(),singles=[]
+  for(const g of rows){
+   if(!g.fixture||![0,1].includes(g.side)){singles.push(g);continue}
+   const token=g.fixture+'@'+g.t
+   if(!groups.has(token))groups.set(token,[[],[]])
+   groups.get(token)[g.side].push(g)
+  }
+  for(const [token,sides] of groups){
+   const people=sides.flat()
+   if(sides.some(s=>!s.length)||new Set(people.map(p=>p.id)).size!==people.length){
+    singles.push(...people);continue
+   }
+   const first=people.find(p=>p.fromFeed)||people[0]
+   const followed=people.some(p=>p.favorite)
+   const ids=people.map(p=>p.id)
+   const picked=window.ccMatchPicks
+   const keys=picked?.ids?.(first.key,first.meta)||[first.key]
+   const favorite=picked?.has?.(keys,followed)??followed
+   singles.push({...first,token:'duel:'+token,ids,sides,favorite,
+    points:people.reduce((n,g)=>n+g.points,0),rating:Math.max(...people.map(g=>Number(g.rating)||0))})
+  }
+  return singles
+ }
  function collect(now){
   const today=iso(now),tomorrow=iso(now+86400000)
   const period=priority.daypart(now)
   const dawn=new Date(now+32400000).getUTCHours()<6
   const cutoff=(dawn?today:tomorrow)+'T06:00'
   const picked=new Map()
-  function add(key,t,id,name,pair,url,info,r,p){
+  function add(key,t,id,name,pair,url,info,r,p,side,fixture){
    const when=clock(t),token=id+'@'+t
    if(!Number.isFinite(when)||!name||!pair||picked.has(token))return
    const live=!!r&&day.live(r),minutes=(now-when)/60000
@@ -2447,7 +2509,8 @@ window.ccToday144=function(feed){
    const channel=brand?info.name:''
    const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
    const note=!saved&&info?.notice||''
-   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,morning,points:goals+assists,summary,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
+   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,morning,side,fixture,fromFeed:!!r,
+    points:goals+assists,summary,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]
   for(const [k,r] of games){
@@ -2455,8 +2518,14 @@ window.ccToday144=function(feed){
     const id=slug(p[4])
     const code=scheduleData&&window.ccBroadcast.resolve(scheduleData,k,r.t,null,id)
     const f=scheduleData?.events[code]
-    if(f&&(f[4]||f[0]!==r.t||!f.slice(1,3).includes(scheduleData.players[id])))continue
-    add(k,r.t,id,p[2],r.names.join(' vs '),day.href(k,r),tv?.get(code),r,p)
+    const info=tv?.get(code),teams=info?.teams||f?.slice(1,3)
+    if(f&&(f[4]||f[0]!==r.t||!teams.includes(scheduleData.players[id])))continue
+    if(f&&r.state!=='post'&&window.ccBroadcast?.eligible?.(scheduleData,id,r.t)===false)continue
+    const side=p[0],club=scheduleData?.players?.[id]
+    const same=(id,team)=>String(id)===String(team)||!!team&&scheduleData?.teams?.[id]?.[1]===team
+    if(club&&r.a&&r.b&&!same(club,side?r.b:r.a)&&same(club,side?r.a:r.b))continue
+    const verified=f&&teams.every((team,i)=>team&&same(team,i?r.b:r.a))
+    add(k,r.t,id,p[2],r.names.join(' vs '),day.href(k,r),info,r,p,side,verified?code:k)
    }
   }
   if(scheduleData){
@@ -2468,8 +2537,12 @@ window.ccToday144=function(feed){
    }
    for(const [key,[t,a,b,,state,pair,url]] of Object.entries(scheduleData.events)){
     if(state||!pair||!/^\/(?:match|live|players|teams|competitions)\//.test(url)||clock(t)<=now)continue
-    for(const id of [...members.get(a)||[],...members.get(b)||[]])
-     add(key,t,id,photos[id].name,window.ccBroadcast.title(pair),url,tv.get(key))
+    const info=tv.get(key),primary=info?.ids?.[0]||key
+    const teams=info?.teams||[a,b]
+    for(const [side,team] of teams.entries())for(const id of members.get(team)||[]){
+     if(window.ccBroadcast.eligible?.(scheduleData,id,t)===false)continue
+     add(key,t,id,photos[id].name,window.ccBroadcast.title(pair),url,info,null,null,side,primary)
+    }
    }
   }
   const rows=[...picked.values()]
@@ -2483,7 +2556,7 @@ window.ccToday144=function(feed){
   const reading=period==='day'&&!games.some(([,r])=>
    day.live(r)||r.state==='pre'&&clock(r.t)>now&&clock(r.t)-now<=90*60000
   )&&!rows.some(g=>['live','soon','waiting'].includes(g.phase))
-  return {reading,rows:priority.select(rows,today,tomorrow,rows.some(g=>g.morning&&blocked(g)))}
+  return {reading,rows:priority.select(pairOpponents(rows),today,tomorrow,rows.some(g=>g.morning&&blocked(g)))}
  }
  function blocked(g){
   if(!g.live&&!g.post)return false
@@ -2536,7 +2609,38 @@ window.ccToday144=function(feed){
   dialog.replaceChildren(box)
   if(!dialog.open)dialog.showModal()
  }
+ function duelCard(g){
+  const item=el('article','krCard krDuel164'+(g.live?' playing':'')+(g.favorite?' follow128':''))
+  const main=link(g.url,'','krMain'),hide=blocked(g)
+  const teams=g.pair.split(' vs ')
+  item.dataset.phase=g.phase
+  item.dataset.krPlayers=g.ids.join(' ')
+  item.dataset.fixture=g.fixture
+  if(g.post)item.dataset.resultDay=g.t.slice(0,10)
+  const sides=g.sides.map((people,i)=>{
+   const person=people.find(p=>p.favorite)||people[0]
+   const side=el('span','duelSide164'),copy=el('span','duelName164')
+   const tone=window.ccClubTone164?.(teams[i])?.base||(i?'#44596d':'#00664c')
+   side.style.setProperty('--team164',tone)
+   const name=person.name+(people.length>1?' +'+(people.length-1):'')
+   const detail=hide?'':g.post&&person.rating?'평점 '+person.rating:
+    person.role&&person.role!=='명단 대기'?person.role:''
+   copy.append(el('strong','',name),el('span','',detail||teams[i]))
+   side.append(avatar(person.id),copy)
+   return side
+  })
+  const info=el('span','duelTime164'),result=g.live||g.post
+  const when=result?(hide?'결과 가림':g.score):g.stamp
+  const caption=result?g.stamp:g.official?g.channel:g.brand?g.channel+' 예상':'기록 비교 ›'
+  info.append(el('span','','한국 선수 맞대결'),el('strong','',when),el('span','',caption))
+  main.append(sides[0],info,sides[1])
+  const names=g.sides.map(side=>side.map(p=>p.name).join(' · ')).join(' 대 ')
+  main.setAttribute('aria-label',[names,teams.join(' 대 '),when,caption,'맞대결 비교'].join(' · '))
+  item.append(main)
+  return item
+ }
  function card(g){
+  if(g.sides)return duelCard(g)
   const item=el('article','krCard'+(g.live?' playing':'')),main=el('button','krMain')
   const info=el('span','krInfo'),head=el('span','krFirst')
   head.append(el('strong','',g.name))
@@ -2546,6 +2650,7 @@ window.ccToday144=function(feed){
   }
   item.dataset.phase=g.phase
   item.dataset.krPlayer=g.id
+  if(g.post)item.dataset.resultDay=g.t.slice(0,10)
   const hide=blocked(g)
   const tag=hide?(g.post?'결과 가림':'경기 중'):g.tag
   if(tag)head.append(el('em',g.live?'on':g.role==='선발'?'start':'',tag))
@@ -2653,7 +2758,7 @@ window.ccToday144=function(feed){
   scheduleData=g.data;tv=g.guide;saved=g.saved;failed=g.failed
   names();queue()
  })
- for(const event of ['cc-live-tick','cc-fixtures67','cc-day','cc-report-links','cc-home-priority','cc-spoiler','visibilitychange'])document.addEventListener(event,queue)
+ for(const event of ['cc-live-tick','cc-fixtures67','cc-day','cc-report-links','cc-home-priority','cc-match-picks','cc-spoiler','visibilitychange'])document.addEventListener(event,queue)
  window.ccLineups?.ready.then(queue)
  document.addEventListener('cc-favorites',()=>{list.scrollLeft=0;queue()})
  window.addEventListener('pageshow',queue)
@@ -4616,7 +4721,12 @@ window.ccToday144=function(feed){
     function render(){
       for(const [i,b] of [...modes.children].entries())b.setAttribute('aria-pressed',String(i===mode))
       const season=mode===2
-      const featured=new Set(mode===0?Array.from(strip?.querySelectorAll('.krCard[data-kr-player]')||[],n=>n.dataset.krPlayer):[])
+      // A future fixture for the same player is not a duplicate result.
+      const featured=new Set()
+      if(mode===0)for(const n of strip?.querySelectorAll('.krCard[data-result-day]')||[]){
+        const {krPlayer,krPlayers,resultDay}=n.dataset
+        for(const id of (krPlayers||krPlayer||'').split(' '))featured.add(id+'@'+resultDay)
+      }
       const signature=mode+'|'+[...featured].sort().join(',')
       if(last===signature)return
       last=signature
@@ -4628,7 +4738,7 @@ window.ccToday144=function(feed){
         const value=season?points:rating
         const played=Number(g?.minutes??p.form?.games?.[0]?.minutes??g?.status?.match(/(\d+)분/)?.[1]??0)
         return {p,g,value,played}
-      }).filter(x=>mode===0?x.g?.date&&x.played>0&&!featured.has(String(x.p.id)):Number.isFinite(x.value)&&(season||x.g?.date))
+      }).filter(x=>mode===0?x.g?.date&&x.played>0&&!featured.has(x.p.id+'@'+x.g.date):Number.isFinite(x.value)&&(season||x.g?.date))
       rows.sort((a,b)=>(season?0:b.g.date.localeCompare(a.g.date))||
         (mode===0?b.played-a.played:0)||(b.value||0)-(a.value||0)||b.p.goals-a.p.goals)
       track.replaceChildren()

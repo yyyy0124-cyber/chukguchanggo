@@ -14,6 +14,17 @@ def game_keys(game):
     return {game['id'], *game.get('aliases', [])}
 
 
+def mls_playoffs(ledger):
+    """Use competition rounds, never a date cutoff or a team name."""
+    seasons=[read('pulse/cups.json').get('130',{})]
+    for path in sorted(Path('teams/data41/season47/archive').glob('130-*.json')):
+        seasons.append(read(path)['cup'])
+    matches={mid for row in ledger.values() for mid,g in row['games'].items() if g[5]=='MLS'}
+    return sorted({game[5].rsplit('#',1)[-1] for season in seasons for game in season.get('games',[])
+                   if game[4] in ('1/32','1/16','1/8','1/4','1/2','final','playoff','wildcard')
+                   and game[5].rsplit('#',1)[-1] in matches})
+
+
 def season_row(g):
     stats=g.get('stats') or {}
     played=g['status'] in ACTIVE
@@ -124,7 +135,10 @@ def build(history):
     write('records/links103.json',compact(meta)+'\n')
     coaches={tid:c['coaches'] for tid,c in teams.items() if len(c.get('coaches',[]))>=2}
     labels={oid:next(iter(names)) for oid,names in opponents.items() if oid in translated and len(names)==1}
-    write('records/season135.json',compact(dict(version=1,players=calendar,coaches=coaches,opponents=labels))+'\n')
+    supplement=dict(version=1,players=calendar,coaches=coaches,opponents=labels,playoffs163=mls_playoffs(ledger))
+    from scopes163 import enrich
+    enrich(supplement,ledger)
+    write('records/season135.json',compact(supplement)+'\n')
     return ids
 
 

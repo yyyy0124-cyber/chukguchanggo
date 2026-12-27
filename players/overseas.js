@@ -52,7 +52,7 @@ function formView(p,h){
  <div class="pf-table"><table aria-label="경기별 출전과 평점, 소속팀 점수 먼저"><thead><tr><th>날짜 · 상대</th><th>결과</th><th>출전 · 공격</th><th>평점</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="fm-foot">소속팀 점수 먼저${rated.length?' · 평점 평균은 '+rated.length+'경기 기준':''}　${link(form.source,'풋몹 기록')}</p></div></div></section>`
 }
-function ranking(players,sort,pos,season,h,go,feed){
+function ranking(players,sort,pos,season,h,go,feed,view){
  const ratings=new Map(players.map(p=>{
   if(p.extra)return [p,{count:p.avg.length,avg:p.avg.length?Math.round(100*p.avg.reduce((x,v)=>x+v,0)/p.avg.length)/100:null}]
   const form=p.form,first=form?.games?.[0],last=p.latest
@@ -66,7 +66,7 @@ function ranking(players,sort,pos,season,h,go,feed){
  const byName=(a,b)=>a.name.localeCompare(b.name,'ko')
  list.sort((a,b)=>(value(b)??-1)-(value(a)??-1)||byName(a,b))
  if(!list.length)return '<div class="box rank-empty">조건에 맞는 선수가 없어요. <button type="button" data-clear-rank>전체 보기</button></div>'
- const saved=new Set(window.ccFavorites?.chosen(players).map(p=>p.id)||[])
+ const saved=new Set(view.ccFavorites?.chosen(players).map(p=>p.id)||[])
  let rank=0
  const rows=list.map((x,i)=>{
   const v=value(x),rating=ratings.get(x)
@@ -101,7 +101,7 @@ function render(players,id,sort='ga',pos='all',season='all',view=window){
  const p=players.find(x=>x.id===id)
  const names={FW:'공격수',MF:'미드필더',DF:'수비수',GK:'골키퍼'}
  const feed=(a,hub=false)=>a.map(({name,date,url,source,title})=>`<a class="story" href="${href(url)}" target="_blank" rel="noopener noreferrer"><small>${hub?'<b>'+h(name)+'</b> · ':''}${fmt(date)}　${h(source)}</small><strong>${h(view.ccNewsTitle?.(title)??title)} <i>↗</i></strong></a>`).join('')
- if(!p)return ranking(players,sort,pos,season,h,go,feed)
+ if(!p)return ranking(players,sort,pos,season,h,go,feed,view)
  const clubId=Object.entries({"lafc":"LAFC","atletico":"아틀레티코 마드리드","bayern-munich":"바이에른 뮌헨","schalke-04":"샬케 04","porto":"FC 포르투","westerlo":"베스테를로","besiktas":"베식타시","mainz-05":"마인츠 05","stoke-city":"스토크 시티","club-brugge":"클럽 브뤼헤","swansea-city":"스완지 시티","rangers":"레인저스","celtic":"셀틱","birmingham-city":"버밍엄 시티","midtjylland":"미트윌란","gladbach":"묀헨글라트바흐","grasshopper":"그라스호퍼","red-star-belgrade":"츠르베나 즈베즈다","augsburg":"아우크스부르크","nacional":"CD 나시오날"}).find(([,name])=>name===p.club)?.[0]
  const g=p.latest
  const rank=1+players.filter(x=>points(x)>points(p)).length
@@ -125,7 +125,7 @@ function render(players,id,sort='ga',pos='all',season='all',view=window){
  </section>
  <a class="pf-rank" href="/players/korean/?order=ga">공격포인트 <b>${tied?'공동 ':''}${rank}위</b> →</a>
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
- <nav class="fm-jumps" aria-label="선수 기록 바로가기">${status?'':'<a href="#fx-slot">다음 경기</a>'}${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
+ <nav class="fm-jumps" aria-label="선수 기록 바로가기">${status?'':'<a href="#fx-slot">다음 경기</a>'}${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="/players/season/?player=${h(p.id)}">대회별 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
  ${recentLine}
  <div class="pf-games">
  <div id="fx-slot">${status?`<p class="fx-note">직전 소속팀 · ${team}</p>`:`<a class="fx-entry" href="/players/schedule/?player=${h(p.id)}">${h(p.name)} 경기 일정·중계 →</a>`}</div>
@@ -138,7 +138,11 @@ function render(players,id,sort='ga',pos='all',season='all',view=window){
 }
 
 // The static profile and the live profile share the same statistics and markup.
-if(typeof module==='object'&&module.exports){module.exports={render};return}
+function rankPlayer(a){
+ const [apps,goals,assists,minutes]=a.stats
+ return {extra:true,form:a.form,id:a.id,name:a.name,registration:a.registration,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news:a.news||[],checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)}
+}
+if(typeof module==='object'&&module.exports){module.exports={render,rankPlayer};return}
 (function start10(){
  const root=document.getElementById('results'),id=root.dataset.id,sort=document.getElementById('order'),filter=document.getElementById('position'),season=document.getElementById('season')
  if(id){
@@ -246,11 +250,9 @@ if(typeof module==='object'&&module.exports){module.exports={render};return}
  }
  let expanded=ps.slice()
  try{
-  const pool=await other
+  const pool=await window.ccLeague163.load(await other)
   for(const a of pool.filter(a=>a.kr&&/^\d+$/.test(a.id))){
-   const [apps,goals,assists,minutes]=a.stats
-   const news=a.news
-   expanded.push({extra:true,form:a.form,id:a.id,name:a.name,registration:a.registration,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
+   expanded.push(rankPlayer(a))
   }
   value+=JSON.stringify(pool)
  }catch{}

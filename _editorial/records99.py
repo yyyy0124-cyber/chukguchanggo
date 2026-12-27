@@ -90,7 +90,7 @@ def page(path,title,desc,body,entity=None,indexable=True):
 <footer><a href="/">축구창고 홈</a> · <a href="/contact.html">기록 정정 요청</a></footer></main>
 <script src="/site-frame.js?v=69"></script></body></html>
 ''')
-def player_page(p,career,games,related,reports):
+def player_page(p,career,games,related,reports,scopes=None):
     from records132 import career_section
     key=str(p['id'])
     name=p['name']
@@ -106,7 +106,16 @@ def player_page(p,career,games,related,reports):
     elif games:
         desc+='최근 공식전에서 뛴 시간과 풋몹 평점도 살펴보세요.'
     body=f'<header><small>{h(club)} · {h(p.get("pos") or p.get("profile",{}).get("pos"))}</small><h1>{h(name)} 시즌 기록</h1><a href="{profile}">선수 정보와 경기 일정 ›</a></header>'
-    body+='<div data-results>'+career_section(career,series)
+    body+='<div data-results>'
+    if scopes:
+        labels=[('all','공식전 전체'),('league','정규리그'),('cup','컵대회')]
+        body+=f'<section class="current163"><h2>{h(club)} · {h(scopes["period"].split("@")[1])}</h2>'
+        for scope,label in labels:
+            nums=scopes[scope]['numbers']
+            line=' · '.join(str(n)+unit for n,unit in zip(nums,['경기','골','도움']) if n is not None)
+            body+=card(f'/players/season/?player={key}&amp;scope={scope}',label,line or '기록 미확인')
+        body+='</section>'
+    body+=career_section(career,series)
     if reports:
         game=reports[0]
         body+=card(f'/players/analysis/?player={key}&amp;game={h(game["id"])}',name+' 경기 분석',game['date']+' · '+game['opponent'])
@@ -234,11 +243,12 @@ def build():
         for pid in people:related[pid].append(a)
         listing+=a
     hub='<header><small>축구창고</small><h1>축구 기록실</h1><p>해외파의 시즌별 기록과 종료된 경기의 주요 장면을 모았습니다.</p></header><section id="players"><h2>해외파 시즌 기록</h2><div class="players99">'
+    scoped=read('records/season135.json')['players']
     for key,p in sorted(roster.items(),key=lambda item:item[1]['name']):
         hist=old.get(key,{})
         past=hist.get('games',[]) if hist.get('id')==careers[key]['id'] and hist.get('team')==teams.get(key) else []
         games=recent(p,past)
-        path,dirty=player_page(p,careers[key],games,related[key],reports.get(key))
+        path,dirty=player_page(p,careers[key],games,related[key],reports.get(key),scoped.get(key,{}).get('scope163'))
         if dirty:changed.add(path)
         hub+=card(path,p['name'],p.get('clubKo') or p['club'])
     hub+='</div></section><section id="matches"><h2>경기별 기록</h2>'+listing+'</section>'

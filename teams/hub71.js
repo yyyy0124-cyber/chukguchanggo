@@ -141,6 +141,28 @@
    index=await load('/teams/data41/subscriptions/index.json')
    loading=false;failed=!index?.teams
    if(!failed){
+    if(window.ccOverseas166){
+     const registered=index.teams[target]?.[1]
+     if(clubs[registered]?.team166===target&&target){
+      location.replace(clubUrl(registered))
+      return
+     }
+     load('/teams/data41/overseas166.json').then(data=>{
+      if(!data)return
+      for(const a of cards){
+       const key=a.pathname.split('/')[2],d=data[key]
+       if(!d||d.id!==clubs[key]?.team166)continue
+       const upcoming=window.ccOverseas166.schedule(d,index,Date.now()).find(g=>!g.state)
+       a.dataset.rank=d.line[0]
+       a.querySelector('.next71')?.remove()
+       if(upcoming){
+        a.dataset.next=upcoming.t
+        a.append(el('small','next71',date(upcoming.t)+' · '+upcoming.name+'전'))
+       }
+      }
+      if(!board.contains(document.activeElement))sort.onchange()
+     })
+    }
     const byId=new Map(Object.entries(index.teams).filter(([,t])=>!t[1]).map(([key,t])=>[key,{key,name:t[0],events:[],leagues:[]}]))
     for(const [mid,g] of Object.entries(index.events)){
      for(const key of [g[1],g[2]]){

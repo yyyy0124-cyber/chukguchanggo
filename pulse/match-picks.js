@@ -158,7 +158,10 @@
    b.setAttribute('aria-busy','true')
    try{
     await alerts()
-    const current=window.ccDay?.snapshot().get(String(id))||r
+    const latest=window.ccDay?.snapshot().get(String(id))||r
+    const slot=calendar?.events?.[ids(id,r)[0]]
+    if(slot&&(slot[4]||slot[0].length===10)){notice('경기 시간이 확정되면 알림을 설정할 수 있어요.');return}
+    const current=slot&&latest.state==='pre'&&slot[0]!==latest.t?{...latest,t:slot[0]}:latest
     if(!window.ccAlerts93.validGame(current)||current.state==='post'){notice('이 경기는 알림을 설정할 수 없어요.');return}
     window.ccNotify93.open(String(id),current)
    }catch{notice('알림 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')}
@@ -167,6 +170,28 @@
   return b
  }
  Object.assign(window.ccMatchPicks,{alarm,alertOn})
+ const labels165={pending:'잠정 일정',tbd:'시간 미정',postponed:'경기 연기',cancelled:'경기 취소'}
+ function schedule165(hero,id,r,keys){
+  const row=calendar?.events?.[keys[0]]
+  const pre=r.state==='pre'&&hero.dataset.phase==='pre'
+  const status=pre&&(row?row[4]||(row[0].length===10?'tbd':''):window.ccLineups?.records?.()?._meta?.statuses159?.[id])
+  const flag=status&&Object.hasOwn(labels165,status)?labels165[status]:''
+  const when=row?.[0]||hero.dataset.kick
+  const moved=pre&&row&&row[0]!==hero.dataset.kick?.slice(0,16)
+  const stamp=hero.querySelector(':scope > small'),badge=hero.querySelector('#state44')
+  if(pre&&stamp&&when){
+   if(!stamp.dataset.original165)stamp.dataset.original165=stamp.textContent
+   const date=when.slice(0,10).replaceAll('-','.')
+   const text=flag?date+(status==='pending'?' · 시간 미정':''):moved?date+' · '+when.slice(11,16)+' 한국시간':stamp.dataset.original165
+   if(stamp.textContent!==text)stamp.textContent=text
+   if(badge&&(flag||hero.dataset.held165)&&badge.textContent!==(flag||'경기 예정'))badge.textContent=flag||'경기 예정'
+  }
+  if(flag)hero.dataset.held165=flag
+  else delete hero.dataset.held165
+  const old=document.getElementById('alarm34')
+  if(old&&pre&&old.hidden!==!!(flag||moved))old.hidden=!!(flag||moved)
+  return flag?null:moved?{...r,t:when}:r
+ }
  function detail(){
   const hero=document.querySelector('#detail33 .hero33')
   if(!hero||!window.ccDay)return
@@ -177,13 +202,14 @@
    {t:kick?.slice(0,16),names:pair?.split(' vs '),state:phase,url:location.pathname+location.search}
   if(r.names?.length!==2)return
   const keys=ids(id,r),picked=has(keys,inherited(id,r)),old=hero.querySelector('.matchTools145')
-  const signature=JSON.stringify([keys,picked,r.state,r.t,r.names])
+  const ready=schedule165(hero,id,r,keys)
+  const signature=JSON.stringify([keys,picked,r.state,ready?.t,r.names])
   if(old?.dataset.signature===signature)return
   const tools=document.createElement('div'),star=button(keys,picked,r.names.join(' 대 '))
   tools.className='matchTools145';tools.dataset.signature=signature
   star.append(document.createTextNode(picked?'관심 경기 해제':'관심 경기 추가'))
   tools.append(star)
-  const bell=alarm(id,r)
+  const bell=ready&&alarm(id,ready)
   if(bell)tools.append(bell)
   if(old)old.replaceWith(tools)
   else hero.append(tools)

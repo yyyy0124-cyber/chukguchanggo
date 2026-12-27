@@ -41,7 +41,7 @@
   // A player profile may not load the viewing guide. Establish its baseline
   // only after an explicit save. A failed read stays silent until a fresh one.
   try{
-   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=160')
+   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=163')
    const tv=window.ccBroadcast
    if(!tv||tv.current)return
    const data=await tv.json('/teams/data41/subscriptions/index.json')
@@ -51,7 +51,9 @@
  const hidden=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
  const route=(id,g)=>/^\/(?:match|live)\/\?/.test(g.url)?g.url:'/live/?date='+g.t.slice(0,10)
  const data=()=>day?.snapshot()||new Map()
- const calendar=()=>window.ccMatchPicks?.schedule||window.ccBroadcast?.current?.data
+ let fallback,loading,requested
+ const calendar=()=>window.ccMatchPicks?.schedule||window.ccKickoff?.schedule||window.ccBroadcast?.current?.data||fallback
+ const statuses=()=>window.ccLineups?.records?.()?._meta?.statuses159
  const api=async (path,options)=>{
   if(!/^https:\/\/[^/]+(?:\/[^?#]*)?$/.test(endpoint))throw Error()
   const r=await fetch(endpoint+path,{...options,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
@@ -122,7 +124,7 @@
   lead.value=p.lead
   boxes[0].parentNode.append(lead)
   const quiet=check('23시~7시 알림 끄기 (한국시간)',p.quiet)
-  const schedule=check('중계 확정·변경 (사이트 이용 중)',p.broadcast===true)
+  const schedule=check('중계 확정·변경·취소와 시청 링크 (사이트 이용 중)',p.broadcast===true)
   const push=check('사이트를 닫아도 알림 받기',!!o.push)
   push.disabled=!endpoint||!window.Notification||!window.PushManager||!navigator.serviceWorker
   const note=node('p',personal&&!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 같은 경기에 두 알림을 켜면 경기별 알림을 우선해요.':!endpoint?'시간과 항목은 경기·선수 알림에 함께 적용돼요. 홈, 경기센터, 경기 상세, 중계 또는 해외파 현황판을 열어 두면 알림을 받아요.':'알림 항목과 시간 설정은 저장한 모든 경기에 적용돼요. 사이트를 닫고 받으려면 기기 알림을 허용하세요.')
@@ -178,7 +180,7 @@
      engine.selectPlayers(v,next,Date.now())
      if(same)v.playerGames=before
      else{
-      engine.playerAlerts(v,data(),Date.now(),undefined,calendar(),window.ccBroadcast)
+      engine.playerAlerts(v,data(),Date.now(),undefined,calendar(),window.ccBroadcast,statuses())
       for(const [key,g] of Object.entries(v.playerGames||{})){
        if(!before[key]?.seen?.includes('start'))g.seen=g.seen.filter(k=>k!=='start')
       }
@@ -220,7 +222,7 @@
  function fire(){
   const o=read(),now=Date.now(),changes=[]
   if(!Object.keys(o.games).length&&!o.players?.length)return
-  const before=JSON.stringify(o),matches=data()
+  const before=JSON.stringify(o),matches=data(),book=calendar(),holds=statuses()
   const kickoff=window.ccKickoff
   let reminders={}
   try{reminders=kickoff?.read()||JSON.parse(localStorage.getItem('cc.matchAlerts.v1'))||{}}catch{}
@@ -239,13 +241,15 @@
    return true
   }
   for(const [id,g] of Object.entries(o.games)){
-   if(!engine.validGame(g)||now-engine.clock(g.t)>86400000){delete o.games[id];continue}
+   if(!engine.validGame(g)){delete o.games[id];continue}
    const r=matches.get(id)
-   if(r&&g.t!==r.t){g.t=r.t;g.seen=[];delete g.goals96;delete g.sample145}
+   if(!engine.reschedule(g,id,r,book,holds))continue
+   if(now-engine.clock(g.t)>86400000){delete o.games[id];continue}
    if(o.push)continue
-   const events=engine.step(g,r,o.prefs,now)
+   const active=r?.t===g.t?r:null
+   const events=engine.step(g,active,o.prefs,now)
    if(events.length){
-    const lines=events.filter(e=>deliver(id,r||g,e)).map(e=>e.message)
+    const lines=events.filter(e=>deliver(id,active||g,e)).map(e=>e.message)
     if(lines.length)changes.push({id,g,lines})
    }
   }
@@ -253,7 +257,7 @@
    engine.selectPlayers(o,[],now)
    if(!Object.keys(o.games).length)o.push=false
   }
-  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now,deliver,calendar(),window.ccBroadcast))
+  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now,deliver,book,window.ccBroadcast,holds))
   if(before===JSON.stringify(o)||!write(o))return
   if(flagged)kickoff.write(reminders)
   for(const {id,g,lines} of changes){
@@ -269,6 +273,18 @@
   if(!day)return
   const o=read()
   if(!Object.keys(o.games).length&&!o.players?.length)return
+  // A stored start may already be due on first paint. Join the calendar read
+  // before using its previous date, including pages without a TV panel.
+  if(!calendar()||calendar()===fallback){
+   if(document.readyState==='loading'||loading)return
+   const tv=window.ccBroadcast
+   if(tv?.json&&(!requested||Date.now()-requested>=300000)){
+    requested=Date.now()
+    loading=tv.json('/teams/data41/subscriptions/index.json').then(data=>{if(data?.events)fallback=data})
+     .catch(()=>{}).finally(()=>{loading=null;tick()})
+    return
+   }
+  }
   if(navigator.locks)navigator.locks.request('cc-events93',{ifAvailable:true},l=>{if(l)fire()})
   else fire()
  }
@@ -297,7 +313,7 @@
   if(location.hash==='#player-alerts')open(null)
  }
  window.ccNotify93={open,paint,openPlayer:(id,name)=>open(null,null,{id,name}),settings:read,broadcast}
- for(const e of ['cc-day','cc-live-tick'])document.addEventListener(e,tick)
+ for(const e of ['DOMContentLoaded','cc-day','cc-live-tick','cc-match-picks'])document.addEventListener(e,tick)
  window.addEventListener('storage',paint)
  if(day)setInterval(tick,15000)
  const resumeGuide=()=>{if(!document.hidden&&read().prefs.broadcast)window.ccBroadcast?.notifyCurrent?.()}

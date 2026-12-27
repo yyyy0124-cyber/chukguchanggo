@@ -65,17 +65,46 @@
    return {url,title,date,match,time,type,players:[...players],ids:new Set([...clubs.map(k=>meta.teams?.[k]||k),...players,...tags(all,title).map(t=>t.id)])}
   })
  }
+ function clipGames(id,links){
+  const games=new Map(),conflicts=new Set()
+  const events=Array.isArray(links?.games)?links.games:[]
+  for(const g of [links?.game,...events]){
+   if(typeof g?.id!=='string'||!/^\d{1,15}$/.test(g.id)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(g.time))continue
+   if(games.has(g.id)&&games.get(g.id).time!==g.time)conflicts.add(g.id)
+   games.set(g.id,g)
+  }
+  for(const mid of conflicts)games.delete(mid)
+  const fixed=verified[id]
+  if(fixed){
+   const [mid,time]=fixed,g=games.get(mid)
+   return [g?.time===time?g:{id:mid,time}]
+  }
+  return [...games.values()]
+ }
  function sameGame(a,b){
+  if(a.games)return a.games.some(g=>g.id===b.match&&g.time===b.time)
   return !!a.match&&a.match===b.match&&!!a.time&&a.time===b.time
  }
  function relevance(v,context){
   if(sameGame(v,context))return 100
-  if(v.match&&v.match===context.match)return 0
+  if(v.games.some(g=>g.id===context.match))return 0
   const shared=v.tags.filter(t=>context.ids.has(t.id))
   if(shared.some(t=>t.url.startsWith('/players/')))return 10+shared.length
   // A single club in a history lesson or an anecdote is weak evidence for a match report.
-  if(context.match&&!v.match&&shared.length<2)return 0
+  if(context.match&&!v.games.length&&shared.length<2)return 0
   return shared.length
+ }
+ function clipArticles(v,stories){
+  const ranked=stories.map(a=>[a,relevance(v,a)]).filter(([a,n])=>n&&(sameGame(v,a)||key(a.title)!==key(v.title)))
+   .sort((a,b)=>b[1]-a[1]).map(([a])=>a)
+  if(v.games.length<2)return ranked
+  // A wrap-up should show one report for each game before a second story on the same game.
+  const first=new Set()
+  for(const g of v.games){
+   const rows=ranked.filter(a=>a.match===g.id&&a.time===g.time)
+   if(rows.length)first.add(rows.find(a=>a.type!=='preview')||rows[0])
+  }
+  return [...new Set([...first,...ranked])]
  }
  function followups(current,stories){
   if(!current?.date)return []
@@ -94,14 +123,20 @@
     if(typeof v?.id!=='string'||!/^[\w-]{11}$/.test(v.id)||!key(v.title)||seen.has(v.id)||seen.has(key(v.title)))continue
     seen.add(v.id);seen.add(key(v.title))
     const links=feed.links140?.[v.id]
-    const event=links?.game
-    const valid=/^\d{1,15}$/.test(event?.id)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(event?.time)
-    const [match,time]=verified[v.id]||(valid?[event.id,event.time]:[])
-    const game=valid&&match===event.id&&time===event.time?event:null
-    const people=tags(all,v.title,v.id,match?links:{title:links?.title,review:links?.review})
-    const item={...v,type,tags:people,topic:topic(v.title),match,time,game,fullId:'',shortIds:[]}
-    item.articles=stories.map(a=>[a,relevance(item,a)]).filter(([a,n])=>n&&key(a.title)!==key(v.title))
-     .sort((a,b)=>b[1]-a[1]).map(([a])=>a)
+    const games=clipGames(v.id,links),game=games.length===1?games[0]:null
+    const people=tags(all,v.title,v.id,games.length?links:{title:links?.title,review:links?.review})
+    const item={...v,type,tags:people,topic:topic(v.title),match:game?.id,time:game?.time,game,games,fullId:'',shortIds:[]}
+    // A scoreline in a headline needn't be this player's own goal. Use the
+    // existing match link only when both fixture ID and kickoff still agree.
+    item.actions=new Map()
+    if(games.length&&Array.isArray(meta.news157)){
+     for(const [pid,id,stamp,,opponent,,club,,goals,assists] of meta.news157){
+      if(!games.some(g=>g.id===id&&g.time===stamp))continue
+      if(!item.actions.has(pid))item.actions.set(pid,[])
+      item.actions.get(pid).push({club,opponent,goals,assists})
+     }
+    }
+    item.articles=clipArticles(item,stories)
     result.push(item)
    }
   }
@@ -157,9 +192,115 @@
   const score=v=>relevance(v,context)
   return items.filter(score).sort((a,b)=>score(b)-score(a))
  }
+ // Query aliases are deliberately separate from automatic video tagging.
+ const spelling={
+  'man-utd':['맨체스터 유나이티드','맨유나이티드','맨체스터 유나이티드 FC','manchesterunited','manunited','mufc'],
+  'man-city':['mancity','manchestercity'],'tottenham':['토튼햄','토트넘 홋스퍼','스퍼스'],
+  'bayern-munich':['바이에른 뮌헨','바이언','바이에른','바이에른 뮨헨'],
+  atletico:['아틀레티꼬','at마드리드','atm'],
+  valencia:['발랜시아','발렌시아cf'],rangers:['글래스고레인저스','레인져스'],
+  'real-madrid':['레알','레알마드리드cf'],'fc-seoul':['서울fc'],barcelona:['바르샤'],
+  'son-heung-min':['쏘니','손흥민선수','sonny','heungminson'],
+  'lee-kang-in':['강인이','강인','이강잉','kanginlee'],'kim-min-jae':['김민제','minjaekim'],
+  'kim-min-su':['김민수선수','minsukim'],'eom-ji-sung':['엄지성선수','umjisung','jisungeom']
+ }
+ const fold=text=>clean(text).replace(/[\p{P}\p{S}]/gu,'')
+ const namesFor=t=>[...new Set([...t.terms,...(spelling[t.id]||[]),/^[a-z-]+$/.test(t.id)?t.id:''].map(fold).filter(s=>s.length>1))]
+ function queryParts(query,people){
+  const aliases=new Map()
+  for(const tag of people)for(const name of namesFor(tag)){
+   if(!aliases.has(name))aliases.set(name,new Set())
+   aliases.get(name).add(tag.id)
+  }
+  const names=[...aliases.keys()].sort((a,b)=>b.length-a.length)
+  const raw=String(query||'').slice(0,160).normalize('NFKC').toLowerCase()
+  const type=/숏츠|쇼츠|shorts/.test(raw)?'shorts':/롱폼|긴\s*영상/.test(raw)?'long':''
+  const words=raw.replace(/(?:경기\s*)?(?:하이라이트|하일라이트|highlights?)|긴\s*영상|동영상|영상|유튜브|쇼츠|숏츠|shorts|롱폼|축구창고/g,' ')
+   .split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
+  const terms=[],groups=[]
+  const input=words.join('')
+  // Longest entity first, even across spaces. Keep every other word as a
+  // separate constraint so that reversing a name and an action still works.
+  const breaks=new Set()
+  let end=0
+  for(const word of words)breaks.add(end+=word.length)
+  for(let i=0;i<input.length;){
+   const name=names.find(n=>input.startsWith(n,i))
+   if(name){
+    groups.push(aliases.get(name))
+    i+=name.length
+    const suffix=input.slice(i).match(/^(?:전에서|와의|과의|에서|선수|의|와|과|vs|전)/)?.[0]
+    if(suffix&&(breaks.has(i+suffix.length)||names.some(n=>input.startsWith(n,i+suffix.length))||
+      /^(?:골|득점|도움|어시스트)$/.test(input.slice(i+suffix.length))))i+=suffix.length
+    continue
+   }
+   const start=i++
+   while(i<input.length&&!breaks.has(i)&&!names.some(n=>input.startsWith(n,i)))i++
+   terms.push(input.slice(start,i))
+  }
+  return {type,groups,terms:terms.filter(t=>!groups.length||!['vs','관련','경기','장면','모음'].includes(t))}
+ }
+ function action(title,term,player,stats){
+  if(term==='골'||term==='득점'){
+   if(stats?.goals===0)return false
+   if(/(?<![0무])득점|(?<!0)골(?!키퍼|대|라인)|해트트릭|멀티골/.test(title))return true
+   // Do not attribute one player's goal to a different person in the title.
+   const scored=/^(?:가|이|은|는)(?:또|다시)?넣었/
+   return player?player.terms.some(t=>scored.test(title.split(fold(t))[1]||'')):/(?:가|이|은|는)(?:또|다시)?넣었/.test(title)
+  }
+  if(/^(?:도움|어시|어시스트)$/.test(term))return stats?.assists!==0&&/(?<!0)(?:도움|어시스트)|떠먹여준/.test(title)
+  if(/^(?:슛|슈팅)$/.test(term))return /슛|슈팅/.test(title)
+  return false
+ }
+ function searchVideos(rows,query){
+  if(!clean(query))return rows
+  const tags=new Map(rows.flatMap(v=>v.tags.map(t=>[t.id,t])))
+  const {groups,terms,type}=queryParts(query,tags.values())
+  if(!terms.length&&!groups.length&&!type&&!/영상|하이라이트|하일라이트|highlight|축구창고|유튜브/i.test(query))return []
+  return rows.filter(v=>{
+   if(type&&type!==v.type||!groups.every(ids=>v.tags.some(t=>ids.has(t.id))))return false
+   const title=fold(v.title),topic=fold(v.topic)
+   const people=v.tags.filter(t=>t.url?.startsWith('/players/')&&groups.some(ids=>ids.has(t.id)))
+   const player=people.length===1?people[0]:null
+   let rows=player?v.actions?.get(player.id.replace(/^atlas\//,'')):null
+   // A multi-game clip may mention two players who never faced each other.
+   if(v.games?.length>1&&rows?.length){
+    const clubs=v.tags.filter(t=>t.url?.startsWith('/teams/')&&groups.some(ids=>ids.has(t.id)))
+    rows=rows.filter(r=>clubs.every(c=>c.id===r.club||c.terms.some(t=>matches(r.opponent,t))))
+    if(!rows.length)return false
+   }
+   const stats=rows?.length===1?rows[0]:null
+   return terms.every(term=>{
+    if(/^(?:골|득점|도움|어시|어시스트|슛|슈팅)$/.test(term))return action(title,term,player,stats)
+    return title.includes(term)||topic.includes(term)||v.tags.some(t=>t.terms.some(n=>fold(n).includes(term)))
+   })
+  })
+ }
+ function gameSuggestions(query,meta,records,target){
+  if(!records?.appearances||!clean(query))return []
+  const all=entities(meta),{groups,terms}=queryParts(query,all)
+  if(target)groups.push(new Set([target]))
+  const includes=t=>groups.some(ids=>ids.has(t.id))
+  const players=all.filter(t=>t.url.startsWith('/players/')&&includes(t))
+  if(players.length!==1)return []
+  const player=players[0],id=player.id.replace(/^atlas\//,'')
+  const clubs=all.filter(t=>t.url.startsWith('/teams/')&&includes(t))
+  const rows=records.appearances[id]||[]
+  return rows.filter(([mid,time,opponent,league,status,,,goals,assists,oid])=>{
+   if(!/^\d+$/.test(mid)||!/^\d{4}-\d\d-\d\dT/.test(time)||!['선발','교체','출전'].includes(status))return false
+   if(!clubs.every(t=>meta.teams?.[oid]===t.id||t.terms.some(name=>matches(opponent,name))))return false
+   return terms.every(t=>/^(?:골|득점)$/.test(t)?goals>0:/^(?:도움|어시|어시스트)$/.test(t)?assists>0:
+    t.length>1&&(fold(opponent).includes(t.replace(/전$/,''))||fold(league).includes(t)))
+  }).slice(0,2).map(([mid,time,opponent])=>({
+   url:'/players/analysis/?player='+encodeURIComponent(id)+'&game='+mid,
+   title:player.title+' · '+opponent+'전',date:time.slice(0,10)
+  }))
+ }
+ catalog.search=searchVideos
  if(typeof module!=='undefined'&&module.exports){module.exports={catalog,topic,recommend,articles,followups,fixture,related,blogPosts,entities,tags,verified};return}
  // The finder uses the same tags, channel check and deduplication as the gallery.
  window.ccVideoCatalog103=(feed,meta)=>catalog(feed,meta,entities(meta),[])
+ window.ccVideoCatalog103.search=searchVideos
  if(document.currentScript?.hasAttribute('data-catalog137'))return
  const {el,div,note,link,button,select,load,protect}=window.cc103
  const main=document.querySelector('#center103'),slot=document.querySelector('[data-video-player],[data-video-article],[data-video-club],[data-video-match]')
@@ -182,7 +323,26 @@
   if(a)a.classList.add('pair162')
   return a
  }
- function tile(v,compact=false,used=new Set(),seen){
+ function matchLinks(related,v,g){
+  const row=archive?.[g.id]
+  let player
+  if(row&&row[0]===g.time){
+   const detail=link('/records/matches/'+g.id+'/',row[1])
+   detail.setAttribute('aria-label',row[1]+' 경기 기록')
+   related.append(detail)
+   const featured=(row[3]||[]).filter(id=>v.tags.some(tag=>tag.id===id||tag.id==='atlas/'+id))
+   if(featured.length===1)player=featured[0]
+  }else if(!row&&g.route==='player'){
+   player=g.player
+  }else if(!row&&g.route==='calendar'){
+   related.append(link('/match/?fixture='+g.id,g.time.slice(0,10)+' 경기 기록'))
+  }
+  if(player&&/^[a-z0-9-]+$/.test(player)&&latest?.players?.[player]){
+   const name=v.tags.find(tag=>tag.id===player||tag.id==='atlas/'+player)?.title
+   related.append(link('/players/analysis/?player='+player+'&game='+g.id,(name||g.time.slice(0,10))+' 경기 분석'))
+  }
+ }
+ function tile(v,compact=false,used=new Set(),seen,reserved){
   const url=videoUrl(v)
   const a=el('a',null,'play103')
   a.href=url;a.target='_blank';a.rel='noopener noreferrer'
@@ -195,41 +355,44 @@
   const pairLink=companion(v,seen)
   if(pairLink)card.append(pairLink)
   if(!compact){
+   const reports=v.articles.filter(x=>sameGame(v,x))
+   const picked=[]
+   for(const x of reports.length?reports:v.articles){
+    if(used.has(x.url)||!reports.length&&(used.has(key(x.title))||reserved?.has(x.url)))continue
+    if(archive?.[x.match]&&archive[x.match][0]!==x.time)continue
+    used.add(x.url);used.add(key(x.title))
+    picked.push(x)
+    if(picked.length===2)break
+   }
+   for(const g of v.games){
+    const row=div('tags103')
+    matchLinks(row,v,g)
+    if(row.childElementCount)card.append(row)
+    if(reports.length)for(const x of picked){
+     if(x.match!==g.id)continue
+     const label=x.type==='preview'?'이 경기 프리뷰':x.type==='review'?'이 경기 리뷰':'이 경기 기사'
+     card.append(link(x.url,x.title,label))
+    }
+   }
    const related=div('tags103')
    for(const tag of v.tags){
+    if(v.games.length>1&&!tag.url.startsWith('/players/'))continue
     related.append(link(tag.url,tag.title))
+    if(v.games.length>1)continue
     if(latest?.players?.[tag.id.replace(/^atlas\//,'')]){
      const key=tag.id.replace(/^atlas\//,'')
      related.append(link('/players/season/?player='+encodeURIComponent(key),tag.title+' 시즌 기록'))
     }else if(latest?.clubs?.[tag.id])related.append(link('/records/schedule/'+encodeURIComponent(tag.id)+'/',tag.title+' 경기 기록'))
    }
-   const game=archive?.[v.match]
-   let player
-   if(game&&game[0]===v.time){
-    related.append(link('/records/matches/'+v.match+'/',game[1]+' 경기 기록'))
-    // Archiving a match changes the feed route, but the featured player's log still exists.
-    const featured=(game[3]||[]).filter(id=>v.tags.some(tag=>tag.id===id||tag.id==='atlas/'+id))
-    if(featured.length===1)player=featured[0]
-   }else if(!game&&v.game?.route==='player'){
-    player=v.game.player
-   }else if(!game&&v.game?.route==='calendar'){
-    related.append(link('/match/?fixture='+v.match,v.time.slice(0,10)+' 경기 기록'))
-   }
-   if(player&&/^[a-z0-9-]+$/.test(player)&&latest?.players?.[player]){
-    const name=v.tags.find(tag=>tag.id===player||tag.id==='atlas/'+player)?.title
-    related.append(link('/players/analysis/?player='+player+'&game='+v.match,(name||v.time.slice(0,10))+' 경기 분석'))
-   }
    const pair=v.tags.filter(t=>t.url.startsWith('/teams/')).map(t=>t.id).sort().join('--')
-   if(lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
+   if(v.games.length<2&&lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
    related.append(link('/videos/series/?series='+encodeURIComponent(v.topic),v.topic))
-   card.append(related)
-   let count=0
-   for(const x of v.articles){
-    if(used.has(x.url)||used.has(key(x.title)))continue
-    used.add(x.url);used.add(key(x.title))
-    card.append(link(x.url,x.title,sameGame(x,v)?'이 경기 기사':'관련 기사'))
-    if(++count===2)break
-   }
+   if(v.games.length&&related.childElementCount>4){
+    const more=el('details')
+    more.append(el('summary','선수·구단 기록 더 보기'),related)
+    card.append(div('tags103',more))
+   }else card.append(related)
+   if(!reports.length)for(const x of picked)card.append(link(x.url,x.title,'관련 기사'))
   }
   return card
  }
@@ -239,7 +402,7 @@
   const {videoPlayer:id,videoArticle:article,videoClub:club,videoMatch:match}=slot.dataset
   const target=club||(/^\d+$/.test(id)?'atlas/'+id:id)
   const seen=new Set()
-  const scope=document.querySelector('main article')||document.querySelector('main')
+  const scope=(article&&document.querySelector('main article'))||document.querySelector('main')
   for(const a of scope?.querySelectorAll('a[href]')||[]){
    const u=new URL(a.href,location.origin)
    if(a.querySelector('strong'))seen.add(key(a.querySelector('strong').textContent))
@@ -247,23 +410,25 @@
    if(u.hostname.endsWith('youtube.com'))seen.add(u.searchParams.get('v')||u.pathname.split('/').pop())
   }
   if(article){seen.add(article);seen.add(key(context?.title))}
-  const previous=article&&context?.match?stories.filter(x=>x.type==='preview'&&x.date<=context.date&&sameGame(x,context)):[]
-  const next=[...previous,...followups(context,stories)].filter(x=>{
+  const reports=context?.match?stories.filter(x=>sameGame(x,context)&&x.url!==article):[]
+  const next=[...reports,...followups(context,stories)].filter(x=>{
    if(seen.has(x.url)||seen.has(key(x.title)))return false
    seen.add(key(x.title));seen.add(x.url);return true
   }).slice(0,2)
-  const available=items.filter(v=>!seen.has(v.id)&&!seen.has(key(v.title)))
-  let videos=target?recommend(available,[],meta,target,Date.now()).videos:choose(related(available,context))
+  const available=items.filter(v=>!seen.has(v.id)&&(!seen.has(key(v.title))||context&&sameGame(v,context)))
+  const exact=context?.match?available.filter(v=>sameGame(v,context)):[]
+  let videos=target?recommend(available,[],meta,target,Date.now()).videos:choose(exact.length?exact:related(available,context))
   const squad=!videos.length&&meta.squads?.[target]
   if(squad)videos=choose(available.filter(v=>v.tags.some(tag=>tag.id===squad)))
   for(const v of videos){seen.add(key(v.title));seen.add(v.id)}
   const terms=all.filter(t=>target?t.id===target:context?.ids.has(t.id)).flatMap(t=>t.terms)
   const posts=blogPosts(blogs,terms,Date.now(),seen).slice(0,target?3:2)
   if(!videos.length&&!posts.length&&!next.length)return
-  const title=target?(meta.players[target]||meta.clubs[target]?.[0])+' 관련 콘텐츠':match?'두 팀과 선수 이야기':'이어서 보기'
+  const title=target?(meta.players[target]||meta.clubs[target]?.[0])+' 관련 콘텐츠':
+   exact.length||next.some(x=>reports.includes(x))?'이 경기 더 보기':match?'두 팀과 선수 이야기':'관련 콘텐츠'
   const content=div('card103',el('h2',title))
-  for(const story of next){
-   const label=previous.includes(story)?'이 경기 프리뷰':sameGame(story,context)?'같은 경기 후속 기사':'선수 후속 기사'
+  for(const story of next.filter(x=>reports.includes(x))){
+   const label=story.type==='preview'?'이 경기 프리뷰':story.type==='review'?'이 경기 리뷰':'이 경기 기사'
    content.append(link(story.url,story.title,label+' · '+story.date))
   }
   if(squad&&videos.length)content.append(note('소속팀 '+meta.clubs[squad][0]+' 관련 영상'))
@@ -275,6 +440,7 @@
    }
    return card
   })))
+  for(const story of next.filter(x=>!reports.includes(x)))content.append(link(story.url,story.title,'선수 후속 기사 · '+story.date))
   for(const p of posts)content.append(link(p.url,p.title,'블로그 · '+p.published.slice(0,10)))
   if(videos.length){
    const query=target?{entity:squad||target}:article?{article}:{match}
@@ -282,12 +448,15 @@
   }
   host.classList.add('hub103','content131')
   host.replaceChildren(content)
+  if(article)for(const a of document.querySelectorAll('main>a.next')){
+   if(a.origin===location.origin&&next.some(x=>x.url===a.pathname)&&a!==document.activeElement)a.remove()
+  }
   protect(content)
  }
  async function getFixture(meta,id,items){
   const [archive,lookup,live]=await Promise.all(['/records/archive.json','/records/lookup104.json','/pulse/lineups.json'].map(path=>load(path).catch(()=>({}))))
   const row=archive[id],current=live[id]
-  const game=items.find(v=>v.game?.id===id&&v.game.route)?.game
+  const game=items.flatMap(v=>v.games).find(g=>g.id===id&&g.route)
   // Once the live feed rotates, verify the fixture again against the season
   // or the player's retained match log before labelling a clip as this game.
   if(!row&&!current&&game){
@@ -362,7 +531,7 @@
   }
   function draw(restore){
    const term=clean(search.value)
-   const list=rows.filter(v=>(!filter.value||filter.value===v.topic)&&clean([v.title,v.topic,...v.tags.flatMap(t=>t.terms)].join(' ')).includes(term))
+   const list=searchVideos(rows,search.value).filter(v=>!filter.value||filter.value===v.topic)
    const u=new URL(location.href)
    for(const [k,value] of [['q',search.value],['series',filter.value]])if(value)u.searchParams.set(k,value);else u.searchParams.delete(k)
    if(u.href!==location.href)history.replaceState(history.state,'',u)
@@ -376,8 +545,16 @@
    }
    total.textContent=(term||filter.value?'검색 결과 ':'전체 ')+list.length+'편'
    out.replaceChildren()
-   if(!list.length)out.append(note('조건에 맞는 영상이 없어요.'),link('/videos/','전체 영상 보기'))
+   if(!list.length){
+    out.append(note('조건에 맞는 영상이 없어요.'))
+    if(!article&&!match&&!paired){
+     for(const g of gameSuggestions(search.value,meta,latest,target))out.append(link(g.url,g.title,'관련 경기 기록 · '+g.date))
+    }
+    out.append(link('/videos/','전체 영상 보기'))
+   }
    const used=new Set(list.map(v=>key(v.title)))
+   // A general player video can precede the exact clip, even on a different shelf.
+   const reserved=new Set(list.flatMap(v=>v.articles.filter(a=>sameGame(v,a)).map(a=>a.url)))
    const sections=new Map()
    const snapshot={}
    for(const name of new Set(list.map(groupKey))){
@@ -398,7 +575,7 @@
     function append(count){
      const start=grid.childElementCount
      const end=Math.min(count,group.length)
-     for(const v of group.slice(start,end))grid.append(tile(v,false,used,paired?new Set([film.id]):null))
+     for(const v of group.slice(start,end))grid.append(tile(v,false,used,paired?new Set([film.id]):null,reserved))
      snapshot[name]={count:end,last:group[end-1].id,expanded:limits.has(name)}
      controls.replaceChildren()
      if(end<group.length){

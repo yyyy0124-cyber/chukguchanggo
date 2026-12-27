@@ -42,6 +42,7 @@
  }
  function proof(info){
   const domain=new URL(info.source).hostname.replace(/^www\./,'')
+  if(domain==='spotv.net'&&info.id==='spotv')return 'SPOTV 공식 공지'
   const source=info.source===coupangBulletin?'쿠팡플레이 공식 공지':({'tving.com':'티빙','coupangplay.com':'쿠팡플레이','tv.apple.com':'Apple TV','tvnsports.cjenm.com':'tvN SPORTS','my-team-calendar.com':'마이팀 캘린더','chukppa.com':'축빠닷컴','mlssoccer.com':'MLS','spotvnow.co.kr':'SPOTV NOW','news.coupang.com':'쿠팡 뉴스룸'})[domain]||domain
   return source
  }
@@ -58,6 +59,8 @@
   if(u.search)return
   if(id==='tving'&&host==='www.tving.com'&&/^\/live\/(?:player\/)?C\d+\/?$/.test(path))
    return {target:u.href,channel:true}
+  // A directory under /live or /play can be a schedule, not an event ID.
+  if(/^\/(?:live|play|content)\/(?:home|schedule|channel|channels|list|index|football|sports|player|redirect)\/?$/i.test(path))return
   if(id==='coupang'&&host==='www.coupangplay.com'&&/^\/(?:play|content)\/[\w-]+\/?$/.test(path)||
      id==='spotv'&&host==='www.spotvnow.co.kr'&&/^\/(?:live|play)\/[\w-]+\/?$/.test(path)||
      id==='apple'&&host==='tv.apple.com'&&/^\/kr\/sporting-event\/[^/]+\/[\w.:-]+\/?$/.test(path))
@@ -111,7 +114,7 @@
   if(t!==prior)notes.push('킥오프 '+prettyTime(prior)+' → '+prettyTime(t))
   if(provider!==id)notes.push(providers[provider][0]+' → '+providers[id][0])
   if(stamp(from)&&stamp(to)&&from!==to&&(from!==prior||to!==t))notes.push('방송 시작 '+prettyTime(from)+' → '+prettyTime(to))
-  if((oldAccess||'')!==(access||''))notes.push(access==='free'?'무료 시청 확정':access==='paid'?'유료 시청으로 변경':'시청 조건 확인 필요')
+  if((oldAccess||'')!==(access||''))notes.push(access==='free'?'무료 시청 확정':access==='paid'?(oldAccess==='free'?'유료 시청으로 변경':'유료 시청 확정'):'요금 미확인')
   return notes.join(' · ')||'편성 변경'
  }
  function track(data,rules,history){
@@ -135,7 +138,7 @@
  // Review coverage is scoped to the listed networks, never all domestic rights.
  function reviewFor(rules,id,t,title){
   const r=rules.reviews?.[id]
-  if(!r||r.t!==t||r.title!==title||![24,6,1].includes(r.window)||!stamp(r.checked)||r.checked.length!==16||
+  if(!r||r.t!==t||r.title!==title||![72,24,6,1,0.25].includes(r.window)||!stamp(r.checked)||r.checked.length!==16||
     !['matched','not_found','partial','unavailable'].includes(r.status)||!Array.isArray(r.providers))return
   const ids=[...new Set(r.providers.filter(k=>typeof k==='string'&&Object.hasOwn(providers,k)))]
   const missing=Array.isArray(r.missing)?[...new Set(r.missing.filter(k=>typeof k==='string'&&Object.hasOwn(providers,k)&&!ids.includes(k)))]:[]
@@ -480,6 +483,21 @@
  function observed(info){
   return JSON.stringify([info.withdrawn?'withdrawn':info.unlisted?'unlisted':info.type,info.id,info.access,info.airtime])
  }
+ function baseline(t,pair,info){
+  const official=info.type==='official'||info.withdrawn||info.unlisted
+  const stream=info.direct&&info.type==='official'&&streamTarget(info.id,info.target)?.direct?info.target:''
+  return {t,pair,value:observed(info),checked:official?info.checked||'':'',stream}
+ }
+ // The final pre-match review may publish the player just before kickoff.
+ // Check the site's guide more often only while a fixture is close to starting.
+ function refreshDelay(data,now=Date.now()){
+  for(const [t,,,,state] of Object.values(data?.events||{})){
+   if(state)continue
+   const left=kick(t)-now
+   if(left<=15*60000&&left>=-5*60000)return 60000
+  }
+  return 300000
+ }
  function changesFor(data,guide,subscriptions,now){
   const changes=[]
   // Coalesce saved watches from either side before comparing listing transitions.
@@ -500,13 +518,18 @@
    }
    if(!row||!info||row[5]!==old.pair||now-kick(row[0])>3*3600000)continue
    if(!info.withdrawn&&!info.unlisted&&info.type!=='official')continue
-   if(old.checked&&(!info.checked||info.checked<old.checked))continue
-   const value=observed(info)
-   if(value!==old.value||old.t!==row[0]){
-    changes.push({id,t:row[0],pair:old.pair,info})
-    old.t=row[0];old.value=value
+   if(info.retained||!stamp(info.checked)||!evidence('official',info.id,info.source,info.checked)||info.checked<old.checked)continue
+   const next=baseline(row[0],old.pair,info)
+   const changed=next.value!==old.value||next.t!==old.t
+   // Keep previous subscriptions quiet on upgrade. A missing link on its
+   // own isn't a cancellation, and a channel is never a fixture player.
+   const linkChanged=next.stream&&typeof old.stream==='string'&&old.stream!==next.stream
+   if(changed||linkChanged){
+    const update=changed?info:{...info,changed:undefined,notice:old.stream?'시청 링크 변경':'시청 링크 공개'}
+    changes.push({id,t:row[0],pair:old.pair,info:update})
    }
-   old.checked=info.checked||''
+   if(!changed&&!next.stream&&old.stream)next.stream=old.stream
+   Object.assign(old,next)
   }
   return changes
  }
@@ -532,7 +555,7 @@
   for(const id of last.keys())if(!guide.has(id))last.delete(id)
   return shown
  }
- const api={badge,keepLive,streamTarget,streamFor,bulletinFor,findRecord,title,fixtureIds,savedIds,eligible,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
+ const api={badge,keepLive,streamTarget,streamFor,bulletinFor,findRecord,title,fixtureIds,savedIds,eligible,actionLabel,observed,baseline,refreshDelay,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const watchKey='cc.tvChanges126'
  function subscriptions(){
@@ -552,7 +575,7 @@
    for(const id of ids)delete active[id]
   }else{
    if(!/^[a-z0-9_-]{1,80}$/i.test(game.id)||game.id==='__proto__')return false
-   active[game.id]={t:game.t,pair:game.pair||game.title,value:observed(game.info),checked:game.info.type==='official'||game.info.withdrawn||game.info.unlisted?game.info.checked||'':''}
+   active[game.id]=baseline(game.t,game.pair||game.title,game.info)
   }
   return store(active)
  }
@@ -584,7 +607,8 @@
   for(const {id,t,pair,info} of changes){
    const note=document.createElement('div'),a=document.createElement('a'),close=document.createElement('button')
    a.href='/watch/?date='+t.slice(0,10)+'#tv-event-'+encodeURIComponent(id)
-   a.textContent=title(pair)+' · '+description(info)+(info.notice?' · '+info.notice:'')
+   const label=info.withdrawn&&info.name?info.name+' 편성 취소':description(info)
+   a.textContent=title(pair)+' · '+label+(info.notice?' · '+info.notice:'')
    close.type='button';close.textContent='×';close.setAttribute('aria-label',title(pair)+' 편성 알림 닫기')
    close.onclick=()=>note.remove()
    note.append(a,close);tray.append(note)
@@ -647,7 +671,7 @@
   const hero='#detail33 .hero33,#domesticCups .cupMain'
   const cards='a.tile38[data-kick]:not(#ticker91 *),a.match47[data-kick],a.pick46[data-kick],a.my-next30[href],a.m-row[href*="game="]'
   const selector=hero+','+cards
-  const flag={cancelled:'경기 취소',postponed:'경기 연기',pending:'일정 확인 중',tbd:'시간 미정'}
+  const flag={cancelled:'경기 취소',postponed:'경기 연기',pending:'잠정 일정 · 시간 미정',tbd:'시간 미정'}
   let data,guide,busy=false,last=0,saved=false,partial=false,failed=false,frame
   const pairs=new WeakMap()
   function match(el){
@@ -667,7 +691,8 @@
    const warning=flag[state]||(t&&t!==when?'경기 시간 변경 · '+when.replace('T',' '):'')
    const time=kick(when)
    if(!warning&&!info)return
-   return {id,t:when,pair,title:title(pair),url:urlPath,time,league:data.leagues[code]||code,info,warning,saved,partial}
+   const history=el.matches(hero)?data.history?.filter(row=>row[0]===id||data.aliases?.[row[0]]===id):null
+   return {id,t:when,pair,title:title(pair),url:urlPath,time,league:data.leagues[code]||code,info,warning,state,history,saved,partial}
   }
   const rail=document.getElementById('kr121')
   // Filters can remove every card from a board. Keep checking the guide
@@ -747,7 +772,11 @@
   document.querySelector('#refresh39')?.addEventListener('click',refresh)
   addEventListener('online',refresh)
   addEventListener('pageshow',resume)
-  setInterval(()=>{if(!document.hidden&&Date.now()-last>=290000)refresh()},300000)
+  setInterval(()=>{
+   if(document.hidden)return
+   const delay=liveStatus||subscribed()?refreshDelay(data):300000
+   if(Date.now()-last>=delay-5000)refresh()
+  },60000)
   queue()
  }
 

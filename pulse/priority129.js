@@ -36,13 +36,15 @@
   const sorted=rows.filter(x=>x.phase!=='past').sort(compare)
   const picks=new Set(),seen=new Set()
   const close=sorted.filter(g=>g.phase!=='next'||g.t.startsWith(today)||g.t.startsWith(tomorrow))
+  const fresh=g=>(g.ids||[g.id]).some(id=>!seen.has(id))
+  const remember=g=>{for(const id of g.ids||[g.id])seen.add(id)}
   for(const g of sorted){
-   if(g.favorite&&g.phase==='next'&&!seen.has(g.id)){picks.add(g);seen.add(g.id)}
+   if(g.favorite&&g.phase==='next'&&fresh(g)){picks.add(g);remember(g)}
   }
   // When no fixture is close, one upcoming date per player is enough.
   const pool=new Set(close)
   if(!close.length){
-   for(const g of sorted)if(!seen.has(g.id)){pool.add(g);seen.add(g.id)}
+   for(const g of sorted)if(fresh(g)){pool.add(g);remember(g)}
   }
   for(const g of picks)pool.add(g)
   // The next match for each favorite takes precedence over their later dates.

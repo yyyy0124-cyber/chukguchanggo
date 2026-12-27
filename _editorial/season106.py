@@ -34,6 +34,20 @@ LABELS={'MLS':'MLS','Premier League':'프리미어리그','LaLiga':'라리가','
  'AFC Champions League Two':'아시아 챔피언스리그 2'}
 ROLES={'선발':'선발','교체 출전':'교체','교체':'교체','출전':'출전','명단 제외':'명단 제외','벤치 미출전':'벤치','벤치':'벤치'}
 
+# Reviewed FotMob matchFacts.events at https://www.fotmob.com/match/{id}.
+# Low-coverage player cards report zero despite the named goalscorer. Keep
+# event IDs and minutes so the two corrections can be independently checked.
+GOAL_EVENTS={
+    '5960584':('1238478','2026-08-16T01:00','9956','4036',False,5,0,[(14310472,90)]),
+    '6062261':('1238478','2026-10-18T00:00','9956','7935',False,8,0,[(14590466,71),(14590472,78)]),
+}
+
+def reviewed_goals(pid,mid,row):
+    evidence=GOAL_EVENTS.get(mid)
+    if (evidence and evidence[:-1]==(pid,row[0],row[2],row[3],*row[6:9])
+            and row[5]=='스위스컵' and row[9] in ('교체','선발','출전') and row[11] in (None,0)):
+        row[11]=len(evidence[-1])
+
 def read(path):
     return json.loads(Path(path).read_bytes())
 
@@ -128,6 +142,7 @@ def put(obj,mid,t,season,tid,oid,opponent,league,home,h,a,status,minutes,goals,a
         if role=='출전' and before[9] in ('선발','교체'):record[9]=before[9]
         for i in range(10,14):
             if record[i] is None:record[i]=before[i]
+    reviewed_goals(obj.get('id'),mid,record)
     obj['games'][mid]=record
 
 def merge_final(ledger,rows,team_ids):

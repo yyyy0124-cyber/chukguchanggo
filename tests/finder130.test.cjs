@@ -21,19 +21,22 @@ test('published season totals and recent ratings link to the correct player and 
  const find=await finder(),index=json(answers)
  const profiles=json('records/reports127.json').players
  const careers=json('teams/data41/season47/careers.json')
+ const scopes=json('records/season135.json').players
  assert.equal(profiles.length,Object.keys(index.profiles).length)
  for(const p of profiles){
   const {season,recent}=index.profiles[p.id]
   const lines=careers[p.id].rows.filter(([s])=>s.replace(/^(\d{4})\/\d\d(\d\d)$/,'$1/$2')===p.season)
   const tally=i=>lines.every(r=>Number.isInteger(r[i])&&r[i]>=0)?lines.reduce((n,r)=>n+r[i],0):null
   const seasonRow=find(p.name+' 이번 시즌 골')[0]
-  if(lines.length){
-   assert.deepEqual(season,[p.season,tally(2),tally(3),tally(4),careers[p.id].day])
+  const current=scopes[p.id].scope163
+  const {years}=index.profiles[p.id]
+  if(lines.length)assert.deepEqual(years.find(r=>r[0]===p.season),[p.season,tally(2),tally(3),tally(4)])
+  assert.deepEqual(season,[current.period.split('@')[1].replace('/20','/'),...current.all.numbers,current.day])
+  if(current.all.numbers[0]!=null){
    assert.equal(seasonRow.url,'/records/players/'+p.id+'/#goals')
    assert.ok(seasonRow.sensitive)
-   if(tally(3)!=null)assert.ok(seasonRow.detail.startsWith(tally(3)+'골'))
+   if(season[2]!=null)assert.ok(seasonRow.detail.startsWith(season[2]+'골'))
   }else{
-   assert.equal(season,null)
    assert.match(seasonRow.detail,/미확인/)
   }
   assert.deepEqual(recent,p.games.map(g=>[g.id,g.date,g.opponent,g.stats.rating??null]))
