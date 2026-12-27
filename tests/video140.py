@@ -57,6 +57,7 @@ def check(browser):
         card=q('.movie103').first
         card.wait_for()
         assert card.locator('a.play103').get_attribute('href').endswith('-_AsUhlpxQU')
+        assert card.locator('a[href="/records/matches/5904830/"]').count()==1
         link=card.locator('a[href="/players/analysis/?player=oh-hyeon-gyu&game=5904830"]')
         link.wait_for()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

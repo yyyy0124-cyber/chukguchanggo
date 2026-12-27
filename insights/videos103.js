@@ -156,11 +156,19 @@
     }else if(latest?.clubs?.[tag.id])related.append(link('/records/schedule/'+encodeURIComponent(tag.id)+'/',tag.title+' 경기 기록'))
    }
    const game=archive?.[v.match]
-   if(game&&game[0]===v.time)related.append(link('/records/matches/'+v.match+'/',game[1]+' 경기 기록'))
-   else if(!game&&v.game?.route==='player'&&/^[a-z0-9-]+$/.test(v.game.player)&&latest?.players?.[v.game.player]){
-    related.append(link('/players/analysis/?player='+v.game.player+'&game='+v.match,v.time.slice(0,10)+' 경기 분석'))
+   let player
+   if(game&&game[0]===v.time){
+    related.append(link('/records/matches/'+v.match+'/',game[1]+' 경기 기록'))
+    // Archiving a match changes the feed route, but the featured player's log still exists.
+    const featured=(game[3]||[]).filter(id=>v.tags.some(tag=>tag.id===id||tag.id==='atlas/'+id))
+    if(featured.length===1)player=featured[0]
+   }else if(!game&&v.game?.route==='player'){
+    player=v.game.player
    }else if(!game&&v.game?.route==='calendar'){
     related.append(link('/match/?fixture='+v.match,v.time.slice(0,10)+' 경기 기록'))
+   }
+   if(player&&/^[a-z0-9-]+$/.test(player)&&latest?.players?.[player]){
+    related.append(link('/players/analysis/?player='+player+'&game='+v.match,latest.players[player]+' 경기 분석'))
    }
    const pair=v.tags.filter(t=>t.url.startsWith('/teams/')).map(t=>t.id).sort().join('--')
    if(lookup?.duels?.includes(pair))related.append(link('/records/duels/'+pair+'/','두 팀 상대 전적'))
