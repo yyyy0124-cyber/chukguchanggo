@@ -369,21 +369,21 @@
       "published": "2026-12-23T23:32"
     },
     "h_2RsWfvwNU": {
+      "published": "2026-12-20T19:28",
       "review": [
         "arsenal",
         "chelsea",
         "real-madrid"
-      ],
-      "published": "2026-12-20T19:28"
+      ]
     },
     "k3GNjLLV8O4": {
+      "published": "2026-12-18T20:08",
       "review": [
         "tottenham",
         "jeonbuk",
         "barcelona",
         "atlas/1467236"
-      ],
-      "published": "2026-12-18T20:08"
+      ]
     },
     "oEol5MEG8s4": {
       "published": "2026-12-16T20:13",
@@ -397,26 +397,26 @@
       ]
     },
     "amxpTRqbWHc": {
+      "published": "2026-12-13T20:19",
       "title": [
         "suwon-samsung"
       ],
       "review": [
         "fc-seoul"
-      ],
-      "published": "2026-12-13T20:19"
+      ]
     },
     "oi0tmt2Ibw4": {
+      "published": "2026-12-12T22:08",
       "title": [
         "atlas/701154"
-      ],
-      "published": "2026-12-12T22:08"
+      ]
     },
     "hfJuZPAKids": {
+      "published": "2026-12-02T23:54",
       "title": [
         "man-utd",
         "como"
-      ],
-      "published": "2026-12-02T23:54"
+      ]
     },
     "oxfmywscVqU": {
       "published": "2026-11-21T18:17"
@@ -431,55 +431,63 @@
       "published": "2026-11-10T16:31"
     },
     "jtWah1DmGAs": {
+      "published": "2026-11-09T21:22",
       "title": [
         "suwon-samsung"
-      ],
-      "published": "2026-11-09T21:22"
+      ]
     },
     "smR3Upmpr3o": {
+      "published": "2026-11-01T22:25",
       "title": [
         "man-utd"
-      ],
-      "published": "2026-11-01T22:25"
+      ]
     },
     "9dxqeNp6NjA": {
+      "published": "2026-10-03T15:24",
       "title": [
         "kim-min-jae"
-      ],
-      "published": "2026-10-03T15:24"
+      ]
     },
     "jepUjgfaPXM": {
+      "published": "2026-09-29T23:49",
       "title": [
         "lee-kang-in"
-      ],
-      "published": "2026-09-29T23:49"
+      ]
     },
     "fC-euPZFkpc": {
       "published": "2026-09-26T09:03"
     },
     "s5PGuMzg3wQ": {
+      "published": "2026-09-20T23:11",
       "title": [
         "tottenham"
-      ],
-      "published": "2026-09-20T23:11"
+      ]
     },
     "qIl81aLjKF0": {
+      "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
-      ],
-      "published": "2026-09-18T22:13"
+      ]
     },
     "sBL1Qjzkx2c": {
+      "published": "2026-12-27T13:00",
       "title": [
         "son-heung-min",
         "tottenham"
       ],
-      "published": "2026-12-27T13:00"
+      "description": [
+        "bournemouth"
+      ]
     },
     "VRwJH7BlCk0": {
+      "published": "2026-12-27T12:30",
       "title": [
         "eom-ji-sung",
         "kim-min-su"
+      ],
+      "description": [
+        "rangers",
+        "swansea-city"
       ],
       "games": [
         {
@@ -494,15 +502,13 @@
           "via": "review",
           "route": "archive"
         }
-      ],
-      "clubs": [
-        "swansea-city",
-        "rangers"
-      ],
-      "published": "2026-12-27T12:30"
+      ]
     },
     "PPkFE_Fa4WI": {
-      "published": "2026-12-27T12:08"
+      "published": "2026-12-27T12:08",
+      "description": [
+        "leverkusen"
+      ]
     },
     "MC3Gg_YI-qo": {
       "fullId": "AoV9X7GQ8r0",
@@ -596,13 +602,14 @@
       "published": "2026-12-22T20:05"
     },
     "2llDkT4dN90": {
+      "published": "2026-12-21T21:00",
       "review": [
         "real-betis",
         "como"
-      ],
-      "published": "2026-12-21T21:00"
+      ]
     },
     "plVzvJw2IjY": {
+      "published": "2026-12-21T20:30",
       "title": [
         "hull-city"
       ],
@@ -614,10 +621,10 @@
       },
       "clubs": [
         "man-city"
-      ],
-      "published": "2026-12-21T20:30"
+      ]
     },
     "FH-ERCHjXGw": {
+      "published": "2026-12-21T20:00",
       "title": [
         "hwang-hee-chan",
         "schalke-04"
@@ -630,10 +637,10 @@
       },
       "clubs": [
         "gladbach"
-      ],
-      "published": "2026-12-21T20:00"
+      ]
     },
     "egVRHIog6mY": {
+      "published": "2026-12-21T19:26",
       "game": {
         "id": "5795567",
         "time": "2026-12-19T21:30",
@@ -643,36 +650,36 @@
       "clubs": [
         "brentford",
         "newcastle"
-      ],
-      "published": "2026-12-21T19:26"
+      ]
     },
     "Du8hqcG9Sr4": {
       "fullId": "h_2RsWfvwNU",
+      "published": "2026-12-20T20:15",
       "review": [
         "real-madrid"
-      ],
-      "published": "2026-12-20T20:15"
+      ]
     },
     "N2AJEIY0dh0": {
       "fullId": "h_2RsWfvwNU",
+      "published": "2026-12-20T20:00",
       "review": [
         "arsenal",
         "newcastle",
         "chelsea"
-      ],
-      "published": "2026-12-20T20:00"
+      ]
     },
     "eiUa-EWLREs": {
       "fullId": "h_2RsWfvwNU",
+      "published": "2026-12-20T19:42",
       "review": [
         "arsenal"
-      ],
-      "published": "2026-12-20T19:42"
+      ]
     },
     "eHLLp-ZmCiI": {
       "published": "2026-12-20T12:00"
     },
     "Ec3YDwv3mIY": {
+      "published": "2026-12-20T11:30",
       "title": [
         "atlas/737066"
       ],
@@ -685,10 +692,10 @@
       "clubs": [
         "man-city",
         "hull-city"
-      ],
-      "published": "2026-12-20T11:30"
+      ]
     },
     "Fd_Dn1Mk70w": {
+      "published": "2026-12-20T10:57",
       "title": [
         "kim-min-jae"
       ],
@@ -704,35 +711,34 @@
       "clubs": [
         "bayern-munich",
         "werder-bremen"
-      ],
-      "published": "2026-12-20T10:57"
+      ]
     },
     "t2NtE3L5FFs": {
       "fullId": "k3GNjLLV8O4",
+      "published": "2026-12-18T21:00",
       "title": [
         "atlas/1467236",
         "barcelona"
       ],
       "review": [
         "porto"
-      ],
-      "published": "2026-12-18T21:00"
+      ]
     },
     "4IdEUKbCI74": {
       "fullId": "k3GNjLLV8O4",
+      "published": "2026-12-18T20:45",
       "review": [
         "jeonbuk",
         "pohang"
-      ],
-      "published": "2026-12-18T20:45"
+      ]
     },
     "Z_SInyQUoNU": {
       "fullId": "k3GNjLLV8O4",
+      "published": "2026-12-18T20:22",
       "review": [
         "tottenham",
         "chelsea"
-      ],
-      "published": "2026-12-18T20:22"
+      ]
     },
     "_dxmuLNaSuQ": {
       "published": "2026-12-17T21:00",
@@ -891,24 +897,24 @@
       ]
     },
     "7CICBwxlosE": {
+      "published": "2026-12-13T21:00",
       "review": [
         "gimcheon",
         "gwangju"
-      ],
-      "published": "2026-12-13T21:00"
+      ]
     },
     "f8wBcwQgPxY": {
+      "published": "2026-12-13T20:45",
       "title": [
         "suwon-fc"
-      ],
-      "published": "2026-12-13T20:45"
+      ]
     },
     "Egzk8vAxVxw": {
+      "published": "2026-12-13T20:21",
       "title": [
         "fc-seoul",
         "pohang"
-      ],
-      "published": "2026-12-13T20:21"
+      ]
     },
     "2_muu6SySbI": {
       "published": "2026-12-13T00:00"
@@ -917,25 +923,25 @@
       "published": "2026-12-12T23:30"
     },
     "3T1zRXD4bR8": {
+      "published": "2026-12-12T23:00",
       "title": [
         "man-utd"
-      ],
-      "published": "2026-12-12T23:00"
+      ]
     },
     "XXySdkOOl4g": {
+      "published": "2026-12-12T22:30",
       "title": [
         "atlas/701154"
       ],
       "review": [
         "real-madrid"
-      ],
-      "published": "2026-12-12T22:30"
+      ]
     },
     "whbIsnHtBH4": {
+      "published": "2026-12-12T21:05",
       "review": [
         "seoul-eland"
-      ],
-      "published": "2026-12-12T21:05"
+      ]
     }
   }
 }
