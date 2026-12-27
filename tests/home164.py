@@ -12,10 +12,13 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.clock.set_fixed_time('2026-12-29T04:50:00+09:00')
     q=p.locator
+    p.add_init_script("""document.addEventListener('cc-home-guide', () => {
+      window.initialGuide164 = true
+    }, {once:true})""")
     p.goto('https://cc.test/')
     q('#kr121[aria-busy=false]').wait_for()
     q('#focus24 .person42').first.wait_for()
-    p.wait_for_function('window.ccBroadcast?.current && window.ccHomePhotos59')
+    p.wait_for_function('window.initialGuide164 && window.ccBroadcast?.current && window.ccHomePhotos59')
     p.evaluate("""()=>{
       const t='2026-12-29T05:45',home='hwang-in-beom',away='song-min-kyu'
       const pair='FC 포르투 vs CD 나시오날'
@@ -37,6 +40,9 @@ with sync_playwright() as pw:
       document.dispatchEvent(new CustomEvent('cc-roster42',{detail:roster}))
     }""")
     card=q('#kr121 .krDuel164')
+    # The real calendar can already show this duel. Wait for the injected
+    # simultaneous match to appear in the next render before counting cards.
+    q('#kr121 .krCard').filter(has_text='다른 구단 · 상대 구단').wait_for()
     card.wait_for()
     assert q('#kr121 .krCard').count()==2
     assert card.locator('a').get_attribute('href')=='/match/?day=5887722'
