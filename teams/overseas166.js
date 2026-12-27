@@ -19,7 +19,8 @@
    const href=/^\/match\/\?(?:(?:day|game|fixture)=\d+|player=[\da-z-]+&date=\d{4}-\d\d-\d\d)$/.test(link)?link:''
    const via=Object.entries(calendar.players||{}).find(([,id])=>id===team)?.[0]
    const held=via&&/^[a-z0-9-]+$/.test(via)?'/players/schedule/?view=changes&player='+via+'&date='+t.slice(0,10):''
-   rows.set(key,{id:key,t:state?t.slice(0,10):t,state,link:state?held:href,away:!!side,
+   const detail=calendar.clubFixtures?.includes(key)&&/^\d+$/.test(key)?'/match/?fixture='+key:''
+   rows.set(key,{id:key,t:state?t.slice(0,10):t,state,link:detail||(state?held:href),away:!!side,
     name:names[1-side],competition:old?.competition||calendar.leagues?.[code]||code})
   }
   return [...rows.values()].filter(g=>g.t.slice(0,10)>=today&&(g.state||g.t>clock))
@@ -93,9 +94,10 @@
   const safe=`<button type="button" id="show166">순위와 결과 보기</button>`
   const html=`<div class="col166"><section class="box166 people166"><div class="cap166"><h2>한국 선수</h2><small>${season} 공식전</small></div>
    ${roster||'<p>현재 확인된 한국 선수 정보가 없습니다.</p>'}${players.some(p=>photos?.[p.id]?.photo)?'<a class="photo166" href="/player-photos/">사진 출처</a>':''}</section>
-   <section class="box166 rank166" id="standings"><div class="cap166"><h2>리그 순위</h2><small>${h(club.league)}</small></div>${protect?safe:rank(data)}</section></div>
+   <section class="box166 rank166" id="standings"><div class="cap166"><h2>리그 순위</h2><a href="/competitions/${h(data.league)}/?team=${h(slug)}#standings">전체 순위 ›</a></div>${protect?safe:rank(data)}</section></div>
    <div class="col166"><section class="box166 agenda166"><div class="cap166"><h2>경기 일정 <small>한국시간</small></h2>${next}</div>
-   ${games.map(g=>game(g,false)).join('')||'<p>새로 확정된 일정이 없습니다.</p>'}</section>
+   ${games.map(g=>game(g,false)).join('')||'<p>새로 확정된 일정이 없습니다.</p>'}
+   <a class="subscribe166" href="/tools/club-calendar/?league=${h(data.league)}&amp;a=${h(data.id)}">${h(club.name)} 일정 구독 ›</a></section>
    <section class="box166 results166" id="recent"><div class="cap166"><h2>최근 경기</h2><small>${h(club.name)} 점수 먼저</small></div>
    ${protect?'<p>경기 결과 숨김 적용 중</p>':data.recent.map(g=>game(g,true,archive)).join('')||'<p>시즌 첫 경기를 기다리고 있어요.</p>'}</section>
    </div><small class="stamp166">순위·결과 기준 ${h(data.day.replaceAll('-','.'))}</small>`

@@ -28,10 +28,39 @@
   if(url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer'}
   return a
  }
- function avatar(id){
+ // 2026/27 club numbers from players/atlas/pool.json and teams/data41/{ger.1,other}.json.
+ // The calendar uses club IDs. Match lineups can use the equivalent club slug.
+ const shirts=new Map([
+  ['1328820',{player:'1328820',team:'158085',club:'arouca',number:14}],
+  ['jens-castrop',{player:'1185902',team:'9788',club:'gladbach',number:17}],
+  ['kim-ye-geon',{player:'1988738',team:'8687',club:'red-star-belgrade',number:19}]
+ ])
+ function clubShirt(id,t,side,key,r,p){
+  const kit=shirts.get(id)
+  if(!kit||!t||t<'2026-07-01'||t>='2027-07-01'||(side!==0&&side!==1))return
+  const matches=team=>String(team)===kit.team||team===kit.club
+  const registered=scheduleData?.players?.[id]
+  if(registered!==undefined&&!matches(registered))return
+  if(r&&String(p?.[1])!==kit.player)return
+  const team=r?(side?r.b:r.a):scheduleData?.events?.[key]?.[1+side]
+  if(matches(team))return kit
+ }
+ function avatar({id,kit}){
   const image=window.ccHomePhotos59?.portrait(id)
   if(image)return image
   const icon=el('span','krNoPhoto')
+  if(kit){
+   icon.classList.add('krKit170')
+   icon.dataset.club=kit.club
+   icon.setAttribute('role','img')
+   icon.setAttribute('aria-label','등번호 '+kit.number+'번')
+   icon.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<path d="M17 5q7 4 14 0l8 3 7 11-8 5-1-2v20H11V22l-1 2-8-5L9 8z"/>'+
+    '<path class="krTrim170" d="M17 5q7 11 14 0M3 17l8 5m26 0 8-5"/>'+
+    '<text x="24" y="33" text-anchor="middle"></text></svg>'
+   icon.querySelector('text').textContent=kit.number
+   return icon
+  }
   icon.setAttribute('aria-hidden','true')
   if(window.ccIcon42)icon.append(window.ccIcon42('players',24))
   return icon
@@ -100,7 +129,8 @@
    const channel=brand?info.name:''
    const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
    const note=!saved&&info?.notice||''
-   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,morning,side,fixture,fromFeed:!!r,
+   const kit=clubShirt(id,t,side,key,r,p)
+   picked.set(token,{token,key,t,id,name,kit,pair,url,live,phase,post,morning,side,fixture,fromFeed:!!r,
     points:goals+assists,summary,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]
@@ -163,7 +193,7 @@
   const player=el('div','kPlayer'),text=el('div'),name=el('h2','',g.name)
   name.id='krName121'
   text.append(name,el('p','',title(g)))
-  player.append(avatar(g.id),text)
+  player.append(avatar(g),text)
   box.append(head,player)
   const lines=[['경기 시작',g.t.slice(5).replace('-','.').replace('T',' ')]]
   if(g.post){
@@ -217,7 +247,7 @@
    const detail=hide?'':g.post&&person.rating?'평점 '+person.rating:
     person.role&&person.role!=='명단 대기'?person.role:''
    copy.append(el('strong','',name),el('span','',detail||teams[i]))
-   side.append(avatar(person.id),copy)
+   side.append(avatar(person),copy)
    return side
   })
   const info=el('span','duelTime164'),result=g.live||g.post
@@ -249,7 +279,7 @@
   teams.title=teams.textContent
   info.append(head,teams)
   if(g.morning&&!hide&&g.summary)info.append(el('span','krSummary155',g.summary))
-  main.append(avatar(g.id),info)
+  main.append(avatar(g),info)
   main.onclick=()=>detail(g)
   main.setAttribute('aria-haspopup','dialog')
   if(g.post||g.live){

@@ -79,14 +79,14 @@ if __name__=='__main__':
     except Exception as exc:
         print('::warning::Season snapshots retained',str(exc)[:100])
 
-    # Publish subscriptions in the same commit as the verified schedules.
-    import club_calendar
-    club_calendar.run()
     try:
         import overseas166
         overseas166.refresh()
     except Exception as exc:
         print('::warning::Overseas club snapshots retained',str(exc)[:100])
+    # Build subscriptions from the same set of club snapshots we publish.
+    import club_calendar
+    club_calendar.run()
     try:
         import players75
         players75.run()

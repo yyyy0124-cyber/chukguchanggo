@@ -67,6 +67,9 @@ class Overseas(unittest.TestCase):
         self.assertEqual(row['line'],[3,TID,'Club '+TID,3,1,1,1,0,4,3,3])
         self.assertEqual([r[0] for r in row['nearby']],[1,2,3,4,5])
         self.assertEqual(row['nearby'][2][2],'아로카')
+        table=clubs.full_table(self.board[1],{TID:'아로카'},{TID:['아로카','arouca']})['table']
+        self.assertEqual(len(table),row['total'])
+        self.assertEqual(table[2],row['line'][:2]+['아로카']+row['line'][3:])
         self.assertEqual([g['score'] for g in row['leagueGames']],[[2,0],[1,1],[0,2]])
         self.assertEqual(row['leagueGames'][0]['name'],'상대 팀')
         self.assertEqual(row['recent'][0]['competition'],'포르투갈컵')
@@ -122,6 +125,28 @@ class Overseas(unittest.TestCase):
         with self.assertRaises(ValueError):self.snapshot()
         games(self.raw)[-1]=fixture(9,code='186',score=[1,0])
         with self.assertRaises(ValueError):self.snapshot()
+
+    def test_inserted_cup_game_does_not_drop_a_subscribed_match(self):
+        games(self.raw).extend(fixture(i,at=f'2027-01-{i:02d}T15:30:00Z') for i in range(9,16))
+        first=self.snapshot()
+        self.assertEqual(len(first['upcoming']),8)
+        games(self.raw).append(fixture(16,code='186',at='2027-01-02T18:30:00Z'))
+        second=self.snapshot(first)
+        self.assertEqual(len(second['upcoming']),8)
+        self.assertEqual(second['retained'],first['upcoming'][-1:])
+        self.assertEqual(self.snapshot(second),second)
+        games(self.raw).pop()
+        self.assertEqual(self.snapshot(second),first)
+
+    def test_undated_cancellation_retains_only_the_known_match_date(self):
+        old=self.snapshot()
+        game=games(self.raw)[0]
+        game['status']={'cancelled':True}
+        result=self.snapshot(old)['upcoming'][0]
+        self.assertEqual((result['t'],result['state']),('2026-12-27','cancelled'))
+        self.assertEqual(self.snapshot()['upcoming'],[])
+        game['away']['id']=999
+        with self.assertRaises(ValueError):self.snapshot(old)
 
     def test_stale_snapshot_never_overwrites_newer_table(self):
         old=self.snapshot()

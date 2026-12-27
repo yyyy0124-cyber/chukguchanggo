@@ -28,6 +28,18 @@ def update(reports=(),prior=None,ledger=LEDGER,feed=None,**options):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_history_day_link_requires_usable_matching_archive(self):
+        from routes135 import for_player
+        entry=dict(FEED,events=[],out=[])
+        original=update(feed={MID:entry})
+        self.assertEqual(for_player(original,{})['games'][0]['href'],'/match/?day='+MID)
+        for change in (dict(complete=False),dict(u='/matches/one#2'),dict(b='456'),
+                       dict(t=DAY+'T04:30'),dict(score=[5,0]),dict(out=None),dict(l=[[],[]])):
+            with self.subTest(change=change):
+                updated=update(prior=original,feed={MID:dict(entry,**change)})
+                self.assertNotIn('href',for_player(updated,{})['games'][0])
+        self.assertNotIn('href',for_player(update(prior=original),{})['games'][0])
+
     def test_reports_and_history_survive_retention_window(self):
         original=update([REPORT],feed={MID:FEED})
         saved=update(prior=original,ledger=dict(LEDGER,games={}))

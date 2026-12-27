@@ -165,7 +165,8 @@
   mark();document.addEventListener('cc-leagues',mark)
   const target=new URL(location.href).searchParams.get('team')
   let selected=Object.values(all).find(x=>x.slug===target||x.id===target)?.id
-  let pool=Math.max(0,groups.findIndex(([,rows])=>rows.some(([id])=>id===selected)))
+  const requested=selected
+  let pool=Math.max(0,groups.findIndex(([,rows])=>rows.some(([id])=>String(id)===String(selected))))
   const nav=select('대회 이동',sections.flatMap(([,ids])=>ids.map(id=>[id,names[id]])),code,id=>location.assign(go(id)))
   controls.append(nav,focus)
   if(groups.length>1)wrap.append(tabs('지역',groups.map(([s],i)=>[i,({Eastern:'동부',Western:'서부'})[s]||s]),pool,i=>{pool=i;selected=null;paint(true)}))
@@ -256,8 +257,10 @@
   if(location.hash==='#standings'&&!wrap.hidden)requestAnimationFrame(()=>{
    const table=area.querySelector('#standings')
    if(!table||wrap.hidden||location.hash!=='#standings'||document.activeElement!==document.body)return
-   table.scrollIntoView({block:'start',behavior:'instant'})
-   table.focus({preventScroll:true})
+   const row=requested&&[...table.querySelectorAll('button[data-team]')].find(b=>b.dataset.team===String(requested))
+   const destination=row||table
+   destination.scrollIntoView({block:row?'center':'start',behavior:'instant'})
+   destination.focus({preventScroll:true})
   })
   for(const event of ['cc-day','cc-live-tick'])document.addEventListener(event,()=>paint())
   setInterval(()=>{if(!document.hidden)paint()},30000)

@@ -37,6 +37,16 @@ def standings(raw,code):
         raise ValueError('Incomplete standings')
     return season,sorted(rows)
 
+def full_table(rows,labels,aliases):
+    """Keep the club card and the searchable table on one verified league snapshot."""
+    table=[[rank,tid,labels.get(tid) or name,*stats] for rank,tid,name,*stats in rows]
+    links={}
+    for _,tid,*_ in table:
+        slug=SLUGS.get(tid) or (aliases.get(tid) or [None,None])[1]
+        if slug and re.fullmatch('[a-z0-9-]+',slug) and (Path('teams')/slug/'index.html').is_file():
+            links[tid]=slug
+    return dict(table=table,links=links)
+
 def confirmed(tid,game,saved):
     """A match page uses the home team's score first, even for an away result."""
     pair=[game['other'],tid] if game['away'] else [tid,game['other']]
@@ -95,12 +105,18 @@ def snapshot(tid,raw,board,labels,today,old=None,matches=()):
     fixtures={}
     league_ids=set()
     tally=[0,0,0,0,0]
+    published={g['id']:g for g in old['upcoming']+old.get('retained',[])} if old and old['season']==season else {}
     for game in raw['fixtures']['allFixtures']['fixtures']:
         key=str(game['id'])
         code2=str(game['tournament'].get('leagueId') or '')
         if retired_cup(code2) or retired_cup(game['tournament'].get('name')):continue
         status=game['status']
-        if not status.get('utcTime'):continue
+        previous=published.get(key)
+        if not status.get('utcTime'):
+            if not previous or not any(status.get(k) for k in ('cancelled','abandoned','postponed')):continue
+            # A withdrawal can be published without a new date. Cancel the
+            # existing UID on the last verified date, never at a guessed time.
+            status=dict(status,utcTime=previous['t'][:10])
         pair=[str(game[k]['id']) for k in ('home','away')]
         if not key.isdigit() or tid not in pair or pair[0]==pair[1] or not all(k.isdigit() for k in pair):
             raise ValueError('Unverified club fixture')
@@ -108,6 +124,8 @@ def snapshot(tid,raw,board,labels,today,old=None,matches=()):
         away=pair[1]==tid
         other=game['home' if away else 'away']
         oid=str(other['id'])
+        if previous and (previous['other'],previous['away'])!=(oid,away):
+            raise ValueError('Changed club fixture participants')
         at=status['utcTime']
         only=bool(re.fullmatch(r'\d{4}-\d\d-\d\d',at))
         if only:datetime.fromisoformat(at)
@@ -138,11 +156,16 @@ def snapshot(tid,raw,board,labels,today,old=None,matches=()):
     recent=[g for g in ordered if g['state']=='final'][-5:][::-1]
     for g in recent:
         if archived(tid,g):g['history']=True
-    upcoming=[g for g in ordered if g['state']!='final' and g['t'][:10]>=today][:8]
+    future=[g for g in ordered if g['state']!='final' and g['t'][:10]>=today]
+    upcoming=future[:8]
+    # A newly inserted cup tie can push a previously subscribed match out of
+    # the eight visible cards. Keep it only while the provider still lists it.
+    retained=[g for g in future[8:] if g['id'] in published]
     start=max(0,min(row[0]-3,len(rows)-5))
     nearby=[[x[0],x[1],labels.get(x[1]) or x[2],x[3],x[7],x[8]] for x in rows[start:start+5]]
     return dict(id=tid,season=season,league=code,day=today,line=row,nearby=nearby,total=len(rows),
-                recent=recent,upcoming=upcoming,leagueGames=[g for g in ordered if g['id'] in league_ids])
+                recent=recent,upcoming=upcoming,leagueGames=[g for g in ordered if g['id'] in league_ids],
+                **({'retained':retained} if retained else {}))
 
 def finished_since_snapshot(tid,old,current):
     # A daily snapshot taken before kickoff should not wait until tomorrow.
@@ -162,7 +185,7 @@ def refresh(fetch=None,today=None,out=OUT,force=False):
     data=json.loads(out.read_bytes()) if out.is_file() else {}
     pulse=PULSE/'lineups.json'
     current=json.loads(pulse.read_bytes()) if pulse.is_file() else {}
-    todo={tid for tid,(slug,_) in CLUBS.items() if force or data.get(slug,{}).get('day')!=today
+    todo={tid for tid,(slug,_) in CLUBS.items() if force or not data.get(slug,{}).get('table') or data.get(slug,{}).get('day')!=today
           or finished_since_snapshot(tid,data[slug],current)}
     if not todo:return data
     aliases=json.loads(Path('teams/data41/subscriptions/index.json').read_bytes())['teams']
@@ -181,7 +204,9 @@ def refresh(fetch=None,today=None,out=OUT,force=False):
             slug,code=CLUBS[tid]
             try:
                 board,matches=tables[code].result()
-                data[slug]=snapshot(tid,task.result(),board,labels,today,data.get(slug),matches)
+                updated_club=snapshot(tid,task.result(),board,labels,today,data.get(slug),matches)
+                updated_club.update(full_table(board[1],labels,aliases))
+                data[slug]=updated_club
                 updated+=1
             except Exception as exc:
                 print('::warning::Retaining last verified club snapshot',slug,type(exc).__name__,str(exc)[:85])

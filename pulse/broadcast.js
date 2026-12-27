@@ -13,6 +13,7 @@
  }
  const labels={official:'중계 확정',guide:'중계 예상',league:'대회 중계사',unknown:'중계 미확인',free:'무료 중계',paid:'유료 중계',unlisted:'미편성',withdrawn:'중계 편성 취소',changed:'편성 변경',feeUnknown:'요금 미확인',direct:'경기별 시청 링크',pending:'해외파 중계 미확정'}
  const coupangBulletin='https://www.youtube.com/@CoupangPlaySports/videos'
+ const coupangPosts='https://www.youtube.com/@CoupangPlaySports/posts'
  const priority=['unknown','league','guide','official']
  const date=t=>new Date(t+32400000).toISOString().slice(0,10)
  const kick=t=>Date.parse(t+':00+09:00')
@@ -42,6 +43,9 @@
  }
  function proof(info){
   const domain=new URL(info.source).hostname.replace(/^www\./,'')
+  if(info.source===coupangPosts&&info.id==='coupang')return '쿠팡플레이 공식 공지'
+  if(domain==='efl.com')return 'EFL 중계사 안내'
+  if(domain==='sbs.co.kr'&&info.id==='sbs')return info.name+' 편성표'
   if(domain==='spotv.net'&&info.id==='spotv')return 'SPOTV 공식 공지'
   const source=info.source===coupangBulletin?'쿠팡플레이 공식 공지':({'tving.com':'티빙','coupangplay.com':'쿠팡플레이','tv.apple.com':'Apple TV','tvnsports.cjenm.com':'tvN SPORTS','my-team-calendar.com':'마이팀 캘린더','chukppa.com':'축빠닷컴','mlssoccer.com':'MLS','spotvnow.co.kr':'SPOTV NOW','news.coupang.com':'쿠팡 뉴스룸'})[domain]||domain
   return source
@@ -53,6 +57,8 @@
   try{u=new URL(url)}catch{return}
   if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return
   const host=u.hostname,path=u.pathname
+  if(id==='sbs'&&host==='www.sbs.co.kr'&&path==='/live'&&/^\?id=S0[12]$/.test(u.search))
+   return {target:u.href,channel:true}
   if(id==='kbs'&&host==='onair.kbs.co.kr'&&path==='/index.html'&&
      /^\?sname=onair&stype=live&ch_code=\d{2}&ch_type=globalList$/.test(u.search))
    return {target:u.href,channel:true}
@@ -74,9 +80,10 @@
  // A public programming announcement is a source, never a live stream.
  function bulletinFor(rules,id,row){
   const b=rules.bulletins?.[id]
-  if(!Array.isArray(b)||b.length!==4||row?.[3]!==coupangBulletin||row[2]!=='coupang'||
-     b[0]!==row[0]||b[1]!==row[5]||b[2]!==row[2]||typeof b[3]!=='string'||!/^[\w-]{11}$/.test(b[3]))return
-  return 'https://www.youtube.com/watch?v='+b[3]
+  if(!Array.isArray(b)||b.length!==4||row?.[2]!=='coupang'||
+     b[0]!==row[0]||b[1]!==row[5]||b[2]!==row[2]||typeof b[3]!=='string')return
+  if(row[3]===coupangPosts&&/^Ug[\w-]{34}$/.test(b[3]))return 'https://www.youtube.com/post/'+b[3]
+  if(row[3]===coupangBulletin&&/^[\w-]{11}$/.test(b[3]))return 'https://www.youtube.com/watch?v='+b[3]
  }
  function evidence(type,id,source,checked){
   if(!Object.hasOwn(providers,id)||!priority.slice(1).includes(type))return
@@ -84,9 +91,10 @@
   try{u=new URL(source)}catch{return}
   if(u.protocol!=='https:'||u.username||u.password||u.port)return
   const [name,target,hosts]=providers[id]
-  const notice=id==='coupang'&&source===coupangBulletin
+  const notice=id==='coupang'&&(source===coupangBulletin||source===coupangPosts)
   if(type==='official'&&!notice&&!hosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return
-  return {type,id,name,target,source:u.href,checked:stamp(checked)?checked:'',
+  const sports=id==='sbs'&&u.hostname==='www.sbs.co.kr'&&u.searchParams.get('channel')==='ESPN'
+  return {type,id,name:sports?'SBS Sports':name,target:id==='sbs'&&u.pathname==='/schedule/index.html'?u.href:target,source:u.href,checked:stamp(checked)?checked:'',
    ...(type==='official'?streamTarget(id,u.href):null)}
  }
  // Compare only verified records for the same ordered pair. A missing listing proves nothing.

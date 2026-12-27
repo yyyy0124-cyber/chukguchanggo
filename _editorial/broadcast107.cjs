@@ -5,11 +5,13 @@ const execFile=require('node:util').promisify(require('node:child_process').exec
 const platforms=require('./platform136.cjs')
 const extras=require('./schedule152.cjs')
 const news=require('./broadcast163.cjs')
+const sbs=require('./sbs171.cjs')
 const tv=require('../pulse/broadcast.js')
 const editor=require('./broadcast.cjs')
 const sources={
  ...platforms.sources,
  ...extras.sources,
+ ...sbs.sources,
  spotnews:news.index,
  spottable:'https://www.spotvnow.co.kr/football/schedule',
  spotv:'https://www.spotvnow.co.kr/football/',
@@ -50,11 +52,13 @@ function schedule(key,html,coverage={}){
    cover(t)
    if(row.bdFgNm==='재')continue
    const program=row.pgmNm||'',text=row.pgmEpinoNm||''
-   if(!/축구|분데스리가|라리가|프리미어리그|챔피언스리그|아시안컵|세리에\s?A|유로파리그|월드컵/.test(program)||
+   const code=platforms.league(program)
+   if(!code&&!/축구|챔피언스리그|아시안컵|유로파리그|월드컵/.test(program)||
       !/생중계|생방송|\bLIVE\b/i.test(program+' '+text+' '+row.bdFgNm)&&row.bdFgNm!=='생'||
-      /재방송|하이라이트|다시보기|프리뷰|풋살|족구/.test(program+text))continue
-   const pair=text.replace(/^\[[^\]]+\]\s*/,'').split('_')[0].split(/\s+vs\.?\s+/i)
-   add(t,pair,t,false)
+      /재방송|하이라이트|다시보기|프리뷰|풋살|족구|취소|연기|녹화|여자|유소년|청소년|U-?\d\d/i.test(program+text))continue
+   const pair=text.replace(/^\[[^\]]+\]\s*/,'').split('_')[0].split(/\s+(?:vs\.?|대)\s+|\s*[:：]\s*/i)
+   if(code&&pair.length===2&&pair.every(v=>v.trim()))records.push({key,provider:'tvn',code,teams:pair,start:t})
+   else if(!code)add(t,pair,t,false)
   }
   return records
  }
@@ -110,6 +114,11 @@ function fixtureWindow(data,id,t,now){
  if(Object.entries(data.players||{}).some(([p,club])=>club&&teams.includes(club)&&tv.eligible(data,p,t)))return window
 }
 function named(s,code){
+ if(code==='EFL 챔피언십'){
+  const value=team(s)
+  return ({브리스톨시티:'브리스틀시티',qpr:'퀸즈파크레인저스',퀸스파크레인저스:'퀸즈파크레인저스',
+   카디프:'카디프시티',버밍햄시티:'버밍엄시티',버밍햄:'버밍엄시티'})[value]||value
+ }
  if(code==='프리메이라리가'){
   const value=team(s)
   return ({나시오날:'cd나시오날',나시오나우:'cd나시오날',cd나시오나우:'cd나시오날',
@@ -179,10 +188,11 @@ function importListings(data,rules,records,now,coverage){
   const links=new Set(active.map(h=>tv.streamTarget(h.provider,h.stream)?.target).filter(Boolean))
   const starts=new Set(active.filter(h=>!['spotv','spotnews'].includes(h.key)).map(h=>h.start))
   const free=active.some(h=>h.free),paid=active.some(h=>h.paid),notFree=active.some(h=>h.notFree)
-  if(starts.size>1||links.size>1||free&&(paid||notFree)){
+  const noStream=active.some(h=>h.noStream)
+  if(starts.size>1||links.size>1||noStream&&links.size||free&&(paid||notFree)){
    ambiguous.add(id);continue
   }
-  const match=active.find(h=>h.key==='spottable')||active[0]||withdrawal
+  const match=active.find(h=>h.key==='spottable')||active.find(h=>h.bulletin&&h.stream)||active[0]||withdrawal
   if(!match)continue
   const {provider,t,key}=match
   const sameListing=!match.withdrawn&&old?.[0]===t&&old[1]==='official'&&old[2]===provider
@@ -198,13 +208,15 @@ function importListings(data,rules,records,now,coverage){
    return alias!==id&&prior?.[0]===t&&(!prior[5]||prior[5]===title)&&
     (['withdrawn','unlisted'].includes(prior[1])||prior[1]==='official'&&(prior[2]!==provider||prior[4]>=checked))
   }))continue
-  const row=[t,match.withdrawn?'withdrawn':'official',provider,key==='spotnews'?match.source:sources[key],checked,title]
+  const source=key==='spotnews'||key==='sbs'?match.source:
+   key==='coupang'&&match.bulletin?.length===36?platforms.communityURL:sources[key]
+  const row=[t,match.withdrawn?'withdrawn':'official',provider,source,checked,title]
   if(!match.withdrawn&&(free||paid))row.push(free?'free':'paid')
   // Missing pricing is not a correction. An explicit false can invalidate
   // a previous free flag but never proves that a paid plan is required.
   else if(sameListing&&old[6]&&!(notFree&&old[6]==='free'))row.push(old[6])
   const [stream]=links
-  const newProof=(stream&&stream!==rules.streams?.[id]?.[3])||
+  const newProof=(stream&&stream!==rules.streams?.[id]?.[3])||(noStream&&rules.streams?.[id])||
     (match.bulletin&&match.bulletin!==rules.bulletins?.[id]?.[3])
   const oldStart=tv.airtime(rules,id,old)
   const window=fixtureWindow(data,id,t,now)
@@ -218,12 +230,13 @@ function importListings(data,rules,records,now,coverage){
   else delete airtimes[id]
   if(match.live)onAir.add(id)
   batch.push([id,...row])
-  attachments.set(id,{stream,bulletin:match.bulletin})
+  attachments.set(id,{stream,noStream,bulletin:match.bulletin})
  }
  if(!batch.length)return coverage?reviewFixtures(data,rules,candidates,ambiguous,coverage,now):rules
  const next=editor.merge(data,rules,batch,now,onAir)
- for(const [id,{stream,bulletin}] of attachments){
+ for(const [id,{stream,noStream,bulletin}] of attachments){
   const [t,status,provider,,,title]=next.matches[id]
+  if(noStream&&next.streams)delete next.streams[id]
   if(stream&&status==='official')(next.streams??={})[id]=[t,title,provider,stream]
   if(bulletin)(next.bulletins??={})[id]=[t,title,provider,bulletin]
  }
@@ -247,7 +260,7 @@ function reviewFixtures(data,rules,candidates,ambiguous,coverage,now){
   if(covers('spottable')||hits.some(h=>h.provider==='spotv'))providers.push('spotv')
   if(covers('tvn')||hits.some(h=>h.provider==='tvn'))providers.push('tvn')
   // Announcements and live bands are not exhaustive. Count only direct matches.
-  for(const key of [...Object.keys(platforms.sources),...Object.keys(extras.sources)])if(hits.some(h=>h.key===key))providers.push(key)
+  for(const key of [...Object.keys(platforms.sources),...Object.keys(extras.sources),...Object.keys(sbs.sources)])if(hits.some(h=>h.key===key))providers.push(key)
   const missing=(coverage.missing||[]).filter(key=>!providers.includes(key))
   // The list of upcoming games on the landing page supplements the timetable.
   // A missing fixture never withdraws an existing entry, even after multiple checks.
@@ -278,9 +291,10 @@ async function collect(rules,now,load=publicPage,data){
  // Keep a recent official notice under review even after it leaves the first page.
  const repeat=new Set()
  for(const [id,b] of Object.entries(rules.bulletins||{})){
-  if(tv.bulletinFor(rules,id,rules.matches[id])&&fixtureWindow(data,id,b[0],now))repeat.add(b[3])
+  if(tv.bulletinFor(rules,id,rules.matches[id])&&b[3].length===11&&fixtureWindow(data,id,b[0],now))repeat.add(b[3])
  }
  async function read(key,url){
+  if(key==='sbs')return sbs.collect(data,now,load,()=>failed.add(key))
   if(key==='spotnews'){
    const articles=news.notices(await load(url),now)
    return (await Promise.all(articles.map(async item=>{
@@ -289,6 +303,7 @@ async function collect(rules,now,load=publicPage,data){
    }))).flat()
   }
   if(key==='coupang'){
+   const posts=Promise.resolve().then(()=>load(platforms.communityURL)).then(html=>platforms.community(html,now)).catch(()=>[])
    const ids=new Set(repeat)
    try{for(const id of platforms.posts(await load(url)))ids.add(id)}
    catch{failed.add(key)}
@@ -303,7 +318,9 @@ async function collect(rules,now,load=publicPage,data){
      for(const r of recent)if(!list.some(x=>x.bulletin===r.bulletin&&x.code===r.code&&x.start===r.start&&x.teams.join('|')===r.teams.join('|')))list.push(r)
     }catch{if(!ids.size)failed.add(key)}
    }
-   return list
+   // Include independent posts even when the video tab is healthy. Keep
+   // competing times, prices and stream URLs for the ambiguity checks above.
+   return list.concat(await posts)
   }
   const html=await load(url)
   if(key==='tving')return platforms.tving(html)

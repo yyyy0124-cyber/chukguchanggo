@@ -4,6 +4,7 @@ import json,re
 from datetime import date
 from update_leagues import TODAY,stamp,compact,retired_cup,retired_fixture,MLS_CONFERENCES,MLS_SEASON
 from records99 import CLUBS,final
+from cups172 import season_entry
 
 # Previously verified European and North American clubs of the current registry.
 CLUB_IDS={2054260,10188,9987,9925,9773,10235,8687,8638,8683,10189,8602,178475,10194,
@@ -96,6 +97,7 @@ def collect(data,team,prior,today=TODAY):
     for e in entries:
         year=e['seasonName']
         if e['teamId'] not in CLUB_IDS or not re.fullmatch(r'20\d\d(?:/20\d\d)?',year):continue
+        e=season_entry(pid,e)
         nums=[count(e.get(k)) for k in ('appearances','goals','assists')]
         if nums[0] is not None:totals[str(e['teamId'])+'@'+year]=nums
     obj=dict(id=pid,team=team,season=active,day=today,annual=annual,totals=totals,

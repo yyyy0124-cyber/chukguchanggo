@@ -67,13 +67,16 @@
     const hits=findGame(rows,fresh.id)
     if(hits.length===1&&hits[0].date===fresh.date){
      const item=hits[0]
-     const href=item.href||fresh.href
-     if(item.status===fresh.status&&item.score===fresh.score){
+     const same=item.status===fresh.status&&item.score===fresh.score&&
+      (!item.kickoff||!fresh.kickoff||item.kickoff===fresh.kickoff)&&
+      ['minutes','goals','assists'].every(k=>item.stats?.[k]==null||fresh.stats?.[k]==null||item.stats[k]===fresh.stats[k])
+     if(same){
+      const href=item.href||fresh.href
       // Preserve richer archived statistics when today's short panel is incomplete.
       Object.assign(item,{...fresh,id:item.id,href,stats:{...item.stats,...fresh.stats},
        previous:item.previous||fresh.previous,summary:fresh.summary||item.summary,
        articles:fresh.articles?.length?fresh.articles:item.articles})
-     }else Object.assign(item,{...fresh,id:item.id,href})
+     }else Object.assign(item,{...fresh,id:item.id,href:fresh.href})
     }else if(!hits.length)rows.push(fresh)
    }
    p.pos=book.pos||p.pos

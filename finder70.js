@@ -43,7 +43,7 @@
    file('/news/wire.json',v=>Array.isArray(v.rows)),
    file('/records/finder105.json',v=>v.players&&v.clubs&&v.duels&&v.matches),
    file('/watch/listings.json',v=>v.matches&&v.competitions),
-   window.ccBroadcast||import('/pulse/broadcast.js?v=163').then(()=>window.ccBroadcast).catch(()=>null),
+   window.ccBroadcast||import('/pulse/broadcast.js?v=171').then(()=>window.ccBroadcast).catch(()=>null),
    ...leagues.map(g=>file('/teams/data41/'+g+'.json',v=>Object.values(v).some(c=>Array.isArray(c.roster))))
   ])
   const next=build(index,book,translations,wire.rows||[],groups,tv)
@@ -90,7 +90,7 @@
   }
   const matchUrls=new Map(),events=new Map()
   for(const [id,g] of Object.entries(book.events||{})){
-   if(!Array.isArray(g)||g[4]||typeof g[5]!=='string'||!/^\/(?:match|live)\/\?[a-z0-9=&-]+$/i.test(g[6]))continue
+   if(!Array.isArray(g)||g[4]||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(g[0])||typeof g[5]!=='string'||!/^\/(?:match|live)\/\?[a-z0-9=&-]+$/i.test(g[6]))continue
    const ms=Date.parse(g[0]+':00+09:00')
    if(!Number.isFinite(ms))continue
    const ids=tv?.fixtureIds?.(book,id)||[id]
@@ -346,7 +346,7 @@
  const kst=ms=>new Date(ms+32400000).toISOString().slice(0,10)
  const bands={새벽:[0,6],아침:[6,9],오전:[0,12],오후:[12,18],저녁:[18,21],밤:[18,30]}
  function windowFor(raw,now){
-  const date=raw.match(/(?:(\d{4})\s*[년./-]\s*)?(\d{1,2})\s*[월./-]\s*(\d{1,2})\s*일?/)
+  const date=raw.match(/(?:(\d{4})\s*[년./-]\s*)?(\d{1,2})\s*[월./-]\s*(\d{1,2})(?:\s*일(?!정))?/)
   const rest=norm(date?raw.replace(date[0],''):raw)
   const night=!date&&rest.match(/지난밤|어젯밤|어제밤|오늘밤/)?.[0]
   if(night){
@@ -498,19 +498,110 @@
  const leagueWords=name=>[norm(name),...leagueAliases[norm(name)]||[]]
  // Only competitions with a standings view. Cup brackets and individual
  // player rankings have different routes and must not be treated as tables.
+ const extraTables={61:'프리메이라리가',9084:'프리미어리그 2',71:'튀르키예 쉬페르리그',
+  146:'독일 2부 분데스리가',208:'독일 3부 리가',38:'오스트리아 분데스리가'}
  const tables={
   47:['epl','pl','잉글랜드프리미어리그','premierleague','프리미엄리그','피엘'],
   87:['스페인라리가','laliga','프리메라리가'],54:['독일분데스리가','분데스','bundesliga'],
   55:['세리에','이탈리아세리에a','seriea'],53:['리그앙','프랑스리그앙','ligue1'],
   42:['uefa챔피언스리그','챔스','ucl'],73:['uefa유로파리그','유로파','uel'],
   9080:['케이리그1','k리그','케이리그','kleague1'],9116:['케이리그2','k리그','케이리그','kleague2'],
-  130:['메이저리그사커','미국mls'],223:['j리그','제이리그','일본j1리그']
+  130:['메이저리그사커','미국mls'],223:['j리그','제이리그','일본j1리그'],
+  61:['포르투갈프리메이라리가','포르투갈1부','포르투갈1부리그','포르투갈리그','리가포르투갈','primeiraliga','ligaportugal'],
+  9084:['pl2','프리미어리그u21','잉글랜드프리미어리그2','premierleague2','epl2'],
+  71:['쉬페르리그','슈페르리그','튀르키예리그','터키리그','터키쉬페르리그','superlig'],
+  146:['2분데스리가','분데스리가2','분데스리가2부','독일2부','독일2부리그','2bundesliga'],
+  208:['3리가','독일3부','독일3부리그','독일3리가','3liga'],
+  38:['오스트리아리그','오스트리아1부','austrianbundesliga']
+ }
+ const tableName=(index,code)=>extraTables[code]||index.book.leagues?.[code]
+ const rankPattern=/^(?:현재|실시간|최신|이번시즌)?(.+?)의?(?:현재|실시간|최신|이번시즌|구단|팀)?(?:순위표?|순의|standings|table|몇위(?:야|인가요|인지)?)(?:알려줘|보여줘|보기)?$/
+ const rankQuery=text=>text.replace(/^순위표?(.+)$/,'$1순위').match(rankPattern)
+ const tableWords=(index,k)=>[norm(tableName(index,k)),...tables[k]].filter(Boolean)
+ function clubTable(index,word){
+  const find=key=>{
+   const hits=index.names.get(key)
+   const club=key==='레알'?index.clubs.get('real-madrid'):hits?.size===1?hits.values().next().value:null
+   if(!club||club.player||!/^[a-z0-9-]+$/.test(club.id))return
+   const league=club.item.category
+   const code=Object.keys(tables).find(k=>tableName(index,k)===league)
+   return {club,league,code}
+  }
+  const key=word.replace(/의?(?:현재)?리그$/,'')
+  const hit=find(word)||find(key)||find(key.replace(/^fc|fc$/g,''))
+  if(hit)return hit
+  // Accept "맨유 EPL 순위" only when the club plays in the requested league.
+  for(const k of Object.keys(tables))for(const name of tableWords(index,k)){
+   const other=word.startsWith(name)?word.slice(name.length):word.endsWith(name)?word.slice(0,-name.length):''
+   const match=other&&find(other)
+   if(match?.code===k)return match
+  }
+ }
+ // The analysis snapshot includes every team's results and form. Fetch it
+ // only for a club's rank; a league search needs no extra data.
+ const rankFiles=new Map()
+ const overseasPath='/teams/data41/overseas166.json'
+ const tableFile=code=>extraTables[code]?overseasPath:'/records/analysis102/clubs.json'
+ function needsRank(term){
+  const m=rankQuery(norm(term.slice(0,100)))
+  if(!m||!snapshot?.answers)return
+  const index=snapshot.answers
+  if(Object.keys(tables).some(k=>tableWords(index,k).includes(m[1]))||/득점|도움|선수|평점|공격포인트/.test(m[1]))return
+  const hit=clubTable(index,m[1])
+  if(hit&&!hit.code||!hit&&index.names.has(m[1]))return
+  const path=hit?tableFile(hit.code):overseasPath,previous=rankFiles.get(path)
+  if(!previous||Date.now()-previous.time>=(previous.data?300000:30000))return path
+ }
+ async function loadRank(path){
+  const data=await read(path,v=>v&&typeof v==='object'&&!Array.isArray(v)).catch(()=>null)
+  rankFiles.set(path,{data,time:Date.now()})
+ }
+ function divisions(){
+  const data=rankFiles.get(overseasPath)?.data
+  const latest=new Map()
+  for(const d of Object.values(data||{})){
+   if(!d||!Object.hasOwn(extraTables,d.league)||!Array.isArray(d.table)||d.total!==d.table.length||!/^\d{4}-\d\d-\d\d$/.test(d.day))continue
+   if(!latest.has(d.league)||latest.get(d.league).day<d.day)latest.set(d.league,d)
+  }
+  return latest
+ }
+ function tableOnlyClub(word){
+  // A team without its own club page can still open the full league table.
+  // Keep the U21 suffix even when matching a nickname like 맨유.
+  const hits=[]
+  for(const [code,d] of divisions())for(const row of d.table){
+   if(!Array.isArray(row)||!/^\d+$/.test(row[1])||typeof row[2]!=='string')continue
+   const age=norm(row[2]).endsWith('u21')?'u21':''
+   const name=age?norm(row[2]).slice(0,-3):row[2]
+   if(teamWords(name).some(s=>s+age===word)){
+    hits.push({club:{id:row[1],name:row[2],team:{tid:row[1]}},league:extraTables[code],code})
+   }
+  }
+  if(hits.length===1)return hits[0]
+ }
+ function ranking({club,league,code}){
+  const data=rankFiles.get(tableFile(code))?.data,tid=club.team.tid
+  if(!data||data.saved)return
+  let day,rank
+  if(extraTables[code]){
+   const table=divisions().get(code)
+   const line=table?.table.find(row=>Array.isArray(row)&&row[1]===tid)
+   if(!line)return
+   day=table.day;rank=[line[0],line[3],line[8]]
+  }else{
+   const team=data[tid]
+   if(team?.slug!==club.id||team.league!==league)return
+   day=team.rankDay;rank=team.rank
+  }
+  if(!Array.isArray(rank)||rank.length<3||!rank.every(Number.isInteger)||rank[0]<1||rank[1]<1||
+     rank[2]>rank[1]*3||!/^\d{4}-\d\d-\d\d$/.test(day)||day>kst(Date.now())||day<kst(Date.now()-7*dayMs))return
+  return rank[0]+'위 · 승점 '+rank[2]+' · '+rank[1]+'경기 ('+day.slice(5).replace('-','.')+' 기준)'
  }
  function standings(index,text){
-  const m=text.match(/^(?:현재|실시간|최신)?(.+?)(?:현재|실시간|최신|구단|팀)?(?:순위표?|순의|standings|table)(?:알려줘|보여줘|보기)?$/)
+  const m=rankQuery(text)
   if(!m)return
   const choices=Object.entries(tables).flatMap(([code,aliases])=>{
-   const name=index.book.leagues?.[code]
+   const name=tableName(index,code)
    if(!name)return []
    const words=[norm(name),...aliases]
    const exact=words.includes(m[1])
@@ -518,10 +609,18 @@
    const typo=m[1].length>=4&&/^[가-힣]+$/.test(m[1])&&words.some(w=>/^[가-힣]{4,}$/.test(w)&&closeEnough(m[1].normalize('NFD'),w.normalize('NFD')))
    if(!exact&&!typo)return []
    return [{kind:'record',id:'standing-'+code,url:'/competitions/'+code+'/#standings',title:name+' 순위표',
-    category:'대회 순위',detail:'구단별 승점과 잔여 경기',correction:exact?null:name}]
+    category:'대회 순위',detail:extraTables[code]?'전체 구단 순위와 승점':'구단별 승점과 잔여 경기',correction:exact?null:name}]
   })
   const exact=choices.filter(r=>!r.correction)
   if(exact.length)return exact
+  const hit=clubTable(index,m[1])||tableOnlyClub(m[1])
+  if(hit){
+   const {club,league,code}=hit
+   if(!code)return [{...club.item,id:'standing-'+club.id,detail:'구단 정보와 경기 일정'}]
+   const detail=ranking(hit)
+   return [{kind:'record',id:'standing-'+club.id,url:'/competitions/'+code+'/?team='+club.id+'#standings',
+    category:league,title:club.name+' 리그 순위',detail:detail||league+' 순위표에서 보기',sensitive:!!detail},club.item].filter(Boolean)
+  }
   if(choices.length===1)return choices
  }
  function seasonStats(index,who,year,text,league){
@@ -665,7 +764,8 @@
   울버햄프턴:['울버햄튼','울브스','wolves'],fc포르투:['포르투','porto'],cd나시오날:['나시오날','nacional'],
   스완지시티:['스완지'],셀타비고:['셀타'],퀸즈파크레인저스:['qpr'],클럽브뤼헤:['브뤼헤','클럽브뤼허'],
   발렌시아:['발렌시아cf','valencia'],아틀레티코마드리드:['at마드리드','atm'],바이에른뮌헨:['뮌헨','바이언'],
-  레인저스:['레인저스fc'],맨체스터시티:['맨시티','맨씨티'],맨체스터유나이티드:['맨유','맨체스터유나이티드fc']}
+  레인저스:['레인저스fc'],맨체스터시티:['맨시티','맨씨티'],맨체스터유나이티드:['맨유','맨체스터유나이티드fc'],
+  애스턴빌라:['아스톤빌라'],브라이턴:['브라이튼'],아우스트리아빈:['오스트리아빈'],브렌트퍼드:['브렌트포드']}
  function teamWords(name){
   const key=norm(name)
   return [key,...teamAliases[key]||[]]
@@ -932,7 +1032,7 @@
   if(window.ccVideoCatalog103)return Promise.resolve(window.ccVideoCatalog103)
   return new Promise((resolve,reject)=>{
    const script=document.createElement('script')
-   script.src='/insights/videos103.js?v=165'
+   script.src='/insights/videos103.js?v=173'
    script.setAttribute('data-catalog137','')
    const timer=setTimeout(()=>{script.remove();reject(Error('video catalog'))},4500)
    script.onload=()=>{clearTimeout(timer);script.remove();resolve(window.ccVideoCatalog103)}
@@ -949,6 +1049,13 @@
    const rows=catalog(feed,meta)
    library=rows.length&&!feed.saved&&!meta.saved?rows:null
   }catch{library=null}finally{loadedAt=Date.now()}
+ }
+ function filmResults(items){
+  return (items||[]).filter(v=>/^[\w-]{11}$/.test(v.id)&&v.published&&v.title).slice(0,3).map(v=>{
+   const kind=v.type==='long'?'롱폼':'쇼츠'
+   return {kind:'video',id:'film-'+v.id,url:'/videos/'+(v.id.startsWith('_')?'v':'')+v.id+'/',title:v.title,sensitive:true,
+    category:'축구창고 · '+kind,detail:[v.published.slice(0,10).replaceAll('-','.'),v.duration].filter(Boolean).join(' · ')}
+  })
  }
  function collections(raw,index){
   const text=norm(raw)
@@ -984,13 +1091,14 @@
     const last=games[0]
     if(last)reports.push({kind:'record',id:'last-'+who.id,url:'/players/analysis/?player='+who.id+'&game='+last[0],
      category:last[1].slice(0,10),title:who.name+' · '+last[2]+'전 경기 분석',detail:last[3],person:who.name})
-    return [...video,...reports]
+    return [...video,...reports,...filmResults(matches)]
    }
    if(matches&&!matches.length||query&&!matches)return
    const url='/videos/'+(type?type+'/':'')+(entity?'?entity='+encodeURIComponent(entity):query?'?q='+encodeURIComponent(query):'')
    const title=(who?.name||query||'축구창고')+' '+label
    return [{kind:'video',id:'video-'+type+'-'+(entity||'all'),url,title,person:who?.player?who.name:null,
-    category:'축구창고 유튜브'+(matches?' · '+matches.length+'편':''),detail:matches?.[0]?.title,sensitive:true,correction:fixed.corrected?who?.name:null}]
+    category:'축구창고 유튜브'+(matches?' · '+matches.length+'편':''),detail:matches?.[0]?.title,sensitive:true,correction:fixed.corrected?who?.name:null},
+    ...filmResults(matches)]
   }
   if(text==='구단비교'||text==='팀비교')return [{kind:'record',id:'clubs139',url:'/teams/compare/',title:'구단 비교',category:'홈·원정 성적과 상대 전적'}]
   if(text.endsWith('비교')||text.includes('vs')&&!duo(index,text)){
@@ -1066,11 +1174,11 @@
   const subject=dates.text.replace(dates.relative||'','')
   return meetingPattern.test(subject)||!!vsPlayers(snapshot?.answers,subject)
  }
- const needs=term=>needsVideos(term)||needsLineup(term)
+ const needs=term=>needsVideos(term)||needsLineup(term)||!!needsRank(term)
  async function prepare(term){
   const video=needsVideos(term)?loadVideos():null
-  if(!needsLineup(term))return video
-  await Promise.all([video,loadLineup()])
+  const rank=needsRank(term)
+  await Promise.all([video,rank&&loadRank(rank),needsLineup(term)&&loadLineup()])
  }
  async function loadLineup(){
   live={}
@@ -1152,6 +1260,23 @@
    .sort((a,b)=>a.ms-b.ms).slice(0,2).map(g=>({...g,recommendation:true,saved:index.saved,
     category:'관련 경기 · '+g.stamp.replace('T',' ')+' 한국시간',detail:who.name+' · '+channelFor(index,g)}))
  }
+ // A date-only fixture belongs in a date search, never in kickoff, broadcast
+ // or daypart results as a synthetic midnight match.
+ function heldClubGames(index,who,day){
+  const {book,tv}=index,team=who.team?.tid
+  if(!team||who.player&&(book.players?.[who.id]!==team||tv?.eligible?.(book,who.id,day)===false))return []
+  const flags={pending:'잠정 일정 · 시간 미정',tbd:'시간 미정',postponed:'경기 연기',cancelled:'경기 취소'}
+  return book.clubFixtures.flatMap(mid=>{
+   const row=book.events?.[mid]
+   if(!/^\d+$/.test(mid)||book.aliases?.[mid]||!Array.isArray(row))return []
+   const [t,a,b,code,state,title]=row
+   if(typeof t!=='string'||t.slice(0,10)!==day||a===b||team!==a&&team!==b||!title)return []
+   const status=flags[state]||(!state&&t.length===10?'시간 미정':'')
+   if(!status)return []
+   return [{kind:'match',id:'match-'+mid,mid,title,url:'/match/?fixture='+mid,
+    category:day+' · '+status,detail:book.leagues?.[code]||code}]
+  })
+ }
  function answer(raw,index){
   const textOnly=norm(raw.slice(0,100))
   const shortcuts=standings(index,textOnly)||collections(raw.slice(0,100),index)||monthAnswer(textOnly,index,Date.now())||seasonSearch(raw.slice(0,100),index,Date.now())
@@ -1166,14 +1291,21 @@
   const players=playerMeeting(index,subject,dates,now)
   if(players)return players
   if(target&&/^(?:(?:한국)?해외파|한국인?선수|코리안리거)(?:선수|경기|중계|축구|일정|결과|시간|누구|몇시|알려줘|보여줘)*$/.test(subject))return overseas(index,dates)
-  if(target&&(!subject||/^(?:축구)?(?:경기|경기결과|결과|일정|경기일정|경기시간|경기몇시)$/.test(subject))){
+  if(target&&/^(?:에|의)?(?:하는|열리는|예정된)?(?:해외)?(?:축구)?(?:경기)?(?:결과|일정|시간|몇시|중계|방송|중계일정|뭐있어|뭐해)?(?:알려줘|보여줘|보기)?$/.test(subject)){
    const feed=resultFeed(index)
-   const games=[...index.events.values()].filter(g=>dates.fits(g.stamp)&&(!/몇시|일정/.test(subject)||g.ms>=now)).sort((a,b)=>a.ms-b.ms)
-   return games.flatMap(g=>{
+   const games=[...index.events.values()].filter(g=>dates.fits(g.stamp)).sort((a,b)=>a.ms-b.ms)
+   const results=subject.includes('결과')
+   const rows=games.flatMap(g=>{
     const result=resultCard(index,g,feed)
     if(result)return [result]
-    return subject.includes('결과')?[]:[{...g,detail:g.ms<now?'결과 확인 중':channelFor(index,g),saved:index.saved}]
+    const url=index.book.clubFixtures?.includes(g.mid)&&/^\d+$/.test(g.mid)?'/match/?fixture='+g.mid:g.url
+    return results?[]:[{...g,url,detail:g.ms<now?'결과 확인 중':channelFor(index,g),saved:index.saved}]
    })
+   // A time-bounded query must not mix in unrelated matches from the text index.
+   if(!rows.length)rows.push({id:'schedule-'+target,kind:'match',url:'/watch/?'+(dates.view?'view='+dates.view:'date='+target),
+    category:dates.label+' · 한국시간',title:'날짜별 경기 일정·중계',saved:index.saved,
+    detail:!index.calendar?'일정 확인 중':results?'확인된 경기 결과가 없어요.':'이 시간대에 등록된 경기가 없어요.'})
+   return rows.map(g=>({...g,dated:true,category:g.stamp?g.category.replace(' · ',' 한국시간 · '):g.category}))
   }
   const pairs=pairSearch(index,subject,dates,now)
   if(pairs)return pairs
@@ -1188,7 +1320,7 @@
   const appearances=appearanceAnswers(index,dates,now)
   if(appearances)return appearances
   const prefix=text.match(/^(오늘|내일|어제|모레|그제|다음|최근|이번주|이번시즌)/)?.[0]||''
-  const body=text.slice(prefix.length)
+  const body=target?text.slice(prefix.length).replace(/(?:시간미정|잠정일정|미정|잠정)(?:경기|일정)?$/,'일정'):text.slice(prefix.length)
   const suffix=body.match(/(?:의|은|는|이|가)?(?:오늘|내일|모레|그제|어제|다음|최근|지난|이번|마지막|시즌별|시즌|월별|상대별|이적전후|전체|경기력변화|소속팀|경기별|경기|5경기|10경기|몇시에|몇시|몇분|몇개|몇|시간|언제|어디서|어디|봐요|봐|볼수있어|볼수있나요|보여줘|알려줘|하나요|해요|인가요|하니|하지|해|야|이야|일정|중계|방송|채널|킥오프|선수|출전|선발|라인업|명단|여부|확정|기록|결과|성적|스탯|통계|평점|평균|득점수|득점|도움|골수|골|공격포인트|스코어|상대전적|전적|맞대결|전적비교|분석|리포트|h2h|stats|score|schedule|record)+$/)?.[0]||''
   // Prefer the full name before interpreting a final syllable as a particle.
   let entity=body.slice(0,body.length-suffix.length)
@@ -1244,7 +1376,14 @@
    const latest=last&&record('schedule/'+club.id,club.name+' 최근 경기 결과',last[0].slice(0,10),(index.tv?.title?.(last[1])||last[1])+' · '+last[2].join('–'),true)
    if(!intent&&!target)rows.push(who.item)
    if(schedule&&!showLog&&!result){
-    if(who.player){
+    const dated=target&&!dates.endDate&&Array.isArray(index.book.clubFixtures)
+    const held=dated&&!game&&!dates.part?heldClubGames(index,who,target):[]
+    if(dated&&game&&index.book.clubFixtures.includes(game.mid)&&/^\d+$/.test(game.mid)){
+     game.url='/match/?fixture='+game.mid
+     rows.push(game)
+    }
+    if(held.length)rows.push(...held)
+    else if(who.player){
      const link=/^\d+$/.test(who.id)?who.item.url:'/players/schedule/?player='+who.id
      const calendar=index.book.players?.[who.id]===null
       ?{kind:'player',id:'next-'+who.id,url:who.item.url,title:name+' 선수 기록',category:'소속팀 미확정',detail:'이전 소속팀 · '+who.club}
@@ -1313,7 +1452,7 @@
   const {raw,correction}=ordered(term.slice(0,100),snapshot.answers)
   const primary=answer(raw,snapshot.answers)
   if(correction&&primary.length)primary[0]={...primary[0],correction}
-  if(primary[0]?.id?.startsWith('standing-'))return primary
+  if(primary[0]?.id?.startsWith('standing-')||primary[0]?.dated)return primary
   if(!primary.length&&!rows.length)return relatedGames(raw,snapshot.answers)
   if(!primary.length&&!snapshot.matchUrls.size)return rows
   const seen=new Set()

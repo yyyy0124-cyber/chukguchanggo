@@ -108,6 +108,39 @@ class Race(unittest.TestCase):
         self.assertEqual(result.returncode,code,result.stdout)
         return result.stdout
 
+    def test_automatic_video_shelves_and_sitemap_publish_together(self):
+        # Use the real static page generators. Only the network and cross-topic
+        # classifier are stubbed, just as the news sources are above.
+        for name in ('discovery173.py','videos173.py'):
+            source=(ROOT/'_editorial'/name).read_text('utf8')
+            self.write('_editorial/'+name,source.replace("items(read('news/youtube.json'),catalog())",
+                                                        "items(read('news/youtube.json'),{})"))
+        self.write('_editorial/video_notes173.json','{}')
+        self.write('records/archive.json','{}')
+        self.write('records/links103.json','{"articles":[]}')
+        self.write('sitemap.xml','<urlset>\n</urlset>\n')
+        for shelf in ('long','shorts'):
+            path='videos/'+shelf+'/index.html'
+            self.write(path,(ROOT/path).read_text('utf8'))
+        self.write('_editorial/youtube78.py',textwrap.dedent("""
+            from pathlib import Path
+            import json
+            CHANNEL='demo'
+            TABS=('videos','shorts')
+            if __name__=='__main__':
+                feed=dict(channel=CHANNEL,videos=[dict(id='_ABC1234567',title='Test film')],
+                          shorts=[dict(id='abcde123456',title='Test short')])
+                Path('news/youtube.json').write_text(json.dumps(feed),encoding='utf8')
+        """))
+        self.commit('install watch pages in local fixture')
+        self.git('push','-q','origin','HEAD:main')
+        self.run_script()
+        for slug,section in [('v_ABC1234567','long'),('abcde123456','shorts')]:
+            route='videos/'+slug+'/'
+            self.assertIn(route,self.remote('sitemap.xml'))
+            self.assertIn(route,self.remote('videos/'+section+'/index.html'))
+            self.assertIn(route,self.remote(route+'index.html'))
+
     def test_newer_snapshot_wins_without_reporting_a_failed_job(self):
         newest=feed(NOW+3000,'newer')
         self.advance({'news/wire.json':newest,'news/youtube.json':'["newer clip"]'})

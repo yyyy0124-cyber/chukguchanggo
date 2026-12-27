@@ -125,7 +125,7 @@
     const links=feed.links140?.[v.id]
     const games=clipGames(v.id,links),game=games.length===1?games[0]:null
     const people=tags(all,v.title,v.id,games.length?links:{title:links?.title,review:links?.review})
-    const item={...v,type,tags:people,topic:topic(v.title),match:game?.id,time:game?.time,game,games,fullId:'',shortIds:[]}
+    const item={...v,type,tags:people,topic:topic(v.title),match:game?.id,time:game?.time,game,games,fullId:'',shortIds:[],published:links?.published}
     // A scoreline in a headline needn't be this player's own goal. Use the
     // existing match link only when both fixture ID and kickoff still agree.
     item.actions=new Map()
@@ -352,6 +352,18 @@
   image.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'
   a.append(div('thumb103',el('span',v.topic),image,el('b',v.type==='long'?'롱폼'+(v.duration?' · '+v.duration:''):'쇼츠')),el('strong',v.title))
   const card=div('movie103',a)
+  if(main){
+   const detail=el('a',null,'detail173')
+   detail.href='/videos/'+(v.id.startsWith('_')?'v':'')+v.id+'/'
+   detail.setAttribute('aria-label',v.title+' 영상 상세')
+   if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v.published)){
+    const stamp=el('time',v.published.slice(0,10).replaceAll('-','.'))
+    stamp.dateTime=v.published+':00+09:00'
+    detail.append(stamp)
+   }
+   detail.append(el('span','영상 상세 ›'))
+   card.append(detail)
+  }
   const pairLink=companion(v,seen)
   if(pairLink)card.append(pairLink)
   if(!compact){
@@ -613,6 +625,8 @@
   }
   search.oninput=change
   draw(previous)
+  const index=document.getElementById('static173')
+  if(index&&items.length)index.hidden=true
   window.ccReturn66?.ready()
   if(window.ResizeObserver)new ResizeObserver(()=>{
    const size=pageSize()

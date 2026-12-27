@@ -6,6 +6,7 @@ from datetime import date
 from update_leagues import CODES,MAP,TODAY,compact,page,stamp,recent_form,retired_fixture
 import season161 as seasons
 import update_leagues as feeds
+import cups172
 
 ROOT=Path('teams/data41/season47')
 METRICS=('goals','goal_assist','_goals_and_goal_assist','rating','clean_sheet')
@@ -97,6 +98,7 @@ def career(pid,team,fetch,prior=None):
     from season106 import CLUB_IDS as clubs,collect
     for row in d['careerHistory']['careerItems']['senior']['seasonEntries'][:8]:
         if row['teamId'] not in clubs:continue
+        row=cups172.season_entry(pid,row)
         rows.append([row['seasonName'],row['team']]+[int(row[x]) if str(row.get(x)).isdigit() else None for x in ('appearances','goals','assists')])
     if int(team) not in clubs:raise ValueError('review new team')
     if not rows:raise ValueError('empty career')
@@ -245,6 +247,7 @@ def run(fetch=page,readstats=stats):
                 if latest['games']:history[k]=latest
                 people[k]=person
             except Exception as exc:print('::warning::Retained season data',k,str(exc)[:90])
+    cups172.apply(ledger,history)
     for path,doc in zip([paths[2],history_path],[people,dict(sorted(history.items()))]):
         if doc and (not path.exists() or read(path)!=doc):path.write_text(compact(doc)+'\n')
     try:season106.save(ledger)

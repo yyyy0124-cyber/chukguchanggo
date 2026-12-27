@@ -6,6 +6,7 @@ import subprocess
 import time
 
 from contracts159 import eligible
+from cups172 import season_entry
 from matchday import SIDES, participation, player_rows, roster
 from season106 import FILE, ROOT, count, period, put, read
 from season161 import publish
@@ -44,6 +45,7 @@ def profile(data,person,career):
         raise ValueError('changed registration')
     entries=data['careerHistory']['careerItems']['senior']['seasonEntries']
     row,=[r for r in entries if str(r['teamId'])==team and r['seasonName']==person['season']]
+    row=season_entry(pid,row)
     target,=[r for r in career['rows'] if r[:2]==[person['season'],row['team']]]
     total=values(row)
     parts=[[r['leagueName'],*values(r)] for r in row.get('tournamentStats') or []

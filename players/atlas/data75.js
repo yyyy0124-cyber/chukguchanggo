@@ -79,7 +79,7 @@
     club:team.club||p.clubKo||ko(p.club),league:team.league||ko(p.league),slug:team.slug||p.slug,
     season:p.season||team.season,checked:p.checked,apps,minutes,goals,assists,no:meta.no??team.no,
     pos:p.pos||meta.pos||team.pos,height:meta.height,foot:meta.foot,starts:p.starts??meta.starts,
-    recent:p.recent,detail:own?'/players/'+key+'/':p.kr?'/players/atlas/'+key+'/':null})
+    recent:p.recent,detail:own?'/players/'+key+'/':'/players/atlas/'+key+'/'})
   }
   const missing=new Set(initial.filter(x=>x.own?!k:!pool).map(x=>x.name))
   const rows=[...people.values()].filter(p=>!missing.has(p.name))

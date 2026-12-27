@@ -1,4 +1,10 @@
 /* The gallery starts with a few rows. Contextual recommendations keep their own layout. */
+html body .hub103 .movie103 a.detail173{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:-8px 14px 6px;text-decoration:none!important;color:var(--key103)!important;font-size:14px;font-weight:750}
+html body .hub103 .movie103 a.detail173 time{color:var(--sub103,var(--cc-sub));font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}
+html body .hub103 .movie103 a.detail173:hover span{text-decoration:underline;text-underline-offset:3px}
+html body .hub103 .movie103 a.detail173:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html body .hub103 #static173 time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--cc-sub)}
+html[data-shield173] #static173{display:none}
 #center103 .library103 :is(.head138 h2,.play103,.filters103 input){scroll-margin-top:92px}
 #center103 .library103 .head138{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:20px}
 #center103 .library103 .head138 h2{margin:0}

@@ -38,7 +38,10 @@ test('league tables take priority over bare club listings and exclude individual
   assert.equal(rows[0].url,'/competitions/47/#standings')
  }
  assert.equal((await find('챔스 순위'))[0].url,'/competitions/42/#standings')
- for(const q of ['프리미어리그 득점 순위','세리에 B 순위','J2리그 순위','프리미어리그 2 순위']){
+ const pl2=await find('프리미어리그 2 순위')
+ assert.equal(pl2[0].url,'/competitions/9084/#standings')
+ assert.equal(pl2.some(r=>r.url.startsWith('/competitions/47/')),false)
+ for(const q of ['프리미어리그 득점 순위','세리에 B 순위','J2리그 순위']){
   assert.equal((await find(q)).some(r=>r.url.includes('#standings')),false,q)
  }
 })

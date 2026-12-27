@@ -6,6 +6,7 @@ const sources={
  tving:'https://www.tving.com/sports'
 }
 const channel='UCnBht7BrOx-A328KFXgysqQ'
+const communityURL='https://www.youtube.com/@CoupangPlaySports/posts'
 const feedUrl='https://www.youtube.com/feeds/videos.xml?channel_id='+channel
 const videoId=id=>typeof id==='string'&&/^[\w-]{11}$/.test(id)
 const announcement=id=>{
@@ -18,7 +19,7 @@ const competitions=[
  ['스코틀랜드 프리미어십',/스코(?:틀랜드|티시)\s*프리미어십|\bSPFL\b/i],
  ['141',/(?<![가-힣])코파\s*이탈리아(?!나)/],
  ['UEFA 콘퍼런스리그',/UEFA\s*[콘컨]퍼런스리그/i],
- ['EFL 챔피언십',/EFL\s*챔피언십|잉글랜드\s*챔피언십/i],
+ ['EFL 챔피언십',/(?:\bEFL|잉글랜드)\s*(?:챔피언[십쉽]|Championship\b)/i],
  ['47',/프리미어리그|\bEPL\b/i],['87',/(?<!프리메이)라리가/],['54',/분데스리가/],
  ['53',/(?<![A-Za-z가-힣])리그\s*1(?!\d)|리그앙/],['133',/카라바오\s*컵|잉글랜드\s*리그컵/],
  ['209',/DFB\s*포칼/i],['9080',/K리그\s*1(?!\d)/i],['9116',/K리그\s*2(?!\d)/i],
@@ -45,7 +46,7 @@ function posts(html){
   const item=row.richItemRenderer?.content,card=item?.lockupViewModel,old=item?.videoRenderer
   const title=(card?.metadata?.lockupMetadataViewModel?.title?.content||old?.title?.runs?.[0]?.text||'').normalize('NFC')
   const id=card?.contentId||old?.videoId
-  if(videoId(id)&&league(title)&&/예고|편성|중계|방송\s*일정/.test(title))ids.add(id)
+  if(videoId(id)&&league(title)&&/예고|편성|중계|프리뷰|방송\s*일정/.test(title))ids.add(id)
  }
  return [...ids]
 }
@@ -79,6 +80,62 @@ function parseTitle(text){
  const hint=label?.[1]
  return {teams,free:hint?.startsWith('무료')===true,paid:hint?.startsWith('유료')===true,withdrawn:hint?.endsWith('취소')===true}
 }
+// Public descriptions can truncate visible links. Read only the literal target
+// attached to those characters. Never request a redirect or a short link.
+function displayLink(text,endpoint){
+ if(!endpoint?.url||!/^https:\/\/www\.coupangplay\.com\//.test(text))return text
+ try{
+  const url=new URL(endpoint.url,'https://www.youtube.com')
+  const redirect=url.origin==='https://www.youtube.com'&&url.pathname==='/redirect'
+  if(redirect&&(url.username||url.password||url.searchParams.getAll('q').length!==1))return ''
+  const target=redirect?url.searchParams.get('q'):endpoint.url
+  const direct=tv.streamTarget('coupang',target)
+  if(direct?.direct&&direct.target===target&&
+     (target===text||/(?:\.{3}|…)$/.test(text)&&target.startsWith(text.replace(/(?:\.{3}|…)$/,''))))return target
+ }catch{}
+ return ''
+}
+function descriptionText(description){
+ let text=description?.content
+ if(typeof text!=='string')return ''
+ const runs=[...(description.commandRuns||[])].sort((a,b)=>b.startIndex-a.startIndex)
+ for(const {startIndex:i,length:n,onTap} of runs){
+  const endpoint=onTap?.innertubeCommand?.urlEndpoint
+  if(!endpoint||!Number.isInteger(i)||!Number.isInteger(n)||i<0||n<1||i+n>text.length)continue
+  text=text.slice(0,i)+displayLink(text.slice(i,i+n),endpoint)+text.slice(i+n)
+ }
+ return text.normalize('NFC')
+}
+function runsText(label){
+ return label?.runs?.map(r=>displayLink(r.text||'',r.navigationEndpoint?.urlEndpoint)).join('').normalize('NFC')||''
+}
+// Relative post ages bound year inference only. Every match still needs its
+// own month, day, weekday and clock, plus the calendar's league and both teams.
+function postDay(text,now){
+ const age=text.trim().match(/^(\d{1,3})\s*(초|분|시간|일|주|seconds?|minutes?|hours?|days?|weeks?)\s*(?:전|ago)(?:\s*\((?:수정됨|edited)\))?$/i)
+ if(!age)return
+ const unit=age[2].toLowerCase()
+ const step=/^(주|week)/.test(unit)?7*day:/^(일|day)/.test(unit)?day:/^(시간|hour)/.test(unit)?3600000:/^(분|min)/.test(unit)?60000:1000
+ const elapsed=Number(age[1])*step
+ if(elapsed<=10*day)return tv.date(now-elapsed)
+}
+function community(html,now){
+ const data=initial(html)
+ if(data.metadata?.channelMetadataRenderer?.externalId!==channel)throw Error('Channel identity unavailable')
+ const tab=data.contents?.twoColumnBrowseResultsRenderer?.tabs?.find(x=>x.tabRenderer?.selected)?.tabRenderer
+ const sections=tab?.content?.sectionListRenderer?.contents
+ if(tab?.endpoint?.browseEndpoint?.browseId!==channel||!Array.isArray(sections))throw Error('Posts unavailable')
+ const rows=[]
+ for(const section of sections){
+  for(const item of section.itemSectionRenderer?.contents||[]){
+   const post=item.backstagePostThreadRenderer?.post?.backstagePostRenderer
+   if(post?.authorEndpoint?.browseEndpoint?.browseId!==channel||!/^Ug[\w-]{34}$/.test(post.postId))continue
+   const published=postDay(runsText(post.publishedTimeText),now)
+   if(published)rows.push(...announcementRows(runsText(post.contentText),published,post.postId))
+  }
+ }
+ return rows
+}
 function bulletin(html,id,now){
  const data=initial(html)
  if(!videoId(id)||data.currentVideoEndpoint?.watchEndpoint?.videoId!==id)throw Error('Announcement identity mismatch')
@@ -87,9 +144,9 @@ function bulletin(html,id,now){
  const secondary=sections.find(x=>x.videoSecondaryInfoRenderer)?.videoSecondaryInfoRenderer
  if(secondary?.owner?.videoOwnerRenderer?.navigationEndpoint?.browseEndpoint?.browseId!==channel)throw Error('Not the provider channel')
  const published=publication(primary?.dateText?.simpleText)
- const description=secondary.attributedDescription?.content?.normalize('NFC')
+ const description=descriptionText(secondary.attributedDescription)
  if(!tv.stamp(published)||published>tv.date(now)||now-tv.kick(published+'T00:00')>12*day||!description)throw Error('Missing or expired announcement')
- return announcementRows(description,published,id)
+ return announcementRows(description,published,id,runsText(primary?.title))
 }
 // An official Atom entry can also supply the complete programme text when the
 // public channel page is unavailable. Only match entries by the immutable owner ID.
@@ -103,26 +160,33 @@ function feed(xml,now){
   const ms=Date.parse(entry.match(/<published>([^<]+)<\/published>/)?.[1])
   if(!id||!Number.isFinite(ms)||ms>now||now-ms>12*day)continue
   const description=entry.match(/<media:description>([^<]+)<\/media:description>/)?.[1]
-  if(description)rows.push(...announcementRows(description.normalize('NFC'),tv.date(ms),id))
+  const title=entry.match(/<title>([^<]+)<\/title>/)?.[1]?.normalize('NFC')
+  if(description)rows.push(...announcementRows(description.normalize('NFC'),tv.date(ms),id,title))
  }
  return rows
 }
-function announcementRows(description,published,id){
+function announcementRows(description,published,id,title=''){
  const rows=[]
+ // Some EFL previews name the league only in the verified video's title.
+ const fallback=/프리뷰|예고|편성|중계/.test(title)?league(title):undefined
  let code
  for(const raw of description.split('\n')){
   const line=raw.trim()
-  if(/(?:중계|방송)\s*일정/.test(line)){code=league(line);continue}
+  if(/(?:중계|방송)\s*일정/.test(line)){
+   code=/^(?:📌\s*)?(?:생?중계|방송)\s*일정\s*[:：]?$/.test(line)?fallback:league(line)
+   continue
+  }
   if(!code||!line)continue
   const parts=line.match(/^(\d{1,2})\/(\d{1,2})\s*\(([일월화수목금토])\)\s*(?:(오전|오후)\s*)?(\d{1,2}):([0-5]\d)\s*[-–]\s*(.+)$/)
   if(!parts){code=null;continue}
   const [,month,date,weekday,period,hour,minute,title]=parts
   const kst=fixtureDate(published,month,date,weekday)
-  if(!kst||(period?Number(hour)<1||Number(hour)>12:Number(hour)>23||hour.length!==2))continue
+  if(!kst||(period?Number(hour)>12||Number(hour)===0&&period!=='오전':Number(hour)>23||hour.length!==2))continue
   const start=kst+'T'+(period?two(Number(hour)%12+(period==='오후'?12:0)):hour)+':'+minute
-  const link=title.match(/\s+(https:\/\/www\.coupangplay\.com\/(?:play|content)\/[\w-]+\/?)$/)
+  const link=title.match(/\s+(?:(?:→|시청하기|경기\s*시청)\s*[:：]?\s*)?(https:\/\/www\.coupangplay\.com\/(?:play|content)\/[\w-]+\/?)$/)
   const match=parseTitle(link?title.slice(0,link.index):title)
-  if(match)rows.push({key:'coupang',provider:'coupang',code,start,bulletin:id,published,stream:link?.[1],...match})
+  const stream=link?tv.streamTarget('coupang',link[1])?.target:undefined
+  if(match)rows.push({key:'coupang',provider:'coupang',code,start,bulletin:id,published,stream,...match})
  }
  return rows
 }
@@ -162,4 +226,4 @@ function tving(html){
  if(!loaded)throw Error('No public on-air bands')
  return rows
 }
-module.exports={sources,announcement,posts,bulletin,tving,feedUrl,feed,fixtureDate,league,parseTitle}
+module.exports={sources,announcement,posts,bulletin,tving,feedUrl,feed,fixtureDate,league,parseTitle,communityURL,community}

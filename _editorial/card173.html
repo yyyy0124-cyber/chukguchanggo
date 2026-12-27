@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>축구창고 매거진 표지</title>
+<style>
+@font-face{font-family:CC;src:url(../assets/PretendardVariable.woff2);font-weight:100 950}
+*{box-sizing:border-box}body{margin:0;background:#062b23;color:#fff;font-family:CC;overflow:hidden}
+main{position:relative;width:1200px;height:630px;isolation:isolate;background:linear-gradient(118deg,#0a3a2e,#071d18 46%,transparent 67%)}
+#art,main::after{position:absolute;inset:0 0 0 auto;width:820px;height:630px;object-fit:cover;object-position:50% 50%;z-index:-2}
+main::after{content:"";z-index:-1;width:100%;background:linear-gradient(90deg,#051e19 0%,#08251f 32%,#06241ff0 38%,rgba(5,29,25,.69) 50%,transparent 72%),radial-gradient(ellipse 63% 44% at 24% 79%,#041e19b0 44%,transparent 80%),linear-gradient(22deg,#021812ae,transparent 62%)}
+header{display:flex;gap:25px;align-items:center;position:absolute;top:59px;left:66px;font-weight:650;font-size:29px;letter-spacing:-1.4px}
+header img{width:214px;clip-path:polygon(0 0,100% 0,100% 83%,31% 83%,31% 100%,0 100%)}
+header span{border-left:2px solid #ffffff60;line-height:1;padding-left:24px;transform:translateY(-1px)}
+article{position:absolute;bottom:81px;left:66px}
+p{display:flex;align-items:center;gap:14px;margin:0 0 28px;color:#ffcf39;font:720 33px/1 CC;letter-spacing:-1px}
+p::before{content:"";width:40px;height:4px;background:currentColor}
+h1{font:870 94px/1.15 CC;margin:0;letter-spacing:-.058em;white-space:nowrap;text-shadow:0 2px 14px #00120d48}
+b{display:block;width:fit-content;font-weight:inherit}b:last-child{color:#ffcd2f}
+</style>
+<main><img id="art" alt=""><header><img src="../logo-clear.png" alt="축구창고"><span>매거진</span></header>
+<article><p></p><h1><b></b><b></b></h1></article></main>
+<script>
+async function draw(url,category,a,b,match){
+ const photo=document.getElementById('art')
+ photo.src=url
+ photo.style.objectPosition=match?'69% 50%':'50% 50%'
+ const headline=document.querySelector('h1')
+ document.querySelector('p').textContent=category
+ headline.firstChild.textContent=a
+ headline.lastChild.textContent=b
+ headline.style.fontSize='94px'
+ await Promise.all([document.fonts.load('870 94px CC',a+b),document.fonts.ready,...[...document.images].map(img=>img.decode())])
+ let size=94
+ while(headline.offsetWidth>665&&size>65)headline.style.fontSize=--size+'px'
+ if(headline.offsetWidth>665||!document.fonts.check('870 94px CC'))throw Error('Check headline '+a)
+}
+</script></html>

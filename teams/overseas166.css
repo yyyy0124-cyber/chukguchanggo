@@ -26,6 +26,7 @@
 #club166 .box166{min-width:0;background:var(--cc-card,#fff);border-radius:15px;border:1px solid var(--edge);padding:18px 22px;color:inherit;box-shadow:none}
 #club166 .cap166,#club166 .points166{display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap}
 #club166 .cap166{margin-bottom:12px}
+#club166 .subscribe166{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;margin-top:8px;border:1px solid var(--line);border-radius:9px}
 #club166 .cap166 h2{font-size:20px;letter-spacing:-.045em;color:inherit;padding:0;border:0}
 #club166 small,#club166 .cap166 small{font-size:13px;color:var(--sub);font-weight:550}
 #club166 .cap166 a,#club166 .player166 a{font-size:14px}

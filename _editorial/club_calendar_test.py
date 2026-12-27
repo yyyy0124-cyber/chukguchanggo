@@ -3,6 +3,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest, json
 from club_calendar import reconcile, calendar, KST, run, home_schedule, player_schedule, player_teams, registration_dates
+from club_calendar import add_club_fixtures
 
 
 class PlayerUpdates(unittest.TestCase):
@@ -68,6 +69,89 @@ class PlayerUpdates(unittest.TestCase):
         doc['playerSince']={'lee-kang-in':'2027-01-01'}
         doc['playerUntil']={'lee-kang-in':'2027-01-31'}
         self.assertEqual(set(player_schedule(doc,self.now)['events']),{'2'})
+
+    def merged(self,old=None,*,time='2027-02-07T02:00',state='',now=None,rows=None,
+               meta=None,players=None,bounds=None,day=None,opposite=None):
+        now=now or self.now
+        day=day or now.date().isoformat()
+        if rows is None:rows={}
+        if players is None:players={'one':'8262'}
+        game=dict(id='8001',t=time,other='8295',name='카를스루에',away=False,
+                  competition='독일 2부',score=None,state=state)
+        clubs={'darmstadt':dict(id='8262',line=[1,'8262'],league='146',day=day,upcoming=[game])}
+        if opposite:
+            away=dict(game,t=opposite,other='8262',name='다름슈타트',away=True)
+            clubs['karlsruhe']=dict(id='8295',line=[2,'8295'],league='146',day=day,upcoming=[away])
+        names={'8262':'다름슈타트','8295':'카를스루에'}
+        ids=add_club_fixtures(rows,clubs,old or {},names,now,meta or {},players,bounds or {})
+        aliases={}
+        events,history=reconcile(rows,old or {},now,names=names,players=players,aliases=aliases,
+                                 bounds=bounds,meta=meta)
+        return dict(events=events,history=history,aliases=aliases,clubFixtures=ids,players=players,
+                    teams={k:[v,''] for k,v in names.items()},leagues={},**(bounds or {}))
+
+    def test_club_subscription_enters_player_window_without_uid_or_kickoff_change(self):
+        first=self.merged()
+        original=first['events']['8001']
+        self.assertEqual(original[6],'/match/?fixture=8001')
+        self.assertEqual(player_schedule(first,self.now)['clubFixtures'],['8001'])
+        self.assertEqual(player_schedule(first,self.now)['events'],first['events'])
+        now=self.now+dt.timedelta(days=20)
+        row=[*original[:6],'/match/?player=one&date=2027-02-07']
+        self.assertEqual(self.merged(first,now=now,rows={'8001':row}),first)
+        self.assertEqual(self.merged(first,now=now,opposite=row[0]),first)
+        changed='2027-02-08T05:30'
+        feed=[changed,'8262','8295','x146','/matches/a-vs-b#8001',[]]
+        meta=dict(discovered=now.isoformat(),clubGames={'8001':feed})
+        second=self.merged(first,now=now,rows={'8001':row},meta=meta)
+        self.assertEqual(second['events']['8001'],[changed,*original[1:7],1,'20270116T030000Z'])
+        self.assertEqual(len(second['history']),1)
+        self.assertEqual(self.merged(second,time=changed,now=now),second)
+        self.assertEqual(calendar('다름슈타트',second['events'].items()).count(b'UID:match-8001@'),1)
+
+    def test_club_calendar_preserves_priorities_and_respects_contracts(self):
+        first=self.merged()
+        source=first['events']['8001'][:6]+['/match/?player=one&date=2027-02-07']
+        old=self.merged(rows={'8001':source})
+        self.assertEqual(old['events']['8001'][6],source[6])
+        for kw in [dict(players={'one':'999'}),dict(players={'one':None}),
+                   dict(bounds={'playerUntil':{'one':'2027-02-06'}}),
+                   dict(bounds={'playerSince':{'one':'2027-02-08'}})]:
+            doc=self.merged(old,**kw)
+            self.assertEqual(doc['events']['8001'][6],'/match/?fixture=8001')
+            self.assertFalse(player_schedule(doc,self.now)['events'])
+            self.assertFalse(home_schedule(doc,self.now)['events'])
+            self.assertFalse(doc['history'])
+        cup=['2027-02-08T05:30','8262','8295','209','',source[5],'/live/?cup=209&match=8001']
+        self.assertEqual(self.merged(rows={'8001':cup})['events']['8001'][:7],cup)
+
+    def test_tentative_or_conflicting_club_dates_never_trigger_timed_alerts(self):
+        doc=self.merged()
+        delayed=self.merged(doc,opposite='2027-02-07T20:00')
+        row=delayed['events']['8001']
+        self.assertEqual((row[0],row[4]),('2027-02-07','pending'))
+        for state,expected in [('tbd','TENTATIVE'),('pending','TENTATIVE'),
+                               ('cancelled','CANCELLED'),('postponed','CANCELLED')]:
+            moved=self.merged(doc,state=state)
+            out=calendar('다름슈타트',moved['events'].items())
+            self.assertIn(('STATUS:'+expected).encode(),out)
+            self.assertIn(b'DTSTART;VALUE=DATE:20270207',out)
+            self.assertNotIn(b'DTSTART:',out)
+            self.assertEqual(self.merged(moved,state=state),moved)
+        now=self.now+dt.timedelta(days=18)
+        cancelled=self.merged(doc,now=now,meta={'statuses159':{'8001':'cancelled'}})
+        stale=self.merged(cancelled,now=now,day='2026-12-27')
+        self.assertEqual(stale,cancelled)
+
+    def test_player_alias_cannot_revive_the_old_date_after_rescheduling(self):
+        first=self.merged()
+        old=first['events']['8001'][:6]+['/match/?player=one&date=2027-02-07']
+        doc=self.merged(first,rows={'pold':old})
+        self.assertEqual(doc['aliases'],{'pold':'8001'})
+        changed=self.merged(doc,rows={'pold':old},time='2027-02-08T05:30')
+        self.assertEqual(set(changed['events']),{'8001'})
+        self.assertEqual(changed['aliases'],doc['aliases'])
+        self.assertEqual(changed['events']['8001'][0],'2027-02-08T05:30')
 
 class Fixtures(unittest.TestCase):
     def setUp(self):

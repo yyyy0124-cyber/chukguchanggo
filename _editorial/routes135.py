@@ -55,7 +55,7 @@ def for_player(person, matches):
         if g['status'] in ACTIVE:row['previous']=previous(prior)
         if matches.get(g['id'],[''])[0][:10]==g['date']:
             row['href']='/records/matches/'+g['id']+'/'
-        else:
+        elif not g['id'].isdigit() or g.get('href')!='/match/?day='+g['id']:
             row.pop('href',None)
         items.append(row)
     view=dict(version=1,id=person['id'],name=person['name'],club=person['club'],games=items)
@@ -109,7 +109,7 @@ def build(history):
             if (g['date'] in recent and mid.isdigit() and g.get('kickoff') and g.get('club')
                     and g.get('opponent') and g.get('score')):
                 news.append([pid,mid,g['kickoff'][:16],g['club'],g['opponent'],g['score'],
-                             meta['teams'].get(str(g.get('team'))),bool(g.get('href')),
+                             meta['teams'].get(str(g.get('team'))),g.get('href')=='/records/matches/'+mid+'/',
                              g['stats'].get('goals'),g['stats'].get('assists')])
             kick=(g.get('kickoff') or '')[:16]
             if (mid,kick) in article_ids:

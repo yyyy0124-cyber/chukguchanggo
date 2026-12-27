@@ -1,5 +1,6 @@
 """Report generation uses only player- and fixture-specific evidence."""
 import unittest
+from unittest.mock import patch
 
 from matchday import player_rows
 import reports127 as r
@@ -52,6 +53,18 @@ class Reports(unittest.TestCase):
         self.assertEqual(r.previous(rows),dict(minutes=dict(avg=26,n=5),rating=dict(avg=6.7,n=1),goals=dict(avg=0.4,n=5)))
         self.assertIsNone(r.season(dict(self.profile,kr=True,league='Major League Soccer')))
         self.assertIsNone(r.season(dict(self.profile,starts=0,subs=0)))
+
+    def test_history_without_static_page(self):
+        record=dict(self.match,events=[],out=[])
+        def href():
+            return r.report(self.profile,'96','1002',{}, {},{})['games'][0]['href']
+        with patch.object(r.Path,'is_file',return_value=True),patch.object(r.Path,'exists',return_value=False),patch.object(r,'read',return_value=record):
+            self.assertEqual(href(),'/match/?day=123')
+            record['l']=[['4-4-2',[]],['4-4-2',[]]]
+            self.assertEqual(href(),'/match/?player=player&date=2025-11-09')
+            record.pop('l')
+            record['score']=[1,2]
+            self.assertEqual(href(),'/match/?player=player&date=2025-11-09')
 
     def test_no_detail_links_only_to_matching_local_profile(self):
         result=r.report(self.profile,'96','1002',{}, {},{})

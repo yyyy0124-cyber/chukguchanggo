@@ -59,12 +59,62 @@
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
   function watchExtra(key,r){
-   const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:team(name),name]
+   const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:
+    Object.keys(clubs).find(s=>clubs[s].team166===String(id))||team(name),name]
    layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',key)
    main.querySelector('.hero33').dataset.matchId=key
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(r.state==='post'?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+r.u,'풋몹 경기 정보')+'</p>'+links)
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.state==='post'?r.score:[],r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
+  }
+  async function clubFixture(key){
+   // A club can publish its fixtures before they reach the live or player feed.
+   const picks=window.ccMatchPicks
+   let book=picks?.schedule||await window.ccDates165?.load()
+   if(!book?.clubFixtures?.includes(key)&&!picks?.schedule)
+    book=await fetchData('/teams/data41/subscriptions/index.json').catch(()=>null)
+   book=picks?.schedule||book
+   if(!book?.clubFixtures?.includes(key)||!Array.isArray(book.events?.[key]))return false
+   const [time,a,b,code,flag,title]=book.events[key]
+   const names=title?.split(' vs '),day=time?.slice(0,10)
+   const state=flag||(time?.length===10?'tbd':'')
+   if(!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(time)||state&&!window.ccDates165?.stateText(state)||
+      !a||!b||a===b||names?.length!==2||!names.every(Boolean))return false
+   const slug=id=>{const s=book.teams?.[id]?.[1];return s&&Object.hasOwn(clubs,s)?s:null}
+   const sides=[a,b].map((id,i)=>[slug(id),names[i]])
+   const clubsHere=[a,b].filter(id=>clubs[slug(id)]?.team166===id)
+   if(!clubsHere.length)return false
+   if(!picks?.schedule)picks?.calendar(book)
+   const live=await window.ccDay?.lookup(key,!state&&Date.parse(time+':00+09:00')<=Date.now())
+   const exact=live&&[a,slug(a)].includes(live.a)&&[b,slug(b)].includes(live.b)
+   if(exact&&live.state!=='pre'){
+    watchExtra(key,live)
+    return true
+   }
+   layout(book.leagues?.[code]||code,state?day:time,...sides,'VS','',key)
+   if(!state&&exact&&live.t===time){
+    window.ccDay.bind(key)
+    if(live.u)window.ccLineups?.bind(key,[time,a,b,[],live.c,'',live.u],names)
+   }
+   const nav=document.createElement('nav')
+   nav.className='rivals140'
+   nav.setAttribute('aria-label','구단과 선수 일정')
+   const add=(href,text)=>{
+    const link=document.createElement('a');link.href=href;link.textContent=text;nav.append(link)
+   }
+   for(const id of clubsHere)add('/records/schedule/'+slug(id)+'/',clubs[slug(id)].name+' 일정·결과')
+   main.insertAdjacentHTML('beforeend',links)
+   main.querySelector('.hero33').after(nav)
+   const people=await fetchData('/players/coverage.json').catch(()=>null)
+   for(const p of people?.players||[]){
+    const team=book.players?.[p.id]
+    if(!/^\d+$/.test(p.id)||!clubsHere.includes(team)||team!==String(p.team)||
+       ['pending','out_of_contract'].includes(p.registration?.status)||
+       (book.playerSince?.[p.id]||p.registration?.since||'')>day||
+       (book.playerUntil?.[p.id]||p.registration?.until||'9999-12-31')<day)continue
+    add('/players/schedule/?player='+p.id+'&date='+day+(state?'&view=changes':''),p.name+' 경기 일정')
+   }
+   return true
   }
   async function archivedMatch(key,competition){
    // Use the match index rather than guessing the season from today's date.
@@ -72,6 +122,12 @@
    const index=await fetchData(root+'index.json')
    const matches=Object.keys(index).filter(k=>/^\d+-\d{4}(?:-\d{4})?$/.test(k)&&
     (!competition||k.startsWith(competition+'-'))&&Array.isArray(index[k])&&index[k].some(id=>String(id)===key))
+   if(!matches.length&&params.has('fixture')&&/^\d{1,16}$/.test(key)){
+    // The published club list rolls forward after full time. Preserve saved URLs.
+    const r=await window.ccDay?.lookup(key,true)
+    if(r&&r.state!=='pre'&&Object.values(clubs).some(c=>c.team166&&[r.a,r.b].includes(c.team166)))
+     return watchExtra(key,r)
+   }
    if(matches.length!==1)throw Error()
    const file=matches[0],code=file.split('-')[0],title=window.ccFan51.names[code]
    const {calendar:d,cup,state}=await fetchData(root+file+'.json')
@@ -92,8 +148,11 @@
   if(params.has('fixture')){
    const key=params.get('fixture')
    if(!/^\d+$/.test(key))throw Error()
-   const item=await window.ccFan51.find(key)
-   if(!item)return await archivedMatch(key)
+   const item=await window.ccFan51.find(key).catch(()=>null)
+   if(!item){
+    if(await clubFixture(key))return
+    return await archivedMatch(key)
+   }
    const {g,d,code}=item
    if(window.ccPulse?.games?.[key]){
     location.replace('/match/?game='+key);return

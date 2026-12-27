@@ -1,7 +1,7 @@
 (()=>{'use strict';
  const readTools=['boot-size','kickoff','points-sim','winrate','trip-cost'];
  const articles=['watch','boots','calendar','xg','stats'];
- const names={'watch':'해외축구 시청, 결제 전에 확인할 순서','boots':'축구화 선택: 발 길이보다 먼저 확인할 것','calendar':'새벽 축구 일정, 날짜를 틀리지 않고 읽는 법','xg':'xG가 높은 팀이 졌다: 숫자를 해석하는 순서','stats':'승률 60%인 두 팀의 승점은 왜 다를까'};
+ const names={'watch':'해외축구 시청, 결제 전에 확인할 순서','boots':'축구화 사이즈, 발 길이만 재도 될까?','calendar':'새벽 축구 일정, 날짜를 틀리지 않고 읽는 법','xg':'xG가 더 높은 팀은 왜 졌을까?','stats':'승률 60%인 두 팀의 승점은 왜 다를까'};
  const toolNames=['축구화 사이즈 표 확인','킥오프 한국시간 변환','목표 승점 조합 계산기','승률과 경기당 승점','축구 직관 경비 계산기'];
  window.renderRank=function(){const list=document.querySelector('#rank-list');if(list)list.innerHTML=readTools.map((id,i)=>'<li><a href="/tools/'+id+'/"><b>'+toolNames[i]+'</b></a></li>').join('');};
  const hot=document.querySelector('[data-view=hot]');hot.querySelectorAll('.rk-tab').forEach(b=>b.remove());hot.querySelectorAll('.edition-heading h1,h2.sec').forEach(h=>h.textContent='추천 도구');hot.querySelector('.edition-heading p').textContent='입력 예시와 계산 기준을 함께 확인하는 대표 도구';hot.querySelector('.note').textContent='이용량 순위가 아닌 편집 추천 목록입니다.';window.renderRank();

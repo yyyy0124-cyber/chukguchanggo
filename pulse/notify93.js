@@ -41,7 +41,7 @@
   // A player profile may not load the viewing guide. Establish its baseline
   // only after an explicit save. A failed read stays silent until a fresh one.
   try{
-   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=163')
+   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=171')
    const tv=window.ccBroadcast
    if(!tv||tv.current)return
    const data=await tv.json('/teams/data41/subscriptions/index.json')

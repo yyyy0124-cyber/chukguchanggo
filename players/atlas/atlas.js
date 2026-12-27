@@ -127,7 +127,7 @@
   const group=(label,x,y)=>'<tr><td>'+esc(x)+'</td><th scope="row">'+esc(label)+'</th><td>'+esc(y)+'</td></tr>'
   let table=group('소속',affiliation(a),affiliation(b))+group('리그',a.league,b.league)+group('시즌',a.season,b.season)+group('포지션',labels[a.pos],labels[b.pos])
   for(const [label,key] of statFields)if(a[key]!=null||b[key]!=null)table+=group(label,value(a,key),value(b,key))
-  const title=p=>'<th scope="col"><a href="'+url(p)+'">'+badge(p)+esc(p.name)+'</a></th>'
+  const title=p=>'<th scope="col"><a href="'+esc(!p.kr&&p.detail||url(p))+'">'+badge(p)+esc(p.name)+'</a></th>'
   const detailed=a.key&&b.key?'<a href="/players/compare/?left='+a.key+'&amp;right='+b.key+'">최근 경기와 90분당 기록 비교 →</a>':''
   detail.innerHTML=back+'<h2>선수 비교</h2><table class="compare75" aria-label="선수별 시즌 기록"><thead><tr>'+title(a)+'<th>항목</th>'+title(b)+'</tr></thead><tbody>'+table+
     '</tbody></table><p class="hint75">시즌과 대회가 다를 수 있어요. 평점과 카드는 구단 선수단 기준이며, –는 제공되지 않은 기록이에요.</p>'+
@@ -158,7 +158,7 @@
  }
  async function profile(p){
   document.title=p.name+' · 선수 기록 | 축구창고'
-  const links=[p.detail&&'<a href="'+p.detail+'">해외파 프로필 →</a>',
+  const links=[p.detail&&'<a href="'+esc(p.detail)+'">'+(p.kr?'해외파 프로필':'선수 프로필')+' →</a>',
    p.slug&&'<a href="/teams/'+esc(p.slug)+'/?tab=squad&amp;member='+p.id+'">구단 선수단 →</a>',
    '<a class="primary75" href="?pick='+p.id+'">다른 선수와 비교</a>'].filter(Boolean)
   const stats=statFields.filter(([,key])=>p[key]!=null).map(([label,key])=>'<div><dt>'+label+'</dt><dd>'+esc(value(p,key))+'</dd></div>')

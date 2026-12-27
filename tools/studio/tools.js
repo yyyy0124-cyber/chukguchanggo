@@ -244,7 +244,7 @@
  }
  const leagues={47:'프리미어리그',87:'라리가',54:'분데스리가',55:'세리에 A',53:'리그 1',9080:'K리그1',9116:'K리그2',42:'챔피언스리그',73:'유로파리그',130:'MLS',223:'J1리그'}
  const time=g=>Date.parse(g[0]+':00+09:00')
- const label=(d,g)=>d.teams[g[1]]+' vs '+d.teams[g[2]]
+ const label=(d,g)=>d.extended?g[7]:d.teams[g[1]]+' vs '+d.teams[g[2]]
  function calendar(games,d,league,lead){
   const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')
   const escape=t=>t.replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n')
@@ -263,7 +263,7 @@
    const changed=/^\d{8}T\d{6}Z$/.test(g[6])?g[6]:stamp(Date.now())
    lines.push('BEGIN:VEVENT','UID:match-'+g[4]+'@chukguchanggo.com','DTSTAMP:'+changed,'LAST-MODIFIED:'+changed,
     'SEQUENCE:'+(Number.isSafeInteger(g[5])&&g[5]>=0?g[5]:0),'STATUS:CONFIRMED','DTSTART:'+stamp(time(g)),
-    'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape(league+' · 축구창고'),
+    'DURATION:PT2H','SUMMARY:'+escape(label(d,g)),'DESCRIPTION:'+escape((g[8]||league)+' · 축구창고'),
     'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT')
   }
   lines.push('END:VCALENDAR')
@@ -276,28 +276,62 @@
   if(!data?.events||!Object.keys(data.events).length)throw Error()
   return data
  }
+ // Overseas profiles identify the clubs and their divisions. The subscription
+ // index owns kickoffs, changes, competition names and the IDs of exported events.
+ function addClubs(data,index,profiles){
+  const divisions={38:'오스트리아 분데스리가',61:'프리메이라리가',71:'튀르키예 쉬페르리그',
+   146:'독일 2부 분데스리가',208:'독일 3부 리가',9084:'프리미어리그 2'}
+  for(const [slug,profile] of Object.entries(profiles||{})){
+   const {id,league,day,season}=profile||{},team=index.teams?.[id]
+   if(!/^\d+$/.test(id)||!Object.hasOwn(divisions,league)||!team?.[0]||team[1]!==slug)continue
+   const table=data[league]??={season,day,teams:{},games:[],extended:true}
+   if(!table.extended||table.season!==season)continue
+   table.teams[id]=team[0]
+   if(day<table.day)table.day=day
+   leagues[league]=divisions[league]
+  }
+ }
+ function clubEvent(d,team,code,index,mid,row,prev){
+  const [t,a,b,competition,,title,,seq,changed]=row
+  if(team!==a&&team!==b||a===b)return
+  if(!d.extended){
+   if(!/^\d+$/.test(mid)||competition!==code||!d.teams[a]||!d.teams[b]||
+      prev&&(prev[3]||String(prev[1])!==a||String(prev[2])!==b))return
+   return [t,a,b,'',mid,seq,changed]
+  }
+  if(!/^(?:\d+|p[0-9a-f]{18})$/.test(mid)||!competition||typeof title!=='string')return
+  const names=title.split(' vs '),club=d.teams[team]
+  if(names.length!==2||!names.every(Boolean)||names[0]===names[1]||index.teams?.[team]?.[0]!==club)return
+  // Player-only friendlies can carry just the followed club ID in column A,
+  // even when that club plays away. Use the verified pair for the venue.
+  const side=b?Number(b===team):names.indexOf(club)
+  if(names[side]!==club)return
+  const eventLeague=index.leagues?.[competition]||leagues[competition]||competition
+  const [home,away]=!b&&side?['',team]:[a,b]
+  return [t,home,away,'',mid,seq,changed,title,eventLeague]
+ }
  function clubGames(d,team,code,index){
   const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
   const pool=[],held=[],season=new Map(d.games.map(g=>[String(g[4]),g]))
   const flags={tbd:'시간 미정',pending:'잠정 일정',cancelled:'취소',postponed:'연기'}
   // The season table may still have the earlier clock, or omit a postponed match.
   for(const [mid,row] of Object.entries(index.events)){
-   if(!/^\d+$/.test(mid)||!Array.isArray(row)||index.aliases?.[mid])continue
-   const [t,a,b,competition,state,,,seq,changed]=row,prev=season.get(mid)
-   if(competition!==code||team!==a&&team!==b||!d.teams[a]||!d.teams[b]||a===b||
-      prev&&(prev[3]||String(prev[1])!==a||String(prev[2])!==b))continue
+   if(!Array.isArray(row)||index.aliases?.[mid])continue
+   const [t,,,,state]=row
    if(typeof t!=='string'||t.slice(0,10)<today||!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(t))continue
-   const g=[t,a,b,'',mid,seq,changed]
-   if(state||t.length===10)held.push([t.slice(0,10),label(d,g),flags[state]||'시간 미정'])
+   const g=clubEvent(d,team,code,index,mid,row,season.get(mid))
+   if(!g)continue
+   if(state||t.length===10)held.push([t.slice(0,10),label(d,g),flags[state]||'시간 미정',g[8]])
    else if(time(g)>Date.now())pool.push(g)
   }
   const order=(x,y)=>x[0].localeCompare(y[0])
   return {pool:pool.sort(order),held:held.sort(order)}
  }
  function agenda(d,team,code,out,index,update,selection){
+  const slot=el('div')
+  out.append(slot)
   const attach=()=>{
-   if(!out.isConnected||out.querySelector('.cal-subscribe')||!window.ccSubscription)return
-   out.prepend(window.ccSubscription(team,d.teams[team]))
+   if(slot.isConnected&&window.ccSubscription)slot.replaceWith(window.ccSubscription(team,d.teams[team]))
   }
   if(document.readyState==='loading'||!window.ccSubscription)document.addEventListener('DOMContentLoaded',attach,{once:true})
   else attach()
@@ -305,9 +339,9 @@
   if(held.length){
    const box=el('section',null,'held165')
    box.append(el('h3','미확정·변경 일정'))
-   for(const [day,title,status] of held){
+   for(const [day,title,status,competition] of held){
     const row=el('div',null,'match50'),detail=el('span')
-    detail.append(el('small',day+' · '+status),el('b',title))
+    detail.append(el('small',[day,status,competition].filter(Boolean).join(' · ')),el('b',title))
     row.append(detail);box.append(row)
    }
    out.append(box)
@@ -347,7 +381,7 @@
    const row=el('label',null,'match50'),x=el('input')
    x.type='checkbox';x.checked=selection?selection.has(g[4]):i<3;x.onchange=count;checks.push(x)
    const detail=el('span')
-   detail.append(el('small',g[0].replace('T',' ')+' · '+(String(g[1])===team?'홈':'원정')),el('b',label(d,g)))
+   detail.append(el('small',[g[0].replace('T',' '),String(g[1])===team?'홈':'원정',g[8]].filter(Boolean).join(' · ')),el('b',label(d,g)))
    row.append(x,detail);list.append(row)
   })
   count()
@@ -389,35 +423,67 @@
  async function fromSeason(){
   try{
    const duel=id==='form-compare'
-   const [res,snapshot]=await Promise.all([
+   const [res,snapshot,profiles]=await Promise.all([
     fetch('/teams/data41/season47/calendar.json',{cache:'no-cache',signal:AbortSignal.timeout(12000)}),
-    duel?null:scheduleIndex()
+    duel?null:scheduleIndex(),
+    duel?null:fetch('/teams/data41/overseas166.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)})
+     .then(r=>r.ok?r.json():null).catch(()=>null)
    ])
    if(!res.ok)throw Error()
    const data=await res.json()
    let index=snapshot
-   const choices=Object.keys(leagues).filter(k=>data[k]?.games?.length&&Object.keys(data[k].teams).length>1)
+   if(!duel)addClubs(data,index,profiles)
+   const choices=Object.keys(leagues).filter(k=>data[k]?.extended||data[k]?.games?.length&&Object.keys(data[k].teams).length>1)
    if(!choices.length)throw Error()
    const league=select(choices.map(k=>[k,leagues[k]])),first=el('select'),second=el('select'),n=select([[5,'최근 5경기'],[10,'최근 10경기'],[10000,'시즌 전체']])
    const q=new URLSearchParams(location.search)
    if(choices.includes(q.get('league')))league.value=q.get('league')
    else if(choices.includes('47'))league.value='47'
+   // A bad club link must not display a subscription for a default team.
+   const requested=[...q.getAll('a'),...q.getAll('team')]
+   let invalid=false
+   if(!duel&&(requested.length||q.has('league')||q.has('b'))){
+    const eligible=choices.filter(k=>(!q.has('league')||k===q.get('league'))&&
+     (!requested.length||Object.hasOwn(data[k].teams,requested[0])))
+    invalid=eligible.length!==1||requested.length>1||q.getAll('league').length>1||q.has('b')
+    if(!invalid)league.value=eligible[0]
+    else if(q.getAll('league').length!==1||!choices.includes(q.get('league'))){
+     league.add(new Option('대회 선택',''),0)
+     league.value=''
+    }
+   }
    const group=box(field(duel?'첫 번째 팀':'응원팀',first))
    if(duel)group.append(field('두 번째 팀',second))
    const out=el('div',null,'result50'),meta=note('')
    stage.replaceChildren(field('대회',league),group)
    if(duel)stage.append(field('비교 범위',n))
+   else meta.setAttribute('role','status')
    stage.append(meta,out)
    function render(selection){
     out.replaceChildren()
     const d=data[league.value]
+    if(!duel&&(!d||!first.value)){
+     meta.textContent='링크에서 구단을 확인할 수 없어요. 대회와 응원팀을 직접 선택해 주세요.'
+     if(!profiles)out.append(btn('다시 시도',fromSeason))
+     return
+    }
     meta.textContent=d.season+' 시즌 · '+d.day+' 기준 · 풋몹 경기 기록'
     if(duel)compare(d,first.value,second.value,+n.value,out)
     else agenda(d,first.value,league.value,out,index,(fresh,chosen)=>{index=fresh;render(chosen)},selection)
    }
-   league.onchange=()=>{
-    const options=Object.entries(data[league.value].teams).sort((a,b)=>a[1].localeCompare(b[1],'ko'))
+   league.onchange=event=>{
+    const options=Object.entries(data[league.value]?.teams||{}).sort((a,b)=>a[1].localeCompare(b[1],'ko'))
     for(const s of [first,second])s.replaceChildren(...options.map(([id,name])=>new Option(name,id)))
+    if(!duel){
+     first.disabled=!options.length
+     if(invalid||first.disabled){
+      first.add(new Option('응원팀 선택',''),0)
+      first.value=''
+     }else if(!event&&requested.length)first.value=requested[0]
+     else if(league.value==='47'&&Object.hasOwn(data['47'].teams,'9825'))first.value='9825'
+     render()
+     return
+    }
     second.selectedIndex=1
     if(league.value==='47'&&options.some(x=>x[0]==='9825')&&options.some(x=>x[0]==='8650')){first.value='9825';second.value='8650'}
     if(league.value===q.get('league')){
@@ -428,6 +494,7 @@
     render()
    }
    for(const s of [first,second])s.onchange=()=>{
+    if(!duel){invalid=!first.value;render();return}
     if(first.value===second.value)(s===first?second:first).selectedIndex=s.selectedIndex===0?1:0
     render()
    }

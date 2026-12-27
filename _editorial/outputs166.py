@@ -12,7 +12,8 @@ SCORES = (
     r'players/(?:overseas|atlas/pool)\.json',PLAYER,
 )
 OUTPUTS = {
-    'news': (r'news/(?:wire|feed34|blog|youtube)\.json',),
+    'news': (r'news/(?:wire|feed34|blog|youtube)\.json', r'sitemap\.xml',
+             r'videos/(?:long|shorts|(?:v_|[a-zA-Z0-9-])[a-zA-Z0-9_-]{10})/index\.html'),
     'broadcast': (r'watch/listings\.json',),
     'backup': SCORES,
     'standby': SCORES,

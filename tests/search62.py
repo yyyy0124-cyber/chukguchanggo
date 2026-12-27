@@ -131,7 +131,7 @@ with sync_playwright() as pw:
             assert urls[0]==squad and len(urls)==len(set(urls)),(name,urls)
             assert 'FC서울' in links.first.inner_text()
             assert out.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
-        assert query('맨시티 홀란드')[0]=='/players/atlas/#737066'
+        assert query('맨시티 홀란드')[0]=='/players/atlas/737066/'
         assert query('FC서울')[0]=='/teams/fc-seoul/'
         query('클리말라')
         box.press('Enter')

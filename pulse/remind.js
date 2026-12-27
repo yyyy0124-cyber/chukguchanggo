@@ -144,7 +144,7 @@
     loaded=Date.now()
    }
    if(!window.ccBroadcast&&Object.keys(raw()).some(id=>/^p[a-z0-9]+$/.test(id))){
-    try{await import('/pulse/broadcast.js?v=163')}catch{}
+    try{await import('/pulse/broadcast.js?v=171')}catch{}
    }
    if(navigator.locks)await navigator.locks.request('cc-kickoff',fire)
    else fire()

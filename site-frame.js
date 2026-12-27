@@ -495,7 +495,7 @@ window.ccReturn66=(()=>{
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=166'
+        script70.src='/finder70.js?v=173'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
@@ -660,7 +660,8 @@ window.ccReturn66=(()=>{
         if(item.recommendation)a.setAttribute('data-suggested','')
         if(item.kind==='story'){a.target='_blank';a.rel='noopener noreferrer'}
         const kind={video:'영상',record:'기록',player:'선수',club:'구단',match:'경기',story:'기사',brief:'해설',tools:'도구',page:'메뉴'}[item.kind]||'매거진'
-        const shortTitle=item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
+        const shortTitle=masked&&item.kind==='video'&&item.id?.startsWith('film-')?'영상 제목 숨김':
+          item.kind==='club'&&item.url!=='/teams/'?item.title.split(' 경기')[0]:item.title
         const group=item.detail?'':kind+' · '
         copy.append(make('small',group+(item.category||'축구창고')+(item.kind==='brief'?' · '+item.date.replaceAll('-','.'):'')),make('strong',shortTitle))
         if(item.correction&&i===0)copy.prepend(make('span','‘'+item.correction+'’ 검색 결과','correct105'))
@@ -1508,7 +1509,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
    }
    if(!slot||slot.dataset.checked)return
    slot.dataset.checked='1'
-   const run=()=>core().then(()=>import('/insights/videos103.js?v=165')).catch(()=>{})
+   const run=()=>core().then(()=>import('/insights/videos103.js?v=173')).catch(()=>{})
    if(!window.IntersectionObserver){run();return}
    const observer=new IntersectionObserver(entries=>{
     if(entries.some(x=>x.isIntersecting)){observer.disconnect();run()}

@@ -2,6 +2,20 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const {project,stamp}=require('../players/dates165.js')
 const now=Date.parse('2026-12-27T15:00:00+09:00')
+test('Published club fixtures extend the player window without extending the contract',()=>{
+ const when='2027-02-06T04:00',future=data(when),p={...player,fixtures:[]}
+ future.history=[]
+ future.events[21]=row('2027-02-07','pending')
+ future.events[22]=row('2027-02-08T03:00')
+ future.events[23]=row('2026-12-25T19:00')
+ future.clubFixtures=[key,'21','23']
+ const {fixtures,waiting}=project(future,p,now)
+ assert.deepEqual(fixtures.map(x=>x.kickoff),[when+':00+09:00'])
+ assert.deepEqual(waiting.map(x=>[x.date,x.event.state]),[['2027-02-07','pending']])
+ assert.equal(fixtures[0].event.clubFixture,true)
+ assert.deepEqual(project({...future,playerUntil:{[p.id]:'2027-01-31'}},p,now),{fixtures:[],waiting:[]})
+ assert.deepEqual(project({...future,players:{[p.id]:'111'}},p,now),{fixtures:[],waiting:[]})
+})
 const key='5868201',day='2027-01-17',first=day+'T23:00',changed='2027-01-18T05:00'
 const old={key:Number(key),kickoff:first+':00+09:00',homeId:'9906',awayId:'8560',venue:'홈',
  opponent:'레알 소시에다드',source:'https://example.org',lineup:{status:'선발'},broadcast:{name:'방송'}}

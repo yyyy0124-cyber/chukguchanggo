@@ -9,7 +9,7 @@
  const groups=new WeakMap()
  function index(data){
   if(groups.has(data))return groups.get(data)
-  const teams=new Map(),history=new Map()
+  const teams=new Map(),history=new Map(),clubIds=new Set(data.clubFixtures||[])
   const put=(map,k,row)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(row)}
   for(const row of data.history||[]){
    if(!Array.isArray(row)||row.length<6||!row.every(v=>typeof v==='string'))continue
@@ -26,6 +26,10 @@
    if(names.length!==2||!names.every(Boolean))continue
    const changes=history.get(id)||[]
    const item={id,date,time,state,names,code,href,sequence,modified,changes,a,b}
+   if(b&&/^\d+$/.test(id)&&clubIds.has(id)){
+    item.clubFixture=true
+    item.href='/match/?fixture='+id
+   }
    put(teams,a,item)
    if(b)put(teams,b,item)
   }
@@ -64,12 +68,13 @@
    const competition=old?.competition||data.leagues?.[code]||code
    if(state){
     const stopped=state==='cancelled'||state==='postponed'
-    if((date>=today&&date<=end)||recent&&(stopped||date>=today)||old&&date>=today)
+    if(date>=today&&(date<=end||event.clubFixture||old)||recent&&(stopped||date>=today))
      waiting.push({p,opponent,venue,competition,event,date})
     continue
    }
    const changed=old&&old.kickoff?.slice(0,16)!==time
-   if(!old&&(!changes.length||date>end&&!recent||Date.parse(time+':00+09:00')<=now))continue
+   if(!old&&!event.clubFixture&&(!changes.length||date>end&&!recent))continue
+   if(!old&&Date.parse(time+':00+09:00')<=now)continue
    if(!old&&p.latest?.date===date&&norm(p.latest.opponent)===norm(opponent))continue
    const f=old?{...old}:{competition,opponent,venue}
    if(changed){delete f.lineup;delete f.broadcast;delete f.checked}

@@ -298,6 +298,16 @@ def build(current,archive,careers):
     # Club results also cover fixtures without Korean appearances or a match report.
     from overseas166 import SLUGS, OUT as overseas_path
     club_links={}
+    club_ids=set(feed.get('clubFixtures',()))
+    held=defaultdict(list)
+    flags={'pending':'잠정 일정 · 시간 미정','tbd':'시간 미정','postponed':'경기 연기','cancelled':'경기 취소'}
+    for mid in sorted(club_ids):
+        if not mid.isdigit() or mid not in feed['events']:continue
+        t,x,y,code,flag,label=feed['events'][mid][:6]
+        club_links[mid]='/match/?fixture='+mid
+        if flag in flags and t[:10]>=now[:10]:
+            for tid in (x,y):
+                if tid in teams:held[teams[tid]].append((t[:10],mid,label,feed['leagues'].get(code,code),flags[flag]))
     for s,d in (read(overseas_path) if overseas_path.is_file() else {}).items():
         if s not in names or SLUGS.get(d['id'])!=s:continue
         seen={g[1] for g in dates[s]}
@@ -390,10 +400,11 @@ def build(current,archive,careers):
         info=next(v for v in clubs.values() if v['slug']==s)
         upcoming=sum(not g[-1] for g in games)
         played_count=len(games)-upcoming
-        label='경기 일정과 결과' if upcoming and played_count else '최근 경기 결과' if played_count else '경기 일정'
+        label='경기 일정과 결과' if (upcoming or held[s]) and played_count else '최근 경기 결과' if played_count else '경기 일정'
+        limit=upcoming if s in SLUGS.values() else 8
         title=f'{name} {label}'
         facts=[]
-        if upcoming:facts.append('다음 경기 킥오프 시각' if upcoming==1 else f'앞으로 열릴 {min(upcoming,8)}경기의 킥오프 시각')
+        if upcoming:facts.append('다음 경기 킥오프 시각' if upcoming==1 else f'앞으로 열릴 {min(upcoming,limit)}경기의 킥오프 시각')
         if played_count:facts.append(f'최근 {min(played_count,8)}경기 결과')
         if rivals[s]:facts.append(f'상대 {len(rivals[s])}팀과의 맞대결 전적')
         desc=f'{info["league"]} {name} {label}입니다. '
@@ -402,13 +413,18 @@ def build(current,archive,careers):
         body=head(info['league']+(' · '+str(info['season']) if info['season'] else ''),title,'한국시간 기준 · 경기 시간은 대회 사정에 따라 바뀔 수 있습니다.')
         body+=card('/teams/'+s+'/',name+' 구단 정보','선수단과 팀 기록')
         for key in playerclubs[s]:body+=card(log(key),players[key]['name']+' 경기 기록','출전 시간과 평점')
-        if not any(not g[-1] for g in games):body+='<section><h2>경기 일정</h2><p>현재 확정된 다음 경기가 없습니다.</p></section>'
+        if not upcoming and not held[s]:body+='<section><h2>경기 일정</h2><p>현재 확정된 다음 경기가 없습니다.</p></section>'
         if not any(g[-1] for g in games):body+='<section data-results><h2>최근 경기 결과</h2><p>확인된 경기 결과가 없습니다.</p></section>'
         for played,heading in [(False,'예정 경기'),(True,'최근 경기 결과')]:
+            if played and held[s]:
+                body+='<section><h2>미정·변경 일정</h2>'
+                for day,mid,label,comp,status in sorted(held[s]):
+                    body+=card(fixture(mid),label,' · '.join([comp,day,status]))
+                body+='</section>'
             selected=[g for g in games if bool(g[-1])==played]
             if not selected:continue
             body+=('<section data-results>' if played else '<section>')+'<h2>'+heading+'</h2>'
-            for t,mid,k,label,comp,points in (selected[::-1][:8] if played else selected[:8]):
+            for t,mid,k,label,comp,points in (selected[::-1][:8] if played else selected[:limit]):
                 body+=card(fixture(mid),label,' · '.join(v for v in [comp,t.replace('T',' '),' – '.join(map(str,points))] if v))
             body+='</section>'
         if rivals[s]:

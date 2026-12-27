@@ -121,11 +121,18 @@ def game_rows(profile, archived, pid, team):
 def verified(record, key, player, pid, team, g):
     """The archived lineup may be older than the corrected profile."""
     if not record or not final(record) or record.get('source')!='FotMob':return
-    if not record.get('u','').endswith('#'+key) or record['t'][:10]!=g['date']:return
+    if not isinstance(record.get('u'),str) or not record['u'].endswith('#'+key) or record['t'][:10]!=g['date']:return
+    if not all(isinstance(record.get(k),list) for k in ('kr','stats')):return
+    if any(not isinstance(w,list) or len(w)<6 or not isinstance(w[4],str) for w in record['kr']):return
+    if any(not isinstance(s,list) or len(s)<2 for s in record['stats']):return
     who=[w for w in record.get('kr',[]) if str(w[1])==pid and w[4].removeprefix('atlas/')==player]
     if len(who)!=1:return
     side=who[0][0]
-    if side not in (0,1) or clubids([record[k] for k in ('t','a','b','c')])[side]!=team:return
+    teams=clubids([record[k] for k in ('t','a','b','c')])
+    if side not in (0,1) or teams[side]!=team:return
+    if g.get('opponentId') and g['opponentId']!=teams[1-side]:return
+    if g.get('home') is not None and g['home']!=(side==0):return
+    if g.get('kickoff') and g['kickoff'][:16]!=record['t']:return
     if LABEL.get(who[0][5],who[0][5])!=LABEL.get(g['status'],g['status']):return
     score=record['score'][::-1] if side else record['score']
     if score!=list(map(int,re.findall(r'\d+',g['score']))):return
@@ -135,6 +142,23 @@ def verified(record, key, player, pid, team, g):
     for i,k in [(4,'minutes'),(8,'goals'),(9,'assists')]:
         if len(row)>i and row[i] is not None and g.get(k) is not None and row[i]!=g[k]:return
     return row
+
+
+def history_href(record,key):
+    """Call after verifying the player and result. Match ccDay.lookup's archive contract."""
+    if not re.fullmatch(r'[1-9]\d{0,14}',key) or not record['u'].startswith('/matches/'):return
+    if not all(isinstance(record.get(k),list) for k in ('events','out','stats','kr')):return
+    if not all(isinstance(n,str) and n.strip() for n in record['names']) or max(record['score'])>=100:return
+    if not all(isinstance(e,list) and len(e)>3 and isinstance(e[3],str) for e in record['events']):return
+    if record.get('l') is not None:
+        sides=record['l']
+        if not isinstance(sides,list) or len(sides)!=2:return
+        for side in sides:
+            if not isinstance(side,list) or len(side)<2 or not isinstance(side[0],str) or len(side[0])>15:return
+            if not isinstance(side[1],list) or len(side[1])!=11:return
+            if any(not isinstance(p,list) or len(p)<2 or not re.fullmatch(r'\d{0,3}',str(p[0]))
+                   or not isinstance(p[1],str) or not p[1].strip() or len(p[1])>90 for p in side[1]):return
+    return '/match/?day='+key
 
 
 def articles(player):
@@ -192,6 +216,7 @@ def report(p, pid, team, archived, current, coverage, by_path=None):
                 cup='&cup='+record['c'] if record['c'].isdigit() else ''
                 href='/match/?'+kind+'='+key+cup
             elif (Path('records/matches')/key/'index.html').exists():href='/records/matches/'+key+'/'
+            else:href=history_href(record,key)
         if not href and any(x.get('date')==g['date'] for x in (p.get('form') or {}).get('games',[])):
             href='/match/?player='+player+'&date='+g['date']
         opp=TEAMS.get(g['opponent'],CLUBS.get(g['opponent'],g['opponent']))

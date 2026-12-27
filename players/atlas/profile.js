@@ -73,7 +73,8 @@
     if(!paused(player)&&!view.fixtures.length&&!view.waiting.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
     for(const f of paused(player)?[]:view.fixtures){
      const name=f.broadcast?.name
-     const href=f.event?.changes?.length?'/players/schedule/?player='+key+'&date='+f.kickoff.slice(0,10):'/match/?player='+key+'&date='+f.kickoff.slice(0,10)
+     const href=f.event?.clubFixture?'/match/?fixture='+f.event.id:
+      f.event?.changes?.length?'/players/schedule/?player='+key+'&date='+f.kickoff.slice(0,10):'/match/?player='+key+'&date='+f.kickoff.slice(0,10)
      add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),href,f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
     }
     for(const g of paused(player)?[]:view.waiting)add(g.date.slice(5).replace('-','.')+' · '+g.opponent+'전','/players/schedule/?player='+key+'&view=changes&date='+g.date,g.competition+' · '+dates.stateText(g.event.state))

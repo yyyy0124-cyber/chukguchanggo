@@ -10,9 +10,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from matchday import clubids
+from cups172 import reviewed as cup_sheets
 from update_leagues import retired_cup
 from records99 import TODAY, compact, final, read, write
-from reports127 import ACTIVE, LABEL, competition, game_id, numbers, url
+from reports127 import ACTIVE, LABEL, competition, game_id, numbers, url, verified, history_href
 from roundups132 import LEAGUES, NATIONAL, TEAM_NAMES
 from season106 import CALENDAR, period
 
@@ -149,8 +150,12 @@ def cleaned(g):
 def same_day(a,b):
     # Editorial reports without a feed ID can only join a uniquely identified
     # fixture. A matching date alone does not establish that identity.
-    return all(a[k]==b[k] for k in ('date','team','score','opponent')) and (
-        not a.get('opponentId') or not b.get('opponentId') or a['opponentId']==b['opponentId'])
+    if not all(a[k]==b[k] for k in ('date','team','score')):return False
+    for field in ('home','kickoff'):
+        if a.get(field) is not None and b.get(field) is not None and a[field]!=b[field]:return False
+    if a.get('opponentId') and b.get('opponentId'):
+        return a['opponentId']==b['opponentId']
+    return a['opponent']==b['opponent']
 
 
 def combine(old,new):
@@ -286,7 +291,7 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
         if detail and mid in rows:
             # Do not replace a corrected result with an older match snapshot.
             base=rows[mid]
-            if any(base[k]!=detail[k] for k in ('team','date','score','status')):
+            if any(base[k]!=detail[k] for k in ('team','opponentId','home','kickoff','score','status')):
                 continue
             if any(base['stats'].get(k) not in (None,detail['stats'][k])
                    for k in ('minutes','goals','assists') if k in detail['stats']):
@@ -345,8 +350,32 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
                 continue
             existing.pop('superseded')
         insert(saved,item)
+    # An official sheet also covers matches with no provider ID. If a numeric
+    # ID arrives later, keep the date URL as an alias for the same fixture.
+    for sheet,row in cup_sheets(pid,clubs,ledger['day']):
+        day=sheet.time[:10]
+        matches=[g for g in saved.values() if g['date']==day and g['team']==sheet.team]
+        if len(matches)>1 or sheet.mid in saved and saved[sheet.mid] not in matches:
+            raise ValueError('Ambiguous cup date '+day)
+        base=matches[0] if matches else None
+        if base and (base['score']!='–'.join(map(str,sheet.score)) or
+                     (base.get('opponentId') or base['opponent']) not in (sheet.opponent_id,sheet.opponent) or
+                     base.get('home') not in (None,sheet.home) or base['season']!=row[1] or
+                     (base.get('kickoff') and base['kickoff'][:16]!=sheet.time) or
+                     (numeric(sheet.mid) and numeric(base['id']) and sheet.mid!=base['id'])):
+            raise ValueError('Conflicting cup match '+sheet.mid)
+        item=cleaned(dict(id=sheet.mid,date=day,kickoff=sheet.time+':00+09:00',season=row[1],
+                          team=sheet.team,club=clubs[sheet.team],opponentId=sheet.opponent_id,
+                          opponent=sheet.opponent,competition=sheet.cup,home=sheet.home,
+                          score='–'.join(map(str,sheet.score)),status=row[9],minutes=row[10],
+                          goals=row[11],assists=row[12],source=sheet.source,summary=sheet.summary))
+        if base and not numeric(sheet.mid) and numeric(base['id']) and item:
+            item.update(id=base['id'],aliases=[sheet.mid])
+        insert(saved,item)
     for mid,g in saved.items():
         g['href']='/records/matches/'+mid+'/' if numeric(mid) and (Path('records/matches')/mid/'index.html').is_file() else None
+        if not g['href'] and mid in feed and verified(feed[mid],mid,slug,pid,g['team'],{**g,**g['stats']}) is not None:
+            g['href']=history_href(feed[mid],mid)
     person['games']=sorted(saved.values(),key=lambda g:(g['date'],g['id']),reverse=True)
     return person
 

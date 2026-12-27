@@ -1,5 +1,6 @@
 """Keep the two public YouTube shelves independent, even if one tab is unavailable."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,9 @@ ROOT = 'https://www.youtube.com/'
 TABS = ('videos', 'shorts')
 TARGET = Path(__file__).resolve().parents[1] / 'news' / 'youtube.json'
 LIMIT = 60
+KST = timezone(timedelta(hours=9))
+HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+           'Accept-Language': 'ko-KR,ko;q=0.9'}
 
 
 def video(vid, title, duration=None):
@@ -84,8 +88,7 @@ def rss(document):
 
 def collect(tab):
     path = 'feeds/videos.xml?channel_id='+CHANNEL if tab == 'rss' else 'channel/'+CHANNEL+'/'+tab+'?hl=ko&gl=KR'
-    req = Request(ROOT+path, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
-                                     'Accept-Language': 'ko-KR,ko;q=0.9'})
+    req = Request(ROOT+path, headers=HEADERS)
     try:
         with urlopen(req, timeout=10) as response:
             text = response.read(6000000).decode('utf8')
@@ -113,6 +116,9 @@ def combine(previous, sources):
         feed = (sources.get('rss') or {}).get(tab, [])
         titles = {x['id']: x['title'] for x in old+feed}
         fresh = [dict(x, title=titles.get(x['id'], x['title'])) for x in fresh]
+        lengths = {x['id']: x['duration'] for x in old if x.get('duration')}
+        for item in fresh:
+            if item['id'] in lengths:item.setdefault('duration', lengths[item['id']])
         if not fresh and feed:
             known = {x['id'] for x in old}
             at = next((i for i,x in enumerate(feed) if x['id'] in known),len(feed))
@@ -150,6 +156,52 @@ def classify(current, sources):
     return current
 
 
+def watch_metadata(vid):
+    """Read public metadata only. A scheduled or private upload is not a release."""
+    if not re.fullmatch(r'[\w-]{11}',vid,re.ASCII):return
+    try:
+        req=Request(ROOT+'watch?v='+vid,headers=HEADERS)
+        with urlopen(req,timeout=6) as response:
+            html=response.read(4500000).decode('utf8')
+        marker=re.search(r'var ytInitialPlayerResponse\s*=\s*',html)
+        if not marker:return
+        response=json.JSONDecoder().raw_decode(html,marker.end())[0]
+        info=response['videoDetails']
+        meta=response['microformat']['playerMicroformatRenderer']
+        if info.get('isPrivate') or info.get('isUpcoming') or meta.get('isUnlisted'):return
+        return {k:info[k] for k in ('videoId','channelId')} | {
+            'publishDate':meta['publishDate'],'lengthSeconds':meta.get('lengthSeconds')}
+    except (OSError,ValueError,KeyError,TypeError):
+        return
+
+
+def supplement(current, fetch=watch_metadata, limit=4):
+    """Bound collection time. Keep the RSS time when a video falls off the feed."""
+    if current.get('channel')!=CHANNEL:return
+    links=current['links140']
+    rows=[v for section in (current,current.get('archive140',{})) for tab in TABS for v in section.get(tab,[])]
+    pending=[v for v in rows if not links.get(v['id'],{}).get('published') or not v.get('duration')]
+    pending.sort(key=lambda v:bool(links.get(v['id'],{}).get('published')))
+    if not pending:return
+    batch=pending[:limit]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for item,meta in zip(batch,pool.map(fetch,[v['id'] for v in batch])):
+            vid=item['id']
+            if not meta or meta.get('videoId')!=vid or meta.get('channelId')!=CHANNEL:continue
+            stamp=meta.get('publishDate')
+            if not isinstance(stamp,str) or not re.search(r'(?:Z|[+-]\d\d:\d\d)$',stamp):continue
+            try:
+                published=datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(KST)
+            except ValueError:continue
+            if published>datetime.now(KST):continue
+            links.setdefault(vid,{}).setdefault('published',published.isoformat()[:16])
+            seconds=str(meta.get('lengthSeconds'))
+            if re.fullmatch('[1-9][0-9]{0,5}',seconds) and int(seconds)<360000:
+                hours,rest=divmod(int(seconds),3600)
+                minutes,sec=divmod(rest,60)
+                item.setdefault('duration',(f'{hours}:{minutes:02}' if hours else str(minutes))+f':{sec:02}')
+
+
 def main():
     previous = json.loads(TARGET.read_text('utf8')) if TARGET.exists() else {}
     keys = (*TABS, 'rss')
@@ -158,6 +210,7 @@ def main():
     if not any(sources.values()):
         raise ValueError('YouTube unavailable')
     current = classify(combine(previous, sources), sources)
+    supplement(current)
     if current != previous:
         temp = TARGET.with_suffix('.tmp')
         temp.write_text(json.dumps(current, ensure_ascii=False, indent=2)+'\n', encoding='utf8')

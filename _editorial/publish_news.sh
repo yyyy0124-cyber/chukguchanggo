@@ -2,7 +2,8 @@
 set -euo pipefail
 source _editorial/publish166.sh
 outputs=(news/wire.json news/youtube.json news/feed34.json news/blog.json)
-inputs=(news-filters.js _editorial/news_wire.py _editorial/youtube78.py _editorial/video140.cjs
+inputs=(_editorial/videos173.py _editorial/video_notes173.json _editorial/discovery173.py
+  news-filters.js _editorial/news_wire.py _editorial/youtube78.py _editorial/video140.cjs
   insights/videos103.js _editorial/blog94.py _editorial/publish_news.sh .github/workflows/news.yml
   players/overseas.json records/links103.json records/archive.json records/lookup104.json
   records/archive135.json teams/data41/season47/calendar.json)
@@ -21,10 +22,16 @@ for pass in 1 2 3; do
   git config user.name 'github-actions[bot]'
   git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
   python3 -B _editorial/guard104.py news
-  git add -- "${outputs[@]}"
+  generated=()
+  if ! git diff --quiet HEAD -- news/youtube.json; then
+    python3 -B _editorial/videos173.py
+    python3 -B _editorial/discovery173.py --videos
+    generated=(videos sitemap.xml)
+  fi
+  git add -- "${outputs[@]}" "${generated[@]}"
   git commit -m 'Refresh football headlines and source status'
   snapshot=$(git rev-parse HEAD)
-  if publish166 news "${outputs[@]}" "${inputs[@]}"; then exit 0; else rc=$?; fi
+  if publish166 news "${outputs[@]}" "${generated[@]}" "${inputs[@]}"; then exit 0; else rc=$?; fi
   if (( rc != 4 )); then break; fi
   # A newer market-only sweep may still need the general news. Compare
   # each publisher's last successful check before retiring a losing run.
