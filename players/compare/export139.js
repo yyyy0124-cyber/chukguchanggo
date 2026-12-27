@@ -4,7 +4,7 @@
 const {href,cell}=window.ccCompare139
 const colors=['#087052','#a3471d','#275f9d','#7650a1']
 const light=['#7ae2b6','#ffae75','#96c7ff','#d4b3ff']
-function draw({side,data,heading,view,rows}){
+function draw({side,data,heading,view,rows,only}){
  const canvas=document.createElement('canvas')
  const width=1200,height=460+rows.length*82
  canvas.width=width;canvas.height=height
@@ -36,7 +36,7 @@ function draw({side,data,heading,view,rows}){
  text(heading+'  ·  '+(view.rate?'90분당':'누적'),46,145,43,820,'#fff',1100)
  side.forEach((p,i)=>{
   const max=column-18
-  const scope=view.count?(p.appearancesOnly?'출전 ':'팀 ')+data[i].games.length+'경기':p.season.replace('/20','/')
+  const scope=view.count?(only?'출전 ':'팀 ')+data[i].games.length+'경기':p.season.replace('/20','/')
   text(p.name,at(i),223,34,800,light[i],max,'center')
   text(scope,at(i),273,24,600,'#d6e5de',max,'center')
   rect(at(i)-column/2+6,311,column-12,8,light[i])

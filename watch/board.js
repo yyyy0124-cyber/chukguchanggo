@@ -24,8 +24,8 @@
  function favorites(){
   const slugs=read('Clubs')
   const clubs=new Set(Object.keys(data.teams).filter(tid=>slugs.includes(data.teams[tid][1])))
-  for(const id of [...read('Players'),...read('Atlas')])if(data.players[id])clubs.add(data.players[id])
-  return {clubs,leagues:read('Leagues'),picks:window.ccMatchPicks}
+  const players=[...read('Players'),...read('Atlas')].filter(id=>Object.hasOwn(data.players,id))
+  return {clubs,players,leagues:read('Leagues'),picks:window.ccMatchPicks}
  }
  let people=[],savedPlayers=[],player='',data,guide,view='today',busy=false,last=0
  const picker=get('picker'),provider=get('provider'),status=get('status'),mine=get('mine'),out=get('results')
@@ -33,7 +33,7 @@
  function fillPeople(){
   const fav=new Set([...read('Players'),...read('Atlas')].map(String))
   const choices=people.slice().sort((a,b)=>Number(fav.has(b.id))-Number(fav.has(a.id))||a.name.localeCompare(b.name,'ko'))
-  if(player&&!choices.some(p=>p.id===player)&&data.players[player])choices.push({id:player,name:'선택한 선수'})
+  if(player&&!choices.some(p=>p.id===player)&&Object.hasOwn(data.players,player))choices.push({id:player,name:data.players[player]===null?'소속팀 미정':'선택한 선수'})
   if(!Object.hasOwn(data.players,player))player=''
   savedPlayers=choices.filter(p=>fav.has(p.id))
   const options=[new Option('선수별 중계','')]
@@ -42,13 +42,14 @@
   person.value=player
  }
  const tabs=root.querySelectorAll('[data-time]')
+ const relativeViews=['night','lastnight','week']
  for(const [key,[label]] of Object.entries(api.providers))provider.add(new Option(label,key))
  let jump=''
  function restore(){
   jump=/^#tv-event-[a-z0-9_-]{1,80}$/i.test(location.hash)?location.hash.slice(1):''
   const q=new URLSearchParams(location.search)
   player=q.get('player')||''
-  view=api.valid(q.get('date'))?'date':['week','night','lastnight'].includes(q.get('view'))?q.get('view'):'today'
+  view=api.valid(q.get('date'))?'date':relativeViews.includes(q.get('view'))?q.get('view'):'today'
   picker.value=view==='date'?q.get('date'):api.date(Date.now())
   provider.value=Object.hasOwn(api.providers,q.get('platform'))?q.get('platform'):''
   status.value=Object.hasOwn(api.labels,q.get('status'))?q.get('status'):''
@@ -61,7 +62,7 @@
   const url=new URL(location.href)
   if(url.hash.startsWith('#tv-event-'))url.hash=''
   jump=''
-  for(const [key,v] of Object.entries({player,view:['night','week'].includes(view)?view:'',date:view==='date'?picker.value:'',platform:provider.value,status:status.value,mine:mine.matches('[aria-pressed=true]')?'1':''})){
+  for(const [key,v] of Object.entries({player,view:relativeViews.includes(view)?view:'',date:view==='date'?picker.value:'',platform:provider.value,status:status.value,mine:mine.matches('[aria-pressed=true]')?'1':''})){
    if(v)url.searchParams.set(key,v)
    else url.searchParams.delete(key)
   }
@@ -85,44 +86,33 @@
   player='';provider.value='';status.value=type;mine.setAttribute('aria-pressed','false');change(mode)
  }
  get('reset').onclick=()=>reset()
- // Some overseas fixtures have a player calendar key instead of a match ID.
- function findRecord(id,records){
-  const [t,a,b,,,title,url]=data.events[id]
-  const team=(tid,value)=>tid===value||!!value&&data.teams[tid]?.[1]===value
-  if(/^\d+$/.test(id)){
-   const r=records.get(id)
-   if(r&&r.t===t&&team(a,r.a)&&team(b,r.b))return [id,r]
-   return []
-  }
-  const player=new URL(url,location.origin).searchParams.get('player')
-  if(!player||!a||b)return []
-  const hits=[]
-  for(const [key,r] of records){
-   if(r.t!==t)continue
-   const side=r.kr.find(p=>p[4]===player||p[4]==='atlas/'+player)?.[0]
-   if((side===0||side===1)&&team(a,side?r.b:r.a)&&
-     api.title(title).split(' vs ')[1-side]===api.title(r.names.join(' vs ')).split(' vs ')[1-side])hits.push([key,r])
-  }
-  return hits.length===1?hits[0]:[]
- }
  function paintResults(){
   if(!data)return
   const day=window.ccDay,records=day?.snapshot?.(true)||new Map()
   for(const row of out.querySelectorAll('.tv-game')){
    const id=row.dataset.event
-   const [key,r]=findRecord(id,records)
+   const [key,r]=api.findRecord(data,id,records)
    const t=row.dataset.kick,started=Date.now()>=api.kick(t)
    const phase=r?.state||'pre'
    const label=r?day.status(r):started?(day?.pending(t)||'경기 확인 중'):'예정'
    const result=r?.score.length===2?r.score.join(' – '):''
    const stamp=r&&(phase==='in'||day.waiting(r))?day.stamp(r):''
    const pens=phase==='post'&&r.decision?.pens?.join(' – ')
-   const signature=JSON.stringify([key,phase,label,result,stamp,pens])
+   const roster=r?.kr.map(p=>p[4]).join(' ')||''
+   const signature=JSON.stringify([key,phase,label,result,stamp,pens,roster])
    if(row._result===signature)continue
    row._result=signature
+   // A personal calendar URL can roll on to another fixture. Once play begins,
+   // link the card and its share action to the same verified game as the home board.
+   const original=data.events[id][6]
+   if(original.startsWith('/match/?player=')){
+    const url=r&&phase!=='pre'&&/^\d+$/.test(key)?day.href(key,r):original
+    row.querySelector('.tv-teams').href=url
+    row._game.url=url
+   }
    row.dataset.matchId=key||id
    row.dataset.phase=phase
-   row.dataset.roster=r?.kr.map(p=>p[4]).join(' ')||''
+   row.dataset.roster=roster
    const state=row.querySelector('.tv-phase')
    state.textContent=pens?'종료':label
    state.classList.toggle('is-live',!!r&&day.live(r))
@@ -134,10 +124,24 @@
    info.textContent=stamp
    info.hidden=!stamp
   }
+  // A shared link can arrive before the live feed supplies the match ID.
+  if(jump){
+   const id=jump.slice(9),alias=api.resolve(data,id)
+   const target=document.getElementById(jump)||(alias&&document.getElementById('tv-event-'+alias))||
+    out.querySelector('.tv-game[data-match-id="'+id+'"]')
+   if(target){
+    jump=''
+    const fold=target.closest('.tv-past')
+    if(fold)fold.open=true
+    target.classList.add('linked136')
+    target.scrollIntoView({block:'center',behavior:'instant'})
+   }
+  }
  }
  function card(game){
   const {info,t,url,league}=game,title=api.title(game.title)
   const row=el('article','tv-game')
+  row._game=game
   row.dataset.status=info.type
   const clock=el('time','',t.slice(11))
   clock.dateTime=t+':00+09:00'
@@ -163,7 +167,7 @@
   }
   body.append(line)
   const marked=savedPlayers.filter(p=>
-    game.teams.includes(data.players[p.id]))
+    game.teams.includes(data.players[p.id])&&api.eligible?.(data,p.id,t)!==false)
   if(game.mine&&marked.length)body.append(el('small','favorite107','★ '+marked.map(p=>p.name).join(' · ')+' 관심 경기'))
   if(info.notice)body.append(el('small','notice107',info.notice))
   if(info.airtime&&info.airtime!==t)body.append(el('small','','방송 시작 '+info.airtime.slice(5).replace('T',' ')))
@@ -235,7 +239,9 @@
   const list=document.createDocumentFragment()
   if(!games.length){
    const empty=el('div','tv-empty')
-   if(isMine&&!f.clubs.size&&!f.leagues.length&&!f.picks?.any()){
+   if(player&&data.players[player]===null||isMine&&!f.clubs.size&&!f.leagues.length&&!f.picks?.any()&&f.players.length&&f.players.every(k=>data.players[k]===null)){
+    empty.append(el('p','','소속팀이 정해지면 구단 경기 중계가 여기에 표시돼요.'),action('전체 경기 보기',()=>reset(view)))
+   }else if(isMine&&!f.clubs.size&&!f.players.length&&!f.leagues.length&&!f.picks?.any()){
     empty.append(el('p','','경기 옆 별을 누르거나 관심 선수·구단·대회를 선택해 보세요.'),action('전체 경기 보기',()=>reset(view)),link('/?favorites=1','관심 설정 →','tv-go'))
    }else{
     const note=f.type==='pending'?'이 기간에는 중계 확인을 기다리는 해외파 경기가 없어요.':
@@ -279,10 +285,6 @@
   }else appendGames(list,games)
   out.replaceChildren(list)
   paintResults()
-  if(jump){
-   const target=document.getElementById(jump)
-   if(target){jump='';target.scrollIntoView({block:'center',behavior:'instant'})}
-  }
  }
  async function refresh(){
   if(busy)return

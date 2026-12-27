@@ -5,12 +5,12 @@ const {readFileSync, writeFileSync} = require('node:fs')
 const {join} = require('node:path')
 const {render} = require('../players/overseas.js')
 const {matchReview} = require('../players/fixtures.js')
-const {seasonView} = require('../players/atlas/profile.js')
+const {seasonView,paused} = require('../players/atlas/profile.js')
 const root = join(__dirname, '..')
 const read = path => readFileSync(join(root,path),'utf8')
 const counts = n => Number.isInteger(n) && n>=0
 const date = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d))
-const atlasNav = id => '<p class="links112"><a href="/players/schedule/?player='+id+'">일정·중계</a><a href="/players/analysis/?player='+id+'">경기 분석</a></p>'
+const atlasNav = p => '<p class="links112">'+(paused(p)?'':'<a href="/players/schedule/?player='+p.id+'">일정·중계</a>')+'<a href="/players/analysis/?player='+p.id+'">경기 분석</a></p>'
 
 function paths(core,atlas){
  const files = new Map()
@@ -40,7 +40,7 @@ function update(html,p,players){
  const before=block.match(/data-checked="([^"]+)"/)?.[1]
  const previous=block.match(/data-latest="([^"]+)"/)?.[1]
  if(before>p.checked||previous>last)throw Error('Refusing stale profile '+p.id)
- const body=extra ? atlasNav(p.id)+seasonView(p) :
+ const body=extra ? atlasNav(p)+seasonView(p) :
    render(players,p.id,'ga','all','all',{ccMatchReview:matchReview})
  const panel=start+' data-checked="'+p.checked+'" data-latest="'+last+'">'+body
  return html.slice(0,begin)+panel+html.slice(end)

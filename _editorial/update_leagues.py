@@ -1,10 +1,11 @@
 """Refresh the seven-league feed. Run from the root. Writes pulse/ and optionally (--players) players/atlas/pool.json.
 Reconcile every completed league fixture against its season table first.
-Stay on the configured season until promoted teams have been reviewed.
+Only the coordinated season47 batch can change seasons and club membership.
 """
 import json,re,sys,subprocess,datetime as dt,concurrent.futures as cf,os,time
 from collections import Counter
 from pathlib import Path
+import season161 as seasons
 UTC=dt.timezone.utc
 KST=dt.timezone(dt.timedelta(hours=9))
 TODAY=dt.datetime.now(KST).date().isoformat()
@@ -12,7 +13,7 @@ ROOT=Path('pulse')
 ROOT.mkdir(exist_ok=True)
 CODES={'eng.1':47,'esp.1':87,'ger.1':54,'ita.1':55,'fra.1':53,'kor.1':9080,'kor.2':9116}
 # The 2027 Sprint Season is distinct from both 2026 and the 2027/28 season.
-MLS_SEASON='2027'
+MLS_SEASON=seasons.SPRINT
 MLS_CONFERENCES={
  'Eastern':set('773958 161195 1323940 6397 6001 6602 722265 960720 915807 6580 546238 267810 191716 6514 56453'.split()),
  'Western':set('1218886 8314 6399 8259 6637 867280 207242 307690 6606 1701119 6603 130394 6604 1427963 307691'.split())
@@ -91,39 +92,48 @@ def report(k,g):
   return out
  except Exception as e:
   print('Detail unavailable',k,str(e)[:100],file=sys.stderr);return {}
-def league(code):
- n=CODES[code];d=page('/leagues/'+str(n)+'/overview','l'+str(n))
- season='2026' if code.startswith('kor') else '2026/2027'
- if str(d['details']['selectedSeason'])!=season:raise ValueError('review season')
- board=d['table'][0]['data']
- blocks=board['tables'][1:] if board.get('composite') else [board]
- rows=[v for t in blocks for v in t['table']['all']]
- teams=[MAP[str(x['id'])] for x in rows]
- if len(teams)!=len(set(teams)) or len(teams)!=dict(zip(CODES,[20,20,18,20,18,12,17]))[code]:raise ValueError('incomplete table')
+def installed_calendar():
+ path=seasons.ROOT/'calendar.json'
+ return json.loads(path.read_bytes()) if path.is_file() else {}
+
+def league(code,data=None,names=None):
+ key=str(CODES[code])
+ d=data or page('/leagues/'+key+'/overview','l'+key)
+ season=seasons.validate_header(key,d)
+ rows=seasons.validate_source(key,d)
+ if names is None:
+  current=installed_calendar()[key]
+  if current['season']!=season:raise ValueError('waiting for calendar rollover')
+  names=current['teams']
+ slug=lambda tid:MAP.get(tid,'club-'+tid)
+ ids=[str(x['id']) for x in rows]
+ teams=[slug(tid) for tid in ids]
+ if set(names)!=set(ids) or len(teams)!=len(set(teams)):raise ValueError('inconsistent team directory')
+ members={slug(tid):[tid,names[tid]] for tid in ids}
  games={}
  for m in d['fixtures']['allMatches']:
   st=m['status'];k=str(m['id'])
-  if st.get('cancelled') or st.get('postponed') or not st.get('utcTime'):continue
+  if any(st.get(flag) for flag in ('cancelled','postponed','matchDateTbd','matchTimeTbd')) or not st.get('utcTime'):continue
   if not re.fullmatch('[0-9]+',k) or not re.fullmatch(r'/matches/[a-zA-Z0-9/-]+#'+k,m['pageUrl']):raise ValueError('invalid game url '+k)
   score=[]
   if st.get('finished'):
    score=list(map(int,st['scoreStr'].split(' - ')))
    if len(score)!=2:raise ValueError('invalid score')
-  a,b=[MAP[str(m[x]['id'])] for x in ['home','away']]
+  a,b=[slug(str(m[x]['id'])) for x in ['home','away']]
   if a==b or a not in teams or b not in teams:raise ValueError('unknown team')
-  games[k]=[stamp(st['utcTime']),a,b,score,code,str(m['round']),m['pageUrl']]
+  games[k]=[stamp(st['utcTime']),a,b,score,code,str(m.get('round') or 'regular'),m['pageUrl']]
  order=sorted(games,key=lambda k:games[k][0]);table={};keep=set()
  for rank,(i,v) in enumerate(zip(teams,rows),1):
   done=[k for k in order if i in games[k][1:3] and games[k][3]]
   nexts=[k for k in order if i in games[k][1:3] and not games[k][3]][:3]
-  played=[k for k in done if games[k][5].isdigit()]
+  played=[k for k in done if games[k][5].isdigit() or games[k][5]=='regular']
   diffs=[(games[k][3][0]-games[k][3][1])*(1 if games[k][1]==i else -1) for k in played]
   if len(played)!=v['played'] or sum(diffs)!=v['goalConDiff'] or sum(x>0 for x in diffs)!=v['wins'] or diffs.count(0)!=v['draws']:raise ValueError('results and standings differ: '+i)
-  f,t=map(int,v['scoresStr'].split('-'))
+  f,t=map(int,(v.get('scoresStr') or ('0-0' if not played else '')).split('-'))
   form=''.join('승' if x>0 else '패' if x<0 else '무' for x in diffs[-5:])
   table[i]=[rank,v['played'],v['pts'],v['goalConDiff'],form,v['wins'],v['draws'],v['losses'],f,t]
   keep.update(nexts+played[-5:]+done[-5:])
- return code,{'day':TODAY,'table':table,'games':{k:games[k] for k in order if k in keep}}
+ return code,{'day':TODAY,'season':season,'members':members,'table':table,'games':{k:games[k] for k in order if k in keep}}
 def refresh():
  path=ROOT/'state.js';prefix='window.ccSeason34='
  old=json.loads(path.read_text()[len(prefix):].strip().rstrip(';')) if path.exists() else {}
@@ -135,7 +145,7 @@ def refresh():
     _,v=future.result();prev=old.get(c,{})
     if any(v['table'][i][1]<r[1] for i,r in prev.get('table',{}).items()):raise ValueError('refusing older standings')
     if prev.get('day',TODAY)>TODAY:raise ValueError('older date')
-    if v['games']==prev.get('games') and v['table']==prev.get('table') and not prev.get('retry'):v=prev
+    if dict(prev,day=TODAY)==v and not prev.get('retry'):v=prev
     result[c]=v
    except Exception as e:
     print(c,str(e)[:160],file=sys.stderr);errors.append(c)
@@ -158,7 +168,7 @@ def refresh():
  path.write_text(prefix+compact({c:result[c] for c in CODES})+';\n')
  print('Leagues',len(result),'games',sum(len(d['games']) for d in result.values()),'unchanged due to errors',errors)
 
-def player(row):
+def player(row,calendar=None):
  key=row['id']
  if not re.fullmatch(r'\d+',key):raise ValueError('player id')
  d=page('/players/'+key,'p'+key)['data']
@@ -166,10 +176,9 @@ def player(row):
  tm=d['primaryTeam'];league=d.get('mainLeague') or {}
  if row.get('kr') and tm['teamId']!=row['profile']['team']:raise ValueError('Review transfer and league before changing registry')
  season=str(league.get('season',''))
- allowed=season.startswith('2026')
- if str(league.get('leagueId'))=='130':
-  if row['season']==MLS_SEASON and season!=MLS_SEASON:raise ValueError('older MLS player season')
-  allowed=season in ('2026',MLS_SEASON) and str(tm['teamId']) in set.union(*MLS_CONFERENCES.values())
+ key=str(league.get('leagueId'))
+ current=(installed_calendar() if calendar is None else calendar).get(key)
+ allowed=seasons.player_season(season,row.get('season'),str(tm['teamId']),current,TODAY)
  stats={x['title']:x['value'] for x in league.get('stats',[])} if allowed else {}
  if not stats and row['season']:raise ValueError('missing player season')
  last=[]
@@ -186,7 +195,10 @@ def player(row):
  pos='GK' if 'keeper' in loc else 'DF' if 'back' in loc or 'defend' in loc else 'MF' if 'midfield' in loc else 'FW' if loc in ['striker','forward','right winger','left winger'] else '–'
  profile=dict(team=tm['teamId'],pos=pos,height=info.get('Height',{}).get('numberValue'),no=info.get('Shirt',{}).get('numberValue'),foot=info.get('Preferred foot',{}).get('key'),starts=stats.get('Started'),shut=stats.get('Clean sheets'),conceded=stats.get('Goals conceded'))
  nxt=d.get('nextMatch') or {};st=nxt.get('status') or {}
- if not retired_fixture(nxt) and st.get('utcTime') and not any(st.get(k) for k in ['started','finished','postponed','cancelled','matchDateTbd','matchTimeTbd']) and tm['teamId'] in (nxt['homeId'],nxt['awayId']):
+ registration=row.get('registration') or {}
+ if (registration.get('status','active')=='active' and not retired_fixture(nxt) and st.get('utcTime')
+     and stamp(st['utcTime'])[:10]<=registration.get('until','9999-12-31')
+     and not any(st.get(k) for k in ['started','finished','postponed','cancelled','matchDateTbd','matchTimeTbd']) and tm['teamId'] in (nxt['homeId'],nxt['awayId'])):
   profile['next']=[stamp(st['utcTime']),nxt['homeName'],nxt['awayName'],nxt['matchId']]
  profile['ratings']={str(m['id']):(m.get('ratingProps') or {}).get('rating') for m in d.get('recentMatches',[]) if m['id'] in {v[-1] for v in sorted(last,reverse=True)[:5]}}
  if row.get('kr'):row=dict(row,form=recent_form(d,tm['teamId']))
@@ -207,8 +219,9 @@ def recent_form(d,team,limit=5):
 def players():
  path=Path('players/atlas/pool.json')
  data=json.loads(path.read_text());rows=data['players'];n=0
+ calendar=installed_calendar()
  with cf.ThreadPoolExecutor(max_workers=3) as pool:
-  jobs=[pool.submit(player,r) for r in rows]
+  jobs=[pool.submit(player,r,calendar) for r in rows]
   for i,f in enumerate(jobs):
    try:
     new=f.result()
@@ -224,6 +237,13 @@ def validate_mls(data):
  # Require the reviewed clubs and the entire intra-conference schedule before
  # replacing either public feed. FotMob omits round numbers for this season.
  info=data['details']
+ if seasons.validate_header('130',data)!=MLS_SEASON:
+  if '/' not in info['selectedSeason']:raise ValueError('older MLS season')
+  seasons.validate_source('130',data)
+  groups=seasons.divisions('130',data)
+  if len(groups)!=2 or not all(any(word in g['leagueName'] for g in groups) for word in ('Eastern','Western')):
+   raise ValueError('incomplete MLS conferences')
+  return
  if str(info['id'])!='130' or str(info['selectedSeason'])!=MLS_SEASON or str(info['latestSeason'])!=MLS_SEASON:
   raise ValueError('review MLS season')
  groups=data['table'][0]['data']['tables'][:2]
@@ -268,13 +288,13 @@ def validate_mls(data):
    if not row.get('deduction') and row['pts']!=row['wins']*3+row['draws']:
     raise ValueError('invalid MLS points')
 
-def competition(n):
- d=page('/leagues/'+str(n)+'/overview','l'+str(n))
- season=str(d['details']['selectedSeason'])
+def competition(n,data=None):
+ d=data or page('/leagues/'+str(n)+'/overview','l'+str(n))
+ season=seasons.validate_header(str(n),d)
  if n==130:validate_mls(d)
- elif season!='2026/2027':raise ValueError('review new season')
- t=d['table'][0]['data'];groups=[];names={}
- for g in (t.get('tables') or [t])[:2]:
+ else:seasons.validate_source(str(n),d)
+ groups=[];names={}
+ for g in seasons.divisions(str(n),d):
   rows=[]
   for team in g['table']['all']:
    k=str(team['id'])
@@ -282,14 +302,14 @@ def competition(n):
    names[k]=[CUP_NAMES.get(k,team['name']),MAP.get(k)]
    rows.append([k,team['played'],team['pts'],team['goalConDiff'],team['wins'],team['draws'],team['losses']])
   name=g['leagueName']
-  if n==130:name=next(k for k,ids in MLS_CONFERENCES.items() if rows[0][0] in ids)
+  if n==130:name=next(k for k in MLS_CONFERENCES if k in name)
   groups.append([name,rows])
- if len(names)!={42:36,73:36,130:30,223:20}[n]:raise ValueError('missing clubs')
+ if n!=130 and len(names)!=seasons.SIZES[str(n)]:raise ValueError('missing clubs')
  games=[]
  for m in d['fixtures']['allMatches']:
   st=m['status']
   if st.get('cancelled') or st.get('postponed') or not st.get('utcTime'):continue
-  if n==130 and (st.get('matchDateTbd') or st.get('matchTimeTbd')):continue
+  if st.get('matchDateTbd') or st.get('matchTimeTbd'):continue
   a,b=[str(m[k]['id']) for k in ('home','away')]
   if a not in names or b not in names:continue
   if not re.fullmatch(r'/matches/[-a-zA-Z0-9/]+#\d+',m['pageUrl']):continue
@@ -304,19 +324,23 @@ def competition(n):
 def validate_transition(code,previous,nextdata):
  if previous['day']>TODAY:raise ValueError('newer local snapshot')
  if previous['season']!=nextdata['season']:
-  if (code,previous['season'],nextdata['season'])!=(130,'2026',MLS_SEASON) or set(previous['teams'])!=set(nextdata['teams']):
+  if nextdata['season']!=seasons.successor(str(code),previous['season']):
    raise ValueError('unreviewed season transition')
+  if code==130 and previous['season']=='2026' and set(previous['teams'])!=set(nextdata['teams']):raise ValueError('invalid sprint teams')
   return
+ if set(previous['teams'])!=set(nextdata['teams']):raise ValueError('team change within season')
  counts=lambda d:{v[0]:v[1] for _,group in d['groups'] for v in group}
  current=counts(nextdata)
  if any(current.get(k,-1)<v for k,v in counts(previous).items()):raise ValueError('older data')
 
 def cups():
  path=ROOT/'cups.json';old=json.loads(path.read_text()) if path.exists() else {}
+ calendar=installed_calendar()
  with cf.ThreadPoolExecutor(max_workers=3) as pool:
   for n,f in {i:pool.submit(competition,i) for i in (42,73,130,223)}.items():
    try:
     nextdata=f.result();previous=old.get(str(n))
+    if nextdata['season']!=calendar[str(n)]['season']:raise ValueError('waiting for calendar rollover')
     if previous:
      validate_transition(n,previous,nextdata)
      if dict(previous,day=TODAY)==nextdata:continue

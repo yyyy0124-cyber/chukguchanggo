@@ -32,7 +32,8 @@
   const gamesList=Object.entries(games).filter(([id,g])=>/^\d+$/.test(id)&&engine.validGame(g)&&now-engine.clock(g.t)<=86400000)
   const starts=Object.entries(kick?.read()||{}).filter(([,x])=>Number.isFinite(x?.kick)&&(x.suspended||now-x.kick<86400000)&&!x.done)
   const broadcasts=Object.entries(tv?.subscriptions()||{}).filter(([,x])=>x?.pair&&tv.kick(x.t)+10800000>now)
-  const snapshot=JSON.stringify([gamesList,players,prefs,playerSince,starts,broadcasts])
+  const paused=players.filter(k=>window.ccMatchPicks?.players?.[k]===null)
+  const snapshot=JSON.stringify([gamesList,players,paused,prefs,playerSince,starts,broadcasts])
   if(!force&&last===snapshot)return
   last=snapshot
   const count=players.length+gamesList.length+starts.length+broadcasts.length
@@ -56,7 +57,7 @@
    const row=group('선수',players.length)
    for(const id of players){
     const name=catalog[id]?.name||id
-    const info=title(name,stamp(playerSince+30*86400000)+'까지')
+    const info=title(name,(paused.includes(id)?'소속팀 미정 · 구단 경기 알림 일시 중지 · ':'')+stamp(playerSince+30*86400000)+'까지')
     const link=node('a',name)
     link.href='/players/'+(/^\d+$/.test(id)?'atlas/':'')+encodeURIComponent(id)+'/'
     info.firstChild.replaceChildren(link)
@@ -117,6 +118,7 @@
  }else status.textContent='선수 알림을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.'
  document.addEventListener('cc-alerts128',()=>{status.textContent='알림 설정을 저장했어요.';draw()})
  document.addEventListener('cc-kickoffs128',()=>draw())
+ document.addEventListener('cc-plan145',()=>draw())
  window.addEventListener('storage',e=>{if(!e.key||['cc.events93','cc.matchAlerts.v1',tv?.watchKey].includes(e.key))draw()})
  window.addEventListener('pageshow',()=>draw())
  setInterval(()=>{if(!document.hidden)draw()},60000)

@@ -46,7 +46,9 @@
   if(!base)return false
   const korean=id.startsWith('kor.')
   const rows=live||base
-  const currentSeason=korean?stamp<'2027-01-01':stamp<'2027-07-01'
+  const season=window.ccSeason34?.[id]?.season
+  const currentSeason=season||(korean?stamp<'2027-01-01':stamp<'2027-07-01')
+  const unranked=rows.every(row=>row[1]===0)
   const key=mount.classList.contains('ranks21')?'home':id
   const full=extended.get(key)===id
   const focused=mount.querySelector('.expand28')===document.activeElement
@@ -76,17 +78,17 @@
    const [name,games,gd,points,form,uid,,,note]=row
    const old=base.find(r=>r[5]===uid)
    const seq=live?(currentSeason?formFor(row,old,events):''):form
-   const zone=band(note||'',i+1,id,!live||currentSeason)
-   const badge=el('span','rank28 '+zone,i+1)
+   const zone=unranked?'':band(note||'',i+1,id,(!live||currentSeason)&&(!season||season==='2026'))
+   const badge=el('span','rank28 '+zone,unranked?'–':i+1)
    if(zone){badge.title=labels[zone];zones.add(zone);badge.setAttribute('aria-label',(i+1)+'위 '+labels[zone])}
    const slug=Object.keys(window.ccClubs30||{}).find(k=>ccClubs30[k].uid===uid&&ccClubs30[k].code===id)
    const club=el(slug?'a':'span','club28')
-   if(slug)club.href='/teams/'+slug+'/'
+   if(slug)club.href=window.ccPulse?.clubURL?.(slug)||'/teams/'+slug+'/'
    if(window.ccMark)club.innerHTML=(window.ccMark.match||window.ccMark)(name)
    club.append(el('b','',name))
    const run=el('span','run28')
    if(seq)for(const letter of seq)run.append(el('i',letter==='승'?'win':letter==='패'?'loss':'draw',letter))
-   else run.textContent='확인 중'
+   else run.textContent=games?'확인 중':'–'
    line([badge,club,run,String(games),(gd>0?'+':'')+gd,el('b','pts28',points)])
   })
   const keyline=el('div','keys28')

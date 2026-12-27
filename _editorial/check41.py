@@ -61,6 +61,11 @@ def check(now=None):
         actual=reg.get(pid)
         if not actual or not actual[1].isdigit():warn('소속팀 매핑',name)
         if k in ids and ids[k][1]!=p['club']:warn('소속팀 변경',name)
+        registration=p.get('registration',{})
+        if registration.get('status') in ('pending','out_of_contract'):
+            if p.get('fixtures') or p.get('profile',{}).get('next'):warn('소속 미확정 선수 일정',name)
+            if registration['status']=='pending':warn('소속팀 변경 확인',name)
+            continue
         if pid not in meta.get('form',{}):warn('선수 수집 누락',name)
         if actual and meta.get('registrations',{}).get(pid,{}).get('team',actual[1])!=actual[1]:warn('소속팀 변경 확인',name)
         form=meta.get('form',{}).get(pid,{})
@@ -161,6 +166,7 @@ def check(now=None):
     for k in meta['retry']:warn('경기 재시도',k)
     if age(now,meta.get('discovered'))>480:warn('선수 일정 수집 지연','8시간 초과')
     for key,v in meta.get('form',{}).items():
+        if meta.get('registrations',{}).get(key,{}).get('status') in ('out_of_contract','pending'):continue
         if age(now,v.get('at'))>540:warn('선수 수집 지연',v['name'])
     for label,who in flags:print('::warning::',label,who)
     return dict(at=now.isoformat(timespec='minutes'),players=len(reg),matches=len(feed)-1,fixtures=len(games),checked=meta['discovered'],flags=flags,seasonBreak=breaks)

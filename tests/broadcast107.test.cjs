@@ -7,6 +7,33 @@ const now=tv.kick('2026-12-30T09:00'),t='2027-01-01T00:15',pair='킬마녹 vs �
 const event=[t,'1','','cup','',pair,'/match/']
 const data={players:{a:'1',b:'2'},leagues:{},events:{k:event}}
 const rules={checked:'2026-12-29',competitions:[],matches:{k:[t,'guide','coupang','https://www.my-team-calendar.com/','2026-12-29T11:00',pair]}}
+test('Verified player-to-provider ID migrations keep the same listing, source links, review and change history without a new fetch',()=>{
+ const calendar={...data,aliases:{pold:'123'},events:{123:event}}
+ const original={...rules,matches:{pold:[t,'official','spotv',sources.spottable,'2026-12-29T12:00',pair,'paid']},
+  streams:{pold:[t,pair,'spotv','https://www.spotvnow.co.kr/live/123']},
+  airtimes:{pold:[t,pair,'spotv','2027-01-01T00:05']},
+  reviews:{pold:{t,title:pair,checked:'2026-12-29T12:00',window:24,providers:['spotv'],status:'matched'}}}
+ original.changes={pold:tv.transition(rules.matches.k,original.matches.pold)}
+ const before=JSON.stringify(original)
+ const migrated=importListings(calendar,original,[],now)
+ assert.equal(before,JSON.stringify(original))
+ for(const field of ['matches','streams','airtimes','changes','reviews'])assert.deepEqual(migrated[field],{123:original[field].pold})
+ assert.equal(importListings(calendar,migrated,[],now),migrated)
+ assert.equal(tv.streamFor(migrated,'123',migrated.matches[123]).direct,true)
+ assert.deepEqual(merge(calendar,original,[],now),migrated)
+})
+test('A different kickoff, reversed pairing, cancellation or absent alias is not a migration; an older guide cannot replace official proof',()=>{
+ const original={...rules,matches:{pold:rules.matches.k}}
+ const aliases={pold:'123'}
+ for(const [i,value] of [[0,'2027-01-01T00:30'],[5,'레인저스 vs 킬마녹'],[4,'cancelled']]){
+  const moved=event.slice();moved[i]=value
+  assert.equal(importListings({...data,aliases,events:{123:moved}},original,[],now),original)
+ }
+ assert.equal(importListings({...data,events:{123:event}},original,[],now),original)
+ const official=[t,'official','spotv',sources.spottable,'2026-12-29T10:00',pair]
+ const migrated=importListings({...data,aliases,events:{123:event}},{...rules,matches:{...original.matches,123:official}},[],now)
+ assert.deepEqual(migrated.matches,{123:official})
+})
 function nuxt(field,rows){
  const values=[]
  function pack(value){

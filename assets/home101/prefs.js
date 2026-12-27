@@ -57,6 +57,7 @@
   const staff = /감독|코치|사령탑|선임|경질/i;
   // Keep original headlines and links, normalize only recognized names for display/search.
   const names = {
+    "motherwell":"마더웰","kilmarnock":"킬마녹","oh leuven":"OH 뢰번","oud-heverlee leuven":"OH 뢰번",
     "ho-jae lee":"이호재","hyun-ju lee":"이현주","hwang ui-jo":"황의조","lee seung-joon":"이승준",
     "lee tae-seok":"이태석","lee kang-hee":"이강희","sang-bin jeong":"정상빈","kee-hee kim":"김기희",
     "jeong woo-yeong":"정우영","kim ji-soo":"김지수","hyeok-kyu kwon":"권혁규","kwon hyeok-kyu":"권혁규","evanilson":"에바니우송",
@@ -182,7 +183,7 @@
   // Latin boundaries allow Korean particles and avoid matching Inter inside International.
   const latin=/[\p{Script=Latin}]+(?:[-‐‑][\p{Script=Latin}]+)*/gu
   function localize(title){
-    const raw=String(title||'')
+    const raw=String(title||'').replace(/머더웰/g,'마더웰')
     if(!/[A-Za-z]/.test(raw))return raw
     const tokens=[...raw.matchAll(latin)]
     let out='',end=0
@@ -500,6 +501,7 @@
   if (!root) return
   const profileId=atlasProfile?root.dataset.player:root.dataset.id
   const hub = profileId === 'korean'
+  const canAlert = p => !['out_of_contract','pending'].includes(p.registration?.status)
   const bar = document.createElement('section')
   bar.className = 'cc-fav'
   bar.setAttribute('aria-label', '관심 선수')
@@ -552,7 +554,7 @@
       bar.prepend(panel)
       document.querySelector('.rank-tools').before(bar)
     } else {
-      buttons[0].after(alertChoice(profileId,list[0].name))
+      if(canAlert(list[0]))buttons[0].after(alertChoice(profileId,list[0].name))
       root.querySelector(atlasProfile?'.cc-title':'.hero').after(bar)
     }
     status.textContent = ''
@@ -571,10 +573,10 @@
     }
     const message = p.name + (remove ? ' 선수를 해제했어요.' : ' 선수를 이 브라우저에 저장했어요.')
     status.textContent = message
-    if(hub&&!remove)status.append(alertChoice(p.id,p.name))
+    if(hub&&!remove&&canAlert(p))status.append(alertChoice(p.id,p.name))
     if(remove&&bar.querySelector('[data-alert-player][aria-pressed=true]'))status.append(' 선수 알림은 따로 해제할 수 있어요.')
   })
-  if(atlasProfile)document.addEventListener('cc-profile40',e=>build([{id:profileId,name:e.detail.name}]))
+  if(atlasProfile)document.addEventListener('cc-profile40',e=>build([{id:profileId,name:e.detail.name,registration:e.detail.registration}]))
   else document.addEventListener('cc-players', e => build(e.detail))
   document.addEventListener('cc-favorites', () => {status.textContent = ''; update()})
   document.addEventListener('cc-scope', update)

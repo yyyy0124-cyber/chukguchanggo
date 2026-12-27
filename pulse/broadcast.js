@@ -156,7 +156,7 @@
  }
  // A pair of single-club calendars can refer to one fixture. Preserve
  // every subscription ID for saved links, but give each group one stable key.
- const aliases=new WeakMap()
+ const aliases=new WeakMap(),retired=new WeakMap()
  function buildAliases(data){
   const buckets=new Map(),groups=new Map()
   for(const [id,[t,a,b,code,flag,pair,url]] of Object.entries(data.events)){
@@ -190,22 +190,74 @@
     Number(data.events[x][1])-Number(data.events[y][1])||x.localeCompare(y))
    for(const id of ids)groups.set(id,ids)
   }
+  // The feed can retire a former calendar UID after merging it into a
+  // confirmed fixture. Keep those keys for personal choices only. Callers
+  // of fixtureIds still need every calendar key to address a real row.
+  const previous=new Map()
+  for(const [old,id] of Object.entries(data.aliases||{})){
+   if(!/^(?:p[a-z0-9]+|\d+)$/.test(old)||Object.hasOwn(data.events,old)||!Object.hasOwn(data.events,id))continue
+   const ids=groups.get(String(id))||[String(id)]
+   groups.set(old,ids)
+   if(!previous.has(ids[0]))previous.set(ids[0],[])
+   previous.get(ids[0]).push(old)
+  }
+  retired.set(data,previous)
   aliases.set(data,groups)
   return groups
+ }
+ // The event calendar and the live feed can use different names for one club.
+ // Keep the sides ordered. A short substring is never a club identifier.
+ const clubNames=new Map(Object.entries({
+  PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC',PSV:'PSV 에인트호번','Düzyurtspor':'뒤쥐르트스포르',
+  Blackburn:'블랙번 로버스',블랙번:'블랙번 로버스',Motherwell:'마더웰',머더웰:'마더웰',
+  'OH Leuven':'OH 뢰번',Kilmarnock:'킬마녹',Wolves:'울버햄프턴',Wrexham:'렉섬','Sporting Charleroi':'스포르팅 샤를루아'
+ }))
+ function clubName(name){
+  const local=clubNames.get(name)||(typeof window!=='undefined'&&window.ccKo44?.(name))||name
+  return clubNames.get(local)||local
+ }
+ function findRecord(data,id,records){
+  id=String(id)
+  const row=data?.events?.[id]
+  if(!row||row[4]||!records)return []
+  const [t,a,b,,,pair,url]=row
+  const team=(tid,value)=>!!tid&&!!value&&(String(tid)===String(value)||data.teams?.[tid]?.[1]===value)
+  if(/^\d+$/.test(id)){
+   const r=records.get(id)
+   return r?.t===t&&team(a,r.a)&&team(b,r.b)?[id,r]:[]
+  }
+  const player=/[?&]player=([\w-]+)(?:[&#]|$)/.exec(url)?.[1],sides=pair?.split(' vs ')
+  if(!a||!b&&(!player||sides?.length!==2))return []
+  const hits=[]
+  for(const [key,r] of records){
+   if(r.t!==t)continue
+   if(b){
+    if(team(a,r.a)&&team(b,r.b))hits.push([key,r])
+    continue
+   }
+   const side=r.kr?.find(p=>p[4]===player||p[4]==='atlas/'+player)?.[0]
+   if((side===0||side===1)&&team(a,side?r.b:r.a)&&r.names?.length===2&&
+      clubName(sides[1-side])===clubName(r.names[1-side]))hits.push([key,r])
+  }
+  return hits.length===1?hits[0]:[]
  }
  function fixtureIds(data,id,record){
   id=String(id)
   if(!data?.events)return [id]
   const groups=aliases.get(data)||buildAliases(data)
-  if(Object.hasOwn(data.events,id)||!record||!/^\d+$/.test(id))return groups.get(id)||[id]
+  if(groups.has(id)||Object.hasOwn(data.events,id)||!record||!/^\d+$/.test(id))return groups.get(id)||[id]
   // Live feeds can use a FotMob ID absent from the player calendars.
   const {t,names,a,b}=record
   if(!t||!a||!b||!Array.isArray(names)||names.length!==2)return [id]
   const pair=names.join(' vs '),hits=new Set()
   const same=(tid,k)=>tid===String(k)||!!k&&data.teams?.[tid]?.[1]===k
   for(const [key,row] of Object.entries(data.events)){
-   if(row[4]||row[0]!==t||row[5]!==pair||row[2]||/^\d+$/.test(key))continue
-   const side=names.indexOf(data.teams?.[row[1]]?.[0])
+   if(row[4]||row[0]!==t||title(row[5])!==title(pair)||/^\d+$/.test(key))continue
+   if(row[2]){
+    if(same(row[1],a)&&same(row[2],b))hits.add(groups.get(key)?.[0]||key)
+    continue
+   }
+   const side=names.map(clubName).indexOf(clubName(data.teams?.[row[1]]?.[0]))
    if(side>=0?!same(row[1],side?b:a):!same(row[1],a)&&!same(row[1],b))continue
    hits.add(groups.get(key)?.[0]||key)
   }
@@ -213,6 +265,18 @@
   const [key]=hits,keys=groups.get(key)||[key]
   if(keys.some(k=>/^\d+$/.test(k)||!same(data.events[k][1],a)&&!same(data.events[k][1],b)))return [id]
   return [...keys,id]
+ }
+ function savedIds(data,id,record){
+  const keys=fixtureIds(data,id,record),prior=retired.get(data)?.get(keys[0])
+  return prior?[...new Set([...keys,...prior])]:keys
+ }
+ // Calendar timestamps are already in Korea time. Contract and loan
+ // end dates include the final day, even for an evening kickoff.
+ function eligible(data,id,t,registration){
+  if(data?.players?.[id]===null||['out_of_contract','pending'].includes(registration?.status))return false
+  const day=t?.slice(0,10)
+  const since=data?.playerSince?.[id]||registration?.since,until=data?.playerUntil?.[id]||registration?.until
+  return !day||(!since||since<=day)&&(!until||day<=until)
  }
  function mergedListing(rows){
   // Explicit withdrawals override estimates; prefer the most recent proof
@@ -231,10 +295,11 @@
   const map=new Map(),byTeam=new Map(),byId=new Map()
   for(const p of players){
    const tid=data.players[p.id]
-   if(!tid)continue
+   if(!tid||!eligible(data,p.id,null,p.registration))continue
    if(!byTeam.has(tid))byTeam.set(tid,[])
-   byTeam.get(tid).push(p.name)
+   byTeam.get(tid).push(p)
    for(const f of p.fixtures||[]){
+    if(!eligible(data,p.id,f.kickoff,p.registration))continue
     if(!f.broadcast||!Number.isFinite(Date.parse(f.kickoff)))continue
     const id=provider(f.broadcast.name)
     const ev=evidence(f.broadcast.type,id,f.broadcast.url,f.checked)
@@ -244,10 +309,18 @@
     byId.get(k).push({ev,key:String(f.key||''),opponent:f.opponent,venue:f.venue})
    }
   }
-  for(const [id,row] of Object.entries(data.events)){
+  const playersAt=(team,t)=>(byTeam.get(team)||[]).filter(p=>eligible(data,p.id,t,p.registration)).map(p=>p.name)
+  const previous=retired.get(data)
+  const entries=Object.entries(data.events)
+  for(const [id,keys] of previous)for(const old of keys){
+   // Carry forward only evidence tied to this exact pairing and kickoff.
+   const row=data.events[id],listing=rules.matches?.[old]
+   if(listing?.[0]===row[0]&&listing[5]===row[5])entries.push([old,row])
+  }
+  for(const [id,row] of entries){
    const [t,a,b,code,state,title]=row
    if(state||t.length!==16||!Number.isFinite(kick(t)))continue
-   const names=[...new Set([...(byTeam.get(a)||[]),...(byTeam.get(b)||[])])]
+   const names=[...new Set([...playersAt(a,t),...playersAt(b,t)])]
    let best={type:'unknown'}
    const take=v=>{if(v&&(priority.indexOf(v.type)>priority.indexOf(best.type)||v.type===best.type&&v.checked>best.checked))best=v}
    const listing=rules.matches?.[id]
@@ -311,25 +384,31 @@
    if(review)best={...best,review}
    map.set(id,{...best,names})
   }
-  function addMatchup(info,teams){
-   const sides=teams.map(k=>byTeam.get(k)||[])
+  function addMatchup(info,teams,t){
+   const sides=teams.map(k=>playersAt(k,t))
    if(sides.length===2&&sides.every(side=>side.length)){
     info.matchup=sides.map(side=>[...new Set(side)].join(' · ')).join(' vs ')
    }
   }
+  for(const [id,keys] of previous){
+   const known=[id,...keys].map(k=>map.get(k)).filter(Boolean)
+   if(known.length>1)map.set(id,{...mergedListing(known),names:map.get(id).names})
+   for(const k of keys)map.delete(k)
+  }
   for(const [id,info] of map){
-   const ids=groups.get(id)
+   const ids=groups.get(id),t=data.events[id][0]
    if(!ids){
-    addMatchup(info,data.events[id].slice(1,3))
+    if(previous.has(id))info.ids=savedIds(data,id)
+    addMatchup(info,data.events[id].slice(1,3),t)
     continue
    }
    if(ids[0]!==id)continue
    const teams=[...new Set(ids.flatMap(k=>data.events[k].slice(1,3)).filter(Boolean))]
    const names=data.events[id][5].split(' vs ')
    teams.sort((a,b)=>names.indexOf(data.teams?.[a]?.[0])-names.indexOf(data.teams?.[b]?.[0]))
-   const merged={...mergedListing(ids.map(k=>map.get(k))),ids,teams,
-    names:[...new Set(teams.flatMap(k=>byTeam.get(k)||[]))]}
-   addMatchup(merged,teams)
+   const merged={...mergedListing(ids.map(k=>map.get(k))),ids:savedIds(data,id),teams,
+    names:[...new Set(teams.flatMap(k=>playersAt(k,t)))]}
+   addMatchup(merged,teams,t)
    for(const key of ids)map.set(key,merged)
   }
   return map
@@ -351,10 +430,11 @@
    if(filters.provider&&filters.provider!==info.id||filters.type&&!match)continue
    if(filters.player){
     const team=data.players[filters.player]
-    if(!team||!teams.includes(team))continue
+    if(!team||!teams.includes(team)||!eligible(data,filters.player,t))continue
    }
    const ids=info.ids||[id]
-   const inherited=teams.some(team=>team&&filters.clubs?.has(team))||!!filters.leagues?.includes(code)
+   const inherited=teams.some(team=>team&&filters.clubs?.has(team))||!!filters.leagues?.includes(code)||
+    !!filters.players?.some(k=>data.players[k]&&teams.includes(data.players[k])&&eligible(data,k,t))
    const mine=filters.picks?.has(ids,inherited)??inherited
    if(filters.mine&&!mine)continue
    result.push({id,ids,teams,t,title,url,time,info,inherited,mine,league:data.leagues[code]||code})
@@ -377,12 +457,15 @@
  }
  // Keep IDs authoritative. For secondary feeds accept only one exact, ordered pairing.
  function resolve(data,id,t,pair,player){
-  if(id&&Object.hasOwn(data.events,id))return fixtureIds(data,id)[0]
+  if(id&&(Object.hasOwn(data.events,id)||Object.hasOwn(data.aliases||{},id))){
+   const key=fixtureIds(data,id)[0]
+   if(Object.hasOwn(data.events,key))return key
+  }
   if(!t||(!pair&&!player))return
-  const team=player&&data.players[player]
+  const team=player&&eligible(data,player,t)&&data.players[player]
   const hits=Object.keys(data.events).filter(k=>{
    const row=data.events[k]
-   return row[0]===t&&(pair?row[5]===pair:team&&(row[1]===team||row[2]===team))
+   return row[0]===t&&(pair?title(row[5])===title(pair):team&&(row[1]===team||row[2]===team))
   })
   if(hits.length===1)return fixtureIds(data,hits[0])[0]
   // Calendar revisions can keep an older, pending copy of an unchanged fixture.
@@ -402,12 +485,12 @@
   // Coalesce saved watches from either side before comparing listing transitions.
   // Prefer the latest confirmation so an existing alert is not delivered twice.
   for(const id of Object.keys(subscriptions)){
-   const keys=guide.get(id)?.ids
+   const keys=guide.get(id)?.ids||guide.get(fixtureIds(data,id)[0])?.ids
    if(!keys||keys[0]===id)continue
    const keep=keys[0],old=subscriptions[id],current=subscriptions[keep]
-   if(!old||old.pair!==data.events[id][5]||!stamp(old.t))continue
+   if(!old||old.pair!==data.events[keep]?.[5]||!stamp(old.t))continue
    if(!current||current.pair!==old.pair||!stamp(current.t)||(old.checked||'')>(current.checked||'')||
-      old.checked===current.checked&&old.value===observed(guide.get(id)))subscriptions[keep]=old
+      old.checked===current.checked&&old.value===observed(guide.get(keep)))subscriptions[keep]=old
    delete subscriptions[id]
   }
   for(const [id,old] of Object.entries(subscriptions)){
@@ -449,7 +532,7 @@
   for(const id of last.keys())if(!guide.has(id))last.delete(id)
   return shown
  }
- const api={badge,keepLive,streamTarget,streamFor,bulletinFor,fixtureIds,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
+ const api={badge,keepLive,streamTarget,streamFor,bulletinFor,findRecord,title,fixtureIds,savedIds,eligible,actionLabel,observed,changesFor,airtime,transition,notice,providers,labels,stamp,proof,period,date,valid,compile,select,evidence,resolve,countdown,description,kick,changed,track}
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const watchKey='cc.tvChanges126'
  function subscriptions(){
@@ -554,7 +637,7 @@
    partial:!rules||!regular.length||!extra.length}
  }
  function title(pair){
-  return pair.split(' vs ').map(n=>({PSG:'파리 생제르맹',LAFC:'로스앤젤레스 FC',PSV:'PSV 에인트호번','Düzyurtspor':'뒤쥐르트스포르'})[n]||window.ccKo44?.(n)||n).join(' vs ')
+  return (pair||'').split(' vs ').map(clubName).join(' vs ')
  }
  window.ccBroadcast={...api,json,load,title,subscriptions,toggleWatch,watchKey,notifyCurrent}
  if(document.getElementById('sg-home')||document.getElementById('hub39')||document.getElementById('detail33')){

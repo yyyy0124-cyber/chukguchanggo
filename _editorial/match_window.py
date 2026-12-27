@@ -69,11 +69,13 @@ def main():
     trigger=os.getenv('GITHUB_EVENT_NAME','local')
     players=roster()
     registered=data['_meta'].get('registrations',{})
-    players={pid:p for pid,p in players.items() if registered.get(pid,{}).get('team',p[1])==p[1]}
+    blocked=set(data['_meta'].get('statuses159',{}))
+    from contracts159 import eligible
+    players={pid:p for pid,p in players.items() if eligible(registered.get(pid,{}),p[1],now.date().isoformat())}
     clubs={p[1] for p in players.values()}|{KOREA}
     supplement={}
     if trigger in ('backup','standby'):
-        supplement=schedule_gaps(now,games,players,backup=True)
+        supplement=schedule_gaps(now,games,players,backup=True,blocked=blocked)
         games.update(supplement)
         # The recovery pass can span a minute boundary. Start the collection
         # clock after it, so the stored observation times include that wait.
@@ -81,11 +83,11 @@ def main():
     action=check(now,games,data,trigger,clubs)
     if action=='closed':
         # No other game may be open. Keep the watchdog alive while a club feed is missing.
-        pending=pending_fixtures(now,games,players,backup=True)
+        pending=pending_fixtures(now,games,players,backup=True,blocked=blocked)
         if pending:
             print('::warning::해외파 일정 재확인 대기 (구단 ID)',','.join(sorted(pending)))
             action='watch'
-        elif any(focused(g,clubs) for g in calendar_gaps(now,games,clubs,backup=True).values()):
+        elif any(focused(g,clubs) for g in calendar_gaps(now,games,clubs,backup=True,blocked=blocked).values()):
             print('::warning::국가대표·해외파 시즌 일정 재확인 대기')
             action='watch'
     print('Match window',now.isoformat(timespec='minutes'),action,flush=True)

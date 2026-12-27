@@ -41,7 +41,7 @@
   // A player profile may not load the viewing guide. Establish its baseline
   // only after an explicit save. A failed read stays silent until a fresh one.
   try{
-   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=152')
+   if(!window.ccBroadcast)await import('/pulse/broadcast.js?v=160')
    const tv=window.ccBroadcast
    if(!tv||tv.current)return
    const data=await tv.json('/teams/data41/subscriptions/index.json')
@@ -51,6 +51,7 @@
  const hidden=()=>{try{return !!JSON.parse(localStorage.getItem('cc.spoiler.v1'))?.on}catch{return false}}
  const route=(id,g)=>/^\/(?:match|live)\/\?/.test(g.url)?g.url:'/live/?date='+g.t.slice(0,10)
  const data=()=>day?.snapshot()||new Map()
+ const calendar=()=>window.ccMatchPicks?.schedule||window.ccBroadcast?.current?.data
  const api=async (path,options)=>{
   if(!/^https:\/\/[^/]+(?:\/[^?#]*)?$/.test(endpoint))throw Error()
   const r=await fetch(endpoint+path,{...options,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
@@ -107,7 +108,7 @@
      const label=node('label'),box=node('input')
      box.type='checkbox';box.value=k;box.checked=selected.has(k)
      box.onchange=()=>{if(box.checked)selected.add(k);else selected.delete(k);refresh()}
-     label.append(box,document.createTextNode(catalog[k].name))
+     label.append(box,document.createTextNode(catalog[k].name+(calendar()?.players?.[k]===null?' · 팀 미정':'')))
      roster.append(label)
     }
     if(ids.some(k=>favorites.has(k)))picker.insertBefore(action('관심 선수 추가',()=>{
@@ -177,7 +178,7 @@
      engine.selectPlayers(v,next,Date.now())
      if(same)v.playerGames=before
      else{
-      engine.playerAlerts(v,data(),Date.now())
+      engine.playerAlerts(v,data(),Date.now(),undefined,calendar(),window.ccBroadcast)
       for(const [key,g] of Object.entries(v.playerGames||{})){
        if(!before[key]?.seen?.includes('start'))g.seen=g.seen.filter(k=>k!=='start')
       }
@@ -252,7 +253,7 @@
    engine.selectPlayers(o,[],now)
    if(!Object.keys(o.games).length)o.push=false
   }
-  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now,deliver))
+  if(!o.push)changes.push(...engine.playerAlerts(o,matches,now,deliver,calendar(),window.ccBroadcast))
   if(before===JSON.stringify(o)||!write(o))return
   if(flagged)kickoff.write(reminders)
   for(const {id,g,lines} of changes){

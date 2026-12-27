@@ -24,7 +24,8 @@
  window.addEventListener('storage',sync)
  window.addEventListener('pageshow',e=>{if(e.persisted)sync(e)})
  function ids(id,record){
-  return window.ccBroadcast?.fixtureIds?.(calendar,String(id),record)||[String(id)]
+  const tv=window.ccBroadcast
+  return (tv?.savedIds||tv?.fixtureIds)?.(calendar,String(id),record)||[String(id)]
  }
  function override(id){
   if(!choices.size)return
@@ -81,7 +82,10 @@
    if(club)sides.push(club)
   }
   for(const k of [...values(2),...values(3)]){
-   if(r.kr?.some(p=>String(p[4]).replace(/^atlas\//,'')===k))return true
+   const player=r.kr?.find(p=>String(p[4]).replace(/^atlas\//,'')===k)
+   if(player&&(player[3]==='대한민국'||r.state==='post'))return true
+   if(window.ccBroadcast?.eligible?.(calendar,k,r.t)===false)continue
+   if(player)return true
    const tid=calendar?.players?.[k]
    if(tid&&(sides.includes(String(tid))||sides.includes(calendar.teams?.[tid]?.[1])))return true
   }
@@ -115,6 +119,8 @@
   return b
  }
  window.ccMatchPicks={ids,override,has,inherited,set,button,any:()=>[...choices.values()].includes(true),
+  get players(){return calendar?.players},
+  get schedule(){return calendar},
   calendar(data){if(data?.events&&calendar!==data){calendar=data;linkSaved();changed()}}}
 
 

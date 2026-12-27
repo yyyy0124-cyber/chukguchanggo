@@ -2127,6 +2127,7 @@ function sgRenderMag(){
  const channel='UCrnWcWwlBUSvYra46zPqK_w'
  const kinds=['videos','shorts']
  const data={videos:[],shorts:[]}
+ const films=new Map(),clips=new Map()
  const valid=v=>v&&/^[a-zA-Z0-9_-]{11}$/.test(v.id)&&typeof v.title==='string'&&v.title.trim()
  for(const row of window.SG_VIDEOS||[])if(valid(row)&&kinds.includes(row.format))data[row.format].push(row)
  let choice='both',limit=4,last=0,loading=false,visible=false
@@ -2152,10 +2153,28 @@ function sgRenderMag(){
   if(!short&&/^(?:\d+:)?\d{1,2}:[0-5]\d$/.test(v.duration))pic.append(el('small','length78',v.duration))
   body.append(el('small','',short?'쇼츠':'롱폼'),el('strong','',v.title))
   a.append(pic,body)
+  const film=short&&films.get(v.id),count=clips.get(v.id)
+  if(film||count){
+   const row=el('div','videoRow162')
+   const jump=el('a','pair162',film?'본편 보기 ↗':'관련 쇼츠 '+count+'편 ›')
+   jump.href=film?'https://www.youtube.com/watch?v='+film.id:'/videos/shorts/?full='+v.id
+   if(film){jump.target='_blank';jump.rel='noopener noreferrer'}
+   jump.setAttribute('aria-label',film?'본편 보기 · '+film.title+' (새 창)':v.title+' 관련 쇼츠 '+count+'편')
+   row.append(a,jump)
+   return row
+  }
   return a
  }
  function draw(){
-  const rows=choice==='both'?[...data.videos.slice(0,2),...data.shorts.slice(0,2)]:data[choice].slice(0,limit)
+  const topics=new Set()
+  const mixed=data.shorts.filter(v=>{
+   const id=films.get(v.id)?.id
+   if(!id)return true
+   if(topics.has(id))return false
+   topics.add(id)
+   return true
+  })
+  const rows=choice==='both'?[...data.videos.slice(0,2),...(mixed.length>=2?mixed:data.shorts).slice(0,2)]:data[choice].slice(0,limit)
   grid.replaceChildren(...rows.map(v=>card(v,data.shorts.includes(v))))
   for(const b of tabs.children)b.setAttribute('aria-pressed',choice===b.dataset.tab)
   more.hidden=choice==='both'||data[choice].length<=4
@@ -2191,6 +2210,16 @@ function sgRenderMag(){
      seen.add(v.id);seen.add(title);return true
     }).slice(0,12)
     if(rows.length)data[kind]=rows
+   }
+   // Only pair existing channel videos. A companion may be in the rolling archive.
+   const shelf=kind=>[feed[kind],feed.archive140?.[kind]].flatMap(rows=>Array.isArray(rows)?rows.filter(valid):[])
+   const full=new Map(shelf('videos').map(v=>[v.id,v]))
+   films.clear();clips.clear()
+   for(const v of shelf('shorts')){
+    const film=full.get(feed.links140?.[v.id]?.fullId)
+    if(!film||full.has(v.id)||films.has(v.id))continue
+    films.set(v.id,film)
+    clips.set(film.id,(clips.get(film.id)||0)+1)
    }
    last=Date.now();draw()
   }catch{}finally{loading=false}

@@ -33,7 +33,7 @@ function roster(core,pool,international={}){
   const games=registered?.length?registered:p.recent.map(([date,opponent,score,minutes,goals,assists,key])=>({
    date,opponent,score:score?.join('–'),minutes,goals,assists,rating:Number(p.profile?.ratings?.[key])||null,competition:'공식전',status:'출전'
   }))
-  players.push({id:p.id,name:p.name,extra:true,international:!p.kr,club:p.clubKo||ko(p.club),league:competitions[p.league]||p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos,
+  players.push({id:p.id,name:p.name,extra:true,international:!p.kr,registration:p.registration,club:p.clubKo||ko(p.club),league:competitions[p.league]||p.league||'',season:p.season||'시즌 미확인',checked:p.checked,pos:p.profile?.pos,
    apps,starts:known(starts)&&known(apps)&&apps>=starts?starts:null,subs:known(starts)&&known(apps)&&apps>=starts?apps-starts:null,minutes,goals,assists,form:{games},appearancesOnly:!registered?.length})
  }
  if(new Set(players.map(p=>p.id)).size!==players.length)throw Error('duplicate')
@@ -127,6 +127,12 @@ function positionRows(p,s,rate){
  if(p.pos==='DF'||p.pos==='GK'){
   base('선발 비율','startRate')
   base('경기당 출전','avgMinutes')
+  if(p.pos==='DF'){
+   measured('태클','tackles')
+   measured('가로채기','interceptions')
+   measured('걷어내기','clearances')
+   measured('볼 회수','recoveries')
+  }
   if(s.full){
    add('팀 무실점',s.clean+'회',s.full)
    add('팀 실점',s.against+'골',s.full)
@@ -136,6 +142,7 @@ function positionRows(p,s,rate){
   attack('공격P','points')
   measured('기회 창출','chances')
   measured('볼 터치','touches')
+  measured('볼 회수','recoveries')
  }else{
   attack('골','goals')
   attack('공격P','points')

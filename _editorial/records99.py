@@ -3,12 +3,13 @@ import json, re, html
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
-from korean126 import evidence_link, localize
+from korean126 import TEAMS, evidence_link, localize
 
 BASE='https://chukguchanggo.com'
 ROOT=Path('records')
 TODAY=datetime.now(timezone(timedelta(hours=9))).date().isoformat()
 CLUBS={
+    **TEAMS, 'Blackburn Rovers':TEAMS['Blackburn'],
     'Seattle Sounders FC':'시애틀 사운더스','Alanyaspor':'알라니아스포르','Norwich City':'노리치 시티',
     'Olympiacos':'올림피아코스','Bordeaux':'보르도','Union Berlin':'우니온 베를린','VfB Stuttgart':'슈투트가르트',
     'Freiburg':'프라이부르크','Bayern München II':'바이에른 뮌헨 II','Karlsruher SC':'카를스루에',
@@ -82,7 +83,7 @@ def page(path,title,desc,body,entity=None,indexable=True):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{h(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="{kind}"><meta property="og:image" content="{BASE}/og-image-v2.png">
 <script type="application/ld+json">{data}</script>
 <link rel="stylesheet" href="/site-frame.css?v=69"><link rel="stylesheet" href="/records/book.css?v=99">{extra}
-<script src="/records/book.js?v=99"></script><script defer src="/front-stories.js?v=69"></script></head>
+<script src="/records/book.js?v={162 if path=='/records/' else 99}"></script><script defer src="/front-stories.js?v=69"></script></head>
 <body class="cc-site cc-sub"><nav id="cc-fallback" aria-label="바로가기" data-section="players"><a href="/">축구창고 홈</a> <a href="/players/korean/">해외파</a></nav>
 <main id="book99"><nav><a href="/records/">기록실</a><a href="/players/compare/">선수 비교</a><a href="/briefing/">브리핑</a></nav>
 {body}
@@ -141,6 +142,8 @@ def player_page(p,career,games,related,reports):
     body+=f'<a href="https://www.fotmob.com/players/{career["id"]}" rel="noopener noreferrer">풋몹 선수 기록 ↗</a>'
     return path,page(path,title,desc,body,{'@type':'Person','name':name,'url':BASE+profile})
 def match_page(key,r,roster,stories):
+    # Use the same display names for live and historical sources, leaving the feed intact.
+    r=localize(dict(r))
     path='/records/matches/'+key+'/'
     home,away=r['names']
     pair=home+' vs '+away

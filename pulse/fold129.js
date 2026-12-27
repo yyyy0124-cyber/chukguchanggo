@@ -54,7 +54,7 @@
    extra=next
    // A narrower window must not hide the focused story or its bookmark.
    const focus=document.activeElement
-   if(extra.includes(focus)||focus?.matches('.nr-save')&&extra.includes(focus.previousElementSibling))expanded=true
+   if(extra.includes(focus)||focus?.matches('.nr-save,.pair162')&&extra.includes(focus.previousElementSibling))expanded=true
    if(!extra.length)expanded=false
    else if(pending&&back.list&&mobile.matches){
     expanded=true

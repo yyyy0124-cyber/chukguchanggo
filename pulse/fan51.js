@@ -35,6 +35,9 @@
  const day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  function slugs(code,d,extra){
   const map=new Map(),games=state(code)?.games
+  if(state(code)?.season===d.season)for(const [slug,[id]] of Object.entries(state(code)?.members||{})){
+   if(d.teams[id])map.set(String(id),slug)
+  }
   if(games)for(const g of d.games){
    const record=games[g[4]]
    if(record&&record[0]===g[0])for(const i of [1,2])map.set(String(g[i]),record[i])
@@ -167,6 +170,7 @@
    area.replaceChildren()
    const code=league.value,d=all[code],s=state(code),cup=extra[code]
    if(!s&&!cup){area.append(note('대회 순위 자료를 확인할 수 없어요.'));return}
+   if((s||cup).season&&(s||cup).season!==d.season){area.append(note('새 시즌 순위를 확인하고 있어요.'));return}
    const slug=slugs(code,d,cup),bySlug=new Map([...slug].map(([i,k])=>[k,i]))
    const groups=s?[[names[code],Object.entries(s.table).sort((a,b)=>a[1][0]-b[1][0]).map(([k,r])=>[bySlug.get(k),...r.slice(1,4)])]]:cup.groups
    const base=groups.map(([title,rows])=>[title,rows.map(([id,played,pts,gd],i)=>({id:String(id),played,pts,gd,rank:i+1}))])
@@ -180,9 +184,9 @@
     const event=s?.games[k]||current.get(String(k))
     if(event&&(event[0]!==t||event[3]?.length))return false
     if(code==='130')return !!event&&/^(?:\d+|regular)$/.test(event[4])&&!d.tentative?.includes(String(k))&&!d.interruptions?.[k]
-    if((code==='9080'||code==='9116')&&teams.every(r=>r.played>=(code==='9080'?38:32)))return false
+    if(d.season==='2026'&&(code==='9080'||code==='9116')&&teams.every(r=>r.played>=(code==='9080'?38:32)))return false
     if(cup&&['42','73'].includes(code)&&(!event||!/^[1-8]$/.test(event[4])))return false
-    return !event||/^\d+$/.test(String(event[s?5:4]))
+    return !event||/^(?:\d+|regular)$/.test(String(event[s?5:4]))
    }).sort((a,b)=>a[0].localeCompare(b[0]))
    const fav=q.get('team')?[q.get('team')]:read('cc.favoriteClubs.v1'),initial=matches.find(g=>String(g[4])===q.get('game'))
    const best=initial||matches.find(g=>fav.some(id=>g.slice(1,3).some(team=>slug.get(String(team))===id)))||matches[0]
@@ -227,11 +231,11 @@
      list.append(line)
     }
     if(edits.size>1)list.append(btn('모두 초기화',()=>{edits.clear();reset();project()}))
-    const preseason=code==='130'&&teams.every(r=>r.played===0)
+    const preseason=teams.every(r=>r.played===0)
     table.append(el('h2',edits.size?'가상 순위 · '+edits.size+'경기 반영':preseason?'참가 구단':'현재 순위'))
     for(const [label,rows] of base){
      const values=rows.map(r=>calculated.get(r.id))
-     const unranked=code==='130'&&values.every(r=>r.played===0)
+     const unranked=values.every(r=>r.played===0)
      if(edits.size)values.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||a.rank-b.rank)
      const t=el('table'),body=el('tbody'),head=el('tr')
      t.append(el('caption',label==='Eastern'?'동부':label==='Western'?'서부':names[code]))
@@ -239,7 +243,7 @@
      t.createTHead().append(head);t.append(body)
      values.forEach((r,i)=>{
       const line=el('tr'),diff=preseason?0:r.rank-i-1,club=slug.get(r.id),title=el('td')
-      title.append(club?link('/teams/'+club+'/',d.teams[r.id]):d.teams[r.id])
+      title.append(club?link(window.ccPulse?.clubURL?.(club)||'/teams/'+club+'/',d.teams[r.id]):d.teams[r.id])
       if(diff)line.className=diff>0?'up51':'down51'
       line.append(el('td',unranked?'–':i+1),title,el('td',r.played),el('td',r.gd),el('td',r.pts),el('td',diff?(diff>0?'↑':'↓')+Math.abs(diff):'–'))
       body.append(line)
@@ -275,7 +279,9 @@
   const pref='cc.scheduleView61'
   // Keep the editor, its keyboard focus and the plan intact when picks change.
   function syncChoices(){
-   const current=choices(),key=JSON.stringify([current,!!window.ccMatchPicks?.any()])
+   const current=choices(),calendar=plan?.data
+   const registration=calendar&&current.players.map(k=>[calendar.players?.[k],calendar.playerSince?.[k],calendar.playerUntil?.[k]])
+   const key=JSON.stringify([current,!!window.ccMatchPicks?.any(),registration])
    if(signature===key)return
    signature=key
    refreshList=clock=null
@@ -301,14 +307,14 @@
   loading.remove()
   if(!all||!extra||!regular||!more)stage.append(note('일부 자료를 불러오지 못해 확인된 경기만 표시해요.'),btn('다시 확인',()=>location.reload()))
   const roster=[...(regular?.players||[]),...(more?.players||[])]
-  const clubFor=p=>Object.keys(clubData).find(k=>clubData[k].name===p.club||clubData[k].players?.includes(p.id))
-  const chosen=roster.filter(p=>players.includes(p.id)),mine=new Set(clubs),byTeam=new Map()
-  for(const p of chosen){
-   const k=clubFor(p)
-   if(k){mine.add(k);byTeam.set(k,[...(byTeam.get(k)||[]),p.name])}
-  }
+  const clubFor=p=>plan?.data.teams?.[plan.data.players?.[p.id]]?.[1]||Object.keys(clubData).find(k=>clubData[k].name===p.club)
+  const followed=roster.filter(p=>players.includes(p.id))
+  const active=(p,t)=>window.ccBroadcast?.eligible?.(plan?.data,p.id,t,p.registration)??!['out_of_contract','pending'].includes(p.registration?.status)
+  const chosen=followed.filter(p=>active(p)).map(p=>({p,club:clubFor(p),team:String(plan?.data.players?.[p.id]||p.registration?.clubId||p.team||'')}))
+  const namesAt=(t,teams,sides)=>chosen.filter(({p,club,team})=>
+   (club&&teams.includes(club)||team&&sides.some(id=>String(id)===team))&&active(p,t)).map(({p})=>p.name)
   const picks=el('div',null,'picks51')
-  for(const p of chosen)picks.append(link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/',p.name))
+  for(const p of followed)picks.append(link('/players/'+(/^\d+$/.test(p.id)?'atlas/':'')+p.id+'/',p.name))
   for(const k of clubs)picks.append(link('/teams/'+k+'/',clubData[k].name))
   for(const k of comps)picks.append(link('/tools/table-lab/?league='+k,names[k]))
   stage.append(picks)
@@ -318,17 +324,19 @@
    for(const g of d.games){
     const [t,a,b,s,key]=g,teams=[ids.get(String(a)),ids.get(String(b))].filter(Boolean)
     if(isScore(s))scores.set(String(key),[t,s])
-    const personal=teams.some(k=>mine.has(k))||chosen.some(p=>p.team&&[a,b].includes(p.team))
+    const who=namesAt(t,teams,[a,b]),personal=teams.some(k=>clubs.includes(k))||who.length>0
     if(!personal&&!comps.includes(code)&&!window.ccMatchPicks?.has(String(key)))continue
-    const row={t,code,personal,s,title:d.teams[a]+' vs '+d.teams[b],url:url(code,g,extra?.[code]),key,who:teams.flatMap(k=>byTeam.get(k)||[])}
+    const row={t,code,personal,s,title:d.teams[a]+' vs '+d.teams[b],url:url(code,g,extra?.[code]),key,who}
     entries.set(String(key),row)
     for(const team of teams)times.set(team+'/'+t,row)
    }
   }
   for(const p of roster){
-   const club=clubFor(p),person=chosen.includes(p)
+   if(!active(p))continue
+   const club=clubFor(p),person=followed.includes(p)
    if(!person&&!clubs.includes(club))continue
    for(const f of p.fixtures||[]){
+    if(!active(p,f.kickoff))continue
     const t=f.kickoff.slice(0,16),k=String(f.key||f.source?.match(/#(\d+)$/)?.[1]||[p.club,t,f.opponent].join('/'))
     let row=entries.get(k)||(club&&times.get(club+'/'+t))
     if(!row){
@@ -345,15 +353,15 @@
   if(window.ccCupBook&&(clubs.length||players.length)){
    try{
     const book=window.ccCupBook
-    const tids=new Set(chosen.map(p=>String(p.team||'')))
     const fixtures=book.fixtures(await book.load())
     if(serial!==revision)return
     for(const g of fixtures){
      const ids=g.teams.map(a=>a[1]).filter(Boolean)
-     if(!ids.some(id=>mine.has(id))&&!g.row.slice(1,3).some(id=>tids.has(String(id))))continue
+     const who=namesAt(g.t,ids,g.row.slice(1,3))
+     if(!ids.some(id=>clubs.includes(id))&&!who.length)continue
      const key=String(g.mid),existing=entries.get(key)||ids.map(id=>times.get(id+'/'+g.t)).find(Boolean)
      if(existing)for(const [k,v] of entries)if(v===existing)entries.delete(k)
-     entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,channel:existing?.t===g.t?existing.channel:undefined,who:existing?.who||ids.flatMap(k=>byTeam.get(k)||[])})
+     entries.set(key,{key,t:g.t,code:g.id,title:g.names.join(' vs '),league:g.league,s:g.score,personal:true,url:g.href,channel:existing?.t===g.t?existing.channel:undefined,who:[...new Set([...(existing?.who||[]),...who])]})
     }
    }catch{if(serial!==revision)return;stage.append(note('컵대회 일정을 불러오지 못했어요.'))}
   }
@@ -363,7 +371,7 @@
    const merged=new Map(),tv=window.ccBroadcast,data=plan?.data
    for(const [key,x] of entries){
     const id=data&&x.player?tv?.resolve(data,key,x.t,x.title,x.player):key
-    const ids=data&&id?tv?.fixtureIds(data,id):null
+    const ids=data&&id?(tv?.savedIds||tv?.fixtureIds)?.(data,id):null
     if((ids||/^\d+$/.test(key))&&window.ccMatchPicks?.override(ids||key)===false)continue
     const primary=ids?.[0]||key,old=merged.get(primary)
     if(!old)merged.set(primary,x)

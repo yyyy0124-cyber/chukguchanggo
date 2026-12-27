@@ -123,17 +123,17 @@
    hub.replaceChildren(select(rank,v=>{rank=v;draw()}),line)
    if(!data[rank])return hub.append(el('p','해당 대회는 집계 중입니다.'))
    const {day,season,boards}=data[rank]
-    if(rank==='130'&&!boards[metric]?.length){
-     const more=el('a','MLS 일정 보기 →','full52')
-     more.href='/competitions/130/'
-     hub.append(el('p',season+' MLS '+labels[metric]+' 기록은 아직 없어요.'),more)
+    if(!boards[metric]?.length){
+     const league=leagues.find(([id])=>id===rank)?.[1]||'대회'
+     const more=el('a',league+' 일정 보기 →','full52')
+     more.href='/competitions/'+rank+'/'
+     hub.append(el('p',season+' '+league+' '+labels[metric]+' 기록은 아직 없어요.'),more)
      return
     }
    hub.append(el('small',season+' · '+day+' 기준 · 공동 순위 포함 20위까지'))
    const full=el('a','리그별 통계센터 →','full52')
    full.href='/stats/?league='+rank+'&metric='+metric
    hub.append(full)
-   if(!boards[metric])return hub.append(el('p','해당 기록은 집계 중입니다.'))
    const table=el('ol');table.setAttribute('aria-label',labels[metric]+' 순위')
    for(const [place,value,id,name,club] of boards[metric]){
      const row=el('li'),a=el('a'),who=el('span')

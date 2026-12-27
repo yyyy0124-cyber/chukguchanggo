@@ -35,14 +35,16 @@
  }
  const calendar=typeof module!=='undefined'&&module.exports?require('./broadcast.js'):window.ccBroadcast
  function collect(data,fav){
-  const subscribed=new Set(Object.keys(data.teams).filter(k=>fav.clubs.includes(data.teams[k][1])))
+  const direct=new Set(Object.keys(data.teams).filter(k=>fav.clubs.includes(data.teams[k][1])))
+  const subscribed=new Set(direct)
   for(const p of fav.players)if(data.players[p])subscribed.add(data.players[p])
   const rows=[]
   for(const [key,[t,a,b,code,state,title,url]] of Object.entries(data.events)){
-   const ids=calendar?.fixtureIds?.(data,key)||[key],id=ids[0]
+   const ids=calendar?.savedIds?.(data,key)||calendar?.fixtureIds?.(data,key)||[key],id=ids[0]
    if(id!==key)continue
-   const teams=ids.length===1?[a,b]:[...new Set(ids.flatMap(k=>data.events[k].slice(1,3)).filter(Boolean))]
-   const personal=teams.some(k=>subscribed.has(k)),inherited=personal||fav.comps.includes(code)
+   const teams=ids.length===1?[a,b]:[...new Set(ids.flatMap(k=>data.events[k]?.slice(1,3)||[]).filter(Boolean))]
+   const personal=teams.some(k=>direct.has(k))||fav.players.some(k=>data.players[k]&&teams.includes(data.players[k])&&calendar?.eligible?.(data,k,t)!==false)
+   const inherited=personal||fav.comps.includes(code)
    if(!(fav.picks?.has(ids,inherited)??inherited))continue
    const ms=t.length===16?Date.parse(t+':00+09:00'):NaN
    rows.push({id,ids,t,date:t.slice(0,10),ms,a,b:b||teams[1],personal,inherited,state,title,
@@ -137,7 +139,7 @@
   if(conflicts.has(row.id))info.append(el('span','cal-badge','시간 겹침'))
   if(!row.state&&tv){
    const channel=broadcasts.get(row.id)
-   const matches=people.filter(p=>fav.players.map(String).includes(p.id)&&[row.a,row.b].includes(data.players[p.id]))
+   const matches=people.filter(p=>fav.players.map(String).includes(p.id)&&[row.a,row.b].includes(data.players[p.id])&&tv.eligible?.(data,p.id,row.t)!==false)
    for(const p of matches){
     const shortcut=link('★ '+p.name+' 중계 일정 ›','/watch/?player='+encodeURIComponent(p.id)+'&date='+row.date)
     shortcut.className='favorite107'
@@ -203,7 +205,10 @@
   start.disabled=!rows.some(r=>r.ms>Date.now()&&!r.state)
   dayHeading.textContent=fmt(cursor)+' · '+set.length+'경기'
   matches.replaceChildren(...set.map(item))
-  if(!set.length)matches.append(el('p','cal-muted',rows.length?'이날은 등록된 경기가 없어요.':'경기 옆 별을 누르거나 관심 선수·구단·대회를 선택하면 일정이 여기에 표시돼요.'))
+  if(!set.length){
+   const paused=fav.players.length&&fav.players.every(k=>data.players[k]===null)&&!fav.clubs.length&&!fav.comps.length
+   matches.append(el('p','cal-muted',rows.length?'이날은 등록된 경기가 없어요.':paused?'관심 선수의 소속팀이 정해지면 경기 일정이 표시돼요.':'경기 옆 별을 누르거나 관심 선수·구단·대회를 선택하면 일정이 여기에 표시돼요.'))
+  }
   controls.hidden=help.hidden=!matches.querySelector('.cal-alarm')
   note.textContent='한국시간 기준 · 경기당 2시간으로 겹침을 계산해요. 소속팀 일정이며 선수 출전은 미정이에요.'
  }
@@ -220,7 +225,9 @@
   if(!changes.length&&!notices.length)history.append(el('p','cal-muted','기록을 시작한 뒤 확인된 변경이 없어요.'))
   for(const [id,t,state,after,now,at] of changes){
    const b=btn('',()=>{pick(after.slice(0,10));board.scrollIntoView({block:'center'})},'cal-change')
-   b.append(el('b','',tv?.title(data.events[id][5])||data.events[id][5]),el('span','',when(t,state)+' → '+when(after,now)),el('small','',at.slice(0,16).replace('T',' ')+' 확인'))
+   const event=data.events[id]||data.events[data.aliases?.[id]]
+   if(!event)continue
+   b.append(el('b','',tv?.title(event[5])||event[5]),el('span','',when(t,state)+' → '+when(after,now)),el('small','',at.slice(0,16).replace('T',' ')+' 확인'))
    history.append(b)
   }
  }

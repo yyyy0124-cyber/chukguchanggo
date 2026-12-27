@@ -1,4 +1,5 @@
 (()=>{"use strict";
+const registrationLabel=p=>['out_of_contract','pending'].includes(p.registration?.status)?p.registration.label||'소속팀 확인 중':''
 function formView(p,h){
  const form=p.form
  const validURL=u=>typeof u==='string'&&/^https:\/\/[a-z0-9.-]+\//i.test(u)
@@ -79,7 +80,7 @@ function ranking(players,sort,pos,season,h,go,feed){
     return `<span${main===key?' class="selected28"':''}>${name}<b>${val}</b></span>`
   }
   const fields=[main,...['ga','apps','goals','assists'].filter(k=>k!==main)].slice(0,4)
-  return {saved:saved.has(x.id),html:`<a href="${go(x)}" class="rank-row">${number}<span class="identity"><i aria-hidden="true">${h(x.pos)}</i><strong>${h(x.name)}</strong><small>${h(x.club)} · ${h(x.season)}</small></span>
+  return {saved:saved.has(x.id),html:`<a href="${go(x)}" class="rank-row">${number}<span class="identity"><i aria-hidden="true">${h(x.pos)}</i><strong>${h(x.name)}</strong><small>${h(registrationLabel(x)||x.club)} · ${h(x.season)}</small></span>
   <span class="stats28">${fields.map(cell).join('')}</span>
   <span class="meta28">${sort==='rating'?'평점 '+rating.count+'경기':x.minutes==null?'출전 시간 미확인':x.minutes.toLocaleString('ko-KR')+'분'} · ${sort==='rating'?'정규리그 '+(x.goals??'–')+'골 '+(x.assists??'–')+'도움':rating.count?'최근 평점 '+rating.avg.toFixed(2):'최근 평점 없음'}<b>상세 ↗</b></span></a>`}
  })
@@ -113,9 +114,10 @@ function render(players,id,sort='ga',pos='all',season='all',view=window){
  const minutes=played.every(v=>Number.isInteger(v.minutes))?played.reduce((s,g)=>s+g.minutes,0)+'분':'—'
  const recentLine=ready?`<div class="record33" title="선발 비율과 90분당 골·도움은 정규리그 기준입니다."><div>최근 ${recent.length}경기 출전<b>${played.length}경기 · ${minutes}</b></div><div>리그 선발 비율<b>${apps(p)?Math.round(share)+'%':'—'}</b></div><div>90분당 골·도움<b>${per90}</b></div></div>`:''
  const team=clubId?`<a href="/teams/${clubId}/">${h(p.club)} ↗</a>`:h(p.club)
+ const status=registrationLabel(p)
  return `<section class="hero" aria-label="선수 프로필과 시즌 기록">
  <span class="pf-position" aria-hidden="true">${h(p.pos)}</span>
- <div class="pf-info"><small>${h(p.league)} · ${h(p.season)}</small><h1>${h(p.name)} <em>${names[p.pos]}</em></h1><p>${team}</p></div>
+ <div class="pf-info"><small>${h(p.league)} · ${h(p.season)}</small><h1>${h(p.name)} <em>${names[p.pos]}</em></h1><p>${status?h(status):team}</p></div>
  <div class="pf-season">
  <div class="metrics">${[['출전',apps(p)],['골',p.goals],['도움',p.assists],['공격포인트',points(p)]].map(([label,value])=>`<div>${label}<strong>${value}</strong></div>`).join('')}</div>
  <div class="pf-track" aria-hidden="true"><i${apps(p)?"":" data-empty"} style="width:${share}%"></i></div>
@@ -123,10 +125,10 @@ function render(players,id,sort='ga',pos='all',season='all',view=window){
  </section>
  <a class="pf-rank" href="/players/korean/?order=ga">공격포인트 <b>${tied?'공동 ':''}${rank}위</b> →</a>
  <div class="line"><small>기록 기준 ${fmt(p.checked)}</small><details><summary>집계 기준과 출처</summary><p>소속팀 정규리그만 합산해요. 컵대회·플레이오프·대표팀 경기는 제외하고, 득점과 도움을 더해 공격포인트를 계산해요. ${p.id==='son-heung-min'?'도움은 MLS 공식 집계를 따릅니다.':''}</p>${p.sources.map(([label,url])=>`<a href="${href(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`).join(' ')}</details></div>
- <nav class="fm-jumps" aria-label="선수 기록 바로가기"><a href="#fx-slot">다음 경기</a>${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
+ <nav class="fm-jumps" aria-label="선수 기록 바로가기">${status?'':'<a href="#fx-slot">다음 경기</a>'}${g?'<a href="#last-game">직전 경기</a>':''}<a href="#form">최근 기록</a><a href="#news">소식</a><a href="/players/compare/?left=${h(p.id)}">선수 비교 ↗</a></nav>
  ${recentLine}
  <div class="pf-games">
- <div id="fx-slot"><a class="fx-entry" href="/players/schedule/?player=${h(p.id)}">${h(p.name)} 경기 일정·중계 →</a></div>
+ <div id="fx-slot">${status?`<p class="fx-note">직전 소속팀 · ${team}</p>`:`<a class="fx-entry" href="/players/schedule/?player=${h(p.id)}">${h(p.name)} 경기 일정·중계 →</a>`}</div>
  ${g?`<div id="last-game"><div class="pf-heading"><h2>직전 경기</h2><a href="/players/analysis/?player=${h(p.id)}&amp;game=${h(g.date)}">경기 분석 →</a></div>
  <div class="box game" data-kick="${h(g.date)}" data-roster="${h(p.id)}"><small>${fmt(g.date)} · ${h(g.competition||p.league)}</small><div class="pf-score"><strong>${h(p.club)}</strong><b>${h(g.score)}</b><strong>${h(g.opponent)}</strong></div>${view.ccMatchReview?.(g).html||'<span>'+h(g.status)+'</span>'}</div></div>`:''}
  </div>
@@ -248,7 +250,7 @@ if(typeof module==='object'&&module.exports){module.exports={render};return}
   for(const a of pool.filter(a=>a.kr&&/^\d+$/.test(a.id))){
    const [apps,goals,assists,minutes]=a.stats
    const news=a.news
-   expanded.push({extra:true,form:a.form,id:a.id,name:a.name,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
+   expanded.push({extra:true,form:a.form,id:a.id,name:a.name,registration:a.registration,club:a.clubKo||a.club,season:a.season.replace('2026/2027','2026/27')||'기록 대기',pos:a.profile.pos,starts:a.profile.starts,apps,goals,assists,minutes,news,checked:a.checked,avg:Object.values(a.profile.ratings).map(Number).filter(x=>x>0&&x<=10)})
   }
   value+=JSON.stringify(pool)
  }catch{}

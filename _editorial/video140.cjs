@@ -120,10 +120,52 @@ function resolve(games,text,mentioned,published){
  return pinned(game,(explicit?'date-':'published-')+reason,mentioned)
 }
 
+// The channel's production notes and upload copy explicitly connect these
+// shorts to a full film. Never infer a link from a player, topic or date.
+const companions={
+ AoV9X7GQ8r0:['MC3Gg_YI-qo','avUzejfYBsg','8ciwQrmdYrc'], // 1919년 북런던
+ 'v-toU-2-_e0':['1fSVu2C9WE4','SpyOKg6g0Ww','Dda6SxGOzK8'], // 월드컵 유니폼
+ h_2RsWfvwNU:['Du8hqcG9Sr4','N2AJEIY0dh0','eiUa-EWLREs'], // 크리스마스 경고
+ k3GNjLLV8O4:['t2NtE3L5FFs','4IdEUKbCI74','Z_SInyQUoNU'], // 화장실
+ oEol5MEG8s4:['RKXWTec3cyk','ZshZpF2bjY8','g0ieqn9FhMI','ULh50z9e5qM','7xqDp9iAJSQ'], // 맨유 강등
+ amxpTRqbWHc:['65WlPXFbqAY'] // 이랜드 쇼츠 설명에 명시된 2026 K리그 총결산 11:11
+}
+const reviewedFull=new Map(Object.entries(companions).flatMap(([full,shorts])=>shorts.map(id=>[id,full])))
+
+function watchId(ref){
+ if(!/^https:\/\/\S+$/i.test(ref))return
+ let url
+ try{url=new URL(ref)}catch{return}
+ if(url.username||url.password||url.port)return
+ const values=url.searchParams.getAll('v')
+ if(url.hostname==='youtu.be'&&!values.length)return url.pathname.slice(1)
+ if(/^(?:www\.|m\.)?youtube\.com$/.test(url.hostname)&&url.pathname==='/watch'&&values.length===1)return values[0]
+}
+// Only accept a labelled link, complete title or unique quoted subtitle.
+// Source credits are removed by classify. Store the ID, never the description.
+function fullReference(description,films){
+ const rows=description.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+ const ids=new Set()
+ for(const [i,line] of rows.entries()){
+  if(/^(?:자료\s*)?출처/.test(line))break
+  const label=line.match(/(?:^|[^\p{L}\d])(?:본편|롱폼|전체\s*영상|관련\s*동영상)(?:\s*(?:보러\s*가기|보기|링크))?(?=[\s:：|ㅣ→👇🔗-]|$)[\s:：|ㅣ→👇🔗-]*/u)
+  if(!label)continue
+  const ref=line.slice(label.index+label[0].length)||rows[i+1]||''
+  const target=watchId(ref)
+  const quote=ref.match(/^['"‘“「]([^'"‘’“”「」]+)['"’”」](?:\s*\d+:\d\d(?:부터.*)?)?$/u)
+  const text=simple(quote?.[1]||ref)
+  const matches=films.filter(v=>target?v.id===target:simple(v.title)===text||
+   (quote&&text.length>=7&&simple(v.title).split('|').includes(text)))
+  if(matches.length!==1)return
+  ids.add(matches[0].id)
+ }
+ if(ids.size===1)return [...ids][0]
+}
 function classify(feed,hints,{meta,archive,lookup,history,calendar}){
  if(feed?.channel!=='UCrnWcWwlBUSvYra46zPqK_w')throw Error('Video channel mismatch')
  const all=entities(meta),known=new Set(ids(all))
  const games=fixtures(meta,archive,lookup,history,calendar)
+ const films=[...(feed.videos||[]),...(feed.archive140?.videos||[])]
  const out={}
  for(const source of [feed,feed.archive140||{}])for(const tab of ['videos','shorts'])for(const clip of source[tab]||[]){
   const {id,title}=clip
@@ -133,6 +175,10 @@ function classify(feed,hints,{meta,archive,lookup,history,calendar}){
   const description=String(hint.description||'').split(/(?:📌\s*자료 출처|(?:^|\n)\s*(?:자료 )?출처\s*:?\s*\n)/u)[0].trim()
   const text=title+'\n'+description
   const item={}
+  if(tab==='shorts'){
+   const fullId=reviewedFull.get(id)||(hint.description===undefined?old.fullId:fullReference(description,films))
+   if(fullId&&films.some(v=>v.id===fullId))item.fullId=fullId
+  }
   const time=Date.parse(hint.published)
   if(Number.isFinite(time)&&/(?:Z|[+-]\d\d:\d\d)$/.test(hint.published))item.published=korea(time)
   else if(kickoff(old.published))item.published=old.published

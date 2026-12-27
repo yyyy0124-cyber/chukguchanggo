@@ -169,6 +169,8 @@
   }
   function matches(saved,teams){
     games.replaceChildren()
+    const eligible=(p,t)=>window.ccBroadcast?.eligible?.(window.ccMatchPicks?.schedule,p.id,t,p.registration)??!['out_of_contract','pending'].includes(p.registration?.status)
+    saved=saved.filter(p=>eligible(p))
     const names=new Set(saved.map(p=>p.club))
     const ids=new Set(teams)
     for(const [id,c] of Object.entries(clubs))if(names.has(c.name))ids.add(id)
@@ -179,12 +181,13 @@
     games.append(head,list)
     const all=[]
     for(const p of saved)for(const f of p.fixtures||[]){
-      if(Date.parse(f.kickoff)<Date.now())continue
+      if(Date.parse(f.kickoff)<Date.now()||!eligible(p,f.kickoff))continue
       all.push({name:p.club,time:f.kickoff,opp:f.opponent,venue:f.venue,player:p.id,key:f.key})
     }
     for(const id of ids){
       const c=clubs[id]
       for(const [time,opp,venue,mid] of follow.next(c,players)){
+        if(!teams.includes(id)&&!saved.some(p=>p.club===c.name&&eligible(p,time)))continue
         all.push({id,name:c.name,time,opp,venue,mid:mid||c.next?.find(v=>v[0]===time)?.[3]})
       }
     }
@@ -347,7 +350,7 @@
    agenda.hidden=!enabled
    if(!enabled){stamp='';highlighted.clear();return}
    const data=api.shortlist()
-   const upcoming=[...data.on,...data.waiting,...data.next].filter(([,r])=>api.favorite(r))
+   const upcoming=[...data.on,...data.waiting,...data.next].filter(([k,r])=>api.favorite(r,k))
    const leagueIds=selectedLeagues()
    if(leagueIds.length&&!future51&&fan){
     future51=[]

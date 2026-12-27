@@ -36,8 +36,11 @@
   if(window.ccIcon42)icon.append(window.ccIcon42('players',24))
   return icon
  }
- function collect(){
-  const now=Date.now(),today=iso(now),tomorrow=iso(now+86400000)
+ function collect(now){
+  const today=iso(now),tomorrow=iso(now+86400000)
+  const period=priority.daypart(now)
+  const dawn=new Date(now+32400000).getUTCHours()<6
+  const cutoff=(dawn?today:tomorrow)+'T06:00'
   const picked=new Map()
   function add(key,t,id,name,pair,url,info,r,p){
    const when=clock(t),token=id+'@'+t
@@ -100,8 +103,14 @@
   let prefer=true
   try{prefer=localStorage.getItem('cc.personal41')!=='off'}catch{}
   const chosen=new Set(prefer?window.ccFavorites?.chosen(rows).map(g=>g.id)||[]:[])
-  for(const g of rows)g.favorite=chosen.has(g.id)
-  return priority.select(rows,today,tomorrow,rows.some(g=>g.morning&&blocked(g)))
+  for(const g of rows){
+   g.favorite=chosen.has(g.id)
+   if(period==='night'&&g.phase==='next'&&g.t<cutoff)g.tonight=dawn?'새벽 해외파':'오늘 밤 해외파'
+  }
+  const reading=period==='day'&&!games.some(([,r])=>
+   day.live(r)||r.state==='pre'&&clock(r.t)>now&&clock(r.t)-now<=90*60000
+  )&&!rows.some(g=>['live','soon','waiting'].includes(g.phase))
+  return {reading,rows:priority.select(rows,today,tomorrow,rows.some(g=>g.morning&&blocked(g)))}
  }
  function blocked(g){
   if(!g.live&&!g.post)return false
@@ -163,6 +172,7 @@
    main.setAttribute('aria-label','관심 선수 '+g.name+' · '+title(g)+' 경기 안내')
   }
   item.dataset.phase=g.phase
+  item.dataset.krPlayer=g.id
   const hide=blocked(g)
   const tag=hide?(g.post?'결과 가림':'경기 중'):g.tag
   if(tag)head.append(el('em',g.live?'on':g.role==='선발'?'start':'',tag))
@@ -206,9 +216,20 @@
   const n=max>1&&next.disabled?current.length:Math.min(current.length,Math.round(list.scrollLeft/(step()||1))+1)
   index.textContent=n+' / '+current.length
  }
+ function arrange(reading){
+  const lead=document.getElementById('lead42'),board=lead?.querySelector('.match153')
+  const focus=document.getElementById('focus24')
+  if(!board||!focus||lead.hasAttribute('data-reading')===reading)return
+  // Keep the tab order in sync. Do not move an open match panel under the reader.
+  if(board.contains(document.activeElement)||board.querySelector('#match-centre:not([hidden])'))return
+  if(reading)lead.append(board)
+  else lead.insertBefore(board,focus)
+  lead.toggleAttribute('data-reading',reading)
+ }
  function render(){
   frame=0
-  const rows=collect(),first=rows[0]
+  const {reading,rows}=collect(Date.now()),first=rows[0]
+  arrange(reading)
   if(!first&&!scheduleData&&!failed)return
   const key=JSON.stringify([rows,!!window.ccHomePhotos59,rows.map(blocked),iso(Date.now()),saved])
   if(key===sig)return
@@ -231,13 +252,14 @@
   const labels={live:'해외파 실시간',soon:'곧 시작하는 경기',waiting:'해외파 경기',result:'해외파 경기 결과'}
   strip.dataset.phase=phase
   strip.toggleAttribute('data-morning',recap)
-  strip.querySelector('h2').textContent=recap?'지난밤 해외파':labels[phase]||(first?.favorite?'관심 해외파':today?'오늘의 해외파':'해외파 일정')
+  strip.querySelector('h2').textContent=recap?'지난밤 해외파':labels[phase]||first?.tonight||(first?.favorite?'관심 해외파':today?'오늘의 해외파':'해외파 일정')
   const sub=strip.querySelector('small')
   const hint=phase==='soon'?(first.lineup.length===2?'선발 발표':first.lineup.length?'한 팀 발표':'한국시간'):saved?'저장된 일정':'한국시간'
   sub.replaceChildren(recap?link(schedule,'전체 일정 ›','my129'):hint)
   if(!recap&&rows.some(g=>g.favorite))sub.append(' · ',link('/my/?tab=news#players128','관심 소식 ›','my129'))
   list.replaceChildren(...rows.map(card))
   strip.setAttribute('aria-busy','false')
+  document.dispatchEvent(new Event('cc-home-strip'))
   if(!first)list.append(link(schedule,failed?'해외파 일정 확인하기 ›':'해외파 전체 일정 보기 ›','krEmpty'))
   list.scrollLeft=pos
   arrows()

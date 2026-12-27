@@ -63,6 +63,7 @@ html body .hub103 .thumb103 b{position:absolute;left:12px;bottom:10px;background
 html body .hub103 .movie103 .tags103{padding:0 12px 10px}
 html body .hub103 .tags103 .link103{margin:0;min-height:44px;padding:6px 9px;background:var(--bg103)!important;font-size:13px;border:0;gap:5px;color:var(--key103)!important}
 html body .hub103 .movie103>.link103{margin:6px 12px 12px}
+html body .hub103 .movie103>a.pair162{min-height:44px;margin-top:0;padding:8px 12px;background:var(--bg103)!important;color:var(--key103)!important}
 html body .hub103 .totals103{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
 html body .hub103 .totals103 div{background:var(--bg103);border-radius:11px;padding:12px 3px;text-align:center;align-self:stretch}
 html body .hub103 .totals103 small{font-size:12px}

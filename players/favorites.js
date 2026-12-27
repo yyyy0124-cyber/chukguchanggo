@@ -108,6 +108,7 @@
   if (!root) return
   const profileId=atlasProfile?root.dataset.player:root.dataset.id
   const hub = profileId === 'korean'
+  const canAlert = p => !['out_of_contract','pending'].includes(p.registration?.status)
   const bar = document.createElement('section')
   bar.className = 'cc-fav'
   bar.setAttribute('aria-label', '관심 선수')
@@ -160,7 +161,7 @@
       bar.prepend(panel)
       document.querySelector('.rank-tools').before(bar)
     } else {
-      buttons[0].after(alertChoice(profileId,list[0].name))
+      if(canAlert(list[0]))buttons[0].after(alertChoice(profileId,list[0].name))
       root.querySelector(atlasProfile?'.cc-title':'.hero').after(bar)
     }
     status.textContent = ''
@@ -179,10 +180,10 @@
     }
     const message = p.name + (remove ? ' 선수를 해제했어요.' : ' 선수를 이 브라우저에 저장했어요.')
     status.textContent = message
-    if(hub&&!remove)status.append(alertChoice(p.id,p.name))
+    if(hub&&!remove&&canAlert(p))status.append(alertChoice(p.id,p.name))
     if(remove&&bar.querySelector('[data-alert-player][aria-pressed=true]'))status.append(' 선수 알림은 따로 해제할 수 있어요.')
   })
-  if(atlasProfile)document.addEventListener('cc-profile40',e=>build([{id:profileId,name:e.detail.name}]))
+  if(atlasProfile)document.addEventListener('cc-profile40',e=>build([{id:profileId,name:e.detail.name,registration:e.detail.registration}]))
   else document.addEventListener('cc-players', e => build(e.detail))
   document.addEventListener('cc-favorites', () => {status.textContent = ''; update()})
   document.addEventListener('cc-scope', update)

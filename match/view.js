@@ -7,7 +7,7 @@
   if(!r.ok)throw Error()
   return r.json()
  }
- const side=(id,name=clubs[id]?.name)=> (id?'<a href="/teams/'+id+'/">':'<span>')+window.ccMark.match(name)+'<strong>'+esc(name)+'</strong>'+(id?'</a>':'</span>')
+ const side=(id,name=clubs[id]?.name)=> (id?'<a href="'+esc(window.ccPulse?.clubURL?.(id)||'/teams/'+id+'/')+'">':'<span>')+window.ccMark.match(name)+'<strong>'+esc(name)+'</strong>'+(id?'</a>':'</span>')
  const line=(a,label,b)=>'<div class="compare33"><b>'+esc(a)+'</b><span>'+label+'</span><b>'+esc(b)+'</b></div>'
  const date=t=>t.slice(0,10).replaceAll('-','.')
  const block=(title,html)=>'<section class="box"><h2>'+title+'</h2>'+html+'</section>'
@@ -27,7 +27,7 @@
   hero.dataset.pair=x[1]+' vs '+y[1]
   hero.dataset.phase=score==='VS'?'pre':'post'
   if(matchId)hero.dataset.matchId=matchId
-  if(x[0]&&y[0]&&x[0]!==y[0]&&clubs[x[0]]&&clubs[y[0]]){
+  if(x[0]&&y[0]&&x[0]!==y[0]&&clubs[x[0]]&&clubs[y[0]]&&![x[0],y[0]].some(id=>/^club-\d+$/.test(id))){
    const nav=document.createElement('nav')
    nav.className='rivals140'
    nav.setAttribute('aria-label','두 팀의 맞대결')
@@ -66,24 +66,34 @@
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.state==='post'?r.score:[],r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
   }
-  async function archivedMLS(key){
-   // Old calendar and competition links share the same match ID and pre-match form.
-   const {calendar:d,cup}=await fetchData('/teams/data41/season47/archive/130-2026.json')
+  async function archivedMatch(key,competition){
+   // Use the match index rather than guessing the season from today's date.
+   const root='/teams/data41/season47/archive/'
+   const index=await fetchData(root+'index.json')
+   const matches=Object.keys(index).filter(k=>/^\d+-\d{4}(?:-\d{4})?$/.test(k)&&
+    (!competition||k.startsWith(competition+'-'))&&Array.isArray(index[k])&&index[k].some(id=>String(id)===key))
+   if(matches.length!==1)throw Error()
+   const file=matches[0],code=file.split('-')[0],title=window.ccFan51.names[code]
+   const {calendar:d,cup,state}=await fetchData(root+file+'.json')
    const g=d.games.find(row=>String(row[4])===key)
-   if(d.season!=='2026'||!g||!/^\d{1,2}-\d{1,2}$/.test(g[3]))throw Error()
+   if(!title||file!==code+'-'+d.season.replace('/','-')||!g||!/^\d{1,2}-\d{1,2}$/.test(g[3]))throw Error()
    const [t,a,b,score]=g
+   if(!d.teams[a]||!d.teams[b]||String(a)===String(b))throw Error()
    const row=cup?.games.find(r=>r[5].endsWith('#'+key)&&r[0]===t&&r[1]===String(a)&&r[2]===String(b))
-   const pair=id=>[team(d.teams[id]),d.teams[id]]
-   layout('MLS · '+d.season,t,pair(a),pair(b),score.replace('-',' – '),row?.[4]==='final'?'결승':'',key)
+   const pair=id=>{
+    const slug=cup?.teams[id]?.[1]||Object.keys(state?.members||{}).find(s=>String(state.members[s][0])===String(id))
+    return [slug&&clubs[slug]?slug:team(d.teams[id]),d.teams[id]]
+   }
+   layout(title+' · '+d.season,t,pair(a),pair(b),score.replace('-',' – '),row?.[4]==='final'?'결승':'',key)
    if(row)main.insertAdjacentHTML('beforeend','<p class="note33">'+url('https://www.fotmob.com'+row[5],'풋몹 경기 정보')+'</p>')
    main.insertAdjacentHTML('beforeend',links)
-   window.ccFan51?.preview(key,main,{code:'130',d,g})
+   window.ccFan51?.preview(key,main,{code,d,g})
   }
   if(params.has('fixture')){
    const key=params.get('fixture')
    if(!/^\d+$/.test(key))throw Error()
    const item=await window.ccFan51.find(key)
-   if(!item)return await archivedMLS(key)
+   if(!item)return await archivedMatch(key)
    const {g,d,code}=item
    if(window.ccPulse?.games?.[key]){
     location.replace('/match/?game='+key);return
@@ -100,7 +110,7 @@
   }
   if(params.has('day')){
    const k=params.get('day'),r=await window.ccDay?.lookup(k,true)
-   if(!r)throw Error()
+   if(!r)return await archivedMatch(k)
    return watchExtra(k,r)
   }
   if(params.has('cup')){
@@ -109,10 +119,10 @@
    if(!/^\d+$/.test(key)||!/^([0-9]+)$/.test(code)||!title)throw Error()
    const d=(await fetchData('/pulse/cups.json'))[code]
    const row=d.games.find(g=>g[5].split('#').pop()===key)
-   if(code==='130'&&!row){
+   if(!row){
     const item=await window.ccFan51.find(key)
-    if(item?.code==='130')return location.replace('/match/?fixture='+key)
-    if(!item)return await archivedMLS(key)
+    if(item?.code===code)return location.replace('/match/?fixture='+key)
+    return await archivedMatch(key,code)
    }
    const [t,a,b,y,r,u]=row
    const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
@@ -163,14 +173,22 @@
     return
    }
   }
-  if(!Object.hasOwn(games,key)){
+  // The embedded fallback includes a few originally scheduled matches that
+  // have since finished. Never use those blank scores as next season's games.
+  const staticGame=games[key]&&!window.ccPulse?.games?.[key]
+  const oldSeason=staticGame&&Number(window.ccSeason34?.[games[key][4]]?.season?.slice(0,4))>2026
+  if(!Object.hasOwn(games,key)||oldSeason&&!games[key][3].length){
+   if(!/^\d+$/.test(key))throw Error()
    const archived=await window.ccDay?.lookup(key,true)
    if(archived?.state==='post')return watchExtra(key,archived)
-   throw Error()
+   const item=await window.ccFan51?.find(key)
+   if(item)return location.replace('/match/?fixture='+key)
+   return await archivedMatch(key)
   }
   const [t,a,b,score,c,r,path]=games[key],home={...clubs[a]},away={...clubs[b]},done=score.length>0
   for(const side of [home,away])side.name=window.ccKo44?.(side.name)||side.name
-  const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
+  const name=window.ccFan51?.names?.[window.ccFan51?.codes?.[c]]||home.league
+  const league=r==='PO'?'K리그 승강 플레이오프':name+(/^[0-9]+$/.test(r)?' · '+r+'라운드':r==='regular'?'':' · 승격 플레이오프')
   const records=await fetchData('/match/'+c+'.json?v=36').catch(()=>({})),detail=records[key]||{}
   if(done&&!detail.l&&/^\d+$/.test(key)){
    try{Object.assign(detail,await fetchData('/pulse/reports/'+key+'.json'))}catch{}
@@ -190,7 +208,7 @@
    return line(x+suffix,esc(name),y+suffix)+'<div class="g33"><i style="width:'+pct+'%"></i></div>'
   }).join('')
   if(stats)panels.push(['경기 기록',stats])
-  else if(c===away.code)panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>'+date(home.day||'2026-12-15')+' 정규리그 기준</small>'])
+  else if(!oldSeason&&c===away.code&&c===home.code&&!home.departed&&!away.departed&&(home.rank[1]||away.rank[1]))panels.push(['리그 비교',[[0,'순위'],[1,'경기'],[2,'승점'],[3,'득실차']].map(([i,n])=>line(home.rank[i],n,away.rank[i])).join('')+'<small>'+date(home.day||'2026-12-15')+' 정규리그 기준</small>'])
   if(detail.h?.length){
    const records=detail.h.map(([d,isHome,x,y])=>[d,isHome?x:y,isHome?y:x])
    if(done&&score.length===2&&!records.some(([d])=>d===t.slice(0,10)))records.unshift([t.slice(0,10),...score])

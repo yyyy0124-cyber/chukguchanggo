@@ -23,7 +23,7 @@
    const who=(r.kr||[]).filter(p=>players.includes(slug(p[4])))
    if(!who.length&&!interested(r.a,r.b,r.c)&&!(ev?.[0]===r.t&&interested(ev[1],ev[2],ev[3])))continue
    const url=ev?.[0]===r.t?ev[6]:'/match/?day='+key
-   const x={key,t:r.t,title:r.names.join(' vs '),url,people:[],appearances:[],league:r.league}
+   const x={key,t:r.t,title:r.names.map(name=>globalThis.ccKo44?.(name)||name).join(' vs '),url,people:[],appearances:[],league:r.league}
    if(r.state==='pre'&&t>now){
     next.push(x);seen.add(key)
     if(r.l?.length===2){x.label='선발 발표';record(key,r.t+'-xi',x)}

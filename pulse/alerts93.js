@@ -107,14 +107,22 @@
   o.players=ids
   o.playerSince=now
  }
- function playerAlerts(o,records,now,deliver=()=>true){
+ function playerAlerts(o,records,now,deliver=()=>true,calendar,tv){
   if(!o.players?.length||!validPlayers(o.players)||!Number.isFinite(o.playerSince)||!validate(o.prefs,true))return []
   if(now-o.playerSince>=30*86400000){selectPlayers(o,[],now);return []}
   const games=o.playerGames||={},changes=[]
   for(const [id,g] of Object.entries(games))if(now-clock(g.t)>86400000)delete games[id]
   for(const [id,r] of records){
    if(!/^\d{1,16}$/.test(id)||!validGame(r)||!Array.isArray(r.kr)||!['pre','in','post'].includes(r.state))continue
-   const kr=r.kr.filter(x=>o.players.includes(String(x[4]).replace(/^atlas\//,'')))
+   const kr=r.kr.filter(x=>{
+    const player=String(x[4]).replace(/^atlas\//,'')
+    if(!o.players.includes(player))return false
+    // A subscription survives transfers, but old club snapshots must not
+    // produce alerts while the player's next registration is unresolved.
+    if(x[3]==='대한민국')return true
+    const club=calendar?.players?.[player],side=x[0]===0?r.a:r.b
+    return club!==null&&tv?.eligible?.(calendar,player,r.t)!==false&&(!club||!/^\d+$/.test(side)||String(side)===String(club))
+   })
    const time=clock(r.t)
    if(!kr.length||now-time>=300*60000||time-now>86400000)continue
    if(games[id]?.t!==r.t)games[id]={t:r.t,names:r.names,counts:{}}
@@ -152,7 +160,6 @@
   if(o.prefs?.broadcast!==true||!validate(o.prefs,true)||!calendar?.events||calendar.saved||!guide)return []
   const until=o.playerSince+30*86400000
   const players=validPlayers(o.players)&&Number.isFinite(o.playerSince)&&o.playerSince<=now&&now<until?o.players:[]
-  const clubs=new Set(players.map(id=>calendar.players?.[id]).filter(Boolean))
   const chosen=new Set(),pair=s=>typeof s==='string'?s.normalize('NFKC').replace(/\s/g,'').toLowerCase():''
   for(const [id,g] of Object.entries(o.games||{})){
    if(!/^\d{1,16}$/.test(id)||!validGame(g))continue
@@ -170,7 +177,8 @@
    const row=calendar.events[id]
    if(!row||row[4]||!row[5]||!tv.stamp(row[0])||!Number.isFinite(clock(row[0])))continue
    const t=row[0],time=clock(t),teams=info.teams||row.slice(1,3)
-   if(now-time>=10800000||!chosen.has(id)&&!(time<until&&teams.some(team=>clubs.has(team)))){
+   const follows=players.some(k=>calendar.players?.[k]&&teams.includes(calendar.players[k])&&tv.eligible?.(calendar,k,t)!==false)
+   if(now-time>=10800000||!chosen.has(id)&&!(time<until&&follows)){
     for(const k of info.ids||[id])delete history[k]
     continue
    }

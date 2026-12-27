@@ -4,7 +4,8 @@ import re
 import json
 from urllib.request import urlopen
 from datetime import datetime
-from update_leagues import stamp, KST
+from update_leagues import stamp, KST, retired_fixture, retired_cup
+from contracts159 import evidence
 
 KOREA='7804'
 CHANNELS={'ger.1':'bundesliga','eng.1':'premierleague','esp.1':'laliga',
@@ -24,9 +25,14 @@ def official_video(content,code):
     except (ValueError,OSError,AttributeError):pass
 BLOCKED=('cancelled','postponed','abandoned','matchDateTbd','matchTimeTbd')
 
-def registration(pid,person,data,previous):
+def registration(pid,person,data,previous,now=None):
     team=data.get('primaryTeam') or {}
     tid=str(team.get('teamId',''))
+    # A partial response must never release a player. A complete profile can
+    # explicitly withdraw its primary club during the transfer window.
+    if (str(data.get('id'))==pid and data.get('primaryTeam','missing') is None
+            and 'careerHistory' in data and 'transfers' in data):
+        return dict(team=person[1],loan=None,changed=False,unattached=True)
     if str(data.get('id'))!=pid or not tid.isdigit() or int(tid)<=0:
         raise ValueError('Player identity or club unavailable')
     loan=team.get('onLoan')
@@ -35,9 +41,12 @@ def registration(pid,person,data,previous):
         print('::warning::소속팀 변경 확인 필요',person[0],person[1],'→',tid,'임대' if loan else '')
     elif previous and loan is not None and previous.get('loan') not in (None,loan):
         print('::warning::임대 상태 변경',person[0],'임대' if loan else '임대 종료')
-    return {'team':tid,'loan':loan,'changed':tid!=person[1]}
+    if loan is None and (previous or {}).get('team') == tid:
+        loan=previous.get('loan')
+    details=evidence(pid,data,previous,(now or datetime.now(KST)).date().isoformat())
+    return {'team':tid,'loan':loan,'changed':tid!=person[1],**details}
 
-def schedule(tid,team,now):
+def schedule(tid,team,now,statuses=None):
     if str(team['details']['id'])!=tid:raise ValueError('Team mismatch')
     rows=team['fixtures']['allFixtures']['fixtures']
     if not isinstance(rows,list) or not rows:raise ValueError('No team calendar')
@@ -47,10 +56,18 @@ def schedule(tid,team,now):
         ids=[str((e.get(s) or {}).get('id','')) for s in ('home','away')]
         if not k.isdigit() or tid not in ids or ids[0]==ids[1] or not all(re.fullmatch('[1-9][0-9]*',n) for n in ids):continue
         status=e.get('status') or {}
-        if any(status.get(i) for i in BLOCKED):
-            blocked.add(k)
-            continue
         league=e.get('tournament') or {}
+        if retired_fixture(league) or retired_cup(league.get('name')):continue
+        if any(status.get(i) for i in BLOCKED):
+            if status.get('utcTime'):
+                try:at=datetime.fromisoformat(stamp(status['utcTime'])).replace(tzinfo=KST)
+                except (ValueError,TypeError,AttributeError):continue
+                if not -72*3600<=(at-now).total_seconds()<=30*86400:continue
+            blocked.add(k)
+            if statuses is not None:
+                statuses[k]=('cancelled' if status.get('cancelled') else 'postponed' if status.get('postponed')
+                             else 'pending' if status.get('abandoned') or status.get('matchDateTbd') else 'tbd')
+            continue
         code=next((str(league[x]) for x in ('parentLeagueId','leagueId') if re.fullmatch('[1-9][0-9]*',str(league.get(x)))),None)
         url=e.get('pageUrl') or ''
         if not code or not re.fullmatch(r'/matches/[a-zA-Z0-9/-]+#'+k,url):continue
@@ -58,7 +75,7 @@ def schedule(tid,team,now):
             t=stamp(status['utcTime'])
             dt=datetime.fromisoformat(t).replace(tzinfo=KST)
         except (KeyError,ValueError,TypeError,AttributeError):continue
-        if not -72*3600<=(dt-now).total_seconds()<=21*86400:continue
+        if not -72*3600<=(dt-now).total_seconds()<=30*86400:continue
         names=[e[s].get('name') for s in ('home','away')]
         if not all(isinstance(n,str) and n.strip() for n in names+[league.get('name')]):continue
         row=[t,*ids,'x'+code,url,[],names,league['name']]
@@ -66,25 +83,31 @@ def schedule(tid,team,now):
         found[k]=row
     return found,blocked
 
-def scan(now,players,source):
+def scan(now,players,source,statuses=None):
     clubs={p[1] for p in players.values()}|{KOREA}
     def read(tid):
         team=source('/teams/'+tid+'/fixtures','team'+tid)['fallback']['team-'+tid]
-        return schedule(tid,team,now)
+        states={}
+        return (*schedule(tid,team,now,states),states)
     rows,blocked,failed={},set(),set()
     with cf.ThreadPoolExecutor(4) as pool:
         jobs={tid:pool.submit(read,tid) for tid in sorted(clubs)}
         for tid,job in jobs.items():
-            try:data,skip=job.result()
+            try:data,skip,states=job.result()
             except Exception as exc:
                 print('::warning::구단 일정 재확인 필요',tid,type(exc).__name__)
                 failed.add(tid)
                 continue
             blocked.update(skip)
+            if statuses is not None:
+                for k,v in states.items():
+                    statuses[k]=v if statuses.get(k,v)==v else 'pending'
             for key,g in data.items():
                 if key in rows and rows[key][:4]!=g[:4]:blocked.add(key)
                 rows[key]=g
-    for k in blocked:rows.pop(k,None)
+    for k in blocked:
+        if k in rows and statuses is not None:statuses[k]='pending'
+        rows.pop(k,None)
     return rows,blocked,failed
 
 def reconcile(games,extra,team_rows,blocked,ids):

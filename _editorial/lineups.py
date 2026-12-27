@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 from update_leagues import CODES, KST, MAP, page, stamp
+from season161 import state as season_state
 
 TARGET = Path('pulse/lineups.json')
 TEAM_IDS = {v: k for k, v in MAP.items()}
@@ -11,12 +12,30 @@ SOURCES = {'enetpulse','optaSdapi','optaSdapiLegacyIntegration','opta','statsper
 CUPS = {'42','73','130','223'}
 
 
+def league_team_id(slug):
+    # Newly promoted sides may not have a static club page yet. Keep the
+    # original provider ID, never infer it by matching translated names.
+    if slug in TEAM_IDS:return TEAM_IDS[slug]
+    match=re.fullmatch(r'club-([1-9]\d*)',str(slug))
+    return match[1] if match and match[1] not in MAP else ''
+
+
+def season_clubs(clubs,state):
+    """Overlay membership without changing archived rosters or club links."""
+    names={'eng.1':'프리미어리그','esp.1':'라리가','ger.1':'분데스리가','ita.1':'세리에 A',
+           'fra.1':'리그 1','kor.1':'K리그1','kor.2':'K리그2'}
+    current=dict(clubs)
+    for code,league in state.items():
+        for slug,(tid,name) in league.get('members',{}).items():
+            if not name or slug not in league['table'] or str(tid)!=league_team_id(slug):
+                raise ValueError('Season membership mismatch')
+            club=clubs.get(slug) or {'name':name}
+            current[slug]=dict(club,code=code,league=names[code])
+    return current
+
+
 def fixtures():
-    prefix = 'window.ccSeason34='
-    raw = Path('pulse/state.js').read_text().strip()
-    if not raw.startswith(prefix):
-        raise ValueError('Unexpected state')
-    state = json.loads(raw[len(prefix):].rstrip(';'))
+    state = season_state()
     cups = json.loads(Path('pulse/cups.json').read_text())
     if set(state) != set(CODES) or set(cups) != CUPS:
         raise ValueError('Incomplete schedule')
@@ -78,7 +97,7 @@ def extract(key, fixture, data):
     seen = set()
     for side,club in [('homeTeam',a),('awayTeam',b)]:
         team = line.get(side) or {}
-        expected = str(club if code in CUPS or code.startswith('x') else TEAM_IDS.get(club,''))
+        expected = str(club if code in CUPS or code.startswith('x') else league_team_id(club))
         if not expected or str(meta[side]['id']) != expected:
             return None
         # The provider can publish only one team's sheet initially. Never

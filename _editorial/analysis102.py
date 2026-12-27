@@ -75,12 +75,14 @@ def players(squads, current, feed):
 
 
 def collect(squads, current, feed):
+    from lineups import season_clubs
     path = OUT/'clubs.json'
     prior = read(path) if path.exists() else {}
     clubs = json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text(encoding='utf8').split('window.ccClubs30=', 1)[1])[0]
     ids = {slug: tid for tid, (slug, _) in squads.items()}
     calendar = read(DATA/'season47/calendar.json')
     leagues = json.JSONDecoder().raw_decode(Path('pulse/state.js').read_text(encoding='utf8').split('window.ccSeason34=', 1)[1])[0]
+    clubs = season_clubs(clubs, leagues)
     games = read('match/games.json')
     details = {}
     for f in sorted(Path('match').glob('*.*.json')):

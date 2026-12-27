@@ -1,7 +1,9 @@
 """Build stable, score-free subscription calendars from the verified KST schedules."""
 import datetime as dt
 import json, re, hashlib
+from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 from update_leagues import MAP, KST, compact, retired_cup
 
 ROOT=Path('teams/data41')
@@ -46,38 +48,123 @@ def calendar(name, events):
 def active_events(rows):
     return {mid:row for mid,row in rows.items() if not retired_cup(row[3])}
 
-def reconcile(rows,old,now):
+def player_teams(players,ids):
+    """An explicit null suppresses player reminders without dropping club feeds."""
+    teams={}
+    for p in players:
+        pid=p['id']
+        reg=p.get('registration') or {}
+        current=reg.get('clubId') or ids.get(pid) or p.get('team')
+        active=reg.get('status','active')=='active'
+        teams[pid]=str(current) if active and str(current).isdigit() else None
+    return teams
+
+def registration_dates(players,teams):
+    bounds={}
+    for field in ('since','until'):
+        values={}
+        for p in players:
+            day=(p.get('registration') or {}).get(field)
+            if teams[p['id']] and day:values[p['id']]=dt.date.fromisoformat(day).isoformat()
+        bounds['player'+field.title()]=values
+    return bounds
+
+def registered(pid,day,bounds):
+    return bounds.get('playerSince',{}).get(pid,'')<=day<=bounds.get('playerUntil',{}).get(pid,'9999-12-31')
+
+def competition_name(code):
+    if code.startswith('코파 델 레이'):return LABELS['138']
+    return LABELS.get(code,code)
+
+def coalesce(rows,before,names):
+    """Only merge an exact pairing, competition and kickoff with compatible club IDs."""
+    candidates={**before,**rows}
+    groups=defaultdict(list)
+    for mid,row in candidates.items():
+        when,a,b,code,state,title,url=row[:7]
+        if len(when)!=16 or state not in ('','pending') or not a:continue
+        if not mid.isdigit() and not (mid.startswith('p') and url.startswith('/match/?player=') and a.isdigit()):continue
+        pair=tuple(title.split(' vs '))
+        if len(pair)!=2 or not all(pair) or pair[0]==pair[1]:continue
+        comp=competition_name(code)
+        if comp=='MLS':pair=tuple(re.sub(r' FC$','',x) for x in pair)
+        groups[when,comp,pair].append(mid)
+    aliases={}
+    for (_,_,pair),keys in groups.items():
+        if len(keys)<2 or sum(k.isdigit() for k in keys)>1:continue
+        teams={tid for k in keys for tid in candidates[k][1:3] if tid}
+        if len(teams)>2:continue
+        ordered={tuple(candidates[k][1:3]) for k in keys if candidates[k][2]}
+        if len(ordered)>1:continue
+        if len(teams)==2 and not ordered:
+            # Two player-only links on opposing teams. A name alone is not a
+            # reliable identifier, so both club IDs must match their sides.
+            ids={names.get(tid):tid for tid in teams}
+            if set(ids)!=set(pair):continue
+            ordered.add((ids[pair[0]],ids[pair[1]]))
+        # Prefer the provider ID, then a published calendar UID. When two
+        # were already published, the one still confirmed takes precedence.
+        def rank(k):
+            return (not k.isdigit(),k not in before,bool(candidates[k][4]),k not in rows,
+                    int(candidates[k][1]),k)
+        target=min(keys,key=rank)
+        incoming=[k for k in keys if k in rows]
+        source=min(incoming,key=rank) if incoming else target
+        if incoming:
+            row=candidates[source][:7]
+            if ordered:row[1:3]=next(iter(ordered))
+            rows[target]=row
+        for k in keys:
+            if k!=target:
+                rows.pop(k,None)
+                before.pop(k,None)
+                aliases[k]=target
+    return aliases
+
+def mark_uncertain(rows,meta,now):
+    """A club can withdraw a kickoff before the season snapshot catches up."""
+    today=now.date().isoformat()
+    end=(now.date()+dt.timedelta(days=30)).isoformat()
+    statuses=meta.get('statuses159',{})
+    for mid in statuses:
+        row=rows.get(mid)
+        if not row or not today<=row[0][:10]<=end or row[4] in ('cancelled','postponed'):continue
+        raw=statuses.get(mid)
+        if raw in ('cancelled','abandoned','postponed'):
+            state='postponed' if raw=='postponed' else 'cancelled'
+        elif row[4]=='tbd' or raw in ('tbd','matchTimeTbd'):
+            state='tbd'
+        else:
+            state='pending'
+        # A blocked time must not leak into notifications or DTSTART.
+        when=row[0][:10] if state in ('tbd','pending') else row[0]
+        rows[mid]=[when,*row[1:4],state,*row[5:7]]
+
+def reconcile(rows,old,now,*,names=None,players=None,aliases=None,bounds=None,meta=None):
     """ID, not date, identifies a fixture. A missing row cannot prove cancellation."""
     events={}; history=old.get('history',[])[:]
     # A retired competition is not a temporary gap in the source schedule.
     rows=active_events(rows)
     before=active_events(old.get('events',{}))
-    # Before the MLS schedule arrives, a player feed can carry a temporary ID.
-    # Only replace it on an exact kickoff, ordered pairing and matching club.
-    def mls_pair(title):
-        return tuple(re.sub(r' FC$','',v.strip()) for v in title.split(' vs '))
-    confirmed_mls={(r[0],tid,mls_pair(r[5])) for key,r in rows.items()
-                   if key.isdigit() and r[3]=='130' and not r[4] and r[2] for tid in r[1:3]}
-    # A player-only placeholder can acquire a provider ID on the next refresh.
-    # Require an exact kickoff, club, competition and ordered home/away title.
-    def player_key(row):
-        if not row[2] and len(row[0])==16 and row[6].startswith('/match/?player='):
-            return row[0],row[1],row[3],row[5]
-    known={player_key(row):mid for mid,row in {**before,**rows}.items()
-           if mid.isdigit() and player_key(row) and row[4] in ('','pending')}
-    for mid,row in list(rows.items()):
-        if mid.startswith('p') and row[4]=='' and player_key(row) in known:
-            rows.setdefault(known[player_key(row)],rows.pop(mid))
+    # A club may have changed its source URL before moving kickoff. A
+    # previously verified alias still belongs to the same subscription UID.
+    for alias,target in old.get('aliases',{}).items():
+        if alias not in rows or target not in before or target in rows:continue
+        item,prev=rows[alias],before[target]
+        if (item[1] in prev[1:3] and item[3]==prev[3] and item[5]==prev[5]
+                and item[6].startswith('/match/?player=') and prev[6].startswith('/match/?player=')):
+            rows[target]=rows.pop(alias)
+            if prev[2] and not item[2]:rows[target]=[item[0],*prev[1:3],*item[3:]]
+    merged=coalesce(rows,before,names or {})
     for mid,prev in before.items():
-        if (mid.startswith('p') and prev[3]=='MLS' and prev[4] in ('','pending') and player_key(prev)
-                and (prev[0],prev[1],mls_pair(prev[5])) in confirmed_mls):
-            continue
-        if mid.startswith('p') and prev[4] in ('','pending') and player_key(prev) in known:
-            continue
         if mid not in rows and prev[0][:10]>=(now.date()-dt.timedelta(days=30)).isoformat():
+            link=re.match(r'/match/\?player=([^&]+)',prev[6])
+            if link and players is not None and prev[0]>now.isoformat()[:16]:
+                if players.get(link[1]) not in prev[1:3] or not registered(link[1],prev[0][:10],bounds or {}):continue
             rows[mid]=prev[:7]
             if not prev[4] and prev[0]>now.isoformat()[:16]:
                 rows[mid][4]='pending'
+    mark_uncertain(rows,meta or {},now)
     for mid,row in rows.items():
         prev=before.get(mid)
         if prev and prev[:7]==row:
@@ -88,6 +175,10 @@ def reconcile(rows,old,now):
         elif not prev and row[4] in ('cancelled','postponed'):
             history.append([mid,row[0],'',row[0],row[4],now.isoformat(timespec='minutes')])
         events[mid]=row+[(prev[7]+1 if prev else 0),utc(now)]
+    if aliases is not None:
+        for key,mid in {**old.get('aliases',{}),**merged}.items():
+            target=merged.get(mid,mid)
+            if key not in events and target in events:aliases[key]=target
     return events,[v for v in history if v[0] in events][-2000:]
 
 def home_schedule(doc,now):
@@ -98,15 +189,19 @@ def home_schedule(doc,now):
     active=active_events(doc['events'])
     events={key:row[:7] for key,row in active.items() if start<=row[0][:10]<=end}
     upcoming={}
-    teams=set(doc['players'].values())-{None,''}
+    owners=defaultdict(list)
+    for pid,tid in doc['players'].items():
+        if tid:owners[tid].append(pid)
     for key,row in active.items():
         if row[4] or row[0][:10]<=end or not row[5] or not row[6]:continue
         for team in row[1:3]:
-            if team in teams and (team not in upcoming or row[0]<upcoming[team][0]):
+            if any(registered(p,row[0][:10],doc) for p in owners.get(team,())) and (team not in upcoming or row[0]<upcoming[team][0]):
                 upcoming[team]=(row[0],key)
     for _,key in upcoming.values():events[key]=doc['events'][key][:7]
     leagues={code:name for code,name in doc['leagues'].items() if not retired_cup(code)}
-    return dict(day=now.date().isoformat(),players=doc['players'],leagues=leagues,events=events)
+    aliases={k:v for k,v in doc.get('aliases',{}).items() if v in events}
+    return dict(day=now.date().isoformat(),players=doc['players'],leagues=leagues,events=events,aliases=aliases,
+                playerUntil=doc.get('playerUntil',{}),playerSince=doc.get('playerSince',{}))
 
 def run(dest=OUT):
     now=dt.datetime.now(KST)
@@ -131,19 +226,22 @@ def run(dest=OUT):
             if pair[1]:slugs[tid]=pair[1]
     roster=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
     players=load('players/overseas.json')['players']+load('players/coverage.json')['players']
-    tidByPlayer={pid:str(v[2]) for pid,v in load('_editorial/korean_ids.json').items()}
+    ids={pid:str(v[2]) for pid,v in load('_editorial/korean_ids.json').items()}
+    tidByPlayer=player_teams(players,ids)
+    bounds=registration_dates(players,tidByPlayer)
     for p in players:
-        tid=tidByPlayer.get(p['id']) or str(p.get('team',''))
-        if not tid.isdigit():continue
-        tidByPlayer[p['id']]=tid
+        tid=tidByPlayer[p['id']]
+        if not tid:continue
         names.setdefault(tid,p['club']);supported.add(tid)
-        slug=next((k for k,v in roster.items() if p['id'] in v.get('players',[]) or p['club']==v['name']),None)
+        slug=next((k for k,v in roster.items() if p['club']==v['name']),None)
+        if not slug and tid==ids.get(p['id']) and not p.get('registration'):
+            slug=next((k for k,v in roster.items() if p['id'] in v.get('players',[])),None)
         if slug:slugs.setdefault(tid,slug)
     for tid,slug in slugs.items():
         if tid in names and slug in roster:
             names[tid]=roster[slug]['name'].replace('아스날','아스널')
             supported.add(tid)
-    rows={}; index={}
+    rows={}; index=set()
     for code,comp in {**base,**domestic}.items():
         flags=comp.get('interruptions',{})
         for g in comp['games']:
@@ -155,7 +253,7 @@ def run(dest=OUT):
             if state:when=when[:10]
             rows[mid]=[when,a,b,code,state,names[a]+' vs '+names[b],link]
             for team in (a,b):
-                index[team,when[:10]]=mid
+                index.add((team,when,competition_name(code)))
                 if when[:10]>=now.date().isoformat():supported.add(team)
         for mid,(state,when,a,b) in flags.items():
             if state not in FLAGS or not mid.isdigit():continue
@@ -172,18 +270,26 @@ def run(dest=OUT):
             if retired_cup(comp) or any(retired_cup(f.get(k)) for k in ('leagueId','parentLeagueId','competitionId')):continue
             when=dt.datetime.fromisoformat(f['kickoff']).astimezone(KST).isoformat()[:16]
             date=when[:10]
-            if (tid,date) in index:continue
-            m=re.search(r'(?:#|/match/)(\d+)$',f.get('source',''))
+            if not registered(p['id'],date,bounds):continue
+            if (tid,when,competition_name(comp)) in index or (tid,date,competition_name(comp)) in index:continue
+            source=f.get('source','')
+            m=urlsplit(source).hostname in ('fotmob.com','www.fotmob.com') and re.search(r'(?:#|/match/)(\d+)$',source)
             mid=str(f.get('key') or (m and m[1]) or '')
             if not mid.isdigit():
                 stable=tid+'|'+comp+'|'+f['opponent']+'|'+str(f.get('venue'))+'|'+str(f.get('source',''))
                 mid='p'+hashlib.sha256(stable.encode()).hexdigest()[:18]
+                if mid in rows and rows[mid][0]!=when:
+                    mid='p'+hashlib.sha256((stable+'|'+when).encode()).hexdigest()[:18]
             if mid in rows:continue
             names2=[names[tid],ko.get(f['opponent'],f['opponent'])]
             if f.get('venue')=='원정':names2.reverse()
-            rows[mid]=[when,tid,'',comp,'',' vs '.join(names2),'/match/?player='+p['id']+'&date='+date]
-            index[tid,date]=mid
-    events,history=reconcile(rows,old,now)
+            a,b=str(f.get('homeId','')),str(f.get('awayId',''))
+            if not (a.isdigit() and b.isdigit() and a!=b):a,b=tid,''
+            elif tid not in (a,b):continue
+            rows[mid]=[when,a,b,comp,'',' vs '.join(names2),'/match/?player='+p['id']+'&date='+date]
+    aliases={}
+    meta=load('pulse/lineups.json').get('_meta',{})
+    events,history=reconcile(rows,old,now,names=names,players=tidByPlayer,aliases=aliases,bounds=bounds,meta=meta)
     teams={tid:[names[tid],slugs.get(tid,'')] for tid in sorted(supported) if tid in names and tid not in placeholders}
     # Keep previously published URLs alive. Orphaned teams get an empty feed
     # so existing subscribers clear removed fixtures without seeing a 404.
@@ -194,7 +300,7 @@ def run(dest=OUT):
         for tid in row[1:3]:
             if tid in feeds:feeds[tid].append((mid,row))
     visible={tid:v for tid,v in published.items() if tid not in removed or tid in teams or feeds[tid]}
-    doc=dict(teams=visible,players=tidByPlayer,events=events,history=history,leagues=LABELS)
+    doc=dict(teams=visible,players=tidByPlayer,events=events,history=history,leagues=LABELS,aliases=aliases,**bounds)
     dest.mkdir(parents=True,exist_ok=True)
     for tid,items in feeds.items():
         if not tid.isdigit():raise ValueError('Bad team ID')

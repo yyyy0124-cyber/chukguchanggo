@@ -26,7 +26,7 @@ TEAM_NAMES = {
     'Kasımpaşa':'카슴파샤','Kilmarnock':'킬마녹','Lausanne':'로잔',
     'Lugano':'루가노','Mačva Šabac':'마치바 샤바츠','Motherwell':'마더웰',
     'Pafos FC':'파포스','Paredes':'파레드스','Rapid Wien':'라피트 빈',
-    'Sporting CP':'스포르팅','Sporting Charleroi':'샤를루아','Sønderjyske':'쇠네르위스케',
+    'Sporting CP':'스포르팅','Sønderjyske':'쇠네르위스케',
     'Trabzonspor':'트라브존스포르','Vitória de Guimarães':'비토리아 기마랑이스','Vojvodina':'보이보디나'
 }
 LEAGUES = {'DBU Pokalen':'덴마크컵','프리메이라리가':'포르투갈 프리메이라리가','Open Cup':'미국 오픈컵','League Cup':'리그컵','Cup':'컵대회','Championship':'EFL 챔피언십'}

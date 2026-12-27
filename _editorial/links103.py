@@ -44,11 +44,15 @@ def build():
     saved=read(history) if history.exists() else {}
     season=read('teams/data41/season47/calendar.json')
     tables=js('pulse/state.js','window.ccSeason34=')
+    from lineups import season_clubs
+    clubs=season_clubs(clubs,tables)
     for league,code in zip('eng.1 esp.1 ger.1 ita.1 fra.1 kor.1 kor.2'.split(),'47 87 54 55 53 9080 9116'.split()):
         d=season.get(code)
         state=tables.get(league)
         if not d or not state or not d['games'] or not all(g[3] for g in d['games']):
             continue
+        if state.get('season',d['season'])!=d['season']:continue
+        if state.get('members') and {str(v[0]) for v in state['members'].values()}!=set(d['teams']):continue
         rows=sorted(state['table'].items(),key=lambda item:item[1][0])
         if len(rows)!=len(d['teams']) or sum(row[1] for _,row in rows)!=len(d['games'])*2:
             continue

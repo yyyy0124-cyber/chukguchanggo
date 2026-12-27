@@ -138,9 +138,9 @@
    ft.replaceChildren(el('span',d.day+' · 한국시간'),link('https://www.fotmob.com/leagues/'+id+'/overview','풋몹 전체 일정 ↗'))
    const header=el('div',null,'m-head'),options=el('div',null,'m-options')
    if(d.groups.length>1)d.groups.forEach(([label],i)=>options.append(key(label==='Eastern'?'동부':'서부',i===groupIndex,()=>{groupIndex=i;drawCup()})))
-   header.append(el('h3',d.season.replace('2026/2027','2026/27')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
+   header.append(el('h3',d.season.replace(/^(\d{4})\/\d\d(\d\d)$/,'$1/$2')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
    const table=el('div',null,'cuptable36'),group=d.groups[groupIndex][1]
-    const unranked=id==='130'&&group.every(row=>row[1]===0)
+    const unranked=group.every(row=>row[1]===0)
    const head=el('div');['순위','구단','경기','득실','승점'].forEach(v=>head.append(el('small',v)));table.append(head)
    group.forEach(([k,apps,points,gd,w,draw,l],i)=>{
     const row=el('a'),slug=d.teams[k][1]
@@ -253,8 +253,11 @@
     }).sort((a,b)=>a[0]-b[0])
     if(rows.some(([rank,t,g,gd,p],i)=>rank!==i+1||!t||![g,gd,p].every(Number.isInteger)||g<0||g>50||p>g*3))return
     if(new Set(rows.map(r=>r[1])).size!==rows.length)return
-    const date=now()
-    const sameSeason=l.id==='kor.1'?date<'2027-01-01':date<'2027-07-01'
+    const season=window.ccSeason34?.[l.id]?.season
+    // A different season's table can contain all the same clubs. Keep the
+    // published standings until the live service identifies this season.
+    if(season&&String(d.season?.year)!==season.slice(0,4))return
+    const sameSeason=season||now()<(l.id.startsWith('kor.')?'2027-01-01':'2027-07-01')
     if(sameSeason && rows.slice(0,5).reduce((s,r)=>s+r[2],0)<l.table.reduce((s,r)=>s+r[1],0)-2)return
     if(sameSeason&&archive&&rows.some(r=>{const old=archive.find(x=>x[5]===r[6]);return !old||old[1]>r[2]}))return
     return rows.map(r=>r.slice(1))

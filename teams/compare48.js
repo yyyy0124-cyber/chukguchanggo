@@ -9,7 +9,7 @@
  const head=make('summary','간단 비교'),controls=make('div','','select48'),panel=make('div')
  const prompt=make('p','두 구단의 시즌 기록과 최근 맞대결을 확인하세요.')
  const q=new URLSearchParams(location.search)
- const keys=Object.keys(clubs).sort((a,b)=>title(a).localeCompare(title(b),'ko'))
+ const keys=Object.keys(clubs).filter(k=>!/^club-\d+$/.test(k)).sort((a,b)=>title(a).localeCompare(title(b),'ko'))
  const fav=window.ccFollowing?.chosen()||[]
  const first=keys.includes(q.get('left'))?q.get('left'):fav[0]||'arsenal'
  const other=[q.get('right'),...fav,'man-city','arsenal'].find(k=>keys.includes(k)&&k!==first)
@@ -18,7 +18,7 @@
   select.setAttribute('aria-label',i?'두 번째 구단':'첫 번째 구단')
   const groups=new Map()
   for(const k of keys){
-   const league=clubs[k].league||'기타'
+   const league=clubs[k].departed?'기타':clubs[k].league||'기타'
    if(!groups.has(league)){
     const group=make('optgroup');group.label=league;groups.set(league,group);select.append(group)
    }
@@ -72,13 +72,16 @@
   }
   if(season.some(Boolean)){
    label('정규리그')
-   for(const [key,name] of [[0,'순위'],[1,'경기'],[2,'승점'],[8,'득점'],[9,'실점'],[3,'득실차']])row(name,season.map(x=>x?.[key]))
+   for(const [key,name] of [[0,'순위'],[1,'경기'],[2,'승점'],[8,'득점'],[9,'실점'],[3,'득실차']])row(name,season.map(x=>key===0&&!x?.[1]?null:x?.[key]))
   }
   const wait=make('p','경기 기록을 확인하고 있어요.');body.append(wait)
-  const [calendar,...files]=await Promise.all([load(url+'season47/calendar.json'),...ids.map(k=>load(url+group(k)+'.json'))])
+  const [calendar,...files]=await Promise.all([load(url+'season47/calendar.json'),...ids.map(k=>load(url+(clubs[k].rosterCode||group(k))+'.json'))])
   if(pass!==rev)return
   wait.remove()
-  const teams=files.map((data,i)=>data?.[ids[i]])
+  const teams=files.map((data,i)=>{
+   const t=data?.[ids[i]]
+   return t&&(clubs[ids[i]].departed||season[i]?.[1]===0)?{...t,stats:null}:t
+  })
   if(teams.some(x=>x?.stats)){
    label('공격과 수비')
    for(const [j,name] of [[0,'경기당 득점'],[1,'경기당 실점'],[2,'평균 점유율'],[6,'경기당 유효슈팅'],[3,'무실점 경기']]){

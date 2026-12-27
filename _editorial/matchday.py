@@ -6,8 +6,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import json, math, os, re, subprocess, sys, time
 from lineups import CUPS, TEAM_IDS, TARGET, fixtures as season_fixtures, extract, moment, reviewed_j1
+from lineups import league_team_id, season_clubs, season_state
 from update_leagues import CODES, KST, compact, page as source_page, retired_cup, retired_fixture, stamp
 import tracking97
+import contracts159
 import coverage101
 from korean126 import localize
 
@@ -198,7 +200,7 @@ def discover(pid, person, now, data=None):
     def add(k,t,a,b,code,path,names,league):
         if (not k.isdigit() or not code.isdigit() or person[1] not in [a,b] or
             not re.fullmatch(r'/matches/[\w/-]+#'+k,path or '',re.ASCII)):return
-        if -96 < (moment(t)-now).total_seconds()/3600 <= 21*24:
+        if -96 < (moment(t)-now).total_seconds()/3600 <= 30*24:
             extra[k]=[t,a,b,'x'+code,path,[],names,league]
     n=data.get('nextMatch') or {}
     s=n.get('status') or {}
@@ -219,7 +221,12 @@ def discover(pid, person, now, data=None):
 
 def discover_profile(pid,person,now,previous=None):
     data=page('/players/'+pid,'p'+pid)['data']
-    registration=tracking97.registration(pid,person,data,previous)
+    registration=tracking97.registration(pid,person,data,previous,now)
+    prior=previous if previous and previous.get('team')==person[1] else None
+    state=contracts159.resolve(pid,person[1],registration,now.date().isoformat(),prior)
+    registration['status']=state['status']
+    if state.get('until'):registration['until']=state['until']
+    if state['status']!='active':return {},{},None,registration
     if registration['team']!=person[1]:return {},{},None,registration
     extra,form=discover(pid,person,now,data)
     return extra,form,league_snapshot(data,now),registration
@@ -346,7 +353,7 @@ def visuals(c,ids,t):
     return dict(shots=shots,form=stats if len(stats)==2 else [],h2h=[meetings[d] for d in sorted(meetings,reverse=True)[:5]])
 
 def clubids(g):
-    return list(g[1:3]) if g[3] in CUPS or g[3].startswith('x') else [str(TEAM_IDS.get(k,'')) for k in g[1:3]]
+    return list(g[1:3]) if g[3] in CUPS or g[3].startswith('x') else [league_team_id(k) for k in g[1:3]]
 
 def number(v,hi=999):
     return v if type(v) in (int,float) and math.isfinite(v) and 0<=v<=hi else None
@@ -1162,7 +1169,7 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     form={k:v for k,v in meta.get('form',{}).items() if k in players}
     registrations={k:v for k,v in meta.get('registrations',{}).items() if k in players}
     upcoming=meta.get('clubGames',{})
-    blocked=set()
+    blocked=set(meta.get('statuses159',{}))
     for k,r in list(old.items()):
         if not k.isdigit():continue
         if r['c'].startswith('x') and k not in games and not clubs.intersection([r['a'],r['b']]):del old[k];continue
@@ -1182,22 +1189,38 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
             for pid,task in tasks.items():
                 try:
                     more,rows,league,registrations[pid]=task.result()
-                    if registrations[pid]['team']!=players[pid][1]:
-                        errors.append(pid)
+                    reg=registrations[pid]
+                    if reg['status']!='active' or reg['team']!=players[pid][1]:
+                        if reg['status']=='pending':errors.append(pid)
                         continue
                     add.update(more)
                     form[pid]=dict(rows=rows,at=at,name=players[pid][0],slug=players[pid][3],club=players[pid][2])
                     if league:form[pid]['league']=league
                 except Exception as exc:
                     print('::warning::Player',pid,str(exc)[:90]);errors.append(pid)
-        team_rows,blocked,failed=tracking97.scan(now,players,page)
+        scan_players={pid:[p[0],registrations.get(pid,{}).get('team',p[1]),*p[2:]] for pid,p in players.items()
+                      if registrations.get(pid,{}).get('status','active')=='active'}
+        states={}
+        team_rows,blocked,failed=tracking97.scan(now,scan_players,page,states)
+        # A moved league or cup match can arrive before the season feed.
+        # Suppress the disputed kickoff until both sources agree on the ID.
+        for key,g in team_rows.items():
+            if (key in games and g[0]>at[:16] and not games[key][5]
+                    and (games[key][0]!=g[0] or clubids(games[key])!=g[1:3])):
+                blocked.add(key)
+                states[key]='pending'
+        if failed:
+            for key,state in meta.get('statuses159',{}).items():
+                if key not in team_rows:states.setdefault(key,state)
+        blocked.update(states)
+        meta['statuses159']={key:states.get(key,'pending') for key in sorted(blocked)}
         team_rows=active_games(team_rows)
         extra={k:v for k,v in extra.items() if moment(v[0])>now-timedelta(days=5) and (v[0]<=at[:16] or failed.intersection(v[1:3]) or errors)}
         extra.update({k:v for k,v in add.items() if k not in games})
         extra=tracking97.reconcile(games,extra,team_rows,blocked,clubids)
         # A failed team request cannot withdraw the last verified future fixture.
         pending={k:g for k,g in upcoming.items() if failed.intersection(g[1:3]) and k not in blocked}
-        upcoming={k:g for k,g in {**pending,**team_rows}.items() if k in games and g[0]>at[:16]
+        upcoming={k:g for k,g in {**pending,**team_rows}.items() if k not in blocked and k in games and g[0]>at[:16]
                   and games[k][0]==g[0] and clubids(games[k])==g[1:3]}
         discovered=at if not errors and not failed else (now-timedelta(hours=5)).isoformat(timespec='minutes')
     if only is None:extra.update(schedule_gaps(now,{**extra,**games},players,blocked=blocked))
@@ -1206,9 +1229,14 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     for k,v in extra.items():games.setdefault(k,v)
     cups=read('pulse/cups.json')
     teams=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
+    teams=season_clubs(teams,season_state())
     known={p[1]:p[2] for p in players.values()}
     known[tracking97.KOREA]='대한민국'
-    active_players={pid:p for pid,p in players.items() if registrations.get(pid,{}).get('team',p[1])==p[1]}
+    active_players={pid:p for pid,p in players.items()
+                    if contracts159.eligible(registrations.get(pid,{}),p[1],now.date().isoformat())}
+    for key,row in old.items():
+        if key.isdigit() and row.get('state')=='pre':
+            row['kr']=[r for r in row.get('kr',[]) if r[1] in active_players]
     kor=read('players/overseas.json')['players']
     words={(p['club'],f.get('kickoff','')[:16]):(f.get('opponent'),f.get('competition')) for p in kor for f in p.get('fixtures',[]) if not retired_fixture(f)}
     def label(g,r):
@@ -1329,6 +1357,7 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
             archive_final(k,row if row and len(row['kr'])>=len(original_row['kr']) else original_row)
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
     if registrations:result['_meta']['registrations']=registrations
+    if meta.get('statuses159'):result['_meta']['statuses159']=meta['statuses159']
     if upcoming:result['_meta']['clubGames']=upcoming
     if only is not None and supplement:
         result['_meta']['extra']={**old['_meta'].get('extra',{}),**supplement}

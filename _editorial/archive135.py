@@ -251,7 +251,7 @@ def from_feed(mid,r,person,clubs):
     t=r['t']
     role=LABEL.get(role,role)
     annual=person['annual'] if team==person['team'] else team in CALENDAR
-    return cleaned(dict(id=mid,date=t[:10],kickoff=t+':00+09:00',season=period(t,annual),
+    return cleaned(dict(id=mid,date=t[:10],kickoff=t+':00+09:00',season=period(t,annual,team),
                         club=clubs[team],team=team,opponentId=teams[1-side],opponent=r['names'][1-side],
                         competition=r['league'],home=side==0,score='–'.join(map(str,score)),status=role,
                         stats=numbers({'status':role},stats[0] if stats else []),
@@ -271,7 +271,7 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
     if prior and (ledger['day']<prior['ledgerDay'] or player['checked']<prior['checked']):
         raise ValueError('Refusing stale season or profile '+slug)
     annual=ledger['annual'] if team==ledger['team'] else team in CALENDAR
-    season=ledger['season'] if team==ledger['team'] else period(player['checked'],annual)
+    season=ledger['season'] if team==ledger['team'] else period(player['checked'],annual,team)
     person={k:player[k] for k in ('id','name','club','league','checked')}
     person.update(pid=pid,team=team,annual=annual,season=season,ledgerDay=ledger['day'])
     clubs={**ledger['clubs'],team:player['club']}
@@ -297,7 +297,7 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
         for r in form['games']:
             mid=game_id(r)
             if mid and mid not in rows and mid not in saved:
-                insert(rows,cleaned(dict(r,id=mid,team=team,club=player['club'],season=period(r['date'],annual))))
+                insert(rows,cleaned(dict(r,id=mid,team=team,club=player['club'],season=period(r['date'],annual,team))))
     # Monthly rollups include source links that have left the current report.
     # Their historical appearance counts must not override corrected results.
     for r in roundup:
@@ -320,7 +320,7 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
                 else:
                     base[field]=r[field]
         elif r['club']==player['club'] and mid not in saved:
-            insert(rows,cleaned(dict(r,id=mid,team=team,season=period(r['date'],annual))))
+            insert(rows,cleaned(dict(r,id=mid,team=team,season=period(r['date'],annual,team))))
     reviewed=set()
     for r in player['games']:
         # A recent-games card may outlive a transfer. Match IDs survive it.
@@ -328,7 +328,7 @@ def enrich(player,ledger,prior,feed,roundup,registered=None,form=None):
         if base and base['team']!=team:
             item=cleaned(dict(r,club=base['club'],team=base['team'],season=base['season']))
         else:
-            item=cleaned(dict(r,club=player['club'],team=team,season=period(r['date'],annual)))
+            item=cleaned(dict(r,club=player['club'],team=team,season=period(r['date'],annual,team)))
         if not item:
             continue
         insert(rows,item)

@@ -3,8 +3,41 @@ from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 import re
 from pathlib import Path
+from korean126 import localize
 from records132 import duel_section
 from records99 import read, write, compact, h, page, card, final, TODAY, CLUBS, seasons
+from reports127 import numbers
+
+# Keep sparse player details keyed by the archive's canonical IDs. Positional
+# fields only belong to this array; the existing appearance tuples stay stable.
+STAT_FIELDS = ('tackles','interceptions','completed','passes','passPct','touches','clearances',
+               'recoveries','defensiveActions','shots','onTarget','chances','boxTouches','xg')
+
+def season_label(year):
+    return re.sub(r'^(\d{4})/\d{2}(\d{2})$',r'\1/\2',year or '')
+
+def regular_totals(player,report):
+    # Unlike the career rows these counts exclude cup games. Never multiply
+    # rounded per-game averages or infer season totals from a partial ledger.
+    regular=report.get('regular')
+    if not player or not regular or not report.get('league') or not report.get('season'):return
+    if (player['id']!=report['id'] or player['checked']!=report['checked']
+        or season_label(player['season'])!=report['season']
+        or player['checked']<(player.get('registration') or {}).get('since','')):return
+    if player.get('kr'):
+        # The supplemental MLS provider counts playoff appearances.
+        if report['league']=='MLS':return
+        apps,goals,assists,minutes=player['stats']
+        starts=player['profile'].get('starts')
+    else:
+        starts=player['starts']
+        apps=starts+player['subs']
+        goals,assists,minutes=(player.get(k) for k in ('goals','assists','minutes'))
+    if type(apps)!=int or apps!=regular['n'] or not 0<apps<100:return
+    def count(key,n):
+        return n if key in regular and type(n)==int and n>=0 else None
+    return [report['season'],report['league'],apps,count('goals',goals),count('assists',assists),
+            count('minutes',minutes),starts if type(starts)==int and 0<=starts<=apps else None,player['checked']]
 
 def pair(a,b):
     return '--'.join(sorted([a,b]))
@@ -17,17 +50,59 @@ def history(output,a,b,day,home,score):
     # Source scores are always in home/away order.
     output[pair(a,b)][day]=[a if home else b,*score]
 
-def search_profile(report,career):
-    # The report contains per-game league averages. Season queries instead use
-    # the absolute totals (including cups) from the linked career record.
+def search_profile(report,career,player=None):
     recent=[[g['id'],g['date'],g['opponent'],g['stats'].get('rating')]
             for g in report['games']]
-    season=None
-    for year,_,totals in seasons(career['rows']):
-        if re.sub(r'^(\d{4})/\d{2}(\d{2})$',r'\1/\2',year)==report['season']:
-            season=[report['season'],*totals[:3],career['day']]
-            break
-    return dict(season=season,recent=recent)
+    years=[[season_label(year),*totals[:3]] for year,_,totals in seasons(career['rows'])]
+    season=next(([*row,career['day']] for row in years if row[0]==report['season']),None)
+    return dict(season=season,recent=recent,years=years,league=regular_totals(player,report))
+
+def appearance_details(games):
+    details,scores={},{}
+    for g in games:
+        if g.get('state','post')!='post' or g.get('complete') is False or g.get('fastSource'):continue
+        if g.get('date','')>TODAY:continue
+        key=g['id']
+        score=re.fullmatch(r'(\d{1,2})[–-](\d{1,2})',g.get('score',''))
+        if score:
+            # These scores are from the player's team's perspective, including
+            # away games. Keep unknown venues distinct from away matches.
+            home=g.get('home')
+            scores[key]=[int(score[1]),int(score[2]),home if type(home)==bool else None]
+        stats=numbers(dict(g['stats'],status=g['status']),[])
+        if any(field in stats for field in STAT_FIELDS):
+            details[key]=[stats.get(field) for field in STAT_FIELDS]
+    return details,scores
+
+def confirmed_scores(matches,current,teams=None):
+    """A search result can outlive the short rolling line-up feed."""
+    scores={}
+    for mid,match in matches.items():
+        if not mid.isdigit():continue
+        row=current.get(mid)
+        if row is None:
+            path=Path('pulse/history')/(mid+'.json')
+            if not path.is_file():continue
+            row=read(path)
+        if (not final(row) or not result(row['score']) or row['t']!=match[0]
+            or not row.get('u','').endswith('#'+mid)):continue
+        if match[1] not in (' vs '.join(row['names']),' vs '.join(localize(dict(row))['names'])):continue
+        scores[mid]=row['score']
+        if teams is not None and row.get('a') and row.get('b'):
+            teams[mid]=[row['a'],row['b'],[[p[0],p[4]] for p in row.get('kr',[]) if len(p)>4]]
+    return scores
+
+def competition_seasons(calendar,feed):
+    result={}
+    for code,data in calendar.items():
+        if code not in feed['leagues'] or not data.get('season'):continue
+        kicks=[]
+        for when,home,away,_,mid,*_ in data['games']:
+            event=feed['events'].get(str(mid))
+            if (len(when)==16 and event and event[:5]==[when,str(home),str(away),code,'']):
+                kicks.append(when)
+        result[code]=[season_label(data['season']),min(kicks,default=None)]
+    return result
 
 def appearance_rows(games):
     # Use the analysis archive's canonical IDs, including a date-only ID
@@ -73,10 +148,16 @@ def build(current,archive,careers):
     playerclubs=defaultdict(list)
     routes={}
     reports={p['id']:p for p in read('records/reports127.json')['players']}
+    roster={p['id']:p for p in read('players/overseas.json')['players']}
+    roster.update({p['id']:p for p in read('players/atlas/pool.json')['players'] if p.get('kr')})
     answers={'players':{},'clubs':{},'duels':{},'matches':{},'profiles':{},'meetings':{}}
     history_players=read('records/archive135.json')['players']
     answers['months']={p['id']:list(month_totals(p['games'])) for p in history_players}
     answers['appearances']={p['id']:list(appearance_rows(p['games'])) for p in history_players}
+    answers['appearanceSeasons']={p['id']:{g['id']:season_label(g['season']) for g in p['games']} for p in history_players}
+    answers.update(statFields=STAT_FIELDS,stats={},appearanceScores={})
+    for p in history_players:
+        answers['stats'][p['id']],answers['appearanceScores'][p['id']]=appearance_details(p['games'])
     # Scope a club query to the player's club on the match date, including previous loans.
     answers['clubHistory']={p['id']:{g['id']:g['club'] for g in p['games'] if g.get('club')} for p in history_players}
 
@@ -110,7 +191,7 @@ def build(current,archive,careers):
         if team:playerclubs[team].append(key)
         rows=careers[key]['rows']
         if key in reports:
-            answers['profiles'][key]=search_profile(reports[key],careers[key])
+            answers['profiles'][key]=search_profile(reports[key],careers[key],roster.get(key))
         routes[key]=[name,p['club'],[[year,CLUBS.get(c,c),n,g] for year,c,n,g,*_ in rows]]
         title=name+' 경기별 출전 기록'
         body=head(p['club'],title,'시즌과 상대 팀을 고르면 출전 시간과 평점을 볼 수 있습니다.')
@@ -160,6 +241,7 @@ def build(current,archive,careers):
     fixtures={}
     league_results={}
     calendar=read('teams/data41/season47/calendar.json')
+    answers['competitions']=competition_seasons({**read('teams/data41/domestic.json'),**calendar},feed)
     for code,season in calendar.items():
         for t,x,y,score,mid in season['games']:
             mid=str(mid)
@@ -314,6 +396,8 @@ def build(current,archive,careers):
     for mid,(t,title,league,people) in sorted(archive.items(),key=lambda x:x[1][0],reverse=True):
         answers['matches'][mid]=[t,title,league,match_teams.get(mid,[]),people]
         if len(answers['matches'])>=350:break
+    answers['finalTeams']={}
+    answers['finals']=confirmed_scores(answers['matches'],current,answers['finalTeams'])
     write('records/finder105.json',compact(answers)+'\n')
     write('records/lookup104.json',compact({'duels':list(all_pairs),'teams':names,'players':{k:v[0] for k,v in routes.items()},'matches':match_teams})+'\n')
     return changed,directory+'</div></section>'

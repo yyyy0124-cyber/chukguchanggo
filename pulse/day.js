@@ -14,7 +14,8 @@
  const fresh=r=>Date.parse(r.checked)<=Date.now()+60000&&Date.now()-Date.parse(r.checked)<5*60000
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const translations=new Map(Object.entries({
-  Wolves:'울버햄프턴',Motherwell:'머더웰',Blackburn:'블랙번','Sporting Charleroi':'스포르팅 샤를루아',
+  Wolves:'울버햄프턴',Motherwell:'마더웰',Blackburn:'블랙번 로버스','Sporting Charleroi':'스포르팅 샤를루아',
+  'OH Leuven':'OH 뢰번',Kilmarnock:'킬마녹',Wrexham:'렉섬',머더웰:'마더웰',블랙번:'블랙번 로버스',
   'Eskişehirspor':'에스키셰히르스포르','Gil Vicente':'질 비센트','Famalicão':'파말리캉','Moreirense':'모레이렌스','Greuther Fürth':'그로이터 퓌르트','VfB Stuttgart II':'슈투트가르트 2군',
   'Taça de Portugal':'포르투갈컵','Taca de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
   'South Korea':'대한민국','Benfica':'벤피카','FC Porto':'FC 포르투','Asian Cup':'아시안컵',
@@ -99,12 +100,14 @@
  }
  function calendar97(k){
   const data=api.records()._meta,g=data?.extra?.[k]||data?.clubGames?.[k]
-  if(!/^\d+$/.test(k)||!Array.isArray(g)||!/^x\d+$/.test(g[3])||g[6]?.length!==2||
+  if(!/^\d+$/.test(k)||data?.statuses159?.[k]||!Array.isArray(g)||!/^x\d+$/.test(g[3])||g[6]?.length!==2||
     !/^\/matches\/[a-zA-Z0-9/-]+#\d+$/.test(g[4])||!g[4].endsWith('#'+k)||!(time(g[0])>Date.now()))return
   const names=g[6].slice(),kr=[]
   for(const [pid,team] of Object.entries(data.registrations||{})){
    const side=g.slice(1,3).indexOf(team.team),p=data.form?.[pid]
-   if(side<0||team.changed||!p?.slug||!p.name||!p.club)continue
+   const day=g[0].slice(0,10)
+   if(side<0||team.changed||['pending','out_of_contract'].includes(team.status)||
+      team.since&&team.since>day||team.until&&team.until<day||!p?.slug||!p.name||!p.club)continue
    names[side]=p.club
    kr.push([side,pid,p.name,p.club,p.slug,'명단 대기'])
   }
@@ -441,8 +444,9 @@
   const pinned=all.filter(([k,r])=>r.state==='pre'&&mins(r)<0&&favorite(r,k))
   const fallback=[]
   for(const p of window.ccFavorites?.chosen(focusPlayers)||[]){
+   if(['out_of_contract','pending'].includes(p.registration?.status)||window.ccMatchPicks?.players?.[p.id]===null)continue
    if(pinned.some(([,r])=>r.kr.some(x=>x[4]===p.id)))continue
-   const f=p.fixtures?.find(v=>Date.parse(v.kickoff)>Date.now())
+   const f=p.fixtures?.find(v=>Date.parse(v.kickoff)>Date.now()&&window.ccBroadcast?.eligible?.(window.ccMatchPicks?.schedule,p.id,v.kickoff,p.registration)!==false)
    if(!f)continue
    const names=f.venue==='원정'?[f.opponent,p.club]:[p.club,f.opponent]
    fallback.push(['p'+p.id,{t:f.kickoff.slice(0,16),names,score:[],stats:[],kr:[[names.indexOf(p.club),'',p.name,p.club,p.id,'출전 미정']],state:'pre',league:f.competition||p.league,c:'other',fixtureUrl:'/match/?player='+encodeURIComponent(p.id)+'&date='+f.kickoff.slice(0,10)}])

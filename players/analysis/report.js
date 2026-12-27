@@ -46,6 +46,7 @@
  const dated=id=>/^\d{4}-\d\d-\d\d$/.test(id)
  const compactSeason=year=>String(year||'').replace(/\/20/,'/')
  const allResults=p=>p.archive135||p.games
+ const localized=g=>({...g,opponent:window.ccKo44?.(g.opponent)||g.opponent})
  const findGame=(rows,id)=>{
   const exact=rows.filter(g=>g.id===id||g.aliases?.includes(id))
   if(exact.length)return exact
@@ -75,7 +76,8 @@
      }else Object.assign(item,{...fresh,id:item.id,href})
     }else if(!hits.length)rows.push(fresh)
    }
-   p.archive135=rows.sort((a,b)=>b.date.localeCompare(a.date))
+   p.pos=book.pos||p.pos
+   p.archive135=rows.map(localized).sort((a,b)=>b.date.localeCompare(a.date))
   }catch{p.failed135=true}
   finally{p.wait135=false}
   if(data.includes(p)&&players.value===p.id)render()
@@ -277,8 +279,9 @@
  function upcoming(p){
   const next=(p.next||[]).filter(x=>Date.parse(x.kickoff)>Date.now()).sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff))[0]
   if(!next)return
+  const opponent=window.ccKo44?.(next.opponent)||next.opponent
   const box=block('다음 경기','next127')
-  box.append(el('p',kst(next.kickoff)+' (한국시간)'),el('strong',next.venue==='원정'?next.opponent+' vs '+p.club:p.club+' vs '+next.opponent))
+  box.append(el('p',kst(next.kickoff)+' (한국시간)'),el('strong',next.venue==='원정'?opponent+' vs '+p.club:p.club+' vs '+opponent))
   const details=[next.competition,next.venue].filter(Boolean).join(' · ')
   if(details)box.append(el('p',details))
   if(local(next.href))box.append(link('일정과 중계 보기 ›',next.href))
@@ -353,6 +356,14 @@
     body.append(summary)
    }
    body.append(comparison(person,g))
+   if(played(g)&&p.archive135){
+    const sample=window.ccAverages161?.profile(p.archive135,p.pos,g.team,g.season,g)
+    if(sample){
+     const form=el('details',null,'box127')
+     window.ccAverages161.renderProfile(form,sample,p.pos,g)
+     body.append(form)
+    }
+   }
    article.append(body)
    if(next)right.append(next)
    const press=articles(g.articles,'경기 관련 보도')
@@ -396,7 +407,7 @@
    if(!file.ok)return
    const book=await file.json()
    if(book.id!==id||book.version!==1||!Array.isArray(book.games)||!book.name)return
-   return {...book,archive135:book.games}
+   return {...book,archive135:book.games.map(localized)}
   }catch{}
  }
  async function load(){
@@ -409,6 +420,7 @@
    if(feed?.version!==1||!Array.isArray(feed.players))throw Error()
    archiveEnabled=feed.history135===true
    data=feed.players.filter(p=>/^[a-z0-9-]+$/.test(p?.id)&&p.name&&Array.isArray(p.games))
+   for(const p of data)p.games=p.games.map(localized)
    if(!data.length)throw Error()
    const requested=new URLSearchParams(location.search)
    if(archiveEnabled&&requested.has('game')&&!data.some(p=>p.id===requested.get('player'))){

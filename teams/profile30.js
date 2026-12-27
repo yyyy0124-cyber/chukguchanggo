@@ -23,7 +23,15 @@
   for(const card of cards){
    const key=card.pathname.split('/')[2],c=clubs[key]
    if(!c)continue
-   if(c.day)card.querySelector('span').textContent=c.rank[0]+'위 · '+c.rank[2]+'점'
+   const group=card.closest('[data-group]')?.dataset.group
+   const current=c.departed?'other':c.code
+   if(group!==current&&main.querySelector('[data-group="'+current+'"] .cards')){
+    const old=main.querySelector('[data-group="'+group+'"] h2')?.textContent
+    if(old)card.dataset.terms=card.dataset.terms.replace(old,c.departed?'':c.league)
+    main.querySelector('[data-group="'+current+'"] .cards').append(card)
+   }
+   if(c.departed)card.querySelector('span').textContent='구단 기록'
+   else if(c.day)card.querySelector('span').textContent=c.rank[1]?c.rank[0]+'위 · '+c.rank[2]+'점':c.league+' 개막 전'
    const wrap=node('div','club-tile30')
    card.before(wrap);wrap.append(card,follow.star(key,true));card.querySelector('b')?.prepend(mark(c.name))
   }
@@ -38,6 +46,17 @@
  }
  const c=clubs[id]
  if(!c||!hero)return
+ if(c.departed||c.rosterCode&&c.rosterCode!==c.code){
+  const caption=c.departed?'구단 기록':c.league
+  const crumb=hero.querySelector('span')
+  if(crumb?.lastChild?.nodeType===Node.TEXT_NODE)crumb.lastChild.textContent='　 /　 '+caption
+  const league=main.querySelector('.links a[href^="/teams/?league="]')
+  if(league){
+   league.href=c.departed?'/teams/':'/teams/?league='+c.code
+   league.textContent=c.departed?'구단 찾기':caption+' 구단'
+  }
+  document.title=c.name+' 경기 일정·결과 · '+caption+' | 축구창고'
+ }
  {
   const sheet=document.createElement('link'),script=document.createElement('script')
   sheet.rel='stylesheet';sheet.href='/transfer/market33.css?v=69r16'
@@ -50,7 +69,7 @@
  hero.append(record,line)
  const compare=link('/teams/?left='+encodeURIComponent(id)+'#compare48','구단 비교 →','clubCompare48')
  line.append(compare)
- if(['eng.1','esp.1','ger.1','ita.1','fra.1','kor.1','kor.2'].includes(c.code)){
+ if(!c.departed&&['eng.1','esp.1','ger.1','ita.1','fra.1','kor.1','kor.2'].includes(c.code)){
   line.append(link('/tools/table-lab/?league='+c.code+'&team='+id,'가상 순위 →','clubCompare48'))
  }
  const source=link(c.source,'','club-source30')
@@ -60,16 +79,18 @@
   const group=id==='lafc'?'MLS 서부':c.league
   source.textContent=group+' · '+day.replaceAll('-','.')+' 기준 ↗'
   record.replaceChildren()
-  for(const [title,val] of [['순위',rank+'위'],['경기',games],['승점',points],['득실',diff>0?'+'+diff:diff]]){
+  for(const [title,val] of [['순위',games?rank+'위':'–'],['경기',games],['승점',points],['득실',diff>0?'+'+diff:diff]]){
    const stat=node('span','',title);stat.append(node('b','',val));record.append(stat)
   }
  }
- drawRank(c.rank,c.day||'2026-12-15')
+ if(c.departed)source.textContent='구단 기록 ↗'
+ else drawRank(c.rank,c.day||'2026-12-15')
  window.ccPulse?.club(main,id)
  // Accept a newer table only when it belongs to the same regular season and identifies the same club.
- if(c.uid&&id!=='lafc'&&!c.code.startsWith('kor.')){
+ if(c.uid&&!c.departed&&id!=='lafc'&&!c.code.startsWith('kor.')){
   fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+c.code+'/standings',{signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{
-   if(d?.season?.year!==2026||d.children?.length!==1)return
+   const season=window.ccSeason34?.[c.code]?.season?.slice(0,4)||'2026'
+   if(String(d?.season?.year)!==season||d.children?.length!==1)return
    const row=d.children[0].standings.entries.find(x=>String(x.team.id)===c.uid)
    const v=['rank','gamesPlayed','points','pointDifferential'].map(k=>row?.stats.find(s=>s.name===k)?.value)
    if(!v.every(Number.isInteger)||v[0]<1||v[1]<=c.rank[1]||v[1]>50||v[2]>v[1]*3)return
@@ -160,7 +181,7 @@
   }
   return part._backup
  }
- const d=await data(file)||file!=='other'&&await data('other')
+ const d=await data(c.rosterCode||file)||file!=='other'&&await data('other')
  if(!d)return
  const groups={coach:'감독',keepers:'골키퍼',defenders:'수비수',midfielders:'미드필더',attackers:'공격수'}
  const members=d.roster.filter(p=>p[0]!=='coach'),injuries=members.filter(p=>p[3])
@@ -193,13 +214,13 @@
     record.append(mk('b',r[1]+'경기 · '+r[5]+'승 '+r[6]+'무 '+r[7]+'패'),mk('span',r[8]+'득점 '+r[9]+'실점'))
     body.append(record)
    }
-   d.stats.forEach((v,j)=>{
+   if(!c.departed&&r?.[1]!==0)d.stats.forEach((v,j)=>{
     if(!Number.isFinite(v))return
     const e=mk('div')
     e.append(mk('small',['경기당 득점','경기당 실점','평균 점유율','무실점 경기','기대득점','기대실점','경기당 유효슈팅','경기당 패스 성공'][j]),mk('b',v+(j===2?'%':'')))
     stats.append(e)
    })
-   body.append(stats, mk('small','소속 리그 기준 · 기대득점과 기대실점은 누적 수치'))
+   if(stats.childElementCount)body.append(stats, mk('small','소속 리그 기준 · 기대득점과 기대실점은 누적 수치'))
   }else if(i===1){
    const input=mk('input');input.type='search';input.placeholder='이름 또는 등번호';input.setAttribute('aria-label','선수단 검색')
    const filter=mk('div','','tabs41 roles47')

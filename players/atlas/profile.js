@@ -1,13 +1,15 @@
 ;(()=>{
  const text=x=>String(x??'–').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const digits=x=>/^\d+$/.test(String(x))
+ const paused=p=>['out_of_contract','pending'].includes(p.registration?.status)
  function seasonView(p,translate){
   const key=p.id
   const f=p.profile,[apps,g,a,m]=p.stats
   const club=p.clubKo||p.club,link=p.slug?'/teams/'+encodeURIComponent(p.slug)+'/':'https://www.fotmob.com/teams/'+Number(f.team)+'/overview'
   const metrics=[['출전',apps],['선발',f.starts],...(f.pos==='GK'?[['무실점',f.shut],['실점',f.conceded]]:[['골',g],['도움',a]])]
-  const bio=[{GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'}[f.pos],f.no?'등번호 '+f.no:'',f.height?f.height+'cm':'',({left:'왼발',right:'오른발',both:'양발'})[f.foot]].filter(Boolean)
-  const next=!p.kr&&f.next&&Date.parse(f.next[0]+':00+09:00')>Date.now()&&digits(f.next[3])?'<h2>다음 경기</h2><a class="next36" href="https://www.fotmob.com/match/'+f.next[3]+'"><b>'+text(f.next[1])+' vs '+text(f.next[2])+'</b><small>'+text(f.next[0].replace('T',' '))+' 한국시간 · 경기 정보 ↗</small></a>':''
+  const status=paused(p)?p.registration.label||'소속팀 확인 중':''
+  const bio=[{GK:'골키퍼',DF:'수비수',MF:'미드필더',FW:'공격수'}[f.pos],!status&&f.no?'등번호 '+f.no:'',f.height?f.height+'cm':'',({left:'왼발',right:'오른발',both:'양발'})[f.foot]].filter(Boolean)
+  const next=!status&&!p.kr&&f.next&&Date.parse(f.next[0]+':00+09:00')>Date.now()&&digits(f.next[3])?'<h2>다음 경기</h2><a class="next36" href="https://www.fotmob.com/match/'+f.next[3]+'"><b>'+text(f.next[1])+' vs '+text(f.next[2])+'</b><small>'+text(f.next[0].replace('T',' '))+' 한국시간 · 경기 정보 ↗</small></a>':''
   const competitions={'Süper Lig':'튀르키예 쉬페르리그','Liga Portugal':'포르투갈 프리메이라리가','Major League Soccer':'MLS',
    '2. Bundesliga':'독일 2부','3. Liga':'독일 3부','Premier League 2':'프리미어리그 2',
    Bundesliga:Number(f.team)===10011?'오스트리아 분데스리가':'분데스리가'}
@@ -25,9 +27,11 @@
    const [x,y]=score,rate=Number(f.ratings[id])
    return '<div class="appearance36"><b data-result="'+(x>y?'W':x===y?'D':'L')+'">'+(x>y?'승':x===y?'무':'패')+'</b><span><strong>'+text(translate?.(r)||r)+'</strong><small>'+text(date.slice(5).replace('-','.'))+' · '+text(min)+'분'+(goals?' · '+text(goals)+'골':'')+(assists?' · '+text(assists)+'도움':'')+'</small></span><b>'+score.map(text).join(' – ')+'</b><strong>'+(rate>0?rate.toFixed(1):'–')+'</strong></div>'
   }).join('')
-  return '<h2><a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a></h2><p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+(league?' · '+text(league):'')+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>'+(games?.length?'최근 '+games.length+'경기 · 소속팀 공식전':'최근 출전')+'</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
+  const team='<a href="'+link+'">'+text(club)+' '+(p.slug?'→':'↗')+'</a>'
+  const heading=status?'<h2>'+text(status)+'</h2><small>직전 소속팀 · '+team+'</small>':'<h2>'+team+'</h2>'
+  return heading+'<p>'+bio.map(text).join(' · ')+'</p><h2>시즌 기록</h2><small>'+(p.season?text(p.season.replace('2026/2027','2026/27'))+(league?' · '+text(league):'')+' · '+text(m)+'분':'이번 시즌 기록 확인 중')+'</small><div class="metrics36">'+metrics.map(([l,v])=>'<span>'+l+'<b>'+text(v)+'</b></span>').join('')+'</div>'+next+(recent?'<h2>'+(games?.length?'최근 '+games.length+'경기 · 소속팀 공식전':'최근 출전')+'</h2><small>소속팀 점수 먼저 · 오른쪽은 풋몹 평점</small>'+recent:'')+'<p>'+text(p.checked)+' 기준　<a href="https://www.fotmob.com/players/'+key+'">풋몹 기록 ↗</a></p>'
  }
- if(typeof module==='object'&&module.exports){module.exports={seasonView};return}
+ if(typeof module==='object'&&module.exports){module.exports={seasonView,paused};return}
 ;(async()=>{
  const host=document.querySelector('#career36'),key=host.parentNode.dataset.player
  let previous='',busy=false,recordDay=host.dataset.checked,matchDay=host.dataset.latest
@@ -48,7 +52,8 @@
   const version=JSON.stringify([p,more])
   if(version===previous){warning(Boolean(pool.saved));return}
   const [apps,g,,m]=p.stats,club=p.clubKo||p.club
-  host.innerHTML=seasonView(p,window.ccKo44)
+  const player=more?.registration?{...p,registration:more.registration}:p
+  host.innerHTML=seasonView(player,window.ccKo44)
   if(p.kr){
    if(more){
     const section=document.createElement('section')
@@ -59,15 +64,15 @@
       const small=document.createElement('small');small.textContent=body;small.style.display='block';n.append(small)}
      section.append(n)
     }
-    add('다음 경기 · 한국시간')
-    if(!more.fixtures.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
-    for(const f of more.fixtures){
+    if(!paused(player))add('다음 경기 · 한국시간')
+    if(!paused(player)&&!more.fixtures.length)add('확정 일정 대기','/players/schedule/?player='+key,'선수별 일정 보기 →')
+    for(const f of paused(player)?[]:more.fixtures){
      const name=f.broadcast?.name
      add(f.kickoff.slice(5,16).replace('T',' ')+' · '+(window.ccKo44?.(f.opponent)||f.opponent),'/match/?player='+key+'&date='+f.kickoff.slice(0,10),f.competition+' · '+f.venue+' · '+(name?({official:'국내 중계',league:'리그 중계사',guide:'예상 중계'}[f.broadcast.type]||'중계 정보')+' '+name:'국내 중계 미확인'))
     }
     if(more.news.length)add('최근 소식')
     for(const n of more.news)add(window.ccNewsTitle(n.title),n.url,n.date+' · '+n.source+' ↗')
-    host.querySelector('.metrics36').after(section)
+    if(section.childElementCount)host.querySelector('.metrics36').after(section)
    }
    const nav=document.createElement('p'),a=document.createElement('a')
    nav.className='links112'
@@ -75,7 +80,8 @@
    a.textContent='일정·중계'
    const review=document.createElement('a')
    review.href='/players/analysis/?player='+key;review.textContent='경기 분석'
-   nav.append(a,review)
+   if(!paused(player))nav.append(a)
+   nav.append(review)
    const last=p.form?.games?.[0]
    if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last.date)){
     const match=document.createElement('a')
@@ -87,7 +93,7 @@
    const first=host.querySelector('.appearance36')
    if(first)first.id='last-game'
    const anchor=document.createElement('span');anchor.id='form';if(first)first.before(anchor);else host.append(anchor)
-   document.dispatchEvent(new CustomEvent('cc-profile40',{detail:{name:p.name,club,season:p.season,apps,goals:g,assists:p.stats[2],minutes:m,checked:p.checked}}))
+   document.dispatchEvent(new CustomEvent('cc-profile40',{detail:{name:p.name,club,registration:player.registration,season:p.season,apps,goals:g,assists:p.stats[2],minutes:m,checked:p.checked}}))
   }
   previous=version;recordDay=p.checked;matchDay=p.form?.games?.[0]?.date||''
   warning(Boolean(pool.saved))

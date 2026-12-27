@@ -25,9 +25,11 @@
  sort.value=resume?.sort||''
  window.ccReturn66?.bind(()=>({tab,term:input.value,limit,role:role.value,league:league.value,sort:sort.value,chosen}))
  const form=(s,classes='')=>'<span class="'+classes+'">'+s+'</span>'
- const club=p=>join([p.club,labels[p.pos],p.no!=null?p.no+'번':''])
+ const paused=p=>['out_of_contract','pending'].includes(p.registration?.status)
+ const affiliation=p=>paused(p)?p.registration.label||'소속팀 확인 중':p.club
+ const club=p=>join([affiliation(p),labels[p.pos],!paused(p)&&p.no!=null?p.no+'번':''])
  function badge(p){
-  const mark=p.club&&window.ccMark?.match(p.club)
+  const mark=!paused(p)&&p.club&&window.ccMark?.match(p.club)
   return '<span class="badge75" aria-hidden="true">'+(mark||esc(p.pos||'⚽'))+'</span>'
  }
  function stats(p){
@@ -123,7 +125,7 @@
  }
  async function compare(a,b){
   const group=(label,x,y)=>'<tr><td>'+esc(x)+'</td><th scope="row">'+esc(label)+'</th><td>'+esc(y)+'</td></tr>'
-  let table=group('소속',a.club,b.club)+group('리그',a.league,b.league)+group('시즌',a.season,b.season)+group('포지션',labels[a.pos],labels[b.pos])
+  let table=group('소속',affiliation(a),affiliation(b))+group('리그',a.league,b.league)+group('시즌',a.season,b.season)+group('포지션',labels[a.pos],labels[b.pos])
   for(const [label,key] of statFields)if(a[key]!=null||b[key]!=null)table+=group(label,value(a,key),value(b,key))
   const title=p=>'<th scope="col"><a href="'+url(p)+'">'+badge(p)+esc(p.name)+'</a></th>'
   const detailed=a.key&&b.key?'<a href="/players/compare/?left='+a.key+'&amp;right='+b.key+'">최근 경기와 90분당 기록 비교 →</a>':''

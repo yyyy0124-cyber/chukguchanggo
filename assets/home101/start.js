@@ -229,9 +229,9 @@ document.getElementById('channels153')?.addEventListener('click',e=>{
    ft.replaceChildren(el('span',d.day+' · 한국시간'),link('https://www.fotmob.com/leagues/'+id+'/overview','풋몹 전체 일정 ↗'))
    const header=el('div',null,'m-head'),options=el('div',null,'m-options')
    if(d.groups.length>1)d.groups.forEach(([label],i)=>options.append(key(label==='Eastern'?'동부':'서부',i===groupIndex,()=>{groupIndex=i;drawCup()})))
-   header.append(el('h3',d.season.replace('2026/2027','2026/27')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
+   header.append(el('h3',d.season.replace(/^(\d{4})\/\d\d(\d\d)$/,'$1/$2')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
    const table=el('div',null,'cuptable36'),group=d.groups[groupIndex][1]
-    const unranked=id==='130'&&group.every(row=>row[1]===0)
+    const unranked=group.every(row=>row[1]===0)
    const head=el('div');['순위','구단','경기','득실','승점'].forEach(v=>head.append(el('small',v)));table.append(head)
    group.forEach(([k,apps,points,gd,w,draw,l],i)=>{
     const row=el('a'),slug=d.teams[k][1]
@@ -344,8 +344,11 @@ document.getElementById('channels153')?.addEventListener('click',e=>{
     }).sort((a,b)=>a[0]-b[0])
     if(rows.some(([rank,t,g,gd,p],i)=>rank!==i+1||!t||![g,gd,p].every(Number.isInteger)||g<0||g>50||p>g*3))return
     if(new Set(rows.map(r=>r[1])).size!==rows.length)return
-    const date=now()
-    const sameSeason=l.id==='kor.1'?date<'2027-01-01':date<'2027-07-01'
+    const season=window.ccSeason34?.[l.id]?.season
+    // A different season's table can contain all the same clubs. Keep the
+    // published standings until the live service identifies this season.
+    if(season&&String(d.season?.year)!==season.slice(0,4))return
+    const sameSeason=season||now()<(l.id.startsWith('kor.')?'2027-01-01':'2027-07-01')
     if(sameSeason && rows.slice(0,5).reduce((s,r)=>s+r[2],0)<l.table.reduce((s,r)=>s+r[1],0)-2)return
     if(sameSeason&&archive&&rows.some(r=>{const old=archive.find(x=>x[5]===r[6]);return !old||old[1]>r[2]}))return
     return rows.map(r=>r.slice(1))
@@ -435,16 +438,24 @@ function fixtureTools(){
  const n=Math.ceil(ms/60000),d=Math.floor(n/1440),hr=Math.floor(n%1440/60),m=n%60
  return (d?d+'일 ':'')+(hr?hr+'시간 ':'')+(!d&&m?m+'분 ':'')+'후'
  }
- const games=ps=>ps.flatMap(p=>(p.fixtures||[]).filter(g=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+09:00$/.test(g.kickoff)&&Number.isFinite(Date.parse(g.kickoff))&&g.opponent&&g.source&&!(p.latest?.date===g.kickoff.slice(0,10)&&p.latest?.opponent===g.opponent)).map(g=>({...g,p,t:Date.parse(g.kickoff),date:g.kickoff.slice(0,10),time:g.kickoff.slice(11,16)}))).sort((a,b)=>a.t-b.t)
+ const active=p=>!['out_of_contract','pending'].includes(p.registration?.status)
+ const games=ps=>ps.filter(active).flatMap(p=>(p.fixtures||[]).filter(g=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+09:00$/.test(g.kickoff)&&Number.isFinite(Date.parse(g.kickoff))&&g.opponent&&g.source&&!(p.latest?.date===g.kickoff.slice(0,10)&&p.latest?.opponent===g.opponent)).map(g=>({...g,p,t:Date.parse(g.kickoff),date:g.kickoff.slice(0,10),time:g.kickoff.slice(11,16)}))).sort((a,b)=>a.t-b.t)
 function combine(matches){
- const grouped=new Map()
+ const grouped=[],byFixture=new Map(),byTeams=new Map()
  for(const match of matches){
- const key=[match.t,match.competition,...[match.p.club,match.opponent].sort()].join('|')
- const current=grouped.get(key)
- if(current){current.members.push(match);if(!current.broadcast&&match.broadcast)current.broadcast=match.broadcast}
- else grouped.set(key,{...match,members:[match]})
+  const teams=[match.t,match.competition,...[match.p.club,match.opponent].sort()].join('|')
+  const key=/^\d+$/.test(match.key)?match.t+'|'+match.key:null
+  let current=byFixture.get(key)||byTeams.get(teams)
+  if(!current||key&&current.key&&String(current.key)!==String(match.key)){
+   current={...match,members:[]}
+   grouped.push(current)
+  }
+  if(!current.members.some(x=>x.p.id===match.p.id))current.members.push(match)
+  if(!current.broadcast&&match.broadcast)current.broadcast=match.broadcast
+  if(key){current.key=match.key;byFixture.set(key,current)}
+  byTeams.set(teams,current)
  }
- return Array.from(grouped.values())
+ return grouped
 }
 function participants(g,personal=false){
  return (g.members||[g]).map(x=>`<div class="fx-player">${personal?h(x.p.name):`<a href="${path(x.p.id)}">${h(x.p.name)} →</a>`}<small>${g.members?.length>1?h(x.p.club)+' · ':''}${lineup(x)}</small></div>`).join('')
@@ -479,7 +490,7 @@ function participants(g,personal=false){
   return target?info+' <a class="watch28" href="'+target+'" target="_blank" rel="noopener noreferrer">플랫폼 열기 ↗</a>':info
  }
  function scheduleGames(list,now){
-   const ids=new Set(list.map(p=>String(p.id)))
+   const ids=new Set(list.filter(active).map(p=>String(p.id)))
    const covered=new Set(),played=[]
    for(const pair of window.ccDay?.shortlist?.().korean||[]){
      const [,r]=pair
@@ -510,23 +521,26 @@ function participants(g,personal=false){
    }).join('')}</div><button type="button" aria-label="뒤 날짜 보기" data-move="1">›</button>`
  }
 
+ const opponentKey=name=>String(name||'').trim().replace(/^FC\s+|\s+FC$/gi,'').replace(/\s+/g,'')
+ function subscriptionId(g){
+  const data=scheduleTV?.data,team=data?.players[g.p.id]
+  if(!team)return
+  const candidates=Object.keys(data.events).filter(id=>{
+   const [t,a,b,,state,title]=data.events[id]
+   if(state||g.kickoff.slice(0,16)!==t||a!==team&&b!==team)return false
+   const side=a&&b?Number(team===b):Number(g.venue==='원정')
+   return opponentKey(title.split(' vs ')[1-side])===opponentKey(g.opponent)
+  })
+  if(candidates.length===1)return candidates[0]
+ }
  function viewing(g){
   const tv=window.ccBroadcast
   if(!tv||!g.p)return stream(g.broadcast)
   const path='/watch/?date='+encodeURIComponent(g.date)+'&amp;player='+encodeURIComponent(g.p.id)
   const more=' <a class="watch28" href="'+path+'">중계 일정 보기 →</a>'
   if(!scheduleTV)return stream(g.broadcast)+more
-  const {data,guide,saved}=scheduleTV
-  const time=g.kickoff?.slice(0,16)
-  const team=data.players[g.p.id]
-  const candidates=Object.keys(data.events).filter(id=>{
-   const [t,a,b,,state,title]=data.events[id]
-   if(!team||state||time!==t||a!==team&&b!==team)return false
-   const side=a&&b?Number(team===b):Number(g.venue==='원정')
-   return title.split(' vs ')[1-side]===g.opponent
-  })
-  if(candidates.length!==1)return stream(g.broadcast)+more
-  const info=guide.get(candidates[0])
+  const {guide,saved}=scheduleTV
+  const info=guide.get(subscriptionId(g))
   if(!info||!info.withdrawn&&info.type==='unknown')return stream(g.broadcast)+more
   const details=[tv.description(info),info.notice].filter(Boolean).join(' · ')
   return (saved?'저장된 편성 · ':'')+(info.source?link(info.source,details):h(details))+more
@@ -541,6 +555,7 @@ function participants(g,personal=false){
  <div class="fx-line fx-foot"><span>${link(g.source,'경기 출처')} · ${h(g.checked?.replaceAll('-','.'))} 확인</span>${future?`<button type="button" data-ics="${g.p.id}-${g.t}" aria-label="${h(namesOf(g))} ${g.date} 경기 캘린더에 추가">+ 캘린더</button>`:''}</div></article>`
  }
  function individual(p,now){
+ if(!active(p))return `<p class="fx-note">직전 소속팀 · ${h(p.club)}</p>`
  let a=games([p]),up=a.find(g=>g.t>now),pending=a.filter(g=>g.t<=now&&g.t>=now-24*3600000).pop()
  if(!window.ccLineups&&a.some(g=>g.t-now<=7200000&&g.t-now>=-86400000)&&!document.querySelector('script[src^="/pulse/lineups.js"]')){
   const script=document.createElement('script')
@@ -591,6 +606,10 @@ function participants(g,personal=false){
  if(!shown.length)return hint+'<p class="fx-note">'+(order==='rating'?'최근 경기에 확인된 풋몹 평점이 없어요.':order==='played'?'최근 경기에 출전한 선수가 없어요.':'등록된 경기 결과가 없어요.')+'</p>'
  return hint+shown.map(({p,l,review})=>`<article class="fx-game" data-kick="${h(l.date)}" data-roster="${h(p.id)}"><div class="fx-line"><a href="${path(p.id)}#last-game">${h(p.name)} →</a><small>${day(l.date,now)} · ${h(l.competition||p.league)}</small></div>${matchup(p.club,l.opponent,l.score)}<a class="game33" href="${matchLink(p.id,l.date,l.key)}">경기 상세 →</a>${review.html}<div class="fm-go"><small>소속팀 공식전</small><a class="fm-link" href="${path(p.id)}#form" aria-label="${h(p.name)} 최근 5경기 기록">최근 5경기 · 평점 추이 →</a></div></article>`).join('')
  }
+ if(list.length===1&&!active(list[0])){
+  const p=list[0]
+  return `<a href="${path(p.id)}" class="fx-note">${h(p.name)} · ${h(p.registration.label||'소속팀 확인 중')}<br>최근 기록 보기 →</a>`
+ }
  const all=scheduleGames(list,now),selected=all.filter(g=>mode==='today'?g.date===kst(now):g.t>now-86400000&&(!dateFilter||g.date===dateFilter))
  let result='',date=''
  for(let g of selected){if(g.date!==date){result+=`<h2>${day(g.date,now)}</h2>`;date=g.date}result+=g.pair?'<div class="day38">'+window.ccDay.card(g.pair).outerHTML+'</div>':card(g,now)}
@@ -607,7 +626,10 @@ function participants(g,personal=false){
  const fold=s=>{let out='',bytes=0;for(const c of s){const n=c.codePointAt(0),length=n<128?1:n<2048?2:n<65536?3:4;if(bytes+length>74){out+='\r\n ';bytes=1}bytes+=length;out+=c}return out}
  let lead=60
  try{const n=Number(localStorage.getItem('cc.leadMinutes'));if([10,30,60].includes(n))lead=n}catch{}
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${g.p.id}-${g.t}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${namesOf(g)} · ${g.p.club} vs ${g.opponent}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+ const event=subscriptionId(g)||g.key
+ const uid=/^[a-z0-9-]+$/i.test(event||'')?'match-'+event:g.p.id+'-'+g.t
+ const title=g.venue==='원정'?g.opponent+' vs '+g.p.club:g.p.club+' vs '+g.opponent
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chukguchanggo//Fixtures//KO','BEGIN:VEVENT',`UID:${uid}@chukguchanggo.com`,'DTSTAMP:'+utc(now),'DTSTART:'+utc(g.t),'DURATION:PT2H','SUMMARY:'+esc(`${namesOf(g)} · ${title}`),'DESCRIPTION:'+esc(g.competition+' · 소속팀 경기 일정. 출전 여부와 변경 사항은 경기 전 확인하세요.'),'URL:https://chukguchanggo.com'+schedule+'?player='+g.p.id,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT'+lead+'M','DESCRIPTION:경기 시작 전 알림','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
  }
  return {home,individual,catalogue,games,combine,calendar,days}
 }
@@ -889,7 +911,7 @@ function participants(g,personal=false){
    extra=next
    // A narrower window must not hide the focused story or its bookmark.
    const focus=document.activeElement
-   if(extra.includes(focus)||focus?.matches('.nr-save')&&extra.includes(focus.previousElementSibling))expanded=true
+   if(extra.includes(focus)||focus?.matches('.nr-save,.pair162')&&extra.includes(focus.previousElementSibling))expanded=true
    if(!extra.length)expanded=false
    else if(pending&&back.list&&mobile.matches){
     expanded=true

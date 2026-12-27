@@ -72,9 +72,10 @@ function choices(){
    remove.setAttribute('aria-label',p.name+' 제외')
    top.append(remove)
   }
-  const link=make('a',p.club+' ↗')
+  const team=['out_of_contract','pending'].includes(p.registration?.status)?p.registration.label||'소속팀 확인 중':p.club
+  const link=make('a',team+' ↗')
   link.href=playerPath(p)
-  link.setAttribute('aria-label',p.name+' 상세 기록 · '+p.club)
+  link.setAttribute('aria-label',p.name+' 상세 기록 · '+team)
   box.append(top,selectPlayer(i,candidates,saved),link,make('small',[p.season.replace('/20','/'),ko(p.league)].filter(Boolean).join(' ')))
   bios.append(box)
  })
@@ -150,14 +151,17 @@ async function refresh(){
  const records=await Promise.all(side.map(lookup))
  if(revision!==token||!visible())return
  const histories=side.map((p,i)=>historyFor(p,records[i]))
- const data=side.map((p,i)=>tally(p,histories[i],view.count))
- const recent=side.map((p,i)=>tally(p,histories[i],view.count||5))
+ const aligned=window.ccAverages161?.align(side,histories,view.count||5)
+ const recent=side.map((p,i)=>tally(p,aligned?.games[i]||histories[i],view.count||5))
+ const data=view.count?recent:side.map((p,i)=>tally(p,histories[i],0))
  const rows=mainRows(view.count,view.rate)
- const heading=view.count?'최근 '+view.count+'경기':'시즌 정규리그'
- current={side,data,view,heading,rows}
+ const span=aligned?.n||view.count||5
+ const heading=view.count?'최근 '+span+'경기':'시즌 정규리그'
+ current={side,data,view,heading,rows,only:aligned?.only,span}
  renderStats(current)
+ window.ccAverages161?.renderCommon(el('stats'),side,data,view)
  renderPosition(data)
- renderRecent(recent,view.count||5)
+ renderRecent(recent,span)
  el('stats').removeAttribute('aria-busy')
  if(jump)el(jump)?.scrollIntoView({block:'start',behavior:'instant'})
  el('save139').disabled=el('share139').disabled=false
@@ -165,7 +169,7 @@ async function refresh(){
 function score(key,row,rate){
  return rate&&['goals','assists','points'].includes(key)?per90(row[key],row.minutes):row[key]
 }
-function renderStats({side,data,view,heading,rows}){
+function renderStats({side,data,view,heading,rows,only,span}){
  const fields=rows.map(([k,title])=>{
   const values=data.map(s=>score(k,s,view.rate))
   const max=Math.max(0,...values.filter(Number.isFinite))
@@ -175,12 +179,13 @@ function renderStats({side,data,view,heading,rows}){
   }).join('')+'</tr>'
  }).join('')
  const sample=side.map((p,i)=>{
-  const src=view.count?(p.appearancesOnly?'출전 ':'팀 ')+data[i].games.length+'경기':p.season.replace('/20','/')
+  const src=view.count?(only?'출전 ':'팀 ')+data[i].games.length+'경기':p.season.replace('/20','/')
   return '<th scope="col">'+h(p.name)+'<small>'+h(src)+'</small></th>'
  }).join('')
  const title=heading+' · '+(view.rate?'90분당':'누적')
  const note=view.count?
-  (side.some(p=>p.appearancesOnly)?'팀은 소속팀 경기, 출전은 선수가 뛴 경기 기준입니다. ':'소속팀 공식전 기준으로 컵대회도 포함합니다. ')+'평점은 풋몹이 제공한 경기만 반영해요.':
+  (span<view.count?'공통으로 확인되는 최근 '+span+'경기만 비교해요. ':'')+
+  (only?'모두 직접 뛴 경기만 집계합니다. ':'소속팀 공식전 기준으로 컵대회도 포함합니다. ')+'평점은 풋몹이 제공한 경기만 반영해요.':
   '리그마다 시즌과 경기 수가 다릅니다.'
  const rate=view.rate?'골·도움·공격P만 90분 기준으로 환산했어요. ':''
  const stamp=side.map(p=>p.name+' '+(p.checked||'—')).join(' · ')
@@ -225,7 +230,9 @@ function renderPosition(data){
  host.innerHTML='<h2>포지션별 기록</h2><div class="roles139">'+cards+'</div><p class="hint">경기 수가 붙은 항목은 세부 기록이 있는 경기만 집계했어요.'+(defensive?' 팀 무실점과 실점은 90분 이상 뛴 경기 기준입니다.':'')+'</p>'
  // Rankings are only comparable within the same position and season view.
  if(view.count||view.rate||!positions[side[0].pos]||!side.every(p=>p.pos===side[0].pos))return
- const pool=players.filter(p=>p.pos===side[0].pos)
+ const season=p=>p.season?.replace('/20','/')
+ if(!side.every(p=>season(p)===season(side[0])))return
+ const pool=players.filter(p=>p.pos===side[0].pos&&season(p)===season(side[0]))
  const rows=ranking.map(([k,text])=>{
   const scores=pool.map(p=>p[k]).filter(Number.isFinite)
   return '<tr><th scope="row">'+text+'</th>'+side.map(p=>'<td>'+(Number.isFinite(p[k])?1+scores.filter(n=>n>p[k]).length+'위':'—')+'</td>').join('')+'</tr>'

@@ -34,13 +34,26 @@ def check(group,load):
             old,new=load(file)
             require(new['players'] and len(new['players'])>=.8*len(old['players']),'Player count fell sharply')
     elif group=='calendar':
+        import season161 as seasons
         old,new=load('teams/data41/season47/calendar.json')
         require(new and old.keys()<=new.keys(),'Missing competition')
+        seasons.moves(old,new)
+        require(new['9080']['season']==new['9116']['season'],'K League calendars out of sync')
         for code,league in new.items():
             prior=old.get(code,{})
-            require(league['games'] and league['teams'],'Empty calendar')
-            if prior.get('season')==league['season']:
-                require(len(league['games'])>=.8*len(prior['games']),'Fixture count fell sharply')
+            seasons.validate_change(code,prior,league)
+            if prior and prior['season']!=league['season']:
+                from update_leagues import CODES
+                name=seasons.archive_name(code,prior['season'])
+                saved=json.loads((seasons.ARCHIVE/(name+'.json')).read_bytes())
+                directory=json.loads((seasons.ARCHIVE/'index.json').read_bytes())
+                require(saved['calendar']==prior and directory.get(name)==[g[4] for g in prior['games']],'Missing previous season')
+                board=json.loads((seasons.ROOT/'leaders.json').read_bytes())[code]
+                key=next((k for k,v in CODES.items() if str(v)==code),None)
+                table=seasons.state()[key] if key else json.loads(seasons.CUPS.read_bytes())[code]
+                require(table['season']==board['season']==league['season'],'Standings and schedule out of sync')
+                teams={r[0] for r in table['members'].values()} if key else set(table['teams'])
+                require(teams==set(league['teams']),'Incorrect promoted teams')
     elif group=='news':
         old,new=load('news/wire.json')
         require(new['at']>=old['at'] and new['rows'] and new['sources'],'Stale or empty news')

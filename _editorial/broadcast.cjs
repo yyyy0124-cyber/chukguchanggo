@@ -26,7 +26,55 @@ function reviewWindow(t,now){
  const left=tv.kick(t)-now
  return left>0?[1,6,24].find(h=>left<=h*hour):undefined
 }
+// Player schedules may receive an official fixture ID after the broadcaster
+// publishes its listing. A key change alone is not a broadcast transition.
+function migrateAliases(data,rules,now){
+ let next=rules
+ const linked=['airtimes','streams','bulletins','changes']
+ const edit=section=>{
+  if(next===rules)next={...rules}
+  if(next[section]===rules[section])next[section]={...rules[section]}
+  return next[section]
+ }
+ function verified(event,row){
+  if(!row||!matches(event,row))return false
+  try{validate(row,now);return true}catch{return false}
+ }
+ for(const [old,id] of Object.entries(data.aliases||{})){
+  if(Object.hasOwn(data.events,old)||!Object.hasOwn(data.events,id))continue
+  const event=data.events[id],row=next.matches[old],current=next.matches[id]
+  if(verified(event,row)&&(!current||verified(event,current))){
+   const rank=r=>r[1]==='guide'?0:1
+   const replace=!current||rank(row)>rank(current)||rank(row)===rank(current)&&row[4]>current[4]
+   const listings=edit('matches')
+   if(replace)listings[id]=row
+   delete listings[old]
+   for(const section of linked){
+    const value=next[section]?.[old]
+    if(!value&&!(replace&&next[section]?.[id]))continue
+    const items=edit(section)
+    delete items[old]
+    if(replace)delete items[id]
+    if(!Array.isArray(value)||items[id]||row[1]!==listings[id][1]||row[2]!==listings[id][2])continue
+    if(value[0]!==row[0]||value[1]!==row[5])continue
+    const valid=section==='streams'?tv.streamFor(rules,old,row):
+     section==='bulletins'?tv.bulletinFor(rules,old,row):
+     section==='airtimes'?value[2]===row[2]&&tv.airtime(rules,old,row)===value[3]:
+     tv.stamp(value[2])&&value[2]<=row[4]&&value[3]===row[1]&&value[4]===row[2]
+    if(valid)items[id]=value
+   }
+  }
+  const review=next.reviews?.[old]
+  if(review&&matches(event,review)&&tv.stamp(review.checked)){
+   const items=edit('reviews')
+   if(!items[id]||items[id].checked<review.checked)items[id]=review
+   delete items[old]
+  }
+ }
+ return next
+}
 function merge(data,rules,batch,now,onAir=new Set()){
+ rules=migrateAliases(data,rules,now)
  const updates=new Map(),changes={...rules.changes},streams={...rules.streams},bulletins={...rules.bulletins}
  const touched=new Set()
  for(const [id,...row] of batch){
@@ -135,4 +183,4 @@ if(require.main===module){
  for(const g of review)console.log(g.id,g.t,g.title,g.league,g.info.names.join('/'),g.info.type,g.info.checked||'-')
  if(apply&&!process.exitCode)fs.writeFileSync(file,serialize(next))
 }
-module.exports={validate,merge,queue,serialize,reviewWindow}
+module.exports={validate,merge,queue,serialize,reviewWindow,migrateAliases}

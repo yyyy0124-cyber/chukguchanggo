@@ -3,6 +3,13 @@ import re
 from urllib.parse import urlsplit,parse_qs
 
 TEAMS = {
+    'Wolves':'울버햄프턴','Motherwell':'마더웰','Blackburn':'블랙번 로버스','Sporting Charleroi':'스포르팅 샤를루아',
+    'OH Leuven':'OH 뢰번','Kilmarnock':'킬마녹','Wrexham':'렉섬',
+    'Oud-Heverlee Leuven':'OH 뢰번','머더웰':'마더웰','블랙번':'블랙번 로버스','샤를루아':'스포르팅 샤를루아',
+    'Aberdeen':'애버딘','Heart of Midlothian':'하츠','St. Johnstone':'세인트 존스턴',
+    'Dundee United':'던디 유나이티드','Dundee FC':'던디 FC','Preston':'프레스턴 노스 엔드',
+    'Burnley':'번리','West Ham':'웨스트햄','Hajduk Split':'하이두크 스플리트',
+    'Trabzonspor':'트라브존스포르','União de Leiria':'우니앙 레이리아','Luzern':'루체른',
     'Eskişehirspor':'에스키셰히르스포르','Famalicão':'파말리캉','Gil Vicente':'질 비센트','Gent':'헨트',
     'Rizespor':'리제스포르','Union St.Gilloise':'위니옹 생질루아즈','Hearts':'하츠',
     'Moreirense':'모레이렌스','Greuther Fürth':'그로이터 퓌르트','VfB Stuttgart II':'슈투트가르트 2군',

@@ -44,7 +44,9 @@ with sync_playwright() as pw:
         assert page.evaluate("""()=> {
           const rect=s=>document.querySelector(s).getBoundingClientRect()
           // The full-width strip overlaps the cover by its bottom padding on mobile.
-          const sections=['#kr121 .krCard','#lead42 .press','#ticker91','.short153','#reports91','#sg-newslinks-sec','#sg-videos-sec','#leisure153','#end117']
+          const reading=document.querySelector('#lead42[data-reading]')
+          const middle=reading?['#reports91','#ticker91','.short153']:['#ticker91','.short153','#reports91']
+          const sections=['#kr121 .krCard','#lead42 .press',...middle,'#sg-newslinks-sec','#sg-videos-sec','#leisure153','#end117']
           const boxes=sections.map(rect)
           return document.documentElement.scrollWidth<=innerWidth+1 &&
             boxes.every((r,i)=>r.width>0 && (!i || r.top>=boxes[i-1].bottom-1)) &&

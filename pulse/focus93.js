@@ -69,6 +69,7 @@
   for(const [key,r] of day.shortlist().unique){
    for(const who of r.kr||[]){
     const p=roster.find(x=>x.id===id(who[4]))||{id:id(who[4]),name:who[2],club:who[3]}
+    if(who[3]!=='대한민국'&&r.state!=='post'&&inactive(p,r.t))continue
     const stat=r.stats?.find(x=>x[1]===who[1])
     const out=r.out?.find(x=>x[1]===who[1])
     result.push({p,who,r,key,stat,out})
@@ -93,10 +94,13 @@
   if(!info||tv.data.events[mid][0]!==r.t)return '중계 미확인'
   return ccBroadcast.description(info)
  }
+ const inactive=(p,t)=>window.ccBroadcast?.eligible?.(tv?.data,p.id,t,p.registration)===false||['out_of_contract','pending'].includes(p.registration?.status)
+ const clubLabel=p=>inactive(p)?p.registration?.label||'소속팀 미정':p.club
  function next(p,all){
   const game=all.find(x=>p.id===x.p.id&&x.r.state==='pre'&&!day.waiting(x.r))
   if(game)return [game.r.t,opponent(game.r,game.who),gameUrl(game.key,game.r)]
-  const fx=p.fixtures?.filter(f=>Date.parse(f.kickoff)>Date.now()).sort((a,b)=>a.kickoff.localeCompare(b.kickoff))[0]
+  if(inactive(p))return
+  const fx=p.fixtures?.filter(f=>Date.parse(f.kickoff)>Date.now()&&!inactive(p,f.kickoff)).sort((a,b)=>a.kickoff.localeCompare(b.kickoff))[0]
   if(fx)return [fx.kickoff,fx.opponent,profile(p)]
  }
  function form(p){
@@ -217,7 +221,7 @@
    const pid=who?.[1]||Object.keys(current()._meta?.form||{}).find(k=>id(current()._meta.form[k].slug)===p.id)
    const registration=current()._meta?.registrations?.[pid]
    const loan=registration?.loan&&!registration.changed&&who?.[3]!=='대한민국'
-   name.append(node('b',(tab===2?i+1+'. ':'')+p.name),node('small',(who?.[3]||p.club)+(loan?' · 임대':'')))
+   name.append(node('b',(tab===2?i+1+'. ':'')+p.name),node('small',(who?.[3]||clubLabel(p))+(loan?' · 임대':'')))
    const detail=node('div',null,'info93')
    if(r){
     const hide=masked(key,r)
@@ -259,7 +263,7 @@
   for(const p of people){
    const card=node('div',null,'club93'),a=link(profile(p),p.name)
    const x=all.find(x=>x.p.id===p.id&&x.r.state!=='post')
-   card.append(a,node('small',p.club))
+   card.append(a,node('small',clubLabel(p)))
    if(x)gameCard(card,x.key,x.r,activity(x))
    else{
     const g=next(p,all)

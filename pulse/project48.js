@@ -6,7 +6,7 @@
   const byId=new Map(rows.map(x=>[x.id,x])),seen=new Set(),included=[]
   for(const [key,r] of updates){
    const g=fixtures[key]
-   if(!g||seen.has(key)||g[3]?.length||!/^\d+$/.test(g[4])||g[0]!==r.t||g[1]!==r.a||g[2]!==r.b||g[1]===g[2])continue
+   if(!g||seen.has(key)||g[3]?.length||!/^(?:\d+|regular)$/.test(g[4])||g[0]!==r.t||g[1]!==r.a||g[2]!==r.b||g[1]===g[2])continue
    if(!['in','post'].includes(r.state)||!Array.isArray(r.score)||r.score.length!==2||!r.score.every(x=>/^\d{1,2}$/.test(x)))continue
    const delta=Number(r.score[0])-Number(r.score[1])
    for(const [id,d] of [[r.a,delta],[r.b,-delta]]){
@@ -57,11 +57,11 @@
   const header=el('div')
   for(const label of ['순위','구단','경기','득실','승점'])header.append(el('small',label))
   table.append(header)
-  const unranked=code==='130'&&base.every(r=>r[1]===0)
+  const unranked=base.every(r=>r[1]===0)
   rows.forEach(({id,rank,played,gd,pts,added},i)=>{
    const delta=unranked?0:rank-i-1,[name,slug]=clubs(id)
    const row=el(slug?'a':'div')
-   if(slug)row.href='/teams/'+slug+'/'
+   if(slug)row.href=window.ccPulse?.clubURL?.(slug)||'/teams/'+slug+'/'
    row.dataset.involved=String(!!added)
    const pos=el('b',i+1)
    if(delta){

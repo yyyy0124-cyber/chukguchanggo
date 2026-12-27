@@ -75,7 +75,7 @@
    const id=ids.get(key)||p.form?.source?.match(/\/players\/(\d+)/)?.[1]||key,prev=people.get(id)
    const team=prev||clubs.get(String(meta.team))||{}
    const [apps,goals,assists,minutes]=own?[Number.isFinite(p.starts+p.subs)?p.starts+p.subs:null,p.goals,p.assists,p.minutes]:p.stats
-   people.set(id,{...team,id,key,own,kr:own||p.kr,raw:p.alias||team.raw||'',name:p.name,
+   people.set(id,{...team,id,key,own,kr:own||p.kr,raw:p.alias||team.raw||'',name:p.name,registration:p.registration,
     club:team.club||p.clubKo||ko(p.club),league:team.league||ko(p.league),slug:team.slug||p.slug,
     season:p.season||team.season,checked:p.checked,apps,minutes,goals,assists,no:meta.no??team.no,
     pos:p.pos||meta.pos||team.pos,height:meta.height,foot:meta.foot,starts:p.starts??meta.starts,

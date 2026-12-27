@@ -126,6 +126,12 @@
           {"date":"2026-11-08","opponent":"시애틀 사운더스","competition":"MLS","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-11-02","opponent":"미네소타 유나이티드","competition":"MLS","score":"1–3","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.4}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "867280",
+        "loan": false,
+        "until": "2027-12-31"
       }
     },
     {
@@ -212,7 +218,10 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://news.coupang.com/archives/51789/?print=pdf#page=1"
-          }
+          },
+          "key": 5868187,
+          "homeId": "8370",
+          "awayId": "9906"
         },
         {
           "kickoff": "2027-01-06T05:00:00+09:00",
@@ -222,7 +231,36 @@
           "source": "https://rfef.es/es/noticias/la-copa-del-rey-mapfre-pone-fecha-y-hora-sus-octavos-de-final",
           "checked": "2026-12-27",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 1000026251,
+          "homeId": "189674",
+          "awayId": "9906"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/racing-santander-vs-atletico-madrid/2v0rqx#5868193",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "라리가",
+          "opponent": "라싱 산탄데르",
+          "key": 5868193,
+          "homeId": "9906",
+          "awayId": "8696",
+          "kickoff": "2027-01-09T22:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bodoglimt-vs-atletico-madrid/2rsh30#6106314",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "챔피언스리그",
+          "opponent": "보되글림트",
+          "key": 6106314,
+          "homeId": "8402",
+          "awayId": "9906",
+          "kickoff": "2027-01-20T02:45:00+09:00"
         }
       ],
       "form": {
@@ -234,6 +272,12 @@
           {"date":"2026-12-10","opponent":"PSV 에인트호번","competition":"UEFA 챔피언스리그","score":"1–1","status":"교체","minutes":58,"goals":0,"assists":0,"rating":6.8},
           {"date":"2026-12-07","opponent":"레알 베티스","competition":"라리가","score":"5–6","status":"선발","minutes":56,"goals":0,"assists":1,"rating":7.3}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9906",
+        "loan": false,
+        "until": "2031-06-30"
       }
     },
     {
@@ -320,7 +364,10 @@
           "source": "https://fcbayern.com/fcbayerntv/en/fc-bayern-tv-plus-abo/livestreams/friendlies",
           "checked": "2026-12-19",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 6533922,
+          "homeId": "9823",
+          "awayId": "8593"
         },
         {
           "kickoff": "2027-01-10T02:30:00+09:00",
@@ -334,7 +381,62 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
-          }
+          },
+          "key": 5881269,
+          "homeId": "9788",
+          "awayId": "9823"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayer-leverkusen-vs-bayern-munchen/2oh0ew#5881279",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "레버쿠젠",
+          "key": 5881279,
+          "homeId": "9823",
+          "awayId": "8178",
+          "kickoff": "2027-01-14T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/eintracht-frankfurt-vs-bayern-munchen/36r8iw#5881290",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "프랑크푸르트",
+          "key": 5881290,
+          "homeId": "9810",
+          "awayId": "9823",
+          "kickoff": "2027-01-17T02:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-manchester-united/3c2ru5#6106290",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "챔피언스리그",
+          "opponent": "맨체스터 유나이티드",
+          "key": 6106290,
+          "homeId": "10260",
+          "awayId": "9823",
+          "kickoff": "2027-01-21T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-vfb-stuttgart/3c6nc5#5881303",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "슈투트가르트",
+          "key": 5881303,
+          "homeId": "10269",
+          "awayId": "9823",
+          "kickoff": "2027-01-23T23:30:00+09:00"
         }
       ],
       "form": {
@@ -346,6 +448,12 @@
           {"date":"2026-12-05","opponent":"파더보른","competition":"분데스리가","score":"1–0","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7},
           {"date":"2026-12-02","opponent":"헤르타 베를린","competition":"DFB 포칼","score":"6–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9823",
+        "loan": false,
+        "until": "2028-06-30"
       }
     },
     {
@@ -432,7 +540,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
-          }
+          },
+          "key": 5881271,
+          "homeId": "9810",
+          "awayId": "10189"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/werder-bremen-vs-schalke-04/2y6uem#5881285",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "베르더 브레멘",
+          "key": 5881285,
+          "homeId": "10189",
+          "awayId": "8697",
+          "kickoff": "2027-01-15T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayer-leverkusen-vs-schalke-04/2sfmky#5881287",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "레버쿠젠",
+          "key": 5881287,
+          "homeId": "8178",
+          "awayId": "10189",
+          "kickoff": "2027-01-18T01:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-schalke-04/2uxy4s#5881302",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "아우크스부르크",
+          "key": 5881302,
+          "homeId": "10189",
+          "awayId": "8406",
+          "kickoff": "2027-01-23T23:30:00+09:00"
         }
       ],
       "form": {
@@ -444,6 +594,12 @@
           {"date":"2026-11-28","opponent":"파더보른","competition":"분데스리가","score":"1–8","status":"교체","minutes":21,"goals":0,"assists":0,"rating":5.9},
           {"date":"2026-11-22","opponent":"슈투트가르트","competition":"분데스리가","score":"0–0","status":"선발","minutes":66,"goals":0,"assists":0,"rating":7}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10189",
+        "loan": true,
+        "until": "2027-06-30"
       }
     },
     {
@@ -526,7 +682,10 @@
           "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5887722,
+          "homeId": "9773",
+          "awayId": "10214"
         },
         {
           "kickoff": "2027-01-06T05:15:00+09:00",
@@ -536,7 +695,49 @@
           "source": "https://www.ligaportugal.pt/news/29025/horarios-da-final-four-da-20.a-edicao-da-allianz-cup",
           "checked": "2026-12-27",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5985968,
+          "homeId": "9773",
+          "awayId": "9772"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/fc-porto-vs-braga/3bizrw#5887730",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "프리메이라리가",
+          "opponent": "브라가",
+          "key": 5887730,
+          "homeId": "10264",
+          "awayId": "9773",
+          "kickoff": "2027-01-11T05:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/fc-porto-vs-alverca/35tn0l#5887740",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "프리메이라리가",
+          "opponent": "알베르카",
+          "key": 5887740,
+          "homeId": "9780",
+          "awayId": "9773",
+          "kickoff": "2027-01-16T05:15:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/slavia-prague-vs-fc-porto/2jsxw9#6106289",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "챔피언스리그",
+          "opponent": "슬라비아 프라하",
+          "key": 6106289,
+          "homeId": "9773",
+          "awayId": "7787",
+          "kickoff": "2027-01-20T05:00:00+09:00"
         }
       ],
       "form": {
@@ -548,6 +749,12 @@
           {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9773",
+        "loan": false,
+        "until": "2029-06-30"
       }
     },
     {
@@ -630,7 +837,23 @@
           "source": "https://www.proleague.be/teams/kvc-westerlo-15/fixtures-results",
           "checked": "2026-12-27",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5811862,
+          "homeId": "10001",
+          "awayId": "8571"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/standard-liege-vs-westerlo/3ax4fg#5811871",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "벨기에 프로리그",
+          "opponent": "스탕다르 리에주",
+          "key": 5811871,
+          "homeId": "9985",
+          "awayId": "10001",
+          "kickoff": "2027-01-24T21:30:00+09:00"
         }
       ],
       "form": {
@@ -642,6 +865,12 @@
           {"date":"2026-12-05","opponent":"위니옹 생질루아즈","competition":"벨기에컵","score":"2–3","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://www.fotmob.com/en-GB/matches/union-stgilloise-vs-westerlo/2o8hlg"},
           {"date":"2026-11-29","opponent":"라 루비에르","competition":"벨기에 프로리그","score":"0–2","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/yang-min-hyeok"}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10001",
+        "loan": true,
+        "until": "2027-06-30"
       }
     },
     {
@@ -717,6 +946,19 @@
       ],
       "fixtures": [
         {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "튀르키예 컵",
+          "opponent": "카슴파샤",
+          "key": 6920104,
+          "homeId": "4685",
+          "awayId": "10188",
+          "kickoff": "2027-01-13T00:00:00+09:00"
+        },
+        {
           "kickoff": "2027-01-18T01:00:00+09:00",
           "opponent": "괴즈테페",
           "venue": "원정",
@@ -724,7 +966,36 @@
           "source": "https://www.tff.org/Default.aspx?hafta=17&pageId=198",
           "checked": "2026-12-25",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 1000023207,
+          "homeId": "1925",
+          "awayId": "10188"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/union-stgilloise-vs-besiktas/2q8xcn#6112355",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "유로파리그",
+          "opponent": "위니옹 SG",
+          "key": 6112355,
+          "homeId": "10188",
+          "awayId": "7978",
+          "kickoff": "2027-01-22T02:45:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/eyupspor-vs-besiktas/1ttlbk#1000023219",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "튀르키예 쉬페르리그",
+          "opponent": "에위프스포르",
+          "key": 1000023219,
+          "homeId": "4681",
+          "awayId": "10188",
+          "kickoff": "2027-01-25T01:00:00+09:00"
         }
       ],
       "form": {
@@ -736,6 +1007,12 @@
           {"date":"2026-12-11","opponent":"바이어 레버쿠젠","competition":"UEFA 유로파리그","score":"0–4","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6},
           {"date":"2026-12-06","opponent":"삼순스포르","competition":"튀르키예 쉬페르리그","score":"6–2","status":"교체","minutes":45,"goals":2,"assists":1,"rating":9.2}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10188",
+        "loan": false,
+        "until": "2029-06-30"
       }
     },
     {
@@ -820,7 +1097,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
-          }
+          },
+          "key": 5881270,
+          "homeId": "9789",
+          "awayId": "9905"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/hoffenheim-vs-mainz-05/2pvcpb#5881283",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "호펜하임",
+          "key": 5881283,
+          "homeId": "9905",
+          "awayId": "8226",
+          "kickoff": "2027-01-13T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/mainz-05-vs-vfb-stuttgart/3d61a2#5881294",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "슈투트가르트",
+          "key": 5881294,
+          "homeId": "10269",
+          "awayId": "9905",
+          "kickoff": "2027-01-16T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/paderborn-vs-mainz-05/2sevkk#5881301",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "파더보른",
+          "key": 5881301,
+          "homeId": "8460",
+          "awayId": "9905",
+          "kickoff": "2027-01-23T23:30:00+09:00"
         }
       ],
       "form": {
@@ -832,6 +1151,11 @@
           {"date":"2026-11-28","opponent":"우니온 베를린","competition":"분데스리가","score":"2–1","status":"교체","minutes":12,"goals":0,"assists":0,"rating":6},
           {"date":"2026-11-22","opponent":"아우크스부르크","competition":"분데스리가","score":"1–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9905",
+        "loan": false
       }
     },
     {
@@ -918,7 +1242,10 @@
             "name": "쿠팡플레이",
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
-          }
+          },
+          "key": 5837031,
+          "homeId": "8427",
+          "awayId": "10194"
         },
         {
           "kickoff": "2027-01-02T00:00:00+09:00",
@@ -932,7 +1259,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
-          }
+          },
+          "key": 5837052,
+          "homeId": "8659",
+          "awayId": "10194"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/west-bromwich-albion-vs-stoke-city/2xthw2#6861571",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "잉글랜드 FA컵",
+          "opponent": "웨스트브로미치",
+          "key": 6861571,
+          "homeId": "8659",
+          "awayId": "10194",
+          "kickoff": "2027-01-10T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/derby-county-vs-stoke-city/3fgl40#5837063",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "더비 카운티",
+          "key": 5837063,
+          "homeId": "10194",
+          "awayId": "10170",
+          "kickoff": "2027-01-16T21:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/preston-north-end-vs-stoke-city/2v1xnq#5837073",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "프레스턴 노스 엔드",
+          "key": 5837073,
+          "homeId": "8411",
+          "awayId": "10194",
+          "kickoff": "2027-01-23T05:00:00+09:00"
         }
       ],
       "form": {
@@ -944,6 +1313,11 @@
           {"date":"2026-12-10","opponent":"링컨 시티","competition":"EFL 챔피언십","score":"0–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"퀸스 파크 레인저스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":20,"goals":0,"assists":0,"rating":6.3}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10194",
+        "loan": false
       }
     },
     {
@@ -1020,7 +1394,23 @@
           "source": "https://www.skbeveren.be/matches/sk-beveren-club-brugge-md17",
           "checked": "2026-12-27",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5811855,
+          "homeId": "8475",
+          "awayId": "8342"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-vfb-stuttgart/2v4br8#6106398",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "챔피언스리그",
+          "opponent": "슈투트가르트",
+          "key": 6106398,
+          "homeId": "10269",
+          "awayId": "8342",
+          "kickoff": "2027-01-20T05:00:00+09:00"
         }
       ],
       "form": {
@@ -1032,6 +1422,12 @@
           {"date":"2026-12-09","opponent":"나폴리","competition":"UEFA 챔피언스리그","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.1},
           {"date":"2026-12-05","opponent":"베베런","competition":"벨기에컵","score":"1–2","status":"선발","minutes":64,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8342",
+        "loan": false,
+        "until": "2029-06-30"
       }
     },
     {
@@ -1118,7 +1514,10 @@
             "name": "쿠팡플레이",
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
-          }
+          },
+          "key": 5837038,
+          "homeId": "10003",
+          "awayId": "10172"
         },
         {
           "kickoff": "2027-01-02T00:00:00+09:00",
@@ -1132,7 +1531,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
-          }
+          },
+          "key": 5837050,
+          "homeId": "10003",
+          "awayId": "8451"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/swansea-city-vs-newport-county/3e9hbn#6861564",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "잉글랜드 FA컵",
+          "opponent": "뉴포트 카운티",
+          "key": 6861564,
+          "homeId": "10262",
+          "awayId": "10003",
+          "kickoff": "2027-01-09T21:15:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/west-ham-united-vs-swansea-city/2vmpen#5837064",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "웨스트햄",
+          "key": 5837064,
+          "homeId": "8654",
+          "awayId": "10003",
+          "kickoff": "2027-01-16T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-swansea-city/2vn3sy#5837067",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "블랙번 로버스",
+          "key": 5837067,
+          "homeId": "8655",
+          "awayId": "10003",
+          "kickoff": "2027-01-24T00:00:00+09:00"
         }
       ],
       "form": {
@@ -1144,6 +1585,12 @@
           {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3},
           {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10003",
+        "loan": false,
+        "until": "2028-06-30"
       }
     },
     {
@@ -1230,7 +1677,10 @@
             "name": "SPOTV NOW",
             "type": "league",
             "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          }
+          },
+          "key": 5794022,
+          "homeId": "8548",
+          "awayId": "8284"
         },
         {
           "kickoff": "2027-01-03T21:00:00+09:00",
@@ -1244,7 +1694,62 @@
             "name": "SPOTV NOW",
             "type": "official",
             "url": "https://www.spotvnow.co.kr/football/"
-          }
+          },
+          "key": 5794028,
+          "homeId": "8548",
+          "awayId": "9925"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/rangers-vs-dundee-united/2tqnxb#5794032",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "던디 유나이티드",
+          "key": 5794032,
+          "homeId": "9938",
+          "awayId": "8548",
+          "kickoff": "2027-01-10T02:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/st-johnstone-vs-rangers/2e6yx4#5794005",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "세인트 존스턴",
+          "key": 5794005,
+          "homeId": "8467",
+          "awayId": "8548",
+          "kickoff": "2027-01-14T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "스코틀랜드 FA컵",
+          "opponent": "로스 카운티",
+          "key": 6835471,
+          "homeId": "8649",
+          "awayId": "8548",
+          "kickoff": "2027-01-17T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/st-johnstone-vs-rangers/2e6yx4#5794040",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "세인트 존스턴",
+          "key": 5794040,
+          "homeId": "8548",
+          "awayId": "8467",
+          "kickoff": "2027-01-24T00:00:00+09:00"
         }
       ],
       "form": {
@@ -1256,6 +1761,12 @@
           {"date":"2026-12-08","opponent":"하이버니언","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":79,"goals":0,"assists":0,"rating":7.4},
           {"date":"2026-12-03","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":83,"goals":1,"assists":0,"rating":8.5}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8548",
+        "loan": false,
+        "until": "2030-06-30"
       }
     },
     {
@@ -1342,7 +1853,10 @@
             "name": "SPOTV NOW",
             "type": "official",
             "url": "https://www.spotvnow.co.kr/football/"
-          }
+          },
+          "key": 5794019,
+          "homeId": "9938",
+          "awayId": "9925"
         },
         {
           "kickoff": "2027-01-03T21:00:00+09:00",
@@ -1356,7 +1870,75 @@
             "name": "SPOTV NOW",
             "type": "official",
             "url": "https://www.spotvnow.co.kr/football/"
-          }
+          },
+          "key": 5794028,
+          "homeId": "8548",
+          "awayId": "9925"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/dundee-fc-vs-celtic/2qpqba#5794031",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "던디 FC",
+          "key": 5794031,
+          "homeId": "9925",
+          "awayId": "8284",
+          "kickoff": "2027-01-10T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/celtic-vs-hibernian/3d6wfh#5794000",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "히버니언",
+          "key": 5794000,
+          "homeId": "9925",
+          "awayId": "10251",
+          "kickoff": "2027-01-14T04:45:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "스코틀랜드 FA컵",
+          "opponent": "마더웰",
+          "key": 6835467,
+          "homeId": "9927",
+          "awayId": "9925",
+          "kickoff": "2027-01-17T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/marseille-vs-celtic/2u2yh8#6112298",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "유로파리그",
+          "opponent": "마르세유",
+          "key": 6112298,
+          "homeId": "9925",
+          "awayId": "8592",
+          "kickoff": "2027-01-22T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/st-mirren-vs-celtic/37u1ls#5794041",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "세인트 미렌",
+          "key": 5794041,
+          "homeId": "9800",
+          "awayId": "9925",
+          "kickoff": "2027-01-25T00:00:00+09:00"
         }
       ],
       "form": {
@@ -1368,6 +1950,12 @@
           {"date":"2026-12-06","opponent":"세인트 존스톤","competition":"스코틀랜드 프리미어십","score":"5–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7.1},
           {"date":"2026-12-03","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9925",
+        "loan": false,
+        "until": "2030-06-30"
       }
     },
     {
@@ -1454,7 +2042,10 @@
             "name": "쿠팡플레이",
             "type": "guide",
             "url": "https://www.chukppa.com/game/"
-          }
+          },
+          "key": 5837030,
+          "homeId": "8658",
+          "awayId": "8344"
         },
         {
           "kickoff": "2027-01-02T00:00:00+09:00",
@@ -1468,7 +2059,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
-          }
+          },
+          "key": 5837042,
+          "homeId": "8658",
+          "awayId": "8462"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/birmingham-city-vs-shrewsbury-town/2uhnnb#6861555",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "잉글랜드 FA컵",
+          "opponent": "슈루즈베리 타운",
+          "key": 6861555,
+          "homeId": "9896",
+          "awayId": "8658",
+          "kickoff": "2027-01-09T21:15:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/birmingham-city-vs-queens-park-rangers/2xk7i3#5837061",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "퀸즈 파크 레인저스",
+          "key": 5837061,
+          "homeId": "10172",
+          "awayId": "8658",
+          "kickoff": "2027-01-16T21:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/lincoln-city-vs-birmingham-city/2exnhu#5837066",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "링컨 시티",
+          "key": 5837066,
+          "homeId": "8658",
+          "awayId": "8430",
+          "kickoff": "2027-01-23T21:30:00+09:00"
         }
       ],
       "form": {
@@ -1480,6 +2113,12 @@
           {"date":"2026-12-09","opponent":"왓퍼드","competition":"EFL 챔피언십","score":"3–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-06","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8658",
+        "loan": false,
+        "until": "2028-06-30"
       }
     },
     {
@@ -1550,7 +2189,10 @@
           "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
           "checked": "2026-12-18",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 6901416,
+          "homeId": "8113",
+          "awayId": "8285"
         },
         {
           "kickoff": "2027-01-22T21:00:00+09:00",
@@ -1560,7 +2202,10 @@
           "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
           "checked": "2026-12-23",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 6913593,
+          "homeId": "8113",
+          "awayId": "10237"
         },
         {
           "kickoff": "2027-01-28T21:00:00+09:00",
@@ -1612,6 +2257,12 @@
           {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"선발","minutes":65,"goals":0,"assists":1,"rating":7.6},
           {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"교체","minutes":32,"goals":0,"assists":0,"rating":6.2}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8113",
+        "loan": false,
+        "until": "2028-06-30"
       }
     },
     {
@@ -1682,7 +2333,10 @@
           "source": "https://dbu.dk/resultater/pulje/512400/kampprogramFuld",
           "checked": "2026-12-18",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 6901416,
+          "homeId": "8113",
+          "awayId": "8285"
         },
         {
           "kickoff": "2027-01-22T21:00:00+09:00",
@@ -1692,7 +2346,10 @@
           "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
           "checked": "2026-12-23",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 6913593,
+          "homeId": "8113",
+          "awayId": "10237"
         },
         {
           "kickoff": "2027-01-28T21:00:00+09:00",
@@ -1744,6 +2401,12 @@
           {"date":"2026-12-06","opponent":"실케보르","competition":"덴마크 수페르리가","score":"3–1","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"source":"https://koreanleaguer.com/players/hong-hyun-seok"},
           {"date":"2026-12-03","opponent":"코펜하겐","competition":"덴마크컵 8강 1차전","score":"2–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8113",
+        "loan": true,
+        "until": "2027-06-30"
       }
     },
     {
@@ -1830,7 +2493,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
-          }
+          },
+          "key": 5881269,
+          "homeId": "9788",
+          "awayId": "9823"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-borussia-monchengladbach/2qjvjb#5881278",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "아우크스부르크",
+          "key": 5881278,
+          "homeId": "8406",
+          "awayId": "9788",
+          "kickoff": "2027-01-13T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/union-berlin-vs-borussia-monchengladbach/2nsd05#5881288",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "우니온 베를린",
+          "key": 5881288,
+          "homeId": "9788",
+          "awayId": "8149",
+          "kickoff": "2027-01-16T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-rb-leipzig/852z0ko#5881297",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "라이프치히",
+          "key": 5881297,
+          "homeId": "9788",
+          "awayId": "178475",
+          "kickoff": "2027-01-23T23:30:00+09:00"
         }
       ],
       "form": {
@@ -1842,6 +2547,12 @@
           {"date":"2026-12-02","opponent":"다름슈타트","competition":"DFB 포칼","score":"1–2","status":"교체","minutes":45,"goals":0,"assists":0,"rating":6.5},
           {"date":"2026-11-28","opponent":"베르더 브레멘","competition":"분데스리가","score":"3–3","status":"선발","minutes":75,"goals":0,"assists":0,"rating":7.2}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9788",
+        "loan": false,
+        "until": "2029-06-30"
       }
     },
     {
@@ -1918,7 +2629,23 @@
           "source": "https://www.fcsion.ch/fr/news/brack-super-league--la-suite-du-calendrier-26-27-est-connue--4725",
           "checked": "2026-12-20",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5804331,
+          "homeId": "10179",
+          "awayId": "9956"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/servette-vs-grasshopper/37xfez#5804334",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "스위스 슈퍼리그",
+          "opponent": "세르베트",
+          "key": 5804334,
+          "homeId": "9956",
+          "awayId": "9777",
+          "kickoff": "2027-01-24T04:30:00+09:00"
         }
       ],
       "form": {
@@ -1930,6 +2657,12 @@
           {"date":"2026-12-02","opponent":"로잔","competition":"스위스컵","score":"1–5","status":"교체","minutes":28,"goals":0,"assists":1,"rating":null},
           {"date":"2026-11-29","opponent":"바젤","competition":"스위스 슈퍼리그","score":"2–1","status":"선발","minutes":61,"goals":0,"assists":0,"rating":6.9}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "9956",
+        "loan": false,
+        "until": "2028-06-30"
       }
     },
     {
@@ -2003,6 +2736,11 @@
           {"date":"2026-12-02","opponent":"슬로벤 루마","competition":"세르비아컵 16강","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":null,"source":"https://www.crvenazvezdafk.com/sr-latn/vesti/sloven---crvena-zvezda-2-3-0-2"},
           {"date":"2026-11-29","opponent":"노비 파자르","competition":"세르비아 수페르리가","score":"3–0","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8687",
+        "loan": false
       }
     },
     {
@@ -2103,7 +2841,49 @@
             "name": "쿠팡플레이",
             "type": "league",
             "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
-          }
+          },
+          "key": 5881276,
+          "homeId": "10269",
+          "awayId": "8406"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-borussia-monchengladbach/2qjvjb#5881278",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "묀헨글라트바흐",
+          "key": 5881278,
+          "homeId": "8406",
+          "awayId": "9788",
+          "kickoff": "2027-01-13T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-hamburger-sv/2qknm8#5881291",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "함부르크",
+          "key": 5881291,
+          "homeId": "9790",
+          "awayId": "8406",
+          "kickoff": "2027-01-16T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-schalke-04/2uxy4s#5881302",
+          "checked": "2026-12-27",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "샬케 04",
+          "key": 5881302,
+          "homeId": "10189",
+          "awayId": "8406",
+          "kickoff": "2027-01-23T23:30:00+09:00"
         }
       ],
       "form": {
@@ -2115,6 +2895,12 @@
           {"date":"2026-12-03","opponent":"보훔","competition":"DFB 포칼","score":"2–1","status":"선발","minutes":89,"goals":0,"assists":0,"rating":7.3},
           {"date":"2026-11-30","opponent":"호펜하임","competition":"분데스리가","score":"4–0","status":"교체","minutes":6,"goals":0,"assists":0,"rating":null}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "8406",
+        "loan": false,
+        "until": "2030-06-30"
       }
     },
     {
@@ -2185,7 +2971,36 @@
           "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
           "checked": "2026-12-14",
           "lineup": null,
-          "broadcast": null
+          "broadcast": null,
+          "key": 5887722,
+          "homeId": "9773",
+          "awayId": "10214"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/gil-vicente-vs-nacional/3atowr#5887732",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "프리메이라리가",
+          "opponent": "질 비센트",
+          "key": 5887732,
+          "homeId": "10214",
+          "awayId": "9764",
+          "kickoff": "2027-01-11T00:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/santa-clara-vs-nacional/15bk1a#5887741",
+          "checked": "2026-12-27",
+          "venue": "홈",
+          "competition": "프리메이라리가",
+          "opponent": "산타 클라라",
+          "key": 5887741,
+          "homeId": "10214",
+          "awayId": "1567",
+          "kickoff": "2027-01-17T00:30:00+09:00"
         }
       ],
       "form": {
@@ -2197,6 +3012,12 @@
           {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8},
           {"date":"2026-11-09","opponent":"아카데미쿠 비제우","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":78,"goals":0,"assists":0,"rating":7.6}
         ]
+      },
+      "registration": {
+        "status": "active",
+        "clubId": "10214",
+        "loan": false,
+        "until": "2028-06-30"
       }
     }
   ]

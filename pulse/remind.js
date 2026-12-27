@@ -9,20 +9,21 @@
  function groups(feed,stored,guide,records={}){
   const ids=new Map()
   if(!guide?.fixtureIds||!feed?.events)return ids
+  const keys=guide.savedIds||guide.fixtureIds
   for(const k of Object.keys(stored)){
    if(ids.has(k))continue
-   let list=guide.fixtureIds(feed,k,records?.[k])
+   let list=keys(feed,k,records?.[k])
    // On the calendar and ordinary pages no lineups feed is loaded. A legacy
    // numerical reminder may still match exactly one verified player fixture.
    const old=stored[k]
-   if(!records?.[k]&&!feed.events[k]&&/^\d+$/.test(k)&&old?.title&&Number.isFinite(old.kick)){
+   if(list.length===1&&!records?.[k]&&!feed.events[k]&&/^\d+$/.test(k)&&old?.title&&Number.isFinite(old.kick)){
     const hits=new Set()
     for(const [eventId,row] of Object.entries(feed.events)){
      if(!row[4]&&old.title===row[5]&&kst(row[0])===old.kick)hits.add(guide.fixtureIds(feed,eventId)[0])
     }
     if(hits.size===1){
-     const [id]=hits,verified=guide.fixtureIds(feed,id)
-     if(verified.length>1&&verified.every(x=>!/^\d+$/.test(x)))list=[...verified,k]
+     const [id]=hits,verified=keys(feed,id)
+     if((verified.length>1||feed.events[id][2])&&verified.every(x=>!/^\d+$/.test(x)))list=[...verified,k]
     }
    }
    if(list.length>1)for(const alias of list)ids.set(alias,list[0])
@@ -49,7 +50,7 @@
   return out
  }
  function lookup(stored,id,r,feed,guide){
-  const keys=feed&&guide?.fixtureIds?guide.fixtureIds(feed,id,r):[id]
+  const keys=feed&&guide?.fixtureIds?(guide.savedIds||guide.fixtureIds)(feed,id,r):[id]
   const stamp=r?.t?kst(r.t):null
   for(const key of new Set([id,...keys])){
    const value=stored[key]
@@ -104,8 +105,11 @@
    if(row){
     const suspended=!!row[4]||!Number.isFinite(kst(row[0]))
     if(!!v.suspended!==suspended){v.suspended=suspended;changed=true}
+    if(!suspended&&(v.url!==row[6]||v.title!==row[5])){
+     v.url=row[6];v.title=row[5];changed=true
+    }
     if(!suspended&&kst(row[0])!==v.kick){
-     v.kick=kst(row[0]);v.url=row[6];v.title=row[5];delete v.start;delete v.done;delete v.sent;delete v.lineup;changed=true
+     v.kick=kst(row[0]);delete v.start;delete v.done;delete v.sent;delete v.lineup;changed=true
     }
    }
    if(due(v,now)){
@@ -127,7 +131,7 @@
     loaded=Date.now()
    }
    if(!window.ccBroadcast&&Object.keys(raw()).some(id=>/^p[a-z0-9]+$/.test(id))){
-    try{await import('/pulse/broadcast.js?v=152')}catch{}
+    try{await import('/pulse/broadcast.js?v=160')}catch{}
    }
    if(navigator.locks)await navigator.locks.request('cc-kickoff',fire)
    else fire()

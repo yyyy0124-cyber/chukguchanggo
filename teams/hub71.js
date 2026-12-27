@@ -84,8 +84,9 @@
    for(const b of shortcuts.children)b.setAttribute('aria-pressed',String(b.dataset.filter===league))
    extras.replaceChildren()
    if(target&&list.length&&(league!=='extra'||search.value!==list.find(t=>t.key===target)?.name))target=null
-   const more=!league||league==='extra'
-   const found=more?list.filter(t=>target?t.key===target:!term||t.words.includes(term)||/^[ㄱ-ㅎ]+$/.test(term)&&[t.name,ko(t.name),...t.leagues].some(s=>initials(s.replace(/\s/g,'')).startsWith(term))):[]
+   const all=!league||league==='extra',members=window.ccSeason34?.[league]?.members
+   const more=all||members&&Object.keys(members).some(slug=>/^club-\d+$/.test(slug))
+   const found=more?list.filter(t=>all||members['club-'+t.key]).filter(t=>target?t.key===target:!term||t.words.includes(term)||/^[ㄱ-ㅎ]+$/.test(term)&&[t.name,ko(t.name),...t.leagues].some(s=>initials(s.replace(/\s/g,'')).startsWith(term))):[]
    const total=count+found.length
    group.firstChild.textContent=total?total+'개 구단':league==='saved'?'별표를 눌러 관심 구단을 추가하세요.':loading&&more?'추가 구단 확인 중…':'검색 결과가 없습니다.'
    if(!more)return
@@ -229,7 +230,7 @@
   const comparisons=el('div','compare71')
   const rivals=rivalPairs.filter(p=>p.includes(id)).map(p=>p.find(k=>k!==id))
   const near=Object.keys(clubs).filter(k=>k!==id&&clubs[k].code===c.code).sort((a,b)=>Math.abs(clubs[a].rank[0]-c.rank[0])-Math.abs(clubs[b].rank[0]-c.rank[0]))
-  const targetList=[...new Set([...rivals,...near,...window.ccFollowing.chosen(),...Object.keys(clubs)])].filter(k=>k!==id&&clubs[k])
+  const targetList=[...new Set([...rivals,...near,...window.ccFollowing.chosen(),...Object.keys(clubs)])].filter(k=>k!==id&&clubs[k]&&!/^club-\d+$/.test(k))
   for(const k of targetList.slice(0,3)){
    const rival=clubs[k],compare=link('','/teams/?left='+id+'&right='+k+'#compare48','compareLink71')
    compare.append(crest(rival.name),el('b','',names(k)),el('small','',rivals.includes(k)?'라이벌':rival.league),el('span','','→'));comparisons.append(compare)

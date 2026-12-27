@@ -78,16 +78,18 @@ async function attach(){
   id=fixture;metaTime=kickoff
   articleDay=day.slice(0,10)
   if(/^\d+$/.test(id)&&kickoff){
-   for(const [key,played] of meta.analysis135?.[id]||[]){
-    if(!data.players[key]||played!==kickoff.slice(0,10))continue
+   for(const [key,played,time] of meta.analysis135?.[id]||[]){
+    if(!data.players[key]||played!==kickoff.slice(0,10)||time!==kickoff)continue
     add('/players/analysis/?'+new URLSearchParams({player:key,game:id}),data.players[key]+' 이 경기 분석')
+    if(!mentioned.includes(key))mentioned.push(key)
    }
   }
   for(const k of slugs)if(data.teams[k])teams.add(k)
   const text=article.innerText.replace(/\s/g,'')
   for(const [k,label] of Object.entries(data.players)){
    if(!tracked.includes(k)&&!tracked.includes('atlas/'+k)&&!text.includes(label))continue
-   mentioned.push(k);add('/records/appearances/'+k+'/',label+' 최근 경기')
+   if(!mentioned.includes(k))mentioned.push(k)
+   add('/records/appearances/'+k+'/',label+' 최근 경기')
   }
   const title=(headline||article.querySelector('h1')?.innerText||'').replace(/\s/g,'')
   const short={'man-utd':'맨유','crystal-palace':'팰리스','arsenal':'아스널','man-city':'맨시티'}
@@ -105,7 +107,11 @@ async function attach(){
  for(const k of data.matches[id]||[])if(data.teams[k])teams.add(k)
  if(article&&id&&/^\d+$/.test(id)){
   const archive=await fetch('/records/archive.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({}))
-  if(archive[id]?.[0]&&archive[id][0]===metaTime)add('/records/matches/'+id+'/','이 경기 상세 기록')
+  if(archive[id]?.[0]&&archive[id][0]===metaTime){
+   const [kick,pair]=archive[id]
+   heading.textContent=kick.slice(5,10).replace('-','.')+' · '+pair.split(' vs ').map(t=>window.ccKo44?.(t)||t).join(' vs ')
+   add('/records/matches/'+id+'/','이 경기 상세 기록')
+  }
  }
  const pair=[...teams].sort().join('--')
  if(data.duels.includes(pair))add('/records/duels/'+pair+'/',[...teams].map(k=>data.teams[k]).join(' vs ')+' 상대 전적')

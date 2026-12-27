@@ -1,5 +1,5 @@
 """Simulate match feeds independently of the live calendar and system clock."""
-import os,shutil
+import json,os,shutil
 from collections import Counter
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -18,6 +18,15 @@ with sync_playwright() as pw:
         requests[u.path]+=1
         if u.path in offline:return r.abort()
         f=path_for(u.path)
+        if u.path in ('/teams/data41/subscriptions/home.json','/teams/data41/subscriptions/index.json'):
+            # The two synthetic players below are registered for the 2030 match.
+            # Real contract end dates should not decide a simulated kickoff.
+            calendar=json.loads(f.read_bytes())
+            for player,team in [('hwang-hee-chan','10189'),('jens-castrop','9788')]:
+                calendar['players'][player]=team
+                calendar.setdefault('playerSince',{})[player]='2029-07-01'
+                calendar.setdefault('playerUntil',{})[player]='2030-06-30'
+            return r.fulfill(json=calendar)
         if f.is_dir():f=f/'index.html'
         if f.is_file() and f.is_relative_to(root):return r.fulfill(path=f)
         return r.fulfill(status=404,body='')

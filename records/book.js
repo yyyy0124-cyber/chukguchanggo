@@ -9,7 +9,14 @@
  addEventListener('pageshow',e=>{if(e.persisted)protect(enabled())})
  document.addEventListener('cc-spoiler',e=>protect(e.detail))
  document.addEventListener('DOMContentLoaded',()=>{
-  for(const n of document.querySelectorAll('.game99 b'))n.textContent=window.ccKo44?.(n.textContent)||n.textContent
+  const club=name=>window.ccKo44?.(name)||name
+  const pair=title=>title.split(' vs ').map(club).join(' vs ')
+  for(const n of document.querySelectorAll('.game99 b,.score99 > b'))n.textContent=club(n.textContent)
+  // Older match cards carry the date and competition in a separate <small>.
+  for(const n of document.querySelectorAll('.entry99[href^="/records/matches/"] > span')){
+   const title=n.firstChild
+   if(title?.nodeType===Node.TEXT_NODE&&title.data.includes(' vs '))title.data=pair(title.data)
+  }
   for(const n of document.querySelectorAll('[data-scorer]'))n.textContent=window.ccPlayerName?.(n.textContent)||n.textContent
   const search=document.querySelector('.find104 input')
   if(search)search.oninput=()=>{
@@ -19,6 +26,12 @@
    search.parentNode.nextElementSibling.hidden=rows.some(row=>!row.hidden)
   }
   const id=location.pathname.match(/^\/records\/matches\/(\d+)\/$/)?.[1]
+  const heading=id&&document.querySelector('#book99 header h1')
+  if(heading&&heading.textContent.includes(' vs ')){
+   const old=heading.textContent
+   heading.textContent=pair(old)
+   if(document.title.startsWith(old))document.title=heading.textContent+document.title.slice(old.length)
+  }
   if(id)fetch('/records/rematches140.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
    const next=data?.older?.[id]
    if(!next||!/^\d+$/.test(next[1])||!(Date.parse(next[2]+':00+09:00')>Date.now()))return

@@ -2,7 +2,7 @@ import datetime as dt
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest, json
-from club_calendar import reconcile, calendar, KST, run, home_schedule
+from club_calendar import reconcile, calendar, KST, run, home_schedule, player_teams, registration_dates
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
@@ -30,6 +30,113 @@ class Fixtures(unittest.TestCase):
         after,h=reconcile({},{'events':old},self.now)
         self.assertEqual(after['123'][4],'pending')
         self.assertEqual(h[0][2],'')
+    def test_registration_does_not_erase_history_or_club_fixtures(self):
+        players=player_teams([
+            {'id':'one','team':1,'registration':{'status':'out_of_contract'}},
+            {'id':'two','team':2,'registration':{'status':'pending','clubId':'2'}},
+            {'id':'three','registration':{'status':'active','clubId':'3'}},
+            {'id':'four','team':4}],{'one':'1','three':'1'})
+        self.assertEqual(players,{'one':None,'two':None,'three':'3','four':'4'})
+        def fixture(player,day):
+            return [day+'T01:00','1','','리그','','가 vs 나','/match/?player='+player+'&date='+day]
+        old,_=reconcile({'psaved':fixture('one','2026-12-01'),'pghost':fixture('one','2026-12-22'),
+                         'ptransfer':fixture('three','2026-12-23')},{},self.now)
+        current,_=reconcile({'123':self.row},{'events':old},self.now,players=players)
+        self.assertEqual(set(current),{'123','psaved'})
+        self.assertEqual(current['psaved'],old['psaved'])
+    def test_celtic_pending_duplicate_is_not_recreated(self):
+        confirmed='pc6f4c9e06d71021ed1'
+        pending='p7c37e7bfc7b7946092'
+        row=['2026-12-31T04:45','9925','','스코틀랜드 프리미어십','','던디 유나이티드 vs 셀틱',
+             '/match/?player=yang-hyun-jun&date=2026-12-31']
+        stale=row.copy();stale[4]='pending'
+        timestamp='20261214T000000Z'
+        doc={'events':{pending:stale+[1,timestamp],confirmed:row+[0,timestamp]},'history':[[pending]]}
+        for i in range(2):
+            aliases={}
+            result,h=reconcile({confirmed:row},doc,self.now,aliases=aliases)
+            self.assertEqual(aliases,{pending:confirmed})
+            self.assertEqual(result,{confirmed:row+[0,timestamp]})
+            self.assertEqual(h,[])
+            blob=calendar('셀틱',result.items())
+            self.assertEqual(blob.count(b'BEGIN:VEVENT'),1)
+            self.assertIn(b'STATUS:CONFIRMED',blob)
+            doc=dict(events=result,history=h,aliases=aliases,leagues={},players={'yang-hyun-jun':'9925'})
+            self.assertEqual(home_schedule(doc,self.now)['aliases'],aliases)
+    def test_registration_bounds_do_not_remove_club_games(self):
+        people=[{'id':'a','registration':{'status':'active','clubId':'1','since':'2027-01-03','until':'2027-01-10'}},
+                {'id':'b','registration':{'status':'pending','until':'2027-01-10'}}]
+        teams=player_teams(people,{})
+        bounds=registration_dates(people,teams)
+        self.assertEqual(bounds,{'playerSince':{'a':'2027-01-03'},'playerUntil':{'a':'2027-01-10'}})
+        rows={k:[day+'T15:00',*self.row[1:]] for k,day in [('1','2027-01-02'),('2','2027-01-03'),('3','2027-01-11')]}
+        old={'pold':['2027-01-11T08:00','1','','리그','','가 vs 다','/match/?player=a&date=2027-01-11',0,'20261212T000000Z']}
+        events,_=reconcile(rows,{'events':old},self.now,players=teams,bounds=bounds)
+        self.assertEqual(set(events),set(rows))
+        home=home_schedule(dict(players=teams,events=events,leagues={},**bounds),self.now)
+        self.assertEqual(list(home['events']),['2'])
+        self.assertEqual(home['playerUntil'],bounds['playerUntil'])
+        self.assertEqual(home['playerSince'],bounds['playerSince'])
+    def test_uncertain_club_schedule_overrides_old_kickoff(self):
+        old,_=reconcile({'123':self.row},{},self.now)
+        for status,expected in [('cancelled','cancelled'),('postponed','postponed'),('abandoned','cancelled'),
+                                ('matchDateTbd','pending'),('matchTimeTbd','tbd'),('unknown','pending')]:
+            meta={'statuses159':{'123':status}}
+            current,_=reconcile({'123':self.row},{'events':old},self.now,meta=meta)
+            self.assertEqual(current['123'][4],expected)
+            self.assertEqual(current['123'][7],1)
+            data=calendar('가',current.items())
+            if expected in ('pending','tbd'):
+                self.assertIn(b'STATUS:TENTATIVE',data)
+                self.assertIn(b'DTSTART;VALUE=DATE:20261220',data)
+                self.assertNotIn(b'DTSTART:',data)
+            else:
+                self.assertIn(b'STATUS:CANCELLED',data)
+            after,_=reconcile({'123':self.row},{'events':current},self.now,meta=meta)
+            self.assertEqual(after,current)
+            back,_=reconcile({'123':self.row},{'events':current},self.now)
+            self.assertEqual(back['123'][:7],self.row)
+            self.assertEqual(back['123'][7],2)
+        after,_=reconcile({},{'events':old},self.now,meta={'statuses159':{'123':'postponed'}})
+        self.assertEqual(after['123'][4],'postponed')
+        later={'123':['2027-03-19T00:00',*self.row[1:]]}
+        after,_=reconcile(later,{},self.now,meta={'statuses159':{'123':'pending'}})
+        self.assertEqual(after['123'][:7],later['123'])
+    def test_same_fixture_new_source_then_rescheduled(self):
+        row=['2026-12-20T01:00','1','','리그','','가 vs 나','/match/?player=a&date=2026-12-20']
+        old,_=reconcile({'pfirst':row},{},self.now)
+        aliases={}
+        current,_=reconcile({'psecond':row},{'events':old},self.now,aliases=aliases)
+        self.assertEqual(current,old)
+        self.assertEqual(aliases,{'psecond':'pfirst'})
+        later=row.copy();later[0]='2026-12-20T05:30'
+        after,h=reconcile({'psecond':later},{'events':current,'aliases':aliases},self.now)
+        self.assertEqual(list(after),['pfirst'])
+        self.assertEqual(after['pfirst'][7],1)
+        self.assertEqual(h[0][:5],['pfirst',row[0],'',later[0],''])
+        numeric={}
+        upgraded,_=reconcile({'4321':later},{'events':after,'aliases':aliases},self.now,aliases=numeric)
+        self.assertEqual(list(upgraded),['4321'])
+        self.assertEqual(numeric,{'pfirst':'4321','psecond':'4321'})
+    def test_one_game_two_player_calendars(self):
+        names={'9773':'FC 포르투','10214':'CD 나시오날'}
+        home=['2026-12-29T05:45','9773','','프리메이라리가','','FC 포르투 vs CD 나시오날',
+              '/match/?player=hwang-in-beom&date=2026-12-29']
+        away=home.copy();away[1]='10214';away[6]='/match/?player=song-min-kyu&date=2026-12-29'
+        for rows in ({'ph':home,'pa':away},{'pa':away,'ph':home}):
+            aliases={}
+            games,h=reconcile(rows,{},self.now,names=names,aliases=aliases)
+            self.assertEqual(aliases,{'pa':'ph'})
+            self.assertEqual(list(games),['ph'])
+            self.assertEqual(games['ph'][1:3],['9773','10214'])
+            for tid in names:
+                items=[(k,v) for k,v in games.items() if tid in v[1:3]]
+                self.assertIn(b'UID:match-ph@chukguchanggo.com',calendar(names[tid],items))
+        self.assertEqual(len(reconcile({'1':home,'2':away},{},self.now,names=names)[0]),2)
+        # Same kickoff and labels are insufficient when IDs do not agree.
+        for i,value in ((1,'567'),(3,'컵'),(5,'CD 나시오날 vs FC 포르투'),(5,'FC 포르투 vs 다른 팀')):
+            other=away.copy();other[i]=value
+            self.assertEqual(len(reconcile({'ph':home,'pa':other},{},self.now,names=names)[0]),2)
     def test_retired_fixtures_are_not_restored_as_pending(self):
         def event(code):
             return [*self.row[:3],code,*self.row[4:]]
@@ -91,12 +198,16 @@ class Fixtures(unittest.TestCase):
             short=json.loads((root/'home.json').read_text())
             day=dt.date.fromisoformat(short['day'])
             self.assertEqual(short['players'],doc['players'])
+            self.assertEqual(short['playerUntil'],doc['playerUntil'])
+            self.assertEqual(short['playerSince'],doc['playerSince'])
             expected={k:v[:7] for k,v in doc['events'].items()
                 if -2<=(dt.date.fromisoformat(v[0][:10])-day).days<=10}
             # Outside the usual home window, keep exactly one confirmed fixture per team.
             for team in set(doc['players'].values())-{None,''}:
                 later=[(key,row) for key,row in doc['events'].items()
                     if team in row[1:3] and not row[4] and row[5] and row[6]
+                    and any(tid==team and doc['playerSince'].get(pid,'')<=row[0][:10]<=doc['playerUntil'].get(pid,'9999-12-31')
+                            for pid,tid in doc['players'].items())
                     and (dt.date.fromisoformat(row[0][:10])-day).days>10]
                 if later:
                     key,row=min(later,key=lambda entry:entry[1][0])

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,re
 from datetime import date
-from update_leagues import TODAY,stamp,compact,retired_cup,retired_fixture
+from update_leagues import TODAY,stamp,compact,retired_cup,retired_fixture,MLS_CONFERENCES,MLS_SEASON
 from records99 import CLUBS,final
 
 # Previously verified European and North American clubs of the current registry.
@@ -15,7 +15,8 @@ CLUB_IDS={2054260,10188,9987,9925,9773,10235,8687,8638,8683,10189,8602,178475,10
 ROOT=Path('teams/data41/season47')
 FILE=ROOT/'ledger106.json'
 # These clubs play a calendar year even when continental cups span two years.
-CALENDAR={'1427963','130394','867280','1346404','109373','1897657','46038','92630'}
+MLS_TEAMS=set.union(*MLS_CONFERENCES.values())
+CALENDAR=MLS_TEAMS|{'1346404','109373','1897657','46038','92630'}
 CLUB_NAMES={**CLUBS,'Jeonbuk Hyundai Motors FC':'전북 현대','FC Seoul':'FC 서울',
             'Pohang Steelers':'포항 스틸러스','Yongin FC':'용인 FC','Brentford U21':'브렌트퍼드 U21'}
 LABELS={'MLS':'MLS','Premier League':'프리미어리그','LaLiga':'라리가','Bundesliga':'분데스리가',
@@ -36,8 +37,11 @@ ROLES={'선발':'선발','교체 출전':'교체','교체':'교체','출전':'�
 def read(path):
     return json.loads(Path(path).read_bytes())
 
-def period(day,calendar):
+def period(day,calendar,team=None):
     d=date.fromisoformat(day[:10])
+    # Keep the single-year Sprint and the following cross-year season separate,
+    # including when an older match reappears in a later player's feed.
+    if team in MLS_TEAMS:calendar=day[:10]<MLS_SEASON+'-07-01'
     if calendar:return str(d.year)
     y=d.year-int(d.month<7)
     return f'{y}/{y+1}'
@@ -72,7 +76,8 @@ def collect(data,team,prior,today=TODAY):
     # Permit only known club teams, never international sides or all-star matches.
     allowed={str(e['teamId']) for e in entries}|{team}
     annual=calendar_team(team,entries)
-    active=period(today,annual)
+    active=period(today,annual,team)
+    if team in MLS_TEAMS:annual='/' not in active
     totals=dict((prior or {}).get('totals',{}))
     for e in entries:
         year=e['seasonName']
@@ -94,7 +99,7 @@ def collect(data,team,prior,today=TODAY):
         if not status:continue
         mid=str(g['id'])
         if tid==team:added+=1
-        season=period(t,annual if tid==team else calendar_team(tid,entries))
+        season=period(t,annual if tid==team else calendar_team(tid,entries),tid)
         obj['clubs'][tid]=CLUB_NAMES.get(g['teamName'],g['teamName'])
         put(obj,mid,t,season,tid,str(g['opponentTeamId']),g['opponentTeamName'],g['leagueName'],
             g['isHomeTeam'],g['homeScore'],g['awayScore'],status,g.get('minutesPlayed'),g.get('goals'),
@@ -137,7 +142,7 @@ def merge_final(ledger,rows,team_ids):
             if not stat and status not in ('벤치 미출전','명단 제외','벤치'):continue
             stat=stat or [None]*10
             t=r['t']
-            put(p,mid,t,period(t,p['annual']),ids[side],ids[1-side],r['names'][1-side],r['league'],
+            put(p,mid,t,period(t,p['annual'],ids[side]),ids[side],ids[1-side],r['names'][1-side],r['league'],
                 side==0,*r['score'],status,stat[4],stat[8],stat[9],stat[3])
 
 def save(ledger):

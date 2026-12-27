@@ -34,6 +34,14 @@ test('morning recap follows Seoul even across New Year',()=>{
  assert.equal(morning(dawn,noon-1),false)
  assert.equal(morning(start,noon),false)
 })
+test('an approaching night fixture follows live games but precedes afternoon results',()=>{
+ const game=(id,phase,t,extra={})=>({id,phase,t:'2031-01-01T'+t,...extra})
+ const rows=[game('night','next','03:00',{tonight:true}),game('later','next','21:00',{favorite:true}),
+  game('done','result','00:10'),game('running','live','00:30'),game('soon','soon','01:30')]
+ assert.deepEqual(select(rows,'2030-12-31','2031-01-01').map(g=>g.id),['running','soon','night','done','later'])
+ const gap=[game('a','next','13:30'),game('b','next','11:40'),game('a','next','16:30')]
+ assert.deepEqual(select(gap,'2030-12-26','2030-12-27').map(g=>g.t),['2031-01-01T11:40','2031-01-01T13:30'])
+})
 test('morning keeps active games and recent results, never ranks hidden scores',()=>{
  const g=(name,phase,t,points=0,favorite=false)=>({name,phase,t,points,favorite,morning:phase==='result'&&t<'06',rating:'7.5'})
  const rows=[g('goal','result','01',1),g('fav','result','02',0,true),g('other','result','04'),

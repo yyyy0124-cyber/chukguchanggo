@@ -40,9 +40,12 @@
        if(!Array.isArray(r)||r.length!==14||saved.dates?.[mid]!==r[0]?.slice(0,10))continue
        if(!combined[mid]||combined[mid][0].slice(0,10)===saved.dates[mid])combined[mid]=r
      }
-     const games=Object.entries(combined).map(([mid,[time,season,team,oid,opponent,league,home,gf,ga,role,min,goal,assist,rating]])=>
-       ({mid,linked:saved?.dates?.[mid]===time.slice(0,10),time,date:time.slice(0,10),month:time.slice(0,7),season,team,oid,opponent:window.ccKo44?.(opponent)||opponent,league,home,gf,ga,role,min,goal,assist,rating})
-     ).sort((a,b)=>b.time.localeCompare(a.time))
+     const games=Object.entries(combined).map(([mid,[time,season,team,oid,raw,league,home,gf,ga,role,min,goal,assist,rating]])=>{
+       const date=time.slice(0,10),linked=saved?.dates?.[mid]===date
+       const label=linked&&/^\d+$/.test(oid)&&supplement?.opponents?.[oid]
+       const opponent=typeof label==='string'&&label||window.ccKo44?.(raw)||raw
+       return {mid,linked,time,date,month:time.slice(0,7),season,team,oid,opponent,league,home,gf,ga,role,min,goal,assist,rating}
+     }).sort((a,b)=>b.time.localeCompare(a.time))
      const active=key(row)
      return [{...row,id,coaches:supplement?.coaches||{},clubs:{...row.clubs,...saved?.clubs},name:meta.name,club:meta.club,pos:meta.pos,moves:history.moves,games,active,current:games.filter(g=>key(g)===active)}]
    }).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
@@ -161,6 +164,31 @@
        <span>${playing(g)?`${display(g.goal)}골 ${display(g.assist)}도움<small>평점 ${display(g.rating)}</small>`:'–'}</span>
      </li>`).join('')}</ul>`:empty('조건에 맞는 경기가 없습니다.')}</section>`
  }
+ // Only add detailed stats to matching fixtures in the selected club and season.
+ async function averages(host){
+   const p=players.find(row=>row.id===host.dataset.player)
+   const period=host.dataset.period
+   if(!p||!window.ccAverages161)return
+   if(!p.extraStats){
+     p.extraStats=fetch('/records/players/'+encodeURIComponent(p.id)+'/games135.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})
+       .then(r=>r.ok?r.json():null).then(book=>{
+         if(book?.version!==1||book.id!==p.id||!Array.isArray(book.games))throw Error()
+         return new Map(book.games.map(g=>[g.id,g]))
+       }).catch(()=>{delete p.extraStats;return null})
+   }
+   const archive=await p.extraStats
+   if(!host.isConnected)return
+   const [team,season]=period.split('@')
+   const games=p.games.filter(g=>key(g)===period&&playing(g)).map(g=>{
+     const row=archive?.get(g.mid)
+     if(row&&key(row)===period&&row.date===g.date&&row.status===g.role&&row.score===g.gf+'–'+g.ga)return row
+     return {id:g.mid,date:g.date,season,team,status:g.role,stats:{minutes:g.min,goals:g.goal,assists:g.assist,rating:g.rating}}
+   })
+   const info=window.ccAverages161.profile(games,p.pos,team,season)
+   if(!info)return
+   window.ccAverages161.renderProfile(host,info,p.pos)
+   host.hidden=false
+ }
  function profile(){
    const p=players.find(p=>p.id===value('player'))||players.find(p=>p.id==='lee-kang-in')||players[0]
    if(value('player')&&p.id!==value('player'))return '<section><p>해당 선수의 기록이 없습니다.</p><a href="?view=rank">선수 목록 보기 ›</a></section>'
@@ -182,7 +210,8 @@
      ${games.length?`<p>경기별 내역 ${games.length}건 · ${['선발','교체','출전','벤치','명단 제외'].map(s=>[s,games.filter(g=>g.role===s).length]).filter(([,n])=>n).map(([s,n])=>(s==='출전'?'유형 미확인':s)+' '+n).join(' · ')}</p>`:''}
      ${diff?`<p class="note">시즌 합계(${official[0]}경기 ${display(official[1])}골 ${display(official[2])}도움)와 경기별 집계(${raw[0]}경기 ${display(raw[1])}골 ${display(raw[2])}도움)가 달라요. 월별·상대별 기록에는 확인된 경기만 반영했습니다.</p>`:''}
      <p>명단 미확인 경기는 제외했어요. · ${esc(p.day)} 기준</p>
-     </section>${chart(games)}${move(p)}${opponents(games)}${coaching(p,games)}${details(p,games)}`
+     </section>${games.some(playing)?'<section id="averages161" data-player="'+esc(p.id)+'" data-period="'+esc(period)+'" hidden></section>':''}
+     ${chart(games)}${move(p)}${opponents(games)}${coaching(p,games)}${details(p,games)}`
  }
  function form(){
    const rows=[]
@@ -244,6 +273,8 @@
    const view=value('player')?'player':Object.hasOwn(views,value('view'))?value('view'):'rank'
    root.innerHTML=`<nav aria-label="데이터센터 메뉴">${Object.entries(views).map(([id,label])=>`<a href="?view=${id}" ${view===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`+
      ({rank:ranking,player:profile,form,xi})[view]()
+   const host=document.getElementById('averages161')
+   if(host)averages(host)
  }
  root.addEventListener('change',e=>{
    if(e.target.id==='coach135'){

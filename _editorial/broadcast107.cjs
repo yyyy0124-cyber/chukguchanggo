@@ -141,6 +141,7 @@ function matchRecords(data,records,now){
  return {candidates,ambiguous}
 }
 function importListings(data,rules,records,now,coverage){
+ rules=editor.migrateAliases(data,rules,now)
  const {candidates,ambiguous}=matchRecords(data,records,now)
  const attachments=new Map(),onAir=new Set()
  const batch=[],airtimes={...rules.airtimes},changes={...rules.changes}

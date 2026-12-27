@@ -6,6 +6,8 @@ from pathlib import Path
 
 from korean126 import TEAMS, LEAGUES, evidence_link
 from matchday import clubids, compact, fixtures, read, roster, TARGET
+from season161 import successor, valid_season
+from update_leagues import installed_calendar
 
 PRIMARY = Path('players/overseas.json')
 ATLAS = Path('players/atlas/pool.json')
@@ -27,7 +29,7 @@ def league_totals(p, snapshot, atlas):
     if not snapshot or not p.get('season'):return
     season=snapshot.get('season','')
     if not re.fullmatch(r'\d{4}/\d{4}',season):return
-    if p['season'] not in (season,season[:5]+season[-2:]):return
+    changed=p['season'] not in (season,season[:5]+season[-2:])
     league=LEAGUES.get(p['league'])
     if atlas and p['league']=='Bundesliga':
         # The German and Austrian feeds share the display name Bundesliga.
@@ -37,7 +39,19 @@ def league_totals(p, snapshot, atlas):
     if not all(type(x) is int and x>=0 for x in snapshot['totals']):return
     if starts>apps or minutes>apps*160:return
     prev=p['stats'][0] if atlas else p['starts']+p['subs']
-    if prev is not None and apps<prev:return
+    if changed:
+        # A fresh player total is allowed to reset only after this club plays
+        # in the verified new league calendar. The previous ledger is retained.
+        code=str(league)
+        old=re.sub(r'^(\d{4})/(\d\d)$',r'\1/20\2',p['season'])
+        if not valid_season(code,old) or season!=successor(code,old):return
+        comp=installed_calendar().get(code)
+        if not comp or comp['season']!=season:return
+        games=[t for t,a,b,result,_ in comp['games'] if result and t[:10]<=snapshot['date']
+               and snapshot.get('team') in (str(a),str(b))]
+        if not games or not 0<apps<=len(games):return
+        p['season']=season if atlas else season[:5]+season[-2:]
+    elif prev is not None and apps<prev:return
     if atlas:
         p['stats']=[apps,goals,assists,minutes]
         p['profile']['starts']=starts
