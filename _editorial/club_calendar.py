@@ -52,6 +52,12 @@ def reconcile(rows,old,now):
     # A retired competition is not a temporary gap in the source schedule.
     rows=active_events(rows)
     before=active_events(old.get('events',{}))
+    # Before the MLS schedule arrives, a player feed can carry a temporary ID.
+    # Only replace it on an exact kickoff, ordered pairing and matching club.
+    def mls_pair(title):
+        return tuple(re.sub(r' FC$','',v.strip()) for v in title.split(' vs '))
+    confirmed_mls={(r[0],tid,mls_pair(r[5])) for key,r in rows.items()
+                   if key.isdigit() and r[3]=='130' and not r[4] and r[2] for tid in r[1:3]}
     # A player-only placeholder can acquire a provider ID on the next refresh.
     # Require an exact kickoff, club, competition and ordered home/away title.
     def player_key(row):
@@ -63,6 +69,9 @@ def reconcile(rows,old,now):
         if mid.startswith('p') and row[4]=='' and player_key(row) in known:
             rows.setdefault(known[player_key(row)],rows.pop(mid))
     for mid,prev in before.items():
+        if (mid.startswith('p') and prev[3]=='MLS' and prev[4] in ('','pending') and player_key(prev)
+                and (prev[0],prev[1],mls_pair(prev[5])) in confirmed_mls):
+            continue
         if mid.startswith('p') and prev[4] in ('','pending') and player_key(prev) in known:
             continue
         if mid not in rows and prev[0][:10]>=(now.date()-dt.timedelta(days=30)).isoformat():

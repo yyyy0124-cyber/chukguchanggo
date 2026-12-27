@@ -231,12 +231,13 @@ document.getElementById('channels153')?.addEventListener('click',e=>{
    if(d.groups.length>1)d.groups.forEach(([label],i)=>options.append(key(label==='Eastern'?'동부':'서부',i===groupIndex,()=>{groupIndex=i;drawCup()})))
    header.append(el('h3',d.season.replace('2026/2027','2026/27')+(['42','73'].includes(id)?' 리그 페이즈':' 정규리그')),options)
    const table=el('div',null,'cuptable36'),group=d.groups[groupIndex][1]
+    const unranked=id==='130'&&group.every(row=>row[1]===0)
    const head=el('div');['순위','구단','경기','득실','승점'].forEach(v=>head.append(el('small',v)));table.append(head)
    group.forEach(([k,apps,points,gd,w,draw,l],i)=>{
     const row=el('a'),slug=d.teams[k][1]
     row.href=slug?'/teams/'+slug+'/':'https://www.fotmob.com/teams/'+k+'/overview'
     row.title=w+'승 '+draw+'무 '+l+'패'
-    row.append(el('b',String(i+1)),cell('span',k),el('span',String(apps)),el('span',String(gd)),el('b',String(points)))
+     row.append(el('b',unranked?'–':String(i+1)),cell('span',k),el('span',String(apps)),el('span',String(gd)),el('b',String(points)))
     table.append(row)
    })
    const show=key('전체 순위 보기',false,()=>{

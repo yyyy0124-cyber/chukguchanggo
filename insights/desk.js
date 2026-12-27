@@ -374,6 +374,10 @@
    history.replaceState(null,'',url)
    out.replaceChildren(small(season+' · '+day+' 기준 · 풋몹'+(index===2?' · 골과 도움 합계':index===4?' · 골키퍼 무실점 경기 수':'')))
    const list=boards[index]
+    if(code==='130'&&!list?.length){
+     out.append(small(season+' MLS '+labels[index]+' 기록은 아직 없어요.'),a('/competitions/130/','MLS 일정 보기 →','credit52'))
+     return
+    }
    if(!list?.length){out.append(small('해당 항목을 확인하고 있어요.'));return}
    const unit=['골','도움','P','점','경기'][index]
    for(const [place,value,id,name,club] of list){

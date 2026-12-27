@@ -75,6 +75,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','_editorial/details157_test.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','_editorial/archive135_test.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','_editorial/club_calendar_test.py'],cwd=root,check=True)
+    subprocess.run([sys.executable,'-B','_editorial/mls158_test.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/audit56.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/mobile55.py'],cwd=root,check=True)
     subprocess.run([sys.executable,'-B','tests/usage57.py'],cwd=root,check=True)

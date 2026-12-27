@@ -57,8 +57,9 @@
   const header=el('div')
   for(const label of ['순위','구단','경기','득실','승점'])header.append(el('small',label))
   table.append(header)
+  const unranked=code==='130'&&base.every(r=>r[1]===0)
   rows.forEach(({id,rank,played,gd,pts,added},i)=>{
-   const delta=rank-i-1,[name,slug]=clubs(id)
+   const delta=unranked?0:rank-i-1,[name,slug]=clubs(id)
    const row=el(slug?'a':'div')
    if(slug)row.href='/teams/'+slug+'/'
    row.dataset.involved=String(!!added)
@@ -87,7 +88,7 @@
   const base=cup?group:Object.entries(state.table).sort((a,b)=>a[1][0]-b[1][0]).map(([id,v])=>[id,...v.slice(1,4)])
   const fixtures=Object.create(null)
   if(cup){
-   for(const [t,a,b,s,r,u] of cup.games)fixtures[u.split('#')[1]]=[t,a,b,s,r]
+   for(const [t,a,b,s,r,u] of cup.games)fixtures[u.split('#')[1]]=[t,a,b,s,code==='130'&&r==='regular'?1:r]
   }else{
    for(const [key,[t,a,b,s,,r]] of Object.entries(state.games))fixtures[key]=[t,a,b,s,r]
   }

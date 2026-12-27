@@ -179,7 +179,8 @@
     if(score||stamp(t)<=Date.now()||!ids.has(String(a))||!ids.has(String(b))||a===b)return false
     const event=s?.games[k]||current.get(String(k))
     if(event&&(event[0]!==t||event[3]?.length))return false
-    if((code==='130'&&(!event||!/^\d+$/.test(event[4])))||(code==='9080'||code==='9116')&&teams.every(r=>r.played>=(code==='9080'?38:32)))return false
+    if(code==='130')return !!event&&/^(?:\d+|regular)$/.test(event[4])&&!d.tentative?.includes(String(k))&&!d.interruptions?.[k]
+    if((code==='9080'||code==='9116')&&teams.every(r=>r.played>=(code==='9080'?38:32)))return false
     if(cup&&['42','73'].includes(code)&&(!event||!/^[1-8]$/.test(event[4])))return false
     return !event||/^\d+$/.test(String(event[s?5:4]))
    }).sort((a,b)=>a[0].localeCompare(b[0]))
@@ -226,19 +227,21 @@
      list.append(line)
     }
     if(edits.size>1)list.append(btn('모두 초기화',()=>{edits.clear();reset();project()}))
-    table.append(el('h2',edits.size?'가상 순위 · '+edits.size+'경기 반영':'현재 순위'))
+    const preseason=code==='130'&&teams.every(r=>r.played===0)
+    table.append(el('h2',edits.size?'가상 순위 · '+edits.size+'경기 반영':preseason?'참가 구단':'현재 순위'))
     for(const [label,rows] of base){
      const values=rows.map(r=>calculated.get(r.id))
+     const unranked=code==='130'&&values.every(r=>r.played===0)
      if(edits.size)values.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||a.rank-b.rank)
      const t=el('table'),body=el('tbody'),head=el('tr')
      t.append(el('caption',label==='Eastern'?'동부':label==='Western'?'서부':names[code]))
      for(const h of ['순위','구단','경기','득실','승점','변동'])head.append(el('th',h))
      t.createTHead().append(head);t.append(body)
      values.forEach((r,i)=>{
-      const line=el('tr'),diff=r.rank-i-1,club=slug.get(r.id),title=el('td')
+      const line=el('tr'),diff=preseason?0:r.rank-i-1,club=slug.get(r.id),title=el('td')
       title.append(club?link('/teams/'+club+'/',d.teams[r.id]):d.teams[r.id])
       if(diff)line.className=diff>0?'up51':'down51'
-      line.append(el('td',i+1),title,el('td',r.played),el('td',r.gd),el('td',r.pts),el('td',diff?(diff>0?'↑':'↓')+Math.abs(diff):'–'))
+      line.append(el('td',unranked?'–':i+1),title,el('td',r.played),el('td',r.gd),el('td',r.pts),el('td',diff?(diff>0?'↑':'↓')+Math.abs(diff):'–'))
       body.append(line)
      })
      table.append(t)

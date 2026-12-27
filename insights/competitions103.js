@@ -144,6 +144,7 @@
   const leagueId=Object.keys(fan.codes).find(k=>fan.codes[k]===code)
   const [cal,meta,cups,archive]=await Promise.all([fan.calendar(),load('/records/links103.json'),leagueId?null:load('/pulse/cups.json'),load('/records/seasons103.json').catch(()=>null)])
   const book=cal[code],state=window.ccSeason34[leagueId],other=cups?.[code]
+  if(code==='130'&&book.season!==other.season)throw Error('MLS season mismatch')
   const groups=state?[[names[code],Object.entries(state.table).sort((a,b)=>a[1][0]-b[1][0]).map(([slug,[,played,pts,gd]])=>[slug,played,pts,gd])]]:other.groups
   const idBySlug=Object.fromEntries(Object.entries(meta.teams).map(([tid,slug])=>[slug,tid]))
   const all={}
@@ -181,6 +182,8 @@
    if(!force&&signature===sig)return
    signature=sig
    const projected=result.included.length>0
+   const preseason=code==='130'&&base.every(row=>row[1]===0)
+   const unranked=preseason&&!projected
    const table=(projected?result.rows:base.map(([id,played,pts,gd],i)=>({id,played,pts,gd,rank:i+1}))).map(r=>{
     const id=state?idBySlug[r.id]:r.id
     return {...all[id],...r,id}
@@ -210,21 +213,28 @@
     const games=left[r.id]||[],d=difficulty(games)
     const b=button('',()=>{show(r.id);if(innerWidth<810)details.scrollIntoView({block:'start'})})
     b.className='rank103';b.dataset.team=r.id
-    const delta=r.rank-i-1
-    b.append(el('span',i+1),el('strong',r.name+(delta?' '+(delta>0?'↑':'↓')+Math.abs(delta):'')),
+    const delta=preseason?0:r.rank-i-1
+    b.append(el('span',unranked?'–':i+1),el('strong',r.name+(delta?' '+(delta>0?'↑':'↓')+Math.abs(delta):'')),
      el('span',r.played),el('b',r.pts),el('span',games.length),el('span',d==null?'–':d.toFixed(2)))
     list.append(b)
    }
    const selectedId=table.find(r=>r.id===selected)?.id||table[0].id
    show(selectedId)
-   const intro=card(book.season+' · '+(projected?'실시간 예상 순위':'순위표'),
+   const intro=card(book.season+' · '+(projected?'실시간 예상 순위':unranked?'구단별 일정':'순위표'),
     note((state?.day||other.day)+' 기준 · 한국시간'),
-    note('구단을 누르면 남은 일정이 열려요. 난도는 남은 상대의 경기당 평균 승점이에요.'))
+    note(unranked?'구단을 선택하면 홈·원정 일정을 볼 수 있어요. 첫 경기 결과가 나오면 순위가 표시돼요.':'구단을 누르면 남은 일정이 열려요. 난도는 남은 상대의 경기당 평균 승점이에요.'))
    if(projected){
     intro.append(note('진행 중인 경기의 현재 점수를 반영했어요. 승점, 득실차, 기존 순위 순으로 정렬해요.'))
     for(const [,r] of result.included)intro.append(line(r.names.join(' vs '),r.score.join(' – ')))
    }
-   area.replaceChildren(div('split103',intro,ranks(table,leagueId)),div('split103',list,details),
+   let top=intro
+   if(unranked){
+    const next=table.map(r=>left[r.id]?.[0]).filter(Boolean).sort((a,b)=>a.t.localeCompare(b.t))[0]
+    const game=next&&book.games.find(g=>g[4]===next.key)
+    if(game)top=div('split103',intro,card('다음 경기',
+     link('/match/?fixture='+next.key,ko(book.teams[game[1]])+' vs '+ko(book.teams[game[2]]),date(next.t)+' · 한국시간')))
+   }else top=div('split103',intro,ranks(table,leagueId))
+   area.replaceChildren(top,div('split103',list,details),
     div('tiles103',link('/stats/?league='+code,'선수 기록'),link('/tools/table-lab/?league='+code,'가상 순위 계산')))
    const saved=archive?.[code]
    if(saved)for(const [year,rows] of Object.entries(saved).reverse()){

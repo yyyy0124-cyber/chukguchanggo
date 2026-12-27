@@ -17,6 +17,9 @@ def stats(url,key):
 
 def league(k,teams,fetch,readstats,old):
     data=fetch('/leagues/'+k+'/overview','l'+k)
+    if k=='130':
+        from update_leagues import validate_mls
+        validate_mls(data)
     info=data['details']
     season=info['selectedSeason']
     if str(info['id'])!=k or not re.fullmatch(r'\d{4}(/\d{4})?',season) or season!=info['latestSeason']:
@@ -51,13 +54,21 @@ def league(k,teams,fetch,readstats,old):
             if score and (str(mid) not in games or games[str(mid)][1:4]!=[a,b,score]):
                 raise ValueError('completed game changed')
     calendar=dict(base,games=sorted(games.values()),teams=teams,interruptions=interruptions,tentative=tentative)
+    if k=='130' and not any(row[3] for row in games.values()):
+        return calendar,dict(base,boards=[[] for _ in METRICS])
     try:
         boards=[]
+        if k=='130':
+            # The provider lists several years together, including the prior season's totals.
+            tournament=next(s['TournamentId'] for s in data['stats']['seasonStatLinks']
+                            if s['Name']==season and str(s['TemplateId'])==k)
         for i,name in enumerate(METRICS):
             src=next(s for s in data['stats']['players'] if s['fetchAllUrl'].endswith('/'+name+'.json'))
             url=src['fetchAllUrl']
             if not re.fullmatch(r'https://data\.fotmob\.com/stats/'+k+r'/season/\d+/'+name+r'\.json',url):
                 raise ValueError('unexpected stats URL')
+            if k=='130' and url.split('/')[-2]!=str(tournament):
+                raise ValueError('MLS leaderboard season mismatch')
             result=readstats(url,'l'+k+'r'+str(i))['TopLists'][0]
             if result['StatName']!=name:raise ValueError('unexpected stat')
             rows=[]
@@ -114,7 +125,8 @@ def run(fetch=page,readstats=stats):
     cal,rank,people=[read(p) if p.exists() else {} for p in paths]
     clubs=json.JSONDecoder().raw_decode(Path('teams/roster30.js').read_text().split('window.ccClubs30=',1)[1])[0]
     groups={str(n):{tid:clubs[slug]['name'] for tid,slug in MAP.items() if clubs.get(slug,{}).get('code')==code} for code,n in CODES.items()}
-    groups.update({k:{tid:pair[0] for tid,pair in v['teams'].items()} for k,v in read('pulse/cups.json').items() if k in ('42','73','130','223')})
+    cups=read('pulse/cups.json')
+    groups.update({k:{tid:pair[0] for tid,pair in v['teams'].items()} for k,v in cups.items() if k in ('42','73','130','223')})
     registered={key:(str(pid),team) for key,(pid,_,team) in read('_editorial/korean_ids.json').items()}
     extra={str(p['id']):(str(p['id']),p['profile']['team']) for p in read('players/atlas/pool.json')['players'] if p.get('kr')}
     if len(registered)!=21 or len(extra)!=11:raise ValueError('review roster')
@@ -128,13 +140,20 @@ def run(fetch=page,readstats=stats):
     people={k:v for k,v in people.items() if k in registered and v['id']==registered[k][0]}
     with futures.ThreadPoolExecutor(4) as pool:
         jobs={k:pool.submit(league,k,teams,fetch,readstats,cal.get(k,{})) for k,teams in groups.items()
-              if any(obj.get(k,{}).get('day')!=TODAY for obj in (cal,rank))}
+              if any(obj.get(k,{}).get('day')!=TODAY or
+                     (k=='130' and obj.get(k,{}).get('season')!=cups[k]['season']) for obj in (cal,rank))}
         jobs.update({k:pool.submit(career,*v,fetch,ledger.get(k)) for k,v in registered.items()
                      if people.get(k,{}).get('day')!=TODAY or k not in history or ledger.get(k,{}).get("day")!=TODAY or ledger.get(k,{}).get("team")!=str(v[1])})
         for k,job in jobs.items():
             try:
                 if k in groups:
-                    cal[k],board=job.result()
+                    calendar,board=job.result()
+                    if k=='130':
+                        if calendar['season']!=cups[k]['season']:
+                            raise ValueError('MLS calendar and standings seasons differ')
+                        if not board and rank.get(k,{}).get('season')!=calendar['season']:
+                            board=dict(season=calendar['season'],day=TODAY,boards=[[] for _ in METRICS])
+                    cal[k]=calendar
                     if board:rank[k]=board
                 else:
                     person=job.result()

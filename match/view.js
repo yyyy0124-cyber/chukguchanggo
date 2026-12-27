@@ -66,11 +66,24 @@
    window.ccLineups?.bind(key,[r.t,r.a,r.b,r.state==='post'?r.score:[],r.c,'',r.u],r.names)
    window.ccDay?.bind(key)
   }
+  async function archivedMLS(key){
+   // Old calendar and competition links share the same match ID and pre-match form.
+   const {calendar:d,cup}=await fetchData('/teams/data41/season47/archive/130-2026.json')
+   const g=d.games.find(row=>String(row[4])===key)
+   if(d.season!=='2026'||!g||!/^\d{1,2}-\d{1,2}$/.test(g[3]))throw Error()
+   const [t,a,b,score]=g
+   const row=cup?.games.find(r=>r[5].endsWith('#'+key)&&r[0]===t&&r[1]===String(a)&&r[2]===String(b))
+   const pair=id=>[team(d.teams[id]),d.teams[id]]
+   layout('MLS · '+d.season,t,pair(a),pair(b),score.replace('-',' – '),row?.[4]==='final'?'결승':'',key)
+   if(row)main.insertAdjacentHTML('beforeend','<p class="note33">'+url('https://www.fotmob.com'+row[5],'풋몹 경기 정보')+'</p>')
+   main.insertAdjacentHTML('beforeend',links)
+   window.ccFan51?.preview(key,main,{code:'130',d,g})
+  }
   if(params.has('fixture')){
    const key=params.get('fixture')
    if(!/^\d+$/.test(key))throw Error()
    const item=await window.ccFan51.find(key)
-   if(!item)throw Error()
+   if(!item)return await archivedMLS(key)
    const {g,d,code}=item
    if(window.ccPulse?.games?.[key]){
     location.replace('/match/?game='+key);return
@@ -95,7 +108,13 @@
    const title={'42':'챔피언스리그','73':'유로파리그','130':'MLS','223':'J1리그'}[code]
    if(!/^\d+$/.test(key)||!/^([0-9]+)$/.test(code)||!title)throw Error()
    const d=(await fetchData('/pulse/cups.json'))[code]
-   const [t,a,b,y,r,u]=d.games.find(g=>g[5].split('#').pop()===key)
+   const row=d.games.find(g=>g[5].split('#').pop()===key)
+   if(code==='130'&&!row){
+    const item=await window.ccFan51.find(key)
+    if(item?.code==='130')return location.replace('/match/?fixture='+key)
+    if(!item)return await archivedMLS(key)
+   }
+   const [t,a,b,y,r,u]=row
    const pair=id=>[clubs[d.teams[id][1]]?d.teams[id][1]:null,d.teams[id][0]]
    layout(title,t,pair(a),pair(b),y||'VS',r==='final'?'결승':'',key)
    main.insertAdjacentHTML('beforeend',block('선발 명단','<p>'+(y?'선발 명단 자료가 없습니다.':'공식 선발 발표를 기다리고 있습니다.')+'</p>')+'<p class="note33">'+url('https://www.fotmob.com'+u,'풋몹 경기 정보')+'</p>'+links)
