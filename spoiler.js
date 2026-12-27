@@ -135,34 +135,24 @@
   if(!saved)window.alert('브라우저 저장이 차단되어 이 화면에서만 적용돼요.')
  }
  const services=[
-  ['쿠팡플레이','https://www.coupangplay.com/',/쿠팡플레이/],
-  ['SPOTV NOW','https://www.spotvnow.co.kr/football',/spotv/i],
-  ['Apple TV · MLS','https://tv.apple.com/kr/channel/mls/tvs.sbd.7000',/apple tv/i]
+  ['쿠팡플레이','https://www.coupangplay.com/'],
+  ['SPOTV NOW','https://www.spotvnow.co.kr/football'],
+  ['Apple TV · MLS','https://tv.apple.com/kr/channel/mls/tvs.sbd.7000']
  ]
- function links(host,id,done){
-  const kickoff=q('.hero33,.cupMain',host)?.dataset.kick
-  const info=players.flatMap(p=>(p.fixtures||[]).map(f=>({p,f}))).find(({p,f})=>f.broadcast&&(
-   id&&String(f.key||f.source?.match(/#(\d+)$/)?.[1])===id||
-   id==='p/'+p.id+'/'+f.kickoff.slice(0,10)||
-   stamp(kickoff)===stamp(f.kickoff)&&clean(q('.hero33,.cupMain',host)?.textContent).includes(clean(p.club))
-  ))?.f.broadcast
-  const preferred=services.find(s=>s[2].test(info?.name||''))
-  const label=done?'다시보기':'중계'
-  const sig=[id,label,info?.type,info?.name].join('|')
-  let box=q('.sp-watch',host)
-  if(box?.dataset.ref===sig)return
-  if(!box){box=make('details',null,'sp-watch');host.append(box)}
-  box.dataset.ref=sig
-  const head=make('summary',label+' 찾기'+(preferred?' · '+preferred[0]:'')+' ↗')
-  const note=make('p',info?.name?(({official:'중계 확인',guide:'예상 중계',league:'리그 중계사'})[info.type]||'중계 정보')+' · '+info.name:'이 경기의 국내 편성은 확인되지 않았어요.')
+ // Live and upcoming fixtures use the verified broadcast panel. A live
+ // listing does not imply that a replay has been published.
+ function replay(host,done){
+  const existing=q('.sp-watch',host)
+  if(!done){existing?.remove();return}
+  if(existing)return existing
+  const box=make('details',null,'sp-watch')
   const nav=make('nav')
-  for(const [name,url] of preferred?[preferred,...services.filter(s=>s!==preferred)]:services){
+  for(const [name,url] of services){
    const a=make('a',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';nav.append(a)
   }
-  if(info?.type==='official'&&/^https:\/\/(?:www\.)?(?:spotv\.net|lafc\.com|coupangplay\.com|spotvnow\.co\.kr|tv\.apple\.com)\//.test(info.url)){
-   const a=make('a','공식 편성 안내 ↗');a.href=info.url;a.target='_blank';a.rel='noopener noreferrer';nav.prepend(a)
-  }
-  box.replaceChildren(head,note,nav,make('small','공식 플랫폼에서 두 팀 이름으로 찾아보세요. 편성·다시보기 제공 여부와 이용권은 서비스마다 달라요. 외부 화면에 결과가 보일 수 있어요.'))
+  box.append(make('summary','다시보기 찾기'),make('p','다시보기 제공 여부는 각 서비스에서 확인해 주세요.'),nav,
+   make('small','외부 사이트에서는 경기 결과가 보일 수 있어요.'))
+  return box
  }
  const strip=make('div',null,'sp-strip'),label=make('b'),show=make('button','이 경기만 공개','sp-show'),settings=make('button','스포일러 방지')
  show.type=settings.type='button';settings.onclick=open
@@ -242,9 +232,8 @@
    show.style.display=show.hidden?'none':''
    const text=hidden?(Number.isFinite(until)?'결과 가림 · '+new Date(until).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' 해제':'경기 결과 가림'):config.on?'스포일러 방지 켜짐':'시청 설정'
    if(label.textContent!==text)label.textContent=text
-   links(host,id,has&&!live)
-   const box=q('.sp-watch',host)
-   if(box.previousElementSibling!==strip)strip.after(box)
+   const box=replay(host,(q('#state44',n)?.dataset.kind||n.dataset.phase)==='post')
+   if(box&&box.previousElementSibling!==strip)strip.after(box)
   }
  }
  function scan(){
@@ -262,7 +251,7 @@
    }
   }finally{
    document.documentElement.removeAttribute('data-sp-wait')
-   if(config.on||q('#detail33,#domesticCups'))observer.observe(document.body,{childList:true,characterData:true,subtree:true})
+   if(config.on||q('#detail33,#domesticCups'))observer.observe(document.body,{childList:true,characterData:true,subtree:true,attributeFilter:['data-kind','data-phase']})
   }
  }
  function queue(){

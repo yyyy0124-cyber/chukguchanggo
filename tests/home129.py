@@ -103,7 +103,20 @@ with sync_playwright() as pw:
     for sel in ['.krCard','.krSheet']:
         assert not any(s in q(sel).first.inner_text() for s in ('3 : 1','8.2','87분'))
     q('.krSheet button').click()
+    tick(660)
+    q('#kr121[data-morning] .krFirst em:has-text("결과 가림")').wait_for()
+    assert not q('.krSummary155').count()
     p.evaluate("localStorage.removeItem('cc.spoiler.v1')")
+    tick(661)
+    q('.krSummary155').wait_for()
+    assert q('.krSummary155').inner_text()=='선발 87분 · 1골'
+    assert '평점 8.2' in q('.krCard').first.inner_text()
+    size('morning')
+    tick(1019)
+    assert q('#kr121 h2').inner_text()=='지난밤 해외파'
+    tick(1020)
+    q('#kr121[data-morning]').wait_for(state='detached')
+    assert not q('.krSummary155').count()
     feed[key]=dict(match,t='2030-04-05T19:00')
     load(-55)
     # An empty date must not reorder sections or render a second score list.

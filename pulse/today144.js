@@ -174,7 +174,7 @@ window.ccToday144=function(feed){
   const label=node('time','',short(date)+' ('+weekday+')')
   label.dateTime=date;label.setAttribute('aria-live','polite')
   const dateLink=node('button','fullDate144'),all=node('a','all117','전체 일정')
-  all.href=url;all.prepend(icon('calendar',17))
+  all.href=url+(filter==='saved'?'&mine=1':'');all.prepend(icon('calendar',17))
   dateLink.type='button'
   dateLink.onclick=()=>all.click()
   dateLink.setAttribute('aria-label',label.textContent+' 전체 일정')

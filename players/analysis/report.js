@@ -38,7 +38,9 @@
   ['minutes','출전 시간','분'],['goals','골'],['assists','도움'],['rating','평점'],
   ['shots','슈팅'],['onTarget','유효 슈팅'],['xg','기대 득점 (xG)'],['chances','기회 창출'],
   ['passPct','패스 성공률','%'],['completed','패스 성공'],['passes','패스 시도'],
-  ['touches','볼 터치'],['boxTouches','상대 박스 터치']
+  ['touches','볼 터치'],['boxTouches','상대 박스 터치'],
+  ['defensiveActions','수비 행동'],['tackles','태클'],['interceptions','가로채기'],
+  ['clearances','걷어내기'],['recoveries','볼 회수']
  ]
  let data=[],current=null,shown=false,mode='previous',archiveEnabled=false
  const dated=id=>/^\d{4}-\d\d-\d\d$/.test(id)
@@ -216,6 +218,10 @@
    const headings=['항목','이번 경기']
    if(available)headings.push(season?'시즌 평균':'직전 평균','차이')
    for(const h of headings){const th=el('th',h);th.scope='col';head.append(th)}
+   const categories={minutes:'기본 기록',goals:'기본 기록',assists:'기본 기록',rating:'기본 기록',
+    shots:'공격',onTarget:'공격',xg:'공격',chances:'공격',passPct:'패스와 터치',completed:'패스와 터치',
+    passes:'패스와 터치',touches:'패스와 터치',boxTouches:'패스와 터치'}
+   let group=''
    for(const [key,title,unit=''] of rows){
     const v=stats[key]
     const value=(key==='rating'?v.toFixed(1):fmt(v))+unit
@@ -227,6 +233,14 @@
      stat.append(el('dt',title),el('dd',value))
      details.append(stat)
      continue
+    }
+    const next=categories[key]||'수비'
+    if(next!==group&&rows.length>7){
+     group=next
+     const divider=el('th',group)
+     divider.colSpan=headings.length
+     divider.scope='colgroup'
+     body.insertRow().append(divider)
     }
     const tr=body.insertRow(),label=el('th',title)
     tr.dataset.stat=key

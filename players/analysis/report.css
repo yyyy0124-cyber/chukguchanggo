@@ -126,3 +126,5 @@
 #analysis127 .games127 .season135{display:flex;align-items:center;justify-content:center;color:var(--cc-key);font-weight:750;background:var(--cc-soft);border-radius:10px;margin-top:8px;text-align:center}
 #analysis127 .games127 span{min-width:0;overflow-wrap:anywhere}
 #analysis127 #game127{font-variant-numeric:tabular-nums}
+
+#analysis127 .compare127 tbody th[scope=colgroup]{background:var(--cc-soft);color:var(--cc-key);font-size:13px;padding:8px 12px;text-align:left}

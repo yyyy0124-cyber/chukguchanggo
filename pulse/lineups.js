@@ -215,7 +215,7 @@
    const next=result[key]
    if(!next){
     const age=delta([prev.t])
-    if((prev.state==='post'&&age<7200)||(age>=-120&&age<=300))result[key]=prev
+    if((prev.state==='post'&&(age<7200||bound?.key===key))||(age>=-120&&age<=300))result[key]=prev
     continue
    }
    if(!identity(prev,next)){
@@ -547,7 +547,7 @@
   }
   return rows
  }
- window.ccLineups={stamp,scheduled,registerDomestic,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
+ window.ccLineups={validArchive:r=>usable(r)&&(!r.l||valid(r.l)),stamp,scheduled,registerDomestic,withdraw:key=>{if(local.delete(key))update()},mark,bind,registerCup,live,tick,refresh:()=>{loaded=0;return tick(true)},records:()=>records,restore:(k,r)=>{records[k]=r;update()}}
  document.addEventListener('visibilitychange',()=>{schedule148();tick()})
  window.addEventListener('online',()=>tick(true))
  window.addEventListener('pageshow',tick)

@@ -88,3 +88,15 @@ body.cc-news #briefs li a.nr-story{padding-right:52px}
 #nr-report .nr-send{margin-top:16px}
 #feed34 #nr-mail{background:var(--cc-soft);color:var(--cc-key);text-decoration:none;text-align:center;flex:1}
 #nr-report :focus-visible,#recent-items .nr-report-btn:focus-visible{outline:3px solid var(--cc-key);outline-offset:2px}
+
+#feed34 #recent-items .connections157{display:flex;gap:0 12px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+#feed34 #recent-items .connections157 a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--cc-key);white-space:nowrap}
+#feed34 #recent-items .connections157 a::after{content:"›";margin-left:4px}
+#feed34 #recent-items .older157{background:var(--cc-soft);color:var(--cc-key);font-weight:700;min-height:44px;border-radius:9px;border:1px solid var(--cc-line);padding:0 16px}
+#feed34 #recent-items .connections157 a:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+
+@media(max-width:480px){
+ #feed34 #recent-items .connections157{gap:0 11px}
+ #feed34 #recent-items .connections157 a{font-size:12px}
+ #feed34 #recent-items .connections157 a::after{margin-left:2px}
+}

@@ -22,7 +22,8 @@ TOURNAMENTS = {
     'Major League Soccer':'MLS', 'Super League':'스위스 슈퍼리그', 'Super Liga':'세르비아 수페르리가'
 }
 METRICS = ('minutes', 'goals', 'assists', 'rating', 'shots', 'onTarget', 'xg',
-           'passPct', 'completed', 'passes', 'touches', 'boxTouches', 'chances')
+           'passPct', 'completed', 'passes', 'touches', 'boxTouches', 'chances',
+           'defensiveActions','tackles','interceptions','clearances','recoveries')
 
 
 def competition(label, team):
@@ -78,7 +79,8 @@ def numbers(g, row):
     for k,i,limit in [('minutes',4,160),('goals',8,40),('assists',9,40),('rating',3,10),
                       ('shots',6,90),('passPct',5,100),('touches',7,999),('xg',10,40),
                       ('boxTouches',11,999),('completed',12,999),('passes',13,999),
-                      ('onTarget',14,90),('chances',15,90)]:
+                      ('onTarget',14,90),('chances',15,90),('defensiveActions',16,160),
+                      ('tackles',17,90),('interceptions',18,90),('clearances',19,90),('recoveries',20,160)]:
         v=row[i] if len(row)>i and row[i] is not None else g.get(k)
         if not value(v,limit) or (k not in ('xg','rating') and int(v)!=v) or (k=='rating' and v==0):continue
         out[k]=v

@@ -114,6 +114,9 @@ with sync_playwright() as pw:
     assert q('.slot151').count()==5 and '2경기 동시' in root_node.inner_text()
     assert '2시간 16분 후' in root_node.inner_text()
     sizes('night')
+    q('[data-filter=saved]').click()
+    assert q('.day91 a.all117').get_attribute('href')=='/live/?night=1&mine=1'
+    q('[data-filter=all]').click()
     q('[data-priority=kr]').click()
     assert ids()==[2,5,3,4,6,1], ids()
     assert q('.day91 a.all117').get_attribute('href') == '/live/?night=1&kr=1'

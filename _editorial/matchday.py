@@ -409,7 +409,11 @@ def player_rows(c,ids,tracked=()):
             shots=rows[-1][6]
             if shots is None or on_target is not None and on_target>shots:on_target=None
             chances=val('chances_created',90)
-            if on_target is not None or chances is not None:rows[-1].extend([on_target,chances])
+            extra=[on_target,chances,val('defensive_actions'),val('matchstats.headers.tackles'),
+                   val('interceptions'),val('clearances'),val('recoveries')]
+            if any(v is not None for v in extra):
+                while len(extra)>2 and extra[-1] is None:extra.pop()
+                rows[-1].extend(extra)
     return sorted(rows,key=lambda row:(row[0],-(row[3] or 0),row[2]))
 
 def participation(c,ids,players,confirmed,rows,state):
@@ -1106,6 +1110,39 @@ def preview_live(now,original,result,ready):
     except (OSError,subprocess.CalledProcessError) as exc:
         print('::warning::Early snapshot unavailable, continuing full pass:',type(exc).__name__)
 
+def finished_rows(data):
+    # Keep the participants as recorded on match day, before roster pruning.
+    return {k:dict(r) for k,r in data.items() if k.isdigit() and r.get('state')=='post'}
+
+def archive_final(key,row):
+    """Write a complete file before retiring a result from the rolling feed."""
+    def verified(r):
+        return (isinstance(r,dict) and r.get('state')=='post' and r.get('source')=='FotMob'
+                and str(r.get('u','')).endswith('#'+key) and str(r['u']).startswith('/matches/')
+                and isinstance(r.get('score'),list) and len(r['score'])==2
+                and all(type(n)==int and 0<=n<100 for n in r['score'])
+                and all(isinstance(r.get(k),list) for k in ('names','events','stats','kr','out'))
+                and len(r['names'])==2 and all(r.get(k) for k in ('t','a','b','c')))
+    if not key.isdigit() or not verified(row):
+        raise ValueError('Invalid final record '+key)
+    archive=TARGET.parent/'history'/(key+'.json')
+    archive.parent.mkdir(exist_ok=True)
+    if archive.exists():
+        try:prior=json.loads(archive.read_bytes())
+        except (ValueError,UnicodeError):prior=None
+        if verified(prior):
+            if any(prior[k]!=row[k] for k in ('t','a','b','c','score')):
+                raise ValueError('Conflicting final record '+key)
+            # Never replace a richer snapshot with a partial retry.
+            def coverage(r):
+                return (bool(r.get('complete')),sum(map(bool,verified_sides(r))),
+                        len(r['stats']),len(r['events']),len(r['kr']))
+            gains=[a-b for a,b in zip(coverage(row),coverage(prior))]
+            if min(gains)<0 or max(gains)==0:return
+    temp=archive.with_suffix('.tmp')
+    temp.write_text(compact(row)+'\n',encoding='utf8')
+    temp.replace(archive)
+
 def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     if midpoint and only is None:raise ValueError('Midpoint requires explicit live fixtures')
     started=time.monotonic()
@@ -1116,6 +1153,7 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
     original=TARGET.read_text()
     old=json.loads(original)
     prune_snapshot(old)
+    finished=finished_rows(old) if only is None and not midpoint else {}
     if supplement:supplement=active_games(supplement)
     reviews=read(Path(__file__).with_name('appearance_reviews.json'))
     meta=old.get('_meta',{})
@@ -1284,12 +1322,11 @@ def run(now=None,only=None,supplement=None,*,midpoint=False,backup=False):
                 result[k]=dict(r,checked=previous.get('checked',seen_at) if r.get('lastAttempt') else seen_at)
             except Exception as exc:
                 print('::warning::Match',k,str(exc)[:105]);fail[k]=at
-    # Preserve finished records outside the small rolling feed.
-    for k,r in old.items():
-        if not midpoint and k.isdigit() and k not in result and r.get('state')=='post' and (now-moment(r['t'])).total_seconds()>5*86400:
-            archive=TARGET.parent/'history'/(k+'.json')
-            archive.parent.mkdir(exist_ok=True)
-            if not archive.exists():archive.write_text(compact(r)+'\n')
+    # Removal from the live roster must not discard past appearances.
+    for k,original_row in finished.items():
+        if k not in result:
+            row=old.get(k)
+            archive_final(k,row if row and len(row['kr'])>=len(original_row['kr']) else original_row)
     result['_meta']=dict(extra=extra,discovered=discovered,retry=fail,form=form) if only is None else dict(old['_meta'],retry=fail)
     if registrations:result['_meta']['registrations']=registrations
     if upcoming:result['_meta']['clubGames']=upcoming

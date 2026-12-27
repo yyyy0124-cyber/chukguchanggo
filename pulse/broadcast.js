@@ -19,9 +19,10 @@
  const valid=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(kick(d+'T00:00'))&&date(kick(d+'T00:00'))===d
  function period(view,now,day){
   const base=kick(date(now)+'T00:00'),hour=3600000
-  if(view==='night'){
-   const start=base+(now<base+10*hour?-6:18)*hour
-   return [start,start+16*hour]
+  // As on the home and live boards, 06:00 KST belongs to the next day.
+  if(view==='night'||view==='lastnight'){
+   const start=base+(now<base+6*hour?-6:18)*hour-(view==='lastnight'?24*hour:0)
+   return [start,start+12*hour]
   }
   const start=view==='date'&&valid(day)?kick(day+'T00:00'):base
   return [start,start+(view==='week'?7:1)*24*hour]
@@ -612,7 +613,7 @@
     const end=phase==='post'
     const game=data&&match(el)
     if(isDetail){
-     window.ccMatchTV?.panel(el,end?null:game,failed,refresh)
+     window.ccMatchTV?.panel(el,game,failed,refresh,phase)
      continue
     }
     const old=el.querySelector('.tv-chip')
@@ -657,7 +658,7 @@
   })
   for(const node of document.querySelectorAll('#sg-home,#hub39,#detail33'))observer.observe(node,{childList:true,subtree:true})
   const liveStatus=document.getElementById('detail33')
-  if(liveStatus)new MutationObserver(queue).observe(liveStatus,{attributes:true,subtree:true,attributeFilter:['data-kind']})
+  if(liveStatus)new MutationObserver(queue).observe(liveStatus,{attributes:true,subtree:true,attributeFilter:['data-kind','data-phase']})
   const resume=()=>{if(!document.hidden){queue();if(failed||Date.now()-last>60000)refresh()}}
   document.addEventListener('visibilitychange',resume)
   document.querySelector('#refresh39')?.addEventListener('click',refresh)

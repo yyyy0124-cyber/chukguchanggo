@@ -487,7 +487,7 @@ window.ccReturn66=(()=>{
       out.setAttribute('aria-busy','true')
       const module=window.ccFinder70?Promise.resolve():new Promise((resolve,reject)=>{
         script70=document.createElement('script')
-        script70.src='/finder70.js?v=152'
+        script70.src='/finder70.js?v=156'
         script70.onload=resolve;script70.onerror=reject
         document.head.append(script70)
       })
@@ -1374,7 +1374,7 @@ window.ccExtraPlayers40=async(raw=false)=>{
   if(pending)return
   pending=true
   const script=document.createElement('script')
-  script.src='/spoiler.js?v=117'
+  script.src='/spoiler.js?v=154'
   script.onload=()=>{pending=false;if(request)window.ccSpoiler?.open();request=false}
   script.onerror=()=>{
    pending=false;script.remove()

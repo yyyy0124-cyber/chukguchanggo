@@ -2,6 +2,29 @@ import unittest
 from matchday import timeline, player_rows, participation, roster, parse, fixtures
 
 class MatchTests(unittest.TestCase):
+    def test_archive_retains_departed_players_and_recovers_broken_files(self):
+        import json, tempfile, matchday as m
+        from pathlib import Path
+        from unittest.mock import patch
+        row=dict(t='2026-12-01T00:00',a='a',b='b',c='x1',state='post',source='FotMob',
+                 names=['서울','제주'],u='/matches/seoul-vs-jeju/abc#12',score=[1,0],
+                 kr=[[0,'33','선수','서울','player','선발']],events=[[12,0,0,'득점']],out=[],stats=[[0,'33','선수',8.2]])
+        feed={'12':dict(row),'13':dict(row,state='in')}
+        frozen=m.finished_rows(feed)
+        feed['12']['kr']=[]
+        assert frozen=={'12':row}
+        with tempfile.TemporaryDirectory() as temp,patch.object(m,'TARGET',Path(temp)/'lineups.json'):
+            file=Path(temp)/'history/12.json'
+            m.archive_final('12',dict(row,stats=[]))
+            m.archive_final('12',row)
+            m.archive_final('12',dict(row,events=[],kr=[]))
+            self.assertEqual(json.loads(file.read_bytes()),row)
+            with self.assertRaises(ValueError):m.archive_final('12',dict(row,score=[0,1]))
+            with self.assertRaises(ValueError):m.archive_final('13',row)
+            file.write_text('{')
+            m.archive_final('12',row)
+            self.assertEqual(json.loads(file.read_bytes()),row)
+
     def test_club_only_fixture_recovery(self):
         import matchday as m,tracking97 as tr
         now=m.moment('2026-12-17T12:00')

@@ -6,7 +6,9 @@
 @font-face{font-family:ChanggoHome;src:url('/assets/Changgo-home101.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:ChanggoExtra;src:url('/assets/Changgo-extra132.woff2?v=153') format('woff2');unicode-range:U+AC00-D7A3;font-weight:100 900;font-display:swap}
 @font-face{font-family:ChanggoCommon;src:url('/assets/Changgo-96.woff2') format('woff2');unicode-range:U+AC00-D7A3;font-weight:100 900;font-display:swap}
-html:root[data-font]{--cc-font:ChanggoHome,ChanggoExtra,ChanggoCommon,ChanggoHangul,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+/* Keep the initial home view on the two small subsets, even during delayed font loads. */
+html:root[data-font]{--cc-font:ChanggoHome,ChanggoExtra,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+html:root[data-font]:has(#sg-home[hidden]){--cc-font:ChanggoHome,ChanggoExtra,ChanggoCommon,ChanggoHangul,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 </style>
 <script async fetchpriority="high" src="/player-photos/desk.js?v=132" data-home59></script>
 <script defer src="/site-frame.js?v=69"></script>
@@ -640,12 +642,12 @@ html body #sg-home .cc-minute-lead{display:grid;grid-column:1/-1;grid-template-c
 </style><link rel="stylesheet" href="/assets/home101/teams.css?v=a54fcf16fd47">
 <script defer src="/league-data.js?v=33"></script>
 
-<script defer src="/club-mark.js?v=144"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=e0134515d7fa"></script>
+<script defer src="/club-mark.js?v=144"></script><script defer src="/teams/roster30.js?v=33"></script><script defer src="/tables28.js?v=1"></script><script defer src="/pulse/state.js?v=34"></script><script defer src="/assets/home101/scores.js?v=6bbefd19efa9"></script>
 <link rel="stylesheet" href="/site-frame.css?v=69">
 <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png?v=23">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=23">
 <meta name="theme-color" content="#0b1918">
-<link rel="stylesheet" href="/assets/home101/cover.css?v=743eea5eba7f">
+<link rel="stylesheet" href="/assets/home101/cover.css?v=d311f13675cc">
 
 
 <template data-assets59="sections"><link rel="stylesheet" href="/edition26.css?v=33"></template>
@@ -771,7 +773,7 @@ a .tv-chip[data-type=league]{background:#d7f3eb;color:#135447}
         <section id="reports91" hidden><div class="section91"><h2>축구창고 리포트</h2><a href="/news/#columns-title">리포트 전체 보기 ›</a></div><div class="stories91"></div></section>
         </div>
       <section id="my-home" aria-label="나의 축구창고" hidden></section>
-        <script defer src="/pulse/broadcast.js?v=152"></script>
+        <script defer src="/pulse/broadcast.js?v=154"></script>
         <!-- SG: 축구 뉴스 바로가기 -->
         <div id="sg-newslinks-sec" tabindex="-1">
           <div class="sg-sechead"><div><h2 class="sec" style="margin:0">축구 소식</h2><div class="sg-secdesc" id="hr-news-status" role="status">최신 소식을 확인하고 있습니다.</div></div><a class="sg-more" href="/news/">뉴스센터 →</a></div>
@@ -1224,7 +1226,7 @@ html body #sg-home #sg-videos-sec #sg-videos-grid{display:grid;grid-template-col
 <script defer src="/home-runtime-0.js?v=153"></script>
 
 
-<script defer src="/assets/home101/reader.js?v=6a59806954ae"></script>
+<script defer src="/assets/home101/reader.js?v=c2da99424c3e"></script>
 
 
 <script defer src="/front-stories.js?v=69"></script><script defer src="/assets/home101/start.js?v=cdc80d69bb4b"></script>

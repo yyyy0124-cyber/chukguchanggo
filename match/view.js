@@ -16,7 +16,7 @@
  const profile=id=>'/players/'+(/^\d+$/.test(id)?'atlas/':'')+id+'/'
  const broadcast=r=>typeof r.broadcast==='string'?r.broadcast:r.broadcast?.name?
   ({official:'중계 확인 · ',league:'리그 중계사 · ',guide:'예상 중계 · '}[r.broadcast.type]||'중계 정보 · ')+r.broadcast.name:''
- const recordLabel=r=>broadcast(r)?'<span class="record-tv">'+esc(broadcast(r))+'</span>':esc(r.status||'')
+ const recordLabel=r=>broadcast(r)?'<span class="record-tv"'+(r.broadcast?.type==='league'?' data-league':'')+'>'+esc(broadcast(r))+'</span>':esc(r.status||'')
  let selected
  const form=list=>list.map(([d,name,x,y])=>'<div class="r33"><time>'+d.slice(5).replace('-','.')+'</time><span>'+esc(name)+'</span><b>'+x+'–'+y+'</b><i data-out="'+(x>y?'승':x<y?'패':'무')+'">'+(x>y?'승':x<y?'패':'무')+'</i></div>').join('')
  const layout=(l,t,x,y,score,venue,matchId)=>{
@@ -58,7 +58,7 @@
  }
  const links='<nav class="near33"><a href="/#matches">일정·순위</a><a href="/players/schedule/">해외파 일정</a><a href="/teams/">구단 찾기</a></nav>'
  try{
-  async function watchExtra(key,r){
+  function watchExtra(key,r){
    const pair=(id,name)=>[Object.hasOwn(clubs,id)?id:team(name),name]
    layout(r.league,r.t,pair(r.a,r.names[0]),pair(r.b,r.names[1]),r.score.join(' – ')||'VS','',key)
    main.querySelector('.hero33').dataset.matchId=key
@@ -144,7 +144,11 @@
     return
    }
   }
-  if(!Object.hasOwn(games,key))throw Error()
+  if(!Object.hasOwn(games,key)){
+   const archived=await window.ccDay?.lookup(key,true)
+   if(archived?.state==='post')return watchExtra(key,archived)
+   throw Error()
+  }
   const [t,a,b,score,c,r,path]=games[key],home={...clubs[a]},away={...clubs[b]},done=score.length>0
   for(const side of [home,away])side.name=window.ccKo44?.(side.name)||side.name
   const league=r==='PO'?'K리그 승강 플레이오프':home.league+(/^[0-9]+$/.test(r)?' · '+r+'라운드':' · 승격 플레이오프')
@@ -213,7 +217,18 @@
   if(!detail.l)window.ccLineups?.bind(key,games[key],[home.name,away.name])
  }catch{
   const playerLinks=selected?'<nav class="near33"><a href="'+profile(selected.id)+'">'+esc(selected.name)+' 선수 기록</a><a href="/players/schedule/?player='+selected.id+'">소속팀 일정</a></nav>':''
-  main.innerHTML=block('경기 기록을 찾지 못했어요','<p>새 일정이나 경기 결과를 확인해 주세요.</p>'+playerLinks+links)
+  const id=params.get('day')||params.get('game')||params.get('fixture')
+  let archived=false
+  if(/^\d{1,16}$/.test(id)){
+   try{
+    const response=await fetch('/records/archive.json',{signal:AbortSignal.timeout(2400)})
+    archived=response.ok&&Array.isArray((await response.json())[id])
+   }catch{}
+  }
+  const url=archived?'/records/matches/'+id+'/':'/records/'
+  const label=archived?'기록실에서 보기 →':'전체 기록실 보기 →'
+  main.innerHTML=block(archived?'경기 상세를 불러오지 못했어요':'경기 정보를 불러오지 못했어요',
+   '<nav class="near33 recover155"><a href="'+url+'">'+label+'</a><a href="'+esc(location.pathname+location.search)+'">다시 시도</a></nav>'+playerLinks+links)
  }finally{
   if(selected&&main.querySelector('.hero33')){
    const extra=document.createElement('nav')

@@ -220,3 +220,7 @@
  #hub39.calendar92[data-mode=live] .hero39{padding:0 0 8px!important}
  #hub39.calendar92[data-mode=live] .nav39[aria-label="더 보기"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+#hub39 .night-caption154{display:flex;align-items:center;gap:8px}
+#hub39 .night-caption154 #status39{flex:1;min-width:0;word-break:keep-all}
+#hub39 .night-switch154{flex:none;min-height:44px;padding:0 6px;font:inherit;font-size:13px;font-weight:700;color:var(--cc-key);background:transparent;border:0;cursor:pointer}
+#hub39 .night-switch154[hidden]{display:none}

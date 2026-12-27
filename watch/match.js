@@ -141,11 +141,16 @@
    }else if(el.textContent!==val)el.firstChild.nodeValue=val
   }
  }
- function panel(hero,game,failed,retry){
+ function panel(hero,game,failed,retry,phase){
   const prev=document.getElementById('broadcast-panel')
-  for(const fallback of document.querySelectorAll('#detail33 .record-tv'))fallback.hidden=!!game
-  if(!game&&!failed||game&&game.time<Date.now()-3*3600000&&!game.warning){prev?.remove();return}
-  const sig=JSON.stringify([game,failed])
+  const done=phase==='post'
+  const date=hero.dataset.kick?.slice(0,10)
+  for(const fallback of document.querySelectorAll('#detail33 .record-tv'))fallback.hidden=!done
+  if(done||(!game&&!failed&&!tv.valid(date))||
+    (game&&phase!=='in'&&game.time<Date.now()-3*3600000&&!game.warning)){prev?.remove();return}
+  // A fixture outside the guide can still identify the league's rights holder.
+  const league=!game&&document.querySelector('#detail33 .record-tv[data-league]')?.textContent
+  const sig=JSON.stringify([game,failed,date,league])
   if(prev?.dataset.sig===sig)return
   const box=node('section',null,'broadcast-panel')
   box.id='broadcast-panel';box.dataset.sig=sig
@@ -155,7 +160,13 @@
    note(failed&&!game?'중계 정보를 불러오지 못했어요.':game?.partial?'일부 편성 정보를 불러오지 못했어요.':'저장된 편성이에요. 최신 정보는 플랫폼에서 확인하세요.')
    box.append(button('다시 확인',retry))
   }
-  if(game){
+  if(!game){
+   if(league){
+    box.append(node('strong',league))
+    note('이 경기의 중계 편성은 아직 확인되지 않았어요.')
+   }else if(!failed)box.append(node('strong','중계 미확인'))
+   if(tv.valid(date))box.append(link('이날의 중계 →','/watch/?date='+date))
+  }else{
    const {info,t,warning}=game
    const legacy=document.getElementById('alarm34')
    if(legacy)legacy.hidden=!!warning

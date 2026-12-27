@@ -14,6 +14,7 @@
  const fresh=r=>Date.parse(r.checked)<=Date.now()+60000&&Date.now()-Date.parse(r.checked)<5*60000
  const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
  const translations=new Map(Object.entries({
+  Wolves:'울버햄프턴',Motherwell:'머더웰',Blackburn:'블랙번','Sporting Charleroi':'스포르팅 샤를루아',
   'Eskişehirspor':'에스키셰히르스포르','Gil Vicente':'질 비센트','Famalicão':'파말리캉','Moreirense':'모레이렌스','Greuther Fürth':'그로이터 퓌르트','VfB Stuttgart II':'슈투트가르트 2군',
   'Taça de Portugal':'포르투갈컵','Taca de Portugal':'포르투갈컵','Conference League':'콘퍼런스리그','União de Leiria':'우니앙 레이리아',
   'South Korea':'대한민국','Benfica':'벤피카','FC Porto':'FC 포르투','Asian Cup':'아시안컵',
@@ -122,11 +123,22 @@
   await api.ready
   const r=record(k)||calendar97(k)
   if(r||!archive)return r
-  try{
-   const res=await fetch('https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main/pulse/history/'+k+'.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)})
-   const saved=res.ok&&record(k,await res.json())
-   if(saved&&saved.state==='post'){api.restore(k,saved);return saved}
-  }catch{}
+  const path='/pulse/history/'+k+'.json'
+  for(const url of [path,'https://raw.githubusercontent.com/yyyy0124-cyber/chukguchanggo/main'+path]){
+   try{
+    const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(2800)})
+    if(!res.ok)continue
+    const raw=await res.json()
+    if(raw?.state!=='post'||time(raw.t)>Date.now()||!api.validArchive(raw))continue
+    const saved=record(k,raw)
+    if(!saved||saved.state!=='post')continue
+    // A delayed response must never supersede a newer fixture.
+    const updated=record(k)||calendar97(k)
+    if(updated)return updated
+    api.restore(k,raw)
+    return saved
+   }catch{}
+  }
  }
  async function byPlayer(id,day){
   await api.ready

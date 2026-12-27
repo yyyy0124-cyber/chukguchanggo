@@ -1,6 +1,6 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {phase,select}=require('../pulse/priority129.js')
+const {phase,select,morning}=require('../pulse/priority129.js')
 
 test('kickoff, freshness and final boundaries are independent of midnight',()=>{
  assert.equal(phase('pre',-91),'next')
@@ -22,4 +22,23 @@ test('show active matches first, include the next fixture of each favorite acros
   g('liveFavorite','2030-12-31T23:59','live',true)]
  assert.deepEqual(select(games,'2030-12-31','2031-01-01').map(g=>g.id),
   ['liveFavorite','now','soon','final','next','quiet','next','after'])
+})
+
+test('morning recap follows Seoul even across New Year',()=>{
+ const kst=t=>Date.parse(t+':00+09:00')
+ const start=kst('2030-12-31T18:00'),dawn=kst('2031-01-01T06:00'),noon=kst('2031-01-01T12:00')
+ assert.equal(morning(start,dawn-1),false)
+ assert.equal(morning(start-1,dawn),false)
+ assert.equal(morning(start,dawn),true)
+ assert.equal(morning(dawn-1,noon-1),true)
+ assert.equal(morning(dawn,noon-1),false)
+ assert.equal(morning(start,noon),false)
+})
+test('morning keeps active games and recent results, never ranks hidden scores',()=>{
+ const g=(name,phase,t,points=0,favorite=false)=>({name,phase,t,points,favorite,morning:phase==='result'&&t<'06',rating:'7.5'})
+ const rows=[g('goal','result','01',1),g('fav','result','02',0,true),g('other','result','04'),
+  g('live','live','07'),g('soon','soon','09'),g('early','result','06')]
+ const names=hidden=>select(rows,'','',hidden).map(g=>g.name)
+ assert.deepEqual(names(false),['live','soon','early','fav','goal','other'])
+ assert.deepEqual(names(true),['live','soon','early','fav','other','goal'])
 })

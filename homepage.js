@@ -62,12 +62,20 @@
       seen.add(n.href); seen.add(key); return true;
     });
   }
+  let newsContext157
+  window.ccReader?.loadCatalog?.().then(context=>{
+    if(context){newsContext157=context;renderNews()}
+  })
   function renderNews() {
     const blocked=window.ccReader?.pref('hidden')||[]
     const mine = new Set([...home.querySelectorAll('#kr121 .my-story,#my-home:not([data-display=games]):not([data-display=compact]) .my-story')].map(a=>a.href))
     const all = currentNews().filter(n=>!blocked.includes(n.source) && (selected!=='all'||!mine.has(n.href)));
     roundup?.querySelectorAll('a[data-source]').forEach(a=>{a.hidden=blocked.includes(a.dataset.source)})
     const sorted = all.map(n=>({...n,topics:filters.classify(n)})).sort((a,b)=>b.d-a.d);
+    if(window.ccReader?.group){
+      const groups=ccReader.group(sorted.map(n=>({...n,ms:n.d,url:n.href,from:n.source})),[],newsContext157)
+      sorted.splice(0,sorted.length,...groups.map(g=>g.lead))
+    }
     if (roundup) roundup.hidden = !all.some(n=>n.world);
     const isPlayer = n => n.topics.korean;
     const players = sorted.filter(isPlayer);

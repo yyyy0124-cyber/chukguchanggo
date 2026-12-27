@@ -162,7 +162,8 @@
  const nights=()=>shift(kst(),new Date(Date.now()+32400000).getUTCHours()<6?-1:0)
  const modes=['live','all','next','done']
  let chosen=validDate(query.get('date'))?query.get('date'):''
- let night=query.get('night')==='1',first=query.get('kr')==='1',league=query.get('league')||''
+ let previousNight=!chosen&&query.get('night')==='last'
+ let night=previousNight||(!chosen&&query.get('night')==='1'),first=query.get('kr')==='1',league=query.get('league')||''
  let season={},seasonFailed=false,loading,rangeKey=''
  // Only keep fixture IDs and collapsed competitions on this device.
  const prefs101='cc.centre.101'
@@ -296,16 +297,18 @@
  const aliases={'Bundesliga':'분데스리가','Premier League':'프리미어리그','Liga Portugal':'포르투갈 프리메이라리가','프리메이라리가':'포르투갈 프리메이라리가'}
  const region=node('section',null,'dates92')
  const picker=node('input'),week=node('div',null,'week92'),tonight=node('button','오늘 밤'),back=node('button','‹'),forward=node('button','›'),reset=node('button','오늘'),korea=node('button','한국 선수 우선')
- function selected(){return chosen||(night?nights():kst())}
+ const switchNight=node('button','지난밤')
+ function selected(){return chosen||(previousNight?shift(nights(),-1):night?nights():kst())}
  function remember(){
   const u=new URL(location.href)
-  for(const [key,value] of Object.entries({date:chosen,night:night?'1':'',kr:first?'1':'',mine:only?'1':'',league,view:modes[active]})){
+  for(const [key,value] of Object.entries({date:chosen,night:night?(previousNight?'last':'1'):'',kr:first?'1':'',mine:only?'1':'',league,view:modes[active]})){
    if(value)u.searchParams.set(key,value)
    else u.searchParams.delete(key)
   }
   history.replaceState(history.state,'',u)
  }
- function choose(date,evening=false){
+ function choose(date,evening=false,previous=false){
+  previousNight=evening&&previous
   chosen=date;night=evening;active=1;limit=12
   remember();render()
  }
@@ -319,7 +322,14 @@
   back.setAttribute('aria-label','전날 경기');forward.setAttribute('aria-label','다음 날 경기')
   back.onclick=()=>choose(shift(selected(),-1));forward.onclick=()=>choose(shift(selected(),1))
   reset.onclick=()=>choose('')
-  tonight.onclick=()=>choose('',!night)
+  tonight.onclick=()=>choose('',!night||previousNight)
+  switchNight.type='button'
+  switchNight.className='night-switch154'
+  switchNight.onclick=()=>choose('',true,!previousNight)
+  const caption=node('div',null,'night-caption154')
+  const status=el('status39')
+  status.before(caption)
+  caption.append(status,switchNight)
   korea.onclick=()=>{first=!first;limit=12;remember();render()}
   bar.append(back,picker,forward,reset,tonight)
   for(let i=-3;i<=3;i++){
@@ -350,7 +360,22 @@
   picker.value=date
   const today=kst()
   reset.setAttribute('aria-pressed',String(!night&&date===today))
-  tonight.setAttribute('aria-pressed',String(night))
+  tonight.setAttribute('aria-pressed',String(night&&!previousNight))
+  switchNight.hidden=!night
+  const other=previousNight?'오늘 밤 보기':'지난밤 보기'
+  if(switchNight.textContent!==other)switchNight.textContent=other
+  const watch=root.querySelector('.livebar111 .nav39 a[href^="/watch/"]')
+  if(watch){
+   const params=new URLSearchParams()
+   if(night)params.set('view',previousNight?'lastnight':'night')
+   else if(chosen)params.set('date',date)
+   if(only)params.set('mine','1')
+   if(first)params.set('kr','1')
+   const href='/watch/'+(params.size?'?'+params:'')
+   if(watch.getAttribute('href')!==href)watch.href=href
+   const label=night?(previousNight?'지난밤 중계':'오늘 밤 중계'):chosen?'이날의 중계':'오늘의 중계'
+   if(watch.textContent!==label)watch.textContent=label
+  }
   korea.setAttribute('aria-pressed',String(first))
   const key=[date,today,night].join()
   if(key===rangeKey)return
@@ -419,7 +444,7 @@
    groups.get(name).push(pair)
   }
   let msg=showing.length?groups.size+'개 대회 · '+showing.length+'경기':!loaded||loading?'일정을 확인하고 있어요.':only?'선택한 날짜에 관심 경기가 없습니다.':league?'선택한 대회의 경기가 없습니다.':active===0?'진행 중인 경기가 없습니다.':'해당하는 경기가 없습니다.'
-  if(night)msg=date.slice(5).replace('-','.')+' 18:00 ~ '+shift(date,1).slice(5).replace('-','.')+' 06:00 · '+msg
+  if(night)msg=(previousNight?'지난밤 · ':'')+date.slice(5).replace('-','.')+' 18:00 ~ '+shift(date,1).slice(5).replace('-','.')+' 06:00 · '+msg
   if(seasonFailed)msg+=' 시즌 일정을 불러오지 못해 확인된 경기만 표시합니다.'
   if(day.cupFailed())msg+=' 일부 컵대회 일정은 다시 확인하고 있어요.'
   el('status39').textContent=msg
@@ -429,7 +454,7 @@
   navigation(groups,showing,selectedPins)
   if(!showing.length&&!loading&&loaded){
    const clear=node('button',only||league?'필터 해제':active!==1?'전체 경기 보기':'오늘 경기 보기')
-   clear.onclick=()=>{if(only||league){league='';only=false;active=1;remember();render()}else choose(active===1?'':chosen,active!==1&&night)}
+   clear.onclick=()=>{if(only||league){league='';only=false;active=1;remember();render()}else choose(active===1?'':chosen,active!==1&&night,previousNight)}
    list.append(clear)
   }
   if(focused?.dataset.matchPick){

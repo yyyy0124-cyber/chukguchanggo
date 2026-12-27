@@ -47,6 +47,10 @@ def build(history):
     meta=read('records/links103.json')
     article_ids={(str(r[4]),r[6][:10]) for r in meta['articles'] if r[4] and r[6]}
     articles=defaultdict(list)
+    # Compact, verified player fixtures for connecting headlines to the right match.
+    news=[]
+    dates=sorted({g['date'] for p in history['players'] for g in p['games']},reverse=True)
+    recent=set(dates[:25])
     calendar={}
     ids=set()
     for p in history['players']:
@@ -67,6 +71,11 @@ def build(history):
             if not re.fullmatch(r'\d{1,15}|\d{4}-\d\d-\d\d',mid):raise ValueError('Invalid match ID')
             if g['status'] in ACTIVE:
                 ids.update((pid,alias) for alias in game_keys(g))
+            if (g['date'] in recent and mid.isdigit() and g.get('kickoff') and g.get('club')
+                    and g.get('opponent') and g.get('score')):
+                news.append([pid,mid,g['kickoff'][:16],g['club'],g['opponent'],g['score'],
+                             meta['teams'].get(str(g.get('team'))),bool(g.get('href')),
+                             g['stats'].get('goals'),g['stats'].get('assists')])
             if (mid,g['date']) in article_ids:
                 articles[mid].append([pid,g['date']])
             if g.get('club'):clubs[g['team']]=g['club']
@@ -77,6 +86,7 @@ def build(history):
                 extra[mid]=row
         calendar[pid]=dict(pid=p['pid'],dates=linked,extra=extra,clubs=clubs)
     meta['analysis135']=dict(articles)
+    meta['news157']=news
     write('records/links103.json',compact(meta)+'\n')
     coaches={tid:c['coaches'] for tid,c in teams.items() if len(c.get('coaches',[]))>=2}
     write('records/season135.json',compact(dict(version=1,players=calendar,coaches=coaches))+'\n')

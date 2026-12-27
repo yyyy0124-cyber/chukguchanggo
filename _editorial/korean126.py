@@ -9,6 +9,7 @@ TEAMS = {
     'Hertha BSC':'헤르타 베를린','Eintracht Braunschweig':'브라운슈바이크','Bochum':'보훔',
     'Borussia Mönchengladbach':'묀헨글라트바흐','Casa Pia AC':'카사 피아','Braga':'브라가',
     'Académico Viseu':'아카데미쿠 비제우','Mafra':'마프라','Rio Ave':'히우 아브',
+    'Gaziantep FK':'가지안테프',
     'Galatasaray':'갈라타사라이','Konyaspor':'코니아스포르','Amed Sportif':'아메드 스포르티프',
     'Samsunspor':'삼순스포르','Isparta 32 Spor':'이스파르타 32 스포르',
     'Wehen Wiesbaden':'베헨 비스바덴','Hoffenheim II':'호펜하임 2군','Alemannia Aachen':'알레마니아 아헨',

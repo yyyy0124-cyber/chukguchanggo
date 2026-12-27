@@ -48,7 +48,7 @@
   jump=/^#tv-event-[a-z0-9_-]{1,80}$/i.test(location.hash)?location.hash.slice(1):''
   const q=new URLSearchParams(location.search)
   player=q.get('player')||''
-  view=api.valid(q.get('date'))?'date':['week','night'].includes(q.get('view'))?q.get('view'):'today'
+  view=api.valid(q.get('date'))?'date':['week','night','lastnight'].includes(q.get('view'))?q.get('view'):'today'
   picker.value=view==='date'?q.get('date'):api.date(Date.now())
   provider.value=Object.hasOwn(api.providers,q.get('platform'))?q.get('platform'):''
   status.value=Object.hasOwn(api.labels,q.get('status'))?q.get('status'):''
@@ -190,14 +190,26 @@
  }
  function render(){
   const now=Date.now(),isMine=mine.matches('[aria-pressed=true]')
-  get('date').textContent=pretty(api.date(now))+' · 한국시간'
   mine.textContent=(isMine?'★':'☆')+' 관심 경기'
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.time===view))
   picker.parentNode.classList.toggle('selected',view==='date')
   if(view!=='date')picker.value=api.date(now)
   const [from,to]=api.period(view,now,picker.value)
   const start=pretty(api.date(from)),end=pretty(api.date(to-1))
-  get('when').textContent=view==='night'?start+' 18시 ~ '+end+' 10시':view==='week'?start+' ~ '+end:start
+  get('date').textContent=start+' · 한국시간'
+  root.querySelector('.tv-hero h1').textContent=({night:'오늘 밤 중계',lastnight:'지난밤 중계',week:'7일간의 축구 중계',date:'축구 중계 일정'})[view]||'오늘의 축구 중계'
+  const overnight=view==='night'||view==='lastnight',previous=view==='lastnight'
+  get('when').dataset.start=from
+  const short=t=>api.date(t).slice(5).replace('-','.')
+  get('when').textContent=overnight?(previous?'지난밤':'오늘 밤')+' · '+short(from)+' 18:00 ~ '+short(to)+' 06:00':view==='week'?start+' ~ '+end:start
+  const live=root.querySelector('.tv-nav a[href^="/live/"]')
+  const params=new URLSearchParams()
+  if(overnight)params.set('night',previous?'last':'1')
+  if(view==='date')params.set('date',picker.value)
+  if(isMine)params.set('mine','1')
+  if(new URLSearchParams(location.search).get('kr')==='1')params.set('kr','1')
+  live.href='/live/'+(params.size?'?'+params:'')
+  live.textContent=previous?'지난밤 경기':overnight?'오늘 밤 경기':view==='date'?'이날의 경기':'실시간 경기'
   root.querySelector('.tv-nav a[href^="/my/"]').href=view==='date'?'/my/?date='+picker.value:'/my/'
   if(!guide)return
   fillPeople()
@@ -240,7 +252,7 @@
    }
    list.append(empty)
   }
-  if(!f.type&&!games.some(g=>g.info.type==='official'&&g.time>=now)&&view!=='week'&&view!=='date'){
+  if(!f.type&&!games.some(g=>g.info.type==='official'&&g.time>=now)&&view!=='week'&&view!=='date'&&!previous){
    const next=api.select(data,guide,{...f,view:'week',type:'official'},now).find(g=>g.time>=now)
    if(next)list.append(action('다음 확정 중계 · '+pretty(next.t)+' '+next.t.slice(11)+'  →',()=>{status.value='official';change('week')}))
   }
@@ -249,7 +261,7 @@
    for(const g of rows){
     if(day!==g.t.slice(0,10)){
      day=g.t.slice(0,10)
-     if(view==='week'||view==='night')parent.append(el('h3','tv-day',pretty(day)))
+     if(view==='week'||overnight)parent.append(el('h3','tv-day',pretty(day)))
      group=el('div','tv-group');parent.append(group)
     }
     group.append(card(g))
@@ -313,6 +325,10 @@
  addEventListener('popstate',restore)
  addEventListener('pageshow',e=>{if(e.persisted)update()})
  document.addEventListener('visibilitychange',update)
- setInterval(()=>{if(!root.contains(document.activeElement)||Date.now()-last>300000)update()},60000)
+ // A focused filter must not leave the previous night on screen at 06:00.
+ setInterval(()=>{
+  const start=api.period(view,Date.now(),picker.value)[0]
+  if(!root.contains(document.activeElement)||Date.now()-last>300000||get('when').dataset.start!==String(start))update()
+ },60000)
  restore();refresh()
 })()

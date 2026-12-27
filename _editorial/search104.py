@@ -77,6 +77,9 @@ def build(current,archive,careers):
     history_players=read('records/archive135.json')['players']
     answers['months']={p['id']:list(month_totals(p['games'])) for p in history_players}
     answers['appearances']={p['id']:list(appearance_rows(p['games'])) for p in history_players}
+    # Scope a club query to the player's club on the match date, including previous loans.
+    answers['clubHistory']={p['id']:{g['id']:g['club'] for g in p['games'] if g.get('club')} for p in history_players}
+
     # Only index published periods linked from the current roundup directory.
     directory=Path('records/roundups/index.html')
     periods=re.findall(r'href="/records/roundups/(week|month)/([0-9-]+)/"',directory.read_text('utf8')) if directory.exists() else []
@@ -110,7 +113,7 @@ def build(current,archive,careers):
             answers['profiles'][key]=search_profile(reports[key],careers[key])
         routes[key]=[name,p['club'],[[year,CLUBS.get(c,c),n,g] for year,c,n,g,*_ in rows]]
         title=name+' 경기별 출전 기록'
-        body=head(p['club'],title,'최근 공식전에서 뛴 시간과 공격포인트를 상대별로 찾아보세요.')
+        body=head(p['club'],title,'시즌과 상대 팀을 고르면 출전 시간과 평점을 볼 수 있습니다.')
         body+=card('/records/players/'+key+'/',name+' 시즌 기록','시즌별 출전 수와 공격포인트')
         if team:body+=card(schedule(team),names[team]+' 일정','구단 경기 일정과 상대 전적')
         body+='<div data-results><section><h2>최근 공식전</h2>'+finder

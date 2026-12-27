@@ -9,12 +9,16 @@ for(const [key,t] of Object.entries({5749790:'20T02:00',5749791:'20T04:45',65323
 const at=s=>Date.parse(s+':00+09:00')
 const event=(t,code='55',state='')=>[t,'a','b',code,state,'홈 vs 원정','/live/']
 const make=events=>({events,leagues:{55:'세리에 A'},players:{x:'a',y:'a'}})
-test('Korean overnight block includes both sides of midnight and excludes 10am',()=>{
- const start=at('2026-12-31T18:00'),end=at('2027-01-01T10:00')
+test('Korean overnight block includes both sides of midnight and excludes 06:00',()=>{
+ const start=at('2026-12-31T18:00'),end=at('2027-01-01T06:00')
  for(const now of [start,start+6*3600000,end-1])assert.deepEqual(api.period('night',now),[start,end])
- assert.equal(api.period('night',end)[0],end+8*3600000)
+ assert.equal(api.period('night',end)[0],end+12*3600000)
+ for(const now of [end,end+3*3600000,end+17*3600000]){
+  assert.deepEqual(api.period('lastnight',now),[start,end])
+  assert.deepEqual(api.period('night',now),[start+86400000,end+86400000])
+ }
  assert.equal(api.valid('2026-02-29'),false)
- const d=make({a:event('2026-12-31T17:59'),b:event('2026-12-31T18:00'),c:event('2027-01-01T09:59'),f:event('2027-01-01T10:00')})
+ const d=make({a:event('2026-12-31T17:59'),b:event('2026-12-31T18:00'),c:event('2027-01-01T05:59'),f:event('2027-01-01T06:00')})
  const guide=api.compile(d,rules,[])
  assert.deepEqual(api.select(d,guide,{view:'night'},start).map(g=>g.id),['b','c'])
  assert.deepEqual(api.select(d,guide,{view:'today'},end).map(g=>g.id),['c','f'])

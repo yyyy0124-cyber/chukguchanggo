@@ -44,6 +44,7 @@
     try{guide=tv.compile(book,rules,[])}catch{failed.push('tv')}
    }else if(!tv)failed.push('tv')
    next.answers=recordIndex(next,records,guide,book,tv)
+   next.answers.briefs=index.filter(b=>b.kind==='brief'&&b.matchId&&b.kickoff&&/^\/news\/[a-z0-9-]+\/$/.test(b.url))
   }
   snapshot=next
   return failed.length
@@ -277,7 +278,7 @@
   const matches=Object.entries(records.matches).filter(([id,row])=>/^\d+$/.test(id)&&Array.isArray(row)&&typeof row[0]==='string'&&Array.isArray(row[3])&&Array.isArray(row[4])).sort((a,b)=>b[1][0].localeCompare(a[1][0]))
   const playerNames=[...names].filter(([,hits])=>hits.size===1&&hits.values().next().value.player)
    .map(([name])=>name).sort((a,b)=>b.length-a.length)
-  return {names,spellings,clubs,players,international,matches,playerNames,teams:data.teams,appearances:records.appearances,
+  return {names,spellings,clubs,players,international,matches,playerNames,teams:data.teams,appearances:records.appearances,clubHistory:records.clubHistory,
    duels:records.duels,meetings:records.meetings,recentPairs:records.recentPairs,months:records.months,roundups:records.roundups,guide,book,tv,calendar:!!book.events,saved:records.saved||book.saved}
  }
  function closeEnough(a,b){
@@ -318,13 +319,14 @@
   const rest=norm(date?raw.replace(date[0],''):raw)
   // 모레이렌스 is a club name, not a request for the day after tomorrow.
   const relative=rest.match(/그제|어제|오늘|내일|모레(?!이렌스)/)?.[0]
-  const week=rest.match(/지난주|이번주|다음주/)?.[0]
+  const weekend=rest.match(/(?:지난|이번|다음)?주말/)?.[0]
+  const week=weekend?(weekend==='주말'?'이번주':weekend.slice(0,-1)):rest.match(/지난주|이번주|다음주/)?.[0]
   const part=rest.match(/새벽|아침|오전|오후|저녁|밤/)?.[0]
   let target='',endDate=''
   if(week&&!relative&&!date){
    const weekday=(new Date(now+32400000).getUTCDay()+6)%7
    const monday=now+dayMs*({지난주:-7,이번주:0,다음주:7}[week]-weekday)
-   target=kst(monday);endDate=kst(monday+6*dayMs)
+   target=kst(monday+(weekend?5:0)*dayMs);endDate=kst(monday+6*dayMs)
   }else if(date){
    const year=Number(kst(now).slice(0,4))
    const days=date[1]?[Number(date[1])]:[year,year-1,year+1]
@@ -335,7 +337,7 @@
   }else if(relative||part){
    target=kst(now+dayMs*({그제:-2,어제:-1,오늘:0,내일:1,모레:2}[relative]||0))
   }
-  const text=(part?rest.replace(part,''):rest).replace(/지난주|이번주|다음주/,'')
+  const text=(part?rest.replace(part,''):rest).replace(weekend||week||'','')
   const [start,end]=bands[part]||[0,24]
   const inRange=t=>endDate?t.slice(0,10)>=target&&t.slice(0,10)<=endDate:t.startsWith(target)
   const fits=(t,monthDay=false)=>(monthDay?t.slice(5,10)===target.slice(5,10):inRange(t))&&
@@ -415,6 +417,15 @@
   const [id,,opponent,competition,,,,,,tid]=row
   const league=norm(competition),leagues=[league,...leagueAliases[league]||[]]
   if(leagues.some(x=>terms.has(x)))return true
+  // A player's former club is only relevant while the player represented it.
+  const club=norm(index.clubHistory?.[who.id]?.[id])
+  if(club){
+   const aliases=[club]
+   if(club===norm(who.club)&&who.team?.name)aliases.push(norm(who.team.name))
+   for(const alias of unique(aliases)){
+    if(terms.has(alias)||leagues.some(c=>terms.has(c+alias)||terms.has(alias+c)))return true
+   }
+  }
   const team=index.teams.get(String(tid))
   const opponents=[norm(opponent),norm(team?.name)]
   // The short report sometimes uses a longer spelling of the same club.
@@ -432,6 +443,11 @@
    }
   }
   return false
+ }
+ function relatedReports(index,who,id,stamp){
+  return index.briefs.filter(b=>String(b.matchId)===id&&b.kickoff===stamp&&b.date<=kst(Date.now()))
+   .map(b=>({...b,title:who.name+' · '+(b.type==='preview'?'경기 프리뷰':'경기 리포트'),
+    detail:b.title,person:who.name,sensitive:true}))
  }
  function appearanceAnswers(index,dates,now){
   const all=/(?:전체|모든)경기|경기별/.test(dates.text)
@@ -474,7 +490,7 @@
    return [{kind:'record',id:'season-'+who.id,url:'/players/season/?player='+who.id,title:who.name+' 시즌 전체 경기',
     category:pastDay?dates.target.slice(5):dates.label,detail:'조건에 맞는 경기 기록이 없어요.',person:who.name,saved:index.saved}]
   }
-  return matches.map(([id,stamp,opponent,competition,status,minutes,rating,goals,assists])=>{
+  const cards=matches.map(([id,stamp,opponent,competition,status,minutes,rating,goals,assists])=>{
    const time=Number.isInteger(minutes)&&minutes>=0?' '+minutes+'분':''
    const detail=[status+time,Number.isFinite(rating)&&rating>0&&rating<=10?'평점 '+rating:'평점 미제공']
    if(/골|득점|도움|공격포인트/.test(suffix)){
@@ -485,6 +501,10 @@
     title:who.name+' · '+opponent+'전',category:stamp.slice(0,10)+' · '+competition,detail:detail.join(' · '),
     sensitive:true,person:who.name,saved:index.saved}
   })
+  if(!scoped&&!dates.target)return cards
+  const related=relatedReports(index,who,matches[0][0],matches[0][1])
+  cards.splice(1,0,...related)
+  return cards
  }
  function reportAnswer(who,intent,date){
   const wanted=/평점/.test(intent)
@@ -507,7 +527,7 @@
   const hits=index.names.get(word)||(atlas&&index.international.get(word))
   if(hits?.size===1)return hits.values().next().value
  }
- const moviePattern=/^(.*?)(쇼츠|숏츠|shorts|롱폼|긴영상|동영상|영상|유튜브)$/
+ const moviePattern=/^(.*?)((?:경기)?(?:하이라이트|하일라이트|highlights?)(?:영상)?|쇼츠|숏츠|shorts|롱폼|긴영상|동영상|영상|유튜브)$/
  let library,loadedAt=0
  function videoCatalog(){
   if(window.ccVideoCatalog103)return Promise.resolve(window.ccVideoCatalog103)
@@ -547,12 +567,23 @@
   const movie=text.match(moviePattern)
   if(movie){
    const who=single(index,movie[1],true)
+   const highlight=/하이라이트|하일라이트|highlight/.test(movie[2])
    const query=!who&&!['축구창고','축구'].includes(movie[1])?movie[1]:''
    const entity=who&&(/^\d+$/.test(who.id)?'atlas/'+who.id:who.id)
    const type=/쇼츠|숏츠|shorts/.test(movie[2])?'shorts':/롱폼|긴영상/.test(movie[2])?'long':''
    const label=type==='shorts'?'쇼츠':type?'롱폼':'영상'
    const matches=library?.filter(v=>(!type||type===v.type)&&(!entity||v.tags.some(t=>t.id===entity))&&
     (!query||[v.title,v.topic,...v.tags.flatMap(t=>t.terms)].join(' ').replace(/\s/g,'').toLowerCase().includes(query)))
+   if(highlight&&who?.player){
+    const games=index.appearances?.[who.id]||[]
+    const video=matches?.length?[{kind:'video',id:'related-'+entity,url:'/videos/?entity='+encodeURIComponent(entity),
+     title:who.name+' 관련 영상',category:'축구창고 유튜브 · '+matches.length+'편',detail:matches[0].title,sensitive:true,person:who.name}]:[]
+    const reports=games.flatMap(g=>relatedReports(index,who,g[0],g[1])).slice(0,3)
+    const last=games[0]
+    if(last)reports.push({kind:'record',id:'last-'+who.id,url:'/players/analysis/?player='+who.id+'&game='+last[0],
+     category:last[1].slice(0,10),title:who.name+' · '+last[2]+'전 경기 분석',detail:last[3],person:who.name})
+    return [...video,...reports]
+   }
    if(matches&&!matches.length||query&&!matches)return
    const url='/videos/'+(type?type+'/':'')+(entity?'?entity='+encodeURIComponent(entity):query?'?q='+encodeURIComponent(query):'')
    const title=(who?.name||query||'축구창고')+' '+label

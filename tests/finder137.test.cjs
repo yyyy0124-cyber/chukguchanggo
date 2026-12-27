@@ -117,3 +117,42 @@ test('the search preview uses the channel catalog and cannot count copies or unr
  assert.ok(!find('김민재 롱폼').some(item=>item.kind==='video'))
  assert.equal(find('어시스트 쇼츠')[0].url,'/videos/shorts/?q='+encodeURIComponent('어시스트'))
 })
+
+test('weekends use Saturday and Sunday in Seoul, including across a change of year',async()=>{
+ const roster=json(book)
+ const team=roster.players['kim-min-su']
+ roster.events={}
+ const times=['2026-12-25T23:59','2026-12-26T00:00','2026-12-27T23:59','2026-12-28T00:00','2027-01-02T01:00']
+ times.forEach((t,i)=>{roster.events[910+i]=[t,team,'','친선경기','','레인저스 vs 원정팀','/match/?fixture='+(910+i)]})
+ const {find}=await finder({[book]:roster},'2026-12-27T23:50:00+09:00')
+ const stamps=q=>Array.from(find(q).filter(r=>r.mid),r=>r.stamp)
+ assert.deepEqual(stamps('이번 주말 해외파'),times.slice(1,3))
+ assert.deepEqual(stamps('해외파 주말 경기'),times.slice(1,3))
+ assert.deepEqual(stamps('다음주말 새벽 해외파'),times.slice(4))
+ assert.deepEqual(stamps('이번주 해외파'),times.slice(0,3))
+})
+test('player queries respect club at kickoff, opponent and verified video tags',async()=>{
+ const data=json(records),id='kim-min-su'
+ data.appearances[id]=[
+  ['5794016','2026-12-27T02:45','킬마녹','스코틀랜드 프리미어십','선발',73,8.5,1,0,'8597'],
+  ['112','2026-08-12T03:00','부르고스','스페인 2부','교체',24,6.6,0,0,null]]
+ data.clubHistory[id]={'5794016':'레인저스','112':'FC 안도라'}
+ const feed={channel:'UCrnWcWwlBUSvYra46zPqK_w',videos:[],shorts:[{id:'clip1234567',title:'김민수의 첫 골'}]}
+ const {find,prepare}=await finder({[records]:data,'/news/youtube.json':feed},'2026-12-27T10:30:00+09:00')
+ const links=q=>Array.from(find(q).filter(a=>a.url.startsWith('/players/analysis/')),a=>a.url.split('game=')[1])
+ for(const q of ['김민수 레인저스 평점','레인저스 김민수 평점','김민수 킬마녹전 평점']){
+  assert.deepEqual(links(q),['5794016'])
+  assert.ok(find(q)[0].detail.includes('평점 8.5')&&find(q)[0].sensitive)
+ }
+ assert.deepEqual(links('김민수 FC 안도라 출전시간'),['112'])
+ assert.deepEqual(links('김민수 레인저스전 평점'),[])
+ assert.deepEqual(links('김민수 8월 12일 레인저스 평점'),[])
+ await prepare('김민수 하이라이트')
+ for(const q of ['김민수 하이라이트','김민수 경기 하이라이트','김민수 하이라이트 영상']){
+  const list=find(q)
+  assert.equal(list[0].url,'/videos/?entity=kim-min-su')
+  assert.equal(list[0].title,'김민수 관련 영상')
+  assert.ok(list.some(a=>a.kind==='brief'&&a.sensitive&&a.matchId==='5794016'))
+ }
+ assert.ok(!find('이강인 하이라이트').some(x=>x.kind==='video'))
+})

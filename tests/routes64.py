@@ -56,8 +56,13 @@ with sync_playwright() as pw:
     p.goto(base+schedule)
     link(match+'2099-01-04').click()
     detail()
+    panel=p.locator('#broadcast-panel')
+    panel.wait_for()
     body=p.locator('#detail33').inner_text()
     assert '시험 구단' in body and '리그 중계사 · 시험 채널' in body,body
+    assert body.count('시험 채널')==1 and '시험 채널' in panel.inner_text(),body
+    assert '아직 확인되지 않았어요' in panel.inner_text() and '중계 확정' not in body
+    assert not panel.locator('.broadcast-go').count()
 
     # A fixed result keeps the test independent of the rolling fixtures.
     games={'5868161':['2026-12-13T22:00','atletico','valencia',[2,2],'esp.1','16',

@@ -43,7 +43,8 @@
    const when=clock(t),token=id+'@'+t
    if(!Number.isFinite(when)||!name||!pair||picked.has(token))return
    const live=!!r&&day.live(r),minutes=(now-when)/60000
-   const phase=priority.phase(r?.state||'pre',minutes,live)
+   const morning=r?.state==='post'&&priority.morning(when,now)
+   const phase=morning?'result':priority.phase(r?.state||'pre',minutes,live)
    if(phase==='past')return
    const role=p?.[5],waiting=phase==='waiting',post=phase==='result'
    if(post&&r.score?.length!==2)return
@@ -56,6 +57,9 @@
    const stamp=post?'종료':live?'진행 중':waiting?day.pending(t):(t.startsWith(today)?'':t.startsWith(tomorrow)?'내일 ':t.slice(5,10).replace('-','.')+' ')+t.slice(11)
    const analysis=post&&day.hasReport(id,key)?'/players/analysis/?'+new URLSearchParams({player:id,game:key}):''
    const duration=Number.isFinite(stats?.[4])?stats[4]+'분':''
+   const goals=stats?.[8]>0?stats[8]:0,assists=stats?.[9]>0?stats[9]:0
+   const summary=[duration&&[role==='교체 출전'?'교체':role==='선발'?'선발':'',duration].filter(Boolean).join(' '),
+    goals&&goals+'골',assists&&assists+'도움'].filter(Boolean).join(' · ')
    const xi=r?.l||r?.partialXI
    const lineup=!post&&Array.isArray(xi)&&xi.length===2?xi.map((side,i)=>{
     if(!Array.isArray(side?.[1])||side[1].length!==11||!side[1].every(x=>typeof x?.[1]==='string'&&x[1].trim()))return null
@@ -67,7 +71,7 @@
    const channel=brand?info.name:''
    const access=info?.access==='free'?'무료':info?.access==='paid'?'유료':''
    const note=!saved&&info?.notice||''
-   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
+   picked.set(token,{token,key,t,id,name,pair,url,live,phase,post,morning,points:goals+assists,summary,rating,analysis,duration,lineup,tag,stamp,official,provider,access,brand,channel,note,direct:info?.direct,score:live||post?r.score.join(' : '):'',role,waiting,meta:live||post?{t,a:r.a,b:r.b,names:r.names,kr:r.kr}:null})
   }
   const games=day?.uniqueFixtures([...day.snapshot()])||[]
   for(const [k,r] of games){
@@ -97,7 +101,7 @@
   try{prefer=localStorage.getItem('cc.personal41')!=='off'}catch{}
   const chosen=new Set(prefer?window.ccFavorites?.chosen(rows).map(g=>g.id)||[]:[])
   for(const g of rows)g.favorite=chosen.has(g.id)
-  return priority.select(rows,today,tomorrow)
+  return priority.select(rows,today,tomorrow,rows.some(g=>g.morning&&blocked(g)))
  }
  function blocked(g){
   if(!g.live&&!g.post)return false
@@ -117,7 +121,7 @@
   box.append(head,player)
   const lines=[['경기 시작',g.t.slice(5).replace('-','.').replace('T',' ')]]
   if(g.post){
-   lines.push(['출전 기록',blocked(g)?'결과 가림':[g.role,g.duration,g.rating&&'평점 '+g.rating].filter(Boolean).join(' · ')||'기록 확인 중'])
+   lines.push(['출전 기록',blocked(g)?'결과 가림':[g.summary||g.role,g.rating&&'평점 '+g.rating].filter(Boolean).join(' · ')||'기록 확인 중'])
   }else lines.push(['출전 상황',blocked(g)?'결과 가림':g.tag||'명단 대기'],['국내 중계',g.provider])
   for(const [k,v] of lines){
    const row=el('div','kTv')
@@ -136,6 +140,12 @@
   if(g.post){
    box.append(link(g.url,'경기 상세 보기 ›','kGo'))
    if(g.analysis)box.append(link(g.analysis,g.name+' 경기 분석 ›','kMore'))
+   if(!blocked(g))window.ccStories?.published().then(({briefs})=>{
+    if(!box.isConnected||blocked(g))return
+    const story=briefs.find(b=>['review','player','tactics','overseas'].includes(b.type)&&String(b.matchId)===String(g.key)&&b.kickoff===g.t&&
+     String(b.score||"").replace(/\s*[-–:]\s*/,' : ')===g.score&&/^\/news\/[a-z0-9-]+\/$/.test(b.url))
+    if(story)box.append(link(story.url,'경기 리포트 읽기 ›','kMore'))
+   }).catch(()=>{})
   }else{
    box.append(link(g.url,'경기 상세 보기 ›','kGo'),link(guideUrl+'?date='+g.t.slice(0,10)+'&player='+encodeURIComponent(g.id),'중계표 보기 ›','kMore'))
    if(g.official)box.append(link(g.official,g.channel+(g.direct?' 중계 보기 ↗':' 공식 사이트 ↗'),'kMore'))
@@ -158,7 +168,9 @@
   if(tag)head.append(el('em',g.live?'on':g.role==='선발'?'start':'',tag))
   const teams=el('span','krMatch',g.pair.replace(' vs ',' · '))
   teams.title=teams.textContent
-  info.append(head,teams);main.append(avatar(g.id),info)
+  info.append(head,teams)
+  if(g.morning&&!hide&&g.summary)info.append(el('span','krSummary155',g.summary))
+  main.append(avatar(g.id),info)
   main.onclick=()=>detail(g)
   main.setAttribute('aria-haspopup','dialog')
   if(g.post||g.live){
@@ -201,7 +213,8 @@
   const key=JSON.stringify([rows,!!window.ccHomePhotos59,rows.map(blocked),iso(Date.now()),saved])
   if(key===sig)return
   sig=key
-  const pos=list.scrollLeft,active=list.contains(document.activeElement)&&document.activeElement
+  const recap=!!first?.morning
+  const pos=strip.dataset.phase===first?.phase&&strip.hasAttribute('data-morning')===recap?list.scrollLeft:0,active=list.contains(document.activeElement)&&document.activeElement
   const target=active&&current.find((_,i)=>list.children[i]?.contains(active))
   current=rows
   if(dialog.open){
@@ -217,11 +230,12 @@
   const phase=first?.phase||'empty'
   const labels={live:'해외파 실시간',soon:'곧 시작하는 경기',waiting:'해외파 경기',result:'해외파 경기 결과'}
   strip.dataset.phase=phase
-  strip.querySelector('h2').textContent=labels[phase]||(first?.favorite?'관심 해외파':today?'오늘의 해외파':'해외파 일정')
+  strip.toggleAttribute('data-morning',recap)
+  strip.querySelector('h2').textContent=recap?'지난밤 해외파':labels[phase]||(first?.favorite?'관심 해외파':today?'오늘의 해외파':'해외파 일정')
   const sub=strip.querySelector('small')
   const hint=phase==='soon'?(first.lineup.length===2?'선발 발표':first.lineup.length?'한 팀 발표':'한국시간'):saved?'저장된 일정':'한국시간'
-  sub.replaceChildren(hint)
-  if(rows.some(g=>g.favorite))sub.append(' · ',link('/my/?tab=news#players128','관심 소식 ›','my129'))
+  sub.replaceChildren(recap?link(schedule,'전체 일정 ›','my129'):hint)
+  if(!recap&&rows.some(g=>g.favorite))sub.append(' · ',link('/my/?tab=news#players128','관심 소식 ›','my129'))
   list.replaceChildren(...rows.map(card))
   strip.setAttribute('aria-busy','false')
   if(!first)list.append(link(schedule,failed?'해외파 일정 확인하기 ›':'해외파 전체 일정 보기 ›','krEmpty'))

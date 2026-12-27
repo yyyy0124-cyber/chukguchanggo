@@ -161,7 +161,7 @@
     }
     function news() {
       for(const a of document.querySelectorAll('#intl25 a'))illustrate(a)
-      for(const a of document.querySelectorAll('#hr-news-list a.hr-news, #briefs li a, #recent-items li a')) {
+      for(const a of document.querySelectorAll('#hr-news-list a.hr-news, #briefs li a, #recent-items li a.nr-story')) {
         if(illustrate(a,true))continue
         const title=(a.querySelector('h3')||a).textContent
         decorate(a,byTitle(title),'pd-tile')

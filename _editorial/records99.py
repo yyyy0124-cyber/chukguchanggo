@@ -3,7 +3,7 @@ import json, re, html
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
-from korean126 import evidence_link
+from korean126 import evidence_link, localize
 
 BASE='https://chukguchanggo.com'
 ROOT=Path('records')
@@ -64,6 +64,8 @@ def page(path,title,desc,body,entity=None,indexable=True):
     extra='' if indexable else '<meta name="robots" content="noindex,follow">'
     if path=='/records/':
         extra+='<link rel="stylesheet" href="/records/hub138.css?v=138"><script defer src="/records/hub138.js?v=138"></script>'
+    if path.startswith(('/records/players/','/records/appearances/')):
+        extra+='<link rel="stylesheet" href="/records/ledger156.css?v=157"><script defer src="/records/ledger156.js?v=157"></script>'
     if path.startswith('/records/roundups/'):
         extra+='<link rel="stylesheet" href="/records/roundups/period132.css?v=140">'
     if path.startswith(('/records/players/','/records/duels/')):
@@ -180,6 +182,21 @@ def match_page(key,r,roster,stories):
     body+=f'</div><a href="https://www.fotmob.com/match/{key}" rel="noopener noreferrer">풋몹 경기 기록 ↗</a>'
     entity={'@type':'SportsEvent','name':pair,'startDate':r['t']+':00+09:00','sport':'축구','homeTeam':{'@type':'SportsTeam','name':home},'awayTeam':{'@type':'SportsTeam','name':away},'url':BASE+path}
     return path,page(path,title,desc,body,entity),[r['t'],pair,r['league'],people]
+def linked_finals(current,matches,stories):
+    # Older reports predate matchId. Follow their published links too.
+    rows=dict(current)
+    for story in stories:
+        if not re.fullmatch('/news/[a-z0-9-]+/',story.get('url','')):continue
+        page=Path(story['url'].strip('/'))/'index.html'
+        if not page.is_file():continue
+        for key in re.findall(r'href="/match/\?(?:day|game)=(\d+)(?=["&])',page.read_text(encoding='utf8')):
+            if key in rows or (key in matches and (ROOT/'matches'/key/'index.html').is_file()):continue
+            path=Path('pulse/history')/(key+'.json')
+            if path.is_file():
+                row=read(path)
+                if final(row) and row.get('u','').endswith('#'+key):rows[key]=localize(row)
+    return rows
+
 def build():
     from analysis102 import build as build_analysis
     from links103 import build as build_links
@@ -196,7 +213,7 @@ def build():
     current=read('pulse/lineups.json')
     matches=read(ROOT/'archive.json') if (ROOT/'archive.json').exists() else {}
     changed=set()
-    for key,r in current.items():
+    for key,r in linked_finals(current,matches,stories).items():
         if not key.isdigit() or not final(r) or not (r.get('kr') or r.get('shots') or r.get('events')):continue
         path,dirty,summary=match_page(key,r,roster,stories)
         matches[key]=summary

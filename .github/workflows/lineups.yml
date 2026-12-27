@@ -33,6 +33,7 @@ jobs:
             watch
             records
             match
+            news
       - run: python3 -B _editorial/matchday_test.py
       - run: python3 -B _editorial/collector134_test.py
       - run: python3 -B _editorial/live146_test.py

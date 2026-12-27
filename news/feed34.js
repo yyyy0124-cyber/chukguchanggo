@@ -75,7 +75,18 @@
  stage.value=resume?.stage||''
  stage.onchange=reset
  let archive=!!resume?.archive,wireRows=[],unavailable=new Set()
- const isOld=x=>x.ms<Date.now()-72*3600000
+ const ageLimit=72*3600000
+ const isOld=x=>x.ms<=Date.now()-ageLimit
+ let expiryTimer,expires=Infinity
+ function expire(){
+  if(!document.hidden&&!busy&&Date.now()>=expires)render()
+ }
+ document.addEventListener('visibilitychange',expire)
+ window.addEventListener('pageshow',expire)
+ let context157
+ reader.loadCatalog?.().then(context=>{
+  if(context){context157=context;if(!busy&&source.size)render()}
+ })
  let tab=Object.hasOwn(topics,resume?.tab)?resume.tab:'all'
  let count=Number.isInteger(resume?.count)?Math.max(6,resume.count):6,busy=false,health
  let press=resume?.press||'',mine=!!resume?.mine,words=reader.pref('words'),hidden=reader.pref('hidden')
@@ -262,11 +273,16 @@
   const eligible=pool.filter(x=>!seen.has(x.url)&&(!chosen||picked.some(s=>reader.follows(s,x.subject)))&&
    (tab==='all'||x.tags[tab])&&(!level||level===x.sig.stage)&&(!press||x.from===press)&&!hidden.includes(x.from)&&
    (!q||reader.matches(x.text,q))&&(!mine||words.some(w=>reader.matches(x.text,w)))).sort((a,b)=>b.ms-a.ms)
-  const history=eligible.filter(isOld),latest=eligible.filter(x=>!isOld(x))
+  const grouped=reader.group(eligible,deals,context157)
+  const history=grouped.filter(g=>isOld(g.lead)),latest=grouped.filter(g=>!isOld(g.lead))
+  // Roll a story into the archive even if no publisher sends a new item.
+  clearTimeout(expiryTimer)
+  expires=latest.length?latest.at(-1).lead.ms+ageLimit:Infinity
+  if(Number.isFinite(expires))expiryTimer=setTimeout(expire,Math.max(50,expires-Date.now()+25))
   older.textContent=archive?'최근 72시간으로 돌아가기':'지난 기사 '+history.length
   older.setAttribute('aria-pressed',String(archive))
   older.hidden=!archive&&!history.length
-  const groups=reader.group(archive?history:latest,deals),rows=groups.slice(0,count)
+  const groups=archive?history:latest,rows=groups.slice(0,count)
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.type===tab))
   follow.setAttribute('aria-pressed',String(mine))
   follow.textContent='관심 키워드'+(words.length?' '+words.length:'')
@@ -277,9 +293,18 @@
   active.firstElementChild.textContent=[archive?'지난 기사':'',tab!=='all'?topics[tab]:'',q?'“'+q+'”':'',mine?words.join(' · '):'',window.ccNewsSource(press),chosen?stars.selectedOptions[0]?.textContent:'',hideRead?'읽은 기사 제외':''].filter(Boolean).join(' / ')
   const label=x=>x.type==='transfer'||tab==='transfer'?x.sig.stage:topics[x.type]||(x.type==='brief'?'해설':'축구 소식')
   const fragment=document.createDocumentFragment()
-  for(const {lead,related,deal} of rows){
+  for(const {lead,related,deal,links} of rows){
    const item=reader.el('li')
    item.append(story(lead,label(lead)))
+   if(links?.length){
+    const nav=reader.el('div','','connections157')
+    for(const [label,url] of links){
+     const link=reader.el('a',label)
+     link.href=url
+     nav.append(link)
+    }
+    item.append(nav)
+   }
    if(deal){
     const proof=reader.el('a',deal.name+' · '+deal.to+' '+deal.type+' 근거 보기 ↗','proof94')
     proof.target='_blank';proof.rel='noopener noreferrer';proof.href=deal.url
@@ -291,12 +316,18 @@
     const d=reader.el('details','','nr-group')
     d.open=open.has(lead.url)
     const names=[...new Set(related.map(r=>window.ccNewsSource(r.from)))]
-    d.append(reader.el('summary','관련 보도 '+related.length+'건 · '+names.slice(0,2).join(', ')+(names.length>2?' 외 '+(names.length-2)+'곳':'')))
+    d.append(reader.el('summary','다른 보도 '+related.length+'건 · '+names.slice(0,2).join(', ')+(names.length>2?' 외 '+(names.length-2)+'곳':'')))
     for(const x of related)d.append(story(x,label(x)))
     d.ontoggle=()=>{if(d.isConnected)d.open?open.add(lead.url):open.delete(lead.url)}
     item.append(d)
    }
    fragment.append(item)
+  }
+  if(!rows.length&&!archive&&history.length){
+   const item=reader.el('li'),button=reader.el('button','지난 기사 '+history.length+'건 보기','older157')
+   button.type='button'
+   button.onclick=()=>{archive=true;reset();list.querySelector('a')?.focus()}
+   item.append(button);fragment.append(item)
   }
   list.replaceChildren(fragment)
   reader.repaint()

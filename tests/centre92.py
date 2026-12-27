@@ -7,16 +7,25 @@ import os
 import shutil
 
 
+times = ('2031-12-31T17:59','2031-12-31T18:00','2032-01-01T05:59','2032-01-01T06:00')
+
+
 def serve(route):
     u = urlsplit(route.request.url)
     if u.netloc != 'cc.test':
         return route.abort()
     f = path_for(u.path)
+    if u.path == '/teams/data41/subscriptions/index.json':
+        events = {str(9900100+i): [t,'a','b','47','','홈 vs 원정','/match/?fixture='+str(9900100+i)]
+                  for i,t in enumerate(times)}
+        return route.fulfill(json=dict(events=events, leagues={'47':'리그'}, players={}, teams={}))
+    if u.path == '/watch/listings.json':
+        return route.fulfill(json={'matches':{}})
     if u.path == '/teams/data41/season47/calendar.json':
         cal = json.loads(f.read_text(encoding='utf8'))
         for book in cal.values():
             book['games'] = []
-        for i, kick in enumerate(('2031-12-31T17:59','2031-12-31T18:00','2032-01-01T05:59','2032-01-01T06:00')):
+        for i, kick in enumerate(times):
             book = cal['47' if i < 2 else '54']
             book['games'].append([kick, *list(book['teams'])[:2], '1-0' if i < 2 else '', str(9900100+i)])
         return route.fulfill(json=cal)
@@ -64,6 +73,43 @@ with sync_playwright() as pw:
     page.goto('https://cc.test/')
     page.locator('#ticker91 button[data-by="1"]').click()
     assert page.locator('#ticker91 .day91 a').get_attribute('href') == '/live/?date=2032-01-02'
+    # At 06:00 all three pages roll forward. The just-ended block is still reachable.
+    q = page.locator
+    page.clock.set_fixed_time('2032-01-01T06:00:00+09:00')
+    q('#ticker91 [data-period=night]').click()
+    assert '01.01 18:00' in q('#ticker91 .hours151').inner_text()
+    page.goto('https://cc.test/live/?night=1&kr=1')
+    picker.wait_for()
+    assert picker.input_value()=='2032-01-01'
+    q('.night-switch154').click()
+    page.wait_for_selector('#games39 .tile38')
+    assert picker.input_value()=='2031-12-31' and games.count()==2
+    guide = q('.livebar111 a[href^="/watch/"]')
+    q('#mine39').click()
+    assert 'mine=1' in guide.get_attribute('href')
+    q('#mine39').click()
+    guide.click()
+    page.wait_for_selector('#tv-count:text("2경기")')
+    # Older kickoffs can be folded below the most recent match.
+    ids = q('.tv-game').evaluate_all('es=>es.map(e=>e.dataset.event)')
+    assert sorted(ids)==['9900101','9900102'], ids
+    assert q('[data-time=lastnight]').get_attribute('aria-pressed')=='true'
+    assert '12.31 18:00' in q('#tv-when').inner_text()
+    for width in (320,390,768,1440):
+        page.set_viewport_size(dict(width=width,height=840))
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
+        assert q('.tv-tabs button').evaluate_all('es=>es.every(e=>e.scrollWidth<=e.clientWidth+1&&e.clientHeight>=44)'), width
+    q('[data-time=night]').click()
+    assert '01.01 18:00' in q('#tv-when').inner_text() and q('.tv-game').count()==0
+    q('[data-time=lastnight]').click()
+    q('.tv-nav a[href^="/live/"]').click()
+    page.wait_for_selector('#games39 .tile38')
+    assert games.count()==2 and 'night=last' in page.url and 'kr=1' in page.url
+    q('[aria-label="다음 날 경기"]').click()
+    assert guide.get_attribute('href')=='/watch/?date=2032-01-01&kr=1'
+    guide.click()
+    q('.tv-game').first.wait_for()
+    assert q('.tv-nav a[href^="/live/"]').get_attribute('href')=='/live/?date=2032-01-01&kr=1'
     assert not errors, errors
     browser.close()
     print('Night boundaries, date links, folding, filters and calendar controls passed')

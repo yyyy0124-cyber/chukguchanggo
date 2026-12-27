@@ -16,6 +16,7 @@
 .krRail{min-width:0;flex:1;container-type:inline-size}
 .krList{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain}
 .krCard{min-width:0;display:flex;align-items:center;gap:8px;background:white;border-radius:13px;height:78px;border:1px solid var(--line);scroll-snap-align:start;padding:0 13px;position:relative;transition:border-color .16s}
+#kr121 .krMatch{font-family:ChanggoHome,ChanggoExtra,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 .krCard.playing{background:#ebf7f1;border-color:#add6c6}
 .krMain{display:flex;min-width:0;flex:1;align-items:center;gap:11px;min-height:58px;text-align:left}
 .krMain :is(.pd-face,.krNoPhoto){display:block;flex:none;width:46px;height:46px;border-radius:50%;background:#e5ece6;object-fit:cover;object-position:50% 24%;box-shadow:0 0 0 1px #0f25160c}
@@ -173,3 +174,9 @@ html body #sg-home.quiet129:not(.hide99-reports) #lead42 #ticker91{grid-row:3}
 .krSheet .xi129 strong{display:block;margin-top:6px;font-size:14px}
 .krSheet .xi129 p{font-size:14px;line-height:1.7;margin:4px 0 12px;overflow-wrap:anywhere}
 .krSheet .xi129 summary:focus-visible{outline:2px solid #027861}
+#kr121 .krSummary155{font:700 12px/1.28 ChanggoHome,ChanggoExtra,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--deep);white-space:normal;word-break:keep-all}
+#kr121 [data-phase=result]:has(.krSummary155){height:auto;min-height:78px;padding-block:7px}
+#kr121 [data-phase=result] .krMatch{-webkit-line-clamp:1}
+#kr121[data-morning] .krHead .my129{margin-block:0}
+@media(max-width:1030px){#kr121[data-morning] .krHead{align-items:center}}
+@media(max-width:370px){#kr121 .krSummary155{font-size:11px}}

@@ -50,10 +50,17 @@ with sync_playwright() as pw:
     assert sum(n for path,n in requests.items() if path.endswith('.css'))<=8
     # Live names and late status messages must not fetch the entire common font.
     p.evaluate('''async()=>{
-        for (const selector of ['#lead42 .press strong', '#storyStatus42']) {
+        for (const selector of ['#lead42 .press strong', '#storyStatus42', '#kr121 h2']) {
             const el = document.querySelector(selector)
             if (!el || getComputedStyle(el).fontFamily.includes('ChanggoCommon')) throw Error(selector)
         }
+        const team=document.createElement('span')
+        team.className='krMatch'
+        team.textContent='퀸즈 파크 레인저스 · 웨스트 브로미치'
+        document.getElementById('kr121').append(team)
+        team.getBoundingClientRect()
+        await document.fonts.ready
+        team.remove()
         const probe=document.createElement('div')
         probe.className='info144'
         probe.innerHTML='<span class="goal144">오렐린 셰이들레르 골</span><span class="state144">갱신 대기</span><span class="place144">크레이븐 코티지</span><b>오늘 밤 뉴캐슬</b><span>코번트리 빌딩 소사이어티 아레나</span>'
