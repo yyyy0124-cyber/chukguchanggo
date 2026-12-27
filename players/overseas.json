@@ -389,6 +389,12 @@
       },
       "news": [
         {
+          "date": "2026-12-26",
+          "title": "독일 데어 베스텐, 두 경기 연속 골 넣은 황희찬의 샬케 적응 호평",
+          "source": "위키트리",
+          "url": "https://www.wikitree.co.kr/articles/1186494"
+        },
+        {
           "date": "2026-12-22",
           "title": "독일 매체 샬케 토탈, 리그 두 경기 연속 골 넣은 황희찬을 12월의 선수로 선정",
           "source": "샬케 토탈",
@@ -411,12 +417,6 @@
           "title": "루르24, 이타쿠라 앞에서 공 지킨 황희찬 호평…전반 막판 슈팅엔 아쉬움",
           "source": "루르24",
           "url": "https://www.ruhr24.de/s04/fc-schalke-04-noten-borussia-moenchengladbach-einzelkritik-hwang-kurucay-ayhan-bewertung-s04-94648177.html"
-        },
-        {
-          "date": "2026-12-20",
-          "title": "황희찬의 샬케 첫 골, 함부르크전에서 공을 되찾은 위치가 중요한 이유",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-20-preview-5881267/"
         }
       ],
       "fixtures": [
@@ -579,12 +579,12 @@
         "score": "0–0",
         "competition": "벨기에 프로리그",
         "status": "명단 제외",
-        "source": "https://www.fotmob.com/matches/oh-leuven-vs-westerlo/159sku#5811851",
+        "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737",
         "review": {
           "date": "2026-12-27",
           "opponent": "OH 뢰번",
-          "source": "https://www.fotmob.com/matches/oh-leuven-vs-westerlo/159sku#5811851",
-          "summary": "",
+          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737",
+          "summary": "양민혁은 베스테를로의 선발과 교체 명단에 없었다. 베스테를로는 후반 45분과 추가시간 1분에 뢰번의 압둘 트라오레가 때린 슈팅을 잇달아 막아 0–0으로 비겼다.",
           "rating": null,
           "fotmob": null
         }
@@ -592,7 +592,7 @@
       "news": [
         {
           "date": "2026-12-27",
-          "title": "양민혁, OH 뢰번 원정 선발·교체 명단에서 제외",
+          "title": "양민혁, OH 뢰번 원정 명단 제외…베스테를로는 0–0 무승부",
           "source": "벨기에 프로리그",
           "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737"
         },
@@ -622,19 +622,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T02:15:00+09:00",
-          "opponent": "OH 뢰번",
-          "venue": "원정",
-          "competition": "벨기에 프로리그",
-          "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737",
-          "checked": "2026-12-27",
-          "lineup": {
-            "status": "명단 제외",
-            "url": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-oh-leuven-vs-kvc-westerlo-737"
-          },
-          "broadcast": null
-        },
         {
           "kickoff": "2027-01-17T04:45:00+09:00",
           "opponent": "코르트레이크",
@@ -1089,6 +1076,12 @@
       "news": [
         {
           "date": "2026-12-27",
+          "title": "엄지성의 바깥으로 휘는 코너킥, 스튜어트의 헤더는 어떻게 먼 골대로 향했나",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-27-review-5837029/"
+        },
+        {
+          "date": "2026-12-27",
           "title": "엄지성, 코너킥으로 리그 5호 도움…스완지는 울버햄프턴과 2–2 무승부",
           "source": "스완지 시티",
           "url": "https://www.swanseacity.com/fixture/view/58999"
@@ -1110,12 +1103,6 @@
           "title": "엄지성 두 경기 연속골에도 스완지는 3경기 무승…다음 상대는 2위 울버햄프턴",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261223066700007"
-        },
-        {
-          "date": "2026-12-22",
-          "title": "엄지성, KFA 올해의 남자 선수 투표에서 25점으로 이강인에 이어 2위",
-          "source": "스포츠조선",
-          "url": "https://www.sportschosun.com/football/2026-12-22/202612220100129490009710"
         }
       ],
       "fixtures": [
@@ -1178,8 +1165,8 @@
           "https://www.fotmob.com/players/1684578/min-su-kim"
         ],
         [
-          "연합뉴스 하츠전·정규리그 골과 도움",
-          "https://www.yna.co.kr/view/AKR20261221002300007"
+          "연합뉴스 킬마녹전·정규리그 3골 1도움",
+          "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
         ]
       ],
       "latest": {
@@ -1192,8 +1179,8 @@
         "review": {
           "date": "2026-12-27",
           "opponent": "킬마녹",
-          "source": "https://www.fotmob.com/matches/rangers-vs-kilmarnock/2fika2#5794016",
-          "summary": "",
+          "source": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall",
+          "summary": "전반 6분 김민수가 찬 코너킥을 킬마녹 수비가 걷어내지 못하자 페르난데스가 헤더로 선제골을 넣었다. 후반 25분에는 김민수가 자기 진영에서 왼쪽으로 긴 패스를 보낸 뒤 페널티아크까지 올라가 오른발 슛으로 4–0을 만들었다.",
           "rating": 8.5,
           "fotmob": "https://www.fotmob.com/matches/rangers-vs-kilmarnock/2fika2#5794016"
         }
@@ -1201,9 +1188,15 @@
       "news": [
         {
           "date": "2026-12-27",
-          "title": "김민수, 킬마녹 원정서 나데리·가사마와 선발 공격진에 포함",
-          "source": "레인저스",
-          "url": "https://www.rangers.co.uk/news/team-news-derek-mcinnes-names-side-face-kilmarnock"
+          "title": "김민수, 킬마녹전 리그 3호 골로 공식전 3경기 연속 득점",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
+        },
+        {
+          "date": "2026-12-27",
+          "title": "김민수, 킬마녹전 뒤 동료들이 자랑스럽다며 더 발전하겠다는 각오 밝혀",
+          "source": "풋몹",
+          "url": "https://www.fotmob.com/news/ygxr5fncxfvx1kelmjor635zz-rangers-min-su-hungry-lot-more-after-win-over-kilmarnock"
         },
         {
           "date": "2026-12-26",
@@ -1222,32 +1215,9 @@
           "title": "김민수, 16경기에서 기회 43회 창출…스코틀랜드 프리미어십 2위",
           "source": "OSEN",
           "url": "https://www.osen.co.kr/article/G1112927050"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "매킨니스 감독, 김민수의 성실함 높이 평가…과도한 기대는 경계",
-          "source": "스포츠조선",
-          "url": "https://www.sportschosun.com/football/2026-12-24/202612240100139360010386"
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-27T02:45:00+09:00",
-          "opponent": "킬마녹",
-          "venue": "원정",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://www.rangers.co.uk/article/festive-fixture-amendments-confirmed/6UdZ3lIn9msfgsIZyQVTz4",
-          "checked": "2026-12-27",
-          "lineup": {
-            "status": "선발",
-            "url": "https://www.rangers.co.uk/news/team-news-derek-mcinnes-names-side-face-kilmarnock"
-          },
-          "broadcast": {
-            "name": "SPOTV Prime · SPOTV NOW",
-            "type": "official",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9451"
-          }
-        },
         {
           "kickoff": "2026-12-31T04:45:00+09:00",
           "opponent": "던디 FC",
