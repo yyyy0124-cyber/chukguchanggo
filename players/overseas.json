@@ -238,8 +238,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/racing-santander-vs-atletico-madrid/2v0rqx#5868193",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://news.coupang.com/archives/51789/?print=pdf#page=1"
+          },
+          "source": "https://www.laliga.com/clubes/atletico-de-madrid/proximos-partidos",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "라리가",
@@ -251,8 +255,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/bodoglimt-vs-atletico-madrid/2rsh30#6106314",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
+          "source": "https://www.laliga.com/clubes/atletico-de-madrid/proximos-partidos",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "챔피언스리그",
@@ -388,8 +396,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/bayer-leverkusen-vs-bayern-munchen/2oh0ew#5881279",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/16",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -401,8 +413,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/eintracht-frankfurt-vs-bayern-munchen/36r8iw#5881290",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/17",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -414,8 +430,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-manchester-united/3c2ru5#6106290",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
+          "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "챔피언스리그",
@@ -427,8 +447,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-vfb-stuttgart/3c6nc5#5881303",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/cn/18",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -547,8 +571,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/werder-bremen-vs-schalke-04/2y6uem#5881285",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/16",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -560,8 +588,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/bayer-leverkusen-vs-schalke-04/2sfmky#5881287",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/17",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -573,8 +605,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/augsburg-vs-schalke-04/2uxy4s#5881302",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/cn/18",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -703,7 +739,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/fc-porto-vs-braga/3bizrw#5887730",
+          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=2",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "프리메이라리가",
@@ -716,7 +752,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/fc-porto-vs-alverca/35tn0l#5887740",
+          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=2",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "프리메이라리가",
@@ -728,8 +764,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/slavia-prague-vs-fc-porto/2jsxw9#6106289",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
+          "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "챔피언스리그",
@@ -845,7 +885,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/standard-liege-vs-westerlo/3ax4fg#5811871",
+          "source": "https://static.standard.be/nl/news/tickets-te-koop-voor-standard-kvc-westerlo",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "벨기에 프로리그",
@@ -973,8 +1013,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/union-stgilloise-vs-besiktas/2q8xcn#6112355",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/uefaeuropaleague/news/028d-1ae6d62165d6-69b17b354deb-1000--where-to-watch-the-europa-league-final-tv-broadcast-partne/"
+          },
+          "source": "https://www.uefa.com/uefaeuropaleague/news/02a8-2174cafa5bb6-82bbc20c9b92-1000--2026-27-uefa-europa-league-all-the-league-phase-fixtures-and-re/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "유로파리그",
@@ -987,7 +1031,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/eyupspor-vs-besiktas/1ttlbk#1000023219",
+          "source": "https://www.tff.org/Default.aspx?hafta=18&macId=318081&pageId=198",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "튀르키예 쉬페르리그",
@@ -1104,8 +1148,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/hoffenheim-vs-mainz-05/2pvcpb#5881283",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/16",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -1117,8 +1165,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/mainz-05-vs-vfb-stuttgart/3d61a2#5881294",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/17",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -1130,8 +1182,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/paderborn-vs-mainz-05/2sevkk#5881301",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/cn/18",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -1267,7 +1323,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/west-bromwich-albion-vs-stoke-city/2xthw2#6861571",
+          "source": "https://www.thefa.com/news/2026/dec/14/emirates-fa-cup-further-broadcast-selections-20261112",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "잉글랜드 FA컵",
@@ -1279,8 +1335,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/derby-county-vs-stoke-city/3fgl40#5837063",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.efl.com/news/2026/november/05/see-the-latest-efl-tv-selections/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "EFL 챔피언십",
@@ -1292,8 +1352,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/preston-north-end-vs-stoke-city/2v1xnq#5837073",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.efl.com/news/2026/november/05/see-the-latest-efl-tv-selections/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "EFL 챔피언십",
@@ -1401,8 +1465,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/club-brugge-vs-vfb-stuttgart/2v4br8#6106398",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
+          "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "챔피언스리그",
@@ -1539,7 +1607,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/swansea-city-vs-newport-county/3e9hbn#6861564",
+          "source": "https://www.thefa.com/news/2026/dec/14/emirates-fa-cup-further-broadcast-selections-20261112",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "잉글랜드 FA컵",
@@ -1551,8 +1619,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/west-ham-united-vs-swansea-city/2vmpen#5837064",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.efl.com/news/2026/november/05/see-the-latest-efl-tv-selections/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "EFL 챔피언십",
@@ -1564,8 +1636,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-swansea-city/2vn3sy#5837067",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.rovers.co.uk/matches/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "EFL 챔피언십",
@@ -1635,6 +1711,12 @@
       "news": [
         {
           "date": "2026-12-27",
+          "title": "김민수의 킬마녹전 득점, 자기 진영에서 건넨 패스가 슛으로 돌아오기까지",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-27-player-5794016/"
+        },
+        {
+          "date": "2026-12-27",
           "title": "김민수, 킬마녹전 리그 3호 골로 공식전 3경기 연속 득점",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
@@ -1656,12 +1738,6 @@
           "title": "BBC, 킬마녹전 앞두고 레인저스의 플레이메이커 김민수 호평",
           "source": "포포투",
           "url": "https://www.fourfourtwo.co.kr/news/articleView.html?idxno=102768"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "김민수, 16경기에서 기회 43회 창출…스코틀랜드 프리미어십 2위",
-          "source": "OSEN",
-          "url": "https://www.osen.co.kr/article/G1112927050"
         }
       ],
       "fixtures": [
@@ -1701,8 +1777,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-dundee-united/2tqnxb#5794032",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://www.dundeeunitedfc.co.uk/news/9560/FIXTURE-REARRANGEMENTS--RANGERS-AND-HEARTS.html",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
@@ -1714,8 +1794,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/st-johnstone-vs-rangers/2e6yx4#5794005",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://spfl.co.uk/clubs/st-johnstone/fixtures",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
@@ -1728,7 +1812,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
@@ -1736,12 +1820,16 @@
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/st-johnstone-vs-rangers/2e6yx4#5794040",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://spfl.co.uk/clubs/st-johnstone/fixtures",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
@@ -1811,6 +1899,12 @@
       "news": [
         {
           "date": "2026-12-27",
+          "title": "양현준의 후반 23분 슈팅, 마더웰 골키퍼 폴슨이 왼발로 막아",
+          "source": "스카이스포츠",
+          "url": "https://www.skysports.com/football/celtic-vs-motherwell/report/558447"
+        },
+        {
+          "date": "2026-12-27",
           "title": "양현준, 마더웰전 풀타임…후반 12분 골은 오프사이드로 취소",
           "source": "셀틱",
           "url": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/"
@@ -1832,12 +1926,6 @@
           "title": "양현준, 애버딘전 전반 35분 컷백으로 판덴베르흐의 셀틱 첫 골 도와",
           "source": "셀틱",
           "url": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/"
-        },
-        {
-          "date": "2026-12-17",
-          "title": "9월 애버딘전에서 시즌 첫 골 넣은 양현준, 20일 원정에서 다시 맞대결",
-          "source": "아시아뉴스통신",
-          "url": "https://www.m.anewsa.com/article_sub3.php?number=3229411"
         }
       ],
       "fixtures": [
@@ -1877,8 +1965,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/dundee-fc-vs-celtic/2qpqba#5794031",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://spfl.co.uk/clubs/celtic/fixtures",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
@@ -1890,8 +1982,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-hibernian/3d6wfh#5794000",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://www.celticfc.com/tickets/celtic-v-hibernian/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "스코틀랜드 프리미어십",
@@ -1904,7 +2000,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
+          "source": "https://www.motherwellfc.co.uk/2026/12/04/scottish-cup-fourth-round-match-information/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
@@ -1912,12 +2008,16 @@
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/marseille-vs-celtic/2u2yh8#6112298",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/uefaeuropaleague/news/028d-1ae6d62165d6-69b17b354deb-1000--where-to-watch-the-europa-league-final-tv-broadcast-partne/"
+          },
+          "source": "https://www.uefa.com/uefaeuropaleague/news/02a8-2174cafa5bb6-82bbc20c9b92-1000--2026-27-uefa-europa-league-all-the-league-phase-fixtures-and-re/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "유로파리그",
@@ -1929,8 +2029,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/st-mirren-vs-celtic/37u1ls#5794041",
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.spotvnow.co.kr/football/"
+          },
+          "source": "https://spfl.co.uk/league/premiership/fixtures",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "스코틀랜드 프리미어십",
@@ -2067,7 +2171,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/birmingham-city-vs-shrewsbury-town/2uhnnb#6861555",
+          "source": "https://www.thefa.com/news/2026/dec/14/emirates-fa-cup-further-broadcast-selections-20261112",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "잉글랜드 FA컵",
@@ -2079,8 +2183,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/birmingham-city-vs-queens-park-rangers/2xk7i3#5837061",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.efl.com/news/2026/november/05/see-the-latest-efl-tv-selections/",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "EFL 챔피언십",
@@ -2092,8 +2200,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/lincoln-city-vs-birmingham-city/2exnhu#5837066",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.efl.com/news/2026/november/05/see-the-latest-efl-tv-selections/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "EFL 챔피언십",
@@ -2500,8 +2612,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/augsburg-vs-borussia-monchengladbach/2qjvjb#5881278",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/16",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -2513,8 +2629,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/union-berlin-vs-borussia-monchengladbach/2nsd05#5881288",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/17",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -2526,8 +2646,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/borussia-monchengladbach-vs-rb-leipzig/852z0ko#5881297",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/cn/18",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -2637,7 +2761,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/servette-vs-grasshopper/37xfez#5804334",
+          "source": "https://www.gcz.ch/news/artikel/17/ansetzung-der-brack-super-league-runden-11-22/",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "스위스 슈퍼리그",
@@ -2848,8 +2972,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/augsburg-vs-borussia-monchengladbach/2qjvjb#5881278",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/16",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "분데스리가",
@@ -2861,8 +2989,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/augsburg-vs-hamburger-sv/2qknm8#5881291",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/17",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -2874,8 +3006,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/augsburg-vs-schalke-04/2uxy4s#5881302",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/south-korea/kr"
+          },
+          "source": "https://www.bundesliga.com/en/bundesliga/matchday/cn/18",
           "checked": "2026-12-27",
           "venue": "원정",
           "competition": "분데스리가",
@@ -2979,7 +3115,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/gil-vicente-vs-nacional/3atowr#5887732",
+          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=2",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "프리메이라리가",
@@ -2992,7 +3128,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/santa-clara-vs-nacional/15bk1a#5887741",
+          "source": "https://www.ligaportugal.pt/backoffice/assets/Comunicado_Oficial_n_129_Marcacao_de_jogos_das_Jornadas_15_a_18_da_Liga_Portugal_Betclic_a62896679c.pdf#page=2",
           "checked": "2026-12-27",
           "venue": "홈",
           "competition": "프리메이라리가",
