@@ -41,6 +41,12 @@
       },
       "news": [
         {
+          "date": "2026-12-28",
+          "title": "손흥민이 리그 첫 골 넣은 LA 더비 3–0 승리, MLS가 뽑은 LAFC 올해의 순간",
+          "source": "미디어펜",
+          "url": "https://www.mediapen.com/newsamp/view/1147358"
+        },
+        {
           "date": "2026-12-26",
           "title": "손흥민, 프리미어리그 빅찬스 창출 99회…후스코어드 집계 2009–10시즌 이후 7위",
           "source": "스포츠경향",
@@ -63,12 +69,6 @@
           "title": "모레노 감독, 취임 기자회견서 손흥민의 대표팀 주장 유임 확인",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261218088500007"
-        },
-        {
-          "date": "2026-12-14",
-          "title": "손흥민, 한국갤럽 올해의 스포츠선수 조사에서 10년 연속 1위",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261214111100007?input=1215m"
         }
       ],
       "fixtures": [
@@ -991,15 +991,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
-          "checked": "2026-12-27",
+          "source": "https://www.tff.org/Default.aspx?macId=376958&pageID=29",
+          "checked": "2026-12-29",
           "venue": "원정",
           "competition": "튀르키예 컵",
           "opponent": "카슴파샤",
           "key": 6920104,
           "homeId": "4685",
           "awayId": "10188",
-          "kickoff": "2027-01-13T00:00:00+09:00"
+          "kickoff": "2027-01-15T02:30:00+09:00"
         },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
@@ -1832,15 +1832,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
-          "checked": "2026-12-28",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
+          "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
           "opponent": "로스 카운티",
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2020,15 +2020,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
-          "checked": "2026-12-28",
+          "source": "https://www.motherwellfc.co.uk/2026/12/04/scottish-cup-fourth-round-match-information/",
+          "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
           "opponent": "마더웰",
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2579,6 +2579,12 @@
       },
       "news": [
         {
+          "date": "2026-12-28",
+          "title": "카스트로프의 쾰른전 시속 104km 오른발 슛, 묀헨글라트바흐 올해의 골 후보에 올라",
+          "source": "엑스포츠뉴스",
+          "url": "https://www.xportsnews.com/article/2232819"
+        },
+        {
           "date": "2026-12-22",
           "title": "독일 빌트, 샬케전 왼쪽 윙백 카스트로프의 활동량에 주목",
           "source": "인터풋볼",
@@ -2601,12 +2607,6 @@
           "title": "리그 두 경기 연속 풀타임 뛴 카스트로프, 겨울 휴식기 전 샬케 원정",
           "source": "스포츠조선",
           "url": "https://www.sportschosun.com/football/2026-12-15/202612150100090280006995"
-        },
-        {
-          "date": "2026-12-13",
-          "title": "카스트로프가 직접 돌아본 프랑크푸르트전 무승부",
-          "source": "보루시아 묀헨글라트바흐 TV",
-          "url": "https://tv.borussia.de/app.php/detail/list/63?videoId=30532"
         }
       ],
       "fixtures": [
