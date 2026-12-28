@@ -178,6 +178,12 @@
       },
       "news": [
         {
+          "date": "2026-12-28",
+          "title": "이강인, 글로브 사커 어워즈 ‘최고의 영입’ 최종 후보 10명에 포함",
+          "source": "아시아투데이",
+          "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261228010010936"
+        },
+        {
           "date": "2026-12-25",
           "title": "아스, 이강인의 드리블과 라인 사이 움직임 호평…경기 내내 영향력 유지가 과제",
           "source": "아스",
@@ -200,12 +206,6 @@
           "title": "이강인, 41.7점으로 2년 연속 KFA 올해의 남자 선수…영상으로 팬들에게 감사 인사",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261222136400007?section=sports%2Fall"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "스페인 아스가 본 이강인의 셀타전 역할, 최전방에서 내려와 중원과 연결",
-          "source": "아스",
-          "url": "https://as.com/futbol/primera/1x1-del-atletico-el-mejor-ataque-son-los-defensas-f202612-n/"
         }
       ],
       "fixtures": [
@@ -957,6 +957,12 @@
       },
       "news": [
         {
+          "date": "2026-12-28",
+          "title": "오현규의 오른발 슛 두 번, 4분 사이 정면에서 오른쪽으로 옮겨 찾은 틈",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-28-weekly/"
+        },
+        {
           "date": "2026-12-25",
           "title": "오현규, 최근 공식전 5경기서 교체로 4골·선발로 1골",
           "source": "머니투데이",
@@ -979,12 +985,6 @@
           "title": "오현규, 동료들과 베식타시 농구팀의 페네르바체전 관람",
           "source": "OSEN",
           "url": "https://www.osen.co.kr/article/G1112926965"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "오현규, 리제스포르전 후반 30분 블라호비치 대신 투입",
-          "source": "베식타시",
-          "url": "https://www.bjk.com.tr/tr/mac_merkezi/canli/25552"
         }
       ],
       "fixtures": [
@@ -1372,8 +1372,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-stoke-city/2xrvpc#5837085",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.stokecityfc.com/matches",
           "checked": "2026-12-28",
           "venue": "홈",
           "competition": "EFL 챔피언십",
@@ -1556,6 +1560,12 @@
       "news": [
         {
           "date": "2026-12-28",
+          "title": "엄지성의 왼쪽 패스와 코너킥이 비델의 슛과 스튜어트의 동점 헤더로 이어진 과정",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-28-weekly/"
+        },
+        {
+          "date": "2026-12-28",
           "title": "엄지성·김민수의 12월 활약을 비교하며 대표팀 경쟁력 조명",
           "source": "더팩트",
           "url": "https://news.tf.co.kr/read/soccer/2405810.htm"
@@ -1577,12 +1587,6 @@
           "title": "엄지성, 코너킥으로 리그 5호 도움…스완지는 울버햄프턴과 2–2 무승부",
           "source": "스완지 시티",
           "url": "https://www.swanseacity.com/fixture/view/58999"
-        },
-        {
-          "date": "2026-12-26",
-          "title": "울버햄프턴 원정 앞둔 엄지성, 크로스가 올라오기 전 움직임에 주목",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-26-preview-5837029/"
         }
       ],
       "fixtures": [
@@ -1739,6 +1743,12 @@
         },
         {
           "date": "2026-12-27",
+          "title": "김민수, 킬마녹전 이전 리그 16경기에서 슈팅 기회 45회 창출",
+          "source": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202612271228003"
+        },
+        {
+          "date": "2026-12-27",
           "title": "김민수, 킬마녹전 리그 3호 골로 공식전 3경기 연속 득점",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
@@ -1748,12 +1758,6 @@
           "title": "김민수, 킬마녹전 뒤 동료들이 자랑스럽다며 더 발전하겠다는 각오 밝혀",
           "source": "풋몹",
           "url": "https://www.fotmob.com/news/ygxr5fncxfvx1kelmjor635zz-rangers-min-su-hungry-lot-more-after-win-over-kilmarnock"
-        },
-        {
-          "date": "2026-12-27",
-          "title": "매키니스 감독, 김민수가 빈 공간을 찾아 슈팅까지 이어가는 적극성 호평",
-          "source": "더 스코츠맨",
-          "url": "https://www.scotsman.com/sport/football/rangers/latest-rangers-news/derek-mcinnes-identifies-key-area-rangers-must-improve-and-explains-what-he-loves-about-red-hot-goal-getter-9527466"
         }
       ],
       "fixtures": [
@@ -1828,15 +1832,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
-          "checked": "2026-12-27",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
+          "checked": "2026-12-28",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
           "opponent": "로스 카운티",
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
@@ -1914,6 +1918,12 @@
       },
       "news": [
         {
+          "date": "2026-12-28",
+          "title": "양현준의 골 취소와 68분 슈팅, 폴슨의 발끝이 두 차례 바꾼 흐름",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-28-weekly/"
+        },
+        {
           "date": "2026-12-27",
           "title": "양현준의 후반 23분 슈팅, 마더웰 골키퍼 폴슨이 왼발로 막아",
           "source": "스카이스포츠",
@@ -1936,12 +1946,6 @@
           "title": "글래스고 월드, 오른쪽에서 애버딘 수비를 줄곧 흔든 양현준에 호평",
           "source": "글래스고 월드",
           "url": "https://www.glasgowworld.com/sport/football/celtic/celtic-player-ratings-aberdeen-910-leads-charge-8s-hoops-turn-on-style-north-east-9516341"
-        },
-        {
-          "date": "2026-12-20",
-          "title": "양현준, 애버딘전 전반 35분 컷백으로 판덴베르흐의 셀틱 첫 골 도와",
-          "source": "셀틱",
-          "url": "https://www.celticfc.com/news/2026/december/20/celtic-deliver-festive-cheer-with-impressive-win-at-pittodrie/"
         }
       ],
       "fixtures": [
@@ -2016,15 +2020,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
-          "checked": "2026-12-27",
+          "source": "https://www.motherwellfc.co.uk/2026/12/04/scottish-cup-fourth-round-match-information/",
+          "checked": "2026-12-28",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵",
           "opponent": "마더웰",
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2233,8 +2237,12 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/birmingham-city-vs-millwall/2vopef#5837081",
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
+          "source": "https://www.millwallfc.co.uk/news/2026/december/15/tickets---millwall-v-birmingham-city/",
           "checked": "2026-12-28",
           "venue": "원정",
           "competition": "EFL 챔피언십",
