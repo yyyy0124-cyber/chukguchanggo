@@ -740,19 +740,6 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-29T05:45:00+09:00",
-          "opponent": "CD 나시오날",
-          "venue": "홈",
-          "competition": "프리메이라리가",
-          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
-          "checked": "2026-12-14",
-          "lineup": null,
-          "broadcast": null,
-          "key": 5887722,
-          "homeId": "9773",
-          "awayId": "10214"
-        },
-        {
           "kickoff": "2027-01-06T05:15:00+09:00",
           "opponent": "벤피카",
           "venue": "중립",
@@ -1478,7 +1465,7 @@
           "opponent": "스포르팅 샤를루아",
           "source": "https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-16-club-brugge-vs-sporting-charleroi-732",
           "summary": "이한범은 중앙 수비수로 선발 출전해 끝까지 뛰었다. 클럽 브뤼헤는 트레솔디의 페널티킥과 세이스의 골로 2–0까지 앞섰지만, 후반에 두 골을 내주며 비겼다.",
-          "rating": 6.0,
+          "rating": 6.4,
           "fotmob": "https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"
         }
       },
@@ -1556,7 +1543,7 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1232253/lee-han-beom",
         "games": [
-          {"date":"2026-12-26","opponent":"스포르팅 샤를루아","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.0,"key":"5811846","source":"https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"},
+          {"date":"2026-12-26","opponent":"스포르팅 샤를루아","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.4,"key":"5811846","source":"https://www.fotmob.com/matches/club-brugge-vs-sporting-charleroi/2s0bu6#5811846"},
           {"date":"2026-12-21","opponent":"위니옹 생질루아즈","competition":"벨기에 프로리그","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.0,"key":"5811841","source":"https://www.fotmob.com/matches/union-stgilloise-vs-club-brugge/27aoae#5811841"},
           {"date":"2026-12-14","opponent":"베스테를로","competition":"벨기에 프로리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
           {"date":"2026-12-09","opponent":"나폴리","competition":"UEFA 챔피언스리그","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":6.1},
@@ -3187,19 +3174,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-29T05:45:00+09:00",
-          "opponent": "FC 포르투",
-          "venue": "원정",
-          "competition": "프리메이라리가",
-          "source": "https://www.cdnacional.pt/liga-portugal-betclic-com-horarios-definidos-ate-a-18-a-jornada/",
-          "checked": "2026-12-14",
-          "lineup": null,
-          "broadcast": null,
-          "key": 5887722,
-          "homeId": "9773",
-          "awayId": "10214"
-        },
         {
           "lineup": null,
           "broadcast": null,
