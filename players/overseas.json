@@ -691,19 +691,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-22",
-        "opponent": "파말리캉",
-        "score": "4–3",
+        "date": "2026-12-29",
+        "opponent": "CD 나시오날",
+        "score": "3–1",
         "competition": "프리메이라리가",
-        "status": "벤치 · 미출전",
-        "source": "https://www.ligaportugal.pt/match/20262027/ligaportugalbetclic/15/5",
+        "status": "교체 출전",
+        "source": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722",
         "review": {
-          "date": "2026-12-22",
-          "opponent": "파말리캉",
-          "source": "https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712",
-          "summary": "파말리캉의 오스카르 아란다가 후반 15분 해트트릭을 완성해 3–3을 만들었지만, 6분 뒤 페페의 패스를 받은 파블로 로사리오가 포르투의 결승골을 넣었다. 황인범은 교체 명단에 들었으나 출전하지 않았다.",
-          "rating": null,
-          "fotmob": null
+          "date": "2026-12-29",
+          "opponent": "CD 나시오날",
+          "source": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722",
+          "summary": "",
+          "rating": 6.2,
+          "fotmob": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722"
         }
       },
       "news": [
@@ -825,11 +825,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/623698/beom-hwang",
         "games": [
+          {"date":"2026-12-29","opponent":"CD 나시오날","competition":"프리메이라리가","score":"3–1","status":"교체","minutes":null,"goals":0,"assists":0,"rating":6.2,"key":"5887722","source":"https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722"},
           {"date":"2026-12-22","opponent":"파말리캉","competition":"프리메이라리가","score":"4–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5887712","source":"https://www.fotmob.com/matches/famalicao-vs-fc-porto/12qsf9#5887712"},
           {"date":"2026-12-18","opponent":"우니앙 레이리아","competition":"포르투갈컵","score":"2–0","status":"선발","minutes":90,"goals":0,"assists":2,"rating":null},
           {"date":"2026-12-14","opponent":"이스트렐라 아마도라","competition":"프리메이라리가","score":"3–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-06","opponent":"산타 클라라","competition":"프리메이라리가","score":"2–2","status":"교체","minutes":29,"goals":0,"assists":0,"rating":6.5}
+          {"date":"2026-12-10","opponent":"리버풀","competition":"UEFA 챔피언스리그","score":"2–1","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       },
       "registration": {
@@ -3151,19 +3151,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-21",
-        "opponent": "모레이렌스",
-        "score": "1–1",
+        "date": "2026-12-29",
+        "opponent": "FC 포르투",
+        "score": "1–3",
         "competition": "프리메이라리가",
-        "status": "선발 86분",
-        "source": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713",
+        "status": "선발",
+        "source": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722",
         "review": {
-          "date": "2026-12-21",
-          "opponent": "모레이렌스",
-          "source": "https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713",
-          "summary": "전반 2분 선제골을 내준 나시오날은 후반 26분 오반도의 골로 따라붙었다. 오른쪽 공격수로 선발 출전한 송민규는 후반 41분 교체됐다.",
-          "rating": 7.3,
-          "fotmob": "https://www.fotmob.com/en-GB/matches/moreirense-vs-nacional/2ukt0f#5887713"
+          "date": "2026-12-29",
+          "opponent": "FC 포르투",
+          "source": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722",
+          "summary": "",
+          "rating": 5.8,
+          "fotmob": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722"
         }
       },
       "news": [
@@ -3230,11 +3230,11 @@
       "form": {
         "source": "https://www.fotmob.com/en-GB/players/927102/min-kyu-song",
         "games": [
+          {"date":"2026-12-29","opponent":"FC 포르투","competition":"프리메이라리가","score":"1–3","status":"선발","minutes":null,"goals":0,"assists":0,"rating":5.8,"key":"5887722","source":"https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722"},
           {"date":"2026-12-21","opponent":"모레이렌스","competition":"프리메이라리가","score":"1–1","status":"선발","minutes":86,"goals":0,"assists":0,"rating":7.3,"key":"5887713","source":"https://www.fotmob.com/matches/moreirense-vs-nacional/2ukt0f#5887713"},
           {"date":"2026-12-14","opponent":"카사 피아","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":70,"goals":0,"assists":0,"rating":7.2},
           {"date":"2026-12-06","opponent":"벤피카","competition":"프리메이라리가","score":"0–4","status":"선발","minutes":67,"goals":0,"assists":0,"rating":6.2},
-          {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8},
-          {"date":"2026-11-09","opponent":"아카데미쿠 비제우","competition":"프리메이라리가","score":"1–0","status":"선발","minutes":78,"goals":0,"assists":0,"rating":7.6}
+          {"date":"2026-11-28","opponent":"마리티무","competition":"프리메이라리가","score":"2–1","status":"선발","minutes":70,"goals":1,"assists":0,"rating":7.8}
         ]
       },
       "registration": {
