@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "checked": "2026-12-27T18:42+09:00",
+  "checked": "2026-12-28T09:19+09:00",
   "deals": [
+    {"name":"황인재","src":"포항","to":"포항","type":"재계약","day":"2026-12-28","details":"","fee":"금액 미확인","url":"https://www.steelers.co.kr/board/notice_detail?id=3926","korean":true,"srcId":"pohang","toId":"pohang"},
     {"name":"장석환","src":"수원 삼성","to":"성남FC","type":"완전 이적","day":"2026-12-26","details":"","fee":"금액 미확인","url":"https://www.instagram.com/p/DhZH22REcr4/","korean":true,"srcId":"suwon-samsung","toId":"seongnam"},
     {"name":"이강한","src":"충북청주","to":"충북청주","type":"재계약","day":"2026-12-26","details":"","fee":"금액 미확인","url":"https://www.kleague.com/news_view.do?orderBy=seq&page=1&seq=97103&viewOption=album","korean":true,"srcId":"cheongju","toId":"cheongju"},
     {"name":"서재민","src":"인천","to":"전북현대","type":"완전 이적","day":"2026-12-26","details":"","fee":"금액 미확인","url":"https://hyundai-motorsfc.com/media/news/100939","korean":true,"srcId":"incheon","toId":"jeonbuk"},
@@ -403,8 +404,7 @@
     {"name":"뤼카 칼로다","src":"르망","to":"마르세유","srcId":"le-mans","toId":"marseille","stage":"이적설","site":"풋 메르카토","reporter":"세바스티앵 드니·조르당 파르동","day":"2026-12-22","url":"https://www.footmercato.net/a8642032590251852487-lol-lom-et-rennes-se-disputent-lucas-calodat-la-revelation-du-mans","details":"마르세유가 내년 여름 영입을 염두에 두고 칼로다의 활약을 지켜보고 있다."},
     {"name":"뤼카 칼로다","src":"르망","to":"렌","srcId":"le-mans","toId":"rennes","stage":"이적설","site":"풋 메르카토","reporter":"세바스티앵 드니·조르당 파르동","day":"2026-12-22","url":"https://www.footmercato.net/a8642032590251852487-lol-lom-et-rennes-se-disputent-lucas-calodat-la-revelation-du-mans","details":"렌은 왼쪽 수비진의 변화에 대비해 르망의 칼로다를 주시하고 있다."},
     {"name":"뤼카 칼로다","src":"르망","to":"슈투트가르트","srcId":"le-mans","toId":"stuttgart","stage":"이적설","site":"풋 메르카토","reporter":"세바스티앵 드니·조르당 파르동","day":"2026-12-22","url":"https://www.footmercato.net/a8642032590251852487-lol-lom-et-rennes-se-disputent-lucas-calodat-la-revelation-du-mans","details":"슈투트가르트가 르망의 왼쪽 윙백 칼로다에게 관심을 보이며 직접 경기를 관찰했다."},
-    {"name":"에메르송 팔미에리","src":"마르세유","to":"유벤투스","srcId":"marseille","toId":"juventus","stage":"협상 보도","site":"풋 메르카토","reporter":"오렐리앵 레제모에크","via":"라 가제타 델로 스포르트","day":"2026-12-22","url":"https://www.footmercato.net/a4946599489074978688-lom-serieusement-attaque-pour-deux-cadres","details":"유벤투스 경영진이 마르세유의 왼쪽 수비수 에메르송 측과 만나 이적을 논의했다."},
-    {"name":"박철우","src":"수원FC","to":"전북현대","srcId":"suwon-fc","toId":"jeonbuk","korean":true,"stage":"협상 보도","site":"스포츠조선","reporter":"박찬준","details":"전북이 수원FC 왼쪽 풀백 박철우의 바이아웃 금액을 지급하기로 하고 협상을 마쳤다는 보도다.","day":"2026-12-21","url":"https://www.sportschosun.com/football/2026-12-21/202612210100120410009194"}
+    {"name":"에메르송 팔미에리","src":"마르세유","to":"유벤투스","srcId":"marseille","toId":"juventus","stage":"협상 보도","site":"풋 메르카토","reporter":"오렐리앵 레제모에크","via":"라 가제타 델로 스포르트","day":"2026-12-22","url":"https://www.footmercato.net/a4946599489074978688-lom-serieusement-attaque-pour-deux-cadres","details":"유벤투스 경영진이 마르세유의 왼쪽 수비수 에메르송 측과 만나 이적을 논의했다."}
   ],
   "rates": {
     "date": "2026-12-24",
