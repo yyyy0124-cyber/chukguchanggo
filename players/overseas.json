@@ -1366,6 +1366,19 @@
           "homeId": "8411",
           "awayId": "10194",
           "kickoff": "2027-01-23T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/blackburn-rovers-vs-stoke-city/2xrvpc#5837085",
+          "checked": "2026-12-28",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "블랙번 로버스",
+          "key": 5837085,
+          "homeId": "10194",
+          "awayId": "8655",
+          "kickoff": "2027-01-27T04:45:00+09:00"
         }
       ],
       "form": {
@@ -2214,6 +2227,19 @@
           "homeId": "8658",
           "awayId": "8430",
           "kickoff": "2027-01-23T21:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/birmingham-city-vs-millwall/2vopef#5837081",
+          "checked": "2026-12-28",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "밀월",
+          "key": 5837081,
+          "homeId": "10004",
+          "awayId": "8658",
+          "kickoff": "2027-01-27T04:45:00+09:00"
         }
       ],
       "form": {
