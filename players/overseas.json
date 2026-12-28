@@ -149,7 +149,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1141,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -272,6 +272,19 @@
           "homeId": "8402",
           "awayId": "9906",
           "kickoff": "2027-01-20T02:45:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/fenerbahce-vs-atletico-madrid/2v0de7#6106268",
+          "checked": "2026-12-29",
+          "venue": "홈",
+          "competition": "챔피언스리그",
+          "opponent": "페네르바흐체",
+          "key": 6106268,
+          "homeId": "9906",
+          "awayId": "8695",
+          "kickoff": "2027-01-28T05:00:00+09:00"
         }
       ],
       "form": {
@@ -303,7 +316,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 676,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -464,6 +477,19 @@
           "homeId": "10269",
           "awayId": "9823",
           "kickoff": "2027-01-23T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/real-betis-vs-bayern-munchen/2t2xda#6106239",
+          "checked": "2026-12-29",
+          "venue": "홈",
+          "competition": "챔피언스리그",
+          "opponent": "레알 베티스",
+          "key": 6106239,
+          "homeId": "9823",
+          "awayId": "8603",
+          "kickoff": "2027-01-28T05:00:00+09:00"
         }
       ],
       "form": {
@@ -495,7 +521,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 613,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -653,7 +679,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 368,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -781,6 +807,19 @@
           "homeId": "9773",
           "awayId": "7787",
           "kickoff": "2027-01-20T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/fc-porto-vs-lask/384me6#6106406",
+          "checked": "2026-12-29",
+          "venue": "원정",
+          "competition": "챔피언스리그",
+          "opponent": "LASK",
+          "key": 6106406,
+          "homeId": "9977",
+          "awayId": "9773",
+          "kickoff": "2027-01-28T05:00:00+09:00"
         }
       ],
       "form": {
@@ -812,7 +851,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 97,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -928,7 +967,7 @@
       "goals": 5,
       "assists": 2,
       "minutes": 356,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1074,7 +1113,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 603,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -1229,7 +1268,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 761,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1416,7 +1455,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 817,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1499,6 +1538,19 @@
           "homeId": "10269",
           "awayId": "8342",
           "kickoff": "2027-01-20T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-bodoglimt/2bgx46#6106296",
+          "checked": "2026-12-29",
+          "venue": "홈",
+          "competition": "챔피언스리그",
+          "opponent": "보되글림트",
+          "key": 6106296,
+          "homeId": "8342",
+          "awayId": "8402",
+          "kickoff": "2027-01-28T05:00:00+09:00"
         }
       ],
       "form": {
@@ -1530,7 +1582,7 @@
       "goals": 6,
       "assists": 5,
       "minutes": 1143,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1670,6 +1722,19 @@
           "homeId": "8655",
           "awayId": "10003",
           "kickoff": "2027-01-24T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/portsmouth-vs-swansea-city/2tiben#5837421",
+          "checked": "2026-12-29",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "포츠머스",
+          "key": 5837421,
+          "homeId": "10003",
+          "awayId": "8462",
+          "kickoff": "2027-01-28T05:00:00+09:00"
         }
       ],
       "form": {
@@ -1701,7 +1766,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 1246,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1889,7 +1954,7 @@
       "goals": 2,
       "assists": 2,
       "minutes": 901,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2094,7 +2159,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 540,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2282,7 +2347,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 816,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2416,7 +2481,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 79,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2550,7 +2615,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 440,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -2708,7 +2773,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 684,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "코리안리거",
@@ -2818,7 +2883,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 129,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob",
@@ -2902,7 +2967,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 225,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -3074,7 +3139,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 691,
-      "checked": "2026-12-28",
+      "checked": "2026-12-29",
       "sources": [
         [
           "FotMob 리그 기록",
