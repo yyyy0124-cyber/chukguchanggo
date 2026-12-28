@@ -108,13 +108,16 @@
           "venue": "홈",
           "competition": "MLS",
           "source": "https://www.lafc.com/news/lafc-announces-2027-mls-sprint-season-schedule",
-          "checked": "2026-12-14",
+          "checked": "2026-12-28",
           "lineup": null,
           "broadcast": {
             "name": "Apple TV",
             "type": "official",
             "url": "https://www.lafc.com/news/lafc-announces-2027-mls-sprint-season-schedule"
-          }
+          },
+          "key": 6709051,
+          "homeId": "867280",
+          "awayId": "1701119"
         }
       ],
       "form": {
@@ -212,12 +215,12 @@
           "venue": "원정",
           "competition": "라리가",
           "source": "https://en.atleticodemadrid.com/calendario-completo-primer-equipo",
-          "checked": "2026-12-21",
+          "checked": "2026-12-28",
           "lineup": null,
           "broadcast": {
             "name": "쿠팡플레이",
-            "type": "league",
-            "url": "https://news.coupang.com/archives/51789/?print=pdf#page=1"
+            "type": "guide",
+            "url": "https://www.my-team-calendar.com/team/rayo-vallecano"
           },
           "key": 5868187,
           "homeId": "8370",
@@ -527,6 +530,12 @@
           "url": "https://www.wikitree.co.kr/articles/1186494"
         },
         {
+          "date": "2026-12-23",
+          "title": "독일 WDR, 샬케 팀 내 득점 공동 선두에 오른 황희찬의 결정력 개선 주문",
+          "source": "WDR",
+          "url": "https://www1.wdr.de/sport/schalke/schalke-gewinner-verlierer-100.amp"
+        },
+        {
           "date": "2026-12-22",
           "title": "독일 매체 샬케 토탈, 리그 두 경기 연속 골 넣은 황희찬을 12월의 선수로 선정",
           "source": "샬케 토탈",
@@ -543,12 +552,6 @@
           "title": "황희찬, 득표율 33%로 묀헨글라트바흐전 최우수 선수 선정",
           "source": "분데스리가",
           "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-schalke-04-vs-borussia-moenchengladbach/liveticker"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "루르24, 이타쿠라 앞에서 공 지킨 황희찬 호평…전반 막판 슈팅엔 아쉬움",
-          "source": "루르24",
-          "url": "https://www.ruhr24.de/s04/fc-schalke-04-noten-borussia-moenchengladbach-einzelkritik-hwang-kurucay-ayhan-bewertung-s04-94648177.html"
         }
       ],
       "fixtures": [
@@ -1747,10 +1750,10 @@
           "url": "https://www.fotmob.com/news/ygxr5fncxfvx1kelmjor635zz-rangers-min-su-hungry-lot-more-after-win-over-kilmarnock"
         },
         {
-          "date": "2026-12-26",
-          "title": "김민수의 킬마녹전 선택지, 오른쪽 돌파와 왼쪽으로 내주는 패스",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-26-preview-5794016/"
+          "date": "2026-12-27",
+          "title": "매키니스 감독, 김민수가 빈 공간을 찾아 슈팅까지 이어가는 적극성 호평",
+          "source": "더 스코츠맨",
+          "url": "https://www.scotsman.com/sport/football/rangers/latest-rangers-news/derek-mcinnes-identifies-key-area-rangers-must-improve-and-explains-what-he-loves-about-red-hot-goal-getter-9527466"
         }
       ],
       "fixtures": [
@@ -2346,16 +2349,6 @@
           "awayId": "10237"
         },
         {
-          "kickoff": "2027-01-28T21:00:00+09:00",
-          "opponent": "뉴잉글랜드 레볼루션",
-          "venue": "중립",
-          "competition": "친선경기",
-          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": null
-        },
-        {
           "kickoff": "2027-02-02T20:00:00+09:00",
           "opponent": "유르고르덴 IF",
           "venue": "중립",
@@ -2488,16 +2481,6 @@
           "key": 6913593,
           "homeId": "8113",
           "awayId": "10237"
-        },
-        {
-          "kickoff": "2027-01-28T21:00:00+09:00",
-          "opponent": "뉴잉글랜드 레볼루션",
-          "venue": "중립",
-          "competition": "친선경기",
-          "source": "https://www.fcm.dk/nyheder/vinterpausen-er-over-os-se-programmet-for-opstarten-2026/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": null
         },
         {
           "kickoff": "2027-02-02T20:00:00+09:00",
