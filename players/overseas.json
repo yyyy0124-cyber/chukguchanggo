@@ -1033,15 +1033,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
-          "checked": "2026-12-29",
+          "source": "https://www.tff.org/Default.aspx?macId=376958&pageId=29",
+          "checked": "2026-12-30",
           "venue": "원정",
           "competition": "튀르키예컵 16강",
           "opponent": "카슴파샤",
           "key": 6920104,
           "homeId": "4685",
           "awayId": "10188",
-          "kickoff": "2027-01-13T00:00:00+09:00"
+          "kickoff": "2027-01-15T02:30:00+09:00"
         },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
@@ -1148,6 +1148,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-29",
+          "title": "이재성, 전반기 분데스리가 선발 8경기에서 모두 교체로 물러나",
+          "source": "인터풋볼",
+          "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=701669"
+        },
         {
           "date": "2026-12-22",
           "title": "이재성, 전반기 분데스리가 12경기 출전…선발 8회",
@@ -1908,15 +1914,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
-          "checked": "2026-12-29",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
+          "checked": "2026-12-30",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
           "opponent": "로스 카운티",
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2096,15 +2102,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
-          "checked": "2026-12-29",
+          "source": "https://www.motherwellfc.co.uk/2026/12/04/scottish-cup-fourth-round-match-information/",
+          "checked": "2026-12-30",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
           "opponent": "마더웰",
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
