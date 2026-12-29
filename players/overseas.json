@@ -1607,19 +1607,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-27",
-        "opponent": "울버햄프턴",
+        "date": "2026-12-30",
+        "opponent": "퀸즈 파크 레인저스",
         "score": "2–2",
         "competition": "EFL 챔피언십",
-        "status": "선발 90분 · 1도움",
-        "source": "https://www.swanseacity.com/fixture/view/58999",
+        "status": "선발 · 1골 · 1도움",
+        "source": "https://www.fotmob.com/matches/swansea-city-vs-queens-park-rangers/3d6h1w#5837038",
         "review": {
-          "date": "2026-12-27",
-          "opponent": "울버햄프턴",
-          "source": "https://www.swanseacity.com/fixture/view/58999",
-          "summary": "후반 27분 엄지성이 올린 코너킥을 로스 스튜어트가 헤더로 연결해 1–1을 만들었다. 스완지는 다시 한 골을 내줬지만 후반 추가시간 오포쿠가 동점골을 넣었다.",
-          "rating": 8.1,
-          "fotmob": "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029"
+          "date": "2026-12-30",
+          "opponent": "퀸즈 파크 레인저스",
+          "source": "https://www.fotmob.com/matches/swansea-city-vs-queens-park-rangers/3d6h1w#5837038",
+          "summary": "",
+          "rating": 8.8,
+          "fotmob": "https://www.fotmob.com/matches/swansea-city-vs-queens-park-rangers/3d6h1w#5837038"
         }
       },
       "news": [
@@ -1757,11 +1757,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1107283/eom-ji-sung",
         "games": [
+          {"date":"2026-12-30","opponent":"퀸즈 파크 레인저스","competition":"EFL 챔피언십","score":"2–2","status":"선발","minutes":null,"goals":1,"assists":1,"rating":8.8,"key":"5837038","source":"https://www.fotmob.com/matches/swansea-city-vs-queens-park-rangers/3d6h1w#5837038"},
           {"date":"2026-12-27","opponent":"울버햄프턴","competition":"EFL 챔피언십","score":"2–2","status":"선발","minutes":90,"goals":0,"assists":1,"rating":8.1,"key":"5837029","source":"https://www.fotmob.com/matches/wolverhampton-wanderers-vs-swansea-city/2v1xt1#5837029"},
           {"date":"2026-12-19","opponent":"프레스턴 노스 엔드","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":7.5,"key":"5837014","source":"https://www.fotmob.com/matches/preston-north-end-vs-swansea-city/2sy5pw#5837014"},
           {"date":"2026-12-13","opponent":"찰턴 애슬레틱","competition":"EFL 챔피언십","score":"1–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
-          {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3},
-          {"date":"2026-12-05","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"4–2","status":"선발","minutes":89,"goals":2,"assists":0,"rating":9.2}
+          {"date":"2026-12-09","opponent":"볼턴","competition":"EFL 챔피언십","score":"1–2","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.3}
         ]
       },
       "registration": {
