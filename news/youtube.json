@@ -2,6 +2,11 @@
   "channel": "UCrnWcWwlBUSvYra46zPqK_w",
   "videos": [
     {
+      "id": "rl3R342WkN8",
+      "title": "벤투가 온 전북은 서울을 넘어설까 | 2027 K리그1 6팀 순위 예측",
+      "duration": "7:58"
+    },
+    {
       "id": "lRwr_sErwBk",
       "title": "손흥민이 뛰는 MLS는 왜 한 해에 두 번 개막할까?",
       "duration": "5:51"
@@ -103,6 +108,10 @@
     }
   ],
   "shorts": [
+    {
+      "id": "XGg155-FZEE",
+      "title": "전북만 만나면 사이좋아지는 울산과 포항"
+    },
     {
       "id": "JhHwhQt3Xg0",
       "title": "이정효 감독의 “같이 갈 거지?” 정호연은 수원인 줄도 몰랐다"
@@ -379,6 +388,15 @@
     }
   ],
   "links140": {
+    "rl3R342WkN8": {
+      "published": "2026-12-29T21:00",
+      "description": [
+        "fc-seoul",
+        "jeonbuk",
+        "pohang",
+        "suwon-samsung"
+      ]
+    },
     "lRwr_sErwBk": {
       "published": "2026-12-27T19:00",
       "title": [
@@ -500,6 +518,16 @@
       "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
+      ]
+    },
+    "XGg155-FZEE": {
+      "published": "2026-12-29T21:04",
+      "title": [
+        "pohang"
+      ],
+      "description": [
+        "ulsan",
+        "jeonbuk"
       ]
     },
     "JhHwhQt3Xg0": {
