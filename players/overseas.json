@@ -1033,7 +1033,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.tff.org/Default.aspx?macId=376958&pageId=29",
+          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "튀르키예컵 16강",
@@ -1041,7 +1041,7 @@
           "key": 6920104,
           "homeId": "4685",
           "awayId": "10188",
-          "kickoff": "2027-01-15T02:30:00+09:00"
+          "kickoff": "2027-01-13T00:00:00+09:00"
         },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
@@ -1908,7 +1908,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
+          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
@@ -1916,7 +1916,7 @@
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T22:00:00+09:00"
+          "kickoff": "2027-01-17T00:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2096,7 +2096,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.scottishfa.co.uk/en/news/scottish-gas-mens-scottish-cup-television-selections-confirmed-for-fourth-round-weekend",
+          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
@@ -2104,7 +2104,7 @@
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-18T01:00:00+09:00"
+          "kickoff": "2027-01-17T00:00:00+09:00"
         },
         {
           "lineup": null,
