@@ -1033,7 +1033,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
+          "source": "https://www.tff.org/Default.aspx?macId=376958&pageId=29",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "튀르키예컵 16강",
@@ -1041,7 +1041,7 @@
           "key": 6920104,
           "homeId": "4685",
           "awayId": "10188",
-          "kickoff": "2027-01-13T00:00:00+09:00"
+          "kickoff": "2027-01-15T02:30:00+09:00"
         },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
@@ -1618,6 +1618,12 @@
       },
       "news": [
         {
+          "date": "2026-12-29",
+          "title": "엄지성의 QPR전 관전 포인트, 왼쪽 돌파 뒤 비델에게 내줄 공간",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-29-preview-5837038/"
+        },
+        {
           "date": "2026-12-28",
           "title": "엄지성의 왼쪽 패스와 코너킥이 비델의 슛과 스튜어트의 동점 헤더로 이어진 과정",
           "source": "축구창고",
@@ -1640,12 +1646,6 @@
           "title": "엄지성, 새 감독 부임 후 5경기 모두 선발…스완지 9골 중 5골에 관여",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612271112003"
-        },
-        {
-          "date": "2026-12-27",
-          "title": "엄지성, 코너킥으로 리그 5호 도움…스완지는 울버햄프턴과 2–2 무승부",
-          "source": "스완지 시티",
-          "url": "https://www.swanseacity.com/fixture/view/58999"
         }
       ],
       "fixtures": [
@@ -1807,6 +1807,12 @@
       "news": [
         {
           "date": "2026-12-29",
+          "title": "김민수의 레인저스, 1월 3일 아이브록스에서 양현준의 셀틱과 맞대결",
+          "source": "OSEN",
+          "url": "https://www.osen.co.kr/article/G1112929443"
+        },
+        {
+          "date": "2026-12-29",
           "title": "김민수, 입단 후 15경기 무득점에도 꾸준히 기회 준 감독에게 감사",
           "source": "뉴스1",
           "url": "https://www.news1.kr/sports/overseas-soccer/6401413"
@@ -1828,12 +1834,6 @@
           "title": "김민수, 킬마녹전 이전 리그 16경기에서 슈팅 기회 45회 창출",
           "source": "스포츠경향",
           "url": "https://sports.khan.co.kr/article/202612271228003"
-        },
-        {
-          "date": "2026-12-27",
-          "title": "김민수, 킬마녹전 리그 3호 골로 공식전 3경기 연속 득점",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
         }
       ],
       "fixtures": [
@@ -1908,7 +1908,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
@@ -1916,7 +1916,7 @@
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
@@ -1994,6 +1994,12 @@
       },
       "news": [
         {
+          "date": "2026-12-29",
+          "title": "양현준의 셀틱, 1월 3일 김민수가 뛰는 레인저스 원정으로 새해 시작",
+          "source": "OSEN",
+          "url": "https://www.osen.co.kr/article/G1112929443"
+        },
+        {
           "date": "2026-12-28",
           "title": "양현준의 골 취소와 68분 슈팅, 폴슨의 발끝이 두 차례 바꾼 흐름",
           "source": "축구창고",
@@ -2016,12 +2022,6 @@
           "title": "셀틱 오닐 감독, 하산과 포지션이 겹치는 양현준의 활약 호평",
           "source": "글래스고 월드",
           "url": "https://www.glasgowworld.com/sport/football/celtic/martin-oneill-issues-injury-update-amid-anxious-rangers-wait-as-plans-for-frozen-out-celtic-star-outlined-9525221"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "글래스고 월드, 오른쪽에서 애버딘 수비를 줄곧 흔든 양현준에 호평",
-          "source": "글래스고 월드",
-          "url": "https://www.glasgowworld.com/sport/football/celtic/celtic-player-ratings-aberdeen-910-leads-charge-8s-hoops-turn-on-style-north-east-9516341"
         }
       ],
       "fixtures": [
@@ -2096,7 +2096,7 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
+          "source": "https://www.motherwellfc.co.uk/2026/12/04/scottish-cup-fourth-round-match-information/",
           "checked": "2026-12-29",
           "venue": "원정",
           "competition": "스코틀랜드 FA컵 4라운드",
@@ -2104,7 +2104,7 @@
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
