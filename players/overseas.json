@@ -2439,19 +2439,6 @@
           "awayId": "10237"
         },
         {
-          "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/new-england-revolution-vs-fc-midtjylland/1s9wls#6913594",
-          "checked": "2026-12-30",
-          "venue": "홈",
-          "competition": "친선경기",
-          "opponent": "뉴잉글랜드",
-          "key": 6913594,
-          "homeId": "8113",
-          "awayId": "6580",
-          "kickoff": "2027-01-28T21:00:00+09:00"
-        },
-        {
           "kickoff": "2027-02-02T20:00:00+09:00",
           "opponent": "유르고르덴 IF",
           "venue": "중립",
@@ -2584,19 +2571,6 @@
           "key": 6913593,
           "homeId": "8113",
           "awayId": "10237"
-        },
-        {
-          "lineup": null,
-          "broadcast": null,
-          "source": "https://www.fotmob.com/matches/new-england-revolution-vs-fc-midtjylland/1s9wls#6913594",
-          "checked": "2026-12-30",
-          "venue": "홈",
-          "competition": "친선경기",
-          "opponent": "뉴잉글랜드",
-          "key": 6913594,
-          "homeId": "8113",
-          "awayId": "6580",
-          "kickoff": "2027-01-28T21:00:00+09:00"
         },
         {
           "kickoff": "2027-02-02T20:00:00+09:00",
