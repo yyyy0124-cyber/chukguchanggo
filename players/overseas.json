@@ -1289,19 +1289,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-27",
-        "opponent": "렉섬",
-        "score": "1–2",
+        "date": "2026-12-30",
+        "opponent": "브리스틀 시티",
+        "score": "3–0",
         "competition": "EFL 챔피언십",
-        "status": "벤치 · 미출전",
-        "source": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027",
+        "status": "선발 · 1골",
+        "source": "https://www.fotmob.com/matches/bristol-city-vs-stoke-city/2v8bgu#5837031",
         "review": {
-          "date": "2026-12-27",
-          "opponent": "렉섬",
-          "source": "https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027",
-          "summary": "렉섬의 에코미에는 전반 36분 브로드헤드의 선제골을 돕고 6분 뒤 직접 추가골을 넣었다. 스토크는 후반 14분 만후프가 한 골을 만회했고, 교체 명단에 든 배준호는 출전하지 않았다.",
-          "rating": null,
-          "fotmob": null
+          "date": "2026-12-30",
+          "opponent": "브리스틀 시티",
+          "source": "https://www.fotmob.com/matches/bristol-city-vs-stoke-city/2v8bgu#5837031",
+          "summary": "",
+          "rating": 8.2,
+          "fotmob": "https://www.fotmob.com/matches/bristol-city-vs-stoke-city/2v8bgu#5837031"
         }
       },
       "news": [
@@ -1439,11 +1439,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1386482/bae-jun-ho",
         "games": [
+          {"date":"2026-12-30","opponent":"브리스틀 시티","competition":"EFL 챔피언십","score":"3–0","status":"선발","minutes":null,"goals":1,"assists":0,"rating":8.2,"key":"5837031","source":"https://www.fotmob.com/matches/bristol-city-vs-stoke-city/2v8bgu#5837031"},
           {"date":"2026-12-27","opponent":"렉섬","competition":"EFL 챔피언십","score":"1–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5837027","source":"https://www.fotmob.com/matches/wrexham-vs-stoke-city/3bi4wn#5837027"},
           {"date":"2026-12-20","opponent":"번리","competition":"EFL 챔피언십","score":"3–3","status":"선발","minutes":63,"goals":0,"assists":0,"rating":7.9,"key":"5837008","source":"https://www.fotmob.com/matches/burnley-vs-stoke-city/2smptk#5837008"},
           {"date":"2026-12-12","opponent":"웨스트 브로미치","competition":"EFL 챔피언십","score":"1–0","status":"선발","minutes":83,"goals":0,"assists":0,"rating":7.6},
-          {"date":"2026-12-10","opponent":"링컨 시티","competition":"EFL 챔피언십","score":"0–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-06","opponent":"퀸스 파크 레인저스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":20,"goals":0,"assists":0,"rating":6.3}
+          {"date":"2026-12-10","opponent":"링컨 시티","competition":"EFL 챔피언십","score":"0–2","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
         ]
       },
       "registration": {
