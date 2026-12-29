@@ -149,7 +149,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1141,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -320,7 +320,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 676,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -529,7 +529,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 613,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -687,7 +687,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 395,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -854,7 +854,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 97,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -970,7 +970,7 @@
       "goals": 5,
       "assists": 2,
       "minutes": 356,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1116,7 +1116,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 603,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -1277,7 +1277,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 761,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1464,7 +1464,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 817,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1595,7 +1595,7 @@
       "goals": 6,
       "assists": 5,
       "minutes": 1143,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1783,7 +1783,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 1246,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1971,7 +1971,7 @@
       "goals": 2,
       "assists": 2,
       "minutes": 901,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2176,7 +2176,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 540,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2364,7 +2364,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 816,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2439,6 +2439,19 @@
           "awayId": "10237"
         },
         {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/new-england-revolution-vs-fc-midtjylland/1s9wls#6913594",
+          "checked": "2026-12-30",
+          "venue": "홈",
+          "competition": "친선경기",
+          "opponent": "뉴잉글랜드",
+          "key": 6913594,
+          "homeId": "8113",
+          "awayId": "6580",
+          "kickoff": "2027-01-28T21:00:00+09:00"
+        },
+        {
           "kickoff": "2027-02-02T20:00:00+09:00",
           "opponent": "유르고르덴 IF",
           "venue": "중립",
@@ -2498,7 +2511,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 79,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2573,6 +2586,19 @@
           "awayId": "10237"
         },
         {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/new-england-revolution-vs-fc-midtjylland/1s9wls#6913594",
+          "checked": "2026-12-30",
+          "venue": "홈",
+          "competition": "친선경기",
+          "opponent": "뉴잉글랜드",
+          "key": 6913594,
+          "homeId": "8113",
+          "awayId": "6580",
+          "kickoff": "2027-01-28T21:00:00+09:00"
+        },
+        {
           "kickoff": "2027-02-02T20:00:00+09:00",
           "opponent": "유르고르덴 IF",
           "venue": "중립",
@@ -2632,7 +2658,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 440,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -2790,7 +2816,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 684,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "코리안리거",
@@ -2900,7 +2926,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 129,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob",
@@ -2984,7 +3010,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 225,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -3156,7 +3182,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 781,
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "sources": [
         [
           "FotMob 리그 기록",
