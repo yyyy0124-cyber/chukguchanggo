@@ -179,6 +179,12 @@
       "news": [
         {
           "date": "2026-12-28",
+          "title": "이강인, 겨울 휴식기 뒤 첫 전술 훈련에서 훌리안 알바레스와 공격 호흡",
+          "source": "아스",
+          "url": "https://as.com/futbol/primera/simeone-ya-mira-al-rayo-con-julian-y-pubill-supliendo-a-hancko-f202612-n/"
+        },
+        {
+          "date": "2026-12-28",
           "title": "이강인, 글로브 사커 어워즈 ‘최고의 영입’ 최종 후보 10명에 포함",
           "source": "아시아투데이",
           "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261228010010936"
@@ -200,12 +206,6 @@
           "title": "이강인, 아틀레티코 합류 후 모든 대회 합쳐 24경기 3골 4도움",
           "source": "아틀레티코 마드리드",
           "url": "https://www.atleticodemadrid.com/noticias/kang-in-jugador-del-ano-de-la-kfa"
-        },
-        {
-          "date": "2026-12-22",
-          "title": "이강인, 41.7점으로 2년 연속 KFA 올해의 남자 선수…영상으로 팬들에게 감사 인사",
-          "source": "연합뉴스",
-          "url": "https://www.yna.co.kr/view/AKR20261222136400007?section=sports%2Fall"
         }
       ],
       "fixtures": [
@@ -275,7 +275,11 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
           "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-29",
           "venue": "홈",
@@ -349,6 +353,12 @@
       },
       "news": [
         {
+          "date": "2026-12-29",
+          "title": "키커 전반기 평가에서 김민재, 뮌헨 중앙 수비수 중 우파메카노에 이어 2위",
+          "source": "OSEN",
+          "url": "https://www.osen.co.kr/article/G1112929167"
+        },
+        {
           "date": "2026-12-25",
           "title": "뮌헨 지역지, 우파메카노와 호흡 맞춘 김민재의 일대일 수비 호평",
           "source": "아벤트차이퉁",
@@ -371,12 +381,6 @@
           "title": "김민재, 전반기 리그 9경기서 평균 75분…주전 경쟁 상대 요나탄 타는 82분",
           "source": "스포츠월드",
           "url": "https://www.sportsworldi.com/newsView/20261222500454"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "김민재가 선발로 뛴 뮌헨과 마인츠·라이프치히의 2–0은 어떻게 달랐나",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-21-weekly/"
         }
       ],
       "fixtures": [
@@ -480,7 +484,11 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
           "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-29",
           "venue": "홈",
@@ -550,6 +558,12 @@
       },
       "news": [
         {
+          "date": "2026-12-29",
+          "title": "황희찬의 함부르크전 감아차기, 분데스리가 올해의 골 후보 15개에 포함",
+          "source": "샬케 04",
+          "url": "https://schalke04.de/inside/top-tor-des-jahres-hwang/"
+        },
+        {
           "date": "2026-12-28",
           "title": "황희찬의 함부르크전 샬케 데뷔골, 분데스리가 12월 이달의 골로 선정",
           "source": "분데스리가",
@@ -572,12 +586,6 @@
           "title": "독일 매체 샬케 토탈, 리그 두 경기 연속 골 넣은 황희찬을 12월의 선수로 선정",
           "source": "샬케 토탈",
           "url": "https://schalketotal.de/2026/12/22/knoten-geplatzt-das-ist-schalkes-spieler-des-monats-dezember/"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "황희찬이 샬케의 홈 무득점을 끊은 날, 두 코너킥이 가른 승부",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-21-review-5881267/"
         }
       ],
       "fixtures": [
@@ -713,6 +721,12 @@
       "news": [
         {
           "date": "2026-12-29",
+          "title": "황인범은 27분 동안 18회 터치…송민규와 네 번 차이였던 이유",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-29-player-5887722/"
+        },
+        {
+          "date": "2026-12-29",
           "title": "황인범, 나시오날전 후반 18분 베이가 대신 투입…송민규와 27분 맞대결",
           "source": "풋몹",
           "url": "https://www.fotmob.com/matches/fc-porto-vs-nacional/3axjor#5887722"
@@ -734,12 +748,6 @@
           "title": "황인범, 최근 리그 네 경기 중 산타 클라라전에서만 29분 출전",
           "source": "인터풋볼",
           "url": "https://www.interfootball.co.kr/news/articleView.html?idxno=701218"
-        },
-        {
-          "date": "2026-12-21",
-          "title": "파말리캉전 관전 포인트, 황인범이 사무에게 건넨 두 가지 패스",
-          "source": "축구창고",
-          "url": "https://chukguchanggo.com/news/2026-12-21-preview-5887712/"
         }
       ],
       "fixtures": [
@@ -801,7 +809,11 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
           "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-29",
           "venue": "원정",
@@ -1021,15 +1033,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/kasmpasa-vs-besiktas/1tuv82#6920104",
+          "source": "https://www.tff.org/Default.aspx?macId=376958&pageId=29",
           "checked": "2026-12-29",
           "venue": "원정",
-          "competition": "튀르키예 컵",
+          "competition": "튀르키예컵 16강",
           "opponent": "카슴파샤",
           "key": 6920104,
           "homeId": "4685",
           "awayId": "10188",
-          "kickoff": "2027-01-13T00:00:00+09:00"
+          "kickoff": "2027-01-15T02:30:00+09:00"
         },
         {
           "kickoff": "2027-01-18T01:00:00+09:00",
@@ -1532,7 +1544,11 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
+          "broadcast": {
+            "name": "SPOTV NOW",
+            "type": "league",
+            "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--tv-channels-live-streams/"
+          },
           "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--202627-champions-league-all-the-league-phase-fixtures-and-results/",
           "checked": "2026-12-29",
           "venue": "홈",
@@ -1716,7 +1732,11 @@
         },
         {
           "lineup": null,
-          "broadcast": null,
+          "broadcast": {
+            "name": "쿠팡플레이",
+            "type": "league",
+            "url": "https://www.efl.com/how-to-watch/broadcast-partners/"
+          },
           "source": "https://www.portsmouthfc.co.uk/matches/first-team",
           "checked": "2026-12-29",
           "venue": "홈",
@@ -1786,6 +1806,12 @@
       },
       "news": [
         {
+          "date": "2026-12-29",
+          "title": "김민수, 입단 후 15경기 무득점에도 꾸준히 기회 준 감독에게 감사",
+          "source": "뉴스1",
+          "url": "https://www.news1.kr/sports/overseas-soccer/6401413"
+        },
+        {
           "date": "2026-12-28",
           "title": "김민수의 12월 4골 1도움, 엄지성과 비교한 대표팀 경쟁 분석",
           "source": "더팩트",
@@ -1808,12 +1834,6 @@
           "title": "김민수, 킬마녹전 리그 3호 골로 공식전 3경기 연속 득점",
           "source": "연합뉴스",
           "url": "https://www.yna.co.kr/view/AKR20261227006300007?section=sports%2Fall"
-        },
-        {
-          "date": "2026-12-27",
-          "title": "김민수, 킬마녹전 뒤 동료들이 자랑스럽다며 더 발전하겠다는 각오 밝혀",
-          "source": "풋몹",
-          "url": "https://www.fotmob.com/news/ygxr5fncxfvx1kelmjor635zz-rangers-min-su-hungry-lot-more-after-win-over-kilmarnock"
         }
       ],
       "fixtures": [
@@ -1888,15 +1908,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/rangers-vs-ross-county/2g1pas#6835471",
+          "source": "https://rosscountyfootballclub.co.uk/2026/12/11/ross-county-v-rangers-ticketing-and-stadium-arrangements/",
           "checked": "2026-12-29",
           "venue": "원정",
-          "competition": "스코틀랜드 FA컵",
+          "competition": "스코틀랜드 FA컵 4라운드",
           "opponent": "로스 카운티",
           "key": 6835471,
           "homeId": "8649",
           "awayId": "8548",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-17T22:00:00+09:00"
         },
         {
           "lineup": null,
@@ -2076,15 +2096,15 @@
         {
           "lineup": null,
           "broadcast": null,
-          "source": "https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#6835467",
+          "source": "https://www.scottishfa.co.uk/en/news/scottish-gas-mens-scottish-cup-television-selections-confirmed-for-fourth-round-weekend",
           "checked": "2026-12-29",
           "venue": "원정",
-          "competition": "스코틀랜드 FA컵",
+          "competition": "스코틀랜드 FA컵 4라운드",
           "opponent": "마더웰",
           "key": 6835467,
           "homeId": "9927",
           "awayId": "9925",
-          "kickoff": "2027-01-17T00:00:00+09:00"
+          "kickoff": "2027-01-18T01:00:00+09:00"
         },
         {
           "lineup": null,
@@ -3162,6 +3182,12 @@
         }
       },
       "news": [
+        {
+          "date": "2026-12-29",
+          "title": "송민규의 포르투전 터치 22회, 상대 페널티박스 안에서는 왜 없었나",
+          "source": "축구창고",
+          "url": "https://chukguchanggo.com/news/2026-12-29-player-5887722/"
+        },
         {
           "date": "2026-12-29",
           "title": "송민규, 포르투 원정서 왼쪽 측면 선발로 풀타임…나시오날 1–3 패배",
