@@ -1338,23 +1338,6 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-30T04:45:00+09:00",
-          "opponent": "브리스틀 시티",
-          "venue": "원정",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.stokecityfc.com/news/2026/november/24/ticket-information-bristol-city/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          },
-          "key": 5837031,
-          "homeId": "8427",
-          "awayId": "10194"
-        },
-        {
           "kickoff": "2027-01-02T00:00:00+09:00",
           "opponent": "웨스트 브로미치",
           "venue": "원정",
@@ -1655,23 +1638,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-30T04:45:00+09:00",
-          "opponent": "퀸즈 파크 레인저스",
-          "venue": "홈",
-          "competition": "EFL 챔피언십",
-          "source": "https://www.qpr.co.uk/news/2026/december/15/tickets-swansea/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          },
-          "key": 5837038,
-          "homeId": "10003",
-          "awayId": "10172"
-        },
         {
           "kickoff": "2027-01-02T00:00:00+09:00",
           "opponent": "찰턴 애슬레틱",
@@ -2236,23 +2202,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-30T05:00:00+09:00",
-          "opponent": "카디프 시티",
-          "venue": "홈",
-          "competition": "EFL 챔피언십",
-          "source": "https://tickets.cardiffcityfc.co.uk/",
-          "checked": "2026-12-23",
-          "lineup": null,
-          "broadcast": {
-            "name": "쿠팡플레이",
-            "type": "guide",
-            "url": "https://www.chukppa.com/game/"
-          },
-          "key": 5837030,
-          "homeId": "8658",
-          "awayId": "8344"
-        },
         {
           "kickoff": "2027-01-02T00:00:00+09:00",
           "opponent": "포츠머스",
