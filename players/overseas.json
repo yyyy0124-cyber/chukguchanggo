@@ -1791,7 +1791,7 @@
         "opponent": "던디 FC",
         "score": "3–0",
         "competition": "스코틀랜드 프리미어십",
-        "status": "선발 · 2골",
+        "status": "선발 79분 · 2골",
         "source": "https://www.fotmob.com/matches/dundee-fc-vs-rangers/2ccl6s#5794022",
         "review": {
           "date": "2026-12-31",
@@ -1937,7 +1937,7 @@
       "form": {
         "source": "https://www.fotmob.com/players/1684578/min-su-kim",
         "games": [
-          {"date":"2026-12-31","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":null,"goals":2,"assists":0,"rating":9.2,"key":"5794022","source":"https://www.fotmob.com/matches/dundee-fc-vs-rangers/2ccl6s#5794022"},
+          {"date":"2026-12-31","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":79,"goals":2,"assists":0,"rating":9.2,"key":"5794022","source":"https://www.fotmob.com/matches/dundee-fc-vs-rangers/2ccl6s#5794022"},
           {"date":"2026-12-27","opponent":"킬마녹","competition":"스코틀랜드 프리미어십","score":"4–1","status":"선발","minutes":73,"goals":1,"assists":0,"rating":8.4,"key":"5794016","source":"https://www.fotmob.com/matches/rangers-vs-kilmarnock/2fika2#5794016"},
           {"date":"2026-12-20","opponent":"하츠","competition":"스코틀랜드 프리미어십","score":"4–1","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.3,"key":"5794010","source":"https://www.fotmob.com/matches/rangers-vs-heart-midlothian/2svtlk#5794010"},
           {"date":"2026-12-14","opponent":"하이버니언","competition":"스코틀랜드 리그컵 결승","score":"3–1","status":"선발","minutes":90,"goals":1,"assists":1,"rating":null},
