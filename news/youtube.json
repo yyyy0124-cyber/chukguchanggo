@@ -109,6 +109,10 @@
   ],
   "shorts": [
     {
+      "id": "rrdtlvnOYE8",
+      "title": "김민수 또 골! 던디전 멀티골로 공식전 4경기 연속 득점"
+    },
+    {
       "id": "i0xAQW6EVGg",
       "title": "10월 심의 뒤 무슨 일이｜파주FC K리그 라이선스 취소",
       "duration": "0:25"
@@ -402,13 +406,17 @@
       "id": "XXySdkOOl4g",
       "title": "음바페 이적료는 0원인데, 레알은 누구한테 돈을 줬을까?",
       "duration": "0:32"
-    },
-    {
-      "id": "whbIsnHtBH4",
-      "title": "창단 첫 승격까지 단 5분… 하필 이랜드를 울린 건 옛 동료였다",
-      "duration": "0:36"
     }
   ],
+  "archive140": {
+    "shorts": [
+      {
+        "id": "whbIsnHtBH4",
+        "title": "창단 첫 승격까지 단 5분… 하필 이랜드를 울린 건 옛 동료였다",
+        "duration": "0:36"
+      }
+    ]
+  },
   "links140": {
     "rl3R342WkN8": {
       "published": "2026-12-29T21:00",
@@ -540,6 +548,15 @@
       "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
+      ]
+    },
+    "rrdtlvnOYE8": {
+      "published": "2026-12-31T07:06",
+      "title": [
+        "kim-min-su"
+      ],
+      "description": [
+        "rangers"
       ]
     },
     "i0xAQW6EVGg": {
