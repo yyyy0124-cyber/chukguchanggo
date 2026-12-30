@@ -1836,23 +1836,6 @@
       ],
       "fixtures": [
         {
-          "kickoff": "2026-12-31T04:45:00+09:00",
-          "opponent": "던디 FC",
-          "venue": "홈",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://spfl.co.uk/clubs/dundee/fixtures",
-          "checked": "2026-12-21",
-          "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW",
-            "type": "league",
-            "url": "https://www.spotv.net/news/news_detail.asp?idx=9448"
-          },
-          "key": 5794022,
-          "homeId": "8548",
-          "awayId": "8284"
-        },
-        {
           "kickoff": "2027-01-03T21:00:00+09:00",
           "opponent": "셀틱",
           "venue": "홈",
@@ -2023,23 +2006,6 @@
         }
       ],
       "fixtures": [
-        {
-          "kickoff": "2026-12-31T04:45:00+09:00",
-          "opponent": "던디 유나이티드",
-          "venue": "원정",
-          "competition": "스코틀랜드 프리미어십",
-          "source": "https://www.dundeeunitedfc.co.uk/news/9491/Two-festive-fixtures-selected-for-live-TV-coverage.html",
-          "checked": "2026-12-24",
-          "lineup": null,
-          "broadcast": {
-            "name": "SPOTV NOW",
-            "type": "official",
-            "url": "https://www.spotvnow.co.kr/football/"
-          },
-          "key": 5794019,
-          "homeId": "9938",
-          "awayId": "9925"
-        },
         {
           "kickoff": "2027-01-03T21:00:00+09:00",
           "opponent": "레인저스",
