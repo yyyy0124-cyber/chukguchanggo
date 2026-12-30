@@ -2,6 +2,11 @@
   "channel": "UCrnWcWwlBUSvYra46zPqK_w",
   "videos": [
     {
+      "id": "GQRsWapBBRo",
+      "title": "2026 한국 축구 연말결산｜손흥민의 A매치 59호 골과 한일전 금메달까지",
+      "duration": "9:54"
+    },
+    {
       "id": "rl3R342WkN8",
       "title": "벤투가 온 전북은 서울을 넘어설까 | 2027 K리그1 6팀 순위 예측",
       "duration": "7:58"
@@ -108,6 +113,10 @@
     }
   ],
   "shorts": [
+    {
+      "id": "5-xp040mySI",
+      "title": "수원삼성은 왜 두 경기나 남기고 승격이 확정됐을까"
+    },
     {
       "id": "rrdtlvnOYE8",
       "title": "김민수 또 골! 던디전 멀티골로 공식전 4경기 연속 득점"
@@ -401,15 +410,15 @@
       "id": "3T1zRXD4bR8",
       "title": "맨유가 0대4로 지던 날, 슈마이켈은 왜 관중석에 있었을까?",
       "duration": "0:34"
-    },
-    {
-      "id": "XXySdkOOl4g",
-      "title": "음바페 이적료는 0원인데, 레알은 누구한테 돈을 줬을까?",
-      "duration": "0:32"
     }
   ],
   "archive140": {
     "shorts": [
+      {
+        "id": "XXySdkOOl4g",
+        "title": "음바페 이적료는 0원인데, 레알은 누구한테 돈을 줬을까?",
+        "duration": "0:32"
+      },
       {
         "id": "whbIsnHtBH4",
         "title": "창단 첫 승격까지 단 5분… 하필 이랜드를 울린 건 옛 동료였다",
@@ -418,6 +427,16 @@
     ]
   },
   "links140": {
+    "GQRsWapBBRo": {
+      "published": "2026-12-31T08:00",
+      "title": [
+        "son-heung-min"
+      ],
+      "description": [
+        "lee-kang-in",
+        "arsenal"
+      ]
+    },
     "rl3R342WkN8": {
       "published": "2026-12-29T21:00",
       "description": [
@@ -548,6 +567,16 @@
       "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
+      ]
+    },
+    "5-xp040mySI": {
+      "published": "2026-12-31T08:26",
+      "title": [
+        "suwon-samsung"
+      ],
+      "description": [
+        "seoul-eland",
+        "yongin"
       ]
     },
     "rrdtlvnOYE8": {
