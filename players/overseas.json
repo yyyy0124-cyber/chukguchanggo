@@ -1979,7 +1979,7 @@
         "opponent": "던디 유나이티드",
         "score": "2–1",
         "competition": "스코틀랜드 프리미어십",
-        "status": "선발",
+        "status": "선발 78분",
         "source": "https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019",
         "review": {
           "date": "2026-12-31",
@@ -2155,7 +2155,7 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang",
         "games": [
-          {"date":"2026-12-31","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":null,"goals":0,"assists":0,"rating":8.0,"key":"5794019","source":"https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019"},
+          {"date":"2026-12-31","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":78,"goals":0,"assists":0,"rating":8.0,"key":"5794019","source":"https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019"},
           {"date":"2026-12-27","opponent":"마더웰","competition":"스코틀랜드 프리미어십","score":"1–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6,"key":"5794012","source":"https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012"},
           {"date":"2026-12-20","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":84,"goals":0,"assists":1,"rating":7.8,"key":"5794006","source":"https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"},
           {"date":"2026-12-11","opponent":"오모니아 니코시아","competition":"UEFA 유로파리그","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
