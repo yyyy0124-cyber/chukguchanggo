@@ -1975,19 +1975,19 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-27",
-        "opponent": "마더웰",
-        "score": "1–1",
+        "date": "2026-12-31",
+        "opponent": "던디 유나이티드",
+        "score": "2–1",
         "competition": "스코틀랜드 프리미어십",
-        "status": "선발 90분",
-        "source": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/",
+        "status": "선발",
+        "source": "https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019",
         "review": {
-          "date": "2026-12-27",
-          "opponent": "마더웰",
-          "source": "https://www.celticfc.com/news/2026/december/26/late-donovan-strike-salvages-a-point-for-celtic/",
-          "summary": "양현준은 후반 12분 조타의 크로스를 골문 안으로 밀어 넣었지만 비디오 판독 끝에 오프사이드가 선언됐다. 셀틱은 후반 40분 선제골을 내준 뒤 추가시간 4분 도너번의 동점골로 비겼다.",
-          "rating": 7.6,
-          "fotmob": "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang"
+          "date": "2026-12-31",
+          "opponent": "던디 유나이티드",
+          "source": "https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019",
+          "summary": "",
+          "rating": 8.0,
+          "fotmob": "https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019"
         }
       },
       "news": [
@@ -2155,11 +2155,11 @@
       "form": {
         "source": "https://www.fotmob.com/ko/players/1232560/hyun-jun-yang",
         "games": [
+          {"date":"2026-12-31","opponent":"던디 유나이티드","competition":"스코틀랜드 프리미어십","score":"2–1","status":"선발","minutes":null,"goals":0,"assists":0,"rating":8.0,"key":"5794019","source":"https://www.fotmob.com/matches/celtic-vs-dundee-united/39gld2#5794019"},
           {"date":"2026-12-27","opponent":"마더웰","competition":"스코틀랜드 프리미어십","score":"1–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.6,"key":"5794012","source":"https://www.fotmob.com/matches/celtic-vs-motherwell/39bwt1#5794012"},
           {"date":"2026-12-20","opponent":"애버딘","competition":"스코틀랜드 프리미어십","score":"3–0","status":"선발","minutes":84,"goals":0,"assists":1,"rating":7.8,"key":"5794006","source":"https://www.fotmob.com/matches/aberdeen-vs-celtic/2swm24#5794006"},
           {"date":"2026-12-11","opponent":"오모니아 니코시아","competition":"UEFA 유로파리그","score":"3–2","status":"선발","minutes":90,"goals":1,"assists":0,"rating":8.8},
-          {"date":"2026-12-06","opponent":"세인트 존스톤","competition":"스코틀랜드 프리미어십","score":"5–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7.1},
-          {"date":"2026-12-03","opponent":"던디 FC","competition":"스코틀랜드 프리미어십","score":"3–1","status":"선발","minutes":90,"goals":0,"assists":0,"rating":7.7}
+          {"date":"2026-12-06","opponent":"세인트 존스톤","competition":"스코틀랜드 프리미어십","score":"5–1","status":"선발","minutes":74,"goals":0,"assists":0,"rating":7.1}
         ]
       },
       "registration": {
