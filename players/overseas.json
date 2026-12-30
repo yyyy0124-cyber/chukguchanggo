@@ -258,6 +258,19 @@
         },
         {
           "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/real-sociedad-vs-atletico-madrid/2tiqrp#5868201",
+          "checked": "2026-12-30",
+          "venue": "홈",
+          "competition": "라리가",
+          "opponent": "레알 소시에다드",
+          "key": 5868201,
+          "homeId": "9906",
+          "awayId": "8560",
+          "kickoff": "2027-01-17T00:15:00+09:00"
+        },
+        {
+          "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
             "type": "league",
@@ -1085,6 +1098,19 @@
           "homeId": "4681",
           "awayId": "10188",
           "kickoff": "2027-01-25T01:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/omonia-nicosia-vs-besiktas/2qyo88#6112345",
+          "checked": "2026-12-30",
+          "venue": "원정",
+          "competition": "유로파리그",
+          "opponent": "오모니아",
+          "key": 6112345,
+          "homeId": "8044",
+          "awayId": "10188",
+          "kickoff": "2027-01-29T05:00:00+09:00"
         }
       ],
       "form": {
@@ -1272,11 +1298,11 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "MF",
-      "starts": 9,
+      "starts": 10,
       "subs": 4,
-      "goals": 0,
+      "goals": 1,
       "assists": 0,
-      "minutes": 761,
+      "minutes": 851,
       "checked": "2026-12-30",
       "sources": [
         [
@@ -1573,11 +1599,11 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 12,
+      "starts": 13,
       "subs": 7,
-      "goals": 6,
-      "assists": 5,
-      "minutes": 1143,
+      "goals": 7,
+      "assists": 6,
+      "minutes": 1233,
       "checked": "2026-12-30",
       "sources": [
         [
@@ -2111,6 +2137,19 @@
           "homeId": "9800",
           "awayId": "9925",
           "kickoff": "2027-01-25T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/union-stgilloise-vs-celtic/2nfaz1#6112287",
+          "checked": "2026-12-30",
+          "venue": "원정",
+          "competition": "유로파리그",
+          "opponent": "위니옹 SG",
+          "key": 6112287,
+          "homeId": "7978",
+          "awayId": "9925",
+          "kickoff": "2027-01-29T05:00:00+09:00"
         }
       ],
       "form": {
