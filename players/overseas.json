@@ -1770,11 +1770,11 @@
       "league": "스코틀랜드 프리미어십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 15,
+      "starts": 16,
       "subs": 2,
-      "goals": 3,
+      "goals": 5,
       "assists": 1,
-      "minutes": 1246,
+      "minutes": 1325,
       "checked": "2026-12-31",
       "sources": [
         [
@@ -1915,6 +1915,19 @@
           "homeId": "8548",
           "awayId": "8467",
           "kickoff": "2027-01-24T00:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/aberdeen-vs-rangers/2edjdd#5794042",
+          "checked": "2026-12-31",
+          "venue": "원정",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "애버딘",
+          "key": 5794042,
+          "homeId": "8485",
+          "awayId": "8548",
+          "kickoff": "2027-01-30T05:00:00+09:00"
         }
       ],
       "form": {
@@ -1941,11 +1954,11 @@
       "league": "스코틀랜드 프리미어십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 11,
+      "starts": 12,
       "subs": 1,
       "goals": 2,
       "assists": 2,
-      "minutes": 901,
+      "minutes": 979,
       "checked": "2026-12-31",
       "sources": [
         [
@@ -3105,6 +3118,19 @@
           "homeId": "10189",
           "awayId": "8406",
           "kickoff": "2027-01-23T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/augsburg-vs-eintracht-frankfurt/2qsgli#5881305",
+          "checked": "2026-12-31",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "프랑크푸르트",
+          "key": 5881305,
+          "homeId": "8406",
+          "awayId": "9810",
+          "kickoff": "2027-01-30T04:30:00+09:00"
         }
       ],
       "form": {
