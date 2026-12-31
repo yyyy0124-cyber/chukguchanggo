@@ -56,4 +56,17 @@ TRANSP:TRANSPARENT
 DESCRIPTION:벨기에 프로리그 · 축구창고
 URL:https://chukguchanggo.com/match/?player=yang-min-hyeok&date=2027-01-24
 END:VEVENT
+BEGIN:VEVENT
+UID:match-5811880@chukguchanggo.com
+DTSTAMP:20261231T195855Z
+LAST-MODIFIED:20261231T195855Z
+SEQUENCE:0
+DTSTART:20270130T194500Z
+DURATION:PT2H
+SUMMARY:베스테를로 vs Genk
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+DESCRIPTION:벨기에 프로리그 · 축구창고
+URL:https://chukguchanggo.com/match/?player=yang-min-hyeok&date=2027-01-31
+END:VEVENT
 END:VCALENDAR

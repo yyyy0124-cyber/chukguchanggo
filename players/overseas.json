@@ -149,7 +149,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1141,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -333,7 +333,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 676,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -511,6 +511,19 @@
           "homeId": "9823",
           "awayId": "8603",
           "kickoff": "2027-01-28T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-schalke-04/3b89j1#5881306",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "샬케 04",
+          "key": 5881306,
+          "homeId": "9823",
+          "awayId": "10189",
+          "kickoff": "2027-01-31T02:30:00+09:00"
         }
       ],
       "form": {
@@ -542,7 +555,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 613,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -669,6 +682,19 @@
           "homeId": "10189",
           "awayId": "8406",
           "kickoff": "2027-01-23T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/bayern-munchen-vs-schalke-04/3b89j1#5881306",
+          "checked": "2027-01-01",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "바이에른 뮌헨",
+          "key": 5881306,
+          "homeId": "9823",
+          "awayId": "10189",
+          "kickoff": "2027-01-31T02:30:00+09:00"
         }
       ],
       "form": {
@@ -700,7 +726,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 395,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -867,7 +893,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 97,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -952,6 +978,19 @@
           "homeId": "9985",
           "awayId": "10001",
           "kickoff": "2027-01-24T21:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/genk-vs-westerlo/3axz9x#5811880",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "벨기에 프로리그",
+          "opponent": "Genk",
+          "key": 5811880,
+          "homeId": "10001",
+          "awayId": "9987",
+          "kickoff": "2027-01-31T04:45:00+09:00"
         }
       ],
       "form": {
@@ -983,7 +1022,7 @@
       "goals": 5,
       "assists": 2,
       "minutes": 356,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1142,7 +1181,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 603,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -1273,6 +1312,19 @@
           "homeId": "8460",
           "awayId": "9905",
           "kickoff": "2027-01-23T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/hamburger-sv-vs-mainz-05/37hdbt#5881311",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "분데스리가",
+          "opponent": "함부르크",
+          "key": 5881311,
+          "homeId": "9905",
+          "awayId": "9790",
+          "kickoff": "2027-01-30T23:30:00+09:00"
         }
       ],
       "form": {
@@ -1303,7 +1355,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 851,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1443,6 +1495,19 @@
           "homeId": "10194",
           "awayId": "8655",
           "kickoff": "2027-01-27T04:45:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/portsmouth-vs-stoke-city/2vmav2#5837432",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "포츠머스",
+          "key": 5837432,
+          "homeId": "10194",
+          "awayId": "8462",
+          "kickoff": "2027-01-31T00:00:00+09:00"
         }
       ],
       "form": {
@@ -1473,7 +1538,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 817,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1604,7 +1669,7 @@
       "goals": 7,
       "assists": 6,
       "minutes": 1233,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1744,6 +1809,19 @@
           "homeId": "10003",
           "awayId": "8462",
           "kickoff": "2027-01-28T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/birmingham-city-vs-swansea-city/2vob01#5837433",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "EFL 챔피언십",
+          "opponent": "버밍엄 시티",
+          "key": 5837433,
+          "homeId": "10003",
+          "awayId": "8658",
+          "kickoff": "2027-01-30T21:30:00+09:00"
         }
       ],
       "form": {
@@ -1775,7 +1853,7 @@
       "goals": 5,
       "assists": 1,
       "minutes": 1325,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1959,7 +2037,7 @@
       "goals": 2,
       "assists": 2,
       "minutes": 979,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2160,7 +2238,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 540,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2300,6 +2378,19 @@
           "homeId": "10004",
           "awayId": "8658",
           "kickoff": "2027-01-27T04:45:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/birmingham-city-vs-swansea-city/2vob01#5837433",
+          "checked": "2027-01-01",
+          "venue": "원정",
+          "competition": "EFL 챔피언십",
+          "opponent": "스완지 시티",
+          "key": 5837433,
+          "homeId": "10003",
+          "awayId": "8658",
+          "kickoff": "2027-01-30T21:30:00+09:00"
         }
       ],
       "form": {
@@ -2331,7 +2422,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 816,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2478,7 +2569,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 79,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2625,7 +2716,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 440,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -2752,6 +2843,19 @@
           "homeId": "9788",
           "awayId": "178475",
           "kickoff": "2027-01-23T23:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/elversberg-vs-borussia-monchengladbach/2oocfq#5881308",
+          "checked": "2027-01-01",
+          "venue": "원정",
+          "competition": "분데스리가",
+          "opponent": "엘버스베르크",
+          "key": 5881308,
+          "homeId": "8232",
+          "awayId": "9788",
+          "kickoff": "2027-01-30T23:30:00+09:00"
         }
       ],
       "form": {
@@ -2783,7 +2887,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 684,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "코리안리거",
@@ -2862,6 +2966,19 @@
           "homeId": "9956",
           "awayId": "9777",
           "kickoff": "2027-01-24T04:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/grasshopper-vs-thun/3cudaq#5804341",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "스위스 슈퍼리그",
+          "opponent": "Thun",
+          "key": 5804341,
+          "homeId": "9956",
+          "awayId": "10191",
+          "kickoff": "2027-01-31T02:00:00+09:00"
         }
       ],
       "form": {
@@ -2893,7 +3010,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 129,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob",
@@ -2977,7 +3094,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 225,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -3162,7 +3279,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 781,
-      "checked": "2026-12-31",
+      "checked": "2027-01-01",
       "sources": [
         [
           "FotMob 리그 기록",
