@@ -115,7 +115,8 @@
   "shorts": [
     {
       "id": "n3PuRtANDFM",
-      "title": "손흥민이 전반에만 4도움인데 5대 0? 나머지 한 골은 누가 넣었을까"
+      "title": "손흥민이 전반에만 4도움인데 5대 0? 나머지 한 골은 누가 넣었을까",
+      "duration": "0:18"
     },
     {
       "id": "5-xp040mySI",
@@ -124,7 +125,8 @@
     },
     {
       "id": "rrdtlvnOYE8",
-      "title": "김민수 또 골! 던디전 멀티골로 공식전 4경기 연속 득점"
+      "title": "김민수 또 골! 던디전 멀티골로 공식전 4경기 연속 득점",
+      "duration": "0:21"
     },
     {
       "id": "i0xAQW6EVGg",
@@ -575,8 +577,12 @@
       ]
     },
     "n3PuRtANDFM": {
+      "published": "2026-12-31T12:00",
       "title": [
         "son-heung-min"
+      ],
+      "description": [
+        "lafc"
       ]
     },
     "5-xp040mySI": {
