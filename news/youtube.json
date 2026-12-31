@@ -114,6 +114,10 @@
   ],
   "shorts": [
     {
+      "id": "dWTaEKdQJqc",
+      "title": "한국이 일본의 두 골 차 승리를 기다린 이유 | 2026 월드컵 32강 경우의 수"
+    },
+    {
       "id": "n3PuRtANDFM",
       "title": "손흥민이 전반에만 4도움인데 5대 0? 나머지 한 골은 누가 넣었을까",
       "duration": "0:18"
@@ -407,15 +411,15 @@
       "id": "2_muu6SySbI",
       "title": "스물다섯에 소송을 냈고, 이겼을 땐 서른하나였습니다｜보스만 룰",
       "duration": "0:33"
-    },
-    {
-      "id": "wN0KWSNqg8M",
-      "title": "재계약 월급의 391배… 보스만을 데려갈 팀이 없던 이유",
-      "duration": "0:35"
     }
   ],
   "archive140": {
     "shorts": [
+      {
+        "id": "wN0KWSNqg8M",
+        "title": "재계약 월급의 391배… 보스만을 데려갈 팀이 없던 이유",
+        "duration": "0:35"
+      },
       {
         "id": "3T1zRXD4bR8",
         "title": "맨유가 0대4로 지던 날, 슈마이켈은 왜 관중석에 있었을까?",
@@ -575,6 +579,9 @@
       "title": [
         "lee-kang-in"
       ]
+    },
+    "dWTaEKdQJqc": {
+      "published": "2026-12-31T19:30"
     },
     "n3PuRtANDFM": {
       "published": "2026-12-31T12:00",
