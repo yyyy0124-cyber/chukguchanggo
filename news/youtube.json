@@ -115,7 +115,8 @@
   "shorts": [
     {
       "id": "5-xp040mySI",
-      "title": "수원삼성은 왜 두 경기나 남기고 승격이 확정됐을까"
+      "title": "수원삼성은 왜 두 경기나 남기고 승격이 확정됐을까",
+      "duration": "0:24"
     },
     {
       "id": "rrdtlvnOYE8",
@@ -586,7 +587,13 @@
       ],
       "description": [
         "rangers"
-      ]
+      ],
+      "game": {
+        "id": "5794022",
+        "time": "2026-12-31T04:45",
+        "via": "date-player-opponent",
+        "route": "archive"
+      }
     },
     "i0xAQW6EVGg": {
       "published": "2026-12-30T21:00",
