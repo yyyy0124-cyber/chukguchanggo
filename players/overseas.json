@@ -1363,11 +1363,11 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "MF",
-      "starts": 10,
+      "starts": 11,
       "subs": 4,
       "goals": 1,
       "assists": 0,
-      "minutes": 851,
+      "minutes": 929,
       "checked": "2027-01-02",
       "sources": [
         [
@@ -1674,10 +1674,10 @@
       "season": "2026/27",
       "pos": "FW",
       "starts": 14,
-      "subs": 6,
+      "subs": 7,
       "goals": 8,
       "assists": 6,
-      "minutes": 1233,
+      "minutes": 1322,
       "checked": "2027-01-02",
       "sources": [
         [
