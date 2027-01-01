@@ -114,6 +114,10 @@
   ],
   "shorts": [
     {
+      "id": "GZQ-ftCNLaE",
+      "title": "광주FC 13명과 결별 발표에 리영직이 남긴 뜻밖의 댓글"
+    },
+    {
       "id": "edySZyqgjKg",
       "title": "정승원은 왜 합의서까지 공개했을까 대구부터 두 수원과 FC서울까지"
     },
@@ -405,15 +409,15 @@
       "id": "65WlPXFbqAY",
       "title": "서울 이랜드의 첫 승격을 막은 건 올여름 팀을 떠난 옛 동료였다",
       "duration": "0:36"
-    },
-    {
-      "id": "7CICBwxlosE",
-      "title": "10위 김천은 강등, 꼴찌 광주는 잔류… 올해 K리그에 무슨 일이?",
-      "duration": "0:36"
     }
   ],
   "archive140": {
     "shorts": [
+      {
+        "id": "7CICBwxlosE",
+        "title": "10위 김천은 강등, 꼴찌 광주는 잔류… 올해 K리그에 무슨 일이?",
+        "duration": "0:36"
+      },
       {
         "id": "f8wBcwQgPxY",
         "title": "손준호가 목동에서 슛을 쐈는데, 수원FC가 승격했습니다",
@@ -594,12 +598,26 @@
         "lee-kang-in"
       ]
     },
-    "edySZyqgjKg": {
+    "GZQ-ftCNLaE": {
+      "published": "2027-01-01T16:11",
       "title": [
-        "fc-seoul"
+        "gwangju"
       ]
     },
-    "TVhEvjqpMLM": {},
+    "edySZyqgjKg": {
+      "published": "2027-01-01T13:00",
+      "title": [
+        "fc-seoul"
+      ],
+      "description": [
+        "suwon-samsung",
+        "suwon-fc",
+        "daegu"
+      ]
+    },
+    "TVhEvjqpMLM": {
+      "published": "2027-01-01T12:00"
+    },
     "49e5mQf3mQk": {
       "published": "2027-01-01T10:52",
       "title": [
