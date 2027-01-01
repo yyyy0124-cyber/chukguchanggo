@@ -149,7 +149,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 1141,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -333,7 +333,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 676,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -555,7 +555,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 613,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -726,7 +726,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 395,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -906,7 +906,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 97,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1035,7 +1035,7 @@
       "goals": 5,
       "assists": 2,
       "minutes": 356,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1194,7 +1194,7 @@
       "goals": 2,
       "assists": 1,
       "minutes": 603,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -1368,7 +1368,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 851,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1551,7 +1551,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 817,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1651,6 +1651,19 @@
           "homeId": "8342",
           "awayId": "8402",
           "kickoff": "2027-01-28T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/club-brugge-vs-royal-antwerp/2s144j#5811873",
+          "checked": "2027-01-02",
+          "venue": "원정",
+          "competition": "벨기에 프로리그",
+          "opponent": "Royal Antwerp",
+          "key": 5811873,
+          "homeId": "9988",
+          "awayId": "8342",
+          "kickoff": "2027-01-31T21:30:00+09:00"
         }
       ],
       "form": {
@@ -1677,12 +1690,12 @@
       "league": "EFL 챔피언십",
       "season": "2026/27",
       "pos": "FW",
-      "starts": 13,
-      "subs": 7,
-      "goals": 7,
+      "starts": 14,
+      "subs": 6,
+      "goals": 8,
       "assists": 6,
       "minutes": 1233,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -1866,7 +1879,7 @@
       "goals": 5,
       "assists": 1,
       "minutes": 1325,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2050,7 +2063,7 @@
       "goals": 2,
       "assists": 2,
       "minutes": 979,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2220,6 +2233,19 @@
           "homeId": "7978",
           "awayId": "9925",
           "kickoff": "2027-01-29T05:00:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/falkirk-vs-celtic/2u4jmy#5794043",
+          "checked": "2027-01-02",
+          "venue": "홈",
+          "competition": "스코틀랜드 프리미어십",
+          "opponent": "Falkirk",
+          "key": 5794043,
+          "homeId": "9925",
+          "awayId": "8596",
+          "kickoff": "2027-02-01T00:00:00+09:00"
         }
       ],
       "form": {
@@ -2251,7 +2277,7 @@
       "goals": 1,
       "assists": 0,
       "minutes": 540,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2435,7 +2461,7 @@
       "goals": 3,
       "assists": 2,
       "minutes": 816,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2582,7 +2608,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 79,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -2729,7 +2755,7 @@
       "goals": 0,
       "assists": 0,
       "minutes": 440,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -2900,7 +2926,7 @@
       "goals": 3,
       "assists": 1,
       "minutes": 684,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "코리안리거",
@@ -3023,7 +3049,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 129,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob",
@@ -3107,7 +3133,7 @@
       "goals": 0,
       "assists": 1,
       "minutes": 225,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "분데스리가 공식 기록",
@@ -3292,7 +3318,7 @@
       "goals": 1,
       "assists": 1,
       "minutes": 781,
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "sources": [
         [
           "FotMob 리그 기록",
@@ -3381,6 +3407,19 @@
           "homeId": "10214",
           "awayId": "1567",
           "kickoff": "2027-01-17T00:30:00+09:00"
+        },
+        {
+          "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/estoril-vs-nacional/2p2806#5887750",
+          "checked": "2027-01-02",
+          "venue": "원정",
+          "competition": "프리메이라리가",
+          "opponent": "에스토릴",
+          "key": 5887750,
+          "homeId": "7842",
+          "awayId": "10214",
+          "kickoff": "2027-01-25T00:30:00+09:00"
         }
       ],
       "form": {
