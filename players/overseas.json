@@ -2289,16 +2289,16 @@
         ]
       ],
       "latest": {
-        "date": "2026-12-30",
-        "opponent": "카디프 시티",
-        "score": "3–4",
+        "date": "2027-01-02",
+        "opponent": "포츠머스",
+        "score": "2–1",
         "competition": "EFL 챔피언십",
         "status": "명단 제외",
-        "source": "https://www.fotmob.com/matches/cardiff-city-vs-birmingham-city/2e28e1#5837030",
+        "source": "https://www.fotmob.com/matches/portsmouth-vs-birmingham-city/2f9dtu#5837042",
         "review": {
-          "date": "2026-12-30",
-          "opponent": "카디프 시티",
-          "source": "https://www.fotmob.com/matches/cardiff-city-vs-birmingham-city/2e28e1#5837030",
+          "date": "2027-01-02",
+          "opponent": "포츠머스",
+          "source": "https://www.fotmob.com/matches/portsmouth-vs-birmingham-city/2f9dtu#5837042",
           "summary": "",
           "rating": null,
           "fotmob": null
@@ -2435,11 +2435,11 @@
       "form": {
         "source": "https://www.fotmob.com/players/848102/paik-seung-ho",
         "games": [
+          {"date":"2027-01-02","opponent":"포츠머스","competition":"EFL 챔피언십","score":"2–1","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5837042","source":"https://www.fotmob.com/matches/portsmouth-vs-birmingham-city/2f9dtu#5837042"},
           {"date":"2026-12-30","opponent":"카디프 시티","competition":"EFL 챔피언십","score":"3–4","status":"명단 제외","minutes":0,"goals":0,"assists":0,"rating":null,"key":"5837030","source":"https://www.fotmob.com/matches/cardiff-city-vs-birmingham-city/2e28e1#5837030"},
           {"date":"2026-12-27","opponent":"블랙번 로버스","competition":"EFL 챔피언십","score":"2–0","status":"교체","minutes":33,"goals":0,"assists":0,"rating":6.9,"key":"5837018","source":"https://www.fotmob.com/matches/blackburn-rovers-vs-birmingham-city/2h8ls3#5837018"},
           {"date":"2026-12-19","opponent":"웨스트햄 유나이티드","competition":"EFL 챔피언십","score":"0–2","status":"교체","minutes":13,"goals":0,"assists":0,"rating":5.9,"key":"5837006","source":"https://www.fotmob.com/matches/west-ham-united-vs-birmingham-city/2h88f6#5837006"},
-          {"date":"2026-12-13","opponent":"포츠머스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":4,"goals":0,"assists":0,"rating":null},
-          {"date":"2026-12-09","opponent":"왓퍼드","competition":"EFL 챔피언십","score":"3–3","status":"벤치","minutes":0,"goals":0,"assists":0,"rating":null}
+          {"date":"2026-12-13","opponent":"포츠머스","competition":"EFL 챔피언십","score":"1–0","status":"교체","minutes":4,"goals":0,"assists":0,"rating":null}
         ]
       },
       "registration": {
