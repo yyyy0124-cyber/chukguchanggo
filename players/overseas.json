@@ -848,6 +848,19 @@
         },
         {
           "lineup": null,
+          "broadcast": null,
+          "source": "https://www.fotmob.com/matches/rio-ave-vs-fc-porto/2kdapi#5887751",
+          "checked": "2027-01-01",
+          "venue": "홈",
+          "competition": "프리메이라리가",
+          "opponent": "히우 아브",
+          "key": 5887751,
+          "homeId": "9773",
+          "awayId": "7841",
+          "kickoff": "2027-01-24T05:30:00+09:00"
+        },
+        {
+          "lineup": null,
           "broadcast": {
             "name": "SPOTV NOW",
             "type": "league",
