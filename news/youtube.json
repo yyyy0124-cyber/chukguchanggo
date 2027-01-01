@@ -114,6 +114,10 @@
   ],
   "shorts": [
     {
+      "id": "edySZyqgjKg",
+      "title": "정승원은 왜 합의서까지 공개했을까 대구부터 두 수원과 FC서울까지"
+    },
+    {
       "id": "TVhEvjqpMLM",
       "title": "골키퍼가 막았는데 대체 누가 넣은 거야? 노츠 카운티전 황당 자책골"
     },
@@ -406,15 +410,15 @@
       "id": "7CICBwxlosE",
       "title": "10위 김천은 강등, 꼴찌 광주는 잔류… 올해 K리그에 무슨 일이?",
       "duration": "0:36"
-    },
-    {
-      "id": "f8wBcwQgPxY",
-      "title": "손준호가 목동에서 슛을 쐈는데, 수원FC가 승격했습니다",
-      "duration": "0:33"
     }
   ],
   "archive140": {
     "shorts": [
+      {
+        "id": "f8wBcwQgPxY",
+        "title": "손준호가 목동에서 슛을 쐈는데, 수원FC가 승격했습니다",
+        "duration": "0:33"
+      },
       {
         "id": "Egzk8vAxVxw",
         "title": "FC서울이 우승하던 날, 상암에선 왜 포항을 응원했을까?",
@@ -588,6 +592,11 @@
       "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
+      ]
+    },
+    "edySZyqgjKg": {
+      "title": [
+        "fc-seoul"
       ]
     },
     "TVhEvjqpMLM": {},
