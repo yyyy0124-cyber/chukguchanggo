@@ -114,6 +114,10 @@
   ],
   "shorts": [
     {
+      "id": "49e5mQf3mQk",
+      "title": "양현준이 얻어낸 PK와 김민수의 멀티골 뒤에 기다리는 올드펌 더비"
+    },
+    {
       "id": "dWTaEKdQJqc",
       "title": "한국이 일본의 두 골 차 승리를 기다린 이유 | 2026 월드컵 32강 경우의 수",
       "duration": "0:32"
@@ -407,15 +411,15 @@
       "id": "Egzk8vAxVxw",
       "title": "FC서울이 우승하던 날, 상암에선 왜 포항을 응원했을까?",
       "duration": "0:31"
-    },
-    {
-      "id": "2_muu6SySbI",
-      "title": "스물다섯에 소송을 냈고, 이겼을 땐 서른하나였습니다｜보스만 룰",
-      "duration": "0:33"
     }
   ],
   "archive140": {
     "shorts": [
+      {
+        "id": "2_muu6SySbI",
+        "title": "스물다섯에 소송을 냈고, 이겼을 땐 서른하나였습니다｜보스만 룰",
+        "duration": "0:33"
+      },
       {
         "id": "wN0KWSNqg8M",
         "title": "재계약 월급의 391배… 보스만을 데려갈 팀이 없던 이유",
@@ -579,6 +583,17 @@
       "published": "2026-09-18T22:13",
       "title": [
         "lee-kang-in"
+      ]
+    },
+    "49e5mQf3mQk": {
+      "published": "2027-01-01T10:52",
+      "title": [
+        "kim-min-su",
+        "yang-hyun-jun"
+      ],
+      "description": [
+        "celtic",
+        "rangers"
       ]
     },
     "dWTaEKdQJqc": {
